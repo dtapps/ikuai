@@ -13,6 +13,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/go-co-op/gocron/v2"
 )
 
 func main() {
@@ -56,13 +58,19 @@ func main() {
 	// 启动 GoCron 调度器
 	initialize.StartGoCron(ctx, slog.Default())
 
-	err := core.StartSync(ctx)
-	if err != nil {
-		slog.ErrorContext(ctx, "[启动同步] 错误",
-			slog.Any("err", err),
-		)
-		panic(err)
-	}
+	global.GvaGoCron.NewJob(
+		gocron.DurationJob(10*time.Minute),
+		gocron.NewTask(func() {
+			err := core.StartSync(ctx)
+			if err != nil {
+				slog.ErrorContext(ctx, "执行错误",
+					slog.Any("err", err),
+				)
+			}
+		}),
+		gocron.WithStartAt(gocron.WithStartImmediately()),
+		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+	)
 
 	// 等待中断信号进行优雅关闭
 	waitForShutdown()
