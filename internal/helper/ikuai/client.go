@@ -1,0 +1,522 @@
+package ikuai
+
+import (
+	"crypto/md5"
+	"encoding/base64"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net/http/cookiejar"
+	"time"
+
+	"golang.org/x/net/publicsuffix"
+	"resty.dev/v3"
+)
+
+// 登录请求结构
+type LoginRequest struct {
+	Username string `json:"username"`
+	Passwd   string `json:"passwd"`
+	Pass     string `json:"pass"`
+}
+
+// 通用请求
+type CommonRequest struct {
+	Action   string         `json:"action"`
+	FuncName string         `json:"func_name"`
+	Param    map[string]any `json:"param"`
+}
+
+// 通用响应
+type APIResponse struct {
+	Code    int             `json:"code"`
+	Msg     string          `json:"msg"`
+	Results json.RawMessage `json:"results"`
+}
+
+// 将 Results 解析到目标结构体
+func (r *APIResponse) UnmarshalResults(v any) error {
+	if r.Results == nil || len(r.Results) == 0 {
+		return nil
+	}
+	return json.Unmarshal(r.Results, v)
+}
+
+// md5String 计算字符串的 MD5 值
+func md5String(v string) string {
+	d := []byte(v)
+	m := md5.New()
+	m.Write(d)
+	return hex.EncodeToString(m.Sum(nil))
+}
+
+// 爱快客户端
+type IKuaiClient struct {
+	*resty.Client
+	BaseURL  string
+	Username string
+	Password string
+}
+
+func NewIKuaiClient(baseURL, username, password string) (*IKuaiClient, error) {
+	// 创建带 CookieJar 的 resty 客户端
+	jar, err := cookiejar.New(&cookiejar.Options{
+		PublicSuffixList: publicsuffix.List,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	client := resty.New().
+		SetBaseURL(baseURL).
+		SetCookieJar(jar).
+		SetHeader("Content-Type", "application/json").
+		SetHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36").
+		SetTimeout(30 * time.Second).
+		SetDebug(true) // 调试时开启，生产环境关闭
+
+	return &IKuaiClient{
+		Client:   client,
+		BaseURL:  baseURL,
+		Username: username,
+		Password: password,
+	}, nil
+}
+
+// 登录方法
+func (c *IKuaiClient) Login() error {
+
+	passwd := md5String(c.Password)
+	pass := base64.StdEncoding.EncodeToString([]byte("salt_11" + c.Password))
+
+	result := &APIResponse{}
+
+	// 构造登录请求
+	_, err := c.R().
+		SetBody(LoginRequest{
+			Username: c.Username,
+			Passwd:   passwd,
+			Pass:     pass,
+		}).
+		SetResult(result).
+		Post("Action/login")
+	if err != nil {
+		return fmt.Errorf("login request failed: %v", err)
+	}
+
+	if result.Code != 0 {
+		return fmt.Errorf("login failed: code=%d, msg=%s", result.Code, result.Msg)
+	}
+
+	fmt.Println("✅ 登录成功")
+	return nil
+}
+
+// 通用数据查询方法（对应 Action/call）
+func (c *IKuaiClient) ActionCall(action, funcName string, params map[string]any) (*APIResponse, error) {
+	body := CommonRequest{
+		Action:   action,
+		FuncName: funcName,
+		Param:    params,
+	}
+
+	result := &APIResponse{}
+
+	// 发送请求
+	_, err := c.R().
+		SetBody(body).
+		SetResult(result).
+		Post("Action/call")
+	if err != nil {
+		return nil, fmt.Errorf("query request failed: %v", err)
+	}
+
+	return result, nil
+}
+
+// DNS缓存状态
+// /login#/networkConfiguration/dnsService
+func (c *IKuaiClient) GetDNSCache() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"dns",
+		map[string]any{
+			"TYPE": "dns_cache,dns_cache_total",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 实时流表
+// /login#/advancedService/toolkit/flowTable
+func (c *IKuaiClient) GetFlowTable() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"collect_conn",
+		map[string]any{
+			"TYPE":   "conn",
+			"limit":  "",
+			"maxnum": 1000,
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 网址浏览记录
+// /login#/securityCenter/behaviorRecord
+func (c *IKuaiClient) GetURLBrowseRecord() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"audit_url_log",
+		map[string]any{
+			"TYPE":  "data",
+			"limit": "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// IM记录
+// /login#/securityCenter/behaviorRecord
+func (c *IKuaiClient) GetIMRecord() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"audit_im_log",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "date_time",
+			"TYPE":     "total,data",
+			"limit":    "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 终端上下线记录
+// /login#/securityCenter/behaviorRecord
+func (c *IKuaiClient) GetTerminalOnlineRecord() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"audit_terminal_log",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "timestamp",
+			"TYPE":     "total,data",
+			"limit":    "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 负载监控
+// /login#/monitoringCenter/loadMonitoring
+func (c *IKuaiClient) GetLoadMonitoring(datetype string) (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_system",
+		map[string]any{
+			"TYPE":       "cpu,memory,disk_space_used,on_terminal,conn_num",
+			"datetype":   datetype,
+			"end_time":   "",
+			"math":       "max",
+			"start_time": "",
+			"time_range": "",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 终端监控 IPv4
+// /login#/monitoringCenter/terminalMonitoring
+func (c *IKuaiClient) GetTerminalMonitoringIpv4() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_lanip",
+		map[string]any{
+			"FILTER1":  "frequencies,==,",
+			"ORDER":    "desc",
+			"ORDER_BY": "today_total",
+			"TYPE":     "data,total",
+			"limit":    "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 终端监控 IPv6
+// /login#/monitoringCenter/terminalMonitoring
+func (c *IKuaiClient) GetTerminalMonitoringIPv6() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_lanipv6",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "today_total",
+			"TYPE":     "data,total",
+			"limit":    "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 线路监控 IPv6线路详情
+// /login#/monitoringCenter/lineMonitoring
+func (c *IKuaiClient) GetIPv6LineMonitoring() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"ipv6_stream",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "id",
+			"TYPE":     "total,data",
+			"limit":    "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 线路监控 线路状态检测
+// /login#/monitoringCenter/lineMonitoring
+func (c *IKuaiClient) GetLineStatusCheck() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_iface",
+		map[string]any{
+			"TYPE": "iface_check",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 线路监控 线路监控
+// /login#/monitoringCenter/lineMonitoring
+func (c *IKuaiClient) GetLineMonitoring() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_iface",
+		map[string]any{
+			"TYPE": "iface_stream",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 行为洞察 协议列表
+// /login#/monitoringCenter/protocolMonitoring
+func (c *IKuaiClient) GetProtocolList() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_app_flow",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "total",
+			"TYPE":     "proto3_list",
+			"limit":    "",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 行为洞察 协议对照
+// /login#/monitoringCenter/protocolMonitoring
+func (c *IKuaiClient) GetProtocolMapping() (result map[string]string, err error) {
+	// 发送请求
+	_, err = c.R().
+		SetResult(&result).
+		Get("/json/protocols_appid_cn.json")
+	if err != nil {
+		return nil, fmt.Errorf("get protocol mapping failed: %v", err)
+	}
+	return result, nil
+}
+
+// 行为洞察 协议分类流量
+// /login#/monitoringCenter/protocolMonitoring
+func (c *IKuaiClient) GetProtocolCategoryTraffic() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_app_flow",
+		map[string]any{
+			"TYPE": "proto1_flow",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 行为洞察 协议分类连接数
+// /login#/monitoringCenter/protocolMonitoring
+func (c *IKuaiClient) GetProtocolCategoryConn() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"monitor_app_flow",
+		map[string]any{
+			"TYPE": "proto1_cur_flow",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+type WANList struct {
+	Interface [][]string `json:"interface"`
+}
+
+// 系统概览 WAN列表
+// /login#/systemOverview
+func (c *IKuaiClient) GetWANList() (*WANList, error) {
+	resp, err := c.ActionCall(
+		"show",
+		"homepage",
+		map[string]any{
+			"TYPE": "interface",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	result := &WANList{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+type WANInfo struct {
+	WanStat struct {
+		Interface       string `json:"interface"`
+		ParentInterface string `json:"parent_interface"`
+		IpAddr          string `json:"ip_addr"`
+		Gateway         string `json:"gateway"`
+		Internet        string `json:"internet"`
+		Updatetime      string `json:"updatetime"`
+		AutoSwitch      string `json:"auto_switch"`
+		Result          string `json:"result"`
+		Errmsg          string `json:"errmsg"`
+		Comment         string `json:"comment"`
+		Isp             string `json:"isp"`
+		Rtt             string `json:"rtt"`
+		Total           int64  `json:"total"`
+	} `json:"wan_stat"`
+	Upload   float64 `json:"upload"`
+	Download float64 `json:"download"`
+}
+
+// 系统概览 WAN信息
+// /login#/systemOverview
+func (c *IKuaiClient) GetWANInfo(wanName string) (*WANInfo, error) {
+	resp, err := c.ActionCall(
+		"show",
+		"homepage",
+		map[string]any{
+			"TYPE":      "wan_stat,wan_speed",
+			"ifname":    wanName,
+			"interface": wanName,
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	result := &WANInfo{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+// 系统概览 应用/协议流量排行榜
+// /login#/systemOverview
+func (c *IKuaiClient) GetProtocolTrafficRanking() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"homepage",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "total",
+			"TYPE":     "proto3_list,proto3_list_total_flow",
+			"limit":    "0,20",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 系统概览 终端流量排行榜
+// /login#/systemOverview
+func (c *IKuaiClient) GetTerminalTrafficRanking() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"homepage",
+		map[string]any{
+			"ORDER":    "desc",
+			"ORDER_BY": "sum_total",
+			"TYPE":     "terminal,terminal_total_flow",
+			"limit":    "0,20",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+// 系统概览 终端数量
+// /login#/systemOverview
+func (c *IKuaiClient) GetTerminalCount() (result *APIResponse, err error) {
+	resp, err := c.ActionCall(
+		"show",
+		"homepage",
+		map[string]any{
+			"TYPE":     "on_terminal",
+			"datetype": "day-5min",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}

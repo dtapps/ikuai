@@ -1,0 +1,103 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"ikuai/internal/core"
+	"ikuai/internal/global"
+	"ikuai/internal/initialize"
+	"log/slog"
+	"os"
+	"os/signal"
+	"runtime"
+	"sync"
+	"syscall"
+	"time"
+)
+
+func main() {
+
+	// 全局 Panic 捕获
+	defer func() {
+		if r := recover(); r != nil {
+			// 获取堆栈信息
+			buf := make([]byte, 4096)
+			n := runtime.Stack(buf, false)
+			stackInfo := string(buf[:n])
+
+			// 格式化错误消息
+			errMsg := fmt.Sprintf("%v", r)
+
+			// 使用标准 slog 记录到控制台/文件（此时 global 变量可能不可靠，用标准 slog 最稳）
+			slog.Error("🔥 系统触发致命崩溃 (Panic)",
+				slog.String("err", errMsg),
+				slog.String("stack", stackInfo),
+			)
+
+			// 给日志留一点写入时间
+			time.Sleep(time.Second)
+			os.Exit(1)
+		}
+	}()
+
+	// 创建上下文
+	ctx := context.Background()
+
+	initialize.InitEntDb(ctx, slog.Default())  // 初始化 业务数据库
+	initialize.InitGoCron(ctx, slog.Default()) // 初始化 GoCron 调度器
+
+	// 打印
+	slog.InfoContext(ctx, "服务启动",
+		slog.String("version", global.Version),
+		slog.String("git_commit", global.GitCommit),
+		slog.String("build_time", global.BuildTime),
+	)
+
+	// 启动 GoCron 调度器
+	initialize.StartGoCron(ctx, slog.Default())
+
+	err := core.StartSync(ctx)
+	if err != nil {
+		slog.ErrorContext(ctx, "[启动同步] 错误",
+			slog.Any("err", err),
+		)
+		panic(err)
+	}
+
+	// 等待中断信号进行优雅关闭
+	waitForShutdown()
+}
+
+// 优雅关闭函数
+func waitForShutdown() {
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	slog.Info("收到退出信号，开始优雅关闭...")
+
+	// 执行关闭流程
+	gracefulShutdown()
+}
+
+var shutdownOnce sync.Once
+
+// 优雅关闭实现
+func gracefulShutdown() {
+
+	shutdownOnce.Do(func() {
+		slog.Info("开始优雅关闭所有服务...")
+
+		// 创建上下文，设置超时时间为 30 秒
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+
+		// 关闭 GoCron 调度器
+		initialize.CloseGoCron(ctx, slog.Default())
+
+		// 关闭 业务数据库
+		initialize.CloseEntDb(ctx, slog.Default())
+
+		slog.Info("所有资源已优雅关闭")
+	})
+}
