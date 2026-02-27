@@ -528,6 +528,52 @@ func HasWanInterfacesWith(preds ...predicate.WanInterface) predicate.Account {
 	})
 }
 
+// HasInterfaceTrafficStats applies the HasEdge predicate on the "interface_traffic_stats" edge.
+func HasInterfaceTrafficStats() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, InterfaceTrafficStatsTable, InterfaceTrafficStatsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasInterfaceTrafficStatsWith applies the HasEdge predicate on the "interface_traffic_stats" edge with a given conditions (other predicates).
+func HasInterfaceTrafficStatsWith(preds ...predicate.InterfaceTrafficStat) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newInterfaceTrafficStatsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasIpv6TrafficStats applies the HasEdge predicate on the "ipv6_traffic_stats" edge.
+func HasIpv6TrafficStats() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, Ipv6TrafficStatsTable, Ipv6TrafficStatsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasIpv6TrafficStatsWith applies the HasEdge predicate on the "ipv6_traffic_stats" edge with a given conditions (other predicates).
+func HasIpv6TrafficStatsWith(preds ...predicate.Ipv6TrafficStat) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newIpv6TrafficStatsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Account) predicate.Account {
 	return predicate.Account(sql.AndPredicates(predicates...))

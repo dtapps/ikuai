@@ -42,10 +42,16 @@ type Account struct {
 type AccountEdges struct {
 	// 关联的WAN接口
 	WanInterfaces []*WanInterface `json:"wan_interfaces,omitempty"`
+	// 关联的接口流量统计
+	InterfaceTrafficStats []*InterfaceTrafficStat `json:"interface_traffic_stats,omitempty"`
+	// 关联的IPv6流量统计
+	Ipv6TrafficStats []*Ipv6TrafficStat `json:"ipv6_traffic_stats,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes        [1]bool
-	namedWanInterfaces map[string][]*WanInterface
+	loadedTypes                [3]bool
+	namedWanInterfaces         map[string][]*WanInterface
+	namedInterfaceTrafficStats map[string][]*InterfaceTrafficStat
+	namedIpv6TrafficStats      map[string][]*Ipv6TrafficStat
 }
 
 // WanInterfacesOrErr returns the WanInterfaces value or an error if the edge
@@ -55,6 +61,24 @@ func (e AccountEdges) WanInterfacesOrErr() ([]*WanInterface, error) {
 		return e.WanInterfaces, nil
 	}
 	return nil, &NotLoadedError{edge: "wan_interfaces"}
+}
+
+// InterfaceTrafficStatsOrErr returns the InterfaceTrafficStats value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) InterfaceTrafficStatsOrErr() ([]*InterfaceTrafficStat, error) {
+	if e.loadedTypes[1] {
+		return e.InterfaceTrafficStats, nil
+	}
+	return nil, &NotLoadedError{edge: "interface_traffic_stats"}
+}
+
+// Ipv6TrafficStatsOrErr returns the Ipv6TrafficStats value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) Ipv6TrafficStatsOrErr() ([]*Ipv6TrafficStat, error) {
+	if e.loadedTypes[2] {
+		return e.Ipv6TrafficStats, nil
+	}
+	return nil, &NotLoadedError{edge: "ipv6_traffic_stats"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -149,6 +173,16 @@ func (_m *Account) QueryWanInterfaces() *WanInterfaceQuery {
 	return NewAccountClient(_m.config).QueryWanInterfaces(_m)
 }
 
+// QueryInterfaceTrafficStats queries the "interface_traffic_stats" edge of the Account entity.
+func (_m *Account) QueryInterfaceTrafficStats() *InterfaceTrafficStatQuery {
+	return NewAccountClient(_m.config).QueryInterfaceTrafficStats(_m)
+}
+
+// QueryIpv6TrafficStats queries the "ipv6_traffic_stats" edge of the Account entity.
+func (_m *Account) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
+	return NewAccountClient(_m.config).QueryIpv6TrafficStats(_m)
+}
+
 // Update returns a builder for updating this Account.
 // Note that you need to call Account.Unwrap() before calling this method if this Account
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -216,6 +250,54 @@ func (_m *Account) appendNamedWanInterfaces(name string, edges ...*WanInterface)
 		_m.Edges.namedWanInterfaces[name] = []*WanInterface{}
 	} else {
 		_m.Edges.namedWanInterfaces[name] = append(_m.Edges.namedWanInterfaces[name], edges...)
+	}
+}
+
+// NamedInterfaceTrafficStats returns the InterfaceTrafficStats named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedInterfaceTrafficStats(name string) ([]*InterfaceTrafficStat, error) {
+	if _m.Edges.namedInterfaceTrafficStats == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedInterfaceTrafficStats[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedInterfaceTrafficStats(name string, edges ...*InterfaceTrafficStat) {
+	if _m.Edges.namedInterfaceTrafficStats == nil {
+		_m.Edges.namedInterfaceTrafficStats = make(map[string][]*InterfaceTrafficStat)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedInterfaceTrafficStats[name] = []*InterfaceTrafficStat{}
+	} else {
+		_m.Edges.namedInterfaceTrafficStats[name] = append(_m.Edges.namedInterfaceTrafficStats[name], edges...)
+	}
+}
+
+// NamedIpv6TrafficStats returns the Ipv6TrafficStats named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedIpv6TrafficStats(name string) ([]*Ipv6TrafficStat, error) {
+	if _m.Edges.namedIpv6TrafficStats == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedIpv6TrafficStats[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedIpv6TrafficStats(name string, edges ...*Ipv6TrafficStat) {
+	if _m.Edges.namedIpv6TrafficStats == nil {
+		_m.Edges.namedIpv6TrafficStats = make(map[string][]*Ipv6TrafficStat)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedIpv6TrafficStats[name] = []*Ipv6TrafficStat{}
+	} else {
+		_m.Edges.namedIpv6TrafficStats[name] = append(_m.Edges.namedIpv6TrafficStats[name], edges...)
 	}
 }
 

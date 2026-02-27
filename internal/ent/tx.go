@@ -16,6 +16,12 @@ type Tx struct {
 	config
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// InterfaceStatusCheck is the client for interacting with the InterfaceStatusCheck builders.
+	InterfaceStatusCheck *InterfaceStatusCheckClient
+	// InterfaceTrafficStat is the client for interacting with the InterfaceTrafficStat builders.
+	InterfaceTrafficStat *InterfaceTrafficStatClient
+	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
+	Ipv6TrafficStat *Ipv6TrafficStatClient
 	// NetInterface is the client for interacting with the NetInterface builders.
 	NetInterface *NetInterfaceClient
 	// WanInterface is the client for interacting with the WanInterface builders.
@@ -152,6 +158,9 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
+	tx.InterfaceStatusCheck = NewInterfaceStatusCheckClient(tx.config)
+	tx.InterfaceTrafficStat = NewInterfaceTrafficStatClient(tx.config)
+	tx.Ipv6TrafficStat = NewIpv6TrafficStatClient(tx.config)
 	tx.NetInterface = NewNetInterfaceClient(tx.config)
 	tx.WanInterface = NewWanInterfaceClient(tx.config)
 }

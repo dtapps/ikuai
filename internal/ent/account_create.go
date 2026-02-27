@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/interfacetrafficstat"
+	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/waninterface"
 	"time"
 
@@ -116,6 +118,36 @@ func (_c *AccountCreate) AddWanInterfaces(v ...*WanInterface) *AccountCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddWanInterfaceIDs(ids...)
+}
+
+// AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
+func (_c *AccountCreate) AddInterfaceTrafficStatIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddInterfaceTrafficStatIDs(ids...)
+	return _c
+}
+
+// AddInterfaceTrafficStats adds the "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
+func (_c *AccountCreate) AddInterfaceTrafficStats(v ...*InterfaceTrafficStat) *AccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddInterfaceTrafficStatIDs(ids...)
+}
+
+// AddIpv6TrafficStatIDs adds the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity by IDs.
+func (_c *AccountCreate) AddIpv6TrafficStatIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddIpv6TrafficStatIDs(ids...)
+	return _c
+}
+
+// AddIpv6TrafficStats adds the "ipv6_traffic_stats" edges to the Ipv6TrafficStat entity.
+func (_c *AccountCreate) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddIpv6TrafficStatIDs(ids...)
 }
 
 // Mutation returns the AccountMutation object of the builder.
@@ -287,6 +319,38 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.InterfaceTrafficStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.InterfaceTrafficStatsTable,
+			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.Ipv6TrafficStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.Ipv6TrafficStatsTable,
+			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

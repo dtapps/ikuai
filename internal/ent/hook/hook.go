@@ -20,6 +20,42 @@ func (f AccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountMutation", m)
 }
 
+// The InterfaceStatusCheckFunc type is an adapter to allow the use of ordinary
+// function as InterfaceStatusCheck mutator.
+type InterfaceStatusCheckFunc func(context.Context, *ent.InterfaceStatusCheckMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InterfaceStatusCheckFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InterfaceStatusCheckMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InterfaceStatusCheckMutation", m)
+}
+
+// The InterfaceTrafficStatFunc type is an adapter to allow the use of ordinary
+// function as InterfaceTrafficStat mutator.
+type InterfaceTrafficStatFunc func(context.Context, *ent.InterfaceTrafficStatMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InterfaceTrafficStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.InterfaceTrafficStatMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InterfaceTrafficStatMutation", m)
+}
+
+// The Ipv6TrafficStatFunc type is an adapter to allow the use of ordinary
+// function as Ipv6TrafficStat mutator.
+type Ipv6TrafficStatFunc func(context.Context, *ent.Ipv6TrafficStatMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f Ipv6TrafficStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.Ipv6TrafficStatMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.Ipv6TrafficStatMutation", m)
+}
+
 // The NetInterfaceFunc type is an adapter to allow the use of ordinary
 // function as NetInterface mutator.
 type NetInterfaceFunc func(context.Context, *ent.NetInterfaceMutation) (ent.Value, error)

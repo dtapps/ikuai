@@ -293,9 +293,22 @@ func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (result *AP
 	return resp, nil
 }
 
+type IPv6LineMonitoring struct {
+	Total int `json:"total"`
+	Data  []struct {
+		ID            int64  `json:"id"`
+		TotalDownload string `json:"total_download"`
+		Interface     string `json:"interface"`
+		Conn          int64  `json:"conn"`
+		Upload        int64  `json:"upload"`
+		Download      int64  `json:"download"`
+		TotalUpload   string `json:"total_upload"`
+	} `json:"data"`
+}
+
 // 线路监控 IPv6线路详情
 // /login#/monitoringCenter/lineMonitoring
-func (c *IKuaiClient) GetIPv6LineMonitoring(ctx context.Context) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetIPv6LineMonitoring(ctx context.Context) (*IPv6LineMonitoring, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
@@ -310,7 +323,12 @@ func (c *IKuaiClient) GetIPv6LineMonitoring(ctx context.Context) (result *APIRes
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &IPv6LineMonitoring{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // 线路监控 线路状态检测
@@ -330,9 +348,26 @@ func (c *IKuaiClient) GetLineStatusCheck(ctx context.Context) (result *APIRespon
 	return resp, nil
 }
 
+type LineMonitoring struct {
+	IfaceStream []struct {
+		Interface   string `json:"interface"`
+		Comment     string `json:"comment"`
+		IpAddr      string `json:"ip_addr"`
+		ConnectNum  string `json:"connect_num"`
+		Upload      int64  `json:"upload"`
+		Download    int64  `json:"download"`
+		TotalUp     int64  `json:"total_up"`
+		TotalDown   int64  `json:"total_down"`
+		Updropped   int64  `json:"updropped"`
+		Downdropped int64  `json:"downdropped"`
+		Uppacked    int64  `json:"uppacked"`
+		Downpacked  int64  `json:"downpacked"`
+	} `json:"iface_stream"`
+}
+
 // 线路监控 线路监控
 // /login#/monitoringCenter/lineMonitoring
-func (c *IKuaiClient) GetLineMonitoring(ctx context.Context) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetLineMonitoring(ctx context.Context) (*LineMonitoring, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
@@ -344,7 +379,12 @@ func (c *IKuaiClient) GetLineMonitoring(ctx context.Context) (result *APIRespons
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &LineMonitoring{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // 行为洞察 协议列表

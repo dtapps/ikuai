@@ -83,6 +83,22 @@ func (Account) Edges() []ent.Edge {
 				// 级联删除：删除 Account 时，其所有 WanInterface 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> InterfaceTrafficStat
+		edge.To("interface_traffic_stats", InterfaceTrafficStat.Type).
+			Comment("关联的接口流量统计").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 InterfaceTrafficStat 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> Ipv6TrafficStat
+		edge.To("ipv6_traffic_stats", Ipv6TrafficStat.Type).
+			Comment("关联的IPv6流量统计").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 Ipv6TrafficStat 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
 	}
 }
 

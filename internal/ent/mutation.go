@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/interfacetrafficstat"
+	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/waninterface"
 	"sync"
@@ -25,31 +27,40 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAccount      = "Account"
-	TypeNetInterface = "NetInterface"
-	TypeWanInterface = "WanInterface"
+	TypeAccount              = "Account"
+	TypeInterfaceStatusCheck = "InterfaceStatusCheck"
+	TypeInterfaceTrafficStat = "InterfaceTrafficStat"
+	TypeIpv6TrafficStat      = "Ipv6TrafficStat"
+	TypeNetInterface         = "NetInterface"
+	TypeWanInterface         = "WanInterface"
 )
 
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
 type AccountMutation struct {
 	config
-	op                    Op
-	typ                   string
-	id                    *uint64
-	created_at            *time.Time
-	updated_at            *time.Time
-	name                  *string
-	base_url              *string
-	username              *string
-	password              *string
-	remark                *string
-	clearedFields         map[string]struct{}
-	wan_interfaces        map[uint64]struct{}
-	removedwan_interfaces map[uint64]struct{}
-	clearedwan_interfaces bool
-	done                  bool
-	oldValue              func(context.Context) (*Account, error)
-	predicates            []predicate.Account
+	op                             Op
+	typ                            string
+	id                             *uint64
+	created_at                     *time.Time
+	updated_at                     *time.Time
+	name                           *string
+	base_url                       *string
+	username                       *string
+	password                       *string
+	remark                         *string
+	clearedFields                  map[string]struct{}
+	wan_interfaces                 map[uint64]struct{}
+	removedwan_interfaces          map[uint64]struct{}
+	clearedwan_interfaces          bool
+	interface_traffic_stats        map[uint64]struct{}
+	removedinterface_traffic_stats map[uint64]struct{}
+	clearedinterface_traffic_stats bool
+	ipv6_traffic_stats             map[uint64]struct{}
+	removedipv6_traffic_stats      map[uint64]struct{}
+	clearedipv6_traffic_stats      bool
+	done                           bool
+	oldValue                       func(context.Context) (*Account, error)
+	predicates                     []predicate.Account
 }
 
 var _ ent.Mutation = (*AccountMutation)(nil)
@@ -475,6 +486,114 @@ func (m *AccountMutation) ResetWanInterfaces() {
 	m.removedwan_interfaces = nil
 }
 
+// AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by ids.
+func (m *AccountMutation) AddInterfaceTrafficStatIDs(ids ...uint64) {
+	if m.interface_traffic_stats == nil {
+		m.interface_traffic_stats = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.interface_traffic_stats[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInterfaceTrafficStats clears the "interface_traffic_stats" edge to the InterfaceTrafficStat entity.
+func (m *AccountMutation) ClearInterfaceTrafficStats() {
+	m.clearedinterface_traffic_stats = true
+}
+
+// InterfaceTrafficStatsCleared reports if the "interface_traffic_stats" edge to the InterfaceTrafficStat entity was cleared.
+func (m *AccountMutation) InterfaceTrafficStatsCleared() bool {
+	return m.clearedinterface_traffic_stats
+}
+
+// RemoveInterfaceTrafficStatIDs removes the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
+func (m *AccountMutation) RemoveInterfaceTrafficStatIDs(ids ...uint64) {
+	if m.removedinterface_traffic_stats == nil {
+		m.removedinterface_traffic_stats = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.interface_traffic_stats, ids[i])
+		m.removedinterface_traffic_stats[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInterfaceTrafficStats returns the removed IDs of the "interface_traffic_stats" edge to the InterfaceTrafficStat entity.
+func (m *AccountMutation) RemovedInterfaceTrafficStatsIDs() (ids []uint64) {
+	for id := range m.removedinterface_traffic_stats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InterfaceTrafficStatsIDs returns the "interface_traffic_stats" edge IDs in the mutation.
+func (m *AccountMutation) InterfaceTrafficStatsIDs() (ids []uint64) {
+	for id := range m.interface_traffic_stats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInterfaceTrafficStats resets all changes to the "interface_traffic_stats" edge.
+func (m *AccountMutation) ResetInterfaceTrafficStats() {
+	m.interface_traffic_stats = nil
+	m.clearedinterface_traffic_stats = false
+	m.removedinterface_traffic_stats = nil
+}
+
+// AddIpv6TrafficStatIDs adds the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity by ids.
+func (m *AccountMutation) AddIpv6TrafficStatIDs(ids ...uint64) {
+	if m.ipv6_traffic_stats == nil {
+		m.ipv6_traffic_stats = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.ipv6_traffic_stats[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIpv6TrafficStats clears the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity.
+func (m *AccountMutation) ClearIpv6TrafficStats() {
+	m.clearedipv6_traffic_stats = true
+}
+
+// Ipv6TrafficStatsCleared reports if the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity was cleared.
+func (m *AccountMutation) Ipv6TrafficStatsCleared() bool {
+	return m.clearedipv6_traffic_stats
+}
+
+// RemoveIpv6TrafficStatIDs removes the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity by IDs.
+func (m *AccountMutation) RemoveIpv6TrafficStatIDs(ids ...uint64) {
+	if m.removedipv6_traffic_stats == nil {
+		m.removedipv6_traffic_stats = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.ipv6_traffic_stats, ids[i])
+		m.removedipv6_traffic_stats[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIpv6TrafficStats returns the removed IDs of the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity.
+func (m *AccountMutation) RemovedIpv6TrafficStatsIDs() (ids []uint64) {
+	for id := range m.removedipv6_traffic_stats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// Ipv6TrafficStatsIDs returns the "ipv6_traffic_stats" edge IDs in the mutation.
+func (m *AccountMutation) Ipv6TrafficStatsIDs() (ids []uint64) {
+	for id := range m.ipv6_traffic_stats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIpv6TrafficStats resets all changes to the "ipv6_traffic_stats" edge.
+func (m *AccountMutation) ResetIpv6TrafficStats() {
+	m.ipv6_traffic_stats = nil
+	m.clearedipv6_traffic_stats = false
+	m.removedipv6_traffic_stats = nil
+}
+
 // Where appends a list predicates to the AccountMutation builder.
 func (m *AccountMutation) Where(ps ...predicate.Account) {
 	m.predicates = append(m.predicates, ps...)
@@ -719,9 +838,15 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.wan_interfaces != nil {
 		edges = append(edges, account.EdgeWanInterfaces)
+	}
+	if m.interface_traffic_stats != nil {
+		edges = append(edges, account.EdgeInterfaceTrafficStats)
+	}
+	if m.ipv6_traffic_stats != nil {
+		edges = append(edges, account.EdgeIpv6TrafficStats)
 	}
 	return edges
 }
@@ -736,15 +861,33 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeInterfaceTrafficStats:
+		ids := make([]ent.Value, 0, len(m.interface_traffic_stats))
+		for id := range m.interface_traffic_stats {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeIpv6TrafficStats:
+		ids := make([]ent.Value, 0, len(m.ipv6_traffic_stats))
+		for id := range m.ipv6_traffic_stats {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.removedwan_interfaces != nil {
 		edges = append(edges, account.EdgeWanInterfaces)
+	}
+	if m.removedinterface_traffic_stats != nil {
+		edges = append(edges, account.EdgeInterfaceTrafficStats)
+	}
+	if m.removedipv6_traffic_stats != nil {
+		edges = append(edges, account.EdgeIpv6TrafficStats)
 	}
 	return edges
 }
@@ -759,15 +902,33 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeInterfaceTrafficStats:
+		ids := make([]ent.Value, 0, len(m.removedinterface_traffic_stats))
+		for id := range m.removedinterface_traffic_stats {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeIpv6TrafficStats:
+		ids := make([]ent.Value, 0, len(m.removedipv6_traffic_stats))
+		for id := range m.removedipv6_traffic_stats {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.clearedwan_interfaces {
 		edges = append(edges, account.EdgeWanInterfaces)
+	}
+	if m.clearedinterface_traffic_stats {
+		edges = append(edges, account.EdgeInterfaceTrafficStats)
+	}
+	if m.clearedipv6_traffic_stats {
+		edges = append(edges, account.EdgeIpv6TrafficStats)
 	}
 	return edges
 }
@@ -778,6 +939,10 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 	switch name {
 	case account.EdgeWanInterfaces:
 		return m.clearedwan_interfaces
+	case account.EdgeInterfaceTrafficStats:
+		return m.clearedinterface_traffic_stats
+	case account.EdgeIpv6TrafficStats:
+		return m.clearedipv6_traffic_stats
 	}
 	return false
 }
@@ -797,8 +962,2101 @@ func (m *AccountMutation) ResetEdge(name string) error {
 	case account.EdgeWanInterfaces:
 		m.ResetWanInterfaces()
 		return nil
+	case account.EdgeInterfaceTrafficStats:
+		m.ResetInterfaceTrafficStats()
+		return nil
+	case account.EdgeIpv6TrafficStats:
+		m.ResetIpv6TrafficStats()
+		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)
+}
+
+// InterfaceStatusCheckMutation represents an operation that mutates the InterfaceStatusCheck nodes in the graph.
+type InterfaceStatusCheckMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *int
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*InterfaceStatusCheck, error)
+	predicates    []predicate.InterfaceStatusCheck
+}
+
+var _ ent.Mutation = (*InterfaceStatusCheckMutation)(nil)
+
+// interfacestatuscheckOption allows management of the mutation configuration using functional options.
+type interfacestatuscheckOption func(*InterfaceStatusCheckMutation)
+
+// newInterfaceStatusCheckMutation creates new mutation for the InterfaceStatusCheck entity.
+func newInterfaceStatusCheckMutation(c config, op Op, opts ...interfacestatuscheckOption) *InterfaceStatusCheckMutation {
+	m := &InterfaceStatusCheckMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInterfaceStatusCheck,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInterfaceStatusCheckID sets the ID field of the mutation.
+func withInterfaceStatusCheckID(id int) interfacestatuscheckOption {
+	return func(m *InterfaceStatusCheckMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InterfaceStatusCheck
+		)
+		m.oldValue = func(ctx context.Context) (*InterfaceStatusCheck, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InterfaceStatusCheck.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInterfaceStatusCheck sets the old InterfaceStatusCheck of the mutation.
+func withInterfaceStatusCheck(node *InterfaceStatusCheck) interfacestatuscheckOption {
+	return func(m *InterfaceStatusCheckMutation) {
+		m.oldValue = func(context.Context) (*InterfaceStatusCheck, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InterfaceStatusCheckMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InterfaceStatusCheckMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InterfaceStatusCheckMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InterfaceStatusCheckMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InterfaceStatusCheck.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// Where appends a list predicates to the InterfaceStatusCheckMutation builder.
+func (m *InterfaceStatusCheckMutation) Where(ps ...predicate.InterfaceStatusCheck) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InterfaceStatusCheckMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InterfaceStatusCheckMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InterfaceStatusCheck, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InterfaceStatusCheckMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InterfaceStatusCheckMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InterfaceStatusCheck).
+func (m *InterfaceStatusCheckMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InterfaceStatusCheckMutation) Fields() []string {
+	fields := make([]string, 0, 0)
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InterfaceStatusCheckMutation) Field(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InterfaceStatusCheckMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	return nil, fmt.Errorf("unknown InterfaceStatusCheck field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InterfaceStatusCheckMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown InterfaceStatusCheck field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InterfaceStatusCheckMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InterfaceStatusCheckMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InterfaceStatusCheckMutation) AddField(name string, value ent.Value) error {
+	return fmt.Errorf("unknown InterfaceStatusCheck numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InterfaceStatusCheckMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InterfaceStatusCheckMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InterfaceStatusCheckMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown InterfaceStatusCheck nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InterfaceStatusCheckMutation) ResetField(name string) error {
+	return fmt.Errorf("unknown InterfaceStatusCheck field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InterfaceStatusCheckMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InterfaceStatusCheckMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InterfaceStatusCheckMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InterfaceStatusCheckMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InterfaceStatusCheckMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InterfaceStatusCheckMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InterfaceStatusCheckMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown InterfaceStatusCheck unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InterfaceStatusCheckMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown InterfaceStatusCheck edge %s", name)
+}
+
+// InterfaceTrafficStatMutation represents an operation that mutates the InterfaceTrafficStat nodes in the graph.
+type InterfaceTrafficStatMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	_interface     *string
+	ip_addr        *string
+	connect_num    *int
+	addconnect_num *int
+	total_up       *int64
+	addtotal_up    *int64
+	total_down     *int64
+	addtotal_down  *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*InterfaceTrafficStat, error)
+	predicates     []predicate.InterfaceTrafficStat
+}
+
+var _ ent.Mutation = (*InterfaceTrafficStatMutation)(nil)
+
+// interfacetrafficstatOption allows management of the mutation configuration using functional options.
+type interfacetrafficstatOption func(*InterfaceTrafficStatMutation)
+
+// newInterfaceTrafficStatMutation creates new mutation for the InterfaceTrafficStat entity.
+func newInterfaceTrafficStatMutation(c config, op Op, opts ...interfacetrafficstatOption) *InterfaceTrafficStatMutation {
+	m := &InterfaceTrafficStatMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInterfaceTrafficStat,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInterfaceTrafficStatID sets the ID field of the mutation.
+func withInterfaceTrafficStatID(id uint64) interfacetrafficstatOption {
+	return func(m *InterfaceTrafficStatMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *InterfaceTrafficStat
+		)
+		m.oldValue = func(ctx context.Context) (*InterfaceTrafficStat, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().InterfaceTrafficStat.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInterfaceTrafficStat sets the old InterfaceTrafficStat of the mutation.
+func withInterfaceTrafficStat(node *InterfaceTrafficStat) interfacetrafficstatOption {
+	return func(m *InterfaceTrafficStatMutation) {
+		m.oldValue = func(context.Context) (*InterfaceTrafficStat, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InterfaceTrafficStatMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InterfaceTrafficStatMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of InterfaceTrafficStat entities.
+func (m *InterfaceTrafficStatMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InterfaceTrafficStatMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InterfaceTrafficStatMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().InterfaceTrafficStat.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InterfaceTrafficStatMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InterfaceTrafficStatMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InterfaceTrafficStatMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *InterfaceTrafficStatMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *InterfaceTrafficStatMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *InterfaceTrafficStatMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *InterfaceTrafficStatMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *InterfaceTrafficStatMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *InterfaceTrafficStatMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetInterface sets the "interface" field.
+func (m *InterfaceTrafficStatMutation) SetInterface(s string) {
+	m._interface = &s
+}
+
+// Interface returns the value of the "interface" field in the mutation.
+func (m *InterfaceTrafficStatMutation) Interface() (r string, exists bool) {
+	v := m._interface
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInterface returns the old "interface" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldInterface(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInterface requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInterface: %w", err)
+	}
+	return oldValue.Interface, nil
+}
+
+// ResetInterface resets all changes to the "interface" field.
+func (m *InterfaceTrafficStatMutation) ResetInterface() {
+	m._interface = nil
+}
+
+// SetIPAddr sets the "ip_addr" field.
+func (m *InterfaceTrafficStatMutation) SetIPAddr(s string) {
+	m.ip_addr = &s
+}
+
+// IPAddr returns the value of the "ip_addr" field in the mutation.
+func (m *InterfaceTrafficStatMutation) IPAddr() (r string, exists bool) {
+	v := m.ip_addr
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIPAddr returns the old "ip_addr" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldIPAddr(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIPAddr requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIPAddr: %w", err)
+	}
+	return oldValue.IPAddr, nil
+}
+
+// ClearIPAddr clears the value of the "ip_addr" field.
+func (m *InterfaceTrafficStatMutation) ClearIPAddr() {
+	m.ip_addr = nil
+	m.clearedFields[interfacetrafficstat.FieldIPAddr] = struct{}{}
+}
+
+// IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) IPAddrCleared() bool {
+	_, ok := m.clearedFields[interfacetrafficstat.FieldIPAddr]
+	return ok
+}
+
+// ResetIPAddr resets all changes to the "ip_addr" field.
+func (m *InterfaceTrafficStatMutation) ResetIPAddr() {
+	m.ip_addr = nil
+	delete(m.clearedFields, interfacetrafficstat.FieldIPAddr)
+}
+
+// SetConnectNum sets the "connect_num" field.
+func (m *InterfaceTrafficStatMutation) SetConnectNum(i int) {
+	m.connect_num = &i
+	m.addconnect_num = nil
+}
+
+// ConnectNum returns the value of the "connect_num" field in the mutation.
+func (m *InterfaceTrafficStatMutation) ConnectNum() (r int, exists bool) {
+	v := m.connect_num
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnectNum returns the old "connect_num" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldConnectNum(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnectNum is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnectNum requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectNum: %w", err)
+	}
+	return oldValue.ConnectNum, nil
+}
+
+// AddConnectNum adds i to the "connect_num" field.
+func (m *InterfaceTrafficStatMutation) AddConnectNum(i int) {
+	if m.addconnect_num != nil {
+		*m.addconnect_num += i
+	} else {
+		m.addconnect_num = &i
+	}
+}
+
+// AddedConnectNum returns the value that was added to the "connect_num" field in this mutation.
+func (m *InterfaceTrafficStatMutation) AddedConnectNum() (r int, exists bool) {
+	v := m.addconnect_num
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConnectNum clears the value of the "connect_num" field.
+func (m *InterfaceTrafficStatMutation) ClearConnectNum() {
+	m.connect_num = nil
+	m.addconnect_num = nil
+	m.clearedFields[interfacetrafficstat.FieldConnectNum] = struct{}{}
+}
+
+// ConnectNumCleared returns if the "connect_num" field was cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) ConnectNumCleared() bool {
+	_, ok := m.clearedFields[interfacetrafficstat.FieldConnectNum]
+	return ok
+}
+
+// ResetConnectNum resets all changes to the "connect_num" field.
+func (m *InterfaceTrafficStatMutation) ResetConnectNum() {
+	m.connect_num = nil
+	m.addconnect_num = nil
+	delete(m.clearedFields, interfacetrafficstat.FieldConnectNum)
+}
+
+// SetTotalUp sets the "total_up" field.
+func (m *InterfaceTrafficStatMutation) SetTotalUp(i int64) {
+	m.total_up = &i
+	m.addtotal_up = nil
+}
+
+// TotalUp returns the value of the "total_up" field in the mutation.
+func (m *InterfaceTrafficStatMutation) TotalUp() (r int64, exists bool) {
+	v := m.total_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUp returns the old "total_up" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUp is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUp requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUp: %w", err)
+	}
+	return oldValue.TotalUp, nil
+}
+
+// AddTotalUp adds i to the "total_up" field.
+func (m *InterfaceTrafficStatMutation) AddTotalUp(i int64) {
+	if m.addtotal_up != nil {
+		*m.addtotal_up += i
+	} else {
+		m.addtotal_up = &i
+	}
+}
+
+// AddedTotalUp returns the value that was added to the "total_up" field in this mutation.
+func (m *InterfaceTrafficStatMutation) AddedTotalUp() (r int64, exists bool) {
+	v := m.addtotal_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotalUp clears the value of the "total_up" field.
+func (m *InterfaceTrafficStatMutation) ClearTotalUp() {
+	m.total_up = nil
+	m.addtotal_up = nil
+	m.clearedFields[interfacetrafficstat.FieldTotalUp] = struct{}{}
+}
+
+// TotalUpCleared returns if the "total_up" field was cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) TotalUpCleared() bool {
+	_, ok := m.clearedFields[interfacetrafficstat.FieldTotalUp]
+	return ok
+}
+
+// ResetTotalUp resets all changes to the "total_up" field.
+func (m *InterfaceTrafficStatMutation) ResetTotalUp() {
+	m.total_up = nil
+	m.addtotal_up = nil
+	delete(m.clearedFields, interfacetrafficstat.FieldTotalUp)
+}
+
+// SetTotalDown sets the "total_down" field.
+func (m *InterfaceTrafficStatMutation) SetTotalDown(i int64) {
+	m.total_down = &i
+	m.addtotal_down = nil
+}
+
+// TotalDown returns the value of the "total_down" field in the mutation.
+func (m *InterfaceTrafficStatMutation) TotalDown() (r int64, exists bool) {
+	v := m.total_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDown returns the old "total_down" field's value of the InterfaceTrafficStat entity.
+// If the InterfaceTrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InterfaceTrafficStatMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDown is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDown requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDown: %w", err)
+	}
+	return oldValue.TotalDown, nil
+}
+
+// AddTotalDown adds i to the "total_down" field.
+func (m *InterfaceTrafficStatMutation) AddTotalDown(i int64) {
+	if m.addtotal_down != nil {
+		*m.addtotal_down += i
+	} else {
+		m.addtotal_down = &i
+	}
+}
+
+// AddedTotalDown returns the value that was added to the "total_down" field in this mutation.
+func (m *InterfaceTrafficStatMutation) AddedTotalDown() (r int64, exists bool) {
+	v := m.addtotal_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotalDown clears the value of the "total_down" field.
+func (m *InterfaceTrafficStatMutation) ClearTotalDown() {
+	m.total_down = nil
+	m.addtotal_down = nil
+	m.clearedFields[interfacetrafficstat.FieldTotalDown] = struct{}{}
+}
+
+// TotalDownCleared returns if the "total_down" field was cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) TotalDownCleared() bool {
+	_, ok := m.clearedFields[interfacetrafficstat.FieldTotalDown]
+	return ok
+}
+
+// ResetTotalDown resets all changes to the "total_down" field.
+func (m *InterfaceTrafficStatMutation) ResetTotalDown() {
+	m.total_down = nil
+	m.addtotal_down = nil
+	delete(m.clearedFields, interfacetrafficstat.FieldTotalDown)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *InterfaceTrafficStatMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[interfacetrafficstat.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *InterfaceTrafficStatMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *InterfaceTrafficStatMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *InterfaceTrafficStatMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the InterfaceTrafficStatMutation builder.
+func (m *InterfaceTrafficStatMutation) Where(ps ...predicate.InterfaceTrafficStat) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InterfaceTrafficStatMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InterfaceTrafficStatMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.InterfaceTrafficStat, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InterfaceTrafficStatMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InterfaceTrafficStatMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (InterfaceTrafficStat).
+func (m *InterfaceTrafficStatMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InterfaceTrafficStatMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, interfacetrafficstat.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, interfacetrafficstat.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, interfacetrafficstat.FieldAccountID)
+	}
+	if m._interface != nil {
+		fields = append(fields, interfacetrafficstat.FieldInterface)
+	}
+	if m.ip_addr != nil {
+		fields = append(fields, interfacetrafficstat.FieldIPAddr)
+	}
+	if m.connect_num != nil {
+		fields = append(fields, interfacetrafficstat.FieldConnectNum)
+	}
+	if m.total_up != nil {
+		fields = append(fields, interfacetrafficstat.FieldTotalUp)
+	}
+	if m.total_down != nil {
+		fields = append(fields, interfacetrafficstat.FieldTotalDown)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InterfaceTrafficStatMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case interfacetrafficstat.FieldCreatedAt:
+		return m.CreatedAt()
+	case interfacetrafficstat.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case interfacetrafficstat.FieldAccountID:
+		return m.AccountID()
+	case interfacetrafficstat.FieldInterface:
+		return m.Interface()
+	case interfacetrafficstat.FieldIPAddr:
+		return m.IPAddr()
+	case interfacetrafficstat.FieldConnectNum:
+		return m.ConnectNum()
+	case interfacetrafficstat.FieldTotalUp:
+		return m.TotalUp()
+	case interfacetrafficstat.FieldTotalDown:
+		return m.TotalDown()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InterfaceTrafficStatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case interfacetrafficstat.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case interfacetrafficstat.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case interfacetrafficstat.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case interfacetrafficstat.FieldInterface:
+		return m.OldInterface(ctx)
+	case interfacetrafficstat.FieldIPAddr:
+		return m.OldIPAddr(ctx)
+	case interfacetrafficstat.FieldConnectNum:
+		return m.OldConnectNum(ctx)
+	case interfacetrafficstat.FieldTotalUp:
+		return m.OldTotalUp(ctx)
+	case interfacetrafficstat.FieldTotalDown:
+		return m.OldTotalDown(ctx)
+	}
+	return nil, fmt.Errorf("unknown InterfaceTrafficStat field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InterfaceTrafficStatMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case interfacetrafficstat.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case interfacetrafficstat.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case interfacetrafficstat.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case interfacetrafficstat.FieldInterface:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInterface(v)
+		return nil
+	case interfacetrafficstat.FieldIPAddr:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIPAddr(v)
+		return nil
+	case interfacetrafficstat.FieldConnectNum:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectNum(v)
+		return nil
+	case interfacetrafficstat.FieldTotalUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUp(v)
+		return nil
+	case interfacetrafficstat.FieldTotalDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDown(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InterfaceTrafficStat field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InterfaceTrafficStatMutation) AddedFields() []string {
+	var fields []string
+	if m.addconnect_num != nil {
+		fields = append(fields, interfacetrafficstat.FieldConnectNum)
+	}
+	if m.addtotal_up != nil {
+		fields = append(fields, interfacetrafficstat.FieldTotalUp)
+	}
+	if m.addtotal_down != nil {
+		fields = append(fields, interfacetrafficstat.FieldTotalDown)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InterfaceTrafficStatMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case interfacetrafficstat.FieldConnectNum:
+		return m.AddedConnectNum()
+	case interfacetrafficstat.FieldTotalUp:
+		return m.AddedTotalUp()
+	case interfacetrafficstat.FieldTotalDown:
+		return m.AddedTotalDown()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InterfaceTrafficStatMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case interfacetrafficstat.FieldConnectNum:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnectNum(v)
+		return nil
+	case interfacetrafficstat.FieldTotalUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUp(v)
+		return nil
+	case interfacetrafficstat.FieldTotalDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDown(v)
+		return nil
+	}
+	return fmt.Errorf("unknown InterfaceTrafficStat numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InterfaceTrafficStatMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(interfacetrafficstat.FieldIPAddr) {
+		fields = append(fields, interfacetrafficstat.FieldIPAddr)
+	}
+	if m.FieldCleared(interfacetrafficstat.FieldConnectNum) {
+		fields = append(fields, interfacetrafficstat.FieldConnectNum)
+	}
+	if m.FieldCleared(interfacetrafficstat.FieldTotalUp) {
+		fields = append(fields, interfacetrafficstat.FieldTotalUp)
+	}
+	if m.FieldCleared(interfacetrafficstat.FieldTotalDown) {
+		fields = append(fields, interfacetrafficstat.FieldTotalDown)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InterfaceTrafficStatMutation) ClearField(name string) error {
+	switch name {
+	case interfacetrafficstat.FieldIPAddr:
+		m.ClearIPAddr()
+		return nil
+	case interfacetrafficstat.FieldConnectNum:
+		m.ClearConnectNum()
+		return nil
+	case interfacetrafficstat.FieldTotalUp:
+		m.ClearTotalUp()
+		return nil
+	case interfacetrafficstat.FieldTotalDown:
+		m.ClearTotalDown()
+		return nil
+	}
+	return fmt.Errorf("unknown InterfaceTrafficStat nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InterfaceTrafficStatMutation) ResetField(name string) error {
+	switch name {
+	case interfacetrafficstat.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case interfacetrafficstat.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case interfacetrafficstat.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case interfacetrafficstat.FieldInterface:
+		m.ResetInterface()
+		return nil
+	case interfacetrafficstat.FieldIPAddr:
+		m.ResetIPAddr()
+		return nil
+	case interfacetrafficstat.FieldConnectNum:
+		m.ResetConnectNum()
+		return nil
+	case interfacetrafficstat.FieldTotalUp:
+		m.ResetTotalUp()
+		return nil
+	case interfacetrafficstat.FieldTotalDown:
+		m.ResetTotalDown()
+		return nil
+	}
+	return fmt.Errorf("unknown InterfaceTrafficStat field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InterfaceTrafficStatMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, interfacetrafficstat.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InterfaceTrafficStatMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case interfacetrafficstat.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InterfaceTrafficStatMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InterfaceTrafficStatMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, interfacetrafficstat.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InterfaceTrafficStatMutation) EdgeCleared(name string) bool {
+	switch name {
+	case interfacetrafficstat.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InterfaceTrafficStatMutation) ClearEdge(name string) error {
+	switch name {
+	case interfacetrafficstat.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown InterfaceTrafficStat unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InterfaceTrafficStatMutation) ResetEdge(name string) error {
+	switch name {
+	case interfacetrafficstat.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown InterfaceTrafficStat edge %s", name)
+}
+
+// Ipv6TrafficStatMutation represents an operation that mutates the Ipv6TrafficStat nodes in the graph.
+type Ipv6TrafficStatMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *uint64
+	created_at        *time.Time
+	updated_at        *time.Time
+	_interface        *string
+	conn              *int
+	addconn           *int
+	total_upload      *int64
+	addtotal_upload   *int64
+	total_download    *int64
+	addtotal_download *int64
+	clearedFields     map[string]struct{}
+	account           *uint64
+	clearedaccount    bool
+	done              bool
+	oldValue          func(context.Context) (*Ipv6TrafficStat, error)
+	predicates        []predicate.Ipv6TrafficStat
+}
+
+var _ ent.Mutation = (*Ipv6TrafficStatMutation)(nil)
+
+// ipv6trafficstatOption allows management of the mutation configuration using functional options.
+type ipv6trafficstatOption func(*Ipv6TrafficStatMutation)
+
+// newIpv6TrafficStatMutation creates new mutation for the Ipv6TrafficStat entity.
+func newIpv6TrafficStatMutation(c config, op Op, opts ...ipv6trafficstatOption) *Ipv6TrafficStatMutation {
+	m := &Ipv6TrafficStatMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeIpv6TrafficStat,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withIpv6TrafficStatID sets the ID field of the mutation.
+func withIpv6TrafficStatID(id uint64) ipv6trafficstatOption {
+	return func(m *Ipv6TrafficStatMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Ipv6TrafficStat
+		)
+		m.oldValue = func(ctx context.Context) (*Ipv6TrafficStat, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Ipv6TrafficStat.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIpv6TrafficStat sets the old Ipv6TrafficStat of the mutation.
+func withIpv6TrafficStat(node *Ipv6TrafficStat) ipv6trafficstatOption {
+	return func(m *Ipv6TrafficStatMutation) {
+		m.oldValue = func(context.Context) (*Ipv6TrafficStat, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m Ipv6TrafficStatMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m Ipv6TrafficStatMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Ipv6TrafficStat entities.
+func (m *Ipv6TrafficStatMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *Ipv6TrafficStatMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *Ipv6TrafficStatMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Ipv6TrafficStat.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *Ipv6TrafficStatMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *Ipv6TrafficStatMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *Ipv6TrafficStatMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *Ipv6TrafficStatMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *Ipv6TrafficStatMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *Ipv6TrafficStatMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *Ipv6TrafficStatMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *Ipv6TrafficStatMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *Ipv6TrafficStatMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetInterface sets the "interface" field.
+func (m *Ipv6TrafficStatMutation) SetInterface(s string) {
+	m._interface = &s
+}
+
+// Interface returns the value of the "interface" field in the mutation.
+func (m *Ipv6TrafficStatMutation) Interface() (r string, exists bool) {
+	v := m._interface
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInterface returns the old "interface" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldInterface(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInterface requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInterface: %w", err)
+	}
+	return oldValue.Interface, nil
+}
+
+// ResetInterface resets all changes to the "interface" field.
+func (m *Ipv6TrafficStatMutation) ResetInterface() {
+	m._interface = nil
+}
+
+// SetConn sets the "conn" field.
+func (m *Ipv6TrafficStatMutation) SetConn(i int) {
+	m.conn = &i
+	m.addconn = nil
+}
+
+// Conn returns the value of the "conn" field in the mutation.
+func (m *Ipv6TrafficStatMutation) Conn() (r int, exists bool) {
+	v := m.conn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConn returns the old "conn" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldConn(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConn: %w", err)
+	}
+	return oldValue.Conn, nil
+}
+
+// AddConn adds i to the "conn" field.
+func (m *Ipv6TrafficStatMutation) AddConn(i int) {
+	if m.addconn != nil {
+		*m.addconn += i
+	} else {
+		m.addconn = &i
+	}
+}
+
+// AddedConn returns the value that was added to the "conn" field in this mutation.
+func (m *Ipv6TrafficStatMutation) AddedConn() (r int, exists bool) {
+	v := m.addconn
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConn clears the value of the "conn" field.
+func (m *Ipv6TrafficStatMutation) ClearConn() {
+	m.conn = nil
+	m.addconn = nil
+	m.clearedFields[ipv6trafficstat.FieldConn] = struct{}{}
+}
+
+// ConnCleared returns if the "conn" field was cleared in this mutation.
+func (m *Ipv6TrafficStatMutation) ConnCleared() bool {
+	_, ok := m.clearedFields[ipv6trafficstat.FieldConn]
+	return ok
+}
+
+// ResetConn resets all changes to the "conn" field.
+func (m *Ipv6TrafficStatMutation) ResetConn() {
+	m.conn = nil
+	m.addconn = nil
+	delete(m.clearedFields, ipv6trafficstat.FieldConn)
+}
+
+// SetTotalUpload sets the "total_upload" field.
+func (m *Ipv6TrafficStatMutation) SetTotalUpload(i int64) {
+	m.total_upload = &i
+	m.addtotal_upload = nil
+}
+
+// TotalUpload returns the value of the "total_upload" field in the mutation.
+func (m *Ipv6TrafficStatMutation) TotalUpload() (r int64, exists bool) {
+	v := m.total_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpload returns the old "total_upload" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldTotalUpload(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpload: %w", err)
+	}
+	return oldValue.TotalUpload, nil
+}
+
+// AddTotalUpload adds i to the "total_upload" field.
+func (m *Ipv6TrafficStatMutation) AddTotalUpload(i int64) {
+	if m.addtotal_upload != nil {
+		*m.addtotal_upload += i
+	} else {
+		m.addtotal_upload = &i
+	}
+}
+
+// AddedTotalUpload returns the value that was added to the "total_upload" field in this mutation.
+func (m *Ipv6TrafficStatMutation) AddedTotalUpload() (r int64, exists bool) {
+	v := m.addtotal_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotalUpload clears the value of the "total_upload" field.
+func (m *Ipv6TrafficStatMutation) ClearTotalUpload() {
+	m.total_upload = nil
+	m.addtotal_upload = nil
+	m.clearedFields[ipv6trafficstat.FieldTotalUpload] = struct{}{}
+}
+
+// TotalUploadCleared returns if the "total_upload" field was cleared in this mutation.
+func (m *Ipv6TrafficStatMutation) TotalUploadCleared() bool {
+	_, ok := m.clearedFields[ipv6trafficstat.FieldTotalUpload]
+	return ok
+}
+
+// ResetTotalUpload resets all changes to the "total_upload" field.
+func (m *Ipv6TrafficStatMutation) ResetTotalUpload() {
+	m.total_upload = nil
+	m.addtotal_upload = nil
+	delete(m.clearedFields, ipv6trafficstat.FieldTotalUpload)
+}
+
+// SetTotalDownload sets the "total_download" field.
+func (m *Ipv6TrafficStatMutation) SetTotalDownload(i int64) {
+	m.total_download = &i
+	m.addtotal_download = nil
+}
+
+// TotalDownload returns the value of the "total_download" field in the mutation.
+func (m *Ipv6TrafficStatMutation) TotalDownload() (r int64, exists bool) {
+	v := m.total_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownload returns the old "total_download" field's value of the Ipv6TrafficStat entity.
+// If the Ipv6TrafficStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6TrafficStatMutation) OldTotalDownload(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownload: %w", err)
+	}
+	return oldValue.TotalDownload, nil
+}
+
+// AddTotalDownload adds i to the "total_download" field.
+func (m *Ipv6TrafficStatMutation) AddTotalDownload(i int64) {
+	if m.addtotal_download != nil {
+		*m.addtotal_download += i
+	} else {
+		m.addtotal_download = &i
+	}
+}
+
+// AddedTotalDownload returns the value that was added to the "total_download" field in this mutation.
+func (m *Ipv6TrafficStatMutation) AddedTotalDownload() (r int64, exists bool) {
+	v := m.addtotal_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotalDownload clears the value of the "total_download" field.
+func (m *Ipv6TrafficStatMutation) ClearTotalDownload() {
+	m.total_download = nil
+	m.addtotal_download = nil
+	m.clearedFields[ipv6trafficstat.FieldTotalDownload] = struct{}{}
+}
+
+// TotalDownloadCleared returns if the "total_download" field was cleared in this mutation.
+func (m *Ipv6TrafficStatMutation) TotalDownloadCleared() bool {
+	_, ok := m.clearedFields[ipv6trafficstat.FieldTotalDownload]
+	return ok
+}
+
+// ResetTotalDownload resets all changes to the "total_download" field.
+func (m *Ipv6TrafficStatMutation) ResetTotalDownload() {
+	m.total_download = nil
+	m.addtotal_download = nil
+	delete(m.clearedFields, ipv6trafficstat.FieldTotalDownload)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *Ipv6TrafficStatMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[ipv6trafficstat.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *Ipv6TrafficStatMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *Ipv6TrafficStatMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *Ipv6TrafficStatMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the Ipv6TrafficStatMutation builder.
+func (m *Ipv6TrafficStatMutation) Where(ps ...predicate.Ipv6TrafficStat) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the Ipv6TrafficStatMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *Ipv6TrafficStatMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Ipv6TrafficStat, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *Ipv6TrafficStatMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *Ipv6TrafficStatMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Ipv6TrafficStat).
+func (m *Ipv6TrafficStatMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *Ipv6TrafficStatMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, ipv6trafficstat.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ipv6trafficstat.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, ipv6trafficstat.FieldAccountID)
+	}
+	if m._interface != nil {
+		fields = append(fields, ipv6trafficstat.FieldInterface)
+	}
+	if m.conn != nil {
+		fields = append(fields, ipv6trafficstat.FieldConn)
+	}
+	if m.total_upload != nil {
+		fields = append(fields, ipv6trafficstat.FieldTotalUpload)
+	}
+	if m.total_download != nil {
+		fields = append(fields, ipv6trafficstat.FieldTotalDownload)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *Ipv6TrafficStatMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ipv6trafficstat.FieldCreatedAt:
+		return m.CreatedAt()
+	case ipv6trafficstat.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ipv6trafficstat.FieldAccountID:
+		return m.AccountID()
+	case ipv6trafficstat.FieldInterface:
+		return m.Interface()
+	case ipv6trafficstat.FieldConn:
+		return m.Conn()
+	case ipv6trafficstat.FieldTotalUpload:
+		return m.TotalUpload()
+	case ipv6trafficstat.FieldTotalDownload:
+		return m.TotalDownload()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *Ipv6TrafficStatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ipv6trafficstat.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ipv6trafficstat.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ipv6trafficstat.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case ipv6trafficstat.FieldInterface:
+		return m.OldInterface(ctx)
+	case ipv6trafficstat.FieldConn:
+		return m.OldConn(ctx)
+	case ipv6trafficstat.FieldTotalUpload:
+		return m.OldTotalUpload(ctx)
+	case ipv6trafficstat.FieldTotalDownload:
+		return m.OldTotalDownload(ctx)
+	}
+	return nil, fmt.Errorf("unknown Ipv6TrafficStat field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *Ipv6TrafficStatMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ipv6trafficstat.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ipv6trafficstat.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ipv6trafficstat.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case ipv6trafficstat.FieldInterface:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInterface(v)
+		return nil
+	case ipv6trafficstat.FieldConn:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConn(v)
+		return nil
+	case ipv6trafficstat.FieldTotalUpload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpload(v)
+		return nil
+	case ipv6trafficstat.FieldTotalDownload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownload(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Ipv6TrafficStat field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *Ipv6TrafficStatMutation) AddedFields() []string {
+	var fields []string
+	if m.addconn != nil {
+		fields = append(fields, ipv6trafficstat.FieldConn)
+	}
+	if m.addtotal_upload != nil {
+		fields = append(fields, ipv6trafficstat.FieldTotalUpload)
+	}
+	if m.addtotal_download != nil {
+		fields = append(fields, ipv6trafficstat.FieldTotalDownload)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *Ipv6TrafficStatMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case ipv6trafficstat.FieldConn:
+		return m.AddedConn()
+	case ipv6trafficstat.FieldTotalUpload:
+		return m.AddedTotalUpload()
+	case ipv6trafficstat.FieldTotalDownload:
+		return m.AddedTotalDownload()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *Ipv6TrafficStatMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case ipv6trafficstat.FieldConn:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConn(v)
+		return nil
+	case ipv6trafficstat.FieldTotalUpload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUpload(v)
+		return nil
+	case ipv6trafficstat.FieldTotalDownload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDownload(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Ipv6TrafficStat numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *Ipv6TrafficStatMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ipv6trafficstat.FieldConn) {
+		fields = append(fields, ipv6trafficstat.FieldConn)
+	}
+	if m.FieldCleared(ipv6trafficstat.FieldTotalUpload) {
+		fields = append(fields, ipv6trafficstat.FieldTotalUpload)
+	}
+	if m.FieldCleared(ipv6trafficstat.FieldTotalDownload) {
+		fields = append(fields, ipv6trafficstat.FieldTotalDownload)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *Ipv6TrafficStatMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *Ipv6TrafficStatMutation) ClearField(name string) error {
+	switch name {
+	case ipv6trafficstat.FieldConn:
+		m.ClearConn()
+		return nil
+	case ipv6trafficstat.FieldTotalUpload:
+		m.ClearTotalUpload()
+		return nil
+	case ipv6trafficstat.FieldTotalDownload:
+		m.ClearTotalDownload()
+		return nil
+	}
+	return fmt.Errorf("unknown Ipv6TrafficStat nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *Ipv6TrafficStatMutation) ResetField(name string) error {
+	switch name {
+	case ipv6trafficstat.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ipv6trafficstat.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ipv6trafficstat.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case ipv6trafficstat.FieldInterface:
+		m.ResetInterface()
+		return nil
+	case ipv6trafficstat.FieldConn:
+		m.ResetConn()
+		return nil
+	case ipv6trafficstat.FieldTotalUpload:
+		m.ResetTotalUpload()
+		return nil
+	case ipv6trafficstat.FieldTotalDownload:
+		m.ResetTotalDownload()
+		return nil
+	}
+	return fmt.Errorf("unknown Ipv6TrafficStat field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *Ipv6TrafficStatMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, ipv6trafficstat.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *Ipv6TrafficStatMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case ipv6trafficstat.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *Ipv6TrafficStatMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *Ipv6TrafficStatMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *Ipv6TrafficStatMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, ipv6trafficstat.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *Ipv6TrafficStatMutation) EdgeCleared(name string) bool {
+	switch name {
+	case ipv6trafficstat.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *Ipv6TrafficStatMutation) ClearEdge(name string) error {
+	switch name {
+	case ipv6trafficstat.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown Ipv6TrafficStat unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *Ipv6TrafficStatMutation) ResetEdge(name string) error {
+	switch name {
+	case ipv6trafficstat.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown Ipv6TrafficStat edge %s", name)
 }
 
 // NetInterfaceMutation represents an operation that mutates the NetInterface nodes in the graph.

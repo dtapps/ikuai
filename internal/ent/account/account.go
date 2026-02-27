@@ -30,6 +30,10 @@ const (
 	FieldRemark = "remark"
 	// EdgeWanInterfaces holds the string denoting the wan_interfaces edge name in mutations.
 	EdgeWanInterfaces = "wan_interfaces"
+	// EdgeInterfaceTrafficStats holds the string denoting the interface_traffic_stats edge name in mutations.
+	EdgeInterfaceTrafficStats = "interface_traffic_stats"
+	// EdgeIpv6TrafficStats holds the string denoting the ipv6_traffic_stats edge name in mutations.
+	EdgeIpv6TrafficStats = "ipv6_traffic_stats"
 	// Table holds the table name of the account in the database.
 	Table = "account"
 	// WanInterfacesTable is the table that holds the wan_interfaces relation/edge.
@@ -39,6 +43,20 @@ const (
 	WanInterfacesInverseTable = "wan_interface"
 	// WanInterfacesColumn is the table column denoting the wan_interfaces relation/edge.
 	WanInterfacesColumn = "account_id"
+	// InterfaceTrafficStatsTable is the table that holds the interface_traffic_stats relation/edge.
+	InterfaceTrafficStatsTable = "interface_traffic_stat"
+	// InterfaceTrafficStatsInverseTable is the table name for the InterfaceTrafficStat entity.
+	// It exists in this package in order to avoid circular dependency with the "interfacetrafficstat" package.
+	InterfaceTrafficStatsInverseTable = "interface_traffic_stat"
+	// InterfaceTrafficStatsColumn is the table column denoting the interface_traffic_stats relation/edge.
+	InterfaceTrafficStatsColumn = "account_id"
+	// Ipv6TrafficStatsTable is the table that holds the ipv6_traffic_stats relation/edge.
+	Ipv6TrafficStatsTable = "ipv6_traffic_stat"
+	// Ipv6TrafficStatsInverseTable is the table name for the Ipv6TrafficStat entity.
+	// It exists in this package in order to avoid circular dependency with the "ipv6trafficstat" package.
+	Ipv6TrafficStatsInverseTable = "ipv6_traffic_stat"
+	// Ipv6TrafficStatsColumn is the table column denoting the ipv6_traffic_stats relation/edge.
+	Ipv6TrafficStatsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -142,10 +160,52 @@ func ByWanInterfaces(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newWanInterfacesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByInterfaceTrafficStatsCount orders the results by interface_traffic_stats count.
+func ByInterfaceTrafficStatsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newInterfaceTrafficStatsStep(), opts...)
+	}
+}
+
+// ByInterfaceTrafficStats orders the results by interface_traffic_stats terms.
+func ByInterfaceTrafficStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newInterfaceTrafficStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByIpv6TrafficStatsCount orders the results by ipv6_traffic_stats count.
+func ByIpv6TrafficStatsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newIpv6TrafficStatsStep(), opts...)
+	}
+}
+
+// ByIpv6TrafficStats orders the results by ipv6_traffic_stats terms.
+func ByIpv6TrafficStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newIpv6TrafficStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWanInterfacesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WanInterfacesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, WanInterfacesTable, WanInterfacesColumn),
+	)
+}
+func newInterfaceTrafficStatsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(InterfaceTrafficStatsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, InterfaceTrafficStatsTable, InterfaceTrafficStatsColumn),
+	)
+}
+func newIpv6TrafficStatsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(Ipv6TrafficStatsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, Ipv6TrafficStatsTable, Ipv6TrafficStatsColumn),
 	)
 }

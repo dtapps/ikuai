@@ -3,6 +3,8 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/interfacetrafficstat"
+	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/waninterface"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
@@ -46,7 +48,19 @@ func StartSync(ctx context.Context) (err error) {
 			}
 
 			// 记录WAN接口
-			err = RecordWANInterface(egCtx, account, ikuaiClient)
+			err = RecordWanInterface(egCtx, account, ikuaiClient)
+			if err != nil {
+				return err
+			}
+
+			// 线路监控 线路监控
+			err = RecordInterfaceTrafficStats(egCtx, account, ikuaiClient)
+			if err != nil {
+				return err
+			}
+
+			// 线路监控 IPv6线路详情
+			err = RecordIpv6TrafficStat(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -63,7 +77,7 @@ func StartSync(ctx context.Context) (err error) {
 }
 
 // 记录WAN接口
-func RecordWANInterface(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+func RecordWanInterface(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	// 获取WAN列表
 	wanList, err := ikuaiClient.GetWANList(ctx)
@@ -120,7 +134,7 @@ func RecordWANInterface(ctx context.Context, account *ent.Account, ikuaiClient *
 
 			if currentTotal < persistedTotal {
 				newTotal = persistedTotal + currentTotal
-				slog.DebugContext(ctx, "检测到重启，保留历史累计",
+				slog.DebugContext(ctx, "检测到重启，保留 Total 累计",
 					slog.String("interface", wanInfo.WanStat.Interface),
 					slog.Int64("persistedTotal", persistedTotal),
 					slog.Int64("currentTotal", currentTotal),
@@ -143,6 +157,166 @@ func RecordWANInterface(ctx context.Context, account *ent.Account, ikuaiClient *
 				SetIsp(wanInfo.WanStat.Isp).
 				SetRtt(cast.ToFloat64(wanInfo.WanStat.Rtt)).
 				SetTotal(newTotal).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// 线路监控 线路监控
+func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+
+	// 线路监控 线路监控
+	lineMonitoring, err := ikuaiClient.GetLineMonitoring(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range lineMonitoring.IfaceStream {
+
+		// 查询
+		interfaceTrafficStats, err := account.QueryInterfaceTrafficStats().
+			Where(interfacetrafficstat.InterfaceEQ(item.Interface)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建
+			err = global.GvaEntDb.InterfaceTrafficStat.Create().
+				SetAccountID(account.ID).
+				SetInterface(item.Interface).
+				SetIPAddr(item.IpAddr).
+				SetConnectNum(cast.ToInt(item.ConnectNum)).
+				SetTotalUp(cast.ToInt64(item.TotalUp)).
+				SetTotalDown(cast.ToInt64(item.TotalDown)).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 处理累计
+			persistedTotalUp := interfaceTrafficStats.TotalUp
+			currentTotalUp := cast.ToInt64(item.TotalUp)
+			var newTotalUp int64
+
+			if currentTotalUp < persistedTotalUp {
+				newTotalUp = persistedTotalUp + currentTotalUp
+				slog.DebugContext(ctx, "检测到重启，保留 TotalUp 累计",
+					slog.String("interface", item.Interface),
+					slog.Int64("persistedTotalUp", persistedTotalUp),
+					slog.Int64("currentTotalUp", currentTotalUp),
+					slog.Int64("newTotalUp", newTotalUp),
+				)
+			} else {
+				newTotalUp = currentTotalUp
+			}
+
+			persistedTotalDown := interfaceTrafficStats.TotalDown
+			currentTotalDown := cast.ToInt64(item.TotalDown)
+			var newTotalDown int64
+
+			if currentTotalDown < persistedTotalDown {
+				newTotalDown = persistedTotalDown + currentTotalDown
+				slog.DebugContext(ctx, "检测到重启，保留 TotalDown 累计",
+					slog.String("interface", item.Interface),
+					slog.Int64("persistedTotalDown", persistedTotalDown),
+					slog.Int64("currentTotalDown", currentTotalDown),
+					slog.Int64("newTotalDown", newTotalDown),
+				)
+			} else {
+				newTotalDown = currentTotalDown
+			}
+
+			// 更新
+			err = global.GvaEntDb.InterfaceTrafficStat.UpdateOne(interfaceTrafficStats).
+				SetIPAddr(item.IpAddr).
+				SetConnectNum(cast.ToInt(item.ConnectNum)).
+				SetTotalUp(newTotalUp).
+				SetTotalDown(newTotalDown).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// 线路监控 IPv6线路详情
+func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+
+	// 线路监控 IPv6线路详情
+	ipv6LineMonitoring, err := ikuaiClient.GetIPv6LineMonitoring(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range ipv6LineMonitoring.Data {
+
+		// 查询
+		ipv6TrafficStats, err := account.QueryIpv6TrafficStats().
+			Where(ipv6trafficstat.InterfaceEQ(item.Interface)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建
+			err = global.GvaEntDb.Ipv6TrafficStat.Create().
+				SetAccountID(account.ID).
+				SetInterface(item.Interface).
+				SetConn(cast.ToInt(item.Conn)).
+				SetTotalUpload(cast.ToInt64(item.TotalUpload)).
+				SetTotalDownload(cast.ToInt64(item.TotalDownload)).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 处理累计
+			persistedTotalUpload := ipv6TrafficStats.TotalUpload
+			currentTotalUpload := cast.ToInt64(item.TotalUpload)
+			var newTotalUpload int64
+
+			if currentTotalUpload < persistedTotalUpload {
+				newTotalUpload = persistedTotalUpload + currentTotalUpload
+				slog.DebugContext(ctx, "检测到重启，保留 TotalUpload 累计",
+					slog.String("interface", item.Interface),
+					slog.Int64("persistedTotalUpload", persistedTotalUpload),
+					slog.Int64("currentTotalUpload", currentTotalUpload),
+					slog.Int64("newTotalUpload", newTotalUpload),
+				)
+			} else {
+				newTotalUpload = currentTotalUpload
+			}
+
+			persistedTotalDownload := ipv6TrafficStats.TotalDownload
+			currentTotalDownload := cast.ToInt64(item.TotalDownload)
+			var newTotalDownload int64
+
+			if currentTotalDownload < persistedTotalDownload {
+				newTotalDownload = persistedTotalDownload + currentTotalDownload
+				slog.DebugContext(ctx, "检测到重启，保留 TotalDownload 累计",
+					slog.String("interface", item.Interface),
+					slog.Int64("persistedTotalDownload", persistedTotalDownload),
+					slog.Int64("currentTotalDownload", currentTotalDownload),
+					slog.Int64("newTotalDownload", newTotalDownload),
+				)
+			} else {
+				newTotalDownload = currentTotalDownload
+			}
+
+			// 更新
+			err = global.GvaEntDb.Ipv6TrafficStat.UpdateOne(ipv6TrafficStats).
+				SetConn(cast.ToInt(item.Conn)).
+				SetTotalUpload(newTotalUpload).
+				SetTotalDownload(newTotalDownload).
 				Exec(ctx)
 			if err != nil {
 				return err

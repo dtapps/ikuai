@@ -12,6 +12,9 @@ import (
 	"ikuai/internal/ent/migrate"
 
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/interfacestatuscheck"
+	"ikuai/internal/ent/interfacetrafficstat"
+	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/netinterface"
 	"ikuai/internal/ent/waninterface"
 
@@ -30,6 +33,12 @@ type Client struct {
 	Schema *migrate.Schema
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// InterfaceStatusCheck is the client for interacting with the InterfaceStatusCheck builders.
+	InterfaceStatusCheck *InterfaceStatusCheckClient
+	// InterfaceTrafficStat is the client for interacting with the InterfaceTrafficStat builders.
+	InterfaceTrafficStat *InterfaceTrafficStatClient
+	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
+	Ipv6TrafficStat *Ipv6TrafficStatClient
 	// NetInterface is the client for interacting with the NetInterface builders.
 	NetInterface *NetInterfaceClient
 	// WanInterface is the client for interacting with the WanInterface builders.
@@ -46,6 +55,9 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Account = NewAccountClient(c.config)
+	c.InterfaceStatusCheck = NewInterfaceStatusCheckClient(c.config)
+	c.InterfaceTrafficStat = NewInterfaceTrafficStatClient(c.config)
+	c.Ipv6TrafficStat = NewIpv6TrafficStatClient(c.config)
 	c.NetInterface = NewNetInterfaceClient(c.config)
 	c.WanInterface = NewWanInterfaceClient(c.config)
 }
@@ -138,11 +150,14 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		Account:      NewAccountClient(cfg),
-		NetInterface: NewNetInterfaceClient(cfg),
-		WanInterface: NewWanInterfaceClient(cfg),
+		ctx:                  ctx,
+		config:               cfg,
+		Account:              NewAccountClient(cfg),
+		InterfaceStatusCheck: NewInterfaceStatusCheckClient(cfg),
+		InterfaceTrafficStat: NewInterfaceTrafficStatClient(cfg),
+		Ipv6TrafficStat:      NewIpv6TrafficStatClient(cfg),
+		NetInterface:         NewNetInterfaceClient(cfg),
+		WanInterface:         NewWanInterfaceClient(cfg),
 	}, nil
 }
 
@@ -160,11 +175,14 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:          ctx,
-		config:       cfg,
-		Account:      NewAccountClient(cfg),
-		NetInterface: NewNetInterfaceClient(cfg),
-		WanInterface: NewWanInterfaceClient(cfg),
+		ctx:                  ctx,
+		config:               cfg,
+		Account:              NewAccountClient(cfg),
+		InterfaceStatusCheck: NewInterfaceStatusCheckClient(cfg),
+		InterfaceTrafficStat: NewInterfaceTrafficStatClient(cfg),
+		Ipv6TrafficStat:      NewIpv6TrafficStatClient(cfg),
+		NetInterface:         NewNetInterfaceClient(cfg),
+		WanInterface:         NewWanInterfaceClient(cfg),
 	}, nil
 }
 
@@ -193,17 +211,23 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
-	c.Account.Use(hooks...)
-	c.NetInterface.Use(hooks...)
-	c.WanInterface.Use(hooks...)
+	for _, n := range []interface{ Use(...Hook) }{
+		c.Account, c.InterfaceStatusCheck, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
+		c.NetInterface, c.WanInterface,
+	} {
+		n.Use(hooks...)
+	}
 }
 
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
-	c.Account.Intercept(interceptors...)
-	c.NetInterface.Intercept(interceptors...)
-	c.WanInterface.Intercept(interceptors...)
+	for _, n := range []interface{ Intercept(...Interceptor) }{
+		c.Account, c.InterfaceStatusCheck, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
+		c.NetInterface, c.WanInterface,
+	} {
+		n.Intercept(interceptors...)
+	}
 }
 
 // Mutate implements the ent.Mutator interface.
@@ -211,6 +235,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AccountMutation:
 		return c.Account.mutate(ctx, m)
+	case *InterfaceStatusCheckMutation:
+		return c.InterfaceStatusCheck.mutate(ctx, m)
+	case *InterfaceTrafficStatMutation:
+		return c.InterfaceTrafficStat.mutate(ctx, m)
+	case *Ipv6TrafficStatMutation:
+		return c.Ipv6TrafficStat.mutate(ctx, m)
 	case *NetInterfaceMutation:
 		return c.NetInterface.mutate(ctx, m)
 	case *WanInterfaceMutation:
@@ -344,6 +374,38 @@ func (c *AccountClient) QueryWanInterfaces(_m *Account) *WanInterfaceQuery {
 	return query
 }
 
+// QueryInterfaceTrafficStats queries the interface_traffic_stats edge of a Account.
+func (c *AccountClient) QueryInterfaceTrafficStats(_m *Account) *InterfaceTrafficStatQuery {
+	query := (&InterfaceTrafficStatClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(interfacetrafficstat.Table, interfacetrafficstat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.InterfaceTrafficStatsTable, account.InterfaceTrafficStatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIpv6TrafficStats queries the ipv6_traffic_stats edge of a Account.
+func (c *AccountClient) QueryIpv6TrafficStats(_m *Account) *Ipv6TrafficStatQuery {
+	query := (&Ipv6TrafficStatClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(ipv6trafficstat.Table, ipv6trafficstat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.Ipv6TrafficStatsTable, account.Ipv6TrafficStatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *AccountClient) Hooks() []Hook {
 	return c.hooks.Account
@@ -366,6 +428,437 @@ func (c *AccountClient) mutate(ctx context.Context, m *AccountMutation) (Value, 
 		return (&AccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Account mutation op: %q", m.Op())
+	}
+}
+
+// InterfaceStatusCheckClient is a client for the InterfaceStatusCheck schema.
+type InterfaceStatusCheckClient struct {
+	config
+}
+
+// NewInterfaceStatusCheckClient returns a client for the InterfaceStatusCheck from the given config.
+func NewInterfaceStatusCheckClient(c config) *InterfaceStatusCheckClient {
+	return &InterfaceStatusCheckClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `interfacestatuscheck.Hooks(f(g(h())))`.
+func (c *InterfaceStatusCheckClient) Use(hooks ...Hook) {
+	c.hooks.InterfaceStatusCheck = append(c.hooks.InterfaceStatusCheck, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `interfacestatuscheck.Intercept(f(g(h())))`.
+func (c *InterfaceStatusCheckClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InterfaceStatusCheck = append(c.inters.InterfaceStatusCheck, interceptors...)
+}
+
+// Create returns a builder for creating a InterfaceStatusCheck entity.
+func (c *InterfaceStatusCheckClient) Create() *InterfaceStatusCheckCreate {
+	mutation := newInterfaceStatusCheckMutation(c.config, OpCreate)
+	return &InterfaceStatusCheckCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InterfaceStatusCheck entities.
+func (c *InterfaceStatusCheckClient) CreateBulk(builders ...*InterfaceStatusCheckCreate) *InterfaceStatusCheckCreateBulk {
+	return &InterfaceStatusCheckCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InterfaceStatusCheckClient) MapCreateBulk(slice any, setFunc func(*InterfaceStatusCheckCreate, int)) *InterfaceStatusCheckCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InterfaceStatusCheckCreateBulk{err: fmt.Errorf("calling to InterfaceStatusCheckClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InterfaceStatusCheckCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InterfaceStatusCheckCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InterfaceStatusCheck.
+func (c *InterfaceStatusCheckClient) Update() *InterfaceStatusCheckUpdate {
+	mutation := newInterfaceStatusCheckMutation(c.config, OpUpdate)
+	return &InterfaceStatusCheckUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InterfaceStatusCheckClient) UpdateOne(_m *InterfaceStatusCheck) *InterfaceStatusCheckUpdateOne {
+	mutation := newInterfaceStatusCheckMutation(c.config, OpUpdateOne, withInterfaceStatusCheck(_m))
+	return &InterfaceStatusCheckUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InterfaceStatusCheckClient) UpdateOneID(id int) *InterfaceStatusCheckUpdateOne {
+	mutation := newInterfaceStatusCheckMutation(c.config, OpUpdateOne, withInterfaceStatusCheckID(id))
+	return &InterfaceStatusCheckUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InterfaceStatusCheck.
+func (c *InterfaceStatusCheckClient) Delete() *InterfaceStatusCheckDelete {
+	mutation := newInterfaceStatusCheckMutation(c.config, OpDelete)
+	return &InterfaceStatusCheckDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InterfaceStatusCheckClient) DeleteOne(_m *InterfaceStatusCheck) *InterfaceStatusCheckDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InterfaceStatusCheckClient) DeleteOneID(id int) *InterfaceStatusCheckDeleteOne {
+	builder := c.Delete().Where(interfacestatuscheck.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InterfaceStatusCheckDeleteOne{builder}
+}
+
+// Query returns a query builder for InterfaceStatusCheck.
+func (c *InterfaceStatusCheckClient) Query() *InterfaceStatusCheckQuery {
+	return &InterfaceStatusCheckQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInterfaceStatusCheck},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InterfaceStatusCheck entity by its id.
+func (c *InterfaceStatusCheckClient) Get(ctx context.Context, id int) (*InterfaceStatusCheck, error) {
+	return c.Query().Where(interfacestatuscheck.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InterfaceStatusCheckClient) GetX(ctx context.Context, id int) *InterfaceStatusCheck {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *InterfaceStatusCheckClient) Hooks() []Hook {
+	return c.hooks.InterfaceStatusCheck
+}
+
+// Interceptors returns the client interceptors.
+func (c *InterfaceStatusCheckClient) Interceptors() []Interceptor {
+	return c.inters.InterfaceStatusCheck
+}
+
+func (c *InterfaceStatusCheckClient) mutate(ctx context.Context, m *InterfaceStatusCheckMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InterfaceStatusCheckCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InterfaceStatusCheckUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InterfaceStatusCheckUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InterfaceStatusCheckDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InterfaceStatusCheck mutation op: %q", m.Op())
+	}
+}
+
+// InterfaceTrafficStatClient is a client for the InterfaceTrafficStat schema.
+type InterfaceTrafficStatClient struct {
+	config
+}
+
+// NewInterfaceTrafficStatClient returns a client for the InterfaceTrafficStat from the given config.
+func NewInterfaceTrafficStatClient(c config) *InterfaceTrafficStatClient {
+	return &InterfaceTrafficStatClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `interfacetrafficstat.Hooks(f(g(h())))`.
+func (c *InterfaceTrafficStatClient) Use(hooks ...Hook) {
+	c.hooks.InterfaceTrafficStat = append(c.hooks.InterfaceTrafficStat, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `interfacetrafficstat.Intercept(f(g(h())))`.
+func (c *InterfaceTrafficStatClient) Intercept(interceptors ...Interceptor) {
+	c.inters.InterfaceTrafficStat = append(c.inters.InterfaceTrafficStat, interceptors...)
+}
+
+// Create returns a builder for creating a InterfaceTrafficStat entity.
+func (c *InterfaceTrafficStatClient) Create() *InterfaceTrafficStatCreate {
+	mutation := newInterfaceTrafficStatMutation(c.config, OpCreate)
+	return &InterfaceTrafficStatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of InterfaceTrafficStat entities.
+func (c *InterfaceTrafficStatClient) CreateBulk(builders ...*InterfaceTrafficStatCreate) *InterfaceTrafficStatCreateBulk {
+	return &InterfaceTrafficStatCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *InterfaceTrafficStatClient) MapCreateBulk(slice any, setFunc func(*InterfaceTrafficStatCreate, int)) *InterfaceTrafficStatCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &InterfaceTrafficStatCreateBulk{err: fmt.Errorf("calling to InterfaceTrafficStatClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*InterfaceTrafficStatCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &InterfaceTrafficStatCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for InterfaceTrafficStat.
+func (c *InterfaceTrafficStatClient) Update() *InterfaceTrafficStatUpdate {
+	mutation := newInterfaceTrafficStatMutation(c.config, OpUpdate)
+	return &InterfaceTrafficStatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *InterfaceTrafficStatClient) UpdateOne(_m *InterfaceTrafficStat) *InterfaceTrafficStatUpdateOne {
+	mutation := newInterfaceTrafficStatMutation(c.config, OpUpdateOne, withInterfaceTrafficStat(_m))
+	return &InterfaceTrafficStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *InterfaceTrafficStatClient) UpdateOneID(id uint64) *InterfaceTrafficStatUpdateOne {
+	mutation := newInterfaceTrafficStatMutation(c.config, OpUpdateOne, withInterfaceTrafficStatID(id))
+	return &InterfaceTrafficStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for InterfaceTrafficStat.
+func (c *InterfaceTrafficStatClient) Delete() *InterfaceTrafficStatDelete {
+	mutation := newInterfaceTrafficStatMutation(c.config, OpDelete)
+	return &InterfaceTrafficStatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *InterfaceTrafficStatClient) DeleteOne(_m *InterfaceTrafficStat) *InterfaceTrafficStatDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *InterfaceTrafficStatClient) DeleteOneID(id uint64) *InterfaceTrafficStatDeleteOne {
+	builder := c.Delete().Where(interfacetrafficstat.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &InterfaceTrafficStatDeleteOne{builder}
+}
+
+// Query returns a query builder for InterfaceTrafficStat.
+func (c *InterfaceTrafficStatClient) Query() *InterfaceTrafficStatQuery {
+	return &InterfaceTrafficStatQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeInterfaceTrafficStat},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a InterfaceTrafficStat entity by its id.
+func (c *InterfaceTrafficStatClient) Get(ctx context.Context, id uint64) (*InterfaceTrafficStat, error) {
+	return c.Query().Where(interfacetrafficstat.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *InterfaceTrafficStatClient) GetX(ctx context.Context, id uint64) *InterfaceTrafficStat {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a InterfaceTrafficStat.
+func (c *InterfaceTrafficStatClient) QueryAccount(_m *InterfaceTrafficStat) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(interfacetrafficstat.Table, interfacetrafficstat.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, interfacetrafficstat.AccountTable, interfacetrafficstat.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *InterfaceTrafficStatClient) Hooks() []Hook {
+	return c.hooks.InterfaceTrafficStat
+}
+
+// Interceptors returns the client interceptors.
+func (c *InterfaceTrafficStatClient) Interceptors() []Interceptor {
+	return c.inters.InterfaceTrafficStat
+}
+
+func (c *InterfaceTrafficStatClient) mutate(ctx context.Context, m *InterfaceTrafficStatMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&InterfaceTrafficStatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&InterfaceTrafficStatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&InterfaceTrafficStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&InterfaceTrafficStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown InterfaceTrafficStat mutation op: %q", m.Op())
+	}
+}
+
+// Ipv6TrafficStatClient is a client for the Ipv6TrafficStat schema.
+type Ipv6TrafficStatClient struct {
+	config
+}
+
+// NewIpv6TrafficStatClient returns a client for the Ipv6TrafficStat from the given config.
+func NewIpv6TrafficStatClient(c config) *Ipv6TrafficStatClient {
+	return &Ipv6TrafficStatClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ipv6trafficstat.Hooks(f(g(h())))`.
+func (c *Ipv6TrafficStatClient) Use(hooks ...Hook) {
+	c.hooks.Ipv6TrafficStat = append(c.hooks.Ipv6TrafficStat, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ipv6trafficstat.Intercept(f(g(h())))`.
+func (c *Ipv6TrafficStatClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Ipv6TrafficStat = append(c.inters.Ipv6TrafficStat, interceptors...)
+}
+
+// Create returns a builder for creating a Ipv6TrafficStat entity.
+func (c *Ipv6TrafficStatClient) Create() *Ipv6TrafficStatCreate {
+	mutation := newIpv6TrafficStatMutation(c.config, OpCreate)
+	return &Ipv6TrafficStatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Ipv6TrafficStat entities.
+func (c *Ipv6TrafficStatClient) CreateBulk(builders ...*Ipv6TrafficStatCreate) *Ipv6TrafficStatCreateBulk {
+	return &Ipv6TrafficStatCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *Ipv6TrafficStatClient) MapCreateBulk(slice any, setFunc func(*Ipv6TrafficStatCreate, int)) *Ipv6TrafficStatCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &Ipv6TrafficStatCreateBulk{err: fmt.Errorf("calling to Ipv6TrafficStatClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*Ipv6TrafficStatCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &Ipv6TrafficStatCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Ipv6TrafficStat.
+func (c *Ipv6TrafficStatClient) Update() *Ipv6TrafficStatUpdate {
+	mutation := newIpv6TrafficStatMutation(c.config, OpUpdate)
+	return &Ipv6TrafficStatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *Ipv6TrafficStatClient) UpdateOne(_m *Ipv6TrafficStat) *Ipv6TrafficStatUpdateOne {
+	mutation := newIpv6TrafficStatMutation(c.config, OpUpdateOne, withIpv6TrafficStat(_m))
+	return &Ipv6TrafficStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *Ipv6TrafficStatClient) UpdateOneID(id uint64) *Ipv6TrafficStatUpdateOne {
+	mutation := newIpv6TrafficStatMutation(c.config, OpUpdateOne, withIpv6TrafficStatID(id))
+	return &Ipv6TrafficStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Ipv6TrafficStat.
+func (c *Ipv6TrafficStatClient) Delete() *Ipv6TrafficStatDelete {
+	mutation := newIpv6TrafficStatMutation(c.config, OpDelete)
+	return &Ipv6TrafficStatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *Ipv6TrafficStatClient) DeleteOne(_m *Ipv6TrafficStat) *Ipv6TrafficStatDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *Ipv6TrafficStatClient) DeleteOneID(id uint64) *Ipv6TrafficStatDeleteOne {
+	builder := c.Delete().Where(ipv6trafficstat.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &Ipv6TrafficStatDeleteOne{builder}
+}
+
+// Query returns a query builder for Ipv6TrafficStat.
+func (c *Ipv6TrafficStatClient) Query() *Ipv6TrafficStatQuery {
+	return &Ipv6TrafficStatQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIpv6TrafficStat},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Ipv6TrafficStat entity by its id.
+func (c *Ipv6TrafficStatClient) Get(ctx context.Context, id uint64) (*Ipv6TrafficStat, error) {
+	return c.Query().Where(ipv6trafficstat.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *Ipv6TrafficStatClient) GetX(ctx context.Context, id uint64) *Ipv6TrafficStat {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a Ipv6TrafficStat.
+func (c *Ipv6TrafficStatClient) QueryAccount(_m *Ipv6TrafficStat) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ipv6trafficstat.Table, ipv6trafficstat.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ipv6trafficstat.AccountTable, ipv6trafficstat.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *Ipv6TrafficStatClient) Hooks() []Hook {
+	return c.hooks.Ipv6TrafficStat
+}
+
+// Interceptors returns the client interceptors.
+func (c *Ipv6TrafficStatClient) Interceptors() []Interceptor {
+	return c.inters.Ipv6TrafficStat
+}
+
+func (c *Ipv6TrafficStatClient) mutate(ctx context.Context, m *Ipv6TrafficStatMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&Ipv6TrafficStatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&Ipv6TrafficStatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&Ipv6TrafficStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&Ipv6TrafficStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Ipv6TrafficStat mutation op: %q", m.Op())
 	}
 }
 
@@ -654,10 +1147,12 @@ func (c *WanInterfaceClient) mutate(ctx context.Context, m *WanInterfaceMutation
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, NetInterface, WanInterface []ent.Hook
+		Account, InterfaceStatusCheck, InterfaceTrafficStat, Ipv6TrafficStat,
+		NetInterface, WanInterface []ent.Hook
 	}
 	inters struct {
-		Account, NetInterface, WanInterface []ent.Interceptor
+		Account, InterfaceStatusCheck, InterfaceTrafficStat, Ipv6TrafficStat,
+		NetInterface, WanInterface []ent.Interceptor
 	}
 )
 

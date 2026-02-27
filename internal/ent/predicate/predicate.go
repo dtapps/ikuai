@@ -9,6 +9,15 @@ import (
 // Account is the predicate function for account builders.
 type Account func(*sql.Selector)
 
+// InterfaceStatusCheck is the predicate function for interfacestatuscheck builders.
+type InterfaceStatusCheck func(*sql.Selector)
+
+// InterfaceTrafficStat is the predicate function for interfacetrafficstat builders.
+type InterfaceTrafficStat func(*sql.Selector)
+
+// Ipv6TrafficStat is the predicate function for ipv6trafficstat builders.
+type Ipv6TrafficStat func(*sql.Selector)
+
 // NetInterface is the predicate function for netinterface builders.
 type NetInterface func(*sql.Selector)
 
