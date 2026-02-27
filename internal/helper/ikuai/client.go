@@ -1,6 +1,7 @@
 package ikuai
 
 import (
+	"context"
 	"crypto/md5"
 	"encoding/base64"
 	"encoding/hex"
@@ -58,7 +59,7 @@ type IKuaiClient struct {
 	Password string
 }
 
-func NewIKuaiClient(baseURL, username, password string) (*IKuaiClient, error) {
+func NewIKuaiClient(ctx context.Context, baseURL string, username string, password string) (*IKuaiClient, error) {
 	// 创建带 CookieJar 的 resty 客户端
 	jar, err := cookiejar.New(&cookiejar.Options{
 		PublicSuffixList: publicsuffix.List,
@@ -84,7 +85,7 @@ func NewIKuaiClient(baseURL, username, password string) (*IKuaiClient, error) {
 }
 
 // 登录方法
-func (c *IKuaiClient) Login() error {
+func (c *IKuaiClient) Login(ctx context.Context) error {
 
 	passwd := md5String(c.Password)
 	pass := base64.StdEncoding.EncodeToString([]byte("salt_11" + c.Password))
@@ -113,7 +114,7 @@ func (c *IKuaiClient) Login() error {
 }
 
 // 通用数据查询方法（对应 Action/call）
-func (c *IKuaiClient) ActionCall(action, funcName string, params map[string]any) (*APIResponse, error) {
+func (c *IKuaiClient) ActionCall(ctx context.Context, action string, funcName string, params map[string]any) (*APIResponse, error) {
 	body := CommonRequest{
 		Action:   action,
 		FuncName: funcName,
@@ -126,6 +127,7 @@ func (c *IKuaiClient) ActionCall(action, funcName string, params map[string]any)
 	_, err := c.R().
 		SetBody(body).
 		SetResult(result).
+		SetContext(ctx).
 		Post("Action/call")
 	if err != nil {
 		return nil, fmt.Errorf("query request failed: %v", err)
@@ -136,8 +138,9 @@ func (c *IKuaiClient) ActionCall(action, funcName string, params map[string]any)
 
 // DNS缓存状态
 // /login#/networkConfiguration/dnsService
-func (c *IKuaiClient) GetDNSCache() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetDNSCache(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"dns",
 		map[string]any{
@@ -152,8 +155,9 @@ func (c *IKuaiClient) GetDNSCache() (result *APIResponse, err error) {
 
 // 实时流表
 // /login#/advancedService/toolkit/flowTable
-func (c *IKuaiClient) GetFlowTable() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetFlowTable(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"collect_conn",
 		map[string]any{
@@ -170,8 +174,9 @@ func (c *IKuaiClient) GetFlowTable() (result *APIResponse, err error) {
 
 // 网址浏览记录
 // /login#/securityCenter/behaviorRecord
-func (c *IKuaiClient) GetURLBrowseRecord() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetURLBrowseRecord(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"audit_url_log",
 		map[string]any{
@@ -187,8 +192,9 @@ func (c *IKuaiClient) GetURLBrowseRecord() (result *APIResponse, err error) {
 
 // IM记录
 // /login#/securityCenter/behaviorRecord
-func (c *IKuaiClient) GetIMRecord() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetIMRecord(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"audit_im_log",
 		map[string]any{
@@ -206,8 +212,9 @@ func (c *IKuaiClient) GetIMRecord() (result *APIResponse, err error) {
 
 // 终端上下线记录
 // /login#/securityCenter/behaviorRecord
-func (c *IKuaiClient) GetTerminalOnlineRecord() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalOnlineRecord(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"audit_terminal_log",
 		map[string]any{
@@ -225,8 +232,9 @@ func (c *IKuaiClient) GetTerminalOnlineRecord() (result *APIResponse, err error)
 
 // 负载监控
 // /login#/monitoringCenter/loadMonitoring
-func (c *IKuaiClient) GetLoadMonitoring(datetype string) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_system",
 		map[string]any{
@@ -246,8 +254,9 @@ func (c *IKuaiClient) GetLoadMonitoring(datetype string) (result *APIResponse, e
 
 // 终端监控 IPv4
 // /login#/monitoringCenter/terminalMonitoring
-func (c *IKuaiClient) GetTerminalMonitoringIpv4() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_lanip",
 		map[string]any{
@@ -266,8 +275,9 @@ func (c *IKuaiClient) GetTerminalMonitoringIpv4() (result *APIResponse, err erro
 
 // 终端监控 IPv6
 // /login#/monitoringCenter/terminalMonitoring
-func (c *IKuaiClient) GetTerminalMonitoringIPv6() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_lanipv6",
 		map[string]any{
@@ -285,8 +295,9 @@ func (c *IKuaiClient) GetTerminalMonitoringIPv6() (result *APIResponse, err erro
 
 // 线路监控 IPv6线路详情
 // /login#/monitoringCenter/lineMonitoring
-func (c *IKuaiClient) GetIPv6LineMonitoring() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetIPv6LineMonitoring(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"ipv6_stream",
 		map[string]any{
@@ -304,8 +315,9 @@ func (c *IKuaiClient) GetIPv6LineMonitoring() (result *APIResponse, err error) {
 
 // 线路监控 线路状态检测
 // /login#/monitoringCenter/lineMonitoring
-func (c *IKuaiClient) GetLineStatusCheck() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetLineStatusCheck(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_iface",
 		map[string]any{
@@ -320,8 +332,9 @@ func (c *IKuaiClient) GetLineStatusCheck() (result *APIResponse, err error) {
 
 // 线路监控 线路监控
 // /login#/monitoringCenter/lineMonitoring
-func (c *IKuaiClient) GetLineMonitoring() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetLineMonitoring(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_iface",
 		map[string]any{
@@ -336,8 +349,9 @@ func (c *IKuaiClient) GetLineMonitoring() (result *APIResponse, err error) {
 
 // 行为洞察 协议列表
 // /login#/monitoringCenter/protocolMonitoring
-func (c *IKuaiClient) GetProtocolList() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetProtocolList(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_app_flow",
 		map[string]any{
@@ -355,10 +369,11 @@ func (c *IKuaiClient) GetProtocolList() (result *APIResponse, err error) {
 
 // 行为洞察 协议对照
 // /login#/monitoringCenter/protocolMonitoring
-func (c *IKuaiClient) GetProtocolMapping() (result map[string]string, err error) {
+func (c *IKuaiClient) GetProtocolMapping(ctx context.Context) (result map[string]string, err error) {
 	// 发送请求
 	_, err = c.R().
 		SetResult(&result).
+		SetContext(ctx).
 		Get("/json/protocols_appid_cn.json")
 	if err != nil {
 		return nil, fmt.Errorf("get protocol mapping failed: %v", err)
@@ -368,8 +383,9 @@ func (c *IKuaiClient) GetProtocolMapping() (result map[string]string, err error)
 
 // 行为洞察 协议分类流量
 // /login#/monitoringCenter/protocolMonitoring
-func (c *IKuaiClient) GetProtocolCategoryTraffic() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetProtocolCategoryTraffic(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_app_flow",
 		map[string]any{
@@ -384,8 +400,9 @@ func (c *IKuaiClient) GetProtocolCategoryTraffic() (result *APIResponse, err err
 
 // 行为洞察 协议分类连接数
 // /login#/monitoringCenter/protocolMonitoring
-func (c *IKuaiClient) GetProtocolCategoryConn() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetProtocolCategoryConn(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"monitor_app_flow",
 		map[string]any{
@@ -404,8 +421,9 @@ type WANList struct {
 
 // 系统概览 WAN列表
 // /login#/systemOverview
-func (c *IKuaiClient) GetWANList() (*WANList, error) {
+func (c *IKuaiClient) GetWANList(ctx context.Context) (*WANList, error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"homepage",
 		map[string]any{
@@ -445,8 +463,9 @@ type WANInfo struct {
 
 // 系统概览 WAN信息
 // /login#/systemOverview
-func (c *IKuaiClient) GetWANInfo(wanName string) (*WANInfo, error) {
+func (c *IKuaiClient) GetWANInfo(ctx context.Context, wanName string) (*WANInfo, error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"homepage",
 		map[string]any{
@@ -468,8 +487,9 @@ func (c *IKuaiClient) GetWANInfo(wanName string) (*WANInfo, error) {
 
 // 系统概览 应用/协议流量排行榜
 // /login#/systemOverview
-func (c *IKuaiClient) GetProtocolTrafficRanking() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetProtocolTrafficRanking(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"homepage",
 		map[string]any{
@@ -487,8 +507,9 @@ func (c *IKuaiClient) GetProtocolTrafficRanking() (result *APIResponse, err erro
 
 // 系统概览 终端流量排行榜
 // /login#/systemOverview
-func (c *IKuaiClient) GetTerminalTrafficRanking() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalTrafficRanking(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"homepage",
 		map[string]any{
@@ -506,8 +527,9 @@ func (c *IKuaiClient) GetTerminalTrafficRanking() (result *APIResponse, err erro
 
 // 系统概览 终端数量
 // /login#/systemOverview
-func (c *IKuaiClient) GetTerminalCount() (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalCount(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
+		ctx,
 		"show",
 		"homepage",
 		map[string]any{
