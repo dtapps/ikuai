@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitorconnnum"
+	"ikuai/internal/ent/monitorsystemconnnum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -15,22 +15,22 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// MonitorConnNumCreate is the builder for creating a MonitorConnNum entity.
-type MonitorConnNumCreate struct {
+// MonitorSystemConnNumCreate is the builder for creating a MonitorSystemConnNum entity.
+type MonitorSystemConnNumCreate struct {
 	config
-	mutation *MonitorConnNumMutation
+	mutation *MonitorSystemConnNumMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (_c *MonitorConnNumCreate) SetSyncAt(v time.Time) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetSyncAt(v time.Time) *MonitorSystemConnNumCreate {
 	_c.mutation.SetSyncAt(v)
 	return _c
 }
 
 // SetNillableSyncAt sets the "sync_at" field if the given value is not nil.
-func (_c *MonitorConnNumCreate) SetNillableSyncAt(v *time.Time) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetNillableSyncAt(v *time.Time) *MonitorSystemConnNumCreate {
 	if v != nil {
 		_c.SetSyncAt(*v)
 	}
@@ -38,19 +38,19 @@ func (_c *MonitorConnNumCreate) SetNillableSyncAt(v *time.Time) *MonitorConnNumC
 }
 
 // SetAccountID sets the "account_id" field.
-func (_c *MonitorConnNumCreate) SetAccountID(v uint64) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetAccountID(v uint64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetAccountID(v)
 	return _c
 }
 
 // SetConnNum sets the "conn_num" field.
-func (_c *MonitorConnNumCreate) SetConnNum(v int64) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetConnNum(v int64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetConnNum(v)
 	return _c
 }
 
 // SetNillableConnNum sets the "conn_num" field if the given value is not nil.
-func (_c *MonitorConnNumCreate) SetNillableConnNum(v *int64) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetNillableConnNum(v *int64) *MonitorSystemConnNumCreate {
 	if v != nil {
 		_c.SetConnNum(*v)
 	}
@@ -58,28 +58,28 @@ func (_c *MonitorConnNumCreate) SetNillableConnNum(v *int64) *MonitorConnNumCrea
 }
 
 // SetID sets the "id" field.
-func (_c *MonitorConnNumCreate) SetID(v uint64) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetID(v uint64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetAccount sets the "account" edge to the Account entity.
-func (_c *MonitorConnNumCreate) SetAccount(v *Account) *MonitorConnNumCreate {
+func (_c *MonitorSystemConnNumCreate) SetAccount(v *Account) *MonitorSystemConnNumCreate {
 	return _c.SetAccountID(v.ID)
 }
 
-// Mutation returns the MonitorConnNumMutation object of the builder.
-func (_c *MonitorConnNumCreate) Mutation() *MonitorConnNumMutation {
+// Mutation returns the MonitorSystemConnNumMutation object of the builder.
+func (_c *MonitorSystemConnNumCreate) Mutation() *MonitorSystemConnNumMutation {
 	return _c.mutation
 }
 
-// Save creates the MonitorConnNum in the database.
-func (_c *MonitorConnNumCreate) Save(ctx context.Context) (*MonitorConnNum, error) {
+// Save creates the MonitorSystemConnNum in the database.
+func (_c *MonitorSystemConnNumCreate) Save(ctx context.Context) (*MonitorSystemConnNum, error) {
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *MonitorConnNumCreate) SaveX(ctx context.Context) *MonitorConnNum {
+func (_c *MonitorSystemConnNumCreate) SaveX(ctx context.Context) *MonitorSystemConnNum {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -88,40 +88,40 @@ func (_c *MonitorConnNumCreate) SaveX(ctx context.Context) *MonitorConnNum {
 }
 
 // Exec executes the query.
-func (_c *MonitorConnNumCreate) Exec(ctx context.Context) error {
+func (_c *MonitorSystemConnNumCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *MonitorConnNumCreate) ExecX(ctx context.Context) {
+func (_c *MonitorSystemConnNumCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *MonitorConnNumCreate) check() error {
+func (_c *MonitorSystemConnNumCreate) check() error {
 	if _, ok := _c.mutation.AccountID(); !ok {
-		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorConnNum.account_id"`)}
+		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemConnNum.account_id"`)}
 	}
 	if v, ok := _c.mutation.AccountID(); ok {
-		if err := monitorconnnum.AccountIDValidator(v); err != nil {
-			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorConnNum.account_id": %w`, err)}
+		if err := monitorsystemconnnum.AccountIDValidator(v); err != nil {
+			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.account_id": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.ID(); ok {
-		if err := monitorconnnum.IDValidator(v); err != nil {
-			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "MonitorConnNum.id": %w`, err)}
+		if err := monitorsystemconnnum.IDValidator(v); err != nil {
+			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.id": %w`, err)}
 		}
 	}
 	if len(_c.mutation.AccountIDs()) == 0 {
-		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "MonitorConnNum.account"`)}
+		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "MonitorSystemConnNum.account"`)}
 	}
 	return nil
 }
 
-func (_c *MonitorConnNumCreate) sqlSave(ctx context.Context) (*MonitorConnNum, error) {
+func (_c *MonitorSystemConnNumCreate) sqlSave(ctx context.Context) (*MonitorSystemConnNum, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -141,10 +141,10 @@ func (_c *MonitorConnNumCreate) sqlSave(ctx context.Context) (*MonitorConnNum, e
 	return _node, nil
 }
 
-func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateSpec) {
+func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlgraph.CreateSpec) {
 	var (
-		_node = &MonitorConnNum{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(monitorconnnum.Table, sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64))
+		_node = &MonitorSystemConnNum{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(monitorsystemconnnum.Table, sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64))
 	)
 	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
@@ -152,19 +152,19 @@ func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateS
 		_spec.ID.Value = id
 	}
 	if value, ok := _c.mutation.SyncAt(); ok {
-		_spec.SetField(monitorconnnum.FieldSyncAt, field.TypeTime, value)
+		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
 		_node.SyncAt = value
 	}
 	if value, ok := _c.mutation.ConnNum(); ok {
-		_spec.SetField(monitorconnnum.FieldConnNum, field.TypeInt64, value)
+		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 		_node.ConnNum = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   monitorconnnum.AccountTable,
-			Columns: []string{monitorconnnum.AccountColumn},
+			Table:   monitorsystemconnnum.AccountTable,
+			Columns: []string{monitorsystemconnnum.AccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUint64),
@@ -182,7 +182,7 @@ func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateS
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //		SetSyncAt(v).
 //		OnConflict(
 //			// Update the row with the new values
@@ -191,13 +191,13 @@ func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateS
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.MonitorConnNumUpsert) {
+//		Update(func(u *ent.MonitorSystemConnNumUpsert) {
 //			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *MonitorConnNumCreate) OnConflict(opts ...sql.ConflictOption) *MonitorConnNumUpsertOne {
+func (_c *MonitorSystemConnNumCreate) OnConflict(opts ...sql.ConflictOption) *MonitorSystemConnNumUpsertOne {
 	_c.conflict = opts
-	return &MonitorConnNumUpsertOne{
+	return &MonitorSystemConnNumUpsertOne{
 		create: _c,
 	}
 }
@@ -205,90 +205,90 @@ func (_c *MonitorConnNumCreate) OnConflict(opts ...sql.ConflictOption) *MonitorC
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *MonitorConnNumCreate) OnConflictColumns(columns ...string) *MonitorConnNumUpsertOne {
+func (_c *MonitorSystemConnNumCreate) OnConflictColumns(columns ...string) *MonitorSystemConnNumUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &MonitorConnNumUpsertOne{
+	return &MonitorSystemConnNumUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// MonitorConnNumUpsertOne is the builder for "upsert"-ing
-	//  one MonitorConnNum node.
-	MonitorConnNumUpsertOne struct {
-		create *MonitorConnNumCreate
+	// MonitorSystemConnNumUpsertOne is the builder for "upsert"-ing
+	//  one MonitorSystemConnNum node.
+	MonitorSystemConnNumUpsertOne struct {
+		create *MonitorSystemConnNumCreate
 	}
 
-	// MonitorConnNumUpsert is the "OnConflict" setter.
-	MonitorConnNumUpsert struct {
+	// MonitorSystemConnNumUpsert is the "OnConflict" setter.
+	MonitorSystemConnNumUpsert struct {
 		*sql.UpdateSet
 	}
 )
 
 // SetSyncAt sets the "sync_at" field.
-func (u *MonitorConnNumUpsert) SetSyncAt(v time.Time) *MonitorConnNumUpsert {
-	u.Set(monitorconnnum.FieldSyncAt, v)
+func (u *MonitorSystemConnNumUpsert) SetSyncAt(v time.Time) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldSyncAt, v)
 	return u
 }
 
 // UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorConnNumUpsert) UpdateSyncAt() *MonitorConnNumUpsert {
-	u.SetExcluded(monitorconnnum.FieldSyncAt)
+func (u *MonitorSystemConnNumUpsert) UpdateSyncAt() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldSyncAt)
 	return u
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorConnNumUpsert) ClearSyncAt() *MonitorConnNumUpsert {
-	u.SetNull(monitorconnnum.FieldSyncAt)
+func (u *MonitorSystemConnNumUpsert) ClearSyncAt() *MonitorSystemConnNumUpsert {
+	u.SetNull(monitorsystemconnnum.FieldSyncAt)
 	return u
 }
 
 // SetConnNum sets the "conn_num" field.
-func (u *MonitorConnNumUpsert) SetConnNum(v int64) *MonitorConnNumUpsert {
-	u.Set(monitorconnnum.FieldConnNum, v)
+func (u *MonitorSystemConnNumUpsert) SetConnNum(v int64) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldConnNum, v)
 	return u
 }
 
 // UpdateConnNum sets the "conn_num" field to the value that was provided on create.
-func (u *MonitorConnNumUpsert) UpdateConnNum() *MonitorConnNumUpsert {
-	u.SetExcluded(monitorconnnum.FieldConnNum)
+func (u *MonitorSystemConnNumUpsert) UpdateConnNum() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldConnNum)
 	return u
 }
 
 // AddConnNum adds v to the "conn_num" field.
-func (u *MonitorConnNumUpsert) AddConnNum(v int64) *MonitorConnNumUpsert {
-	u.Add(monitorconnnum.FieldConnNum, v)
+func (u *MonitorSystemConnNumUpsert) AddConnNum(v int64) *MonitorSystemConnNumUpsert {
+	u.Add(monitorsystemconnnum.FieldConnNum, v)
 	return u
 }
 
 // ClearConnNum clears the value of the "conn_num" field.
-func (u *MonitorConnNumUpsert) ClearConnNum() *MonitorConnNumUpsert {
-	u.SetNull(monitorconnnum.FieldConnNum)
+func (u *MonitorSystemConnNumUpsert) ClearConnNum() *MonitorSystemConnNumUpsert {
+	u.SetNull(monitorsystemconnnum.FieldConnNum)
 	return u
 }
 
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(monitorconnnum.FieldID)
+//				u.SetIgnore(monitorsystemconnnum.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *MonitorConnNumUpsertOne) UpdateNewValues() *MonitorConnNumUpsertOne {
+func (u *MonitorSystemConnNumUpsertOne) UpdateNewValues() *MonitorSystemConnNumUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(monitorconnnum.FieldID)
+			s.SetIgnore(monitorsystemconnnum.FieldID)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
-			s.SetIgnore(monitorconnnum.FieldAccountID)
+			s.SetIgnore(monitorsystemconnnum.FieldAccountID)
 		}
 	}))
 	return u
@@ -297,96 +297,96 @@ func (u *MonitorConnNumUpsertOne) UpdateNewValues() *MonitorConnNumUpsertOne {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *MonitorConnNumUpsertOne) Ignore() *MonitorConnNumUpsertOne {
+func (u *MonitorSystemConnNumUpsertOne) Ignore() *MonitorSystemConnNumUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *MonitorConnNumUpsertOne) DoNothing() *MonitorConnNumUpsertOne {
+func (u *MonitorSystemConnNumUpsertOne) DoNothing() *MonitorSystemConnNumUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the MonitorConnNumCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the MonitorSystemConnNumCreate.OnConflict
 // documentation for more info.
-func (u *MonitorConnNumUpsertOne) Update(set func(*MonitorConnNumUpsert)) *MonitorConnNumUpsertOne {
+func (u *MonitorSystemConnNumUpsertOne) Update(set func(*MonitorSystemConnNumUpsert)) *MonitorSystemConnNumUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&MonitorConnNumUpsert{UpdateSet: update})
+		set(&MonitorSystemConnNumUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (u *MonitorConnNumUpsertOne) SetSyncAt(v time.Time) *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) SetSyncAt(v time.Time) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.SetSyncAt(v)
 	})
 }
 
 // UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorConnNumUpsertOne) UpdateSyncAt() *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) UpdateSyncAt() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateSyncAt()
 	})
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorConnNumUpsertOne) ClearSyncAt() *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) ClearSyncAt() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearSyncAt()
 	})
 }
 
 // SetConnNum sets the "conn_num" field.
-func (u *MonitorConnNumUpsertOne) SetConnNum(v int64) *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) SetConnNum(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.SetConnNum(v)
 	})
 }
 
 // AddConnNum adds v to the "conn_num" field.
-func (u *MonitorConnNumUpsertOne) AddConnNum(v int64) *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) AddConnNum(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.AddConnNum(v)
 	})
 }
 
 // UpdateConnNum sets the "conn_num" field to the value that was provided on create.
-func (u *MonitorConnNumUpsertOne) UpdateConnNum() *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) UpdateConnNum() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNum()
 	})
 }
 
 // ClearConnNum clears the value of the "conn_num" field.
-func (u *MonitorConnNumUpsertOne) ClearConnNum() *MonitorConnNumUpsertOne {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertOne) ClearConnNum() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearConnNum()
 	})
 }
 
 // Exec executes the query.
-func (u *MonitorConnNumUpsertOne) Exec(ctx context.Context) error {
+func (u *MonitorSystemConnNumUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for MonitorConnNumCreate.OnConflict")
+		return errors.New("ent: missing options for MonitorSystemConnNumCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *MonitorConnNumUpsertOne) ExecX(ctx context.Context) {
+func (u *MonitorSystemConnNumUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *MonitorConnNumUpsertOne) ID(ctx context.Context) (id uint64, err error) {
+func (u *MonitorSystemConnNumUpsertOne) ID(ctx context.Context) (id uint64, err error) {
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -395,7 +395,7 @@ func (u *MonitorConnNumUpsertOne) ID(ctx context.Context) (id uint64, err error)
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *MonitorConnNumUpsertOne) IDX(ctx context.Context) uint64 {
+func (u *MonitorSystemConnNumUpsertOne) IDX(ctx context.Context) uint64 {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -403,27 +403,27 @@ func (u *MonitorConnNumUpsertOne) IDX(ctx context.Context) uint64 {
 	return id
 }
 
-// MonitorConnNumCreateBulk is the builder for creating many MonitorConnNum entities in bulk.
-type MonitorConnNumCreateBulk struct {
+// MonitorSystemConnNumCreateBulk is the builder for creating many MonitorSystemConnNum entities in bulk.
+type MonitorSystemConnNumCreateBulk struct {
 	config
 	err      error
-	builders []*MonitorConnNumCreate
+	builders []*MonitorSystemConnNumCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the MonitorConnNum entities in the database.
-func (_c *MonitorConnNumCreateBulk) Save(ctx context.Context) ([]*MonitorConnNum, error) {
+// Save creates the MonitorSystemConnNum entities in the database.
+func (_c *MonitorSystemConnNumCreateBulk) Save(ctx context.Context) ([]*MonitorSystemConnNum, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*MonitorConnNum, len(_c.builders))
+	nodes := make([]*MonitorSystemConnNum, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*MonitorConnNumMutation)
+				mutation, ok := m.(*MonitorSystemConnNumMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -471,7 +471,7 @@ func (_c *MonitorConnNumCreateBulk) Save(ctx context.Context) ([]*MonitorConnNum
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *MonitorConnNumCreateBulk) SaveX(ctx context.Context) []*MonitorConnNum {
+func (_c *MonitorSystemConnNumCreateBulk) SaveX(ctx context.Context) []*MonitorSystemConnNum {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -480,13 +480,13 @@ func (_c *MonitorConnNumCreateBulk) SaveX(ctx context.Context) []*MonitorConnNum
 }
 
 // Exec executes the query.
-func (_c *MonitorConnNumCreateBulk) Exec(ctx context.Context) error {
+func (_c *MonitorSystemConnNumCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *MonitorConnNumCreateBulk) ExecX(ctx context.Context) {
+func (_c *MonitorSystemConnNumCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -495,7 +495,7 @@ func (_c *MonitorConnNumCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.MonitorConnNum.CreateBulk(builders...).
+//	client.MonitorSystemConnNum.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -503,13 +503,13 @@ func (_c *MonitorConnNumCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.MonitorConnNumUpsert) {
+//		Update(func(u *ent.MonitorSystemConnNumUpsert) {
 //			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *MonitorConnNumCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorConnNumUpsertBulk {
+func (_c *MonitorSystemConnNumCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorSystemConnNumUpsertBulk {
 	_c.conflict = opts
-	return &MonitorConnNumUpsertBulk{
+	return &MonitorSystemConnNumUpsertBulk{
 		create: _c,
 	}
 }
@@ -517,42 +517,42 @@ func (_c *MonitorConnNumCreateBulk) OnConflict(opts ...sql.ConflictOption) *Moni
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *MonitorConnNumCreateBulk) OnConflictColumns(columns ...string) *MonitorConnNumUpsertBulk {
+func (_c *MonitorSystemConnNumCreateBulk) OnConflictColumns(columns ...string) *MonitorSystemConnNumUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &MonitorConnNumUpsertBulk{
+	return &MonitorSystemConnNumUpsertBulk{
 		create: _c,
 	}
 }
 
-// MonitorConnNumUpsertBulk is the builder for "upsert"-ing
-// a bulk of MonitorConnNum nodes.
-type MonitorConnNumUpsertBulk struct {
-	create *MonitorConnNumCreateBulk
+// MonitorSystemConnNumUpsertBulk is the builder for "upsert"-ing
+// a bulk of MonitorSystemConnNum nodes.
+type MonitorSystemConnNumUpsertBulk struct {
+	create *MonitorSystemConnNumCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(monitorconnnum.FieldID)
+//				u.SetIgnore(monitorsystemconnnum.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *MonitorConnNumUpsertBulk) UpdateNewValues() *MonitorConnNumUpsertBulk {
+func (u *MonitorSystemConnNumUpsertBulk) UpdateNewValues() *MonitorSystemConnNumUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(monitorconnnum.FieldID)
+				s.SetIgnore(monitorsystemconnnum.FieldID)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
-				s.SetIgnore(monitorconnnum.FieldAccountID)
+				s.SetIgnore(monitorsystemconnnum.FieldAccountID)
 			}
 		}
 	}))
@@ -562,97 +562,97 @@ func (u *MonitorConnNumUpsertBulk) UpdateNewValues() *MonitorConnNumUpsertBulk {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.MonitorConnNum.Create().
+//	client.MonitorSystemConnNum.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *MonitorConnNumUpsertBulk) Ignore() *MonitorConnNumUpsertBulk {
+func (u *MonitorSystemConnNumUpsertBulk) Ignore() *MonitorSystemConnNumUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *MonitorConnNumUpsertBulk) DoNothing() *MonitorConnNumUpsertBulk {
+func (u *MonitorSystemConnNumUpsertBulk) DoNothing() *MonitorSystemConnNumUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the MonitorConnNumCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the MonitorSystemConnNumCreateBulk.OnConflict
 // documentation for more info.
-func (u *MonitorConnNumUpsertBulk) Update(set func(*MonitorConnNumUpsert)) *MonitorConnNumUpsertBulk {
+func (u *MonitorSystemConnNumUpsertBulk) Update(set func(*MonitorSystemConnNumUpsert)) *MonitorSystemConnNumUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&MonitorConnNumUpsert{UpdateSet: update})
+		set(&MonitorSystemConnNumUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (u *MonitorConnNumUpsertBulk) SetSyncAt(v time.Time) *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) SetSyncAt(v time.Time) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.SetSyncAt(v)
 	})
 }
 
 // UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorConnNumUpsertBulk) UpdateSyncAt() *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) UpdateSyncAt() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateSyncAt()
 	})
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorConnNumUpsertBulk) ClearSyncAt() *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) ClearSyncAt() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearSyncAt()
 	})
 }
 
 // SetConnNum sets the "conn_num" field.
-func (u *MonitorConnNumUpsertBulk) SetConnNum(v int64) *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) SetConnNum(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.SetConnNum(v)
 	})
 }
 
 // AddConnNum adds v to the "conn_num" field.
-func (u *MonitorConnNumUpsertBulk) AddConnNum(v int64) *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) AddConnNum(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.AddConnNum(v)
 	})
 }
 
 // UpdateConnNum sets the "conn_num" field to the value that was provided on create.
-func (u *MonitorConnNumUpsertBulk) UpdateConnNum() *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNum() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNum()
 	})
 }
 
 // ClearConnNum clears the value of the "conn_num" field.
-func (u *MonitorConnNumUpsertBulk) ClearConnNum() *MonitorConnNumUpsertBulk {
-	return u.Update(func(s *MonitorConnNumUpsert) {
+func (u *MonitorSystemConnNumUpsertBulk) ClearConnNum() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearConnNum()
 	})
 }
 
 // Exec executes the query.
-func (u *MonitorConnNumUpsertBulk) Exec(ctx context.Context) error {
+func (u *MonitorSystemConnNumUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the MonitorConnNumCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the MonitorSystemConnNumCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for MonitorConnNumCreateBulk.OnConflict")
+		return errors.New("ent: missing options for MonitorSystemConnNumCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *MonitorConnNumUpsertBulk) ExecX(ctx context.Context) {
+func (u *MonitorSystemConnNumUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

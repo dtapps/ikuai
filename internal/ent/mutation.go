@@ -9,8 +9,9 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/waninterface"
 	"sync"
@@ -29,48 +30,52 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAccount              = "Account"
-	TypeInterfaceStatusCheck = "InterfaceStatusCheck"
-	TypeInterfaceTrafficStat = "InterfaceTrafficStat"
-	TypeIpv6TrafficStat      = "Ipv6TrafficStat"
-	TypeMonitorConnNum       = "MonitorConnNum"
-	TypeMonitorOnTerminal    = "MonitorOnTerminal"
-	TypeNetInterface         = "NetInterface"
-	TypeWanInterface         = "WanInterface"
+	TypeAccount                  = "Account"
+	TypeInterfaceStatusCheck     = "InterfaceStatusCheck"
+	TypeInterfaceTrafficStat     = "InterfaceTrafficStat"
+	TypeIpv6TrafficStat          = "Ipv6TrafficStat"
+	TypeMonitorAppFlowProto3List = "MonitorAppFlowProto3List"
+	TypeMonitorSystemConnNum     = "MonitorSystemConnNum"
+	TypeMonitorSystemOnTerminal  = "MonitorSystemOnTerminal"
+	TypeNetInterface             = "NetInterface"
+	TypeWanInterface             = "WanInterface"
 )
 
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
 type AccountMutation struct {
 	config
-	op                             Op
-	typ                            string
-	id                             *uint64
-	created_at                     *time.Time
-	updated_at                     *time.Time
-	name                           *string
-	base_url                       *string
-	username                       *string
-	password                       *string
-	remark                         *string
-	clearedFields                  map[string]struct{}
-	wan_interfaces                 map[uint64]struct{}
-	removedwan_interfaces          map[uint64]struct{}
-	clearedwan_interfaces          bool
-	interface_traffic_stats        map[uint64]struct{}
-	removedinterface_traffic_stats map[uint64]struct{}
-	clearedinterface_traffic_stats bool
-	ipv6_traffic_stats             map[uint64]struct{}
-	removedipv6_traffic_stats      map[uint64]struct{}
-	clearedipv6_traffic_stats      bool
-	monitor_conn_nums              map[uint64]struct{}
-	removedmonitor_conn_nums       map[uint64]struct{}
-	clearedmonitor_conn_nums       bool
-	monitor_on_terminals           map[uint64]struct{}
-	removedmonitor_on_terminals    map[uint64]struct{}
-	clearedmonitor_on_terminals    bool
-	done                           bool
-	oldValue                       func(context.Context) (*Account, error)
-	predicates                     []predicate.Account
+	op                                   Op
+	typ                                  string
+	id                                   *uint64
+	created_at                           *time.Time
+	updated_at                           *time.Time
+	name                                 *string
+	base_url                             *string
+	username                             *string
+	password                             *string
+	remark                               *string
+	clearedFields                        map[string]struct{}
+	wan_interfaces                       map[uint64]struct{}
+	removedwan_interfaces                map[uint64]struct{}
+	clearedwan_interfaces                bool
+	interface_traffic_stats              map[uint64]struct{}
+	removedinterface_traffic_stats       map[uint64]struct{}
+	clearedinterface_traffic_stats       bool
+	ipv6_traffic_stats                   map[uint64]struct{}
+	removedipv6_traffic_stats            map[uint64]struct{}
+	clearedipv6_traffic_stats            bool
+	monitor_system_conn_nums             map[uint64]struct{}
+	removedmonitor_system_conn_nums      map[uint64]struct{}
+	clearedmonitor_system_conn_nums      bool
+	monitor_system_on_terminals          map[uint64]struct{}
+	removedmonitor_system_on_terminals   map[uint64]struct{}
+	clearedmonitor_system_on_terminals   bool
+	monitor_app_flow_proto3_lists        map[uint64]struct{}
+	removedmonitor_app_flow_proto3_lists map[uint64]struct{}
+	clearedmonitor_app_flow_proto3_lists bool
+	done                                 bool
+	oldValue                             func(context.Context) (*Account, error)
+	predicates                           []predicate.Account
 }
 
 var _ ent.Mutation = (*AccountMutation)(nil)
@@ -604,112 +609,166 @@ func (m *AccountMutation) ResetIpv6TrafficStats() {
 	m.removedipv6_traffic_stats = nil
 }
 
-// AddMonitorConnNumIDs adds the "monitor_conn_nums" edge to the MonitorConnNum entity by ids.
-func (m *AccountMutation) AddMonitorConnNumIDs(ids ...uint64) {
-	if m.monitor_conn_nums == nil {
-		m.monitor_conn_nums = make(map[uint64]struct{})
+// AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by ids.
+func (m *AccountMutation) AddMonitorSystemConnNumIDs(ids ...uint64) {
+	if m.monitor_system_conn_nums == nil {
+		m.monitor_system_conn_nums = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		m.monitor_conn_nums[ids[i]] = struct{}{}
+		m.monitor_system_conn_nums[ids[i]] = struct{}{}
 	}
 }
 
-// ClearMonitorConnNums clears the "monitor_conn_nums" edge to the MonitorConnNum entity.
-func (m *AccountMutation) ClearMonitorConnNums() {
-	m.clearedmonitor_conn_nums = true
+// ClearMonitorSystemConnNums clears the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity.
+func (m *AccountMutation) ClearMonitorSystemConnNums() {
+	m.clearedmonitor_system_conn_nums = true
 }
 
-// MonitorConnNumsCleared reports if the "monitor_conn_nums" edge to the MonitorConnNum entity was cleared.
-func (m *AccountMutation) MonitorConnNumsCleared() bool {
-	return m.clearedmonitor_conn_nums
+// MonitorSystemConnNumsCleared reports if the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity was cleared.
+func (m *AccountMutation) MonitorSystemConnNumsCleared() bool {
+	return m.clearedmonitor_system_conn_nums
 }
 
-// RemoveMonitorConnNumIDs removes the "monitor_conn_nums" edge to the MonitorConnNum entity by IDs.
-func (m *AccountMutation) RemoveMonitorConnNumIDs(ids ...uint64) {
-	if m.removedmonitor_conn_nums == nil {
-		m.removedmonitor_conn_nums = make(map[uint64]struct{})
+// RemoveMonitorSystemConnNumIDs removes the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
+func (m *AccountMutation) RemoveMonitorSystemConnNumIDs(ids ...uint64) {
+	if m.removedmonitor_system_conn_nums == nil {
+		m.removedmonitor_system_conn_nums = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		delete(m.monitor_conn_nums, ids[i])
-		m.removedmonitor_conn_nums[ids[i]] = struct{}{}
+		delete(m.monitor_system_conn_nums, ids[i])
+		m.removedmonitor_system_conn_nums[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedMonitorConnNums returns the removed IDs of the "monitor_conn_nums" edge to the MonitorConnNum entity.
-func (m *AccountMutation) RemovedMonitorConnNumsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_conn_nums {
+// RemovedMonitorSystemConnNums returns the removed IDs of the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity.
+func (m *AccountMutation) RemovedMonitorSystemConnNumsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_system_conn_nums {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// MonitorConnNumsIDs returns the "monitor_conn_nums" edge IDs in the mutation.
-func (m *AccountMutation) MonitorConnNumsIDs() (ids []uint64) {
-	for id := range m.monitor_conn_nums {
+// MonitorSystemConnNumsIDs returns the "monitor_system_conn_nums" edge IDs in the mutation.
+func (m *AccountMutation) MonitorSystemConnNumsIDs() (ids []uint64) {
+	for id := range m.monitor_system_conn_nums {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetMonitorConnNums resets all changes to the "monitor_conn_nums" edge.
-func (m *AccountMutation) ResetMonitorConnNums() {
-	m.monitor_conn_nums = nil
-	m.clearedmonitor_conn_nums = false
-	m.removedmonitor_conn_nums = nil
+// ResetMonitorSystemConnNums resets all changes to the "monitor_system_conn_nums" edge.
+func (m *AccountMutation) ResetMonitorSystemConnNums() {
+	m.monitor_system_conn_nums = nil
+	m.clearedmonitor_system_conn_nums = false
+	m.removedmonitor_system_conn_nums = nil
 }
 
-// AddMonitorOnTerminalIDs adds the "monitor_on_terminals" edge to the MonitorOnTerminal entity by ids.
-func (m *AccountMutation) AddMonitorOnTerminalIDs(ids ...uint64) {
-	if m.monitor_on_terminals == nil {
-		m.monitor_on_terminals = make(map[uint64]struct{})
+// AddMonitorSystemOnTerminalIDs adds the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by ids.
+func (m *AccountMutation) AddMonitorSystemOnTerminalIDs(ids ...uint64) {
+	if m.monitor_system_on_terminals == nil {
+		m.monitor_system_on_terminals = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		m.monitor_on_terminals[ids[i]] = struct{}{}
+		m.monitor_system_on_terminals[ids[i]] = struct{}{}
 	}
 }
 
-// ClearMonitorOnTerminals clears the "monitor_on_terminals" edge to the MonitorOnTerminal entity.
-func (m *AccountMutation) ClearMonitorOnTerminals() {
-	m.clearedmonitor_on_terminals = true
+// ClearMonitorSystemOnTerminals clears the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity.
+func (m *AccountMutation) ClearMonitorSystemOnTerminals() {
+	m.clearedmonitor_system_on_terminals = true
 }
 
-// MonitorOnTerminalsCleared reports if the "monitor_on_terminals" edge to the MonitorOnTerminal entity was cleared.
-func (m *AccountMutation) MonitorOnTerminalsCleared() bool {
-	return m.clearedmonitor_on_terminals
+// MonitorSystemOnTerminalsCleared reports if the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity was cleared.
+func (m *AccountMutation) MonitorSystemOnTerminalsCleared() bool {
+	return m.clearedmonitor_system_on_terminals
 }
 
-// RemoveMonitorOnTerminalIDs removes the "monitor_on_terminals" edge to the MonitorOnTerminal entity by IDs.
-func (m *AccountMutation) RemoveMonitorOnTerminalIDs(ids ...uint64) {
-	if m.removedmonitor_on_terminals == nil {
-		m.removedmonitor_on_terminals = make(map[uint64]struct{})
+// RemoveMonitorSystemOnTerminalIDs removes the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by IDs.
+func (m *AccountMutation) RemoveMonitorSystemOnTerminalIDs(ids ...uint64) {
+	if m.removedmonitor_system_on_terminals == nil {
+		m.removedmonitor_system_on_terminals = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		delete(m.monitor_on_terminals, ids[i])
-		m.removedmonitor_on_terminals[ids[i]] = struct{}{}
+		delete(m.monitor_system_on_terminals, ids[i])
+		m.removedmonitor_system_on_terminals[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedMonitorOnTerminals returns the removed IDs of the "monitor_on_terminals" edge to the MonitorOnTerminal entity.
-func (m *AccountMutation) RemovedMonitorOnTerminalsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_on_terminals {
+// RemovedMonitorSystemOnTerminals returns the removed IDs of the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity.
+func (m *AccountMutation) RemovedMonitorSystemOnTerminalsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_system_on_terminals {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// MonitorOnTerminalsIDs returns the "monitor_on_terminals" edge IDs in the mutation.
-func (m *AccountMutation) MonitorOnTerminalsIDs() (ids []uint64) {
-	for id := range m.monitor_on_terminals {
+// MonitorSystemOnTerminalsIDs returns the "monitor_system_on_terminals" edge IDs in the mutation.
+func (m *AccountMutation) MonitorSystemOnTerminalsIDs() (ids []uint64) {
+	for id := range m.monitor_system_on_terminals {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetMonitorOnTerminals resets all changes to the "monitor_on_terminals" edge.
-func (m *AccountMutation) ResetMonitorOnTerminals() {
-	m.monitor_on_terminals = nil
-	m.clearedmonitor_on_terminals = false
-	m.removedmonitor_on_terminals = nil
+// ResetMonitorSystemOnTerminals resets all changes to the "monitor_system_on_terminals" edge.
+func (m *AccountMutation) ResetMonitorSystemOnTerminals() {
+	m.monitor_system_on_terminals = nil
+	m.clearedmonitor_system_on_terminals = false
+	m.removedmonitor_system_on_terminals = nil
+}
+
+// AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by ids.
+func (m *AccountMutation) AddMonitorAppFlowProto3ListIDs(ids ...uint64) {
+	if m.monitor_app_flow_proto3_lists == nil {
+		m.monitor_app_flow_proto3_lists = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.monitor_app_flow_proto3_lists[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMonitorAppFlowProto3Lists clears the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity.
+func (m *AccountMutation) ClearMonitorAppFlowProto3Lists() {
+	m.clearedmonitor_app_flow_proto3_lists = true
+}
+
+// MonitorAppFlowProto3ListsCleared reports if the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity was cleared.
+func (m *AccountMutation) MonitorAppFlowProto3ListsCleared() bool {
+	return m.clearedmonitor_app_flow_proto3_lists
+}
+
+// RemoveMonitorAppFlowProto3ListIDs removes the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by IDs.
+func (m *AccountMutation) RemoveMonitorAppFlowProto3ListIDs(ids ...uint64) {
+	if m.removedmonitor_app_flow_proto3_lists == nil {
+		m.removedmonitor_app_flow_proto3_lists = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.monitor_app_flow_proto3_lists, ids[i])
+		m.removedmonitor_app_flow_proto3_lists[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMonitorAppFlowProto3Lists returns the removed IDs of the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity.
+func (m *AccountMutation) RemovedMonitorAppFlowProto3ListsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_app_flow_proto3_lists {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MonitorAppFlowProto3ListsIDs returns the "monitor_app_flow_proto3_lists" edge IDs in the mutation.
+func (m *AccountMutation) MonitorAppFlowProto3ListsIDs() (ids []uint64) {
+	for id := range m.monitor_app_flow_proto3_lists {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMonitorAppFlowProto3Lists resets all changes to the "monitor_app_flow_proto3_lists" edge.
+func (m *AccountMutation) ResetMonitorAppFlowProto3Lists() {
+	m.monitor_app_flow_proto3_lists = nil
+	m.clearedmonitor_app_flow_proto3_lists = false
+	m.removedmonitor_app_flow_proto3_lists = nil
 }
 
 // Where appends a list predicates to the AccountMutation builder.
@@ -956,7 +1015,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.wan_interfaces != nil {
 		edges = append(edges, account.EdgeWanInterfaces)
 	}
@@ -966,11 +1025,14 @@ func (m *AccountMutation) AddedEdges() []string {
 	if m.ipv6_traffic_stats != nil {
 		edges = append(edges, account.EdgeIpv6TrafficStats)
 	}
-	if m.monitor_conn_nums != nil {
-		edges = append(edges, account.EdgeMonitorConnNums)
+	if m.monitor_system_conn_nums != nil {
+		edges = append(edges, account.EdgeMonitorSystemConnNums)
 	}
-	if m.monitor_on_terminals != nil {
-		edges = append(edges, account.EdgeMonitorOnTerminals)
+	if m.monitor_system_on_terminals != nil {
+		edges = append(edges, account.EdgeMonitorSystemOnTerminals)
+	}
+	if m.monitor_app_flow_proto3_lists != nil {
+		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
 	}
 	return edges
 }
@@ -997,15 +1059,21 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorConnNums:
-		ids := make([]ent.Value, 0, len(m.monitor_conn_nums))
-		for id := range m.monitor_conn_nums {
+	case account.EdgeMonitorSystemConnNums:
+		ids := make([]ent.Value, 0, len(m.monitor_system_conn_nums))
+		for id := range m.monitor_system_conn_nums {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorOnTerminals:
-		ids := make([]ent.Value, 0, len(m.monitor_on_terminals))
-		for id := range m.monitor_on_terminals {
+	case account.EdgeMonitorSystemOnTerminals:
+		ids := make([]ent.Value, 0, len(m.monitor_system_on_terminals))
+		for id := range m.monitor_system_on_terminals {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeMonitorAppFlowProto3Lists:
+		ids := make([]ent.Value, 0, len(m.monitor_app_flow_proto3_lists))
+		for id := range m.monitor_app_flow_proto3_lists {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1015,7 +1083,7 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedwan_interfaces != nil {
 		edges = append(edges, account.EdgeWanInterfaces)
 	}
@@ -1025,11 +1093,14 @@ func (m *AccountMutation) RemovedEdges() []string {
 	if m.removedipv6_traffic_stats != nil {
 		edges = append(edges, account.EdgeIpv6TrafficStats)
 	}
-	if m.removedmonitor_conn_nums != nil {
-		edges = append(edges, account.EdgeMonitorConnNums)
+	if m.removedmonitor_system_conn_nums != nil {
+		edges = append(edges, account.EdgeMonitorSystemConnNums)
 	}
-	if m.removedmonitor_on_terminals != nil {
-		edges = append(edges, account.EdgeMonitorOnTerminals)
+	if m.removedmonitor_system_on_terminals != nil {
+		edges = append(edges, account.EdgeMonitorSystemOnTerminals)
+	}
+	if m.removedmonitor_app_flow_proto3_lists != nil {
+		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
 	}
 	return edges
 }
@@ -1056,15 +1127,21 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorConnNums:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_conn_nums))
-		for id := range m.removedmonitor_conn_nums {
+	case account.EdgeMonitorSystemConnNums:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_system_conn_nums))
+		for id := range m.removedmonitor_system_conn_nums {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorOnTerminals:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_on_terminals))
-		for id := range m.removedmonitor_on_terminals {
+	case account.EdgeMonitorSystemOnTerminals:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_system_on_terminals))
+		for id := range m.removedmonitor_system_on_terminals {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeMonitorAppFlowProto3Lists:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_app_flow_proto3_lists))
+		for id := range m.removedmonitor_app_flow_proto3_lists {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1074,7 +1151,7 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedwan_interfaces {
 		edges = append(edges, account.EdgeWanInterfaces)
 	}
@@ -1084,11 +1161,14 @@ func (m *AccountMutation) ClearedEdges() []string {
 	if m.clearedipv6_traffic_stats {
 		edges = append(edges, account.EdgeIpv6TrafficStats)
 	}
-	if m.clearedmonitor_conn_nums {
-		edges = append(edges, account.EdgeMonitorConnNums)
+	if m.clearedmonitor_system_conn_nums {
+		edges = append(edges, account.EdgeMonitorSystemConnNums)
 	}
-	if m.clearedmonitor_on_terminals {
-		edges = append(edges, account.EdgeMonitorOnTerminals)
+	if m.clearedmonitor_system_on_terminals {
+		edges = append(edges, account.EdgeMonitorSystemOnTerminals)
+	}
+	if m.clearedmonitor_app_flow_proto3_lists {
+		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
 	}
 	return edges
 }
@@ -1103,10 +1183,12 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedinterface_traffic_stats
 	case account.EdgeIpv6TrafficStats:
 		return m.clearedipv6_traffic_stats
-	case account.EdgeMonitorConnNums:
-		return m.clearedmonitor_conn_nums
-	case account.EdgeMonitorOnTerminals:
-		return m.clearedmonitor_on_terminals
+	case account.EdgeMonitorSystemConnNums:
+		return m.clearedmonitor_system_conn_nums
+	case account.EdgeMonitorSystemOnTerminals:
+		return m.clearedmonitor_system_on_terminals
+	case account.EdgeMonitorAppFlowProto3Lists:
+		return m.clearedmonitor_app_flow_proto3_lists
 	}
 	return false
 }
@@ -1132,11 +1214,14 @@ func (m *AccountMutation) ResetEdge(name string) error {
 	case account.EdgeIpv6TrafficStats:
 		m.ResetIpv6TrafficStats()
 		return nil
-	case account.EdgeMonitorConnNums:
-		m.ResetMonitorConnNums()
+	case account.EdgeMonitorSystemConnNums:
+		m.ResetMonitorSystemConnNums()
 		return nil
-	case account.EdgeMonitorOnTerminals:
-		m.ResetMonitorOnTerminals()
+	case account.EdgeMonitorSystemOnTerminals:
+		m.ResetMonitorSystemOnTerminals()
+		return nil
+	case account.EdgeMonitorAppFlowProto3Lists:
+		m.ResetMonitorAppFlowProto3Lists()
 		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)
@@ -3229,34 +3314,43 @@ func (m *Ipv6TrafficStatMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Ipv6TrafficStat edge %s", name)
 }
 
-// MonitorConnNumMutation represents an operation that mutates the MonitorConnNum nodes in the graph.
-type MonitorConnNumMutation struct {
+// MonitorAppFlowProto3ListMutation represents an operation that mutates the MonitorAppFlowProto3List nodes in the graph.
+type MonitorAppFlowProto3ListMutation struct {
 	config
 	op             Op
 	typ            string
 	id             *uint64
-	sync_at        *time.Time
-	conn_num       *int64
-	addconn_num    *int64
+	created_at     *time.Time
+	updated_at     *time.Time
+	appid          *int64
+	addappid       *int64
+	proto1_name    *string
+	proto2_name    *string
+	conn_cnt       *int64
+	addconn_cnt    *int64
+	total_down     *int64
+	addtotal_down  *int64
+	total_up       *int64
+	addtotal_up    *int64
 	clearedFields  map[string]struct{}
 	account        *uint64
 	clearedaccount bool
 	done           bool
-	oldValue       func(context.Context) (*MonitorConnNum, error)
-	predicates     []predicate.MonitorConnNum
+	oldValue       func(context.Context) (*MonitorAppFlowProto3List, error)
+	predicates     []predicate.MonitorAppFlowProto3List
 }
 
-var _ ent.Mutation = (*MonitorConnNumMutation)(nil)
+var _ ent.Mutation = (*MonitorAppFlowProto3ListMutation)(nil)
 
-// monitorconnnumOption allows management of the mutation configuration using functional options.
-type monitorconnnumOption func(*MonitorConnNumMutation)
+// monitorappflowproto3listOption allows management of the mutation configuration using functional options.
+type monitorappflowproto3listOption func(*MonitorAppFlowProto3ListMutation)
 
-// newMonitorConnNumMutation creates new mutation for the MonitorConnNum entity.
-func newMonitorConnNumMutation(c config, op Op, opts ...monitorconnnumOption) *MonitorConnNumMutation {
-	m := &MonitorConnNumMutation{
+// newMonitorAppFlowProto3ListMutation creates new mutation for the MonitorAppFlowProto3List entity.
+func newMonitorAppFlowProto3ListMutation(c config, op Op, opts ...monitorappflowproto3listOption) *MonitorAppFlowProto3ListMutation {
+	m := &MonitorAppFlowProto3ListMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeMonitorConnNum,
+		typ:           TypeMonitorAppFlowProto3List,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -3265,20 +3359,20 @@ func newMonitorConnNumMutation(c config, op Op, opts ...monitorconnnumOption) *M
 	return m
 }
 
-// withMonitorConnNumID sets the ID field of the mutation.
-func withMonitorConnNumID(id uint64) monitorconnnumOption {
-	return func(m *MonitorConnNumMutation) {
+// withMonitorAppFlowProto3ListID sets the ID field of the mutation.
+func withMonitorAppFlowProto3ListID(id uint64) monitorappflowproto3listOption {
+	return func(m *MonitorAppFlowProto3ListMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *MonitorConnNum
+			value *MonitorAppFlowProto3List
 		)
-		m.oldValue = func(ctx context.Context) (*MonitorConnNum, error) {
+		m.oldValue = func(ctx context.Context) (*MonitorAppFlowProto3List, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().MonitorConnNum.Get(ctx, id)
+					value, err = m.Client().MonitorAppFlowProto3List.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -3287,10 +3381,10 @@ func withMonitorConnNumID(id uint64) monitorconnnumOption {
 	}
 }
 
-// withMonitorConnNum sets the old MonitorConnNum of the mutation.
-func withMonitorConnNum(node *MonitorConnNum) monitorconnnumOption {
-	return func(m *MonitorConnNumMutation) {
-		m.oldValue = func(context.Context) (*MonitorConnNum, error) {
+// withMonitorAppFlowProto3List sets the old MonitorAppFlowProto3List of the mutation.
+func withMonitorAppFlowProto3List(node *MonitorAppFlowProto3List) monitorappflowproto3listOption {
+	return func(m *MonitorAppFlowProto3ListMutation) {
+		m.oldValue = func(context.Context) (*MonitorAppFlowProto3List, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -3299,7 +3393,7 @@ func withMonitorConnNum(node *MonitorConnNum) monitorconnnumOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorConnNumMutation) Client() *Client {
+func (m MonitorAppFlowProto3ListMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -3307,7 +3401,7 @@ func (m MonitorConnNumMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m MonitorConnNumMutation) Tx() (*Tx, error) {
+func (m MonitorAppFlowProto3ListMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -3317,14 +3411,14 @@ func (m MonitorConnNumMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorConnNum entities.
-func (m *MonitorConnNumMutation) SetID(id uint64) {
+// operation is only accepted on creation of MonitorAppFlowProto3List entities.
+func (m *MonitorAppFlowProto3ListMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *MonitorConnNumMutation) ID() (id uint64, exists bool) {
+func (m *MonitorAppFlowProto3ListMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -3335,7 +3429,7 @@ func (m *MonitorConnNumMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *MonitorConnNumMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *MonitorAppFlowProto3ListMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -3344,68 +3438,91 @@ func (m *MonitorConnNumMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorConnNum.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().MonitorAppFlowProto3List.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// SetSyncAt sets the "sync_at" field.
-func (m *MonitorConnNumMutation) SetSyncAt(t time.Time) {
-	m.sync_at = &t
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorAppFlowProto3ListMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
 }
 
-// SyncAt returns the value of the "sync_at" field in the mutation.
-func (m *MonitorConnNumMutation) SyncAt() (r time.Time, exists bool) {
-	v := m.sync_at
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldSyncAt returns the old "sync_at" field's value of the MonitorConnNum entity.
-// If the MonitorConnNum object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorConnNumMutation) OldSyncAt(ctx context.Context) (v time.Time, err error) {
+func (m *MonitorAppFlowProto3ListMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSyncAt is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSyncAt requires an ID field in the mutation")
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSyncAt: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
 	}
-	return oldValue.SyncAt, nil
+	return oldValue.CreatedAt, nil
 }
 
-// ClearSyncAt clears the value of the "sync_at" field.
-func (m *MonitorConnNumMutation) ClearSyncAt() {
-	m.sync_at = nil
-	m.clearedFields[monitorconnnum.FieldSyncAt] = struct{}{}
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetCreatedAt() {
+	m.created_at = nil
 }
 
-// SyncAtCleared returns if the "sync_at" field was cleared in this mutation.
-func (m *MonitorConnNumMutation) SyncAtCleared() bool {
-	_, ok := m.clearedFields[monitorconnnum.FieldSyncAt]
-	return ok
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorAppFlowProto3ListMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
 }
 
-// ResetSyncAt resets all changes to the "sync_at" field.
-func (m *MonitorConnNumMutation) ResetSyncAt() {
-	m.sync_at = nil
-	delete(m.clearedFields, monitorconnnum.FieldSyncAt)
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetUpdatedAt() {
+	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *MonitorConnNumMutation) SetAccountID(u uint64) {
+func (m *MonitorAppFlowProto3ListMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorConnNumMutation) AccountID() (r uint64, exists bool) {
+func (m *MonitorAppFlowProto3ListMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -3413,10 +3530,10 @@ func (m *MonitorConnNumMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorConnNum entity.
-// If the MonitorConnNum object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorConnNumMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *MonitorAppFlowProto3ListMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -3431,18 +3548,1040 @@ func (m *MonitorConnNumMutation) OldAccountID(ctx context.Context) (v uint64, er
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorConnNumMutation) ResetAccountID() {
+func (m *MonitorAppFlowProto3ListMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetAppid sets the "appid" field.
+func (m *MonitorAppFlowProto3ListMutation) SetAppid(i int64) {
+	m.appid = &i
+	m.addappid = nil
+}
+
+// Appid returns the value of the "appid" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Appid() (r int64, exists bool) {
+	v := m.appid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppid returns the old "appid" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldAppid(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppid: %w", err)
+	}
+	return oldValue.Appid, nil
+}
+
+// AddAppid adds i to the "appid" field.
+func (m *MonitorAppFlowProto3ListMutation) AddAppid(i int64) {
+	if m.addappid != nil {
+		*m.addappid += i
+	} else {
+		m.addappid = &i
+	}
+}
+
+// AddedAppid returns the value that was added to the "appid" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedAppid() (r int64, exists bool) {
+	v := m.addappid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAppid resets all changes to the "appid" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetAppid() {
+	m.appid = nil
+	m.addappid = nil
+}
+
+// SetProto1Name sets the "proto1_name" field.
+func (m *MonitorAppFlowProto3ListMutation) SetProto1Name(s string) {
+	m.proto1_name = &s
+}
+
+// Proto1Name returns the value of the "proto1_name" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto1Name() (r string, exists bool) {
+	v := m.proto1_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProto1Name returns the old "proto1_name" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldProto1Name(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProto1Name is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProto1Name requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProto1Name: %w", err)
+	}
+	return oldValue.Proto1Name, nil
+}
+
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearProto1Name() {
+	m.proto1_name = nil
+	m.clearedFields[monitorappflowproto3list.FieldProto1Name] = struct{}{}
+}
+
+// Proto1NameCleared returns if the "proto1_name" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto1NameCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto1Name]
+	return ok
+}
+
+// ResetProto1Name resets all changes to the "proto1_name" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetProto1Name() {
+	m.proto1_name = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldProto1Name)
+}
+
+// SetProto2Name sets the "proto2_name" field.
+func (m *MonitorAppFlowProto3ListMutation) SetProto2Name(s string) {
+	m.proto2_name = &s
+}
+
+// Proto2Name returns the value of the "proto2_name" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto2Name() (r string, exists bool) {
+	v := m.proto2_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProto2Name returns the old "proto2_name" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldProto2Name(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProto2Name is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProto2Name requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProto2Name: %w", err)
+	}
+	return oldValue.Proto2Name, nil
+}
+
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearProto2Name() {
+	m.proto2_name = nil
+	m.clearedFields[monitorappflowproto3list.FieldProto2Name] = struct{}{}
+}
+
+// Proto2NameCleared returns if the "proto2_name" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto2NameCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto2Name]
+	return ok
+}
+
+// ResetProto2Name resets all changes to the "proto2_name" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetProto2Name() {
+	m.proto2_name = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldProto2Name)
+}
+
+// SetConnCnt sets the "conn_cnt" field.
+func (m *MonitorAppFlowProto3ListMutation) SetConnCnt(i int64) {
+	m.conn_cnt = &i
+	m.addconn_cnt = nil
+}
+
+// ConnCnt returns the value of the "conn_cnt" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) ConnCnt() (r int64, exists bool) {
+	v := m.conn_cnt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnCnt returns the old "conn_cnt" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldConnCnt(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnCnt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnCnt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnCnt: %w", err)
+	}
+	return oldValue.ConnCnt, nil
+}
+
+// AddConnCnt adds i to the "conn_cnt" field.
+func (m *MonitorAppFlowProto3ListMutation) AddConnCnt(i int64) {
+	if m.addconn_cnt != nil {
+		*m.addconn_cnt += i
+	} else {
+		m.addconn_cnt = &i
+	}
+}
+
+// AddedConnCnt returns the value that was added to the "conn_cnt" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedConnCnt() (r int64, exists bool) {
+	v := m.addconn_cnt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConnCnt clears the value of the "conn_cnt" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearConnCnt() {
+	m.conn_cnt = nil
+	m.addconn_cnt = nil
+	m.clearedFields[monitorappflowproto3list.FieldConnCnt] = struct{}{}
+}
+
+// ConnCntCleared returns if the "conn_cnt" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) ConnCntCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldConnCnt]
+	return ok
+}
+
+// ResetConnCnt resets all changes to the "conn_cnt" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetConnCnt() {
+	m.conn_cnt = nil
+	m.addconn_cnt = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldConnCnt)
+}
+
+// SetTotalDown sets the "total_down" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalDown(i int64) {
+	m.total_down = &i
+	m.addtotal_down = nil
+}
+
+// TotalDown returns the value of the "total_down" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalDown() (r int64, exists bool) {
+	v := m.total_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDown returns the old "total_down" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDown is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDown requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDown: %w", err)
+	}
+	return oldValue.TotalDown, nil
+}
+
+// AddTotalDown adds i to the "total_down" field.
+func (m *MonitorAppFlowProto3ListMutation) AddTotalDown(i int64) {
+	if m.addtotal_down != nil {
+		*m.addtotal_down += i
+	} else {
+		m.addtotal_down = &i
+	}
+}
+
+// AddedTotalDown returns the value that was added to the "total_down" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedTotalDown() (r int64, exists bool) {
+	v := m.addtotal_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotalDown clears the value of the "total_down" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearTotalDown() {
+	m.total_down = nil
+	m.addtotal_down = nil
+	m.clearedFields[monitorappflowproto3list.FieldTotalDown] = struct{}{}
+}
+
+// TotalDownCleared returns if the "total_down" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalDownCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalDown]
+	return ok
+}
+
+// ResetTotalDown resets all changes to the "total_down" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalDown() {
+	m.total_down = nil
+	m.addtotal_down = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldTotalDown)
+}
+
+// SetTotalUp sets the "total_up" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalUp(i int64) {
+	m.total_up = &i
+	m.addtotal_up = nil
+}
+
+// TotalUp returns the value of the "total_up" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalUp() (r int64, exists bool) {
+	v := m.total_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUp returns the old "total_up" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUp is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUp requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUp: %w", err)
+	}
+	return oldValue.TotalUp, nil
+}
+
+// AddTotalUp adds i to the "total_up" field.
+func (m *MonitorAppFlowProto3ListMutation) AddTotalUp(i int64) {
+	if m.addtotal_up != nil {
+		*m.addtotal_up += i
+	} else {
+		m.addtotal_up = &i
+	}
+}
+
+// AddedTotalUp returns the value that was added to the "total_up" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedTotalUp() (r int64, exists bool) {
+	v := m.addtotal_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearTotalUp clears the value of the "total_up" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearTotalUp() {
+	m.total_up = nil
+	m.addtotal_up = nil
+	m.clearedFields[monitorappflowproto3list.FieldTotalUp] = struct{}{}
+}
+
+// TotalUpCleared returns if the "total_up" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalUpCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalUp]
+	return ok
+}
+
+// ResetTotalUp resets all changes to the "total_up" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalUp() {
+	m.total_up = nil
+	m.addtotal_up = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldTotalUp)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *MonitorAppFlowProto3ListMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[monitorappflowproto3list.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *MonitorAppFlowProto3ListMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *MonitorAppFlowProto3ListMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *MonitorAppFlowProto3ListMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the MonitorAppFlowProto3ListMutation builder.
+func (m *MonitorAppFlowProto3ListMutation) Where(ps ...predicate.MonitorAppFlowProto3List) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorAppFlowProto3ListMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorAppFlowProto3ListMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorAppFlowProto3List, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorAppFlowProto3ListMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorAppFlowProto3ListMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorAppFlowProto3List).
+func (m *MonitorAppFlowProto3ListMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorappflowproto3list.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, monitorappflowproto3list.FieldAccountID)
+	}
+	if m.appid != nil {
+		fields = append(fields, monitorappflowproto3list.FieldAppid)
+	}
+	if m.proto1_name != nil {
+		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
+	}
+	if m.proto2_name != nil {
+		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
+	}
+	if m.conn_cnt != nil {
+		fields = append(fields, monitorappflowproto3list.FieldConnCnt)
+	}
+	if m.total_down != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
+	}
+	if m.total_up != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorappflowproto3list.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorappflowproto3list.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorappflowproto3list.FieldAccountID:
+		return m.AccountID()
+	case monitorappflowproto3list.FieldAppid:
+		return m.Appid()
+	case monitorappflowproto3list.FieldProto1Name:
+		return m.Proto1Name()
+	case monitorappflowproto3list.FieldProto2Name:
+		return m.Proto2Name()
+	case monitorappflowproto3list.FieldConnCnt:
+		return m.ConnCnt()
+	case monitorappflowproto3list.FieldTotalDown:
+		return m.TotalDown()
+	case monitorappflowproto3list.FieldTotalUp:
+		return m.TotalUp()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorappflowproto3list.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorappflowproto3list.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorappflowproto3list.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case monitorappflowproto3list.FieldAppid:
+		return m.OldAppid(ctx)
+	case monitorappflowproto3list.FieldProto1Name:
+		return m.OldProto1Name(ctx)
+	case monitorappflowproto3list.FieldProto2Name:
+		return m.OldProto2Name(ctx)
+	case monitorappflowproto3list.FieldConnCnt:
+		return m.OldConnCnt(ctx)
+	case monitorappflowproto3list.FieldTotalDown:
+		return m.OldTotalDown(ctx)
+	case monitorappflowproto3list.FieldTotalUp:
+		return m.OldTotalUp(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorappflowproto3list.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorappflowproto3list.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorappflowproto3list.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case monitorappflowproto3list.FieldAppid:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppid(v)
+		return nil
+	case monitorappflowproto3list.FieldProto1Name:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProto1Name(v)
+		return nil
+	case monitorappflowproto3list.FieldProto2Name:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProto2Name(v)
+		return nil
+	case monitorappflowproto3list.FieldConnCnt:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnCnt(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDown(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUp(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
+	var fields []string
+	if m.addappid != nil {
+		fields = append(fields, monitorappflowproto3list.FieldAppid)
+	}
+	if m.addconn_cnt != nil {
+		fields = append(fields, monitorappflowproto3list.FieldConnCnt)
+	}
+	if m.addtotal_down != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
+	}
+	if m.addtotal_up != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorappflowproto3list.FieldAppid:
+		return m.AddedAppid()
+	case monitorappflowproto3list.FieldConnCnt:
+		return m.AddedConnCnt()
+	case monitorappflowproto3list.FieldTotalDown:
+		return m.AddedTotalDown()
+	case monitorappflowproto3list.FieldTotalUp:
+		return m.AddedTotalUp()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorappflowproto3list.FieldAppid:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAppid(v)
+		return nil
+	case monitorappflowproto3list.FieldConnCnt:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnCnt(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDown(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUp(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorAppFlowProto3List numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorappflowproto3list.FieldProto1Name) {
+		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldProto2Name) {
+		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldConnCnt) {
+		fields = append(fields, monitorappflowproto3list.FieldConnCnt)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldTotalDown) {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldTotalUp) {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
+	switch name {
+	case monitorappflowproto3list.FieldProto1Name:
+		m.ClearProto1Name()
+		return nil
+	case monitorappflowproto3list.FieldProto2Name:
+		m.ClearProto2Name()
+		return nil
+	case monitorappflowproto3list.FieldConnCnt:
+		m.ClearConnCnt()
+		return nil
+	case monitorappflowproto3list.FieldTotalDown:
+		m.ClearTotalDown()
+		return nil
+	case monitorappflowproto3list.FieldTotalUp:
+		m.ClearTotalUp()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorAppFlowProto3List nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
+	switch name {
+	case monitorappflowproto3list.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorappflowproto3list.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorappflowproto3list.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case monitorappflowproto3list.FieldAppid:
+		m.ResetAppid()
+		return nil
+	case monitorappflowproto3list.FieldProto1Name:
+		m.ResetProto1Name()
+		return nil
+	case monitorappflowproto3list.FieldProto2Name:
+		m.ResetProto2Name()
+		return nil
+	case monitorappflowproto3list.FieldConnCnt:
+		m.ResetConnCnt()
+		return nil
+	case monitorappflowproto3list.FieldTotalDown:
+		m.ResetTotalDown()
+		return nil
+	case monitorappflowproto3list.FieldTotalUp:
+		m.ResetTotalUp()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, monitorappflowproto3list.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case monitorappflowproto3list.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, monitorappflowproto3list.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) EdgeCleared(name string) bool {
+	switch name {
+	case monitorappflowproto3list.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorAppFlowProto3ListMutation) ClearEdge(name string) error {
+	switch name {
+	case monitorappflowproto3list.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorAppFlowProto3List unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorAppFlowProto3ListMutation) ResetEdge(name string) error {
+	switch name {
+	case monitorappflowproto3list.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorAppFlowProto3List edge %s", name)
+}
+
+// MonitorSystemConnNumMutation represents an operation that mutates the MonitorSystemConnNum nodes in the graph.
+type MonitorSystemConnNumMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	sync_at        *time.Time
+	conn_num       *int64
+	addconn_num    *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*MonitorSystemConnNum, error)
+	predicates     []predicate.MonitorSystemConnNum
+}
+
+var _ ent.Mutation = (*MonitorSystemConnNumMutation)(nil)
+
+// monitorsystemconnnumOption allows management of the mutation configuration using functional options.
+type monitorsystemconnnumOption func(*MonitorSystemConnNumMutation)
+
+// newMonitorSystemConnNumMutation creates new mutation for the MonitorSystemConnNum entity.
+func newMonitorSystemConnNumMutation(c config, op Op, opts ...monitorsystemconnnumOption) *MonitorSystemConnNumMutation {
+	m := &MonitorSystemConnNumMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorSystemConnNum,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorSystemConnNumID sets the ID field of the mutation.
+func withMonitorSystemConnNumID(id uint64) monitorsystemconnnumOption {
+	return func(m *MonitorSystemConnNumMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorSystemConnNum
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorSystemConnNum, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorSystemConnNum.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorSystemConnNum sets the old MonitorSystemConnNum of the mutation.
+func withMonitorSystemConnNum(node *MonitorSystemConnNum) monitorsystemconnnumOption {
+	return func(m *MonitorSystemConnNumMutation) {
+		m.oldValue = func(context.Context) (*MonitorSystemConnNum, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorSystemConnNumMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorSystemConnNumMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorSystemConnNum entities.
+func (m *MonitorSystemConnNumMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorSystemConnNumMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorSystemConnNumMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorSystemConnNum.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSyncAt sets the "sync_at" field.
+func (m *MonitorSystemConnNumMutation) SetSyncAt(t time.Time) {
+	m.sync_at = &t
+}
+
+// SyncAt returns the value of the "sync_at" field in the mutation.
+func (m *MonitorSystemConnNumMutation) SyncAt() (r time.Time, exists bool) {
+	v := m.sync_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSyncAt returns the old "sync_at" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldSyncAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSyncAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSyncAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSyncAt: %w", err)
+	}
+	return oldValue.SyncAt, nil
+}
+
+// ClearSyncAt clears the value of the "sync_at" field.
+func (m *MonitorSystemConnNumMutation) ClearSyncAt() {
+	m.sync_at = nil
+	m.clearedFields[monitorsystemconnnum.FieldSyncAt] = struct{}{}
+}
+
+// SyncAtCleared returns if the "sync_at" field was cleared in this mutation.
+func (m *MonitorSystemConnNumMutation) SyncAtCleared() bool {
+	_, ok := m.clearedFields[monitorsystemconnnum.FieldSyncAt]
+	return ok
+}
+
+// ResetSyncAt resets all changes to the "sync_at" field.
+func (m *MonitorSystemConnNumMutation) ResetSyncAt() {
+	m.sync_at = nil
+	delete(m.clearedFields, monitorsystemconnnum.FieldSyncAt)
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *MonitorSystemConnNumMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *MonitorSystemConnNumMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *MonitorSystemConnNumMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetConnNum sets the "conn_num" field.
-func (m *MonitorConnNumMutation) SetConnNum(i int64) {
+func (m *MonitorSystemConnNumMutation) SetConnNum(i int64) {
 	m.conn_num = &i
 	m.addconn_num = nil
 }
 
 // ConnNum returns the value of the "conn_num" field in the mutation.
-func (m *MonitorConnNumMutation) ConnNum() (r int64, exists bool) {
+func (m *MonitorSystemConnNumMutation) ConnNum() (r int64, exists bool) {
 	v := m.conn_num
 	if v == nil {
 		return
@@ -3450,10 +4589,10 @@ func (m *MonitorConnNumMutation) ConnNum() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldConnNum returns the old "conn_num" field's value of the MonitorConnNum entity.
-// If the MonitorConnNum object wasn't provided to the builder, the object is fetched from the database.
+// OldConnNum returns the old "conn_num" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorConnNumMutation) OldConnNum(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemConnNumMutation) OldConnNum(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldConnNum is only allowed on UpdateOne operations")
 	}
@@ -3468,7 +4607,7 @@ func (m *MonitorConnNumMutation) OldConnNum(ctx context.Context) (v int64, err e
 }
 
 // AddConnNum adds i to the "conn_num" field.
-func (m *MonitorConnNumMutation) AddConnNum(i int64) {
+func (m *MonitorSystemConnNumMutation) AddConnNum(i int64) {
 	if m.addconn_num != nil {
 		*m.addconn_num += i
 	} else {
@@ -3477,7 +4616,7 @@ func (m *MonitorConnNumMutation) AddConnNum(i int64) {
 }
 
 // AddedConnNum returns the value that was added to the "conn_num" field in this mutation.
-func (m *MonitorConnNumMutation) AddedConnNum() (r int64, exists bool) {
+func (m *MonitorSystemConnNumMutation) AddedConnNum() (r int64, exists bool) {
 	v := m.addconn_num
 	if v == nil {
 		return
@@ -3486,40 +4625,40 @@ func (m *MonitorConnNumMutation) AddedConnNum() (r int64, exists bool) {
 }
 
 // ClearConnNum clears the value of the "conn_num" field.
-func (m *MonitorConnNumMutation) ClearConnNum() {
+func (m *MonitorSystemConnNumMutation) ClearConnNum() {
 	m.conn_num = nil
 	m.addconn_num = nil
-	m.clearedFields[monitorconnnum.FieldConnNum] = struct{}{}
+	m.clearedFields[monitorsystemconnnum.FieldConnNum] = struct{}{}
 }
 
 // ConnNumCleared returns if the "conn_num" field was cleared in this mutation.
-func (m *MonitorConnNumMutation) ConnNumCleared() bool {
-	_, ok := m.clearedFields[monitorconnnum.FieldConnNum]
+func (m *MonitorSystemConnNumMutation) ConnNumCleared() bool {
+	_, ok := m.clearedFields[monitorsystemconnnum.FieldConnNum]
 	return ok
 }
 
 // ResetConnNum resets all changes to the "conn_num" field.
-func (m *MonitorConnNumMutation) ResetConnNum() {
+func (m *MonitorSystemConnNumMutation) ResetConnNum() {
 	m.conn_num = nil
 	m.addconn_num = nil
-	delete(m.clearedFields, monitorconnnum.FieldConnNum)
+	delete(m.clearedFields, monitorsystemconnnum.FieldConnNum)
 }
 
 // ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorConnNumMutation) ClearAccount() {
+func (m *MonitorSystemConnNumMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[monitorconnnum.FieldAccountID] = struct{}{}
+	m.clearedFields[monitorsystemconnnum.FieldAccountID] = struct{}{}
 }
 
 // AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorConnNumMutation) AccountCleared() bool {
+func (m *MonitorSystemConnNumMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorConnNumMutation) AccountIDs() (ids []uint64) {
+func (m *MonitorSystemConnNumMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -3527,20 +4666,20 @@ func (m *MonitorConnNumMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *MonitorConnNumMutation) ResetAccount() {
+func (m *MonitorSystemConnNumMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the MonitorConnNumMutation builder.
-func (m *MonitorConnNumMutation) Where(ps ...predicate.MonitorConnNum) {
+// Where appends a list predicates to the MonitorSystemConnNumMutation builder.
+func (m *MonitorSystemConnNumMutation) Where(ps ...predicate.MonitorSystemConnNum) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the MonitorConnNumMutation builder. Using this method,
+// WhereP appends storage-level predicates to the MonitorSystemConnNumMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorConnNumMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorConnNum, len(ps))
+func (m *MonitorSystemConnNumMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorSystemConnNum, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -3548,33 +4687,33 @@ func (m *MonitorConnNumMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *MonitorConnNumMutation) Op() Op {
+func (m *MonitorSystemConnNumMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *MonitorConnNumMutation) SetOp(op Op) {
+func (m *MonitorSystemConnNumMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (MonitorConnNum).
-func (m *MonitorConnNumMutation) Type() string {
+// Type returns the node type of this mutation (MonitorSystemConnNum).
+func (m *MonitorSystemConnNumMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *MonitorConnNumMutation) Fields() []string {
+func (m *MonitorSystemConnNumMutation) Fields() []string {
 	fields := make([]string, 0, 3)
 	if m.sync_at != nil {
-		fields = append(fields, monitorconnnum.FieldSyncAt)
+		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
 	}
 	if m.account != nil {
-		fields = append(fields, monitorconnnum.FieldAccountID)
+		fields = append(fields, monitorsystemconnnum.FieldAccountID)
 	}
 	if m.conn_num != nil {
-		fields = append(fields, monitorconnnum.FieldConnNum)
+		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
 	return fields
 }
@@ -3582,13 +4721,13 @@ func (m *MonitorConnNumMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *MonitorConnNumMutation) Field(name string) (ent.Value, bool) {
+func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorconnnum.FieldSyncAt:
+	case monitorsystemconnnum.FieldSyncAt:
 		return m.SyncAt()
-	case monitorconnnum.FieldAccountID:
+	case monitorsystemconnnum.FieldAccountID:
 		return m.AccountID()
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		return m.ConnNum()
 	}
 	return nil, false
@@ -3597,38 +4736,38 @@ func (m *MonitorConnNumMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *MonitorConnNumMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorconnnum.FieldSyncAt:
+	case monitorsystemconnnum.FieldSyncAt:
 		return m.OldSyncAt(ctx)
-	case monitorconnnum.FieldAccountID:
+	case monitorsystemconnnum.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		return m.OldConnNum(ctx)
 	}
-	return nil, fmt.Errorf("unknown MonitorConnNum field %s", name)
+	return nil, fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorConnNumMutation) SetField(name string, value ent.Value) error {
+func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorconnnum.FieldSyncAt:
+	case monitorsystemconnnum.FieldSyncAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSyncAt(v)
 		return nil
-	case monitorconnnum.FieldAccountID:
+	case monitorsystemconnnum.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -3636,15 +4775,15 @@ func (m *MonitorConnNumMutation) SetField(name string, value ent.Value) error {
 		m.SetConnNum(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorConnNum field %s", name)
+	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *MonitorConnNumMutation) AddedFields() []string {
+func (m *MonitorSystemConnNumMutation) AddedFields() []string {
 	var fields []string
 	if m.addconn_num != nil {
-		fields = append(fields, monitorconnnum.FieldConnNum)
+		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
 	return fields
 }
@@ -3652,9 +4791,9 @@ func (m *MonitorConnNumMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *MonitorConnNumMutation) AddedField(name string) (ent.Value, bool) {
+func (m *MonitorSystemConnNumMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		return m.AddedConnNum()
 	}
 	return nil, false
@@ -3663,9 +4802,9 @@ func (m *MonitorConnNumMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorConnNumMutation) AddField(name string, value ent.Value) error {
+func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -3673,74 +4812,74 @@ func (m *MonitorConnNumMutation) AddField(name string, value ent.Value) error {
 		m.AddConnNum(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorConnNum numeric field %s", name)
+	return fmt.Errorf("unknown MonitorSystemConnNum numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *MonitorConnNumMutation) ClearedFields() []string {
+func (m *MonitorSystemConnNumMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorconnnum.FieldSyncAt) {
-		fields = append(fields, monitorconnnum.FieldSyncAt)
+	if m.FieldCleared(monitorsystemconnnum.FieldSyncAt) {
+		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
 	}
-	if m.FieldCleared(monitorconnnum.FieldConnNum) {
-		fields = append(fields, monitorconnnum.FieldConnNum)
+	if m.FieldCleared(monitorsystemconnnum.FieldConnNum) {
+		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *MonitorConnNumMutation) FieldCleared(name string) bool {
+func (m *MonitorSystemConnNumMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *MonitorConnNumMutation) ClearField(name string) error {
+func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
 	switch name {
-	case monitorconnnum.FieldSyncAt:
+	case monitorsystemconnnum.FieldSyncAt:
 		m.ClearSyncAt()
 		return nil
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		m.ClearConnNum()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorConnNum nullable field %s", name)
+	return fmt.Errorf("unknown MonitorSystemConnNum nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *MonitorConnNumMutation) ResetField(name string) error {
+func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 	switch name {
-	case monitorconnnum.FieldSyncAt:
+	case monitorsystemconnnum.FieldSyncAt:
 		m.ResetSyncAt()
 		return nil
-	case monitorconnnum.FieldAccountID:
+	case monitorsystemconnnum.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case monitorconnnum.FieldConnNum:
+	case monitorsystemconnnum.FieldConnNum:
 		m.ResetConnNum()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorConnNum field %s", name)
+	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorConnNumMutation) AddedEdges() []string {
+func (m *MonitorSystemConnNumMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, monitorconnnum.EdgeAccount)
+		edges = append(edges, monitorsystemconnnum.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *MonitorConnNumMutation) AddedIDs(name string) []ent.Value {
+func (m *MonitorSystemConnNumMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case monitorconnnum.EdgeAccount:
+	case monitorsystemconnnum.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -3749,31 +4888,31 @@ func (m *MonitorConnNumMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorConnNumMutation) RemovedEdges() []string {
+func (m *MonitorSystemConnNumMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *MonitorConnNumMutation) RemovedIDs(name string) []ent.Value {
+func (m *MonitorSystemConnNumMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorConnNumMutation) ClearedEdges() []string {
+func (m *MonitorSystemConnNumMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, monitorconnnum.EdgeAccount)
+		edges = append(edges, monitorsystemconnnum.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *MonitorConnNumMutation) EdgeCleared(name string) bool {
+func (m *MonitorSystemConnNumMutation) EdgeCleared(name string) bool {
 	switch name {
-	case monitorconnnum.EdgeAccount:
+	case monitorsystemconnnum.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -3781,28 +4920,28 @@ func (m *MonitorConnNumMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *MonitorConnNumMutation) ClearEdge(name string) error {
+func (m *MonitorSystemConnNumMutation) ClearEdge(name string) error {
 	switch name {
-	case monitorconnnum.EdgeAccount:
+	case monitorsystemconnnum.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorConnNum unique edge %s", name)
+	return fmt.Errorf("unknown MonitorSystemConnNum unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *MonitorConnNumMutation) ResetEdge(name string) error {
+func (m *MonitorSystemConnNumMutation) ResetEdge(name string) error {
 	switch name {
-	case monitorconnnum.EdgeAccount:
+	case monitorsystemconnnum.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorConnNum edge %s", name)
+	return fmt.Errorf("unknown MonitorSystemConnNum edge %s", name)
 }
 
-// MonitorOnTerminalMutation represents an operation that mutates the MonitorOnTerminal nodes in the graph.
-type MonitorOnTerminalMutation struct {
+// MonitorSystemOnTerminalMutation represents an operation that mutates the MonitorSystemOnTerminal nodes in the graph.
+type MonitorSystemOnTerminalMutation struct {
 	config
 	op             Op
 	typ            string
@@ -3814,21 +4953,21 @@ type MonitorOnTerminalMutation struct {
 	account        *uint64
 	clearedaccount bool
 	done           bool
-	oldValue       func(context.Context) (*MonitorOnTerminal, error)
-	predicates     []predicate.MonitorOnTerminal
+	oldValue       func(context.Context) (*MonitorSystemOnTerminal, error)
+	predicates     []predicate.MonitorSystemOnTerminal
 }
 
-var _ ent.Mutation = (*MonitorOnTerminalMutation)(nil)
+var _ ent.Mutation = (*MonitorSystemOnTerminalMutation)(nil)
 
-// monitoronterminalOption allows management of the mutation configuration using functional options.
-type monitoronterminalOption func(*MonitorOnTerminalMutation)
+// monitorsystemonterminalOption allows management of the mutation configuration using functional options.
+type monitorsystemonterminalOption func(*MonitorSystemOnTerminalMutation)
 
-// newMonitorOnTerminalMutation creates new mutation for the MonitorOnTerminal entity.
-func newMonitorOnTerminalMutation(c config, op Op, opts ...monitoronterminalOption) *MonitorOnTerminalMutation {
-	m := &MonitorOnTerminalMutation{
+// newMonitorSystemOnTerminalMutation creates new mutation for the MonitorSystemOnTerminal entity.
+func newMonitorSystemOnTerminalMutation(c config, op Op, opts ...monitorsystemonterminalOption) *MonitorSystemOnTerminalMutation {
+	m := &MonitorSystemOnTerminalMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeMonitorOnTerminal,
+		typ:           TypeMonitorSystemOnTerminal,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -3837,20 +4976,20 @@ func newMonitorOnTerminalMutation(c config, op Op, opts ...monitoronterminalOpti
 	return m
 }
 
-// withMonitorOnTerminalID sets the ID field of the mutation.
-func withMonitorOnTerminalID(id uint64) monitoronterminalOption {
-	return func(m *MonitorOnTerminalMutation) {
+// withMonitorSystemOnTerminalID sets the ID field of the mutation.
+func withMonitorSystemOnTerminalID(id uint64) monitorsystemonterminalOption {
+	return func(m *MonitorSystemOnTerminalMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *MonitorOnTerminal
+			value *MonitorSystemOnTerminal
 		)
-		m.oldValue = func(ctx context.Context) (*MonitorOnTerminal, error) {
+		m.oldValue = func(ctx context.Context) (*MonitorSystemOnTerminal, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().MonitorOnTerminal.Get(ctx, id)
+					value, err = m.Client().MonitorSystemOnTerminal.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -3859,10 +4998,10 @@ func withMonitorOnTerminalID(id uint64) monitoronterminalOption {
 	}
 }
 
-// withMonitorOnTerminal sets the old MonitorOnTerminal of the mutation.
-func withMonitorOnTerminal(node *MonitorOnTerminal) monitoronterminalOption {
-	return func(m *MonitorOnTerminalMutation) {
-		m.oldValue = func(context.Context) (*MonitorOnTerminal, error) {
+// withMonitorSystemOnTerminal sets the old MonitorSystemOnTerminal of the mutation.
+func withMonitorSystemOnTerminal(node *MonitorSystemOnTerminal) monitorsystemonterminalOption {
+	return func(m *MonitorSystemOnTerminalMutation) {
+		m.oldValue = func(context.Context) (*MonitorSystemOnTerminal, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -3871,7 +5010,7 @@ func withMonitorOnTerminal(node *MonitorOnTerminal) monitoronterminalOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorOnTerminalMutation) Client() *Client {
+func (m MonitorSystemOnTerminalMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -3879,7 +5018,7 @@ func (m MonitorOnTerminalMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m MonitorOnTerminalMutation) Tx() (*Tx, error) {
+func (m MonitorSystemOnTerminalMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -3889,14 +5028,14 @@ func (m MonitorOnTerminalMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorOnTerminal entities.
-func (m *MonitorOnTerminalMutation) SetID(id uint64) {
+// operation is only accepted on creation of MonitorSystemOnTerminal entities.
+func (m *MonitorSystemOnTerminalMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *MonitorOnTerminalMutation) ID() (id uint64, exists bool) {
+func (m *MonitorSystemOnTerminalMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -3907,7 +5046,7 @@ func (m *MonitorOnTerminalMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *MonitorOnTerminalMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *MonitorSystemOnTerminalMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -3916,19 +5055,19 @@ func (m *MonitorOnTerminalMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorOnTerminal.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().MonitorSystemOnTerminal.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (m *MonitorOnTerminalMutation) SetSyncAt(t time.Time) {
+func (m *MonitorSystemOnTerminalMutation) SetSyncAt(t time.Time) {
 	m.sync_at = &t
 }
 
 // SyncAt returns the value of the "sync_at" field in the mutation.
-func (m *MonitorOnTerminalMutation) SyncAt() (r time.Time, exists bool) {
+func (m *MonitorSystemOnTerminalMutation) SyncAt() (r time.Time, exists bool) {
 	v := m.sync_at
 	if v == nil {
 		return
@@ -3936,10 +5075,10 @@ func (m *MonitorOnTerminalMutation) SyncAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldSyncAt returns the old "sync_at" field's value of the MonitorOnTerminal entity.
-// If the MonitorOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// OldSyncAt returns the old "sync_at" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorOnTerminalMutation) OldSyncAt(ctx context.Context) (v time.Time, err error) {
+func (m *MonitorSystemOnTerminalMutation) OldSyncAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldSyncAt is only allowed on UpdateOne operations")
 	}
@@ -3954,30 +5093,30 @@ func (m *MonitorOnTerminalMutation) OldSyncAt(ctx context.Context) (v time.Time,
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (m *MonitorOnTerminalMutation) ClearSyncAt() {
+func (m *MonitorSystemOnTerminalMutation) ClearSyncAt() {
 	m.sync_at = nil
-	m.clearedFields[monitoronterminal.FieldSyncAt] = struct{}{}
+	m.clearedFields[monitorsystemonterminal.FieldSyncAt] = struct{}{}
 }
 
 // SyncAtCleared returns if the "sync_at" field was cleared in this mutation.
-func (m *MonitorOnTerminalMutation) SyncAtCleared() bool {
-	_, ok := m.clearedFields[monitoronterminal.FieldSyncAt]
+func (m *MonitorSystemOnTerminalMutation) SyncAtCleared() bool {
+	_, ok := m.clearedFields[monitorsystemonterminal.FieldSyncAt]
 	return ok
 }
 
 // ResetSyncAt resets all changes to the "sync_at" field.
-func (m *MonitorOnTerminalMutation) ResetSyncAt() {
+func (m *MonitorSystemOnTerminalMutation) ResetSyncAt() {
 	m.sync_at = nil
-	delete(m.clearedFields, monitoronterminal.FieldSyncAt)
+	delete(m.clearedFields, monitorsystemonterminal.FieldSyncAt)
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *MonitorOnTerminalMutation) SetAccountID(u uint64) {
+func (m *MonitorSystemOnTerminalMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorOnTerminalMutation) AccountID() (r uint64, exists bool) {
+func (m *MonitorSystemOnTerminalMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -3985,10 +5124,10 @@ func (m *MonitorOnTerminalMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorOnTerminal entity.
-// If the MonitorOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorOnTerminalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *MonitorSystemOnTerminalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -4003,18 +5142,18 @@ func (m *MonitorOnTerminalMutation) OldAccountID(ctx context.Context) (v uint64,
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorOnTerminalMutation) ResetAccountID() {
+func (m *MonitorSystemOnTerminalMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetOnTerminal sets the "on_terminal" field.
-func (m *MonitorOnTerminalMutation) SetOnTerminal(i int64) {
+func (m *MonitorSystemOnTerminalMutation) SetOnTerminal(i int64) {
 	m.on_terminal = &i
 	m.addon_terminal = nil
 }
 
 // OnTerminal returns the value of the "on_terminal" field in the mutation.
-func (m *MonitorOnTerminalMutation) OnTerminal() (r int64, exists bool) {
+func (m *MonitorSystemOnTerminalMutation) OnTerminal() (r int64, exists bool) {
 	v := m.on_terminal
 	if v == nil {
 		return
@@ -4022,10 +5161,10 @@ func (m *MonitorOnTerminalMutation) OnTerminal() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldOnTerminal returns the old "on_terminal" field's value of the MonitorOnTerminal entity.
-// If the MonitorOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// OldOnTerminal returns the old "on_terminal" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorOnTerminalMutation) OldOnTerminal(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemOnTerminalMutation) OldOnTerminal(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldOnTerminal is only allowed on UpdateOne operations")
 	}
@@ -4040,7 +5179,7 @@ func (m *MonitorOnTerminalMutation) OldOnTerminal(ctx context.Context) (v int64,
 }
 
 // AddOnTerminal adds i to the "on_terminal" field.
-func (m *MonitorOnTerminalMutation) AddOnTerminal(i int64) {
+func (m *MonitorSystemOnTerminalMutation) AddOnTerminal(i int64) {
 	if m.addon_terminal != nil {
 		*m.addon_terminal += i
 	} else {
@@ -4049,7 +5188,7 @@ func (m *MonitorOnTerminalMutation) AddOnTerminal(i int64) {
 }
 
 // AddedOnTerminal returns the value that was added to the "on_terminal" field in this mutation.
-func (m *MonitorOnTerminalMutation) AddedOnTerminal() (r int64, exists bool) {
+func (m *MonitorSystemOnTerminalMutation) AddedOnTerminal() (r int64, exists bool) {
 	v := m.addon_terminal
 	if v == nil {
 		return
@@ -4058,40 +5197,40 @@ func (m *MonitorOnTerminalMutation) AddedOnTerminal() (r int64, exists bool) {
 }
 
 // ClearOnTerminal clears the value of the "on_terminal" field.
-func (m *MonitorOnTerminalMutation) ClearOnTerminal() {
+func (m *MonitorSystemOnTerminalMutation) ClearOnTerminal() {
 	m.on_terminal = nil
 	m.addon_terminal = nil
-	m.clearedFields[monitoronterminal.FieldOnTerminal] = struct{}{}
+	m.clearedFields[monitorsystemonterminal.FieldOnTerminal] = struct{}{}
 }
 
 // OnTerminalCleared returns if the "on_terminal" field was cleared in this mutation.
-func (m *MonitorOnTerminalMutation) OnTerminalCleared() bool {
-	_, ok := m.clearedFields[monitoronterminal.FieldOnTerminal]
+func (m *MonitorSystemOnTerminalMutation) OnTerminalCleared() bool {
+	_, ok := m.clearedFields[monitorsystemonterminal.FieldOnTerminal]
 	return ok
 }
 
 // ResetOnTerminal resets all changes to the "on_terminal" field.
-func (m *MonitorOnTerminalMutation) ResetOnTerminal() {
+func (m *MonitorSystemOnTerminalMutation) ResetOnTerminal() {
 	m.on_terminal = nil
 	m.addon_terminal = nil
-	delete(m.clearedFields, monitoronterminal.FieldOnTerminal)
+	delete(m.clearedFields, monitorsystemonterminal.FieldOnTerminal)
 }
 
 // ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorOnTerminalMutation) ClearAccount() {
+func (m *MonitorSystemOnTerminalMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[monitoronterminal.FieldAccountID] = struct{}{}
+	m.clearedFields[monitorsystemonterminal.FieldAccountID] = struct{}{}
 }
 
 // AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorOnTerminalMutation) AccountCleared() bool {
+func (m *MonitorSystemOnTerminalMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorOnTerminalMutation) AccountIDs() (ids []uint64) {
+func (m *MonitorSystemOnTerminalMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -4099,20 +5238,20 @@ func (m *MonitorOnTerminalMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *MonitorOnTerminalMutation) ResetAccount() {
+func (m *MonitorSystemOnTerminalMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the MonitorOnTerminalMutation builder.
-func (m *MonitorOnTerminalMutation) Where(ps ...predicate.MonitorOnTerminal) {
+// Where appends a list predicates to the MonitorSystemOnTerminalMutation builder.
+func (m *MonitorSystemOnTerminalMutation) Where(ps ...predicate.MonitorSystemOnTerminal) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the MonitorOnTerminalMutation builder. Using this method,
+// WhereP appends storage-level predicates to the MonitorSystemOnTerminalMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorOnTerminalMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorOnTerminal, len(ps))
+func (m *MonitorSystemOnTerminalMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorSystemOnTerminal, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -4120,33 +5259,33 @@ func (m *MonitorOnTerminalMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *MonitorOnTerminalMutation) Op() Op {
+func (m *MonitorSystemOnTerminalMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *MonitorOnTerminalMutation) SetOp(op Op) {
+func (m *MonitorSystemOnTerminalMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (MonitorOnTerminal).
-func (m *MonitorOnTerminalMutation) Type() string {
+// Type returns the node type of this mutation (MonitorSystemOnTerminal).
+func (m *MonitorSystemOnTerminalMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *MonitorOnTerminalMutation) Fields() []string {
+func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 	fields := make([]string, 0, 3)
 	if m.sync_at != nil {
-		fields = append(fields, monitoronterminal.FieldSyncAt)
+		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
 	}
 	if m.account != nil {
-		fields = append(fields, monitoronterminal.FieldAccountID)
+		fields = append(fields, monitorsystemonterminal.FieldAccountID)
 	}
 	if m.on_terminal != nil {
-		fields = append(fields, monitoronterminal.FieldOnTerminal)
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
 	return fields
 }
@@ -4154,13 +5293,13 @@ func (m *MonitorOnTerminalMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *MonitorOnTerminalMutation) Field(name string) (ent.Value, bool) {
+func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitoronterminal.FieldSyncAt:
+	case monitorsystemonterminal.FieldSyncAt:
 		return m.SyncAt()
-	case monitoronterminal.FieldAccountID:
+	case monitorsystemonterminal.FieldAccountID:
 		return m.AccountID()
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OnTerminal()
 	}
 	return nil, false
@@ -4169,38 +5308,38 @@ func (m *MonitorOnTerminalMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *MonitorOnTerminalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitoronterminal.FieldSyncAt:
+	case monitorsystemonterminal.FieldSyncAt:
 		return m.OldSyncAt(ctx)
-	case monitoronterminal.FieldAccountID:
+	case monitorsystemonterminal.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OldOnTerminal(ctx)
 	}
-	return nil, fmt.Errorf("unknown MonitorOnTerminal field %s", name)
+	return nil, fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorOnTerminalMutation) SetField(name string, value ent.Value) error {
+func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitoronterminal.FieldSyncAt:
+	case monitorsystemonterminal.FieldSyncAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSyncAt(v)
 		return nil
-	case monitoronterminal.FieldAccountID:
+	case monitorsystemonterminal.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -4208,15 +5347,15 @@ func (m *MonitorOnTerminalMutation) SetField(name string, value ent.Value) error
 		m.SetOnTerminal(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorOnTerminal field %s", name)
+	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *MonitorOnTerminalMutation) AddedFields() []string {
+func (m *MonitorSystemOnTerminalMutation) AddedFields() []string {
 	var fields []string
 	if m.addon_terminal != nil {
-		fields = append(fields, monitoronterminal.FieldOnTerminal)
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
 	return fields
 }
@@ -4224,9 +5363,9 @@ func (m *MonitorOnTerminalMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *MonitorOnTerminalMutation) AddedField(name string) (ent.Value, bool) {
+func (m *MonitorSystemOnTerminalMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		return m.AddedOnTerminal()
 	}
 	return nil, false
@@ -4235,9 +5374,9 @@ func (m *MonitorOnTerminalMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorOnTerminalMutation) AddField(name string, value ent.Value) error {
+func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -4245,74 +5384,74 @@ func (m *MonitorOnTerminalMutation) AddField(name string, value ent.Value) error
 		m.AddOnTerminal(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorOnTerminal numeric field %s", name)
+	return fmt.Errorf("unknown MonitorSystemOnTerminal numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *MonitorOnTerminalMutation) ClearedFields() []string {
+func (m *MonitorSystemOnTerminalMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitoronterminal.FieldSyncAt) {
-		fields = append(fields, monitoronterminal.FieldSyncAt)
+	if m.FieldCleared(monitorsystemonterminal.FieldSyncAt) {
+		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
 	}
-	if m.FieldCleared(monitoronterminal.FieldOnTerminal) {
-		fields = append(fields, monitoronterminal.FieldOnTerminal)
+	if m.FieldCleared(monitorsystemonterminal.FieldOnTerminal) {
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *MonitorOnTerminalMutation) FieldCleared(name string) bool {
+func (m *MonitorSystemOnTerminalMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *MonitorOnTerminalMutation) ClearField(name string) error {
+func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
 	switch name {
-	case monitoronterminal.FieldSyncAt:
+	case monitorsystemonterminal.FieldSyncAt:
 		m.ClearSyncAt()
 		return nil
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		m.ClearOnTerminal()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorOnTerminal nullable field %s", name)
+	return fmt.Errorf("unknown MonitorSystemOnTerminal nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *MonitorOnTerminalMutation) ResetField(name string) error {
+func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 	switch name {
-	case monitoronterminal.FieldSyncAt:
+	case monitorsystemonterminal.FieldSyncAt:
 		m.ResetSyncAt()
 		return nil
-	case monitoronterminal.FieldAccountID:
+	case monitorsystemonterminal.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case monitoronterminal.FieldOnTerminal:
+	case monitorsystemonterminal.FieldOnTerminal:
 		m.ResetOnTerminal()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorOnTerminal field %s", name)
+	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorOnTerminalMutation) AddedEdges() []string {
+func (m *MonitorSystemOnTerminalMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, monitoronterminal.EdgeAccount)
+		edges = append(edges, monitorsystemonterminal.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *MonitorOnTerminalMutation) AddedIDs(name string) []ent.Value {
+func (m *MonitorSystemOnTerminalMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case monitoronterminal.EdgeAccount:
+	case monitorsystemonterminal.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -4321,31 +5460,31 @@ func (m *MonitorOnTerminalMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorOnTerminalMutation) RemovedEdges() []string {
+func (m *MonitorSystemOnTerminalMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *MonitorOnTerminalMutation) RemovedIDs(name string) []ent.Value {
+func (m *MonitorSystemOnTerminalMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorOnTerminalMutation) ClearedEdges() []string {
+func (m *MonitorSystemOnTerminalMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, monitoronterminal.EdgeAccount)
+		edges = append(edges, monitorsystemonterminal.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *MonitorOnTerminalMutation) EdgeCleared(name string) bool {
+func (m *MonitorSystemOnTerminalMutation) EdgeCleared(name string) bool {
 	switch name {
-	case monitoronterminal.EdgeAccount:
+	case monitorsystemonterminal.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -4353,24 +5492,24 @@ func (m *MonitorOnTerminalMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *MonitorOnTerminalMutation) ClearEdge(name string) error {
+func (m *MonitorSystemOnTerminalMutation) ClearEdge(name string) error {
 	switch name {
-	case monitoronterminal.EdgeAccount:
+	case monitorsystemonterminal.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorOnTerminal unique edge %s", name)
+	return fmt.Errorf("unknown MonitorSystemOnTerminal unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *MonitorOnTerminalMutation) ResetEdge(name string) error {
+func (m *MonitorSystemOnTerminalMutation) ResetEdge(name string) error {
 	switch name {
-	case monitoronterminal.EdgeAccount:
+	case monitorsystemonterminal.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorOnTerminal edge %s", name)
+	return fmt.Errorf("unknown MonitorSystemOnTerminal edge %s", name)
 }
 
 // NetInterfaceMutation represents an operation that mutates the NetInterface nodes in the graph.

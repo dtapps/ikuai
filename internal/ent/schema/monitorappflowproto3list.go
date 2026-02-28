@@ -1,0 +1,88 @@
+package schema
+
+import (
+	"ikuai/internal/ent/schema/schemamixin"
+
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+)
+
+// MonitorAppFlowProto3List holds the schema definition for the MonitorAppFlowProto3List entity.
+type MonitorAppFlowProto3List struct {
+	ent.Schema
+}
+
+// Annotations of the MonitorAppFlowProto3List.
+func (MonitorAppFlowProto3List) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "monitor_app_flow_proto3_list"},
+		schema.Comment("监控中心 行为洞察 协议列表"),
+		entsql.WithComments(true),
+	}
+}
+
+// Mixin of the MonitorAppFlowProto3List.
+func (MonitorAppFlowProto3List) Mixin() []ent.Mixin {
+	return []ent.Mixin{
+		schemamixin.AtMixin{},
+	}
+}
+
+// Fields of the MonitorAppFlowProto3List.
+func (MonitorAppFlowProto3List) Fields() []ent.Field {
+	return []ent.Field{
+		field.Uint64("id").
+			StorageKey("id"). // 用 id 覆盖 框架的 id
+			Positive().       // 正数
+			Immutable().
+			Comment("序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.Uint64("account_id").
+			Positive(). // 正数
+			Immutable().
+			Comment("账号序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("appid").
+			Comment("应用ID"),
+
+		field.String("proto1_name").
+			Optional().
+			Comment("协议1名称"),
+
+		field.String("proto2_name").
+			Optional().
+			Comment("协议2名称"),
+
+		field.Int64("conn_cnt").
+			Optional().
+			Comment("连接数"),
+
+		field.Int64("total_down").
+			Optional().
+			Comment("累计下行"),
+
+		field.Int64("total_up").
+			Optional().
+			Comment("累计上行"),
+	}
+}
+
+// Edges of the MonitorAppFlowProto3List.
+func (MonitorAppFlowProto3List) Edges() []ent.Edge {
+	return []ent.Edge{
+		// 一对多 Account -> MonitorAppFlowProto3List
+		edge.From("account", Account.Type).
+			Ref("monitor_app_flow_proto3_lists").
+			Field("account_id").
+			Unique().
+			Required().
+			Immutable().
+			Comment("关联的账号").
+			Annotations(entsql.WithComments(true)),
+	}
+}

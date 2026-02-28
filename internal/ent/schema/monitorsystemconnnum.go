@@ -10,29 +10,29 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// MonitorOnTerminal holds the schema definition for the MonitorOnTerminal entity.
-type MonitorOnTerminal struct {
+// MonitorSystemConnNum holds the schema definition for the MonitorSystemConnNum entity.
+type MonitorSystemConnNum struct {
 	ent.Schema
 }
 
-// Annotations of the MonitorOnTerminal.
-func (MonitorOnTerminal) Annotations() []schema.Annotation {
+// Annotations of the MonitorSystemConnNum.
+func (MonitorSystemConnNum) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "monitor_on_terminal"},
-		schema.Comment("监控中心 负载监控 在线终端"),
+		entsql.Annotation{Table: "monitor_system_conn_num"},
+		schema.Comment("监控中心 负载监控 网络连接数"),
 		entsql.WithComments(true),
 	}
 }
 
-// Mixin of the MonitorOnTerminal.
-func (MonitorOnTerminal) Mixin() []ent.Mixin {
+// Mixin of the MonitorSystemConnNum.
+func (MonitorSystemConnNum) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		schemamixin.SyncAtMixin{},
 	}
 }
 
-// Fields of the MonitorOnTerminal.
-func (MonitorOnTerminal) Fields() []ent.Field {
+// Fields of the MonitorSystemConnNum.
+func (MonitorSystemConnNum) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("id").
 			StorageKey("id"). // 用 id 覆盖 框架的 id
@@ -47,18 +47,18 @@ func (MonitorOnTerminal) Fields() []ent.Field {
 			Comment("账号序号").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("on_terminal").
+		field.Int64("conn_num").
 			Optional().
-			Comment("在线终端数"),
+			Comment("连接数"),
 	}
 }
 
-// Edges of the MonitorOnTerminal.
-func (MonitorOnTerminal) Edges() []ent.Edge {
+// Edges of the MonitorSystemConnNum.
+func (MonitorSystemConnNum) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> MonitorOnTerminal
+		// 一对多 Account -> MonitorSystemConnNum
 		edge.From("account", Account.Type).
-			Ref("monitor_on_terminals").
+			Ref("monitor_system_conn_nums").
 			Field("account_id").
 			Unique().
 			Required().

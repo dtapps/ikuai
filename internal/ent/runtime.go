@@ -6,8 +6,9 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/schema"
 	"ikuai/internal/ent/waninterface"
 	"time"
@@ -140,26 +141,49 @@ func init() {
 	ipv6trafficstatDescID := ipv6trafficstatFields[0].Descriptor()
 	// ipv6trafficstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	ipv6trafficstat.IDValidator = ipv6trafficstatDescID.Validators[0].(func(uint64) error)
-	monitorconnnumFields := schema.MonitorConnNum{}.Fields()
-	_ = monitorconnnumFields
-	// monitorconnnumDescAccountID is the schema descriptor for account_id field.
-	monitorconnnumDescAccountID := monitorconnnumFields[1].Descriptor()
-	// monitorconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	monitorconnnum.AccountIDValidator = monitorconnnumDescAccountID.Validators[0].(func(uint64) error)
-	// monitorconnnumDescID is the schema descriptor for id field.
-	monitorconnnumDescID := monitorconnnumFields[0].Descriptor()
-	// monitorconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	monitorconnnum.IDValidator = monitorconnnumDescID.Validators[0].(func(uint64) error)
-	monitoronterminalFields := schema.MonitorOnTerminal{}.Fields()
-	_ = monitoronterminalFields
-	// monitoronterminalDescAccountID is the schema descriptor for account_id field.
-	monitoronterminalDescAccountID := monitoronterminalFields[1].Descriptor()
-	// monitoronterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	monitoronterminal.AccountIDValidator = monitoronterminalDescAccountID.Validators[0].(func(uint64) error)
-	// monitoronterminalDescID is the schema descriptor for id field.
-	monitoronterminalDescID := monitoronterminalFields[0].Descriptor()
-	// monitoronterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	monitoronterminal.IDValidator = monitoronterminalDescID.Validators[0].(func(uint64) error)
+	monitorappflowproto3listMixin := schema.MonitorAppFlowProto3List{}.Mixin()
+	monitorappflowproto3listMixinFields0 := monitorappflowproto3listMixin[0].Fields()
+	_ = monitorappflowproto3listMixinFields0
+	monitorappflowproto3listFields := schema.MonitorAppFlowProto3List{}.Fields()
+	_ = monitorappflowproto3listFields
+	// monitorappflowproto3listDescCreatedAt is the schema descriptor for created_at field.
+	monitorappflowproto3listDescCreatedAt := monitorappflowproto3listMixinFields0[0].Descriptor()
+	// monitorappflowproto3list.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorappflowproto3list.DefaultCreatedAt = monitorappflowproto3listDescCreatedAt.Default.(func() time.Time)
+	// monitorappflowproto3listDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorappflowproto3listDescUpdatedAt := monitorappflowproto3listMixinFields0[1].Descriptor()
+	// monitorappflowproto3list.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorappflowproto3list.DefaultUpdatedAt = monitorappflowproto3listDescUpdatedAt.Default.(func() time.Time)
+	// monitorappflowproto3list.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorappflowproto3list.UpdateDefaultUpdatedAt = monitorappflowproto3listDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorappflowproto3listDescAccountID is the schema descriptor for account_id field.
+	monitorappflowproto3listDescAccountID := monitorappflowproto3listFields[1].Descriptor()
+	// monitorappflowproto3list.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorappflowproto3list.AccountIDValidator = monitorappflowproto3listDescAccountID.Validators[0].(func(uint64) error)
+	// monitorappflowproto3listDescID is the schema descriptor for id field.
+	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
+	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorappflowproto3list.IDValidator = monitorappflowproto3listDescID.Validators[0].(func(uint64) error)
+	monitorsystemconnnumFields := schema.MonitorSystemConnNum{}.Fields()
+	_ = monitorsystemconnnumFields
+	// monitorsystemconnnumDescAccountID is the schema descriptor for account_id field.
+	monitorsystemconnnumDescAccountID := monitorsystemconnnumFields[1].Descriptor()
+	// monitorsystemconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorsystemconnnum.AccountIDValidator = monitorsystemconnnumDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemconnnumDescID is the schema descriptor for id field.
+	monitorsystemconnnumDescID := monitorsystemconnnumFields[0].Descriptor()
+	// monitorsystemconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsystemconnnum.IDValidator = monitorsystemconnnumDescID.Validators[0].(func(uint64) error)
+	monitorsystemonterminalFields := schema.MonitorSystemOnTerminal{}.Fields()
+	_ = monitorsystemonterminalFields
+	// monitorsystemonterminalDescAccountID is the schema descriptor for account_id field.
+	monitorsystemonterminalDescAccountID := monitorsystemonterminalFields[1].Descriptor()
+	// monitorsystemonterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorsystemonterminal.AccountIDValidator = monitorsystemonterminalDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemonterminalDescID is the schema descriptor for id field.
+	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
+	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsystemonterminal.IDValidator = monitorsystemonterminalDescID.Validators[0].(func(uint64) error)
 	waninterfaceMixin := schema.WanInterface{}.Mixin()
 	waninterfaceMixinFields0 := waninterfaceMixin[0].Fields()
 	_ = waninterfaceMixinFields0

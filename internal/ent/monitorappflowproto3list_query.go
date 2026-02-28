@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/predicate"
 	"math"
 
@@ -16,13 +16,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// MonitorOnTerminalQuery is the builder for querying MonitorOnTerminal entities.
-type MonitorOnTerminalQuery struct {
+// MonitorAppFlowProto3ListQuery is the builder for querying MonitorAppFlowProto3List entities.
+type MonitorAppFlowProto3ListQuery struct {
 	config
 	ctx         *QueryContext
-	order       []monitoronterminal.OrderOption
+	order       []monitorappflowproto3list.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.MonitorOnTerminal
+	predicates  []predicate.MonitorAppFlowProto3List
 	withAccount *AccountQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -30,39 +30,39 @@ type MonitorOnTerminalQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the MonitorOnTerminalQuery builder.
-func (_q *MonitorOnTerminalQuery) Where(ps ...predicate.MonitorOnTerminal) *MonitorOnTerminalQuery {
+// Where adds a new predicate for the MonitorAppFlowProto3ListQuery builder.
+func (_q *MonitorAppFlowProto3ListQuery) Where(ps ...predicate.MonitorAppFlowProto3List) *MonitorAppFlowProto3ListQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *MonitorOnTerminalQuery) Limit(limit int) *MonitorOnTerminalQuery {
+func (_q *MonitorAppFlowProto3ListQuery) Limit(limit int) *MonitorAppFlowProto3ListQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *MonitorOnTerminalQuery) Offset(offset int) *MonitorOnTerminalQuery {
+func (_q *MonitorAppFlowProto3ListQuery) Offset(offset int) *MonitorAppFlowProto3ListQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *MonitorOnTerminalQuery) Unique(unique bool) *MonitorOnTerminalQuery {
+func (_q *MonitorAppFlowProto3ListQuery) Unique(unique bool) *MonitorAppFlowProto3ListQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *MonitorOnTerminalQuery) Order(o ...monitoronterminal.OrderOption) *MonitorOnTerminalQuery {
+func (_q *MonitorAppFlowProto3ListQuery) Order(o ...monitorappflowproto3list.OrderOption) *MonitorAppFlowProto3ListQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryAccount chains the current query on the "account" edge.
-func (_q *MonitorOnTerminalQuery) QueryAccount() *AccountQuery {
+func (_q *MonitorAppFlowProto3ListQuery) QueryAccount() *AccountQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -73,9 +73,9 @@ func (_q *MonitorOnTerminalQuery) QueryAccount() *AccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitoronterminal.Table, monitoronterminal.FieldID, selector),
+			sqlgraph.From(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID, selector),
 			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitoronterminal.AccountTable, monitoronterminal.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorappflowproto3list.AccountTable, monitorappflowproto3list.AccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -83,21 +83,21 @@ func (_q *MonitorOnTerminalQuery) QueryAccount() *AccountQuery {
 	return query
 }
 
-// First returns the first MonitorOnTerminal entity from the query.
-// Returns a *NotFoundError when no MonitorOnTerminal was found.
-func (_q *MonitorOnTerminalQuery) First(ctx context.Context) (*MonitorOnTerminal, error) {
+// First returns the first MonitorAppFlowProto3List entity from the query.
+// Returns a *NotFoundError when no MonitorAppFlowProto3List was found.
+func (_q *MonitorAppFlowProto3ListQuery) First(ctx context.Context) (*MonitorAppFlowProto3List, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{monitoronterminal.Label}
+		return nil, &NotFoundError{monitorappflowproto3list.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) FirstX(ctx context.Context) *MonitorOnTerminal {
+func (_q *MonitorAppFlowProto3ListQuery) FirstX(ctx context.Context) *MonitorAppFlowProto3List {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -105,22 +105,22 @@ func (_q *MonitorOnTerminalQuery) FirstX(ctx context.Context) *MonitorOnTerminal
 	return node
 }
 
-// FirstID returns the first MonitorOnTerminal ID from the query.
-// Returns a *NotFoundError when no MonitorOnTerminal ID was found.
-func (_q *MonitorOnTerminalQuery) FirstID(ctx context.Context) (id uint64, err error) {
+// FirstID returns the first MonitorAppFlowProto3List ID from the query.
+// Returns a *NotFoundError when no MonitorAppFlowProto3List ID was found.
+func (_q *MonitorAppFlowProto3ListQuery) FirstID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{monitoronterminal.Label}
+		err = &NotFoundError{monitorappflowproto3list.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) FirstIDX(ctx context.Context) uint64 {
+func (_q *MonitorAppFlowProto3ListQuery) FirstIDX(ctx context.Context) uint64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -128,10 +128,10 @@ func (_q *MonitorOnTerminalQuery) FirstIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Only returns a single MonitorOnTerminal entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one MonitorOnTerminal entity is found.
-// Returns a *NotFoundError when no MonitorOnTerminal entities are found.
-func (_q *MonitorOnTerminalQuery) Only(ctx context.Context) (*MonitorOnTerminal, error) {
+// Only returns a single MonitorAppFlowProto3List entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one MonitorAppFlowProto3List entity is found.
+// Returns a *NotFoundError when no MonitorAppFlowProto3List entities are found.
+func (_q *MonitorAppFlowProto3ListQuery) Only(ctx context.Context) (*MonitorAppFlowProto3List, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -140,14 +140,14 @@ func (_q *MonitorOnTerminalQuery) Only(ctx context.Context) (*MonitorOnTerminal,
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{monitoronterminal.Label}
+		return nil, &NotFoundError{monitorappflowproto3list.Label}
 	default:
-		return nil, &NotSingularError{monitoronterminal.Label}
+		return nil, &NotSingularError{monitorappflowproto3list.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) OnlyX(ctx context.Context) *MonitorOnTerminal {
+func (_q *MonitorAppFlowProto3ListQuery) OnlyX(ctx context.Context) *MonitorAppFlowProto3List {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -155,10 +155,10 @@ func (_q *MonitorOnTerminalQuery) OnlyX(ctx context.Context) *MonitorOnTerminal 
 	return node
 }
 
-// OnlyID is like Only, but returns the only MonitorOnTerminal ID in the query.
-// Returns a *NotSingularError when more than one MonitorOnTerminal ID is found.
+// OnlyID is like Only, but returns the only MonitorAppFlowProto3List ID in the query.
+// Returns a *NotSingularError when more than one MonitorAppFlowProto3List ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *MonitorOnTerminalQuery) OnlyID(ctx context.Context) (id uint64, err error) {
+func (_q *MonitorAppFlowProto3ListQuery) OnlyID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -167,15 +167,15 @@ func (_q *MonitorOnTerminalQuery) OnlyID(ctx context.Context) (id uint64, err er
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{monitoronterminal.Label}
+		err = &NotFoundError{monitorappflowproto3list.Label}
 	default:
-		err = &NotSingularError{monitoronterminal.Label}
+		err = &NotSingularError{monitorappflowproto3list.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) OnlyIDX(ctx context.Context) uint64 {
+func (_q *MonitorAppFlowProto3ListQuery) OnlyIDX(ctx context.Context) uint64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -183,18 +183,18 @@ func (_q *MonitorOnTerminalQuery) OnlyIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// All executes the query and returns a list of MonitorOnTerminals.
-func (_q *MonitorOnTerminalQuery) All(ctx context.Context) ([]*MonitorOnTerminal, error) {
+// All executes the query and returns a list of MonitorAppFlowProto3Lists.
+func (_q *MonitorAppFlowProto3ListQuery) All(ctx context.Context) ([]*MonitorAppFlowProto3List, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*MonitorOnTerminal, *MonitorOnTerminalQuery]()
-	return withInterceptors[[]*MonitorOnTerminal](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*MonitorAppFlowProto3List, *MonitorAppFlowProto3ListQuery]()
+	return withInterceptors[[]*MonitorAppFlowProto3List](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) AllX(ctx context.Context) []*MonitorOnTerminal {
+func (_q *MonitorAppFlowProto3ListQuery) AllX(ctx context.Context) []*MonitorAppFlowProto3List {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -202,20 +202,20 @@ func (_q *MonitorOnTerminalQuery) AllX(ctx context.Context) []*MonitorOnTerminal
 	return nodes
 }
 
-// IDs executes the query and returns a list of MonitorOnTerminal IDs.
-func (_q *MonitorOnTerminalQuery) IDs(ctx context.Context) (ids []uint64, err error) {
+// IDs executes the query and returns a list of MonitorAppFlowProto3List IDs.
+func (_q *MonitorAppFlowProto3ListQuery) IDs(ctx context.Context) (ids []uint64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(monitoronterminal.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(monitorappflowproto3list.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) IDsX(ctx context.Context) []uint64 {
+func (_q *MonitorAppFlowProto3ListQuery) IDsX(ctx context.Context) []uint64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -224,16 +224,16 @@ func (_q *MonitorOnTerminalQuery) IDsX(ctx context.Context) []uint64 {
 }
 
 // Count returns the count of the given query.
-func (_q *MonitorOnTerminalQuery) Count(ctx context.Context) (int, error) {
+func (_q *MonitorAppFlowProto3ListQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*MonitorOnTerminalQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*MonitorAppFlowProto3ListQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) CountX(ctx context.Context) int {
+func (_q *MonitorAppFlowProto3ListQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -242,7 +242,7 @@ func (_q *MonitorOnTerminalQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *MonitorOnTerminalQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *MonitorAppFlowProto3ListQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -255,7 +255,7 @@ func (_q *MonitorOnTerminalQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *MonitorOnTerminalQuery) ExistX(ctx context.Context) bool {
+func (_q *MonitorAppFlowProto3ListQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -263,18 +263,18 @@ func (_q *MonitorOnTerminalQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the MonitorOnTerminalQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the MonitorAppFlowProto3ListQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *MonitorOnTerminalQuery) Clone() *MonitorOnTerminalQuery {
+func (_q *MonitorAppFlowProto3ListQuery) Clone() *MonitorAppFlowProto3ListQuery {
 	if _q == nil {
 		return nil
 	}
-	return &MonitorOnTerminalQuery{
+	return &MonitorAppFlowProto3ListQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]monitoronterminal.OrderOption{}, _q.order...),
+		order:       append([]monitorappflowproto3list.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.MonitorOnTerminal{}, _q.predicates...),
+		predicates:  append([]predicate.MonitorAppFlowProto3List{}, _q.predicates...),
 		withAccount: _q.withAccount.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -285,7 +285,7 @@ func (_q *MonitorOnTerminalQuery) Clone() *MonitorOnTerminalQuery {
 
 // WithAccount tells the query-builder to eager-load the nodes that are connected to
 // the "account" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *MonitorOnTerminalQuery) WithAccount(opts ...func(*AccountQuery)) *MonitorOnTerminalQuery {
+func (_q *MonitorAppFlowProto3ListQuery) WithAccount(opts ...func(*AccountQuery)) *MonitorAppFlowProto3ListQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -300,19 +300,19 @@ func (_q *MonitorOnTerminalQuery) WithAccount(opts ...func(*AccountQuery)) *Moni
 // Example:
 //
 //	var v []struct {
-//		SyncAt time.Time `json:"sync_at,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.MonitorOnTerminal.Query().
-//		GroupBy(monitoronterminal.FieldSyncAt).
+//	client.MonitorAppFlowProto3List.Query().
+//		GroupBy(monitorappflowproto3list.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *MonitorOnTerminalQuery) GroupBy(field string, fields ...string) *MonitorOnTerminalGroupBy {
+func (_q *MonitorAppFlowProto3ListQuery) GroupBy(field string, fields ...string) *MonitorAppFlowProto3ListGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &MonitorOnTerminalGroupBy{build: _q}
+	grbuild := &MonitorAppFlowProto3ListGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = monitoronterminal.Label
+	grbuild.label = monitorappflowproto3list.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -323,26 +323,26 @@ func (_q *MonitorOnTerminalQuery) GroupBy(field string, fields ...string) *Monit
 // Example:
 //
 //	var v []struct {
-//		SyncAt time.Time `json:"sync_at,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.MonitorOnTerminal.Query().
-//		Select(monitoronterminal.FieldSyncAt).
+//	client.MonitorAppFlowProto3List.Query().
+//		Select(monitorappflowproto3list.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *MonitorOnTerminalQuery) Select(fields ...string) *MonitorOnTerminalSelect {
+func (_q *MonitorAppFlowProto3ListQuery) Select(fields ...string) *MonitorAppFlowProto3ListSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &MonitorOnTerminalSelect{MonitorOnTerminalQuery: _q}
-	sbuild.label = monitoronterminal.Label
+	sbuild := &MonitorAppFlowProto3ListSelect{MonitorAppFlowProto3ListQuery: _q}
+	sbuild.label = monitorappflowproto3list.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a MonitorOnTerminalSelect configured with the given aggregations.
-func (_q *MonitorOnTerminalQuery) Aggregate(fns ...AggregateFunc) *MonitorOnTerminalSelect {
+// Aggregate returns a MonitorAppFlowProto3ListSelect configured with the given aggregations.
+func (_q *MonitorAppFlowProto3ListQuery) Aggregate(fns ...AggregateFunc) *MonitorAppFlowProto3ListSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *MonitorOnTerminalQuery) prepareQuery(ctx context.Context) error {
+func (_q *MonitorAppFlowProto3ListQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +354,7 @@ func (_q *MonitorOnTerminalQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !monitoronterminal.ValidColumn(f) {
+		if !monitorappflowproto3list.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,19 +368,19 @@ func (_q *MonitorOnTerminalQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *MonitorOnTerminalQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*MonitorOnTerminal, error) {
+func (_q *MonitorAppFlowProto3ListQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*MonitorAppFlowProto3List, error) {
 	var (
-		nodes       = []*MonitorOnTerminal{}
+		nodes       = []*MonitorAppFlowProto3List{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withAccount != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*MonitorOnTerminal).scanValues(nil, columns)
+		return (*MonitorAppFlowProto3List).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &MonitorOnTerminal{config: _q.config}
+		node := &MonitorAppFlowProto3List{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -399,16 +399,16 @@ func (_q *MonitorOnTerminalQuery) sqlAll(ctx context.Context, hooks ...queryHook
 	}
 	if query := _q.withAccount; query != nil {
 		if err := _q.loadAccount(ctx, query, nodes, nil,
-			func(n *MonitorOnTerminal, e *Account) { n.Edges.Account = e }); err != nil {
+			func(n *MonitorAppFlowProto3List, e *Account) { n.Edges.Account = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *MonitorOnTerminalQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*MonitorOnTerminal, init func(*MonitorOnTerminal), assign func(*MonitorOnTerminal, *Account)) error {
+func (_q *MonitorAppFlowProto3ListQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*MonitorAppFlowProto3List, init func(*MonitorAppFlowProto3List), assign func(*MonitorAppFlowProto3List, *Account)) error {
 	ids := make([]uint64, 0, len(nodes))
-	nodeids := make(map[uint64][]*MonitorOnTerminal)
+	nodeids := make(map[uint64][]*MonitorAppFlowProto3List)
 	for i := range nodes {
 		fk := nodes[i].AccountID
 		if _, ok := nodeids[fk]; !ok {
@@ -436,7 +436,7 @@ func (_q *MonitorOnTerminalQuery) loadAccount(ctx context.Context, query *Accoun
 	return nil
 }
 
-func (_q *MonitorOnTerminalQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *MonitorAppFlowProto3ListQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +448,8 @@ func (_q *MonitorOnTerminalQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *MonitorOnTerminalQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(monitoronterminal.Table, monitoronterminal.Columns, sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64))
+func (_q *MonitorAppFlowProto3ListQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(monitorappflowproto3list.Table, monitorappflowproto3list.Columns, sqlgraph.NewFieldSpec(monitorappflowproto3list.FieldID, field.TypeUint64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +458,14 @@ func (_q *MonitorOnTerminalQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, monitoronterminal.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, monitorappflowproto3list.FieldID)
 		for i := range fields {
-			if fields[i] != monitoronterminal.FieldID {
+			if fields[i] != monitorappflowproto3list.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withAccount != nil {
-			_spec.Node.AddColumnOnce(monitoronterminal.FieldAccountID)
+			_spec.Node.AddColumnOnce(monitorappflowproto3list.FieldAccountID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +491,12 @@ func (_q *MonitorOnTerminalQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *MonitorOnTerminalQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *MonitorAppFlowProto3ListQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(monitoronterminal.Table)
+	t1 := builder.Table(monitorappflowproto3list.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = monitoronterminal.Columns
+		columns = monitorappflowproto3list.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -527,33 +527,33 @@ func (_q *MonitorOnTerminalQuery) sqlQuery(ctx context.Context) *sql.Selector {
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *MonitorOnTerminalQuery) Modify(modifiers ...func(s *sql.Selector)) *MonitorOnTerminalSelect {
+func (_q *MonitorAppFlowProto3ListQuery) Modify(modifiers ...func(s *sql.Selector)) *MonitorAppFlowProto3ListSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// MonitorOnTerminalGroupBy is the group-by builder for MonitorOnTerminal entities.
-type MonitorOnTerminalGroupBy struct {
+// MonitorAppFlowProto3ListGroupBy is the group-by builder for MonitorAppFlowProto3List entities.
+type MonitorAppFlowProto3ListGroupBy struct {
 	selector
-	build *MonitorOnTerminalQuery
+	build *MonitorAppFlowProto3ListQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *MonitorOnTerminalGroupBy) Aggregate(fns ...AggregateFunc) *MonitorOnTerminalGroupBy {
+func (_g *MonitorAppFlowProto3ListGroupBy) Aggregate(fns ...AggregateFunc) *MonitorAppFlowProto3ListGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *MonitorOnTerminalGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *MonitorAppFlowProto3ListGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*MonitorOnTerminalQuery, *MonitorOnTerminalGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*MonitorAppFlowProto3ListQuery, *MonitorAppFlowProto3ListGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *MonitorOnTerminalGroupBy) sqlScan(ctx context.Context, root *MonitorOnTerminalQuery, v any) error {
+func (_g *MonitorAppFlowProto3ListGroupBy) sqlScan(ctx context.Context, root *MonitorAppFlowProto3ListQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -580,28 +580,28 @@ func (_g *MonitorOnTerminalGroupBy) sqlScan(ctx context.Context, root *MonitorOn
 	return sql.ScanSlice(rows, v)
 }
 
-// MonitorOnTerminalSelect is the builder for selecting fields of MonitorOnTerminal entities.
-type MonitorOnTerminalSelect struct {
-	*MonitorOnTerminalQuery
+// MonitorAppFlowProto3ListSelect is the builder for selecting fields of MonitorAppFlowProto3List entities.
+type MonitorAppFlowProto3ListSelect struct {
+	*MonitorAppFlowProto3ListQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *MonitorOnTerminalSelect) Aggregate(fns ...AggregateFunc) *MonitorOnTerminalSelect {
+func (_s *MonitorAppFlowProto3ListSelect) Aggregate(fns ...AggregateFunc) *MonitorAppFlowProto3ListSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *MonitorOnTerminalSelect) Scan(ctx context.Context, v any) error {
+func (_s *MonitorAppFlowProto3ListSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*MonitorOnTerminalQuery, *MonitorOnTerminalSelect](ctx, _s.MonitorOnTerminalQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*MonitorAppFlowProto3ListQuery, *MonitorAppFlowProto3ListSelect](ctx, _s.MonitorAppFlowProto3ListQuery, _s, _s.inters, v)
 }
 
-func (_s *MonitorOnTerminalSelect) sqlScan(ctx context.Context, root *MonitorOnTerminalQuery, v any) error {
+func (_s *MonitorAppFlowProto3ListSelect) sqlScan(ctx context.Context, root *MonitorAppFlowProto3ListQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -623,7 +623,7 @@ func (_s *MonitorOnTerminalSelect) sqlScan(ctx context.Context, root *MonitorOnT
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *MonitorOnTerminalSelect) Modify(modifiers ...func(s *sql.Selector)) *MonitorOnTerminalSelect {
+func (_s *MonitorAppFlowProto3ListSelect) Modify(modifiers ...func(s *sql.Selector)) *MonitorAppFlowProto3ListSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

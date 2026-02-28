@@ -9,8 +9,9 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/waninterface"
 	"time"
 
@@ -152,34 +153,49 @@ func (_c *AccountCreate) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountCrea
 	return _c.AddIpv6TrafficStatIDs(ids...)
 }
 
-// AddMonitorConnNumIDs adds the "monitor_conn_nums" edge to the MonitorConnNum entity by IDs.
-func (_c *AccountCreate) AddMonitorConnNumIDs(ids ...uint64) *AccountCreate {
-	_c.mutation.AddMonitorConnNumIDs(ids...)
+// AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
+func (_c *AccountCreate) AddMonitorSystemConnNumIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddMonitorSystemConnNumIDs(ids...)
 	return _c
 }
 
-// AddMonitorConnNums adds the "monitor_conn_nums" edges to the MonitorConnNum entity.
-func (_c *AccountCreate) AddMonitorConnNums(v ...*MonitorConnNum) *AccountCreate {
+// AddMonitorSystemConnNums adds the "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
+func (_c *AccountCreate) AddMonitorSystemConnNums(v ...*MonitorSystemConnNum) *AccountCreate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddMonitorConnNumIDs(ids...)
+	return _c.AddMonitorSystemConnNumIDs(ids...)
 }
 
-// AddMonitorOnTerminalIDs adds the "monitor_on_terminals" edge to the MonitorOnTerminal entity by IDs.
-func (_c *AccountCreate) AddMonitorOnTerminalIDs(ids ...uint64) *AccountCreate {
-	_c.mutation.AddMonitorOnTerminalIDs(ids...)
+// AddMonitorSystemOnTerminalIDs adds the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by IDs.
+func (_c *AccountCreate) AddMonitorSystemOnTerminalIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddMonitorSystemOnTerminalIDs(ids...)
 	return _c
 }
 
-// AddMonitorOnTerminals adds the "monitor_on_terminals" edges to the MonitorOnTerminal entity.
-func (_c *AccountCreate) AddMonitorOnTerminals(v ...*MonitorOnTerminal) *AccountCreate {
+// AddMonitorSystemOnTerminals adds the "monitor_system_on_terminals" edges to the MonitorSystemOnTerminal entity.
+func (_c *AccountCreate) AddMonitorSystemOnTerminals(v ...*MonitorSystemOnTerminal) *AccountCreate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddMonitorOnTerminalIDs(ids...)
+	return _c.AddMonitorSystemOnTerminalIDs(ids...)
+}
+
+// AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by IDs.
+func (_c *AccountCreate) AddMonitorAppFlowProto3ListIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddMonitorAppFlowProto3ListIDs(ids...)
+	return _c
+}
+
+// AddMonitorAppFlowProto3Lists adds the "monitor_app_flow_proto3_lists" edges to the MonitorAppFlowProto3List entity.
+func (_c *AccountCreate) AddMonitorAppFlowProto3Lists(v ...*MonitorAppFlowProto3List) *AccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMonitorAppFlowProto3ListIDs(ids...)
 }
 
 // Mutation returns the AccountMutation object of the builder.
@@ -390,15 +406,15 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.MonitorConnNumsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.MonitorSystemConnNumsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorConnNumsTable,
-			Columns: []string{account.MonitorConnNumsColumn},
+			Table:   account.MonitorSystemConnNumsTable,
+			Columns: []string{account.MonitorSystemConnNumsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -406,15 +422,31 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.MonitorOnTerminalsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.MonitorSystemOnTerminalsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorOnTerminalsTable,
-			Columns: []string{account.MonitorOnTerminalsColumn},
+			Table:   account.MonitorSystemOnTerminalsTable,
+			Columns: []string{account.MonitorSystemOnTerminalsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MonitorAppFlowProto3ListsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorAppFlowProto3ListsTable,
+			Columns: []string{account.MonitorAppFlowProto3ListsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorappflowproto3list.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

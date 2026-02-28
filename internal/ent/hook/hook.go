@@ -56,28 +56,40 @@ func (f Ipv6TrafficStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.Ipv6TrafficStatMutation", m)
 }
 
-// The MonitorConnNumFunc type is an adapter to allow the use of ordinary
-// function as MonitorConnNum mutator.
-type MonitorConnNumFunc func(context.Context, *ent.MonitorConnNumMutation) (ent.Value, error)
+// The MonitorAppFlowProto3ListFunc type is an adapter to allow the use of ordinary
+// function as MonitorAppFlowProto3List mutator.
+type MonitorAppFlowProto3ListFunc func(context.Context, *ent.MonitorAppFlowProto3ListMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f MonitorConnNumFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorConnNumMutation); ok {
+func (f MonitorAppFlowProto3ListFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorAppFlowProto3ListMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorConnNumMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorAppFlowProto3ListMutation", m)
 }
 
-// The MonitorOnTerminalFunc type is an adapter to allow the use of ordinary
-// function as MonitorOnTerminal mutator.
-type MonitorOnTerminalFunc func(context.Context, *ent.MonitorOnTerminalMutation) (ent.Value, error)
+// The MonitorSystemConnNumFunc type is an adapter to allow the use of ordinary
+// function as MonitorSystemConnNum mutator.
+type MonitorSystemConnNumFunc func(context.Context, *ent.MonitorSystemConnNumMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f MonitorOnTerminalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorOnTerminalMutation); ok {
+func (f MonitorSystemConnNumFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorSystemConnNumMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorOnTerminalMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemConnNumMutation", m)
+}
+
+// The MonitorSystemOnTerminalFunc type is an adapter to allow the use of ordinary
+// function as MonitorSystemOnTerminal mutator.
+type MonitorSystemOnTerminalFunc func(context.Context, *ent.MonitorSystemOnTerminalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorSystemOnTerminalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorSystemOnTerminalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemOnTerminalMutation", m)
 }
 
 // The NetInterfaceFunc type is an adapter to allow the use of ordinary

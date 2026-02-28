@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"ikuai/internal/ent/monitorconnnum"
+	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/predicate"
 	"time"
 
@@ -15,28 +15,28 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// MonitorConnNumUpdate is the builder for updating MonitorConnNum entities.
-type MonitorConnNumUpdate struct {
+// MonitorSystemConnNumUpdate is the builder for updating MonitorSystemConnNum entities.
+type MonitorSystemConnNumUpdate struct {
 	config
 	hooks     []Hook
-	mutation  *MonitorConnNumMutation
+	mutation  *MonitorSystemConnNumMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// Where appends a list predicates to the MonitorConnNumUpdate builder.
-func (_u *MonitorConnNumUpdate) Where(ps ...predicate.MonitorConnNum) *MonitorConnNumUpdate {
+// Where appends a list predicates to the MonitorSystemConnNumUpdate builder.
+func (_u *MonitorSystemConnNumUpdate) Where(ps ...predicate.MonitorSystemConnNum) *MonitorSystemConnNumUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (_u *MonitorConnNumUpdate) SetSyncAt(v time.Time) *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) SetSyncAt(v time.Time) *MonitorSystemConnNumUpdate {
 	_u.mutation.SetSyncAt(v)
 	return _u
 }
 
 // SetNillableSyncAt sets the "sync_at" field if the given value is not nil.
-func (_u *MonitorConnNumUpdate) SetNillableSyncAt(v *time.Time) *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) SetNillableSyncAt(v *time.Time) *MonitorSystemConnNumUpdate {
 	if v != nil {
 		_u.SetSyncAt(*v)
 	}
@@ -44,20 +44,20 @@ func (_u *MonitorConnNumUpdate) SetNillableSyncAt(v *time.Time) *MonitorConnNumU
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (_u *MonitorConnNumUpdate) ClearSyncAt() *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) ClearSyncAt() *MonitorSystemConnNumUpdate {
 	_u.mutation.ClearSyncAt()
 	return _u
 }
 
 // SetConnNum sets the "conn_num" field.
-func (_u *MonitorConnNumUpdate) SetConnNum(v int64) *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) SetConnNum(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.ResetConnNum()
 	_u.mutation.SetConnNum(v)
 	return _u
 }
 
 // SetNillableConnNum sets the "conn_num" field if the given value is not nil.
-func (_u *MonitorConnNumUpdate) SetNillableConnNum(v *int64) *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) SetNillableConnNum(v *int64) *MonitorSystemConnNumUpdate {
 	if v != nil {
 		_u.SetConnNum(*v)
 	}
@@ -65,29 +65,29 @@ func (_u *MonitorConnNumUpdate) SetNillableConnNum(v *int64) *MonitorConnNumUpda
 }
 
 // AddConnNum adds value to the "conn_num" field.
-func (_u *MonitorConnNumUpdate) AddConnNum(v int64) *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) AddConnNum(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.AddConnNum(v)
 	return _u
 }
 
 // ClearConnNum clears the value of the "conn_num" field.
-func (_u *MonitorConnNumUpdate) ClearConnNum() *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) ClearConnNum() *MonitorSystemConnNumUpdate {
 	_u.mutation.ClearConnNum()
 	return _u
 }
 
-// Mutation returns the MonitorConnNumMutation object of the builder.
-func (_u *MonitorConnNumUpdate) Mutation() *MonitorConnNumMutation {
+// Mutation returns the MonitorSystemConnNumMutation object of the builder.
+func (_u *MonitorSystemConnNumUpdate) Mutation() *MonitorSystemConnNumMutation {
 	return _u.mutation
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *MonitorConnNumUpdate) Save(ctx context.Context) (int, error) {
+func (_u *MonitorSystemConnNumUpdate) Save(ctx context.Context) (int, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *MonitorConnNumUpdate) SaveX(ctx context.Context) int {
+func (_u *MonitorSystemConnNumUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -96,37 +96,37 @@ func (_u *MonitorConnNumUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *MonitorConnNumUpdate) Exec(ctx context.Context) error {
+func (_u *MonitorSystemConnNumUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *MonitorConnNumUpdate) ExecX(ctx context.Context) {
+func (_u *MonitorSystemConnNumUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *MonitorConnNumUpdate) check() error {
+func (_u *MonitorSystemConnNumUpdate) check() error {
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "MonitorConnNum.account"`)
+		return errors.New(`ent: clearing a required unique edge "MonitorSystemConnNum.account"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *MonitorConnNumUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *MonitorConnNumUpdate {
+func (_u *MonitorSystemConnNumUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *MonitorSystemConnNumUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *MonitorConnNumUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(monitorconnnum.Table, monitorconnnum.Columns, sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64))
+	_spec := sqlgraph.NewUpdateSpec(monitorsystemconnnum.Table, monitorsystemconnnum.Columns, sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -135,24 +135,24 @@ func (_u *MonitorConnNumUpdate) sqlSave(ctx context.Context) (_node int, err err
 		}
 	}
 	if value, ok := _u.mutation.SyncAt(); ok {
-		_spec.SetField(monitorconnnum.FieldSyncAt, field.TypeTime, value)
+		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
 	}
 	if _u.mutation.SyncAtCleared() {
-		_spec.ClearField(monitorconnnum.FieldSyncAt, field.TypeTime)
+		_spec.ClearField(monitorsystemconnnum.FieldSyncAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ConnNum(); ok {
-		_spec.SetField(monitorconnnum.FieldConnNum, field.TypeInt64, value)
+		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedConnNum(); ok {
-		_spec.AddField(monitorconnnum.FieldConnNum, field.TypeInt64, value)
+		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
 	if _u.mutation.ConnNumCleared() {
-		_spec.ClearField(monitorconnnum.FieldConnNum, field.TypeInt64)
+		_spec.ClearField(monitorsystemconnnum.FieldConnNum, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{monitorconnnum.Label}
+			err = &NotFoundError{monitorsystemconnnum.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -162,23 +162,23 @@ func (_u *MonitorConnNumUpdate) sqlSave(ctx context.Context) (_node int, err err
 	return _node, nil
 }
 
-// MonitorConnNumUpdateOne is the builder for updating a single MonitorConnNum entity.
-type MonitorConnNumUpdateOne struct {
+// MonitorSystemConnNumUpdateOne is the builder for updating a single MonitorSystemConnNum entity.
+type MonitorSystemConnNumUpdateOne struct {
 	config
 	fields    []string
 	hooks     []Hook
-	mutation  *MonitorConnNumMutation
+	mutation  *MonitorSystemConnNumMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (_u *MonitorConnNumUpdateOne) SetSyncAt(v time.Time) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) SetSyncAt(v time.Time) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.SetSyncAt(v)
 	return _u
 }
 
 // SetNillableSyncAt sets the "sync_at" field if the given value is not nil.
-func (_u *MonitorConnNumUpdateOne) SetNillableSyncAt(v *time.Time) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) SetNillableSyncAt(v *time.Time) *MonitorSystemConnNumUpdateOne {
 	if v != nil {
 		_u.SetSyncAt(*v)
 	}
@@ -186,20 +186,20 @@ func (_u *MonitorConnNumUpdateOne) SetNillableSyncAt(v *time.Time) *MonitorConnN
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (_u *MonitorConnNumUpdateOne) ClearSyncAt() *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) ClearSyncAt() *MonitorSystemConnNumUpdateOne {
 	_u.mutation.ClearSyncAt()
 	return _u
 }
 
 // SetConnNum sets the "conn_num" field.
-func (_u *MonitorConnNumUpdateOne) SetConnNum(v int64) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) SetConnNum(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.ResetConnNum()
 	_u.mutation.SetConnNum(v)
 	return _u
 }
 
 // SetNillableConnNum sets the "conn_num" field if the given value is not nil.
-func (_u *MonitorConnNumUpdateOne) SetNillableConnNum(v *int64) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNum(v *int64) *MonitorSystemConnNumUpdateOne {
 	if v != nil {
 		_u.SetConnNum(*v)
 	}
@@ -207,42 +207,42 @@ func (_u *MonitorConnNumUpdateOne) SetNillableConnNum(v *int64) *MonitorConnNumU
 }
 
 // AddConnNum adds value to the "conn_num" field.
-func (_u *MonitorConnNumUpdateOne) AddConnNum(v int64) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) AddConnNum(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.AddConnNum(v)
 	return _u
 }
 
 // ClearConnNum clears the value of the "conn_num" field.
-func (_u *MonitorConnNumUpdateOne) ClearConnNum() *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) ClearConnNum() *MonitorSystemConnNumUpdateOne {
 	_u.mutation.ClearConnNum()
 	return _u
 }
 
-// Mutation returns the MonitorConnNumMutation object of the builder.
-func (_u *MonitorConnNumUpdateOne) Mutation() *MonitorConnNumMutation {
+// Mutation returns the MonitorSystemConnNumMutation object of the builder.
+func (_u *MonitorSystemConnNumUpdateOne) Mutation() *MonitorSystemConnNumMutation {
 	return _u.mutation
 }
 
-// Where appends a list predicates to the MonitorConnNumUpdate builder.
-func (_u *MonitorConnNumUpdateOne) Where(ps ...predicate.MonitorConnNum) *MonitorConnNumUpdateOne {
+// Where appends a list predicates to the MonitorSystemConnNumUpdate builder.
+func (_u *MonitorSystemConnNumUpdateOne) Where(ps ...predicate.MonitorSystemConnNum) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *MonitorConnNumUpdateOne) Select(field string, fields ...string) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) Select(field string, fields ...string) *MonitorSystemConnNumUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated MonitorConnNum entity.
-func (_u *MonitorConnNumUpdateOne) Save(ctx context.Context) (*MonitorConnNum, error) {
+// Save executes the query and returns the updated MonitorSystemConnNum entity.
+func (_u *MonitorSystemConnNumUpdateOne) Save(ctx context.Context) (*MonitorSystemConnNum, error) {
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *MonitorConnNumUpdateOne) SaveX(ctx context.Context) *MonitorConnNum {
+func (_u *MonitorSystemConnNumUpdateOne) SaveX(ctx context.Context) *MonitorSystemConnNum {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -251,50 +251,50 @@ func (_u *MonitorConnNumUpdateOne) SaveX(ctx context.Context) *MonitorConnNum {
 }
 
 // Exec executes the query on the entity.
-func (_u *MonitorConnNumUpdateOne) Exec(ctx context.Context) error {
+func (_u *MonitorSystemConnNumUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *MonitorConnNumUpdateOne) ExecX(ctx context.Context) {
+func (_u *MonitorSystemConnNumUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *MonitorConnNumUpdateOne) check() error {
+func (_u *MonitorSystemConnNumUpdateOne) check() error {
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "MonitorConnNum.account"`)
+		return errors.New(`ent: clearing a required unique edge "MonitorSystemConnNum.account"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *MonitorConnNumUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *MonitorConnNumUpdateOne {
+func (_u *MonitorSystemConnNumUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *MonitorSystemConnNumUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *MonitorConnNumUpdateOne) sqlSave(ctx context.Context) (_node *MonitorConnNum, err error) {
+func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *MonitorSystemConnNum, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(monitorconnnum.Table, monitorconnnum.Columns, sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64))
+	_spec := sqlgraph.NewUpdateSpec(monitorsystemconnnum.Table, monitorsystemconnnum.Columns, sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "MonitorConnNum.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "MonitorSystemConnNum.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, monitorconnnum.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, monitorsystemconnnum.FieldID)
 		for _, f := range fields {
-			if !monitorconnnum.ValidColumn(f) {
+			if !monitorsystemconnnum.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != monitorconnnum.FieldID {
+			if f != monitorsystemconnnum.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -307,27 +307,27 @@ func (_u *MonitorConnNumUpdateOne) sqlSave(ctx context.Context) (_node *MonitorC
 		}
 	}
 	if value, ok := _u.mutation.SyncAt(); ok {
-		_spec.SetField(monitorconnnum.FieldSyncAt, field.TypeTime, value)
+		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
 	}
 	if _u.mutation.SyncAtCleared() {
-		_spec.ClearField(monitorconnnum.FieldSyncAt, field.TypeTime)
+		_spec.ClearField(monitorsystemconnnum.FieldSyncAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ConnNum(); ok {
-		_spec.SetField(monitorconnnum.FieldConnNum, field.TypeInt64, value)
+		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedConnNum(); ok {
-		_spec.AddField(monitorconnnum.FieldConnNum, field.TypeInt64, value)
+		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
 	if _u.mutation.ConnNumCleared() {
-		_spec.ClearField(monitorconnnum.FieldConnNum, field.TypeInt64)
+		_spec.ClearField(monitorsystemconnnum.FieldConnNum, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
-	_node = &MonitorConnNum{config: _u.config}
+	_node = &MonitorSystemConnNum{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{monitorconnnum.Label}
+			err = &NotFoundError{monitorsystemconnnum.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

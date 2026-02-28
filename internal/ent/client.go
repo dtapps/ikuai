@@ -15,8 +15,9 @@ import (
 	"ikuai/internal/ent/interfacestatuscheck"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/netinterface"
 	"ikuai/internal/ent/waninterface"
 
@@ -41,10 +42,12 @@ type Client struct {
 	InterfaceTrafficStat *InterfaceTrafficStatClient
 	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
 	Ipv6TrafficStat *Ipv6TrafficStatClient
-	// MonitorConnNum is the client for interacting with the MonitorConnNum builders.
-	MonitorConnNum *MonitorConnNumClient
-	// MonitorOnTerminal is the client for interacting with the MonitorOnTerminal builders.
-	MonitorOnTerminal *MonitorOnTerminalClient
+	// MonitorAppFlowProto3List is the client for interacting with the MonitorAppFlowProto3List builders.
+	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
+	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
+	MonitorSystemConnNum *MonitorSystemConnNumClient
+	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
+	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
 	// NetInterface is the client for interacting with the NetInterface builders.
 	NetInterface *NetInterfaceClient
 	// WanInterface is the client for interacting with the WanInterface builders.
@@ -64,8 +67,9 @@ func (c *Client) init() {
 	c.InterfaceStatusCheck = NewInterfaceStatusCheckClient(c.config)
 	c.InterfaceTrafficStat = NewInterfaceTrafficStatClient(c.config)
 	c.Ipv6TrafficStat = NewIpv6TrafficStatClient(c.config)
-	c.MonitorConnNum = NewMonitorConnNumClient(c.config)
-	c.MonitorOnTerminal = NewMonitorOnTerminalClient(c.config)
+	c.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(c.config)
+	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
+	c.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(c.config)
 	c.NetInterface = NewNetInterfaceClient(c.config)
 	c.WanInterface = NewWanInterfaceClient(c.config)
 }
@@ -158,16 +162,17 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                  ctx,
-		config:               cfg,
-		Account:              NewAccountClient(cfg),
-		InterfaceStatusCheck: NewInterfaceStatusCheckClient(cfg),
-		InterfaceTrafficStat: NewInterfaceTrafficStatClient(cfg),
-		Ipv6TrafficStat:      NewIpv6TrafficStatClient(cfg),
-		MonitorConnNum:       NewMonitorConnNumClient(cfg),
-		MonitorOnTerminal:    NewMonitorOnTerminalClient(cfg),
-		NetInterface:         NewNetInterfaceClient(cfg),
-		WanInterface:         NewWanInterfaceClient(cfg),
+		ctx:                      ctx,
+		config:                   cfg,
+		Account:                  NewAccountClient(cfg),
+		InterfaceStatusCheck:     NewInterfaceStatusCheckClient(cfg),
+		InterfaceTrafficStat:     NewInterfaceTrafficStatClient(cfg),
+		Ipv6TrafficStat:          NewIpv6TrafficStatClient(cfg),
+		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
+		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
+		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
+		NetInterface:             NewNetInterfaceClient(cfg),
+		WanInterface:             NewWanInterfaceClient(cfg),
 	}, nil
 }
 
@@ -185,16 +190,17 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                  ctx,
-		config:               cfg,
-		Account:              NewAccountClient(cfg),
-		InterfaceStatusCheck: NewInterfaceStatusCheckClient(cfg),
-		InterfaceTrafficStat: NewInterfaceTrafficStatClient(cfg),
-		Ipv6TrafficStat:      NewIpv6TrafficStatClient(cfg),
-		MonitorConnNum:       NewMonitorConnNumClient(cfg),
-		MonitorOnTerminal:    NewMonitorOnTerminalClient(cfg),
-		NetInterface:         NewNetInterfaceClient(cfg),
-		WanInterface:         NewWanInterfaceClient(cfg),
+		ctx:                      ctx,
+		config:                   cfg,
+		Account:                  NewAccountClient(cfg),
+		InterfaceStatusCheck:     NewInterfaceStatusCheckClient(cfg),
+		InterfaceTrafficStat:     NewInterfaceTrafficStatClient(cfg),
+		Ipv6TrafficStat:          NewIpv6TrafficStatClient(cfg),
+		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
+		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
+		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
+		NetInterface:             NewNetInterfaceClient(cfg),
+		WanInterface:             NewWanInterfaceClient(cfg),
 	}, nil
 }
 
@@ -225,7 +231,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Account, c.InterfaceStatusCheck, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
-		c.MonitorConnNum, c.MonitorOnTerminal, c.NetInterface, c.WanInterface,
+		c.MonitorAppFlowProto3List, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
+		c.NetInterface, c.WanInterface,
 	} {
 		n.Use(hooks...)
 	}
@@ -236,7 +243,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Account, c.InterfaceStatusCheck, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
-		c.MonitorConnNum, c.MonitorOnTerminal, c.NetInterface, c.WanInterface,
+		c.MonitorAppFlowProto3List, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
+		c.NetInterface, c.WanInterface,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -253,10 +261,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.InterfaceTrafficStat.mutate(ctx, m)
 	case *Ipv6TrafficStatMutation:
 		return c.Ipv6TrafficStat.mutate(ctx, m)
-	case *MonitorConnNumMutation:
-		return c.MonitorConnNum.mutate(ctx, m)
-	case *MonitorOnTerminalMutation:
-		return c.MonitorOnTerminal.mutate(ctx, m)
+	case *MonitorAppFlowProto3ListMutation:
+		return c.MonitorAppFlowProto3List.mutate(ctx, m)
+	case *MonitorSystemConnNumMutation:
+		return c.MonitorSystemConnNum.mutate(ctx, m)
+	case *MonitorSystemOnTerminalMutation:
+		return c.MonitorSystemOnTerminal.mutate(ctx, m)
 	case *NetInterfaceMutation:
 		return c.NetInterface.mutate(ctx, m)
 	case *WanInterfaceMutation:
@@ -422,15 +432,15 @@ func (c *AccountClient) QueryIpv6TrafficStats(_m *Account) *Ipv6TrafficStatQuery
 	return query
 }
 
-// QueryMonitorConnNums queries the monitor_conn_nums edge of a Account.
-func (c *AccountClient) QueryMonitorConnNums(_m *Account) *MonitorConnNumQuery {
-	query := (&MonitorConnNumClient{config: c.config}).Query()
+// QueryMonitorSystemConnNums queries the monitor_system_conn_nums edge of a Account.
+func (c *AccountClient) QueryMonitorSystemConnNums(_m *Account) *MonitorSystemConnNumQuery {
+	query := (&MonitorSystemConnNumClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(monitorconnnum.Table, monitorconnnum.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorConnNumsTable, account.MonitorConnNumsColumn),
+			sqlgraph.To(monitorsystemconnnum.Table, monitorsystemconnnum.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemConnNumsTable, account.MonitorSystemConnNumsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -438,15 +448,31 @@ func (c *AccountClient) QueryMonitorConnNums(_m *Account) *MonitorConnNumQuery {
 	return query
 }
 
-// QueryMonitorOnTerminals queries the monitor_on_terminals edge of a Account.
-func (c *AccountClient) QueryMonitorOnTerminals(_m *Account) *MonitorOnTerminalQuery {
-	query := (&MonitorOnTerminalClient{config: c.config}).Query()
+// QueryMonitorSystemOnTerminals queries the monitor_system_on_terminals edge of a Account.
+func (c *AccountClient) QueryMonitorSystemOnTerminals(_m *Account) *MonitorSystemOnTerminalQuery {
+	query := (&MonitorSystemOnTerminalClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(monitoronterminal.Table, monitoronterminal.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorOnTerminalsTable, account.MonitorOnTerminalsColumn),
+			sqlgraph.To(monitorsystemonterminal.Table, monitorsystemonterminal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemOnTerminalsTable, account.MonitorSystemOnTerminalsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorAppFlowProto3Lists queries the monitor_app_flow_proto3_lists edge of a Account.
+func (c *AccountClient) QueryMonitorAppFlowProto3Lists(_m *Account) *MonitorAppFlowProto3ListQuery {
+	query := (&MonitorAppFlowProto3ListClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorAppFlowProto3ListsTable, account.MonitorAppFlowProto3ListsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -910,107 +936,107 @@ func (c *Ipv6TrafficStatClient) mutate(ctx context.Context, m *Ipv6TrafficStatMu
 	}
 }
 
-// MonitorConnNumClient is a client for the MonitorConnNum schema.
-type MonitorConnNumClient struct {
+// MonitorAppFlowProto3ListClient is a client for the MonitorAppFlowProto3List schema.
+type MonitorAppFlowProto3ListClient struct {
 	config
 }
 
-// NewMonitorConnNumClient returns a client for the MonitorConnNum from the given config.
-func NewMonitorConnNumClient(c config) *MonitorConnNumClient {
-	return &MonitorConnNumClient{config: c}
+// NewMonitorAppFlowProto3ListClient returns a client for the MonitorAppFlowProto3List from the given config.
+func NewMonitorAppFlowProto3ListClient(c config) *MonitorAppFlowProto3ListClient {
+	return &MonitorAppFlowProto3ListClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `monitorconnnum.Hooks(f(g(h())))`.
-func (c *MonitorConnNumClient) Use(hooks ...Hook) {
-	c.hooks.MonitorConnNum = append(c.hooks.MonitorConnNum, hooks...)
+// A call to `Use(f, g, h)` equals to `monitorappflowproto3list.Hooks(f(g(h())))`.
+func (c *MonitorAppFlowProto3ListClient) Use(hooks ...Hook) {
+	c.hooks.MonitorAppFlowProto3List = append(c.hooks.MonitorAppFlowProto3List, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `monitorconnnum.Intercept(f(g(h())))`.
-func (c *MonitorConnNumClient) Intercept(interceptors ...Interceptor) {
-	c.inters.MonitorConnNum = append(c.inters.MonitorConnNum, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `monitorappflowproto3list.Intercept(f(g(h())))`.
+func (c *MonitorAppFlowProto3ListClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorAppFlowProto3List = append(c.inters.MonitorAppFlowProto3List, interceptors...)
 }
 
-// Create returns a builder for creating a MonitorConnNum entity.
-func (c *MonitorConnNumClient) Create() *MonitorConnNumCreate {
-	mutation := newMonitorConnNumMutation(c.config, OpCreate)
-	return &MonitorConnNumCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a MonitorAppFlowProto3List entity.
+func (c *MonitorAppFlowProto3ListClient) Create() *MonitorAppFlowProto3ListCreate {
+	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpCreate)
+	return &MonitorAppFlowProto3ListCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of MonitorConnNum entities.
-func (c *MonitorConnNumClient) CreateBulk(builders ...*MonitorConnNumCreate) *MonitorConnNumCreateBulk {
-	return &MonitorConnNumCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of MonitorAppFlowProto3List entities.
+func (c *MonitorAppFlowProto3ListClient) CreateBulk(builders ...*MonitorAppFlowProto3ListCreate) *MonitorAppFlowProto3ListCreateBulk {
+	return &MonitorAppFlowProto3ListCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *MonitorConnNumClient) MapCreateBulk(slice any, setFunc func(*MonitorConnNumCreate, int)) *MonitorConnNumCreateBulk {
+func (c *MonitorAppFlowProto3ListClient) MapCreateBulk(slice any, setFunc func(*MonitorAppFlowProto3ListCreate, int)) *MonitorAppFlowProto3ListCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &MonitorConnNumCreateBulk{err: fmt.Errorf("calling to MonitorConnNumClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &MonitorAppFlowProto3ListCreateBulk{err: fmt.Errorf("calling to MonitorAppFlowProto3ListClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*MonitorConnNumCreate, rv.Len())
+	builders := make([]*MonitorAppFlowProto3ListCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &MonitorConnNumCreateBulk{config: c.config, builders: builders}
+	return &MonitorAppFlowProto3ListCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for MonitorConnNum.
-func (c *MonitorConnNumClient) Update() *MonitorConnNumUpdate {
-	mutation := newMonitorConnNumMutation(c.config, OpUpdate)
-	return &MonitorConnNumUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for MonitorAppFlowProto3List.
+func (c *MonitorAppFlowProto3ListClient) Update() *MonitorAppFlowProto3ListUpdate {
+	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpUpdate)
+	return &MonitorAppFlowProto3ListUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *MonitorConnNumClient) UpdateOne(_m *MonitorConnNum) *MonitorConnNumUpdateOne {
-	mutation := newMonitorConnNumMutation(c.config, OpUpdateOne, withMonitorConnNum(_m))
-	return &MonitorConnNumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *MonitorAppFlowProto3ListClient) UpdateOne(_m *MonitorAppFlowProto3List) *MonitorAppFlowProto3ListUpdateOne {
+	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpUpdateOne, withMonitorAppFlowProto3List(_m))
+	return &MonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *MonitorConnNumClient) UpdateOneID(id uint64) *MonitorConnNumUpdateOne {
-	mutation := newMonitorConnNumMutation(c.config, OpUpdateOne, withMonitorConnNumID(id))
-	return &MonitorConnNumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *MonitorAppFlowProto3ListClient) UpdateOneID(id uint64) *MonitorAppFlowProto3ListUpdateOne {
+	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpUpdateOne, withMonitorAppFlowProto3ListID(id))
+	return &MonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for MonitorConnNum.
-func (c *MonitorConnNumClient) Delete() *MonitorConnNumDelete {
-	mutation := newMonitorConnNumMutation(c.config, OpDelete)
-	return &MonitorConnNumDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for MonitorAppFlowProto3List.
+func (c *MonitorAppFlowProto3ListClient) Delete() *MonitorAppFlowProto3ListDelete {
+	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpDelete)
+	return &MonitorAppFlowProto3ListDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *MonitorConnNumClient) DeleteOne(_m *MonitorConnNum) *MonitorConnNumDeleteOne {
+func (c *MonitorAppFlowProto3ListClient) DeleteOne(_m *MonitorAppFlowProto3List) *MonitorAppFlowProto3ListDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *MonitorConnNumClient) DeleteOneID(id uint64) *MonitorConnNumDeleteOne {
-	builder := c.Delete().Where(monitorconnnum.ID(id))
+func (c *MonitorAppFlowProto3ListClient) DeleteOneID(id uint64) *MonitorAppFlowProto3ListDeleteOne {
+	builder := c.Delete().Where(monitorappflowproto3list.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &MonitorConnNumDeleteOne{builder}
+	return &MonitorAppFlowProto3ListDeleteOne{builder}
 }
 
-// Query returns a query builder for MonitorConnNum.
-func (c *MonitorConnNumClient) Query() *MonitorConnNumQuery {
-	return &MonitorConnNumQuery{
+// Query returns a query builder for MonitorAppFlowProto3List.
+func (c *MonitorAppFlowProto3ListClient) Query() *MonitorAppFlowProto3ListQuery {
+	return &MonitorAppFlowProto3ListQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeMonitorConnNum},
+		ctx:    &QueryContext{Type: TypeMonitorAppFlowProto3List},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a MonitorConnNum entity by its id.
-func (c *MonitorConnNumClient) Get(ctx context.Context, id uint64) (*MonitorConnNum, error) {
-	return c.Query().Where(monitorconnnum.ID(id)).Only(ctx)
+// Get returns a MonitorAppFlowProto3List entity by its id.
+func (c *MonitorAppFlowProto3ListClient) Get(ctx context.Context, id uint64) (*MonitorAppFlowProto3List, error) {
+	return c.Query().Where(monitorappflowproto3list.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *MonitorConnNumClient) GetX(ctx context.Context, id uint64) *MonitorConnNum {
+func (c *MonitorAppFlowProto3ListClient) GetX(ctx context.Context, id uint64) *MonitorAppFlowProto3List {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1018,15 +1044,15 @@ func (c *MonitorConnNumClient) GetX(ctx context.Context, id uint64) *MonitorConn
 	return obj
 }
 
-// QueryAccount queries the account edge of a MonitorConnNum.
-func (c *MonitorConnNumClient) QueryAccount(_m *MonitorConnNum) *AccountQuery {
+// QueryAccount queries the account edge of a MonitorAppFlowProto3List.
+func (c *MonitorAppFlowProto3ListClient) QueryAccount(_m *MonitorAppFlowProto3List) *AccountQuery {
 	query := (&AccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitorconnnum.Table, monitorconnnum.FieldID, id),
+			sqlgraph.From(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID, id),
 			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitorconnnum.AccountTable, monitorconnnum.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorappflowproto3list.AccountTable, monitorappflowproto3list.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1035,131 +1061,131 @@ func (c *MonitorConnNumClient) QueryAccount(_m *MonitorConnNum) *AccountQuery {
 }
 
 // Hooks returns the client hooks.
-func (c *MonitorConnNumClient) Hooks() []Hook {
-	return c.hooks.MonitorConnNum
+func (c *MonitorAppFlowProto3ListClient) Hooks() []Hook {
+	return c.hooks.MonitorAppFlowProto3List
 }
 
 // Interceptors returns the client interceptors.
-func (c *MonitorConnNumClient) Interceptors() []Interceptor {
-	return c.inters.MonitorConnNum
+func (c *MonitorAppFlowProto3ListClient) Interceptors() []Interceptor {
+	return c.inters.MonitorAppFlowProto3List
 }
 
-func (c *MonitorConnNumClient) mutate(ctx context.Context, m *MonitorConnNumMutation) (Value, error) {
+func (c *MonitorAppFlowProto3ListClient) mutate(ctx context.Context, m *MonitorAppFlowProto3ListMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&MonitorConnNumCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MonitorAppFlowProto3ListCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&MonitorConnNumUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MonitorAppFlowProto3ListUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&MonitorConnNumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&MonitorConnNumDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&MonitorAppFlowProto3ListDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown MonitorConnNum mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown MonitorAppFlowProto3List mutation op: %q", m.Op())
 	}
 }
 
-// MonitorOnTerminalClient is a client for the MonitorOnTerminal schema.
-type MonitorOnTerminalClient struct {
+// MonitorSystemConnNumClient is a client for the MonitorSystemConnNum schema.
+type MonitorSystemConnNumClient struct {
 	config
 }
 
-// NewMonitorOnTerminalClient returns a client for the MonitorOnTerminal from the given config.
-func NewMonitorOnTerminalClient(c config) *MonitorOnTerminalClient {
-	return &MonitorOnTerminalClient{config: c}
+// NewMonitorSystemConnNumClient returns a client for the MonitorSystemConnNum from the given config.
+func NewMonitorSystemConnNumClient(c config) *MonitorSystemConnNumClient {
+	return &MonitorSystemConnNumClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `monitoronterminal.Hooks(f(g(h())))`.
-func (c *MonitorOnTerminalClient) Use(hooks ...Hook) {
-	c.hooks.MonitorOnTerminal = append(c.hooks.MonitorOnTerminal, hooks...)
+// A call to `Use(f, g, h)` equals to `monitorsystemconnnum.Hooks(f(g(h())))`.
+func (c *MonitorSystemConnNumClient) Use(hooks ...Hook) {
+	c.hooks.MonitorSystemConnNum = append(c.hooks.MonitorSystemConnNum, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `monitoronterminal.Intercept(f(g(h())))`.
-func (c *MonitorOnTerminalClient) Intercept(interceptors ...Interceptor) {
-	c.inters.MonitorOnTerminal = append(c.inters.MonitorOnTerminal, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `monitorsystemconnnum.Intercept(f(g(h())))`.
+func (c *MonitorSystemConnNumClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorSystemConnNum = append(c.inters.MonitorSystemConnNum, interceptors...)
 }
 
-// Create returns a builder for creating a MonitorOnTerminal entity.
-func (c *MonitorOnTerminalClient) Create() *MonitorOnTerminalCreate {
-	mutation := newMonitorOnTerminalMutation(c.config, OpCreate)
-	return &MonitorOnTerminalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a MonitorSystemConnNum entity.
+func (c *MonitorSystemConnNumClient) Create() *MonitorSystemConnNumCreate {
+	mutation := newMonitorSystemConnNumMutation(c.config, OpCreate)
+	return &MonitorSystemConnNumCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of MonitorOnTerminal entities.
-func (c *MonitorOnTerminalClient) CreateBulk(builders ...*MonitorOnTerminalCreate) *MonitorOnTerminalCreateBulk {
-	return &MonitorOnTerminalCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of MonitorSystemConnNum entities.
+func (c *MonitorSystemConnNumClient) CreateBulk(builders ...*MonitorSystemConnNumCreate) *MonitorSystemConnNumCreateBulk {
+	return &MonitorSystemConnNumCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *MonitorOnTerminalClient) MapCreateBulk(slice any, setFunc func(*MonitorOnTerminalCreate, int)) *MonitorOnTerminalCreateBulk {
+func (c *MonitorSystemConnNumClient) MapCreateBulk(slice any, setFunc func(*MonitorSystemConnNumCreate, int)) *MonitorSystemConnNumCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &MonitorOnTerminalCreateBulk{err: fmt.Errorf("calling to MonitorOnTerminalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &MonitorSystemConnNumCreateBulk{err: fmt.Errorf("calling to MonitorSystemConnNumClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*MonitorOnTerminalCreate, rv.Len())
+	builders := make([]*MonitorSystemConnNumCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &MonitorOnTerminalCreateBulk{config: c.config, builders: builders}
+	return &MonitorSystemConnNumCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for MonitorOnTerminal.
-func (c *MonitorOnTerminalClient) Update() *MonitorOnTerminalUpdate {
-	mutation := newMonitorOnTerminalMutation(c.config, OpUpdate)
-	return &MonitorOnTerminalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for MonitorSystemConnNum.
+func (c *MonitorSystemConnNumClient) Update() *MonitorSystemConnNumUpdate {
+	mutation := newMonitorSystemConnNumMutation(c.config, OpUpdate)
+	return &MonitorSystemConnNumUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *MonitorOnTerminalClient) UpdateOne(_m *MonitorOnTerminal) *MonitorOnTerminalUpdateOne {
-	mutation := newMonitorOnTerminalMutation(c.config, OpUpdateOne, withMonitorOnTerminal(_m))
-	return &MonitorOnTerminalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *MonitorSystemConnNumClient) UpdateOne(_m *MonitorSystemConnNum) *MonitorSystemConnNumUpdateOne {
+	mutation := newMonitorSystemConnNumMutation(c.config, OpUpdateOne, withMonitorSystemConnNum(_m))
+	return &MonitorSystemConnNumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *MonitorOnTerminalClient) UpdateOneID(id uint64) *MonitorOnTerminalUpdateOne {
-	mutation := newMonitorOnTerminalMutation(c.config, OpUpdateOne, withMonitorOnTerminalID(id))
-	return &MonitorOnTerminalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *MonitorSystemConnNumClient) UpdateOneID(id uint64) *MonitorSystemConnNumUpdateOne {
+	mutation := newMonitorSystemConnNumMutation(c.config, OpUpdateOne, withMonitorSystemConnNumID(id))
+	return &MonitorSystemConnNumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for MonitorOnTerminal.
-func (c *MonitorOnTerminalClient) Delete() *MonitorOnTerminalDelete {
-	mutation := newMonitorOnTerminalMutation(c.config, OpDelete)
-	return &MonitorOnTerminalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for MonitorSystemConnNum.
+func (c *MonitorSystemConnNumClient) Delete() *MonitorSystemConnNumDelete {
+	mutation := newMonitorSystemConnNumMutation(c.config, OpDelete)
+	return &MonitorSystemConnNumDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *MonitorOnTerminalClient) DeleteOne(_m *MonitorOnTerminal) *MonitorOnTerminalDeleteOne {
+func (c *MonitorSystemConnNumClient) DeleteOne(_m *MonitorSystemConnNum) *MonitorSystemConnNumDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *MonitorOnTerminalClient) DeleteOneID(id uint64) *MonitorOnTerminalDeleteOne {
-	builder := c.Delete().Where(monitoronterminal.ID(id))
+func (c *MonitorSystemConnNumClient) DeleteOneID(id uint64) *MonitorSystemConnNumDeleteOne {
+	builder := c.Delete().Where(monitorsystemconnnum.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &MonitorOnTerminalDeleteOne{builder}
+	return &MonitorSystemConnNumDeleteOne{builder}
 }
 
-// Query returns a query builder for MonitorOnTerminal.
-func (c *MonitorOnTerminalClient) Query() *MonitorOnTerminalQuery {
-	return &MonitorOnTerminalQuery{
+// Query returns a query builder for MonitorSystemConnNum.
+func (c *MonitorSystemConnNumClient) Query() *MonitorSystemConnNumQuery {
+	return &MonitorSystemConnNumQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeMonitorOnTerminal},
+		ctx:    &QueryContext{Type: TypeMonitorSystemConnNum},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a MonitorOnTerminal entity by its id.
-func (c *MonitorOnTerminalClient) Get(ctx context.Context, id uint64) (*MonitorOnTerminal, error) {
-	return c.Query().Where(monitoronterminal.ID(id)).Only(ctx)
+// Get returns a MonitorSystemConnNum entity by its id.
+func (c *MonitorSystemConnNumClient) Get(ctx context.Context, id uint64) (*MonitorSystemConnNum, error) {
+	return c.Query().Where(monitorsystemconnnum.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *MonitorOnTerminalClient) GetX(ctx context.Context, id uint64) *MonitorOnTerminal {
+func (c *MonitorSystemConnNumClient) GetX(ctx context.Context, id uint64) *MonitorSystemConnNum {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1167,15 +1193,15 @@ func (c *MonitorOnTerminalClient) GetX(ctx context.Context, id uint64) *MonitorO
 	return obj
 }
 
-// QueryAccount queries the account edge of a MonitorOnTerminal.
-func (c *MonitorOnTerminalClient) QueryAccount(_m *MonitorOnTerminal) *AccountQuery {
+// QueryAccount queries the account edge of a MonitorSystemConnNum.
+func (c *MonitorSystemConnNumClient) QueryAccount(_m *MonitorSystemConnNum) *AccountQuery {
 	query := (&AccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitoronterminal.Table, monitoronterminal.FieldID, id),
+			sqlgraph.From(monitorsystemconnnum.Table, monitorsystemconnnum.FieldID, id),
 			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitoronterminal.AccountTable, monitoronterminal.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorsystemconnnum.AccountTable, monitorsystemconnnum.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1184,27 +1210,176 @@ func (c *MonitorOnTerminalClient) QueryAccount(_m *MonitorOnTerminal) *AccountQu
 }
 
 // Hooks returns the client hooks.
-func (c *MonitorOnTerminalClient) Hooks() []Hook {
-	return c.hooks.MonitorOnTerminal
+func (c *MonitorSystemConnNumClient) Hooks() []Hook {
+	return c.hooks.MonitorSystemConnNum
 }
 
 // Interceptors returns the client interceptors.
-func (c *MonitorOnTerminalClient) Interceptors() []Interceptor {
-	return c.inters.MonitorOnTerminal
+func (c *MonitorSystemConnNumClient) Interceptors() []Interceptor {
+	return c.inters.MonitorSystemConnNum
 }
 
-func (c *MonitorOnTerminalClient) mutate(ctx context.Context, m *MonitorOnTerminalMutation) (Value, error) {
+func (c *MonitorSystemConnNumClient) mutate(ctx context.Context, m *MonitorSystemConnNumMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&MonitorOnTerminalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MonitorSystemConnNumCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&MonitorOnTerminalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MonitorSystemConnNumUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&MonitorOnTerminalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&MonitorSystemConnNumUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&MonitorOnTerminalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&MonitorSystemConnNumDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown MonitorOnTerminal mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown MonitorSystemConnNum mutation op: %q", m.Op())
+	}
+}
+
+// MonitorSystemOnTerminalClient is a client for the MonitorSystemOnTerminal schema.
+type MonitorSystemOnTerminalClient struct {
+	config
+}
+
+// NewMonitorSystemOnTerminalClient returns a client for the MonitorSystemOnTerminal from the given config.
+func NewMonitorSystemOnTerminalClient(c config) *MonitorSystemOnTerminalClient {
+	return &MonitorSystemOnTerminalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitorsystemonterminal.Hooks(f(g(h())))`.
+func (c *MonitorSystemOnTerminalClient) Use(hooks ...Hook) {
+	c.hooks.MonitorSystemOnTerminal = append(c.hooks.MonitorSystemOnTerminal, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitorsystemonterminal.Intercept(f(g(h())))`.
+func (c *MonitorSystemOnTerminalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorSystemOnTerminal = append(c.inters.MonitorSystemOnTerminal, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorSystemOnTerminal entity.
+func (c *MonitorSystemOnTerminalClient) Create() *MonitorSystemOnTerminalCreate {
+	mutation := newMonitorSystemOnTerminalMutation(c.config, OpCreate)
+	return &MonitorSystemOnTerminalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorSystemOnTerminal entities.
+func (c *MonitorSystemOnTerminalClient) CreateBulk(builders ...*MonitorSystemOnTerminalCreate) *MonitorSystemOnTerminalCreateBulk {
+	return &MonitorSystemOnTerminalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorSystemOnTerminalClient) MapCreateBulk(slice any, setFunc func(*MonitorSystemOnTerminalCreate, int)) *MonitorSystemOnTerminalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorSystemOnTerminalCreateBulk{err: fmt.Errorf("calling to MonitorSystemOnTerminalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorSystemOnTerminalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorSystemOnTerminalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorSystemOnTerminal.
+func (c *MonitorSystemOnTerminalClient) Update() *MonitorSystemOnTerminalUpdate {
+	mutation := newMonitorSystemOnTerminalMutation(c.config, OpUpdate)
+	return &MonitorSystemOnTerminalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorSystemOnTerminalClient) UpdateOne(_m *MonitorSystemOnTerminal) *MonitorSystemOnTerminalUpdateOne {
+	mutation := newMonitorSystemOnTerminalMutation(c.config, OpUpdateOne, withMonitorSystemOnTerminal(_m))
+	return &MonitorSystemOnTerminalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorSystemOnTerminalClient) UpdateOneID(id uint64) *MonitorSystemOnTerminalUpdateOne {
+	mutation := newMonitorSystemOnTerminalMutation(c.config, OpUpdateOne, withMonitorSystemOnTerminalID(id))
+	return &MonitorSystemOnTerminalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorSystemOnTerminal.
+func (c *MonitorSystemOnTerminalClient) Delete() *MonitorSystemOnTerminalDelete {
+	mutation := newMonitorSystemOnTerminalMutation(c.config, OpDelete)
+	return &MonitorSystemOnTerminalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorSystemOnTerminalClient) DeleteOne(_m *MonitorSystemOnTerminal) *MonitorSystemOnTerminalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorSystemOnTerminalClient) DeleteOneID(id uint64) *MonitorSystemOnTerminalDeleteOne {
+	builder := c.Delete().Where(monitorsystemonterminal.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorSystemOnTerminalDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorSystemOnTerminal.
+func (c *MonitorSystemOnTerminalClient) Query() *MonitorSystemOnTerminalQuery {
+	return &MonitorSystemOnTerminalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorSystemOnTerminal},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorSystemOnTerminal entity by its id.
+func (c *MonitorSystemOnTerminalClient) Get(ctx context.Context, id uint64) (*MonitorSystemOnTerminal, error) {
+	return c.Query().Where(monitorsystemonterminal.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorSystemOnTerminalClient) GetX(ctx context.Context, id uint64) *MonitorSystemOnTerminal {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a MonitorSystemOnTerminal.
+func (c *MonitorSystemOnTerminalClient) QueryAccount(_m *MonitorSystemOnTerminal) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(monitorsystemonterminal.Table, monitorsystemonterminal.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorsystemonterminal.AccountTable, monitorsystemonterminal.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorSystemOnTerminalClient) Hooks() []Hook {
+	return c.hooks.MonitorSystemOnTerminal
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorSystemOnTerminalClient) Interceptors() []Interceptor {
+	return c.inters.MonitorSystemOnTerminal
+}
+
+func (c *MonitorSystemOnTerminalClient) mutate(ctx context.Context, m *MonitorSystemOnTerminalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorSystemOnTerminalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorSystemOnTerminalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorSystemOnTerminalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorSystemOnTerminalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorSystemOnTerminal mutation op: %q", m.Op())
 	}
 }
 
@@ -1494,11 +1669,13 @@ func (c *WanInterfaceClient) mutate(ctx context.Context, m *WanInterfaceMutation
 type (
 	hooks struct {
 		Account, InterfaceStatusCheck, InterfaceTrafficStat, Ipv6TrafficStat,
-		MonitorConnNum, MonitorOnTerminal, NetInterface, WanInterface []ent.Hook
+		MonitorAppFlowProto3List, MonitorSystemConnNum, MonitorSystemOnTerminal,
+		NetInterface, WanInterface []ent.Hook
 	}
 	inters struct {
 		Account, InterfaceStatusCheck, InterfaceTrafficStat, Ipv6TrafficStat,
-		MonitorConnNum, MonitorOnTerminal, NetInterface, WanInterface []ent.Interceptor
+		MonitorAppFlowProto3List, MonitorSystemConnNum, MonitorSystemOnTerminal,
+		NetInterface, WanInterface []ent.Interceptor
 	}
 )
 

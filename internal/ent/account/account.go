@@ -34,10 +34,12 @@ const (
 	EdgeInterfaceTrafficStats = "interface_traffic_stats"
 	// EdgeIpv6TrafficStats holds the string denoting the ipv6_traffic_stats edge name in mutations.
 	EdgeIpv6TrafficStats = "ipv6_traffic_stats"
-	// EdgeMonitorConnNums holds the string denoting the monitor_conn_nums edge name in mutations.
-	EdgeMonitorConnNums = "monitor_conn_nums"
-	// EdgeMonitorOnTerminals holds the string denoting the monitor_on_terminals edge name in mutations.
-	EdgeMonitorOnTerminals = "monitor_on_terminals"
+	// EdgeMonitorSystemConnNums holds the string denoting the monitor_system_conn_nums edge name in mutations.
+	EdgeMonitorSystemConnNums = "monitor_system_conn_nums"
+	// EdgeMonitorSystemOnTerminals holds the string denoting the monitor_system_on_terminals edge name in mutations.
+	EdgeMonitorSystemOnTerminals = "monitor_system_on_terminals"
+	// EdgeMonitorAppFlowProto3Lists holds the string denoting the monitor_app_flow_proto3_lists edge name in mutations.
+	EdgeMonitorAppFlowProto3Lists = "monitor_app_flow_proto3_lists"
 	// Table holds the table name of the account in the database.
 	Table = "account"
 	// WanInterfacesTable is the table that holds the wan_interfaces relation/edge.
@@ -61,20 +63,27 @@ const (
 	Ipv6TrafficStatsInverseTable = "ipv6_traffic_stat"
 	// Ipv6TrafficStatsColumn is the table column denoting the ipv6_traffic_stats relation/edge.
 	Ipv6TrafficStatsColumn = "account_id"
-	// MonitorConnNumsTable is the table that holds the monitor_conn_nums relation/edge.
-	MonitorConnNumsTable = "monitor_conn_num"
-	// MonitorConnNumsInverseTable is the table name for the MonitorConnNum entity.
-	// It exists in this package in order to avoid circular dependency with the "monitorconnnum" package.
-	MonitorConnNumsInverseTable = "monitor_conn_num"
-	// MonitorConnNumsColumn is the table column denoting the monitor_conn_nums relation/edge.
-	MonitorConnNumsColumn = "account_id"
-	// MonitorOnTerminalsTable is the table that holds the monitor_on_terminals relation/edge.
-	MonitorOnTerminalsTable = "monitor_on_terminal"
-	// MonitorOnTerminalsInverseTable is the table name for the MonitorOnTerminal entity.
-	// It exists in this package in order to avoid circular dependency with the "monitoronterminal" package.
-	MonitorOnTerminalsInverseTable = "monitor_on_terminal"
-	// MonitorOnTerminalsColumn is the table column denoting the monitor_on_terminals relation/edge.
-	MonitorOnTerminalsColumn = "account_id"
+	// MonitorSystemConnNumsTable is the table that holds the monitor_system_conn_nums relation/edge.
+	MonitorSystemConnNumsTable = "monitor_system_conn_num"
+	// MonitorSystemConnNumsInverseTable is the table name for the MonitorSystemConnNum entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorsystemconnnum" package.
+	MonitorSystemConnNumsInverseTable = "monitor_system_conn_num"
+	// MonitorSystemConnNumsColumn is the table column denoting the monitor_system_conn_nums relation/edge.
+	MonitorSystemConnNumsColumn = "account_id"
+	// MonitorSystemOnTerminalsTable is the table that holds the monitor_system_on_terminals relation/edge.
+	MonitorSystemOnTerminalsTable = "monitor_system_on_terminal"
+	// MonitorSystemOnTerminalsInverseTable is the table name for the MonitorSystemOnTerminal entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorsystemonterminal" package.
+	MonitorSystemOnTerminalsInverseTable = "monitor_system_on_terminal"
+	// MonitorSystemOnTerminalsColumn is the table column denoting the monitor_system_on_terminals relation/edge.
+	MonitorSystemOnTerminalsColumn = "account_id"
+	// MonitorAppFlowProto3ListsTable is the table that holds the monitor_app_flow_proto3_lists relation/edge.
+	MonitorAppFlowProto3ListsTable = "monitor_app_flow_proto3_list"
+	// MonitorAppFlowProto3ListsInverseTable is the table name for the MonitorAppFlowProto3List entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorappflowproto3list" package.
+	MonitorAppFlowProto3ListsInverseTable = "monitor_app_flow_proto3_list"
+	// MonitorAppFlowProto3ListsColumn is the table column denoting the monitor_app_flow_proto3_lists relation/edge.
+	MonitorAppFlowProto3ListsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -207,31 +216,45 @@ func ByIpv6TrafficStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
-// ByMonitorConnNumsCount orders the results by monitor_conn_nums count.
-func ByMonitorConnNumsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByMonitorSystemConnNumsCount orders the results by monitor_system_conn_nums count.
+func ByMonitorSystemConnNumsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newMonitorConnNumsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemConnNumsStep(), opts...)
 	}
 }
 
-// ByMonitorConnNums orders the results by monitor_conn_nums terms.
-func ByMonitorConnNums(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByMonitorSystemConnNums orders the results by monitor_system_conn_nums terms.
+func ByMonitorSystemConnNums(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newMonitorConnNumsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemConnNumsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
-// ByMonitorOnTerminalsCount orders the results by monitor_on_terminals count.
-func ByMonitorOnTerminalsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByMonitorSystemOnTerminalsCount orders the results by monitor_system_on_terminals count.
+func ByMonitorSystemOnTerminalsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newMonitorOnTerminalsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemOnTerminalsStep(), opts...)
 	}
 }
 
-// ByMonitorOnTerminals orders the results by monitor_on_terminals terms.
-func ByMonitorOnTerminals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByMonitorSystemOnTerminals orders the results by monitor_system_on_terminals terms.
+func ByMonitorSystemOnTerminals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newMonitorOnTerminalsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemOnTerminalsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByMonitorAppFlowProto3ListsCount orders the results by monitor_app_flow_proto3_lists count.
+func ByMonitorAppFlowProto3ListsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMonitorAppFlowProto3ListsStep(), opts...)
+	}
+}
+
+// ByMonitorAppFlowProto3Lists orders the results by monitor_app_flow_proto3_lists terms.
+func ByMonitorAppFlowProto3Lists(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMonitorAppFlowProto3ListsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 func newWanInterfacesStep() *sqlgraph.Step {
@@ -255,17 +278,24 @@ func newIpv6TrafficStatsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, Ipv6TrafficStatsTable, Ipv6TrafficStatsColumn),
 	)
 }
-func newMonitorConnNumsStep() *sqlgraph.Step {
+func newMonitorSystemConnNumsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(MonitorConnNumsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, MonitorConnNumsTable, MonitorConnNumsColumn),
+		sqlgraph.To(MonitorSystemConnNumsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemConnNumsTable, MonitorSystemConnNumsColumn),
 	)
 }
-func newMonitorOnTerminalsStep() *sqlgraph.Step {
+func newMonitorSystemOnTerminalsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(MonitorOnTerminalsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, MonitorOnTerminalsTable, MonitorOnTerminalsColumn),
+		sqlgraph.To(MonitorSystemOnTerminalsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemOnTerminalsTable, MonitorSystemOnTerminalsColumn),
+	)
+}
+func newMonitorAppFlowProto3ListsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MonitorAppFlowProto3ListsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorAppFlowProto3ListsTable, MonitorAppFlowProto3ListsColumn),
 	)
 }

@@ -10,8 +10,9 @@ import (
 	"ikuai/internal/ent/interfacestatuscheck"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/netinterface"
 	"ikuai/internal/ent/waninterface"
 	"reflect"
@@ -80,14 +81,15 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			account.Table:              account.ValidColumn,
-			interfacestatuscheck.Table: interfacestatuscheck.ValidColumn,
-			interfacetrafficstat.Table: interfacetrafficstat.ValidColumn,
-			ipv6trafficstat.Table:      ipv6trafficstat.ValidColumn,
-			monitorconnnum.Table:       monitorconnnum.ValidColumn,
-			monitoronterminal.Table:    monitoronterminal.ValidColumn,
-			netinterface.Table:         netinterface.ValidColumn,
-			waninterface.Table:         waninterface.ValidColumn,
+			account.Table:                  account.ValidColumn,
+			interfacestatuscheck.Table:     interfacestatuscheck.ValidColumn,
+			interfacetrafficstat.Table:     interfacetrafficstat.ValidColumn,
+			ipv6trafficstat.Table:          ipv6trafficstat.ValidColumn,
+			monitorappflowproto3list.Table: monitorappflowproto3list.ValidColumn,
+			monitorsystemconnnum.Table:     monitorsystemconnnum.ValidColumn,
+			monitorsystemonterminal.Table:  monitorsystemonterminal.ValidColumn,
+			netinterface.Table:             netinterface.ValidColumn,
+			waninterface.Table:             waninterface.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

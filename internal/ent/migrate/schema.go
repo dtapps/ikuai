@@ -90,45 +90,73 @@ var (
 			},
 		},
 	}
-	// MonitorConnNumColumns holds the columns for the "monitor_conn_num" table.
-	MonitorConnNumColumns = []*schema.Column{
+	// MonitorAppFlowProto3ListColumns holds the columns for the "monitor_app_flow_proto3_list" table.
+	MonitorAppFlowProto3ListColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
-		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "appid", Type: field.TypeInt64, Comment: "应用ID"},
+		{Name: "proto1_name", Type: field.TypeString, Nullable: true, Comment: "协议1名称"},
+		{Name: "proto2_name", Type: field.TypeString, Nullable: true, Comment: "协议2名称"},
+		{Name: "conn_cnt", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
+		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
+		{Name: "total_up", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorConnNumTable holds the schema information for the "monitor_conn_num" table.
-	MonitorConnNumTable = &schema.Table{
-		Name:       "monitor_conn_num",
-		Comment:    "监控中心 负载监控 网络连接数",
-		Columns:    MonitorConnNumColumns,
-		PrimaryKey: []*schema.Column{MonitorConnNumColumns[0]},
+	// MonitorAppFlowProto3ListTable holds the schema information for the "monitor_app_flow_proto3_list" table.
+	MonitorAppFlowProto3ListTable = &schema.Table{
+		Name:       "monitor_app_flow_proto3_list",
+		Comment:    "监控中心 行为洞察 协议列表",
+		Columns:    MonitorAppFlowProto3ListColumns,
+		PrimaryKey: []*schema.Column{MonitorAppFlowProto3ListColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_conn_num_account_monitor_conn_nums",
-				Columns:    []*schema.Column{MonitorConnNumColumns[3]},
+				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
+				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 	}
-	// MonitorOnTerminalColumns holds the columns for the "monitor_on_terminal" table.
-	MonitorOnTerminalColumns = []*schema.Column{
+	// MonitorSystemConnNumColumns holds the columns for the "monitor_system_conn_num" table.
+	MonitorSystemConnNumColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
+		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// MonitorSystemConnNumTable holds the schema information for the "monitor_system_conn_num" table.
+	MonitorSystemConnNumTable = &schema.Table{
+		Name:       "monitor_system_conn_num",
+		Comment:    "监控中心 负载监控 网络连接数",
+		Columns:    MonitorSystemConnNumColumns,
+		PrimaryKey: []*schema.Column{MonitorSystemConnNumColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
+				Columns:    []*schema.Column{MonitorSystemConnNumColumns[3]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// MonitorSystemOnTerminalColumns holds the columns for the "monitor_system_on_terminal" table.
+	MonitorSystemOnTerminalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "on_terminal", Type: field.TypeInt64, Nullable: true, Comment: "在线终端数"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorOnTerminalTable holds the schema information for the "monitor_on_terminal" table.
-	MonitorOnTerminalTable = &schema.Table{
-		Name:       "monitor_on_terminal",
+	// MonitorSystemOnTerminalTable holds the schema information for the "monitor_system_on_terminal" table.
+	MonitorSystemOnTerminalTable = &schema.Table{
+		Name:       "monitor_system_on_terminal",
 		Comment:    "监控中心 负载监控 在线终端",
-		Columns:    MonitorOnTerminalColumns,
-		PrimaryKey: []*schema.Column{MonitorOnTerminalColumns[0]},
+		Columns:    MonitorSystemOnTerminalColumns,
+		PrimaryKey: []*schema.Column{MonitorSystemOnTerminalColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_on_terminal_account_monitor_on_terminals",
-				Columns:    []*schema.Column{MonitorOnTerminalColumns[3]},
+				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
+				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[3]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -184,8 +212,9 @@ var (
 		InterfaceStatusChecksTable,
 		InterfaceTrafficStatTable,
 		Ipv6TrafficStatTable,
-		MonitorConnNumTable,
-		MonitorOnTerminalTable,
+		MonitorAppFlowProto3ListTable,
+		MonitorSystemConnNumTable,
+		MonitorSystemOnTerminalTable,
 		NetInterfacesTable,
 		WanInterfaceTable,
 	}
@@ -203,13 +232,17 @@ func init() {
 	Ipv6TrafficStatTable.Annotation = &entsql.Annotation{
 		Table: "ipv6_traffic_stat",
 	}
-	MonitorConnNumTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorConnNumTable.Annotation = &entsql.Annotation{
-		Table: "monitor_conn_num",
+	MonitorAppFlowProto3ListTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorAppFlowProto3ListTable.Annotation = &entsql.Annotation{
+		Table: "monitor_app_flow_proto3_list",
 	}
-	MonitorOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorOnTerminalTable.Annotation = &entsql.Annotation{
-		Table: "monitor_on_terminal",
+	MonitorSystemConnNumTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorSystemConnNumTable.Annotation = &entsql.Annotation{
+		Table: "monitor_system_conn_num",
+	}
+	MonitorSystemOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorSystemOnTerminalTable.Annotation = &entsql.Annotation{
+		Table: "monitor_system_on_terminal",
 	}
 	WanInterfaceTable.ForeignKeys[0].RefTable = AccountTable
 	WanInterfaceTable.Annotation = &entsql.Annotation{

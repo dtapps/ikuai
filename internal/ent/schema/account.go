@@ -100,19 +100,27 @@ func (Account) Edges() []ent.Edge {
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 
-		// 一对多 Account -> MonitorConnNum
-		edge.To("monitor_conn_nums", MonitorConnNum.Type).
+		// 一对多 Account -> MonitorSystemConnNum
+		edge.To("monitor_system_conn_nums", MonitorSystemConnNum.Type).
 			Comment("关联的连接数监控").
 			Annotations(entsql.Annotation{
 				// 级联删除：删除 Account 时，其所有 MonitorConnNum 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 
-		// 一对多 Account -> MonitorOnTerminal
-		edge.To("monitor_on_terminals", MonitorOnTerminal.Type).
+		// 一对多 Account -> MonitorSystemOnTerminal
+		edge.To("monitor_system_on_terminals", MonitorSystemOnTerminal.Type).
 			Comment("关联的在线终端监控").
 			Annotations(entsql.Annotation{
 				// 级联删除：删除 Account 时，其所有 MonitorOnTerminal 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> MonitorAppFlowProto3List
+		edge.To("monitor_app_flow_proto3_lists", MonitorAppFlowProto3List.Type).
+			Comment("关联的应用流量协议3列表监控").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 MonitorAppFlowProto3List 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 	}

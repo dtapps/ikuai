@@ -47,17 +47,20 @@ type AccountEdges struct {
 	// 关联的IPv6流量统计
 	Ipv6TrafficStats []*Ipv6TrafficStat `json:"ipv6_traffic_stats,omitempty"`
 	// 关联的连接数监控
-	MonitorConnNums []*MonitorConnNum `json:"monitor_conn_nums,omitempty"`
+	MonitorSystemConnNums []*MonitorSystemConnNum `json:"monitor_system_conn_nums,omitempty"`
 	// 关联的在线终端监控
-	MonitorOnTerminals []*MonitorOnTerminal `json:"monitor_on_terminals,omitempty"`
+	MonitorSystemOnTerminals []*MonitorSystemOnTerminal `json:"monitor_system_on_terminals,omitempty"`
+	// 关联的应用流量协议3列表监控
+	MonitorAppFlowProto3Lists []*MonitorAppFlowProto3List `json:"monitor_app_flow_proto3_lists,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes                [5]bool
-	namedWanInterfaces         map[string][]*WanInterface
-	namedInterfaceTrafficStats map[string][]*InterfaceTrafficStat
-	namedIpv6TrafficStats      map[string][]*Ipv6TrafficStat
-	namedMonitorConnNums       map[string][]*MonitorConnNum
-	namedMonitorOnTerminals    map[string][]*MonitorOnTerminal
+	loadedTypes                    [6]bool
+	namedWanInterfaces             map[string][]*WanInterface
+	namedInterfaceTrafficStats     map[string][]*InterfaceTrafficStat
+	namedIpv6TrafficStats          map[string][]*Ipv6TrafficStat
+	namedMonitorSystemConnNums     map[string][]*MonitorSystemConnNum
+	namedMonitorSystemOnTerminals  map[string][]*MonitorSystemOnTerminal
+	namedMonitorAppFlowProto3Lists map[string][]*MonitorAppFlowProto3List
 }
 
 // WanInterfacesOrErr returns the WanInterfaces value or an error if the edge
@@ -87,22 +90,31 @@ func (e AccountEdges) Ipv6TrafficStatsOrErr() ([]*Ipv6TrafficStat, error) {
 	return nil, &NotLoadedError{edge: "ipv6_traffic_stats"}
 }
 
-// MonitorConnNumsOrErr returns the MonitorConnNums value or an error if the edge
+// MonitorSystemConnNumsOrErr returns the MonitorSystemConnNums value or an error if the edge
 // was not loaded in eager-loading.
-func (e AccountEdges) MonitorConnNumsOrErr() ([]*MonitorConnNum, error) {
+func (e AccountEdges) MonitorSystemConnNumsOrErr() ([]*MonitorSystemConnNum, error) {
 	if e.loadedTypes[3] {
-		return e.MonitorConnNums, nil
+		return e.MonitorSystemConnNums, nil
 	}
-	return nil, &NotLoadedError{edge: "monitor_conn_nums"}
+	return nil, &NotLoadedError{edge: "monitor_system_conn_nums"}
 }
 
-// MonitorOnTerminalsOrErr returns the MonitorOnTerminals value or an error if the edge
+// MonitorSystemOnTerminalsOrErr returns the MonitorSystemOnTerminals value or an error if the edge
 // was not loaded in eager-loading.
-func (e AccountEdges) MonitorOnTerminalsOrErr() ([]*MonitorOnTerminal, error) {
+func (e AccountEdges) MonitorSystemOnTerminalsOrErr() ([]*MonitorSystemOnTerminal, error) {
 	if e.loadedTypes[4] {
-		return e.MonitorOnTerminals, nil
+		return e.MonitorSystemOnTerminals, nil
 	}
-	return nil, &NotLoadedError{edge: "monitor_on_terminals"}
+	return nil, &NotLoadedError{edge: "monitor_system_on_terminals"}
+}
+
+// MonitorAppFlowProto3ListsOrErr returns the MonitorAppFlowProto3Lists value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) MonitorAppFlowProto3ListsOrErr() ([]*MonitorAppFlowProto3List, error) {
+	if e.loadedTypes[5] {
+		return e.MonitorAppFlowProto3Lists, nil
+	}
+	return nil, &NotLoadedError{edge: "monitor_app_flow_proto3_lists"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -207,14 +219,19 @@ func (_m *Account) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
 	return NewAccountClient(_m.config).QueryIpv6TrafficStats(_m)
 }
 
-// QueryMonitorConnNums queries the "monitor_conn_nums" edge of the Account entity.
-func (_m *Account) QueryMonitorConnNums() *MonitorConnNumQuery {
-	return NewAccountClient(_m.config).QueryMonitorConnNums(_m)
+// QueryMonitorSystemConnNums queries the "monitor_system_conn_nums" edge of the Account entity.
+func (_m *Account) QueryMonitorSystemConnNums() *MonitorSystemConnNumQuery {
+	return NewAccountClient(_m.config).QueryMonitorSystemConnNums(_m)
 }
 
-// QueryMonitorOnTerminals queries the "monitor_on_terminals" edge of the Account entity.
-func (_m *Account) QueryMonitorOnTerminals() *MonitorOnTerminalQuery {
-	return NewAccountClient(_m.config).QueryMonitorOnTerminals(_m)
+// QueryMonitorSystemOnTerminals queries the "monitor_system_on_terminals" edge of the Account entity.
+func (_m *Account) QueryMonitorSystemOnTerminals() *MonitorSystemOnTerminalQuery {
+	return NewAccountClient(_m.config).QueryMonitorSystemOnTerminals(_m)
+}
+
+// QueryMonitorAppFlowProto3Lists queries the "monitor_app_flow_proto3_lists" edge of the Account entity.
+func (_m *Account) QueryMonitorAppFlowProto3Lists() *MonitorAppFlowProto3ListQuery {
+	return NewAccountClient(_m.config).QueryMonitorAppFlowProto3Lists(_m)
 }
 
 // Update returns a builder for updating this Account.
@@ -335,51 +352,75 @@ func (_m *Account) appendNamedIpv6TrafficStats(name string, edges ...*Ipv6Traffi
 	}
 }
 
-// NamedMonitorConnNums returns the MonitorConnNums named value or an error if the edge was not
+// NamedMonitorSystemConnNums returns the MonitorSystemConnNums named value or an error if the edge was not
 // loaded in eager-loading with this name.
-func (_m *Account) NamedMonitorConnNums(name string) ([]*MonitorConnNum, error) {
-	if _m.Edges.namedMonitorConnNums == nil {
+func (_m *Account) NamedMonitorSystemConnNums(name string) ([]*MonitorSystemConnNum, error) {
+	if _m.Edges.namedMonitorSystemConnNums == nil {
 		return nil, &NotLoadedError{edge: name}
 	}
-	nodes, ok := _m.Edges.namedMonitorConnNums[name]
+	nodes, ok := _m.Edges.namedMonitorSystemConnNums[name]
 	if !ok {
 		return nil, &NotLoadedError{edge: name}
 	}
 	return nodes, nil
 }
 
-func (_m *Account) appendNamedMonitorConnNums(name string, edges ...*MonitorConnNum) {
-	if _m.Edges.namedMonitorConnNums == nil {
-		_m.Edges.namedMonitorConnNums = make(map[string][]*MonitorConnNum)
+func (_m *Account) appendNamedMonitorSystemConnNums(name string, edges ...*MonitorSystemConnNum) {
+	if _m.Edges.namedMonitorSystemConnNums == nil {
+		_m.Edges.namedMonitorSystemConnNums = make(map[string][]*MonitorSystemConnNum)
 	}
 	if len(edges) == 0 {
-		_m.Edges.namedMonitorConnNums[name] = []*MonitorConnNum{}
+		_m.Edges.namedMonitorSystemConnNums[name] = []*MonitorSystemConnNum{}
 	} else {
-		_m.Edges.namedMonitorConnNums[name] = append(_m.Edges.namedMonitorConnNums[name], edges...)
+		_m.Edges.namedMonitorSystemConnNums[name] = append(_m.Edges.namedMonitorSystemConnNums[name], edges...)
 	}
 }
 
-// NamedMonitorOnTerminals returns the MonitorOnTerminals named value or an error if the edge was not
+// NamedMonitorSystemOnTerminals returns the MonitorSystemOnTerminals named value or an error if the edge was not
 // loaded in eager-loading with this name.
-func (_m *Account) NamedMonitorOnTerminals(name string) ([]*MonitorOnTerminal, error) {
-	if _m.Edges.namedMonitorOnTerminals == nil {
+func (_m *Account) NamedMonitorSystemOnTerminals(name string) ([]*MonitorSystemOnTerminal, error) {
+	if _m.Edges.namedMonitorSystemOnTerminals == nil {
 		return nil, &NotLoadedError{edge: name}
 	}
-	nodes, ok := _m.Edges.namedMonitorOnTerminals[name]
+	nodes, ok := _m.Edges.namedMonitorSystemOnTerminals[name]
 	if !ok {
 		return nil, &NotLoadedError{edge: name}
 	}
 	return nodes, nil
 }
 
-func (_m *Account) appendNamedMonitorOnTerminals(name string, edges ...*MonitorOnTerminal) {
-	if _m.Edges.namedMonitorOnTerminals == nil {
-		_m.Edges.namedMonitorOnTerminals = make(map[string][]*MonitorOnTerminal)
+func (_m *Account) appendNamedMonitorSystemOnTerminals(name string, edges ...*MonitorSystemOnTerminal) {
+	if _m.Edges.namedMonitorSystemOnTerminals == nil {
+		_m.Edges.namedMonitorSystemOnTerminals = make(map[string][]*MonitorSystemOnTerminal)
 	}
 	if len(edges) == 0 {
-		_m.Edges.namedMonitorOnTerminals[name] = []*MonitorOnTerminal{}
+		_m.Edges.namedMonitorSystemOnTerminals[name] = []*MonitorSystemOnTerminal{}
 	} else {
-		_m.Edges.namedMonitorOnTerminals[name] = append(_m.Edges.namedMonitorOnTerminals[name], edges...)
+		_m.Edges.namedMonitorSystemOnTerminals[name] = append(_m.Edges.namedMonitorSystemOnTerminals[name], edges...)
+	}
+}
+
+// NamedMonitorAppFlowProto3Lists returns the MonitorAppFlowProto3Lists named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedMonitorAppFlowProto3Lists(name string) ([]*MonitorAppFlowProto3List, error) {
+	if _m.Edges.namedMonitorAppFlowProto3Lists == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedMonitorAppFlowProto3Lists[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedMonitorAppFlowProto3Lists(name string, edges ...*MonitorAppFlowProto3List) {
+	if _m.Edges.namedMonitorAppFlowProto3Lists == nil {
+		_m.Edges.namedMonitorAppFlowProto3Lists = make(map[string][]*MonitorAppFlowProto3List)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedMonitorAppFlowProto3Lists[name] = []*MonitorAppFlowProto3List{}
+	} else {
+		_m.Edges.namedMonitorAppFlowProto3Lists[name] = append(_m.Edges.namedMonitorAppFlowProto3Lists[name], edges...)
 	}
 }
 

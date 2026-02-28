@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -15,22 +15,22 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// MonitorOnTerminalCreate is the builder for creating a MonitorOnTerminal entity.
-type MonitorOnTerminalCreate struct {
+// MonitorSystemOnTerminalCreate is the builder for creating a MonitorSystemOnTerminal entity.
+type MonitorSystemOnTerminalCreate struct {
 	config
-	mutation *MonitorOnTerminalMutation
+	mutation *MonitorSystemOnTerminalMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (_c *MonitorOnTerminalCreate) SetSyncAt(v time.Time) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetSyncAt(v time.Time) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetSyncAt(v)
 	return _c
 }
 
 // SetNillableSyncAt sets the "sync_at" field if the given value is not nil.
-func (_c *MonitorOnTerminalCreate) SetNillableSyncAt(v *time.Time) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetNillableSyncAt(v *time.Time) *MonitorSystemOnTerminalCreate {
 	if v != nil {
 		_c.SetSyncAt(*v)
 	}
@@ -38,19 +38,19 @@ func (_c *MonitorOnTerminalCreate) SetNillableSyncAt(v *time.Time) *MonitorOnTer
 }
 
 // SetAccountID sets the "account_id" field.
-func (_c *MonitorOnTerminalCreate) SetAccountID(v uint64) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetAccountID(v uint64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetAccountID(v)
 	return _c
 }
 
 // SetOnTerminal sets the "on_terminal" field.
-func (_c *MonitorOnTerminalCreate) SetOnTerminal(v int64) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetOnTerminal(v int64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetOnTerminal(v)
 	return _c
 }
 
 // SetNillableOnTerminal sets the "on_terminal" field if the given value is not nil.
-func (_c *MonitorOnTerminalCreate) SetNillableOnTerminal(v *int64) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminal(v *int64) *MonitorSystemOnTerminalCreate {
 	if v != nil {
 		_c.SetOnTerminal(*v)
 	}
@@ -58,28 +58,28 @@ func (_c *MonitorOnTerminalCreate) SetNillableOnTerminal(v *int64) *MonitorOnTer
 }
 
 // SetID sets the "id" field.
-func (_c *MonitorOnTerminalCreate) SetID(v uint64) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetID(v uint64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetAccount sets the "account" edge to the Account entity.
-func (_c *MonitorOnTerminalCreate) SetAccount(v *Account) *MonitorOnTerminalCreate {
+func (_c *MonitorSystemOnTerminalCreate) SetAccount(v *Account) *MonitorSystemOnTerminalCreate {
 	return _c.SetAccountID(v.ID)
 }
 
-// Mutation returns the MonitorOnTerminalMutation object of the builder.
-func (_c *MonitorOnTerminalCreate) Mutation() *MonitorOnTerminalMutation {
+// Mutation returns the MonitorSystemOnTerminalMutation object of the builder.
+func (_c *MonitorSystemOnTerminalCreate) Mutation() *MonitorSystemOnTerminalMutation {
 	return _c.mutation
 }
 
-// Save creates the MonitorOnTerminal in the database.
-func (_c *MonitorOnTerminalCreate) Save(ctx context.Context) (*MonitorOnTerminal, error) {
+// Save creates the MonitorSystemOnTerminal in the database.
+func (_c *MonitorSystemOnTerminalCreate) Save(ctx context.Context) (*MonitorSystemOnTerminal, error) {
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *MonitorOnTerminalCreate) SaveX(ctx context.Context) *MonitorOnTerminal {
+func (_c *MonitorSystemOnTerminalCreate) SaveX(ctx context.Context) *MonitorSystemOnTerminal {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -88,40 +88,40 @@ func (_c *MonitorOnTerminalCreate) SaveX(ctx context.Context) *MonitorOnTerminal
 }
 
 // Exec executes the query.
-func (_c *MonitorOnTerminalCreate) Exec(ctx context.Context) error {
+func (_c *MonitorSystemOnTerminalCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *MonitorOnTerminalCreate) ExecX(ctx context.Context) {
+func (_c *MonitorSystemOnTerminalCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *MonitorOnTerminalCreate) check() error {
+func (_c *MonitorSystemOnTerminalCreate) check() error {
 	if _, ok := _c.mutation.AccountID(); !ok {
-		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorOnTerminal.account_id"`)}
+		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.account_id"`)}
 	}
 	if v, ok := _c.mutation.AccountID(); ok {
-		if err := monitoronterminal.AccountIDValidator(v); err != nil {
-			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorOnTerminal.account_id": %w`, err)}
+		if err := monitorsystemonterminal.AccountIDValidator(v); err != nil {
+			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemOnTerminal.account_id": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.ID(); ok {
-		if err := monitoronterminal.IDValidator(v); err != nil {
-			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "MonitorOnTerminal.id": %w`, err)}
+		if err := monitorsystemonterminal.IDValidator(v); err != nil {
+			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemOnTerminal.id": %w`, err)}
 		}
 	}
 	if len(_c.mutation.AccountIDs()) == 0 {
-		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "MonitorOnTerminal.account"`)}
+		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "MonitorSystemOnTerminal.account"`)}
 	}
 	return nil
 }
 
-func (_c *MonitorOnTerminalCreate) sqlSave(ctx context.Context) (*MonitorOnTerminal, error) {
+func (_c *MonitorSystemOnTerminalCreate) sqlSave(ctx context.Context) (*MonitorSystemOnTerminal, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -141,10 +141,10 @@ func (_c *MonitorOnTerminalCreate) sqlSave(ctx context.Context) (*MonitorOnTermi
 	return _node, nil
 }
 
-func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.CreateSpec) {
+func (_c *MonitorSystemOnTerminalCreate) createSpec() (*MonitorSystemOnTerminal, *sqlgraph.CreateSpec) {
 	var (
-		_node = &MonitorOnTerminal{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(monitoronterminal.Table, sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64))
+		_node = &MonitorSystemOnTerminal{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(monitorsystemonterminal.Table, sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64))
 	)
 	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
@@ -152,19 +152,19 @@ func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.C
 		_spec.ID.Value = id
 	}
 	if value, ok := _c.mutation.SyncAt(); ok {
-		_spec.SetField(monitoronterminal.FieldSyncAt, field.TypeTime, value)
+		_spec.SetField(monitorsystemonterminal.FieldSyncAt, field.TypeTime, value)
 		_node.SyncAt = value
 	}
 	if value, ok := _c.mutation.OnTerminal(); ok {
-		_spec.SetField(monitoronterminal.FieldOnTerminal, field.TypeInt64, value)
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
 		_node.OnTerminal = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   monitoronterminal.AccountTable,
-			Columns: []string{monitoronterminal.AccountColumn},
+			Table:   monitorsystemonterminal.AccountTable,
+			Columns: []string{monitorsystemonterminal.AccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUint64),
@@ -182,7 +182,7 @@ func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.C
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //		SetSyncAt(v).
 //		OnConflict(
 //			// Update the row with the new values
@@ -191,13 +191,13 @@ func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.C
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.MonitorOnTerminalUpsert) {
+//		Update(func(u *ent.MonitorSystemOnTerminalUpsert) {
 //			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *MonitorOnTerminalCreate) OnConflict(opts ...sql.ConflictOption) *MonitorOnTerminalUpsertOne {
+func (_c *MonitorSystemOnTerminalCreate) OnConflict(opts ...sql.ConflictOption) *MonitorSystemOnTerminalUpsertOne {
 	_c.conflict = opts
-	return &MonitorOnTerminalUpsertOne{
+	return &MonitorSystemOnTerminalUpsertOne{
 		create: _c,
 	}
 }
@@ -205,90 +205,90 @@ func (_c *MonitorOnTerminalCreate) OnConflict(opts ...sql.ConflictOption) *Monit
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *MonitorOnTerminalCreate) OnConflictColumns(columns ...string) *MonitorOnTerminalUpsertOne {
+func (_c *MonitorSystemOnTerminalCreate) OnConflictColumns(columns ...string) *MonitorSystemOnTerminalUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &MonitorOnTerminalUpsertOne{
+	return &MonitorSystemOnTerminalUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// MonitorOnTerminalUpsertOne is the builder for "upsert"-ing
-	//  one MonitorOnTerminal node.
-	MonitorOnTerminalUpsertOne struct {
-		create *MonitorOnTerminalCreate
+	// MonitorSystemOnTerminalUpsertOne is the builder for "upsert"-ing
+	//  one MonitorSystemOnTerminal node.
+	MonitorSystemOnTerminalUpsertOne struct {
+		create *MonitorSystemOnTerminalCreate
 	}
 
-	// MonitorOnTerminalUpsert is the "OnConflict" setter.
-	MonitorOnTerminalUpsert struct {
+	// MonitorSystemOnTerminalUpsert is the "OnConflict" setter.
+	MonitorSystemOnTerminalUpsert struct {
 		*sql.UpdateSet
 	}
 )
 
 // SetSyncAt sets the "sync_at" field.
-func (u *MonitorOnTerminalUpsert) SetSyncAt(v time.Time) *MonitorOnTerminalUpsert {
-	u.Set(monitoronterminal.FieldSyncAt, v)
+func (u *MonitorSystemOnTerminalUpsert) SetSyncAt(v time.Time) *MonitorSystemOnTerminalUpsert {
+	u.Set(monitorsystemonterminal.FieldSyncAt, v)
 	return u
 }
 
 // UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorOnTerminalUpsert) UpdateSyncAt() *MonitorOnTerminalUpsert {
-	u.SetExcluded(monitoronterminal.FieldSyncAt)
+func (u *MonitorSystemOnTerminalUpsert) UpdateSyncAt() *MonitorSystemOnTerminalUpsert {
+	u.SetExcluded(monitorsystemonterminal.FieldSyncAt)
 	return u
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorOnTerminalUpsert) ClearSyncAt() *MonitorOnTerminalUpsert {
-	u.SetNull(monitoronterminal.FieldSyncAt)
+func (u *MonitorSystemOnTerminalUpsert) ClearSyncAt() *MonitorSystemOnTerminalUpsert {
+	u.SetNull(monitorsystemonterminal.FieldSyncAt)
 	return u
 }
 
 // SetOnTerminal sets the "on_terminal" field.
-func (u *MonitorOnTerminalUpsert) SetOnTerminal(v int64) *MonitorOnTerminalUpsert {
-	u.Set(monitoronterminal.FieldOnTerminal, v)
+func (u *MonitorSystemOnTerminalUpsert) SetOnTerminal(v int64) *MonitorSystemOnTerminalUpsert {
+	u.Set(monitorsystemonterminal.FieldOnTerminal, v)
 	return u
 }
 
 // UpdateOnTerminal sets the "on_terminal" field to the value that was provided on create.
-func (u *MonitorOnTerminalUpsert) UpdateOnTerminal() *MonitorOnTerminalUpsert {
-	u.SetExcluded(monitoronterminal.FieldOnTerminal)
+func (u *MonitorSystemOnTerminalUpsert) UpdateOnTerminal() *MonitorSystemOnTerminalUpsert {
+	u.SetExcluded(monitorsystemonterminal.FieldOnTerminal)
 	return u
 }
 
 // AddOnTerminal adds v to the "on_terminal" field.
-func (u *MonitorOnTerminalUpsert) AddOnTerminal(v int64) *MonitorOnTerminalUpsert {
-	u.Add(monitoronterminal.FieldOnTerminal, v)
+func (u *MonitorSystemOnTerminalUpsert) AddOnTerminal(v int64) *MonitorSystemOnTerminalUpsert {
+	u.Add(monitorsystemonterminal.FieldOnTerminal, v)
 	return u
 }
 
 // ClearOnTerminal clears the value of the "on_terminal" field.
-func (u *MonitorOnTerminalUpsert) ClearOnTerminal() *MonitorOnTerminalUpsert {
-	u.SetNull(monitoronterminal.FieldOnTerminal)
+func (u *MonitorSystemOnTerminalUpsert) ClearOnTerminal() *MonitorSystemOnTerminalUpsert {
+	u.SetNull(monitorsystemonterminal.FieldOnTerminal)
 	return u
 }
 
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(monitoronterminal.FieldID)
+//				u.SetIgnore(monitorsystemonterminal.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *MonitorOnTerminalUpsertOne) UpdateNewValues() *MonitorOnTerminalUpsertOne {
+func (u *MonitorSystemOnTerminalUpsertOne) UpdateNewValues() *MonitorSystemOnTerminalUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(monitoronterminal.FieldID)
+			s.SetIgnore(monitorsystemonterminal.FieldID)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
-			s.SetIgnore(monitoronterminal.FieldAccountID)
+			s.SetIgnore(monitorsystemonterminal.FieldAccountID)
 		}
 	}))
 	return u
@@ -297,96 +297,96 @@ func (u *MonitorOnTerminalUpsertOne) UpdateNewValues() *MonitorOnTerminalUpsertO
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *MonitorOnTerminalUpsertOne) Ignore() *MonitorOnTerminalUpsertOne {
+func (u *MonitorSystemOnTerminalUpsertOne) Ignore() *MonitorSystemOnTerminalUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *MonitorOnTerminalUpsertOne) DoNothing() *MonitorOnTerminalUpsertOne {
+func (u *MonitorSystemOnTerminalUpsertOne) DoNothing() *MonitorSystemOnTerminalUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the MonitorOnTerminalCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the MonitorSystemOnTerminalCreate.OnConflict
 // documentation for more info.
-func (u *MonitorOnTerminalUpsertOne) Update(set func(*MonitorOnTerminalUpsert)) *MonitorOnTerminalUpsertOne {
+func (u *MonitorSystemOnTerminalUpsertOne) Update(set func(*MonitorSystemOnTerminalUpsert)) *MonitorSystemOnTerminalUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&MonitorOnTerminalUpsert{UpdateSet: update})
+		set(&MonitorSystemOnTerminalUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (u *MonitorOnTerminalUpsertOne) SetSyncAt(v time.Time) *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) SetSyncAt(v time.Time) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.SetSyncAt(v)
 	})
 }
 
 // UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorOnTerminalUpsertOne) UpdateSyncAt() *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) UpdateSyncAt() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateSyncAt()
 	})
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorOnTerminalUpsertOne) ClearSyncAt() *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) ClearSyncAt() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.ClearSyncAt()
 	})
 }
 
 // SetOnTerminal sets the "on_terminal" field.
-func (u *MonitorOnTerminalUpsertOne) SetOnTerminal(v int64) *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) SetOnTerminal(v int64) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.SetOnTerminal(v)
 	})
 }
 
 // AddOnTerminal adds v to the "on_terminal" field.
-func (u *MonitorOnTerminalUpsertOne) AddOnTerminal(v int64) *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminal(v int64) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.AddOnTerminal(v)
 	})
 }
 
 // UpdateOnTerminal sets the "on_terminal" field to the value that was provided on create.
-func (u *MonitorOnTerminalUpsertOne) UpdateOnTerminal() *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminal() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminal()
 	})
 }
 
 // ClearOnTerminal clears the value of the "on_terminal" field.
-func (u *MonitorOnTerminalUpsertOne) ClearOnTerminal() *MonitorOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertOne) ClearOnTerminal() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.ClearOnTerminal()
 	})
 }
 
 // Exec executes the query.
-func (u *MonitorOnTerminalUpsertOne) Exec(ctx context.Context) error {
+func (u *MonitorSystemOnTerminalUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for MonitorOnTerminalCreate.OnConflict")
+		return errors.New("ent: missing options for MonitorSystemOnTerminalCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *MonitorOnTerminalUpsertOne) ExecX(ctx context.Context) {
+func (u *MonitorSystemOnTerminalUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *MonitorOnTerminalUpsertOne) ID(ctx context.Context) (id uint64, err error) {
+func (u *MonitorSystemOnTerminalUpsertOne) ID(ctx context.Context) (id uint64, err error) {
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -395,7 +395,7 @@ func (u *MonitorOnTerminalUpsertOne) ID(ctx context.Context) (id uint64, err err
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *MonitorOnTerminalUpsertOne) IDX(ctx context.Context) uint64 {
+func (u *MonitorSystemOnTerminalUpsertOne) IDX(ctx context.Context) uint64 {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -403,27 +403,27 @@ func (u *MonitorOnTerminalUpsertOne) IDX(ctx context.Context) uint64 {
 	return id
 }
 
-// MonitorOnTerminalCreateBulk is the builder for creating many MonitorOnTerminal entities in bulk.
-type MonitorOnTerminalCreateBulk struct {
+// MonitorSystemOnTerminalCreateBulk is the builder for creating many MonitorSystemOnTerminal entities in bulk.
+type MonitorSystemOnTerminalCreateBulk struct {
 	config
 	err      error
-	builders []*MonitorOnTerminalCreate
+	builders []*MonitorSystemOnTerminalCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the MonitorOnTerminal entities in the database.
-func (_c *MonitorOnTerminalCreateBulk) Save(ctx context.Context) ([]*MonitorOnTerminal, error) {
+// Save creates the MonitorSystemOnTerminal entities in the database.
+func (_c *MonitorSystemOnTerminalCreateBulk) Save(ctx context.Context) ([]*MonitorSystemOnTerminal, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*MonitorOnTerminal, len(_c.builders))
+	nodes := make([]*MonitorSystemOnTerminal, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*MonitorOnTerminalMutation)
+				mutation, ok := m.(*MonitorSystemOnTerminalMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -471,7 +471,7 @@ func (_c *MonitorOnTerminalCreateBulk) Save(ctx context.Context) ([]*MonitorOnTe
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *MonitorOnTerminalCreateBulk) SaveX(ctx context.Context) []*MonitorOnTerminal {
+func (_c *MonitorSystemOnTerminalCreateBulk) SaveX(ctx context.Context) []*MonitorSystemOnTerminal {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -480,13 +480,13 @@ func (_c *MonitorOnTerminalCreateBulk) SaveX(ctx context.Context) []*MonitorOnTe
 }
 
 // Exec executes the query.
-func (_c *MonitorOnTerminalCreateBulk) Exec(ctx context.Context) error {
+func (_c *MonitorSystemOnTerminalCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *MonitorOnTerminalCreateBulk) ExecX(ctx context.Context) {
+func (_c *MonitorSystemOnTerminalCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -495,7 +495,7 @@ func (_c *MonitorOnTerminalCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.MonitorOnTerminal.CreateBulk(builders...).
+//	client.MonitorSystemOnTerminal.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -503,13 +503,13 @@ func (_c *MonitorOnTerminalCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.MonitorOnTerminalUpsert) {
+//		Update(func(u *ent.MonitorSystemOnTerminalUpsert) {
 //			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *MonitorOnTerminalCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorOnTerminalUpsertBulk {
+func (_c *MonitorSystemOnTerminalCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorSystemOnTerminalUpsertBulk {
 	_c.conflict = opts
-	return &MonitorOnTerminalUpsertBulk{
+	return &MonitorSystemOnTerminalUpsertBulk{
 		create: _c,
 	}
 }
@@ -517,42 +517,42 @@ func (_c *MonitorOnTerminalCreateBulk) OnConflict(opts ...sql.ConflictOption) *M
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *MonitorOnTerminalCreateBulk) OnConflictColumns(columns ...string) *MonitorOnTerminalUpsertBulk {
+func (_c *MonitorSystemOnTerminalCreateBulk) OnConflictColumns(columns ...string) *MonitorSystemOnTerminalUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &MonitorOnTerminalUpsertBulk{
+	return &MonitorSystemOnTerminalUpsertBulk{
 		create: _c,
 	}
 }
 
-// MonitorOnTerminalUpsertBulk is the builder for "upsert"-ing
-// a bulk of MonitorOnTerminal nodes.
-type MonitorOnTerminalUpsertBulk struct {
-	create *MonitorOnTerminalCreateBulk
+// MonitorSystemOnTerminalUpsertBulk is the builder for "upsert"-ing
+// a bulk of MonitorSystemOnTerminal nodes.
+type MonitorSystemOnTerminalUpsertBulk struct {
+	create *MonitorSystemOnTerminalCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(monitoronterminal.FieldID)
+//				u.SetIgnore(monitorsystemonterminal.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *MonitorOnTerminalUpsertBulk) UpdateNewValues() *MonitorOnTerminalUpsertBulk {
+func (u *MonitorSystemOnTerminalUpsertBulk) UpdateNewValues() *MonitorSystemOnTerminalUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(monitoronterminal.FieldID)
+				s.SetIgnore(monitorsystemonterminal.FieldID)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
-				s.SetIgnore(monitoronterminal.FieldAccountID)
+				s.SetIgnore(monitorsystemonterminal.FieldAccountID)
 			}
 		}
 	}))
@@ -562,97 +562,97 @@ func (u *MonitorOnTerminalUpsertBulk) UpdateNewValues() *MonitorOnTerminalUpsert
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.MonitorOnTerminal.Create().
+//	client.MonitorSystemOnTerminal.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *MonitorOnTerminalUpsertBulk) Ignore() *MonitorOnTerminalUpsertBulk {
+func (u *MonitorSystemOnTerminalUpsertBulk) Ignore() *MonitorSystemOnTerminalUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *MonitorOnTerminalUpsertBulk) DoNothing() *MonitorOnTerminalUpsertBulk {
+func (u *MonitorSystemOnTerminalUpsertBulk) DoNothing() *MonitorSystemOnTerminalUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the MonitorOnTerminalCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the MonitorSystemOnTerminalCreateBulk.OnConflict
 // documentation for more info.
-func (u *MonitorOnTerminalUpsertBulk) Update(set func(*MonitorOnTerminalUpsert)) *MonitorOnTerminalUpsertBulk {
+func (u *MonitorSystemOnTerminalUpsertBulk) Update(set func(*MonitorSystemOnTerminalUpsert)) *MonitorSystemOnTerminalUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&MonitorOnTerminalUpsert{UpdateSet: update})
+		set(&MonitorSystemOnTerminalUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetSyncAt sets the "sync_at" field.
-func (u *MonitorOnTerminalUpsertBulk) SetSyncAt(v time.Time) *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) SetSyncAt(v time.Time) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.SetSyncAt(v)
 	})
 }
 
 // UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorOnTerminalUpsertBulk) UpdateSyncAt() *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) UpdateSyncAt() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateSyncAt()
 	})
 }
 
 // ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorOnTerminalUpsertBulk) ClearSyncAt() *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) ClearSyncAt() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.ClearSyncAt()
 	})
 }
 
 // SetOnTerminal sets the "on_terminal" field.
-func (u *MonitorOnTerminalUpsertBulk) SetOnTerminal(v int64) *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) SetOnTerminal(v int64) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.SetOnTerminal(v)
 	})
 }
 
 // AddOnTerminal adds v to the "on_terminal" field.
-func (u *MonitorOnTerminalUpsertBulk) AddOnTerminal(v int64) *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminal(v int64) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.AddOnTerminal(v)
 	})
 }
 
 // UpdateOnTerminal sets the "on_terminal" field to the value that was provided on create.
-func (u *MonitorOnTerminalUpsertBulk) UpdateOnTerminal() *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminal() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminal()
 	})
 }
 
 // ClearOnTerminal clears the value of the "on_terminal" field.
-func (u *MonitorOnTerminalUpsertBulk) ClearOnTerminal() *MonitorOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorOnTerminalUpsert) {
+func (u *MonitorSystemOnTerminalUpsertBulk) ClearOnTerminal() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.ClearOnTerminal()
 	})
 }
 
 // Exec executes the query.
-func (u *MonitorOnTerminalUpsertBulk) Exec(ctx context.Context) error {
+func (u *MonitorSystemOnTerminalUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the MonitorOnTerminalCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the MonitorSystemOnTerminalCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for MonitorOnTerminalCreateBulk.OnConflict")
+		return errors.New("ent: missing options for MonitorSystemOnTerminalCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *MonitorOnTerminalUpsertBulk) ExecX(ctx context.Context) {
+func (u *MonitorSystemOnTerminalUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

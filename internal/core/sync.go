@@ -5,8 +5,8 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/waninterface"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
@@ -69,7 +69,7 @@ func StartSync(ctx context.Context) (err error) {
 			}
 
 			// 监控中心 负载监控
-			err = RecordMonitor(egCtx, account, ikuaiClient)
+			err = RecordMonitorSystem(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -337,7 +337,7 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 }
 
 // 监控中心 负载监控
-func RecordMonitor(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	loadMonitoring, err := ikuaiClient.GetLoadMonitoring(ctx, "month")
 	if err != nil {
@@ -349,15 +349,15 @@ func RecordMonitor(ctx context.Context, account *ent.Account, ikuaiClient *ikuai
 		syncAt := gotime.SetCurrentUnix(item.Timestamp).Time
 
 		// 查询
-		_, err := account.QueryMonitorConnNums().
-			Where(monitorconnnum.SyncAtEQ(syncAt)).
+		_, err := account.QueryMonitorSystemConnNums().
+			Where(monitorsystemconnnum.SyncAtEQ(syncAt)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
 				return err
 			}
 			// 创建
-			err = global.GvaEntDb.MonitorConnNum.Create().
+			err = global.GvaEntDb.MonitorSystemConnNum.Create().
 				SetAccountID(account.ID).
 				SetSyncAt(syncAt).
 				SetConnNum(item.ConnNum).
@@ -373,15 +373,15 @@ func RecordMonitor(ctx context.Context, account *ent.Account, ikuaiClient *ikuai
 		syncAt := gotime.SetCurrentUnix(item.Timestamp).Time
 
 		// 查询
-		_, err := account.QueryMonitorOnTerminals().
-			Where(monitoronterminal.SyncAtEQ(syncAt)).
+		_, err := account.QueryMonitorSystemOnTerminals().
+			Where(monitorsystemonterminal.SyncAtEQ(syncAt)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
 				return err
 			}
 			// 创建
-			err = global.GvaEntDb.MonitorOnTerminal.Create().
+			err = global.GvaEntDb.MonitorSystemOnTerminal.Create().
 				SetAccountID(account.ID).
 				SetSyncAt(syncAt).
 				SetOnTerminal(item.OnTerminal).

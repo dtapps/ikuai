@@ -9,8 +9,9 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
-	"ikuai/internal/ent/monitorconnnum"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/waninterface"
 	"math"
@@ -24,21 +25,23 @@ import (
 // AccountQuery is the builder for querying Account entities.
 type AccountQuery struct {
 	config
-	ctx                            *QueryContext
-	order                          []account.OrderOption
-	inters                         []Interceptor
-	predicates                     []predicate.Account
-	withWanInterfaces              *WanInterfaceQuery
-	withInterfaceTrafficStats      *InterfaceTrafficStatQuery
-	withIpv6TrafficStats           *Ipv6TrafficStatQuery
-	withMonitorConnNums            *MonitorConnNumQuery
-	withMonitorOnTerminals         *MonitorOnTerminalQuery
-	modifiers                      []func(*sql.Selector)
-	withNamedWanInterfaces         map[string]*WanInterfaceQuery
-	withNamedInterfaceTrafficStats map[string]*InterfaceTrafficStatQuery
-	withNamedIpv6TrafficStats      map[string]*Ipv6TrafficStatQuery
-	withNamedMonitorConnNums       map[string]*MonitorConnNumQuery
-	withNamedMonitorOnTerminals    map[string]*MonitorOnTerminalQuery
+	ctx                                *QueryContext
+	order                              []account.OrderOption
+	inters                             []Interceptor
+	predicates                         []predicate.Account
+	withWanInterfaces                  *WanInterfaceQuery
+	withInterfaceTrafficStats          *InterfaceTrafficStatQuery
+	withIpv6TrafficStats               *Ipv6TrafficStatQuery
+	withMonitorSystemConnNums          *MonitorSystemConnNumQuery
+	withMonitorSystemOnTerminals       *MonitorSystemOnTerminalQuery
+	withMonitorAppFlowProto3Lists      *MonitorAppFlowProto3ListQuery
+	modifiers                          []func(*sql.Selector)
+	withNamedWanInterfaces             map[string]*WanInterfaceQuery
+	withNamedInterfaceTrafficStats     map[string]*InterfaceTrafficStatQuery
+	withNamedIpv6TrafficStats          map[string]*Ipv6TrafficStatQuery
+	withNamedMonitorSystemConnNums     map[string]*MonitorSystemConnNumQuery
+	withNamedMonitorSystemOnTerminals  map[string]*MonitorSystemOnTerminalQuery
+	withNamedMonitorAppFlowProto3Lists map[string]*MonitorAppFlowProto3ListQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -141,9 +144,9 @@ func (_q *AccountQuery) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
 	return query
 }
 
-// QueryMonitorConnNums chains the current query on the "monitor_conn_nums" edge.
-func (_q *AccountQuery) QueryMonitorConnNums() *MonitorConnNumQuery {
-	query := (&MonitorConnNumClient{config: _q.config}).Query()
+// QueryMonitorSystemConnNums chains the current query on the "monitor_system_conn_nums" edge.
+func (_q *AccountQuery) QueryMonitorSystemConnNums() *MonitorSystemConnNumQuery {
+	query := (&MonitorSystemConnNumClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -154,8 +157,8 @@ func (_q *AccountQuery) QueryMonitorConnNums() *MonitorConnNumQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, selector),
-			sqlgraph.To(monitorconnnum.Table, monitorconnnum.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorConnNumsTable, account.MonitorConnNumsColumn),
+			sqlgraph.To(monitorsystemconnnum.Table, monitorsystemconnnum.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemConnNumsTable, account.MonitorSystemConnNumsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -163,9 +166,9 @@ func (_q *AccountQuery) QueryMonitorConnNums() *MonitorConnNumQuery {
 	return query
 }
 
-// QueryMonitorOnTerminals chains the current query on the "monitor_on_terminals" edge.
-func (_q *AccountQuery) QueryMonitorOnTerminals() *MonitorOnTerminalQuery {
-	query := (&MonitorOnTerminalClient{config: _q.config}).Query()
+// QueryMonitorSystemOnTerminals chains the current query on the "monitor_system_on_terminals" edge.
+func (_q *AccountQuery) QueryMonitorSystemOnTerminals() *MonitorSystemOnTerminalQuery {
+	query := (&MonitorSystemOnTerminalClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -176,8 +179,30 @@ func (_q *AccountQuery) QueryMonitorOnTerminals() *MonitorOnTerminalQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, selector),
-			sqlgraph.To(monitoronterminal.Table, monitoronterminal.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorOnTerminalsTable, account.MonitorOnTerminalsColumn),
+			sqlgraph.To(monitorsystemonterminal.Table, monitorsystemonterminal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemOnTerminalsTable, account.MonitorSystemOnTerminalsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryMonitorAppFlowProto3Lists chains the current query on the "monitor_app_flow_proto3_lists" edge.
+func (_q *AccountQuery) QueryMonitorAppFlowProto3Lists() *MonitorAppFlowProto3ListQuery {
+	query := (&MonitorAppFlowProto3ListClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorAppFlowProto3ListsTable, account.MonitorAppFlowProto3ListsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -372,16 +397,17 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		return nil
 	}
 	return &AccountQuery{
-		config:                    _q.config,
-		ctx:                       _q.ctx.Clone(),
-		order:                     append([]account.OrderOption{}, _q.order...),
-		inters:                    append([]Interceptor{}, _q.inters...),
-		predicates:                append([]predicate.Account{}, _q.predicates...),
-		withWanInterfaces:         _q.withWanInterfaces.Clone(),
-		withInterfaceTrafficStats: _q.withInterfaceTrafficStats.Clone(),
-		withIpv6TrafficStats:      _q.withIpv6TrafficStats.Clone(),
-		withMonitorConnNums:       _q.withMonitorConnNums.Clone(),
-		withMonitorOnTerminals:    _q.withMonitorOnTerminals.Clone(),
+		config:                        _q.config,
+		ctx:                           _q.ctx.Clone(),
+		order:                         append([]account.OrderOption{}, _q.order...),
+		inters:                        append([]Interceptor{}, _q.inters...),
+		predicates:                    append([]predicate.Account{}, _q.predicates...),
+		withWanInterfaces:             _q.withWanInterfaces.Clone(),
+		withInterfaceTrafficStats:     _q.withInterfaceTrafficStats.Clone(),
+		withIpv6TrafficStats:          _q.withIpv6TrafficStats.Clone(),
+		withMonitorSystemConnNums:     _q.withMonitorSystemConnNums.Clone(),
+		withMonitorSystemOnTerminals:  _q.withMonitorSystemOnTerminals.Clone(),
+		withMonitorAppFlowProto3Lists: _q.withMonitorAppFlowProto3Lists.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -422,25 +448,36 @@ func (_q *AccountQuery) WithIpv6TrafficStats(opts ...func(*Ipv6TrafficStatQuery)
 	return _q
 }
 
-// WithMonitorConnNums tells the query-builder to eager-load the nodes that are connected to
-// the "monitor_conn_nums" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithMonitorConnNums(opts ...func(*MonitorConnNumQuery)) *AccountQuery {
-	query := (&MonitorConnNumClient{config: _q.config}).Query()
+// WithMonitorSystemConnNums tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_system_conn_nums" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorSystemConnNums(opts ...func(*MonitorSystemConnNumQuery)) *AccountQuery {
+	query := (&MonitorSystemConnNumClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withMonitorConnNums = query
+	_q.withMonitorSystemConnNums = query
 	return _q
 }
 
-// WithMonitorOnTerminals tells the query-builder to eager-load the nodes that are connected to
-// the "monitor_on_terminals" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithMonitorOnTerminals(opts ...func(*MonitorOnTerminalQuery)) *AccountQuery {
-	query := (&MonitorOnTerminalClient{config: _q.config}).Query()
+// WithMonitorSystemOnTerminals tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_system_on_terminals" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorSystemOnTerminals(opts ...func(*MonitorSystemOnTerminalQuery)) *AccountQuery {
+	query := (&MonitorSystemOnTerminalClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withMonitorOnTerminals = query
+	_q.withMonitorSystemOnTerminals = query
+	return _q
+}
+
+// WithMonitorAppFlowProto3Lists tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_app_flow_proto3_lists" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorAppFlowProto3Lists(opts ...func(*MonitorAppFlowProto3ListQuery)) *AccountQuery {
+	query := (&MonitorAppFlowProto3ListClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMonitorAppFlowProto3Lists = query
 	return _q
 }
 
@@ -522,12 +559,13 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [6]bool{
 			_q.withWanInterfaces != nil,
 			_q.withInterfaceTrafficStats != nil,
 			_q.withIpv6TrafficStats != nil,
-			_q.withMonitorConnNums != nil,
-			_q.withMonitorOnTerminals != nil,
+			_q.withMonitorSystemConnNums != nil,
+			_q.withMonitorSystemOnTerminals != nil,
+			_q.withMonitorAppFlowProto3Lists != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -587,11 +625,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	if query := _q.withMonitorConnNums; query != nil {
-		if err := _q.loadMonitorConnNums(ctx, query, nodes,
-			func(n *Account) { n.Edges.MonitorConnNums = []*MonitorConnNum{} },
-			func(n *Account, e *MonitorConnNum) {
-				n.Edges.MonitorConnNums = append(n.Edges.MonitorConnNums, e)
+	if query := _q.withMonitorSystemConnNums; query != nil {
+		if err := _q.loadMonitorSystemConnNums(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorSystemConnNums = []*MonitorSystemConnNum{} },
+			func(n *Account, e *MonitorSystemConnNum) {
+				n.Edges.MonitorSystemConnNums = append(n.Edges.MonitorSystemConnNums, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -599,11 +637,23 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	if query := _q.withMonitorOnTerminals; query != nil {
-		if err := _q.loadMonitorOnTerminals(ctx, query, nodes,
-			func(n *Account) { n.Edges.MonitorOnTerminals = []*MonitorOnTerminal{} },
-			func(n *Account, e *MonitorOnTerminal) {
-				n.Edges.MonitorOnTerminals = append(n.Edges.MonitorOnTerminals, e)
+	if query := _q.withMonitorSystemOnTerminals; query != nil {
+		if err := _q.loadMonitorSystemOnTerminals(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorSystemOnTerminals = []*MonitorSystemOnTerminal{} },
+			func(n *Account, e *MonitorSystemOnTerminal) {
+				n.Edges.MonitorSystemOnTerminals = append(n.Edges.MonitorSystemOnTerminals, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withMonitorAppFlowProto3Lists; query != nil {
+		if err := _q.loadMonitorAppFlowProto3Lists(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorAppFlowProto3Lists = []*MonitorAppFlowProto3List{} },
+			func(n *Account, e *MonitorAppFlowProto3List) {
+				n.Edges.MonitorAppFlowProto3Lists = append(n.Edges.MonitorAppFlowProto3Lists, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -647,11 +697,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedMonitorConnNums {
-		if err := _q.loadMonitorConnNums(ctx, query, nodes,
-			func(n *Account) { n.appendNamedMonitorConnNums(name) },
-			func(n *Account, e *MonitorConnNum) {
-				n.appendNamedMonitorConnNums(name, e)
+	for name, query := range _q.withNamedMonitorSystemConnNums {
+		if err := _q.loadMonitorSystemConnNums(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorSystemConnNums(name) },
+			func(n *Account, e *MonitorSystemConnNum) {
+				n.appendNamedMonitorSystemConnNums(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -659,11 +709,23 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedMonitorOnTerminals {
-		if err := _q.loadMonitorOnTerminals(ctx, query, nodes,
-			func(n *Account) { n.appendNamedMonitorOnTerminals(name) },
-			func(n *Account, e *MonitorOnTerminal) {
-				n.appendNamedMonitorOnTerminals(name, e)
+	for name, query := range _q.withNamedMonitorSystemOnTerminals {
+		if err := _q.loadMonitorSystemOnTerminals(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorSystemOnTerminals(name) },
+			func(n *Account, e *MonitorSystemOnTerminal) {
+				n.appendNamedMonitorSystemOnTerminals(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedMonitorAppFlowProto3Lists {
+		if err := _q.loadMonitorAppFlowProto3Lists(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorAppFlowProto3Lists(name) },
+			func(n *Account, e *MonitorAppFlowProto3List) {
+				n.appendNamedMonitorAppFlowProto3Lists(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -764,7 +826,7 @@ func (_q *AccountQuery) loadIpv6TrafficStats(ctx context.Context, query *Ipv6Tra
 	}
 	return nil
 }
-func (_q *AccountQuery) loadMonitorConnNums(ctx context.Context, query *MonitorConnNumQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorConnNum)) error {
+func (_q *AccountQuery) loadMonitorSystemConnNums(ctx context.Context, query *MonitorSystemConnNumQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorSystemConnNum)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Account)
 	for i := range nodes {
@@ -775,10 +837,10 @@ func (_q *AccountQuery) loadMonitorConnNums(ctx context.Context, query *MonitorC
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(monitorconnnum.FieldAccountID)
+		query.ctx.AppendFieldOnce(monitorsystemconnnum.FieldAccountID)
 	}
-	query.Where(predicate.MonitorConnNum(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(account.MonitorConnNumsColumn), fks...))
+	query.Where(predicate.MonitorSystemConnNum(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorSystemConnNumsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -794,7 +856,7 @@ func (_q *AccountQuery) loadMonitorConnNums(ctx context.Context, query *MonitorC
 	}
 	return nil
 }
-func (_q *AccountQuery) loadMonitorOnTerminals(ctx context.Context, query *MonitorOnTerminalQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorOnTerminal)) error {
+func (_q *AccountQuery) loadMonitorSystemOnTerminals(ctx context.Context, query *MonitorSystemOnTerminalQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorSystemOnTerminal)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Account)
 	for i := range nodes {
@@ -805,10 +867,40 @@ func (_q *AccountQuery) loadMonitorOnTerminals(ctx context.Context, query *Monit
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(monitoronterminal.FieldAccountID)
+		query.ctx.AppendFieldOnce(monitorsystemonterminal.FieldAccountID)
 	}
-	query.Where(predicate.MonitorOnTerminal(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(account.MonitorOnTerminalsColumn), fks...))
+	query.Where(predicate.MonitorSystemOnTerminal(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorSystemOnTerminalsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadMonitorAppFlowProto3Lists(ctx context.Context, query *MonitorAppFlowProto3ListQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorAppFlowProto3List)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(monitorappflowproto3list.FieldAccountID)
+	}
+	query.Where(predicate.MonitorAppFlowProto3List(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorAppFlowProto3ListsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -960,31 +1052,45 @@ func (_q *AccountQuery) WithNamedIpv6TrafficStats(name string, opts ...func(*Ipv
 	return _q
 }
 
-// WithNamedMonitorConnNums tells the query-builder to eager-load the nodes that are connected to the "monitor_conn_nums"
+// WithNamedMonitorSystemConnNums tells the query-builder to eager-load the nodes that are connected to the "monitor_system_conn_nums"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithNamedMonitorConnNums(name string, opts ...func(*MonitorConnNumQuery)) *AccountQuery {
-	query := (&MonitorConnNumClient{config: _q.config}).Query()
+func (_q *AccountQuery) WithNamedMonitorSystemConnNums(name string, opts ...func(*MonitorSystemConnNumQuery)) *AccountQuery {
+	query := (&MonitorSystemConnNumClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedMonitorConnNums == nil {
-		_q.withNamedMonitorConnNums = make(map[string]*MonitorConnNumQuery)
+	if _q.withNamedMonitorSystemConnNums == nil {
+		_q.withNamedMonitorSystemConnNums = make(map[string]*MonitorSystemConnNumQuery)
 	}
-	_q.withNamedMonitorConnNums[name] = query
+	_q.withNamedMonitorSystemConnNums[name] = query
 	return _q
 }
 
-// WithNamedMonitorOnTerminals tells the query-builder to eager-load the nodes that are connected to the "monitor_on_terminals"
+// WithNamedMonitorSystemOnTerminals tells the query-builder to eager-load the nodes that are connected to the "monitor_system_on_terminals"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithNamedMonitorOnTerminals(name string, opts ...func(*MonitorOnTerminalQuery)) *AccountQuery {
-	query := (&MonitorOnTerminalClient{config: _q.config}).Query()
+func (_q *AccountQuery) WithNamedMonitorSystemOnTerminals(name string, opts ...func(*MonitorSystemOnTerminalQuery)) *AccountQuery {
+	query := (&MonitorSystemOnTerminalClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedMonitorOnTerminals == nil {
-		_q.withNamedMonitorOnTerminals = make(map[string]*MonitorOnTerminalQuery)
+	if _q.withNamedMonitorSystemOnTerminals == nil {
+		_q.withNamedMonitorSystemOnTerminals = make(map[string]*MonitorSystemOnTerminalQuery)
 	}
-	_q.withNamedMonitorOnTerminals[name] = query
+	_q.withNamedMonitorSystemOnTerminals[name] = query
+	return _q
+}
+
+// WithNamedMonitorAppFlowProto3Lists tells the query-builder to eager-load the nodes that are connected to the "monitor_app_flow_proto3_lists"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedMonitorAppFlowProto3Lists(name string, opts ...func(*MonitorAppFlowProto3ListQuery)) *AccountQuery {
+	query := (&MonitorAppFlowProto3ListClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedMonitorAppFlowProto3Lists == nil {
+		_q.withNamedMonitorAppFlowProto3Lists = make(map[string]*MonitorAppFlowProto3ListQuery)
+	}
+	_q.withNamedMonitorAppFlowProto3Lists[name] = query
 	return _q
 }
 

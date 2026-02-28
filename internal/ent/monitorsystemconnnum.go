@@ -5,7 +5,7 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitoronterminal"
+	"ikuai/internal/ent/monitorsystemconnnum"
 	"strings"
 	"time"
 
@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// 监控中心 负载监控 在线终端
-type MonitorOnTerminal struct {
+// 监控中心 负载监控 网络连接数
+type MonitorSystemConnNum struct {
 	config `json:"-"`
 	// ID of the ent.
 	// 序号
@@ -23,16 +23,16 @@ type MonitorOnTerminal struct {
 	SyncAt time.Time `json:"sync_at,omitempty"`
 	// 账号序号
 	AccountID uint64 `json:"account_id,omitempty"`
-	// 在线终端数
-	OnTerminal int64 `json:"on_terminal,omitempty"`
+	// 连接数
+	ConnNum int64 `json:"conn_num,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the MonitorOnTerminalQuery when eager-loading is set.
-	Edges        MonitorOnTerminalEdges `json:"edges"`
+	// The values are being populated by the MonitorSystemConnNumQuery when eager-loading is set.
+	Edges        MonitorSystemConnNumEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// MonitorOnTerminalEdges holds the relations/edges for other nodes in the graph.
-type MonitorOnTerminalEdges struct {
+// MonitorSystemConnNumEdges holds the relations/edges for other nodes in the graph.
+type MonitorSystemConnNumEdges struct {
 	// 关联的账号
 	Account *Account `json:"account,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -42,7 +42,7 @@ type MonitorOnTerminalEdges struct {
 
 // AccountOrErr returns the Account value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e MonitorOnTerminalEdges) AccountOrErr() (*Account, error) {
+func (e MonitorSystemConnNumEdges) AccountOrErr() (*Account, error) {
 	if e.Account != nil {
 		return e.Account, nil
 	} else if e.loadedTypes[0] {
@@ -52,13 +52,13 @@ func (e MonitorOnTerminalEdges) AccountOrErr() (*Account, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*MonitorOnTerminal) scanValues(columns []string) ([]any, error) {
+func (*MonitorSystemConnNum) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitoronterminal.FieldID, monitoronterminal.FieldAccountID, monitoronterminal.FieldOnTerminal:
+		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum:
 			values[i] = new(sql.NullInt64)
-		case monitoronterminal.FieldSyncAt:
+		case monitorsystemconnnum.FieldSyncAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -68,36 +68,36 @@ func (*MonitorOnTerminal) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the MonitorOnTerminal fields.
-func (_m *MonitorOnTerminal) assignValues(columns []string, values []any) error {
+// to the MonitorSystemConnNum fields.
+func (_m *MonitorSystemConnNum) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case monitoronterminal.FieldID:
+		case monitorsystemconnnum.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case monitoronterminal.FieldSyncAt:
+		case monitorsystemconnnum.FieldSyncAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field sync_at", values[i])
 			} else if value.Valid {
 				_m.SyncAt = value.Time
 			}
-		case monitoronterminal.FieldAccountID:
+		case monitorsystemconnnum.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
 			}
-		case monitoronterminal.FieldOnTerminal:
+		case monitorsystemconnnum.FieldConnNum:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field on_terminal", values[i])
+				return fmt.Errorf("unexpected type %T for field conn_num", values[i])
 			} else if value.Valid {
-				_m.OnTerminal = value.Int64
+				_m.ConnNum = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -106,39 +106,39 @@ func (_m *MonitorOnTerminal) assignValues(columns []string, values []any) error 
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the MonitorOnTerminal.
+// Value returns the ent.Value that was dynamically selected and assigned to the MonitorSystemConnNum.
 // This includes values selected through modifiers, order, etc.
-func (_m *MonitorOnTerminal) Value(name string) (ent.Value, error) {
+func (_m *MonitorSystemConnNum) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryAccount queries the "account" edge of the MonitorOnTerminal entity.
-func (_m *MonitorOnTerminal) QueryAccount() *AccountQuery {
-	return NewMonitorOnTerminalClient(_m.config).QueryAccount(_m)
+// QueryAccount queries the "account" edge of the MonitorSystemConnNum entity.
+func (_m *MonitorSystemConnNum) QueryAccount() *AccountQuery {
+	return NewMonitorSystemConnNumClient(_m.config).QueryAccount(_m)
 }
 
-// Update returns a builder for updating this MonitorOnTerminal.
-// Note that you need to call MonitorOnTerminal.Unwrap() before calling this method if this MonitorOnTerminal
+// Update returns a builder for updating this MonitorSystemConnNum.
+// Note that you need to call MonitorSystemConnNum.Unwrap() before calling this method if this MonitorSystemConnNum
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *MonitorOnTerminal) Update() *MonitorOnTerminalUpdateOne {
-	return NewMonitorOnTerminalClient(_m.config).UpdateOne(_m)
+func (_m *MonitorSystemConnNum) Update() *MonitorSystemConnNumUpdateOne {
+	return NewMonitorSystemConnNumClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the MonitorOnTerminal entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the MonitorSystemConnNum entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *MonitorOnTerminal) Unwrap() *MonitorOnTerminal {
+func (_m *MonitorSystemConnNum) Unwrap() *MonitorSystemConnNum {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: MonitorOnTerminal is not a transactional entity")
+		panic("ent: MonitorSystemConnNum is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *MonitorOnTerminal) String() string {
+func (_m *MonitorSystemConnNum) String() string {
 	var builder strings.Builder
-	builder.WriteString("MonitorOnTerminal(")
+	builder.WriteString("MonitorSystemConnNum(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("sync_at=")
 	builder.WriteString(_m.SyncAt.Format(time.ANSIC))
@@ -146,11 +146,11 @@ func (_m *MonitorOnTerminal) String() string {
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))
 	builder.WriteString(", ")
-	builder.WriteString("on_terminal=")
-	builder.WriteString(fmt.Sprintf("%v", _m.OnTerminal))
+	builder.WriteString("conn_num=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnNum))
 	builder.WriteByte(')')
 	return builder.String()
 }
 
-// MonitorOnTerminals is a parsable slice of MonitorOnTerminal.
-type MonitorOnTerminals []*MonitorOnTerminal
+// MonitorSystemConnNums is a parsable slice of MonitorSystemConnNum.
+type MonitorSystemConnNums []*MonitorSystemConnNum
