@@ -6,6 +6,8 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/monitorconnnum"
+	"ikuai/internal/ent/monitoronterminal"
 	"ikuai/internal/ent/schema"
 	"ikuai/internal/ent/waninterface"
 	"time"
@@ -138,6 +140,26 @@ func init() {
 	ipv6trafficstatDescID := ipv6trafficstatFields[0].Descriptor()
 	// ipv6trafficstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	ipv6trafficstat.IDValidator = ipv6trafficstatDescID.Validators[0].(func(uint64) error)
+	monitorconnnumFields := schema.MonitorConnNum{}.Fields()
+	_ = monitorconnnumFields
+	// monitorconnnumDescAccountID is the schema descriptor for account_id field.
+	monitorconnnumDescAccountID := monitorconnnumFields[1].Descriptor()
+	// monitorconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorconnnum.AccountIDValidator = monitorconnnumDescAccountID.Validators[0].(func(uint64) error)
+	// monitorconnnumDescID is the schema descriptor for id field.
+	monitorconnnumDescID := monitorconnnumFields[0].Descriptor()
+	// monitorconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorconnnum.IDValidator = monitorconnnumDescID.Validators[0].(func(uint64) error)
+	monitoronterminalFields := schema.MonitorOnTerminal{}.Fields()
+	_ = monitoronterminalFields
+	// monitoronterminalDescAccountID is the schema descriptor for account_id field.
+	monitoronterminalDescAccountID := monitoronterminalFields[1].Descriptor()
+	// monitoronterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitoronterminal.AccountIDValidator = monitoronterminalDescAccountID.Validators[0].(func(uint64) error)
+	// monitoronterminalDescID is the schema descriptor for id field.
+	monitoronterminalDescID := monitoronterminalFields[0].Descriptor()
+	// monitoronterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitoronterminal.IDValidator = monitoronterminalDescID.Validators[0].(func(uint64) error)
 	waninterfaceMixin := schema.WanInterface{}.Mixin()
 	waninterfaceMixinFields0 := waninterfaceMixin[0].Fields()
 	_ = waninterfaceMixinFields0

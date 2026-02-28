@@ -63,7 +63,7 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 		SetBaseURL(baseURL).
 		SetCookieJar(jar).
 		SetHeader("Content-Type", "application/json").
-		SetHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36").
+		// SetHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36").
 		SetTimeout(30 * time.Second).
 		SetDebug(true) // 调试时开启，生产环境关闭
 
@@ -236,15 +236,27 @@ func (c *IKuaiClient) GetTerminalOnlineRecord(ctx context.Context) (result *APIR
 	return resp, nil
 }
 
+type LoadMonitoring struct {
+	ConnNum []struct {
+		ConnNum   int64 `json:"conn_num"`
+		Timestamp int64 `json:"timestamp"`
+	} `json:"conn_num"`
+	OnTerminal []struct {
+		OnTerminal int64 `json:"on_terminal"`
+		Timestamp  int64 `json:"timestamp"`
+	} `json:"on_terminal"`
+}
+
 // 监控中心 负载监控
 // /login#/monitoringCenter/loadMonitoring
-func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (*LoadMonitoring, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
 		"monitor_system",
 		map[string]any{
-			"TYPE":       "cpu,memory,disk_space_used,on_terminal,conn_num",
+			// "TYPE":       "cpu,memory,disk_space_used,on_terminal,conn_num",
+			"TYPE":       "on_terminal,conn_num",
 			"datetype":   datetype,
 			"end_time":   "",
 			"math":       "max",
@@ -255,7 +267,12 @@ func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (r
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &LoadMonitoring{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // 监控中心 终端监控 IPv4

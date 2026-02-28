@@ -56,6 +56,30 @@ func (f Ipv6TrafficStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.Ipv6TrafficStatMutation", m)
 }
 
+// The MonitorConnNumFunc type is an adapter to allow the use of ordinary
+// function as MonitorConnNum mutator.
+type MonitorConnNumFunc func(context.Context, *ent.MonitorConnNumMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorConnNumFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorConnNumMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorConnNumMutation", m)
+}
+
+// The MonitorOnTerminalFunc type is an adapter to allow the use of ordinary
+// function as MonitorOnTerminal mutator.
+type MonitorOnTerminalFunc func(context.Context, *ent.MonitorOnTerminalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorOnTerminalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorOnTerminalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorOnTerminalMutation", m)
+}
+
 // The NetInterfaceFunc type is an adapter to allow the use of ordinary
 // function as NetInterface mutator.
 type NetInterfaceFunc func(context.Context, *ent.NetInterfaceMutation) (ent.Value, error)

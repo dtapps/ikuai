@@ -11,6 +11,7 @@ require (
 	github.com/dromara/carbon/v2 v2.6.16
 	github.com/go-co-op/gocron/v2 v2.19.1
 	github.com/spf13/cast v1.10.0
+	go.dtapp.net/library/utils/gotime v1.0.18
 	golang.org/x/net v0.46.0
 	golang.org/x/sync v0.17.0
 	modernc.org/sqlite v1.46.1

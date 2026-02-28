@@ -574,6 +574,52 @@ func HasIpv6TrafficStatsWith(preds ...predicate.Ipv6TrafficStat) predicate.Accou
 	})
 }
 
+// HasMonitorConnNums applies the HasEdge predicate on the "monitor_conn_nums" edge.
+func HasMonitorConnNums() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, MonitorConnNumsTable, MonitorConnNumsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMonitorConnNumsWith applies the HasEdge predicate on the "monitor_conn_nums" edge with a given conditions (other predicates).
+func HasMonitorConnNumsWith(preds ...predicate.MonitorConnNum) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newMonitorConnNumsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasMonitorOnTerminals applies the HasEdge predicate on the "monitor_on_terminals" edge.
+func HasMonitorOnTerminals() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, MonitorOnTerminalsTable, MonitorOnTerminalsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMonitorOnTerminalsWith applies the HasEdge predicate on the "monitor_on_terminals" edge with a given conditions (other predicates).
+func HasMonitorOnTerminalsWith(preds ...predicate.MonitorOnTerminal) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newMonitorOnTerminalsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Account) predicate.Account {
 	return predicate.Account(sql.AndPredicates(predicates...))

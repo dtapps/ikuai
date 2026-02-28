@@ -9,6 +9,8 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/monitorconnnum"
+	"ikuai/internal/ent/monitoronterminal"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/waninterface"
 
@@ -152,6 +154,36 @@ func (_u *AccountUpdate) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountUpda
 	return _u.AddIpv6TrafficStatIDs(ids...)
 }
 
+// AddMonitorConnNumIDs adds the "monitor_conn_nums" edge to the MonitorConnNum entity by IDs.
+func (_u *AccountUpdate) AddMonitorConnNumIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddMonitorConnNumIDs(ids...)
+	return _u
+}
+
+// AddMonitorConnNums adds the "monitor_conn_nums" edges to the MonitorConnNum entity.
+func (_u *AccountUpdate) AddMonitorConnNums(v ...*MonitorConnNum) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorConnNumIDs(ids...)
+}
+
+// AddMonitorOnTerminalIDs adds the "monitor_on_terminals" edge to the MonitorOnTerminal entity by IDs.
+func (_u *AccountUpdate) AddMonitorOnTerminalIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddMonitorOnTerminalIDs(ids...)
+	return _u
+}
+
+// AddMonitorOnTerminals adds the "monitor_on_terminals" edges to the MonitorOnTerminal entity.
+func (_u *AccountUpdate) AddMonitorOnTerminals(v ...*MonitorOnTerminal) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorOnTerminalIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdate) Mutation() *AccountMutation {
 	return _u.mutation
@@ -218,6 +250,48 @@ func (_u *AccountUpdate) RemoveIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIpv6TrafficStatIDs(ids...)
+}
+
+// ClearMonitorConnNums clears all "monitor_conn_nums" edges to the MonitorConnNum entity.
+func (_u *AccountUpdate) ClearMonitorConnNums() *AccountUpdate {
+	_u.mutation.ClearMonitorConnNums()
+	return _u
+}
+
+// RemoveMonitorConnNumIDs removes the "monitor_conn_nums" edge to MonitorConnNum entities by IDs.
+func (_u *AccountUpdate) RemoveMonitorConnNumIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveMonitorConnNumIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorConnNums removes "monitor_conn_nums" edges to MonitorConnNum entities.
+func (_u *AccountUpdate) RemoveMonitorConnNums(v ...*MonitorConnNum) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorConnNumIDs(ids...)
+}
+
+// ClearMonitorOnTerminals clears all "monitor_on_terminals" edges to the MonitorOnTerminal entity.
+func (_u *AccountUpdate) ClearMonitorOnTerminals() *AccountUpdate {
+	_u.mutation.ClearMonitorOnTerminals()
+	return _u
+}
+
+// RemoveMonitorOnTerminalIDs removes the "monitor_on_terminals" edge to MonitorOnTerminal entities by IDs.
+func (_u *AccountUpdate) RemoveMonitorOnTerminalIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveMonitorOnTerminalIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorOnTerminals removes "monitor_on_terminals" edges to MonitorOnTerminal entities.
+func (_u *AccountUpdate) RemoveMonitorOnTerminals(v ...*MonitorOnTerminal) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorOnTerminalIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -460,6 +534,96 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.MonitorConnNumsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorConnNumsTable,
+			Columns: []string{account.MonitorConnNumsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorConnNumsIDs(); len(nodes) > 0 && !_u.mutation.MonitorConnNumsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorConnNumsTable,
+			Columns: []string{account.MonitorConnNumsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorConnNumsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorConnNumsTable,
+			Columns: []string{account.MonitorConnNumsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MonitorOnTerminalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorOnTerminalsTable,
+			Columns: []string{account.MonitorOnTerminalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorOnTerminalsIDs(); len(nodes) > 0 && !_u.mutation.MonitorOnTerminalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorOnTerminalsTable,
+			Columns: []string{account.MonitorOnTerminalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorOnTerminalsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorOnTerminalsTable,
+			Columns: []string{account.MonitorOnTerminalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -603,6 +767,36 @@ func (_u *AccountUpdateOne) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountU
 	return _u.AddIpv6TrafficStatIDs(ids...)
 }
 
+// AddMonitorConnNumIDs adds the "monitor_conn_nums" edge to the MonitorConnNum entity by IDs.
+func (_u *AccountUpdateOne) AddMonitorConnNumIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddMonitorConnNumIDs(ids...)
+	return _u
+}
+
+// AddMonitorConnNums adds the "monitor_conn_nums" edges to the MonitorConnNum entity.
+func (_u *AccountUpdateOne) AddMonitorConnNums(v ...*MonitorConnNum) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorConnNumIDs(ids...)
+}
+
+// AddMonitorOnTerminalIDs adds the "monitor_on_terminals" edge to the MonitorOnTerminal entity by IDs.
+func (_u *AccountUpdateOne) AddMonitorOnTerminalIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddMonitorOnTerminalIDs(ids...)
+	return _u
+}
+
+// AddMonitorOnTerminals adds the "monitor_on_terminals" edges to the MonitorOnTerminal entity.
+func (_u *AccountUpdateOne) AddMonitorOnTerminals(v ...*MonitorOnTerminal) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorOnTerminalIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdateOne) Mutation() *AccountMutation {
 	return _u.mutation
@@ -669,6 +863,48 @@ func (_u *AccountUpdateOne) RemoveIpv6TrafficStats(v ...*Ipv6TrafficStat) *Accou
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIpv6TrafficStatIDs(ids...)
+}
+
+// ClearMonitorConnNums clears all "monitor_conn_nums" edges to the MonitorConnNum entity.
+func (_u *AccountUpdateOne) ClearMonitorConnNums() *AccountUpdateOne {
+	_u.mutation.ClearMonitorConnNums()
+	return _u
+}
+
+// RemoveMonitorConnNumIDs removes the "monitor_conn_nums" edge to MonitorConnNum entities by IDs.
+func (_u *AccountUpdateOne) RemoveMonitorConnNumIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveMonitorConnNumIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorConnNums removes "monitor_conn_nums" edges to MonitorConnNum entities.
+func (_u *AccountUpdateOne) RemoveMonitorConnNums(v ...*MonitorConnNum) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorConnNumIDs(ids...)
+}
+
+// ClearMonitorOnTerminals clears all "monitor_on_terminals" edges to the MonitorOnTerminal entity.
+func (_u *AccountUpdateOne) ClearMonitorOnTerminals() *AccountUpdateOne {
+	_u.mutation.ClearMonitorOnTerminals()
+	return _u
+}
+
+// RemoveMonitorOnTerminalIDs removes the "monitor_on_terminals" edge to MonitorOnTerminal entities by IDs.
+func (_u *AccountUpdateOne) RemoveMonitorOnTerminalIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveMonitorOnTerminalIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorOnTerminals removes "monitor_on_terminals" edges to MonitorOnTerminal entities.
+func (_u *AccountUpdateOne) RemoveMonitorOnTerminals(v ...*MonitorOnTerminal) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorOnTerminalIDs(ids...)
 }
 
 // Where appends a list predicates to the AccountUpdate builder.
@@ -934,6 +1170,96 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MonitorConnNumsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorConnNumsTable,
+			Columns: []string{account.MonitorConnNumsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorConnNumsIDs(); len(nodes) > 0 && !_u.mutation.MonitorConnNumsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorConnNumsTable,
+			Columns: []string{account.MonitorConnNumsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorConnNumsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorConnNumsTable,
+			Columns: []string{account.MonitorConnNumsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorconnnum.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MonitorOnTerminalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorOnTerminalsTable,
+			Columns: []string{account.MonitorOnTerminalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorOnTerminalsIDs(); len(nodes) > 0 && !_u.mutation.MonitorOnTerminalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorOnTerminalsTable,
+			Columns: []string{account.MonitorOnTerminalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorOnTerminalsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorOnTerminalsTable,
+			Columns: []string{account.MonitorOnTerminalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitoronterminal.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

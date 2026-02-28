@@ -99,6 +99,22 @@ func (Account) Edges() []ent.Edge {
 				// 级联删除：删除 Account 时，其所有 Ipv6TrafficStat 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> MonitorConnNum
+		edge.To("monitor_conn_nums", MonitorConnNum.Type).
+			Comment("关联的连接数监控").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 MonitorConnNum 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> MonitorOnTerminal
+		edge.To("monitor_on_terminals", MonitorOnTerminal.Type).
+			Comment("关联的在线终端监控").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 MonitorOnTerminal 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
 	}
 }
 

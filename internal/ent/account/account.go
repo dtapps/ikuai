@@ -34,6 +34,10 @@ const (
 	EdgeInterfaceTrafficStats = "interface_traffic_stats"
 	// EdgeIpv6TrafficStats holds the string denoting the ipv6_traffic_stats edge name in mutations.
 	EdgeIpv6TrafficStats = "ipv6_traffic_stats"
+	// EdgeMonitorConnNums holds the string denoting the monitor_conn_nums edge name in mutations.
+	EdgeMonitorConnNums = "monitor_conn_nums"
+	// EdgeMonitorOnTerminals holds the string denoting the monitor_on_terminals edge name in mutations.
+	EdgeMonitorOnTerminals = "monitor_on_terminals"
 	// Table holds the table name of the account in the database.
 	Table = "account"
 	// WanInterfacesTable is the table that holds the wan_interfaces relation/edge.
@@ -57,6 +61,20 @@ const (
 	Ipv6TrafficStatsInverseTable = "ipv6_traffic_stat"
 	// Ipv6TrafficStatsColumn is the table column denoting the ipv6_traffic_stats relation/edge.
 	Ipv6TrafficStatsColumn = "account_id"
+	// MonitorConnNumsTable is the table that holds the monitor_conn_nums relation/edge.
+	MonitorConnNumsTable = "monitor_conn_num"
+	// MonitorConnNumsInverseTable is the table name for the MonitorConnNum entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorconnnum" package.
+	MonitorConnNumsInverseTable = "monitor_conn_num"
+	// MonitorConnNumsColumn is the table column denoting the monitor_conn_nums relation/edge.
+	MonitorConnNumsColumn = "account_id"
+	// MonitorOnTerminalsTable is the table that holds the monitor_on_terminals relation/edge.
+	MonitorOnTerminalsTable = "monitor_on_terminal"
+	// MonitorOnTerminalsInverseTable is the table name for the MonitorOnTerminal entity.
+	// It exists in this package in order to avoid circular dependency with the "monitoronterminal" package.
+	MonitorOnTerminalsInverseTable = "monitor_on_terminal"
+	// MonitorOnTerminalsColumn is the table column denoting the monitor_on_terminals relation/edge.
+	MonitorOnTerminalsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -188,6 +206,34 @@ func ByIpv6TrafficStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 		sqlgraph.OrderByNeighborTerms(s, newIpv6TrafficStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByMonitorConnNumsCount orders the results by monitor_conn_nums count.
+func ByMonitorConnNumsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMonitorConnNumsStep(), opts...)
+	}
+}
+
+// ByMonitorConnNums orders the results by monitor_conn_nums terms.
+func ByMonitorConnNums(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMonitorConnNumsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByMonitorOnTerminalsCount orders the results by monitor_on_terminals count.
+func ByMonitorOnTerminalsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMonitorOnTerminalsStep(), opts...)
+	}
+}
+
+// ByMonitorOnTerminals orders the results by monitor_on_terminals terms.
+func ByMonitorOnTerminals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMonitorOnTerminalsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWanInterfacesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -207,5 +253,19 @@ func newIpv6TrafficStatsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(Ipv6TrafficStatsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, Ipv6TrafficStatsTable, Ipv6TrafficStatsColumn),
+	)
+}
+func newMonitorConnNumsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MonitorConnNumsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorConnNumsTable, MonitorConnNumsColumn),
+	)
+}
+func newMonitorOnTerminalsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MonitorOnTerminalsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorOnTerminalsTable, MonitorOnTerminalsColumn),
 	)
 }

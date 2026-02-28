@@ -18,6 +18,12 @@ type InterfaceTrafficStat func(*sql.Selector)
 // Ipv6TrafficStat is the predicate function for ipv6trafficstat builders.
 type Ipv6TrafficStat func(*sql.Selector)
 
+// MonitorConnNum is the predicate function for monitorconnnum builders.
+type MonitorConnNum func(*sql.Selector)
+
+// MonitorOnTerminal is the predicate function for monitoronterminal builders.
+type MonitorOnTerminal func(*sql.Selector)
+
 // NetInterface is the predicate function for netinterface builders.
 type NetInterface func(*sql.Selector)
 

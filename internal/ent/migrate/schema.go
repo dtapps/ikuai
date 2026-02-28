@@ -90,6 +90,52 @@ var (
 			},
 		},
 	}
+	// MonitorConnNumColumns holds the columns for the "monitor_conn_num" table.
+	MonitorConnNumColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "remote_created_at", Type: field.TypeTime, Nullable: true, Comment: "远程创建时间"},
+		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
+		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// MonitorConnNumTable holds the schema information for the "monitor_conn_num" table.
+	MonitorConnNumTable = &schema.Table{
+		Name:       "monitor_conn_num",
+		Comment:    "监控中心 负载监控 网络连接数",
+		Columns:    MonitorConnNumColumns,
+		PrimaryKey: []*schema.Column{MonitorConnNumColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "monitor_conn_num_account_monitor_conn_nums",
+				Columns:    []*schema.Column{MonitorConnNumColumns[4]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// MonitorOnTerminalColumns holds the columns for the "monitor_on_terminal" table.
+	MonitorOnTerminalColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "remote_created_at", Type: field.TypeTime, Nullable: true, Comment: "远程创建时间"},
+		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
+		{Name: "on_terminal", Type: field.TypeInt64, Nullable: true, Comment: "在线终端数"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// MonitorOnTerminalTable holds the schema information for the "monitor_on_terminal" table.
+	MonitorOnTerminalTable = &schema.Table{
+		Name:       "monitor_on_terminal",
+		Comment:    "监控中心 负载监控 在线终端",
+		Columns:    MonitorOnTerminalColumns,
+		PrimaryKey: []*schema.Column{MonitorOnTerminalColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "monitor_on_terminal_account_monitor_on_terminals",
+				Columns:    []*schema.Column{MonitorOnTerminalColumns[4]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// NetInterfacesColumns holds the columns for the "net_interfaces" table.
 	NetInterfacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -140,6 +186,8 @@ var (
 		InterfaceStatusChecksTable,
 		InterfaceTrafficStatTable,
 		Ipv6TrafficStatTable,
+		MonitorConnNumTable,
+		MonitorOnTerminalTable,
 		NetInterfacesTable,
 		WanInterfaceTable,
 	}
@@ -156,6 +204,14 @@ func init() {
 	Ipv6TrafficStatTable.ForeignKeys[0].RefTable = AccountTable
 	Ipv6TrafficStatTable.Annotation = &entsql.Annotation{
 		Table: "ipv6_traffic_stat",
+	}
+	MonitorConnNumTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorConnNumTable.Annotation = &entsql.Annotation{
+		Table: "monitor_conn_num",
+	}
+	MonitorOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorOnTerminalTable.Annotation = &entsql.Annotation{
+		Table: "monitor_on_terminal",
 	}
 	WanInterfaceTable.ForeignKeys[0].RefTable = AccountTable
 	WanInterfaceTable.Annotation = &entsql.Annotation{

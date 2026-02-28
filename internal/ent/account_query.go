@@ -9,6 +9,8 @@ import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/monitorconnnum"
+	"ikuai/internal/ent/monitoronterminal"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/waninterface"
 	"math"
@@ -29,10 +31,14 @@ type AccountQuery struct {
 	withWanInterfaces              *WanInterfaceQuery
 	withInterfaceTrafficStats      *InterfaceTrafficStatQuery
 	withIpv6TrafficStats           *Ipv6TrafficStatQuery
+	withMonitorConnNums            *MonitorConnNumQuery
+	withMonitorOnTerminals         *MonitorOnTerminalQuery
 	modifiers                      []func(*sql.Selector)
 	withNamedWanInterfaces         map[string]*WanInterfaceQuery
 	withNamedInterfaceTrafficStats map[string]*InterfaceTrafficStatQuery
 	withNamedIpv6TrafficStats      map[string]*Ipv6TrafficStatQuery
+	withNamedMonitorConnNums       map[string]*MonitorConnNumQuery
+	withNamedMonitorOnTerminals    map[string]*MonitorOnTerminalQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -128,6 +134,50 @@ func (_q *AccountQuery) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
 			sqlgraph.From(account.Table, account.FieldID, selector),
 			sqlgraph.To(ipv6trafficstat.Table, ipv6trafficstat.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, account.Ipv6TrafficStatsTable, account.Ipv6TrafficStatsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryMonitorConnNums chains the current query on the "monitor_conn_nums" edge.
+func (_q *AccountQuery) QueryMonitorConnNums() *MonitorConnNumQuery {
+	query := (&MonitorConnNumClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(monitorconnnum.Table, monitorconnnum.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorConnNumsTable, account.MonitorConnNumsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryMonitorOnTerminals chains the current query on the "monitor_on_terminals" edge.
+func (_q *AccountQuery) QueryMonitorOnTerminals() *MonitorOnTerminalQuery {
+	query := (&MonitorOnTerminalClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(monitoronterminal.Table, monitoronterminal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorOnTerminalsTable, account.MonitorOnTerminalsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -330,6 +380,8 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withWanInterfaces:         _q.withWanInterfaces.Clone(),
 		withInterfaceTrafficStats: _q.withInterfaceTrafficStats.Clone(),
 		withIpv6TrafficStats:      _q.withIpv6TrafficStats.Clone(),
+		withMonitorConnNums:       _q.withMonitorConnNums.Clone(),
+		withMonitorOnTerminals:    _q.withMonitorOnTerminals.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -367,6 +419,28 @@ func (_q *AccountQuery) WithIpv6TrafficStats(opts ...func(*Ipv6TrafficStatQuery)
 		opt(query)
 	}
 	_q.withIpv6TrafficStats = query
+	return _q
+}
+
+// WithMonitorConnNums tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_conn_nums" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorConnNums(opts ...func(*MonitorConnNumQuery)) *AccountQuery {
+	query := (&MonitorConnNumClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMonitorConnNums = query
+	return _q
+}
+
+// WithMonitorOnTerminals tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_on_terminals" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorOnTerminals(opts ...func(*MonitorOnTerminalQuery)) *AccountQuery {
+	query := (&MonitorOnTerminalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMonitorOnTerminals = query
 	return _q
 }
 
@@ -448,10 +522,12 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
+		loadedTypes = [5]bool{
 			_q.withWanInterfaces != nil,
 			_q.withInterfaceTrafficStats != nil,
 			_q.withIpv6TrafficStats != nil,
+			_q.withMonitorConnNums != nil,
+			_q.withMonitorOnTerminals != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -511,6 +587,30 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
+	if query := _q.withMonitorConnNums; query != nil {
+		if err := _q.loadMonitorConnNums(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorConnNums = []*MonitorConnNum{} },
+			func(n *Account, e *MonitorConnNum) {
+				n.Edges.MonitorConnNums = append(n.Edges.MonitorConnNums, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withMonitorOnTerminals; query != nil {
+		if err := _q.loadMonitorOnTerminals(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorOnTerminals = []*MonitorOnTerminal{} },
+			func(n *Account, e *MonitorOnTerminal) {
+				n.Edges.MonitorOnTerminals = append(n.Edges.MonitorOnTerminals, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedWanInterfaces {
 		if err := _q.loadWanInterfaces(ctx, query, nodes,
 			func(n *Account) { n.appendNamedWanInterfaces(name) },
@@ -540,6 +640,30 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			func(n *Account) { n.appendNamedIpv6TrafficStats(name) },
 			func(n *Account, e *Ipv6TrafficStat) {
 				n.appendNamedIpv6TrafficStats(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedMonitorConnNums {
+		if err := _q.loadMonitorConnNums(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorConnNums(name) },
+			func(n *Account, e *MonitorConnNum) {
+				n.appendNamedMonitorConnNums(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedMonitorOnTerminals {
+		if err := _q.loadMonitorOnTerminals(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorOnTerminals(name) },
+			func(n *Account, e *MonitorOnTerminal) {
+				n.appendNamedMonitorOnTerminals(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -625,6 +749,66 @@ func (_q *AccountQuery) loadIpv6TrafficStats(ctx context.Context, query *Ipv6Tra
 	}
 	query.Where(predicate.Ipv6TrafficStat(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(account.Ipv6TrafficStatsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadMonitorConnNums(ctx context.Context, query *MonitorConnNumQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorConnNum)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(monitorconnnum.FieldAccountID)
+	}
+	query.Where(predicate.MonitorConnNum(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorConnNumsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadMonitorOnTerminals(ctx context.Context, query *MonitorOnTerminalQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorOnTerminal)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(monitoronterminal.FieldAccountID)
+	}
+	query.Where(predicate.MonitorOnTerminal(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorOnTerminalsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -773,6 +957,34 @@ func (_q *AccountQuery) WithNamedIpv6TrafficStats(name string, opts ...func(*Ipv
 		_q.withNamedIpv6TrafficStats = make(map[string]*Ipv6TrafficStatQuery)
 	}
 	_q.withNamedIpv6TrafficStats[name] = query
+	return _q
+}
+
+// WithNamedMonitorConnNums tells the query-builder to eager-load the nodes that are connected to the "monitor_conn_nums"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedMonitorConnNums(name string, opts ...func(*MonitorConnNumQuery)) *AccountQuery {
+	query := (&MonitorConnNumClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedMonitorConnNums == nil {
+		_q.withNamedMonitorConnNums = make(map[string]*MonitorConnNumQuery)
+	}
+	_q.withNamedMonitorConnNums[name] = query
+	return _q
+}
+
+// WithNamedMonitorOnTerminals tells the query-builder to eager-load the nodes that are connected to the "monitor_on_terminals"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedMonitorOnTerminals(name string, opts ...func(*MonitorOnTerminalQuery)) *AccountQuery {
+	query := (&MonitorOnTerminalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedMonitorOnTerminals == nil {
+		_q.withNamedMonitorOnTerminals = make(map[string]*MonitorOnTerminalQuery)
+	}
+	_q.withNamedMonitorOnTerminals[name] = query
 	return _q
 }
 

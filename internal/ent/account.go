@@ -46,12 +46,18 @@ type AccountEdges struct {
 	InterfaceTrafficStats []*InterfaceTrafficStat `json:"interface_traffic_stats,omitempty"`
 	// 关联的IPv6流量统计
 	Ipv6TrafficStats []*Ipv6TrafficStat `json:"ipv6_traffic_stats,omitempty"`
+	// 关联的连接数监控
+	MonitorConnNums []*MonitorConnNum `json:"monitor_conn_nums,omitempty"`
+	// 关联的在线终端监控
+	MonitorOnTerminals []*MonitorOnTerminal `json:"monitor_on_terminals,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes                [3]bool
+	loadedTypes                [5]bool
 	namedWanInterfaces         map[string][]*WanInterface
 	namedInterfaceTrafficStats map[string][]*InterfaceTrafficStat
 	namedIpv6TrafficStats      map[string][]*Ipv6TrafficStat
+	namedMonitorConnNums       map[string][]*MonitorConnNum
+	namedMonitorOnTerminals    map[string][]*MonitorOnTerminal
 }
 
 // WanInterfacesOrErr returns the WanInterfaces value or an error if the edge
@@ -79,6 +85,24 @@ func (e AccountEdges) Ipv6TrafficStatsOrErr() ([]*Ipv6TrafficStat, error) {
 		return e.Ipv6TrafficStats, nil
 	}
 	return nil, &NotLoadedError{edge: "ipv6_traffic_stats"}
+}
+
+// MonitorConnNumsOrErr returns the MonitorConnNums value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) MonitorConnNumsOrErr() ([]*MonitorConnNum, error) {
+	if e.loadedTypes[3] {
+		return e.MonitorConnNums, nil
+	}
+	return nil, &NotLoadedError{edge: "monitor_conn_nums"}
+}
+
+// MonitorOnTerminalsOrErr returns the MonitorOnTerminals value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) MonitorOnTerminalsOrErr() ([]*MonitorOnTerminal, error) {
+	if e.loadedTypes[4] {
+		return e.MonitorOnTerminals, nil
+	}
+	return nil, &NotLoadedError{edge: "monitor_on_terminals"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -181,6 +205,16 @@ func (_m *Account) QueryInterfaceTrafficStats() *InterfaceTrafficStatQuery {
 // QueryIpv6TrafficStats queries the "ipv6_traffic_stats" edge of the Account entity.
 func (_m *Account) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
 	return NewAccountClient(_m.config).QueryIpv6TrafficStats(_m)
+}
+
+// QueryMonitorConnNums queries the "monitor_conn_nums" edge of the Account entity.
+func (_m *Account) QueryMonitorConnNums() *MonitorConnNumQuery {
+	return NewAccountClient(_m.config).QueryMonitorConnNums(_m)
+}
+
+// QueryMonitorOnTerminals queries the "monitor_on_terminals" edge of the Account entity.
+func (_m *Account) QueryMonitorOnTerminals() *MonitorOnTerminalQuery {
+	return NewAccountClient(_m.config).QueryMonitorOnTerminals(_m)
 }
 
 // Update returns a builder for updating this Account.
@@ -298,6 +332,54 @@ func (_m *Account) appendNamedIpv6TrafficStats(name string, edges ...*Ipv6Traffi
 		_m.Edges.namedIpv6TrafficStats[name] = []*Ipv6TrafficStat{}
 	} else {
 		_m.Edges.namedIpv6TrafficStats[name] = append(_m.Edges.namedIpv6TrafficStats[name], edges...)
+	}
+}
+
+// NamedMonitorConnNums returns the MonitorConnNums named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedMonitorConnNums(name string) ([]*MonitorConnNum, error) {
+	if _m.Edges.namedMonitorConnNums == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedMonitorConnNums[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedMonitorConnNums(name string, edges ...*MonitorConnNum) {
+	if _m.Edges.namedMonitorConnNums == nil {
+		_m.Edges.namedMonitorConnNums = make(map[string][]*MonitorConnNum)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedMonitorConnNums[name] = []*MonitorConnNum{}
+	} else {
+		_m.Edges.namedMonitorConnNums[name] = append(_m.Edges.namedMonitorConnNums[name], edges...)
+	}
+}
+
+// NamedMonitorOnTerminals returns the MonitorOnTerminals named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedMonitorOnTerminals(name string) ([]*MonitorOnTerminal, error) {
+	if _m.Edges.namedMonitorOnTerminals == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedMonitorOnTerminals[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedMonitorOnTerminals(name string, edges ...*MonitorOnTerminal) {
+	if _m.Edges.namedMonitorOnTerminals == nil {
+		_m.Edges.namedMonitorOnTerminals = make(map[string][]*MonitorOnTerminal)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedMonitorOnTerminals[name] = []*MonitorOnTerminal{}
+	} else {
+		_m.Edges.namedMonitorOnTerminals[name] = append(_m.Edges.namedMonitorOnTerminals[name], edges...)
 	}
 }
 

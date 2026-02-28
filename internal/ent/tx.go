@@ -22,6 +22,10 @@ type Tx struct {
 	InterfaceTrafficStat *InterfaceTrafficStatClient
 	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
 	Ipv6TrafficStat *Ipv6TrafficStatClient
+	// MonitorConnNum is the client for interacting with the MonitorConnNum builders.
+	MonitorConnNum *MonitorConnNumClient
+	// MonitorOnTerminal is the client for interacting with the MonitorOnTerminal builders.
+	MonitorOnTerminal *MonitorOnTerminalClient
 	// NetInterface is the client for interacting with the NetInterface builders.
 	NetInterface *NetInterfaceClient
 	// WanInterface is the client for interacting with the WanInterface builders.
@@ -161,6 +165,8 @@ func (tx *Tx) init() {
 	tx.InterfaceStatusCheck = NewInterfaceStatusCheckClient(tx.config)
 	tx.InterfaceTrafficStat = NewInterfaceTrafficStatClient(tx.config)
 	tx.Ipv6TrafficStat = NewIpv6TrafficStatClient(tx.config)
+	tx.MonitorConnNum = NewMonitorConnNumClient(tx.config)
+	tx.MonitorOnTerminal = NewMonitorOnTerminalClient(tx.config)
 	tx.NetInterface = NewNetInterfaceClient(tx.config)
 	tx.WanInterface = NewWanInterfaceClient(tx.config)
 }

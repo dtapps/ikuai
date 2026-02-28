@@ -10,6 +10,8 @@ import (
 	"ikuai/internal/ent/interfacestatuscheck"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/monitorconnnum"
+	"ikuai/internal/ent/monitoronterminal"
 	"ikuai/internal/ent/netinterface"
 	"ikuai/internal/ent/waninterface"
 	"reflect"
@@ -82,6 +84,8 @@ func checkColumn(t, c string) error {
 			interfacestatuscheck.Table: interfacestatuscheck.ValidColumn,
 			interfacetrafficstat.Table: interfacetrafficstat.ValidColumn,
 			ipv6trafficstat.Table:      ipv6trafficstat.ValidColumn,
+			monitorconnnum.Table:       monitorconnnum.ValidColumn,
+			monitoronterminal.Table:    monitoronterminal.ValidColumn,
 			netinterface.Table:         netinterface.ValidColumn,
 			waninterface.Table:         waninterface.ValidColumn,
 		})
