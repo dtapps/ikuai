@@ -9,6 +9,7 @@
 /cmd/frontend/node_modules
 /data
 /logs
+/temp
 /tests
 # docker-compose-*.sh
 test-*.yml

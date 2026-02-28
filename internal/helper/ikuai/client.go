@@ -2,9 +2,7 @@ package ikuai
 
 import (
 	"context"
-	"crypto/md5"
 	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http/cookiejar"
@@ -43,20 +41,13 @@ func (r *APIResponse) UnmarshalResults(v any) error {
 	return json.Unmarshal(r.Results, v)
 }
 
-// md5String 计算字符串的 MD5 值
-func md5String(v string) string {
-	d := []byte(v)
-	m := md5.New()
-	m.Write(d)
-	return hex.EncodeToString(m.Sum(nil))
-}
-
 // 爱快客户端
 type IKuaiClient struct {
 	*resty.Client
 	BaseURL  string
 	Username string
 	Password string
+	jar      *cookiejar.Jar
 }
 
 func NewIKuaiClient(ctx context.Context, baseURL string, username string, password string) (*IKuaiClient, error) {
@@ -81,12 +72,24 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 		BaseURL:  baseURL,
 		Username: username,
 		Password: password,
+		jar:      jar,
 	}, nil
 }
 
 // 登录方法
 func (c *IKuaiClient) Login(ctx context.Context) error {
 
+	// 尝试恢复缓存的 Cookie
+	if c.loadCookies() {
+		// 验证会话是否还有效
+		if ok, _ := c.checkLoginStatus(); ok {
+			fmt.Printf("✅ [%s] 使用缓存会话登录\n", c.Username)
+			return nil
+		}
+		fmt.Printf("⚠️ [%s] 缓存会话已过期，重新登录...\n", c.Username)
+	}
+
+	// 执行标准登录流程
 	passwd := md5String(c.Password)
 	pass := base64.StdEncoding.EncodeToString([]byte("salt_11" + c.Password))
 
@@ -109,7 +112,10 @@ func (c *IKuaiClient) Login(ctx context.Context) error {
 		return fmt.Errorf("login failed: code=%d, msg=%s", result.Code, result.Msg)
 	}
 
+	// 登录成功 → 保存 Cookie 缓存
+	_ = c.saveCookies()
 	fmt.Println("✅ 登录成功")
+
 	return nil
 }
 
@@ -172,7 +178,7 @@ func (c *IKuaiClient) GetFlowTable(ctx context.Context) (result *APIResponse, er
 	return resp, nil
 }
 
-// 网址浏览记录
+// 安全中心 行为记录 网址浏览记录
 // /login#/securityCenter/behaviorRecord
 func (c *IKuaiClient) GetURLBrowseRecord(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
@@ -190,7 +196,7 @@ func (c *IKuaiClient) GetURLBrowseRecord(ctx context.Context) (result *APIRespon
 	return resp, nil
 }
 
-// IM记录
+// 安全中心 行为记录 IM记录
 // /login#/securityCenter/behaviorRecord
 func (c *IKuaiClient) GetIMRecord(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
@@ -210,7 +216,7 @@ func (c *IKuaiClient) GetIMRecord(ctx context.Context) (result *APIResponse, err
 	return resp, nil
 }
 
-// 终端上下线记录
+// 安全中心 行为记录 终端上下线记录
 // /login#/securityCenter/behaviorRecord
 func (c *IKuaiClient) GetTerminalOnlineRecord(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
@@ -230,7 +236,7 @@ func (c *IKuaiClient) GetTerminalOnlineRecord(ctx context.Context) (result *APIR
 	return resp, nil
 }
 
-// 负载监控
+// 监控中心 负载监控
 // /login#/monitoringCenter/loadMonitoring
 func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
@@ -252,7 +258,7 @@ func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (r
 	return resp, nil
 }
 
-// 终端监控 IPv4
+// 监控中心 终端监控 IPv4
 // /login#/monitoringCenter/terminalMonitoring
 func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
@@ -273,7 +279,7 @@ func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (result *AP
 	return resp, nil
 }
 
-// 终端监控 IPv6
+// 监控中心 终端监控 IPv6
 // /login#/monitoringCenter/terminalMonitoring
 func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (result *APIResponse, err error) {
 	resp, err := c.ActionCall(
