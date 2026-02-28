@@ -274,6 +274,8 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 	}
 	for _, item := range ipv6LineMonitoring.Data {
 
+		conn := cast.ToInt(item.Conn)
+
 		// 查询
 		ipv6TrafficStats, err := account.QueryIpv6TrafficStats().
 			Where(ipv6trafficstat.InterfaceEQ(item.Interface)).
@@ -286,7 +288,7 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 			err = global.GvaEntDb.Ipv6TrafficStat.Create().
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
-				SetConn(cast.ToInt(item.Conn)).
+				SetConn(conn).
 				SetTotalUpload(cast.ToInt64(item.TotalUpload)).
 				SetTotalDownload(cast.ToInt64(item.TotalDownload)).
 				Exec(ctx)
@@ -328,14 +330,19 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 				newTotalDownload = currentTotalDownload
 			}
 
-			// 更新
-			err = global.GvaEntDb.Ipv6TrafficStat.UpdateOne(ipv6TrafficStats).
-				SetConn(cast.ToInt(item.Conn)).
-				SetTotalUpload(newTotalUpload).
-				SetTotalDownload(newTotalDownload).
-				Exec(ctx)
-			if err != nil {
-				return err
+			// 判断是否需要更新
+			if newTotalUpload != ipv6TrafficStats.TotalUpload || newTotalDownload != ipv6TrafficStats.TotalDownload || conn != ipv6TrafficStats.Conn {
+
+				// 更新
+				err = global.GvaEntDb.Ipv6TrafficStat.UpdateOne(ipv6TrafficStats).
+					SetConn(conn).
+					SetTotalUpload(newTotalUpload).
+					SetTotalDownload(newTotalDownload).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
+
 			}
 		}
 	}
@@ -474,14 +481,19 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				newTotalDown = currentTotalDown
 			}
 
-			// 更新
-			err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
-				SetConnCnt(item.ConnCnt).
-				SetTotalUp(newTotalUp).
-				SetTotalDown(newTotalDown).
-				Exec(ctx)
-			if err != nil {
-				return err
+			// 判断是否需要更新
+			if newTotalUp != first.TotalUp || newTotalDown != first.TotalDown || item.ConnCnt != first.ConnCnt {
+
+				// 更新
+				err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
+					SetConnCnt(item.ConnCnt).
+					SetTotalUp(newTotalUp).
+					SetTotalDown(newTotalDown).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
+
 			}
 		}
 	}
