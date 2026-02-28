@@ -3232,19 +3232,18 @@ func (m *Ipv6TrafficStatMutation) ResetEdge(name string) error {
 // MonitorConnNumMutation represents an operation that mutates the MonitorConnNum nodes in the graph.
 type MonitorConnNumMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *uint64
-	remote_created_at *time.Time
-	sync_at           *time.Time
-	conn_num          *int64
-	addconn_num       *int64
-	clearedFields     map[string]struct{}
-	account           *uint64
-	clearedaccount    bool
-	done              bool
-	oldValue          func(context.Context) (*MonitorConnNum, error)
-	predicates        []predicate.MonitorConnNum
+	op             Op
+	typ            string
+	id             *uint64
+	sync_at        *time.Time
+	conn_num       *int64
+	addconn_num    *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*MonitorConnNum, error)
+	predicates     []predicate.MonitorConnNum
 }
 
 var _ ent.Mutation = (*MonitorConnNumMutation)(nil)
@@ -3349,55 +3348,6 @@ func (m *MonitorConnNumMutation) IDs(ctx context.Context) ([]uint64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetRemoteCreatedAt sets the "remote_created_at" field.
-func (m *MonitorConnNumMutation) SetRemoteCreatedAt(t time.Time) {
-	m.remote_created_at = &t
-}
-
-// RemoteCreatedAt returns the value of the "remote_created_at" field in the mutation.
-func (m *MonitorConnNumMutation) RemoteCreatedAt() (r time.Time, exists bool) {
-	v := m.remote_created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRemoteCreatedAt returns the old "remote_created_at" field's value of the MonitorConnNum entity.
-// If the MonitorConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorConnNumMutation) OldRemoteCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRemoteCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRemoteCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRemoteCreatedAt: %w", err)
-	}
-	return oldValue.RemoteCreatedAt, nil
-}
-
-// ClearRemoteCreatedAt clears the value of the "remote_created_at" field.
-func (m *MonitorConnNumMutation) ClearRemoteCreatedAt() {
-	m.remote_created_at = nil
-	m.clearedFields[monitorconnnum.FieldRemoteCreatedAt] = struct{}{}
-}
-
-// RemoteCreatedAtCleared returns if the "remote_created_at" field was cleared in this mutation.
-func (m *MonitorConnNumMutation) RemoteCreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorconnnum.FieldRemoteCreatedAt]
-	return ok
-}
-
-// ResetRemoteCreatedAt resets all changes to the "remote_created_at" field.
-func (m *MonitorConnNumMutation) ResetRemoteCreatedAt() {
-	m.remote_created_at = nil
-	delete(m.clearedFields, monitorconnnum.FieldRemoteCreatedAt)
 }
 
 // SetSyncAt sets the "sync_at" field.
@@ -3616,10 +3566,7 @@ func (m *MonitorConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 4)
-	if m.remote_created_at != nil {
-		fields = append(fields, monitorconnnum.FieldRemoteCreatedAt)
-	}
+	fields := make([]string, 0, 3)
 	if m.sync_at != nil {
 		fields = append(fields, monitorconnnum.FieldSyncAt)
 	}
@@ -3637,8 +3584,6 @@ func (m *MonitorConnNumMutation) Fields() []string {
 // schema.
 func (m *MonitorConnNumMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorconnnum.FieldRemoteCreatedAt:
-		return m.RemoteCreatedAt()
 	case monitorconnnum.FieldSyncAt:
 		return m.SyncAt()
 	case monitorconnnum.FieldAccountID:
@@ -3654,8 +3599,6 @@ func (m *MonitorConnNumMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *MonitorConnNumMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorconnnum.FieldRemoteCreatedAt:
-		return m.OldRemoteCreatedAt(ctx)
 	case monitorconnnum.FieldSyncAt:
 		return m.OldSyncAt(ctx)
 	case monitorconnnum.FieldAccountID:
@@ -3671,13 +3614,6 @@ func (m *MonitorConnNumMutation) OldField(ctx context.Context, name string) (ent
 // type.
 func (m *MonitorConnNumMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorconnnum.FieldRemoteCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRemoteCreatedAt(v)
-		return nil
 	case monitorconnnum.FieldSyncAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -3744,9 +3680,6 @@ func (m *MonitorConnNumMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *MonitorConnNumMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorconnnum.FieldRemoteCreatedAt) {
-		fields = append(fields, monitorconnnum.FieldRemoteCreatedAt)
-	}
 	if m.FieldCleared(monitorconnnum.FieldSyncAt) {
 		fields = append(fields, monitorconnnum.FieldSyncAt)
 	}
@@ -3767,9 +3700,6 @@ func (m *MonitorConnNumMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorConnNumMutation) ClearField(name string) error {
 	switch name {
-	case monitorconnnum.FieldRemoteCreatedAt:
-		m.ClearRemoteCreatedAt()
-		return nil
 	case monitorconnnum.FieldSyncAt:
 		m.ClearSyncAt()
 		return nil
@@ -3784,9 +3714,6 @@ func (m *MonitorConnNumMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *MonitorConnNumMutation) ResetField(name string) error {
 	switch name {
-	case monitorconnnum.FieldRemoteCreatedAt:
-		m.ResetRemoteCreatedAt()
-		return nil
 	case monitorconnnum.FieldSyncAt:
 		m.ResetSyncAt()
 		return nil
@@ -3877,19 +3804,18 @@ func (m *MonitorConnNumMutation) ResetEdge(name string) error {
 // MonitorOnTerminalMutation represents an operation that mutates the MonitorOnTerminal nodes in the graph.
 type MonitorOnTerminalMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *uint64
-	remote_created_at *time.Time
-	sync_at           *time.Time
-	on_terminal       *int64
-	addon_terminal    *int64
-	clearedFields     map[string]struct{}
-	account           *uint64
-	clearedaccount    bool
-	done              bool
-	oldValue          func(context.Context) (*MonitorOnTerminal, error)
-	predicates        []predicate.MonitorOnTerminal
+	op             Op
+	typ            string
+	id             *uint64
+	sync_at        *time.Time
+	on_terminal    *int64
+	addon_terminal *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*MonitorOnTerminal, error)
+	predicates     []predicate.MonitorOnTerminal
 }
 
 var _ ent.Mutation = (*MonitorOnTerminalMutation)(nil)
@@ -3994,55 +3920,6 @@ func (m *MonitorOnTerminalMutation) IDs(ctx context.Context) ([]uint64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetRemoteCreatedAt sets the "remote_created_at" field.
-func (m *MonitorOnTerminalMutation) SetRemoteCreatedAt(t time.Time) {
-	m.remote_created_at = &t
-}
-
-// RemoteCreatedAt returns the value of the "remote_created_at" field in the mutation.
-func (m *MonitorOnTerminalMutation) RemoteCreatedAt() (r time.Time, exists bool) {
-	v := m.remote_created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRemoteCreatedAt returns the old "remote_created_at" field's value of the MonitorOnTerminal entity.
-// If the MonitorOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorOnTerminalMutation) OldRemoteCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRemoteCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRemoteCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRemoteCreatedAt: %w", err)
-	}
-	return oldValue.RemoteCreatedAt, nil
-}
-
-// ClearRemoteCreatedAt clears the value of the "remote_created_at" field.
-func (m *MonitorOnTerminalMutation) ClearRemoteCreatedAt() {
-	m.remote_created_at = nil
-	m.clearedFields[monitoronterminal.FieldRemoteCreatedAt] = struct{}{}
-}
-
-// RemoteCreatedAtCleared returns if the "remote_created_at" field was cleared in this mutation.
-func (m *MonitorOnTerminalMutation) RemoteCreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitoronterminal.FieldRemoteCreatedAt]
-	return ok
-}
-
-// ResetRemoteCreatedAt resets all changes to the "remote_created_at" field.
-func (m *MonitorOnTerminalMutation) ResetRemoteCreatedAt() {
-	m.remote_created_at = nil
-	delete(m.clearedFields, monitoronterminal.FieldRemoteCreatedAt)
 }
 
 // SetSyncAt sets the "sync_at" field.
@@ -4261,10 +4138,7 @@ func (m *MonitorOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 4)
-	if m.remote_created_at != nil {
-		fields = append(fields, monitoronterminal.FieldRemoteCreatedAt)
-	}
+	fields := make([]string, 0, 3)
 	if m.sync_at != nil {
 		fields = append(fields, monitoronterminal.FieldSyncAt)
 	}
@@ -4282,8 +4156,6 @@ func (m *MonitorOnTerminalMutation) Fields() []string {
 // schema.
 func (m *MonitorOnTerminalMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitoronterminal.FieldRemoteCreatedAt:
-		return m.RemoteCreatedAt()
 	case monitoronterminal.FieldSyncAt:
 		return m.SyncAt()
 	case monitoronterminal.FieldAccountID:
@@ -4299,8 +4171,6 @@ func (m *MonitorOnTerminalMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *MonitorOnTerminalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitoronterminal.FieldRemoteCreatedAt:
-		return m.OldRemoteCreatedAt(ctx)
 	case monitoronterminal.FieldSyncAt:
 		return m.OldSyncAt(ctx)
 	case monitoronterminal.FieldAccountID:
@@ -4316,13 +4186,6 @@ func (m *MonitorOnTerminalMutation) OldField(ctx context.Context, name string) (
 // type.
 func (m *MonitorOnTerminalMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitoronterminal.FieldRemoteCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRemoteCreatedAt(v)
-		return nil
 	case monitoronterminal.FieldSyncAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -4389,9 +4252,6 @@ func (m *MonitorOnTerminalMutation) AddField(name string, value ent.Value) error
 // mutation.
 func (m *MonitorOnTerminalMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitoronterminal.FieldRemoteCreatedAt) {
-		fields = append(fields, monitoronterminal.FieldRemoteCreatedAt)
-	}
 	if m.FieldCleared(monitoronterminal.FieldSyncAt) {
 		fields = append(fields, monitoronterminal.FieldSyncAt)
 	}
@@ -4412,9 +4272,6 @@ func (m *MonitorOnTerminalMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorOnTerminalMutation) ClearField(name string) error {
 	switch name {
-	case monitoronterminal.FieldRemoteCreatedAt:
-		m.ClearRemoteCreatedAt()
-		return nil
 	case monitoronterminal.FieldSyncAt:
 		m.ClearSyncAt()
 		return nil
@@ -4429,9 +4286,6 @@ func (m *MonitorOnTerminalMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *MonitorOnTerminalMutation) ResetField(name string) error {
 	switch name {
-	case monitoronterminal.FieldRemoteCreatedAt:
-		m.ResetRemoteCreatedAt()
-		return nil
 	case monitoronterminal.FieldSyncAt:
 		m.ResetSyncAt()
 		return nil

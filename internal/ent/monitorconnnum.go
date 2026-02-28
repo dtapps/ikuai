@@ -19,8 +19,6 @@ type MonitorConnNum struct {
 	// ID of the ent.
 	// 序号
 	ID uint64 `json:"id,omitempty"`
-	// 远程创建时间
-	RemoteCreatedAt time.Time `json:"remote_created_at,omitempty"`
 	// 最近一次同步时间
 	SyncAt time.Time `json:"sync_at,omitempty"`
 	// 账号序号
@@ -60,7 +58,7 @@ func (*MonitorConnNum) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case monitorconnnum.FieldID, monitorconnnum.FieldAccountID, monitorconnnum.FieldConnNum:
 			values[i] = new(sql.NullInt64)
-		case monitorconnnum.FieldRemoteCreatedAt, monitorconnnum.FieldSyncAt:
+		case monitorconnnum.FieldSyncAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -83,12 +81,6 @@ func (_m *MonitorConnNum) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case monitorconnnum.FieldRemoteCreatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field remote_created_at", values[i])
-			} else if value.Valid {
-				_m.RemoteCreatedAt = value.Time
-			}
 		case monitorconnnum.FieldSyncAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field sync_at", values[i])
@@ -148,9 +140,6 @@ func (_m *MonitorConnNum) String() string {
 	var builder strings.Builder
 	builder.WriteString("MonitorConnNum(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("remote_created_at=")
-	builder.WriteString(_m.RemoteCreatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
 	builder.WriteString("sync_at=")
 	builder.WriteString(_m.SyncAt.Format(time.ANSIC))
 	builder.WriteString(", ")

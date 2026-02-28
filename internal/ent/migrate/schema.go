@@ -93,7 +93,6 @@ var (
 	// MonitorConnNumColumns holds the columns for the "monitor_conn_num" table.
 	MonitorConnNumColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "remote_created_at", Type: field.TypeTime, Nullable: true, Comment: "远程创建时间"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
@@ -107,7 +106,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_conn_num_account_monitor_conn_nums",
-				Columns:    []*schema.Column{MonitorConnNumColumns[4]},
+				Columns:    []*schema.Column{MonitorConnNumColumns[3]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -116,7 +115,6 @@ var (
 	// MonitorOnTerminalColumns holds the columns for the "monitor_on_terminal" table.
 	MonitorOnTerminalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "remote_created_at", Type: field.TypeTime, Nullable: true, Comment: "远程创建时间"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "on_terminal", Type: field.TypeInt64, Nullable: true, Comment: "在线终端数"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
@@ -130,7 +128,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_on_terminal_account_monitor_on_terminals",
-				Columns:    []*schema.Column{MonitorOnTerminalColumns[4]},
+				Columns:    []*schema.Column{MonitorOnTerminalColumns[3]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

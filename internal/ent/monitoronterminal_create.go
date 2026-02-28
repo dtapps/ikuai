@@ -23,20 +23,6 @@ type MonitorOnTerminalCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetRemoteCreatedAt sets the "remote_created_at" field.
-func (_c *MonitorOnTerminalCreate) SetRemoteCreatedAt(v time.Time) *MonitorOnTerminalCreate {
-	_c.mutation.SetRemoteCreatedAt(v)
-	return _c
-}
-
-// SetNillableRemoteCreatedAt sets the "remote_created_at" field if the given value is not nil.
-func (_c *MonitorOnTerminalCreate) SetNillableRemoteCreatedAt(v *time.Time) *MonitorOnTerminalCreate {
-	if v != nil {
-		_c.SetRemoteCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetSyncAt sets the "sync_at" field.
 func (_c *MonitorOnTerminalCreate) SetSyncAt(v time.Time) *MonitorOnTerminalCreate {
 	_c.mutation.SetSyncAt(v)
@@ -165,10 +151,6 @@ func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.C
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.RemoteCreatedAt(); ok {
-		_spec.SetField(monitoronterminal.FieldRemoteCreatedAt, field.TypeTime, value)
-		_node.RemoteCreatedAt = value
-	}
 	if value, ok := _c.mutation.SyncAt(); ok {
 		_spec.SetField(monitoronterminal.FieldSyncAt, field.TypeTime, value)
 		_node.SyncAt = value
@@ -201,7 +183,7 @@ func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.C
 // of the `INSERT` statement. For example:
 //
 //	client.MonitorOnTerminal.Create().
-//		SetRemoteCreatedAt(v).
+//		SetSyncAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -210,7 +192,7 @@ func (_c *MonitorOnTerminalCreate) createSpec() (*MonitorOnTerminal, *sqlgraph.C
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorOnTerminalUpsert) {
-//			SetRemoteCreatedAt(v+v).
+//			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorOnTerminalCreate) OnConflict(opts ...sql.ConflictOption) *MonitorOnTerminalUpsertOne {
@@ -304,9 +286,6 @@ func (u *MonitorOnTerminalUpsertOne) UpdateNewValues() *MonitorOnTerminalUpsertO
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(monitoronterminal.FieldID)
-		}
-		if _, exists := u.create.mutation.RemoteCreatedAt(); exists {
-			s.SetIgnore(monitoronterminal.FieldRemoteCreatedAt)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitoronterminal.FieldAccountID)
@@ -525,7 +504,7 @@ func (_c *MonitorOnTerminalCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorOnTerminalUpsert) {
-//			SetRemoteCreatedAt(v+v).
+//			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorOnTerminalCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorOnTerminalUpsertBulk {
@@ -571,9 +550,6 @@ func (u *MonitorOnTerminalUpsertBulk) UpdateNewValues() *MonitorOnTerminalUpsert
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(monitoronterminal.FieldID)
-			}
-			if _, exists := b.mutation.RemoteCreatedAt(); exists {
-				s.SetIgnore(monitoronterminal.FieldRemoteCreatedAt)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitoronterminal.FieldAccountID)

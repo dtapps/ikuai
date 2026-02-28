@@ -55,11 +55,6 @@ func IDLTE(id uint64) predicate.MonitorOnTerminal {
 	return predicate.MonitorOnTerminal(sql.FieldLTE(FieldID, id))
 }
 
-// RemoteCreatedAt applies equality check predicate on the "remote_created_at" field. It's identical to RemoteCreatedAtEQ.
-func RemoteCreatedAt(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldEQ(FieldRemoteCreatedAt, v))
-}
-
 // SyncAt applies equality check predicate on the "sync_at" field. It's identical to SyncAtEQ.
 func SyncAt(v time.Time) predicate.MonitorOnTerminal {
 	return predicate.MonitorOnTerminal(sql.FieldEQ(FieldSyncAt, v))
@@ -73,56 +68,6 @@ func AccountID(v uint64) predicate.MonitorOnTerminal {
 // OnTerminal applies equality check predicate on the "on_terminal" field. It's identical to OnTerminalEQ.
 func OnTerminal(v int64) predicate.MonitorOnTerminal {
 	return predicate.MonitorOnTerminal(sql.FieldEQ(FieldOnTerminal, v))
-}
-
-// RemoteCreatedAtEQ applies the EQ predicate on the "remote_created_at" field.
-func RemoteCreatedAtEQ(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldEQ(FieldRemoteCreatedAt, v))
-}
-
-// RemoteCreatedAtNEQ applies the NEQ predicate on the "remote_created_at" field.
-func RemoteCreatedAtNEQ(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldNEQ(FieldRemoteCreatedAt, v))
-}
-
-// RemoteCreatedAtIn applies the In predicate on the "remote_created_at" field.
-func RemoteCreatedAtIn(vs ...time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldIn(FieldRemoteCreatedAt, vs...))
-}
-
-// RemoteCreatedAtNotIn applies the NotIn predicate on the "remote_created_at" field.
-func RemoteCreatedAtNotIn(vs ...time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldNotIn(FieldRemoteCreatedAt, vs...))
-}
-
-// RemoteCreatedAtGT applies the GT predicate on the "remote_created_at" field.
-func RemoteCreatedAtGT(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldGT(FieldRemoteCreatedAt, v))
-}
-
-// RemoteCreatedAtGTE applies the GTE predicate on the "remote_created_at" field.
-func RemoteCreatedAtGTE(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldGTE(FieldRemoteCreatedAt, v))
-}
-
-// RemoteCreatedAtLT applies the LT predicate on the "remote_created_at" field.
-func RemoteCreatedAtLT(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldLT(FieldRemoteCreatedAt, v))
-}
-
-// RemoteCreatedAtLTE applies the LTE predicate on the "remote_created_at" field.
-func RemoteCreatedAtLTE(v time.Time) predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldLTE(FieldRemoteCreatedAt, v))
-}
-
-// RemoteCreatedAtIsNil applies the IsNil predicate on the "remote_created_at" field.
-func RemoteCreatedAtIsNil() predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldIsNull(FieldRemoteCreatedAt))
-}
-
-// RemoteCreatedAtNotNil applies the NotNil predicate on the "remote_created_at" field.
-func RemoteCreatedAtNotNil() predicate.MonitorOnTerminal {
-	return predicate.MonitorOnTerminal(sql.FieldNotNull(FieldRemoteCreatedAt))
 }
 
 // SyncAtEQ applies the EQ predicate on the "sync_at" field.

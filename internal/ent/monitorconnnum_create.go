@@ -23,20 +23,6 @@ type MonitorConnNumCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetRemoteCreatedAt sets the "remote_created_at" field.
-func (_c *MonitorConnNumCreate) SetRemoteCreatedAt(v time.Time) *MonitorConnNumCreate {
-	_c.mutation.SetRemoteCreatedAt(v)
-	return _c
-}
-
-// SetNillableRemoteCreatedAt sets the "remote_created_at" field if the given value is not nil.
-func (_c *MonitorConnNumCreate) SetNillableRemoteCreatedAt(v *time.Time) *MonitorConnNumCreate {
-	if v != nil {
-		_c.SetRemoteCreatedAt(*v)
-	}
-	return _c
-}
-
 // SetSyncAt sets the "sync_at" field.
 func (_c *MonitorConnNumCreate) SetSyncAt(v time.Time) *MonitorConnNumCreate {
 	_c.mutation.SetSyncAt(v)
@@ -165,10 +151,6 @@ func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateS
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.RemoteCreatedAt(); ok {
-		_spec.SetField(monitorconnnum.FieldRemoteCreatedAt, field.TypeTime, value)
-		_node.RemoteCreatedAt = value
-	}
 	if value, ok := _c.mutation.SyncAt(); ok {
 		_spec.SetField(monitorconnnum.FieldSyncAt, field.TypeTime, value)
 		_node.SyncAt = value
@@ -201,7 +183,7 @@ func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateS
 // of the `INSERT` statement. For example:
 //
 //	client.MonitorConnNum.Create().
-//		SetRemoteCreatedAt(v).
+//		SetSyncAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -210,7 +192,7 @@ func (_c *MonitorConnNumCreate) createSpec() (*MonitorConnNum, *sqlgraph.CreateS
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorConnNumUpsert) {
-//			SetRemoteCreatedAt(v+v).
+//			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorConnNumCreate) OnConflict(opts ...sql.ConflictOption) *MonitorConnNumUpsertOne {
@@ -304,9 +286,6 @@ func (u *MonitorConnNumUpsertOne) UpdateNewValues() *MonitorConnNumUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(monitorconnnum.FieldID)
-		}
-		if _, exists := u.create.mutation.RemoteCreatedAt(); exists {
-			s.SetIgnore(monitorconnnum.FieldRemoteCreatedAt)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorconnnum.FieldAccountID)
@@ -525,7 +504,7 @@ func (_c *MonitorConnNumCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorConnNumUpsert) {
-//			SetRemoteCreatedAt(v+v).
+//			SetSyncAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorConnNumCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorConnNumUpsertBulk {
@@ -571,9 +550,6 @@ func (u *MonitorConnNumUpsertBulk) UpdateNewValues() *MonitorConnNumUpsertBulk {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(monitorconnnum.FieldID)
-			}
-			if _, exists := b.mutation.RemoteCreatedAt(); exists {
-				s.SetIgnore(monitorconnnum.FieldRemoteCreatedAt)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorconnnum.FieldAccountID)

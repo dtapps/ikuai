@@ -12,8 +12,6 @@ const (
 	Label = "monitor_on_terminal"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldRemoteCreatedAt holds the string denoting the remote_created_at field in the database.
-	FieldRemoteCreatedAt = "remote_created_at"
 	// FieldSyncAt holds the string denoting the sync_at field in the database.
 	FieldSyncAt = "sync_at"
 	// FieldAccountID holds the string denoting the account_id field in the database.
@@ -36,7 +34,6 @@ const (
 // Columns holds all SQL columns for monitoronterminal fields.
 var Columns = []string{
 	FieldID,
-	FieldRemoteCreatedAt,
 	FieldSyncAt,
 	FieldAccountID,
 	FieldOnTerminal,
@@ -65,11 +62,6 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByRemoteCreatedAt orders the results by the remote_created_at field.
-func ByRemoteCreatedAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRemoteCreatedAt, opts...).ToFunc()
 }
 
 // BySyncAt orders the results by the sync_at field.

@@ -300,12 +300,12 @@ func (_q *MonitorConnNumQuery) WithAccount(opts ...func(*AccountQuery)) *Monitor
 // Example:
 //
 //	var v []struct {
-//		RemoteCreatedAt time.Time `json:"remote_created_at,omitempty"`
+//		SyncAt time.Time `json:"sync_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.MonitorConnNum.Query().
-//		GroupBy(monitorconnnum.FieldRemoteCreatedAt).
+//		GroupBy(monitorconnnum.FieldSyncAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *MonitorConnNumQuery) GroupBy(field string, fields ...string) *MonitorConnNumGroupBy {
@@ -323,11 +323,11 @@ func (_q *MonitorConnNumQuery) GroupBy(field string, fields ...string) *MonitorC
 // Example:
 //
 //	var v []struct {
-//		RemoteCreatedAt time.Time `json:"remote_created_at,omitempty"`
+//		SyncAt time.Time `json:"sync_at,omitempty"`
 //	}
 //
 //	client.MonitorConnNum.Query().
-//		Select(monitorconnnum.FieldRemoteCreatedAt).
+//		Select(monitorconnnum.FieldSyncAt).
 //		Scan(ctx, &v)
 func (_q *MonitorConnNumQuery) Select(fields ...string) *MonitorConnNumSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

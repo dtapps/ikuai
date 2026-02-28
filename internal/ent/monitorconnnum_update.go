@@ -134,9 +134,6 @@ func (_u *MonitorConnNumUpdate) sqlSave(ctx context.Context) (_node int, err err
 			}
 		}
 	}
-	if _u.mutation.RemoteCreatedAtCleared() {
-		_spec.ClearField(monitorconnnum.FieldRemoteCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.SyncAt(); ok {
 		_spec.SetField(monitorconnnum.FieldSyncAt, field.TypeTime, value)
 	}
@@ -308,9 +305,6 @@ func (_u *MonitorConnNumUpdateOne) sqlSave(ctx context.Context) (_node *MonitorC
 				ps[i](selector)
 			}
 		}
-	}
-	if _u.mutation.RemoteCreatedAtCleared() {
-		_spec.ClearField(monitorconnnum.FieldRemoteCreatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SyncAt(); ok {
 		_spec.SetField(monitorconnnum.FieldSyncAt, field.TypeTime, value)
