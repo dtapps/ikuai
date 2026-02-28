@@ -62,13 +62,13 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Optional().
 			Comment("连接数"),
 
-		field.Int64("total_down").
-			Optional().
-			Comment("累计下行"),
-
 		field.Int64("total_up").
 			Optional().
 			Comment("累计上行"),
+
+		field.Int64("total_down").
+			Optional().
+			Comment("累计下行"),
 	}
 }
 

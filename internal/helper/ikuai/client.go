@@ -410,9 +410,22 @@ func (c *IKuaiClient) GetLineMonitoring(ctx context.Context) (*LineMonitoring, e
 	return result, nil
 }
 
+type ProtocolList struct {
+	Data []struct {
+		AppID      int64  `json:"appid"`
+		Total      int64  `json:"total"`
+		TotalUp    int64  `json:"total_up"`
+		TotalDown  int64  `json:"total_down"`
+		ConnCnt    int64  `json:"conn_cnt"`
+		ID         int64  `json:"id"`
+		Proto2Name string `json:"proto2_name"`
+		Proto1Name string `json:"proto1_name"`
+	} `json:"data"`
+}
+
 // 行为洞察 协议列表
 // /login#/monitoringCenter/protocolMonitoring
-func (c *IKuaiClient) GetProtocolList(ctx context.Context) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetProtocolList(ctx context.Context) (*ProtocolList, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
@@ -427,7 +440,12 @@ func (c *IKuaiClient) GetProtocolList(ctx context.Context) (result *APIResponse,
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &ProtocolList{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // 行为洞察 协议对照

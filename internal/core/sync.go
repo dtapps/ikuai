@@ -5,6 +5,7 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/waninterface"
@@ -70,6 +71,12 @@ func StartSync(ctx context.Context) (err error) {
 
 			// 监控中心 负载监控
 			err = RecordMonitorSystem(egCtx, account, ikuaiClient)
+			if err != nil {
+				return err
+			}
+
+			// 监控中心 行为洞察 协议列表
+			err = RecordMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -385,6 +392,93 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 				SetAccountID(account.ID).
 				SetSyncAt(syncAt).
 				SetOnTerminal(item.OnTerminal).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// 监控中心 行为洞察 协议列表
+func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+
+	// 行为洞察 协议列表
+	protocolList, err := ikuaiClient.GetProtocolList(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range protocolList.Data {
+
+		// 查询
+		first, err := account.QueryMonitorAppFlowProto3Lists().
+			Where(monitorappflowproto3list.AppidEQ(item.AppID)).
+			Where(monitorappflowproto3list.Proto1NameEQ(item.Proto1Name)).
+			Where(monitorappflowproto3list.Proto2NameEQ(item.Proto2Name)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建
+			err = global.GvaEntDb.MonitorAppFlowProto3List.Create().
+				SetAccountID(account.ID).
+				SetAppid(item.AppID).
+				SetProto1Name(item.Proto1Name).
+				SetProto2Name(item.Proto2Name).
+				SetConnCnt(item.ConnCnt).
+				SetTotalUp(item.TotalUp).
+				SetTotalDown(item.TotalDown).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 处理累计
+			persistedTotalUp := first.TotalUp
+			currentTotalUp := cast.ToInt64(item.TotalUp)
+			var newTotalUp int64
+
+			if currentTotalUp < persistedTotalUp {
+				newTotalUp = persistedTotalUp + currentTotalUp
+				slog.DebugContext(ctx, "检测到重启，保留 TotalUp 累计",
+					slog.Int64("AppID", item.AppID),
+					slog.String("Proto1Name", item.Proto1Name),
+					slog.String("Proto2Name", item.Proto2Name),
+					slog.Int64("persistedTotalUp", persistedTotalUp),
+					slog.Int64("currentTotalUp", currentTotalUp),
+					slog.Int64("newTotalUp", newTotalUp),
+				)
+			} else {
+				newTotalUp = currentTotalUp
+			}
+
+			persistedTotalDown := first.TotalDown
+			currentTotalDown := cast.ToInt64(item.TotalDown)
+			var newTotalDown int64
+
+			if currentTotalDown < persistedTotalDown {
+				newTotalDown = persistedTotalDown + currentTotalDown
+				slog.DebugContext(ctx, "检测到重启，保留 TotalDown 累计",
+					slog.Int64("AppID", item.AppID),
+					slog.String("Proto1Name", item.Proto1Name),
+					slog.String("Proto2Name", item.Proto2Name),
+					slog.Int64("persistedTotalDown", persistedTotalDown),
+					slog.Int64("currentTotalDown", currentTotalDown),
+					slog.Int64("newTotalDown", newTotalDown),
+				)
+			} else {
+				newTotalDown = currentTotalDown
+			}
+
+			// 更新
+			err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
+				SetConnCnt(item.ConnCnt).
+				SetTotalUp(newTotalUp).
+				SetTotalDown(newTotalDown).
 				Exec(ctx)
 			if err != nil {
 				return err
