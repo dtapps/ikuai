@@ -1228,31 +1228,33 @@ func (m *AccountMutation) ResetEdge(name string) error {
 // HomepageWanStatMutation represents an operation that mutates the HomepageWanStat nodes in the graph.
 type HomepageWanStatMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uint64
-	created_at       *time.Time
-	updated_at       *time.Time
-	_interface       *string
-	parent_interface *string
-	ip_addr          *string
-	gateway          *string
-	internet         *string
-	auto_switch      *string
-	result           *string
-	errmsg           *string
-	comment          *string
-	isp              *string
-	rtt              *float64
-	addrtt           *float64
-	total            *int64
-	addtotal         *int64
-	clearedFields    map[string]struct{}
-	account          *uint64
-	clearedaccount   bool
-	done             bool
-	oldValue         func(context.Context) (*HomepageWanStat, error)
-	predicates       []predicate.HomepageWanStat
+	op                Op
+	typ               string
+	id                *uint64
+	created_at        *time.Time
+	updated_at        *time.Time
+	_interface        *string
+	parent_interface  *string
+	ip_addr           *string
+	gateway           *string
+	internet          *string
+	auto_switch       *string
+	result            *string
+	errmsg            *string
+	comment           *string
+	isp               *string
+	rtt               *float64
+	addrtt            *float64
+	total             *int64
+	addtotal          *int64
+	last_raw_total    *int64
+	addlast_raw_total *int64
+	clearedFields     map[string]struct{}
+	account           *uint64
+	clearedaccount    bool
+	done              bool
+	oldValue          func(context.Context) (*HomepageWanStat, error)
+	predicates        []predicate.HomepageWanStat
 }
 
 var _ ent.Mutation = (*HomepageWanStatMutation)(nil)
@@ -2056,6 +2058,62 @@ func (m *HomepageWanStatMutation) ResetTotal() {
 	m.addtotal = nil
 }
 
+// SetLastRawTotal sets the "last_raw_total" field.
+func (m *HomepageWanStatMutation) SetLastRawTotal(i int64) {
+	m.last_raw_total = &i
+	m.addlast_raw_total = nil
+}
+
+// LastRawTotal returns the value of the "last_raw_total" field in the mutation.
+func (m *HomepageWanStatMutation) LastRawTotal() (r int64, exists bool) {
+	v := m.last_raw_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRawTotal returns the old "last_raw_total" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldLastRawTotal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRawTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRawTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRawTotal: %w", err)
+	}
+	return oldValue.LastRawTotal, nil
+}
+
+// AddLastRawTotal adds i to the "last_raw_total" field.
+func (m *HomepageWanStatMutation) AddLastRawTotal(i int64) {
+	if m.addlast_raw_total != nil {
+		*m.addlast_raw_total += i
+	} else {
+		m.addlast_raw_total = &i
+	}
+}
+
+// AddedLastRawTotal returns the value that was added to the "last_raw_total" field in this mutation.
+func (m *HomepageWanStatMutation) AddedLastRawTotal() (r int64, exists bool) {
+	v := m.addlast_raw_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRawTotal resets all changes to the "last_raw_total" field.
+func (m *HomepageWanStatMutation) ResetLastRawTotal() {
+	m.last_raw_total = nil
+	m.addlast_raw_total = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *HomepageWanStatMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -2117,7 +2175,7 @@ func (m *HomepageWanStatMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HomepageWanStatMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, homepagewanstat.FieldCreatedAt)
 	}
@@ -2163,6 +2221,9 @@ func (m *HomepageWanStatMutation) Fields() []string {
 	if m.total != nil {
 		fields = append(fields, homepagewanstat.FieldTotal)
 	}
+	if m.last_raw_total != nil {
+		fields = append(fields, homepagewanstat.FieldLastRawTotal)
+	}
 	return fields
 }
 
@@ -2201,6 +2262,8 @@ func (m *HomepageWanStatMutation) Field(name string) (ent.Value, bool) {
 		return m.Rtt()
 	case homepagewanstat.FieldTotal:
 		return m.Total()
+	case homepagewanstat.FieldLastRawTotal:
+		return m.LastRawTotal()
 	}
 	return nil, false
 }
@@ -2240,6 +2303,8 @@ func (m *HomepageWanStatMutation) OldField(ctx context.Context, name string) (en
 		return m.OldRtt(ctx)
 	case homepagewanstat.FieldTotal:
 		return m.OldTotal(ctx)
+	case homepagewanstat.FieldLastRawTotal:
+		return m.OldLastRawTotal(ctx)
 	}
 	return nil, fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
@@ -2354,6 +2419,13 @@ func (m *HomepageWanStatMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotal(v)
 		return nil
+	case homepagewanstat.FieldLastRawTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRawTotal(v)
+		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
@@ -2368,6 +2440,9 @@ func (m *HomepageWanStatMutation) AddedFields() []string {
 	if m.addtotal != nil {
 		fields = append(fields, homepagewanstat.FieldTotal)
 	}
+	if m.addlast_raw_total != nil {
+		fields = append(fields, homepagewanstat.FieldLastRawTotal)
+	}
 	return fields
 }
 
@@ -2380,6 +2455,8 @@ func (m *HomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedRtt()
 	case homepagewanstat.FieldTotal:
 		return m.AddedTotal()
+	case homepagewanstat.FieldLastRawTotal:
+		return m.AddedLastRawTotal()
 	}
 	return nil, false
 }
@@ -2402,6 +2479,13 @@ func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotal(v)
+		return nil
+	case homepagewanstat.FieldLastRawTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRawTotal(v)
 		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat numeric field %s", name)
@@ -2531,6 +2615,9 @@ func (m *HomepageWanStatMutation) ResetField(name string) error {
 		return nil
 	case homepagewanstat.FieldTotal:
 		m.ResetTotal()
+		return nil
+	case homepagewanstat.FieldLastRawTotal:
+		m.ResetLastRawTotal()
 		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat field %s", name)
@@ -4879,24 +4966,10 @@ func (m *MonitorAppFlowProto3ListMutation) AddedConnCnt() (r int64, exists bool)
 	return *v, true
 }
 
-// ClearConnCnt clears the value of the "conn_cnt" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearConnCnt() {
-	m.conn_cnt = nil
-	m.addconn_cnt = nil
-	m.clearedFields[monitorappflowproto3list.FieldConnCnt] = struct{}{}
-}
-
-// ConnCntCleared returns if the "conn_cnt" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) ConnCntCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldConnCnt]
-	return ok
-}
-
 // ResetConnCnt resets all changes to the "conn_cnt" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetConnCnt() {
 	m.conn_cnt = nil
 	m.addconn_cnt = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldConnCnt)
 }
 
 // SetTotalUp sets the "total_up" field.
@@ -4949,24 +5022,10 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalUp() (r int64, exists bool)
 	return *v, true
 }
 
-// ClearTotalUp clears the value of the "total_up" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearTotalUp() {
-	m.total_up = nil
-	m.addtotal_up = nil
-	m.clearedFields[monitorappflowproto3list.FieldTotalUp] = struct{}{}
-}
-
-// TotalUpCleared returns if the "total_up" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalUpCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalUp]
-	return ok
-}
-
 // ResetTotalUp resets all changes to the "total_up" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetTotalUp() {
 	m.total_up = nil
 	m.addtotal_up = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldTotalUp)
 }
 
 // SetLastRawUp sets the "last_raw_up" field.
@@ -5019,24 +5078,10 @@ func (m *MonitorAppFlowProto3ListMutation) AddedLastRawUp() (r int64, exists boo
 	return *v, true
 }
 
-// ClearLastRawUp clears the value of the "last_raw_up" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearLastRawUp() {
-	m.last_raw_up = nil
-	m.addlast_raw_up = nil
-	m.clearedFields[monitorappflowproto3list.FieldLastRawUp] = struct{}{}
-}
-
-// LastRawUpCleared returns if the "last_raw_up" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) LastRawUpCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldLastRawUp]
-	return ok
-}
-
 // ResetLastRawUp resets all changes to the "last_raw_up" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetLastRawUp() {
 	m.last_raw_up = nil
 	m.addlast_raw_up = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldLastRawUp)
 }
 
 // SetTotalDown sets the "total_down" field.
@@ -5089,24 +5134,10 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalDown() (r int64, exists boo
 	return *v, true
 }
 
-// ClearTotalDown clears the value of the "total_down" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearTotalDown() {
-	m.total_down = nil
-	m.addtotal_down = nil
-	m.clearedFields[monitorappflowproto3list.FieldTotalDown] = struct{}{}
-}
-
-// TotalDownCleared returns if the "total_down" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalDownCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalDown]
-	return ok
-}
-
 // ResetTotalDown resets all changes to the "total_down" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetTotalDown() {
 	m.total_down = nil
 	m.addtotal_down = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldTotalDown)
 }
 
 // SetLastRawDown sets the "last_raw_down" field.
@@ -5159,24 +5190,10 @@ func (m *MonitorAppFlowProto3ListMutation) AddedLastRawDown() (r int64, exists b
 	return *v, true
 }
 
-// ClearLastRawDown clears the value of the "last_raw_down" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearLastRawDown() {
-	m.last_raw_down = nil
-	m.addlast_raw_down = nil
-	m.clearedFields[monitorappflowproto3list.FieldLastRawDown] = struct{}{}
-}
-
-// LastRawDownCleared returns if the "last_raw_down" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) LastRawDownCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldLastRawDown]
-	return ok
-}
-
 // ResetLastRawDown resets all changes to the "last_raw_down" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetLastRawDown() {
 	m.last_raw_down = nil
 	m.addlast_raw_down = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldLastRawDown)
 }
 
 // ClearAccount clears the "account" edge to the Account entity.
@@ -5532,21 +5549,6 @@ func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
 	if m.FieldCleared(monitorappflowproto3list.FieldProto2Name) {
 		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
 	}
-	if m.FieldCleared(monitorappflowproto3list.FieldConnCnt) {
-		fields = append(fields, monitorappflowproto3list.FieldConnCnt)
-	}
-	if m.FieldCleared(monitorappflowproto3list.FieldTotalUp) {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
-	}
-	if m.FieldCleared(monitorappflowproto3list.FieldLastRawUp) {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawUp)
-	}
-	if m.FieldCleared(monitorappflowproto3list.FieldTotalDown) {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
-	}
-	if m.FieldCleared(monitorappflowproto3list.FieldLastRawDown) {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawDown)
-	}
 	return fields
 }
 
@@ -5566,21 +5568,6 @@ func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
 		return nil
 	case monitorappflowproto3list.FieldProto2Name:
 		m.ClearProto2Name()
-		return nil
-	case monitorappflowproto3list.FieldConnCnt:
-		m.ClearConnCnt()
-		return nil
-	case monitorappflowproto3list.FieldTotalUp:
-		m.ClearTotalUp()
-		return nil
-	case monitorappflowproto3list.FieldLastRawUp:
-		m.ClearLastRawUp()
-		return nil
-	case monitorappflowproto3list.FieldTotalDown:
-		m.ClearTotalDown()
-		return nil
-	case monitorappflowproto3list.FieldLastRawDown:
-		m.ClearLastRawDown()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List nullable field %s", name)

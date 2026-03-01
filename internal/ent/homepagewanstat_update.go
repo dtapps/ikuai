@@ -264,6 +264,27 @@ func (_u *HomepageWanStatUpdate) AddTotal(v int64) *HomepageWanStatUpdate {
 	return _u
 }
 
+// SetLastRawTotal sets the "last_raw_total" field.
+func (_u *HomepageWanStatUpdate) SetLastRawTotal(v int64) *HomepageWanStatUpdate {
+	_u.mutation.ResetLastRawTotal()
+	_u.mutation.SetLastRawTotal(v)
+	return _u
+}
+
+// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
+func (_u *HomepageWanStatUpdate) SetNillableLastRawTotal(v *int64) *HomepageWanStatUpdate {
+	if v != nil {
+		_u.SetLastRawTotal(*v)
+	}
+	return _u
+}
+
+// AddLastRawTotal adds value to the "last_raw_total" field.
+func (_u *HomepageWanStatUpdate) AddLastRawTotal(v int64) *HomepageWanStatUpdate {
+	_u.mutation.AddLastRawTotal(v)
+	return _u
+}
+
 // Mutation returns the HomepageWanStatMutation object of the builder.
 func (_u *HomepageWanStatUpdate) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
@@ -407,6 +428,12 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
 		_spec.AddField(homepagewanstat.FieldTotal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastRawTotal(); ok {
+		_spec.SetField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
+		_spec.AddField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -666,6 +693,27 @@ func (_u *HomepageWanStatUpdateOne) AddTotal(v int64) *HomepageWanStatUpdateOne 
 	return _u
 }
 
+// SetLastRawTotal sets the "last_raw_total" field.
+func (_u *HomepageWanStatUpdateOne) SetLastRawTotal(v int64) *HomepageWanStatUpdateOne {
+	_u.mutation.ResetLastRawTotal()
+	_u.mutation.SetLastRawTotal(v)
+	return _u
+}
+
+// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
+func (_u *HomepageWanStatUpdateOne) SetNillableLastRawTotal(v *int64) *HomepageWanStatUpdateOne {
+	if v != nil {
+		_u.SetLastRawTotal(*v)
+	}
+	return _u
+}
+
+// AddLastRawTotal adds value to the "last_raw_total" field.
+func (_u *HomepageWanStatUpdateOne) AddLastRawTotal(v int64) *HomepageWanStatUpdateOne {
+	_u.mutation.AddLastRawTotal(v)
+	return _u
+}
+
 // Mutation returns the HomepageWanStatMutation object of the builder.
 func (_u *HomepageWanStatUpdateOne) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
@@ -839,6 +887,12 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
 		_spec.AddField(homepagewanstat.FieldTotal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastRawTotal(); ok {
+		_spec.SetField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
+		_spec.AddField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &HomepageWanStat{config: _u.config}

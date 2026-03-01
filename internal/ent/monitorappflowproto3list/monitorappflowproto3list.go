@@ -84,6 +84,16 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultConnCnt holds the default value on creation for the "conn_cnt" field.
+	DefaultConnCnt int64
+	// DefaultTotalUp holds the default value on creation for the "total_up" field.
+	DefaultTotalUp int64
+	// DefaultLastRawUp holds the default value on creation for the "last_raw_up" field.
+	DefaultLastRawUp int64
+	// DefaultTotalDown holds the default value on creation for the "total_down" field.
+	DefaultTotalDown int64
+	// DefaultLastRawDown holds the default value on creation for the "last_raw_down" field.
+	DefaultLastRawDown int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )

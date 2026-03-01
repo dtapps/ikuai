@@ -113,6 +113,9 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 			return err
 		}
 
+		currRtt := cast.ToFloat64(wanInfo.WanStat.Rtt)
+		currRawTotal := wanInfo.WanStat.Total
+
 		// 查询
 		first, err := account.QueryHomepageWanStats().
 			Where(homepagewanstat.InterfaceEQ(wanInfo.WanStat.Interface)).
@@ -121,7 +124,7 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 			if !ent.IsNotFound(err) {
 				return err
 			}
-			// 创建WAN接口
+			// 创建
 			err = global.GvaEntDb.HomepageWanStat.Create().
 				SetAccountID(account.ID).
 				SetInterface(wanInfo.WanStat.Interface).
@@ -134,50 +137,50 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 				SetErrmsg(wanInfo.WanStat.Errmsg).
 				SetComment(wanInfo.WanStat.Comment).
 				SetIsp(wanInfo.WanStat.Isp).
-				SetRtt(cast.ToFloat64(wanInfo.WanStat.Rtt)).
-				SetTotal(wanInfo.WanStat.Total).
+				SetRtt(currRtt).
+				SetTotal(currRawTotal).
+				SetLastRawTotal(currRawTotal).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
-		} else {
-
-			// 处理 Total 累计值
-			persistedTotal := first.Total
-			currentTotal := wanInfo.WanStat.Total
-
-			var newTotal int64
-
-			if currentTotal < persistedTotal {
-				newTotal = persistedTotal + currentTotal
-				slog.DebugContext(ctx, "检测到重启，保留 Total 累计",
-					slog.String("interface", wanInfo.WanStat.Interface),
-					slog.Int64("persistedTotal", persistedTotal),
-					slog.Int64("currentTotal", currentTotal),
-					slog.Int64("newTotal", newTotal),
-				)
-			} else {
-				newTotal = currentTotal
-			}
-
-			// 更新WAN接口
-			err = global.GvaEntDb.HomepageWanStat.UpdateOne(first).
-				SetParentInterface(wanInfo.WanStat.ParentInterface).
-				SetIPAddr(wanInfo.WanStat.IpAddr).
-				SetGateway(wanInfo.WanStat.Gateway).
-				SetInternet(wanInfo.WanStat.Internet).
-				SetAutoSwitch(wanInfo.WanStat.AutoSwitch).
-				SetResult(wanInfo.WanStat.Result).
-				SetErrmsg(wanInfo.WanStat.Errmsg).
-				SetComment(wanInfo.WanStat.Comment).
-				SetIsp(wanInfo.WanStat.Isp).
-				SetRtt(cast.ToFloat64(wanInfo.WanStat.Rtt)).
-				SetTotal(newTotal).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+			continue
 		}
+
+		// 计算增量
+		var deltaTotal int64
+		if currRawTotal < first.LastRawTotal {
+			// 检测到重置（重启/内存回收/跨天）
+			deltaTotal = currRawTotal
+			slog.DebugContext(ctx,
+				"[RecordHomepageWanStat]检测到统计重置",
+				slog.Int64("deltaTotal", deltaTotal),
+			)
+		} else {
+			// 正常增量
+			deltaTotal = currRawTotal - first.LastRawTotal
+		}
+
+		newTotal := first.Total + deltaTotal
+
+		// 更新
+		err = global.GvaEntDb.HomepageWanStat.UpdateOne(first).
+			SetParentInterface(wanInfo.WanStat.ParentInterface).
+			SetIPAddr(wanInfo.WanStat.IpAddr).
+			SetGateway(wanInfo.WanStat.Gateway).
+			SetInternet(wanInfo.WanStat.Internet).
+			SetAutoSwitch(wanInfo.WanStat.AutoSwitch).
+			SetResult(wanInfo.WanStat.Result).
+			SetErrmsg(wanInfo.WanStat.Errmsg).
+			SetComment(wanInfo.WanStat.Comment).
+			SetIsp(wanInfo.WanStat.Isp).
+			SetRtt(currRtt).
+			SetTotal(newTotal).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+
 	}
 
 	return nil
@@ -455,10 +458,11 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUp = currRawUp
 			slog.DebugContext(ctx,
-				"检测到统计重置",
+				"[RecordMonitorAppFlowProto3List]检测到统计重置",
 				slog.Int64("AppID", item.AppID),
 				slog.String("Proto1Name", item.Proto1Name),
 				slog.String("Proto2Name", item.Proto2Name),
+				slog.Int64("deltaUp", deltaUp),
 			)
 		} else {
 			// 正常增量
@@ -467,27 +471,38 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 
 		var deltaDown int64
 		if currRawDown < first.LastRawDown {
+			// 检测到重置（重启/内存回收/跨天）
 			deltaDown = currRawDown
+			slog.DebugContext(ctx,
+				"[RecordMonitorAppFlowProto3List]检测到统计重置",
+				slog.Int64("AppID", item.AppID),
+				slog.String("Proto1Name", item.Proto1Name),
+				slog.String("Proto2Name", item.Proto2Name),
+				slog.Int64("deltaDown", deltaDown),
+			)
 		} else {
+			// 正常增量
 			deltaDown = currRawDown - first.LastRawDown
 		}
 
 		// 判断是否需要更新 (有流量增量或连接数变化)
-		if deltaUp > 0 || deltaDown > 0 || item.ConnCnt != first.ConnCnt {
-			newTotalUp := first.TotalUp + deltaUp
-			newTotalDown := first.TotalDown + deltaDown
+		// if deltaUp > 0 || deltaDown > 0 || item.ConnCnt != first.ConnCnt {
+		newTotalUp := first.TotalUp + deltaUp
+		newTotalDown := first.TotalDown + deltaDown
 
-			err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
-				SetConnCnt(item.ConnCnt).
-				SetTotalUp(newTotalUp).      // 更新永久累计值
-				SetLastRawUp(currRawUp).     // 更新原始参考值
-				SetTotalDown(newTotalDown).  // 更新永久累计值
-				SetLastRawDown(currRawDown). // 更新原始参考值
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新
+		err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
+			SetConnCnt(item.ConnCnt).
+			SetTotalUp(newTotalUp).      // 更新永久累计值
+			SetLastRawUp(currRawUp).     // 更新原始参考值
+			SetTotalDown(newTotalDown).  // 更新永久累计值
+			SetLastRawDown(currRawDown). // 更新原始参考值
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
+
 	}
 
 	return nil

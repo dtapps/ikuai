@@ -94,6 +94,10 @@ func (HomepageWanStat) Fields() []ent.Field {
 		field.Int64("total").
 			Default(0).
 			Comment("累计总流量 (bytes)"),
+
+		field.Int64("last_raw_total").
+			Default(0).
+			Comment("最新累计总流量 (bytes)"),
 	}
 }
 

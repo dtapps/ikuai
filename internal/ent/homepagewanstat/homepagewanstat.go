@@ -44,6 +44,8 @@ const (
 	FieldRtt = "rtt"
 	// FieldTotal holds the string denoting the total field in the database.
 	FieldTotal = "total"
+	// FieldLastRawTotal holds the string denoting the last_raw_total field in the database.
+	FieldLastRawTotal = "last_raw_total"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the homepagewanstat in the database.
@@ -75,6 +77,7 @@ var Columns = []string{
 	FieldIsp,
 	FieldRtt,
 	FieldTotal,
+	FieldLastRawTotal,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -102,6 +105,8 @@ var (
 	DefaultRtt float64
 	// DefaultTotal holds the default value on creation for the "total" field.
 	DefaultTotal int64
+	// DefaultLastRawTotal holds the default value on creation for the "last_raw_total" field.
+	DefaultLastRawTotal int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -187,6 +192,11 @@ func ByRtt(opts ...sql.OrderTermOption) OrderOption {
 // ByTotal orders the results by the total field.
 func ByTotal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotal, opts...).ToFunc()
+}
+
+// ByLastRawTotal orders the results by the last_raw_total field.
+func ByLastRawTotal(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRawTotal, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

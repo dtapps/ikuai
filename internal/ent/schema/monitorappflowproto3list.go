@@ -59,23 +59,23 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Comment("协议2名称"),
 
 		field.Int64("conn_cnt").
-			Optional().
+			Default(0).
 			Comment("连接数"),
 
 		field.Int64("total_up").
-			Optional().
+			Default(0).
 			Comment("累计上行"),
 
 		field.Int64("last_raw_up").
-			Optional().
+			Default(0).
 			Comment("最新上行"),
 
 		field.Int64("total_down").
-			Optional().
+			Default(0).
 			Comment("累计下行"),
 
 		field.Int64("last_raw_down").
-			Optional().
+			Default(0).
 			Comment("最新下行"),
 	}
 }

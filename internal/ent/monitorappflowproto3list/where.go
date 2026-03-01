@@ -440,16 +440,6 @@ func ConnCntLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldConnCnt, v))
 }
 
-// ConnCntIsNil applies the IsNil predicate on the "conn_cnt" field.
-func ConnCntIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldConnCnt))
-}
-
-// ConnCntNotNil applies the NotNil predicate on the "conn_cnt" field.
-func ConnCntNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldConnCnt))
-}
-
 // TotalUpEQ applies the EQ predicate on the "total_up" field.
 func TotalUpEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUp, v))
@@ -488,16 +478,6 @@ func TotalUpLT(v int64) predicate.MonitorAppFlowProto3List {
 // TotalUpLTE applies the LTE predicate on the "total_up" field.
 func TotalUpLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalUp, v))
-}
-
-// TotalUpIsNil applies the IsNil predicate on the "total_up" field.
-func TotalUpIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldTotalUp))
-}
-
-// TotalUpNotNil applies the NotNil predicate on the "total_up" field.
-func TotalUpNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldTotalUp))
 }
 
 // LastRawUpEQ applies the EQ predicate on the "last_raw_up" field.
@@ -540,16 +520,6 @@ func LastRawUpLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawUp, v))
 }
 
-// LastRawUpIsNil applies the IsNil predicate on the "last_raw_up" field.
-func LastRawUpIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldLastRawUp))
-}
-
-// LastRawUpNotNil applies the NotNil predicate on the "last_raw_up" field.
-func LastRawUpNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldLastRawUp))
-}
-
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDown, v))
@@ -590,16 +560,6 @@ func TotalDownLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalDown, v))
 }
 
-// TotalDownIsNil applies the IsNil predicate on the "total_down" field.
-func TotalDownIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldTotalDown))
-}
-
-// TotalDownNotNil applies the NotNil predicate on the "total_down" field.
-func TotalDownNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldTotalDown))
-}
-
 // LastRawDownEQ applies the EQ predicate on the "last_raw_down" field.
 func LastRawDownEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawDown, v))
@@ -638,16 +598,6 @@ func LastRawDownLT(v int64) predicate.MonitorAppFlowProto3List {
 // LastRawDownLTE applies the LTE predicate on the "last_raw_down" field.
 func LastRawDownLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawDown, v))
-}
-
-// LastRawDownIsNil applies the IsNil predicate on the "last_raw_down" field.
-func LastRawDownIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldLastRawDown))
-}
-
-// LastRawDownNotNil applies the NotNil predicate on the "last_raw_down" field.
-func LastRawDownNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldLastRawDown))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

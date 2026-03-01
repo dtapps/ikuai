@@ -44,6 +44,7 @@ var (
 		{Name: "isp", Type: field.TypeString, Nullable: true, Comment: "运营商"},
 		{Name: "rtt", Type: field.TypeFloat64, Comment: "延迟 (ms)", Default: 0},
 		{Name: "total", Type: field.TypeInt64, Comment: "累计总流量 (bytes)", Default: 0},
+		{Name: "last_raw_total", Type: field.TypeInt64, Comment: "最新累计总流量 (bytes)", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// HomepageWanStatTable holds the schema information for the "homepage_wan_stat" table.
@@ -55,7 +56,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "homepage_wan_stat_account_homepage_wan_stats",
-				Columns:    []*schema.Column{HomepageWanStatColumns[15]},
+				Columns:    []*schema.Column{HomepageWanStatColumns[16]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -122,11 +123,11 @@ var (
 		{Name: "appid", Type: field.TypeInt64, Comment: "应用ID"},
 		{Name: "proto1_name", Type: field.TypeString, Nullable: true, Comment: "协议1名称"},
 		{Name: "proto2_name", Type: field.TypeString, Nullable: true, Comment: "协议2名称"},
-		{Name: "conn_cnt", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
-		{Name: "total_up", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
-		{Name: "last_raw_up", Type: field.TypeInt64, Nullable: true, Comment: "最新上行"},
-		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
-		{Name: "last_raw_down", Type: field.TypeInt64, Nullable: true, Comment: "最新下行"},
+		{Name: "conn_cnt", Type: field.TypeInt64, Comment: "连接数", Default: 0},
+		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
+		{Name: "last_raw_up", Type: field.TypeInt64, Comment: "最新上行", Default: 0},
+		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
+		{Name: "last_raw_down", Type: field.TypeInt64, Comment: "最新下行", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorAppFlowProto3ListTable holds the schema information for the "monitor_app_flow_proto3_list" table.
