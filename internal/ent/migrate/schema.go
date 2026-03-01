@@ -99,8 +99,10 @@ var (
 		{Name: "proto1_name", Type: field.TypeString, Nullable: true, Comment: "协议1名称"},
 		{Name: "proto2_name", Type: field.TypeString, Nullable: true, Comment: "协议2名称"},
 		{Name: "conn_cnt", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
-		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
 		{Name: "total_up", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
+		{Name: "last_raw_up", Type: field.TypeInt64, Nullable: true, Comment: "最新上行"},
+		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
+		{Name: "last_raw_down", Type: field.TypeInt64, Nullable: true, Comment: "最新下行"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorAppFlowProto3ListTable holds the schema information for the "monitor_app_flow_proto3_list" table.
@@ -112,7 +114,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
-				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[9]},
+				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[11]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

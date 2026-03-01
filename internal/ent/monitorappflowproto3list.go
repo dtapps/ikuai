@@ -33,10 +33,14 @@ type MonitorAppFlowProto3List struct {
 	Proto2Name string `json:"proto2_name,omitempty"`
 	// 连接数
 	ConnCnt int64 `json:"conn_cnt,omitempty"`
-	// 累计下行
-	TotalDown int64 `json:"total_down,omitempty"`
 	// 累计上行
 	TotalUp int64 `json:"total_up,omitempty"`
+	// 最新上行
+	LastRawUp int64 `json:"last_raw_up,omitempty"`
+	// 累计下行
+	TotalDown int64 `json:"total_down,omitempty"`
+	// 最新下行
+	LastRawDown int64 `json:"last_raw_down,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the MonitorAppFlowProto3ListQuery when eager-loading is set.
 	Edges        MonitorAppFlowProto3ListEdges `json:"edges"`
@@ -68,7 +72,7 @@ func (*MonitorAppFlowProto3List) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorappflowproto3list.FieldID, monitorappflowproto3list.FieldAccountID, monitorappflowproto3list.FieldAppid, monitorappflowproto3list.FieldConnCnt, monitorappflowproto3list.FieldTotalDown, monitorappflowproto3list.FieldTotalUp:
+		case monitorappflowproto3list.FieldID, monitorappflowproto3list.FieldAccountID, monitorappflowproto3list.FieldAppid, monitorappflowproto3list.FieldConnCnt, monitorappflowproto3list.FieldTotalUp, monitorappflowproto3list.FieldLastRawUp, monitorappflowproto3list.FieldTotalDown, monitorappflowproto3list.FieldLastRawDown:
 			values[i] = new(sql.NullInt64)
 		case monitorappflowproto3list.FieldProto1Name, monitorappflowproto3list.FieldProto2Name:
 			values[i] = new(sql.NullString)
@@ -137,17 +141,29 @@ func (_m *MonitorAppFlowProto3List) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.ConnCnt = value.Int64
 			}
+		case monitorappflowproto3list.FieldTotalUp:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_up", values[i])
+			} else if value.Valid {
+				_m.TotalUp = value.Int64
+			}
+		case monitorappflowproto3list.FieldLastRawUp:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_raw_up", values[i])
+			} else if value.Valid {
+				_m.LastRawUp = value.Int64
+			}
 		case monitorappflowproto3list.FieldTotalDown:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_down", values[i])
 			} else if value.Valid {
 				_m.TotalDown = value.Int64
 			}
-		case monitorappflowproto3list.FieldTotalUp:
+		case monitorappflowproto3list.FieldLastRawDown:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field total_up", values[i])
+				return fmt.Errorf("unexpected type %T for field last_raw_down", values[i])
 			} else if value.Valid {
-				_m.TotalUp = value.Int64
+				_m.LastRawDown = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -211,11 +227,17 @@ func (_m *MonitorAppFlowProto3List) String() string {
 	builder.WriteString("conn_cnt=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ConnCnt))
 	builder.WriteString(", ")
+	builder.WriteString("total_up=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))
+	builder.WriteString(", ")
+	builder.WriteString("last_raw_up=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRawUp))
+	builder.WriteString(", ")
 	builder.WriteString("total_down=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
 	builder.WriteString(", ")
-	builder.WriteString("total_up=")
-	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))
+	builder.WriteString("last_raw_down=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRawDown))
 	builder.WriteByte(')')
 	return builder.String()
 }

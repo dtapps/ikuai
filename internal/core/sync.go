@@ -418,6 +418,8 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 		return err
 	}
 	for _, item := range protocolList.Data {
+		currRawUp := cast.ToInt64(item.TotalUp)
+		currRawDown := cast.ToInt64(item.TotalDown)
 
 		// 查询
 		first, err := account.QueryMonitorAppFlowProto3Lists().
@@ -436,64 +438,54 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				SetProto1Name(item.Proto1Name).
 				SetProto2Name(item.Proto2Name).
 				SetConnCnt(item.ConnCnt).
-				SetTotalUp(item.TotalUp).
-				SetTotalDown(item.TotalDown).
+				SetTotalUp(currRawUp).
+				SetLastRawUp(currRawUp).
+				SetTotalDown(currRawDown).
+				SetLastRawDown(currRawDown).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
+			continue
+		}
+
+		// 计算增量
+		var deltaUp int64
+		if currRawUp < first.LastRawUp {
+			// 检测到重置（重启/内存回收/跨天）
+			deltaUp = currRawUp
+			slog.DebugContext(ctx,
+				"检测到统计重置",
+				slog.Int64("AppID", item.AppID),
+				slog.String("Proto1Name", item.Proto1Name),
+				slog.String("Proto2Name", item.Proto2Name),
+			)
 		} else {
+			// 正常增量
+			deltaUp = currRawUp - first.LastRawUp
+		}
 
-			// 处理累计
-			persistedTotalUp := first.TotalUp
-			currentTotalUp := cast.ToInt64(item.TotalUp)
-			var newTotalUp int64
+		var deltaDown int64
+		if currRawDown < first.LastRawDown {
+			deltaDown = currRawDown
+		} else {
+			deltaDown = currRawDown - first.LastRawDown
+		}
 
-			if currentTotalUp < persistedTotalUp {
-				newTotalUp = persistedTotalUp + currentTotalUp
-				slog.DebugContext(ctx, "检测到重启，保留 TotalUp 累计",
-					slog.Int64("AppID", item.AppID),
-					slog.String("Proto1Name", item.Proto1Name),
-					slog.String("Proto2Name", item.Proto2Name),
-					slog.Int64("persistedTotalUp", persistedTotalUp),
-					slog.Int64("currentTotalUp", currentTotalUp),
-					slog.Int64("newTotalUp", newTotalUp),
-				)
-			} else {
-				newTotalUp = currentTotalUp
-			}
+		// 判断是否需要更新 (有流量增量或连接数变化)
+		if deltaUp > 0 || deltaDown > 0 || item.ConnCnt != first.ConnCnt {
+			newTotalUp := first.TotalUp + deltaUp
+			newTotalDown := first.TotalDown + deltaDown
 
-			persistedTotalDown := first.TotalDown
-			currentTotalDown := cast.ToInt64(item.TotalDown)
-			var newTotalDown int64
-
-			if currentTotalDown < persistedTotalDown {
-				newTotalDown = persistedTotalDown + currentTotalDown
-				slog.DebugContext(ctx, "检测到重启，保留 TotalDown 累计",
-					slog.Int64("AppID", item.AppID),
-					slog.String("Proto1Name", item.Proto1Name),
-					slog.String("Proto2Name", item.Proto2Name),
-					slog.Int64("persistedTotalDown", persistedTotalDown),
-					slog.Int64("currentTotalDown", currentTotalDown),
-					slog.Int64("newTotalDown", newTotalDown),
-				)
-			} else {
-				newTotalDown = currentTotalDown
-			}
-
-			// 判断是否需要更新
-			if newTotalUp != first.TotalUp || newTotalDown != first.TotalDown || item.ConnCnt != first.ConnCnt {
-
-				// 更新
-				err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
-					SetConnCnt(item.ConnCnt).
-					SetTotalUp(newTotalUp).
-					SetTotalDown(newTotalDown).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-
+			err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
+				SetConnCnt(item.ConnCnt).
+				SetTotalUp(newTotalUp).      // 更新永久累计值
+				SetLastRawUp(currRawUp).     // 更新原始参考值
+				SetTotalDown(newTotalDown).  // 更新永久累计值
+				SetLastRawDown(currRawDown). // 更新原始参考值
+				Exec(ctx)
+			if err != nil {
+				return err
 			}
 		}
 	}

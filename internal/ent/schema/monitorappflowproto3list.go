@@ -66,9 +66,17 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Optional().
 			Comment("累计上行"),
 
+		field.Int64("last_raw_up").
+			Optional().
+			Comment("最新上行"),
+
 		field.Int64("total_down").
 			Optional().
 			Comment("累计下行"),
+
+		field.Int64("last_raw_down").
+			Optional().
+			Comment("最新下行"),
 	}
 }
 

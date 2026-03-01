@@ -28,10 +28,14 @@ const (
 	FieldProto2Name = "proto2_name"
 	// FieldConnCnt holds the string denoting the conn_cnt field in the database.
 	FieldConnCnt = "conn_cnt"
-	// FieldTotalDown holds the string denoting the total_down field in the database.
-	FieldTotalDown = "total_down"
 	// FieldTotalUp holds the string denoting the total_up field in the database.
 	FieldTotalUp = "total_up"
+	// FieldLastRawUp holds the string denoting the last_raw_up field in the database.
+	FieldLastRawUp = "last_raw_up"
+	// FieldTotalDown holds the string denoting the total_down field in the database.
+	FieldTotalDown = "total_down"
+	// FieldLastRawDown holds the string denoting the last_raw_down field in the database.
+	FieldLastRawDown = "last_raw_down"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorappflowproto3list in the database.
@@ -55,8 +59,10 @@ var Columns = []string{
 	FieldProto1Name,
 	FieldProto2Name,
 	FieldConnCnt,
-	FieldTotalDown,
 	FieldTotalUp,
+	FieldLastRawUp,
+	FieldTotalDown,
+	FieldLastRawDown,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -125,14 +131,24 @@ func ByConnCnt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConnCnt, opts...).ToFunc()
 }
 
+// ByTotalUp orders the results by the total_up field.
+func ByTotalUp(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUp, opts...).ToFunc()
+}
+
+// ByLastRawUp orders the results by the last_raw_up field.
+func ByLastRawUp(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRawUp, opts...).ToFunc()
+}
+
 // ByTotalDown orders the results by the total_down field.
 func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDown, opts...).ToFunc()
 }
 
-// ByTotalUp orders the results by the total_up field.
-func ByTotalUp(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTotalUp, opts...).ToFunc()
+// ByLastRawDown orders the results by the last_raw_down field.
+func ByLastRawDown(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRawDown, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.
