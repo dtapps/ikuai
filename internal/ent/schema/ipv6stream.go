@@ -10,29 +10,29 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// InterfaceTrafficStat holds the schema definition for the InterfaceTrafficStat entity.
-type InterfaceTrafficStat struct {
+// Ipv6Stream holds the schema definition for the Ipv6Stream entity.
+type Ipv6Stream struct {
 	ent.Schema
 }
 
-// Annotations of the InterfaceTrafficStat.
-func (InterfaceTrafficStat) Annotations() []schema.Annotation {
+// Annotations of the Ipv6Stream.
+func (Ipv6Stream) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "interface_traffic_stat"},
-		schema.Comment("线路监控 线路监控"),
+		entsql.Annotation{Table: "ipv6_stream"},
+		schema.Comment("监控中心 线路监控 IPv6线路详情"),
 		entsql.WithComments(true),
 	}
 }
 
-// Mixin of the InterfaceTrafficStat.
-func (InterfaceTrafficStat) Mixin() []ent.Mixin {
+// Mixin of the Ipv6Stream.
+func (Ipv6Stream) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		schemamixin.AtMixin{},
 	}
 }
 
-// Fields of the InterfaceTrafficStat.
-func (InterfaceTrafficStat) Fields() []ent.Field {
+// Fields of the Ipv6Stream.
+func (Ipv6Stream) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("id").
 			StorageKey("id"). // 用 id 覆盖 框架的 id
@@ -51,30 +51,26 @@ func (InterfaceTrafficStat) Fields() []ent.Field {
 			NotEmpty().
 			Comment("线路"),
 
-		field.String("ip_addr").
-			Optional().
-			Comment("IP地址"),
-
-		field.Int("connect_num").
+		field.Int("conn").
 			Optional().
 			Comment("连接数"),
 
-		field.Int64("total_up").
+		field.Int64("total_upload").
 			Optional().
 			Comment("累计上行"),
 
-		field.Int64("total_down").
+		field.Int64("total_download").
 			Optional().
 			Comment("累计下行"),
 	}
 }
 
-// Edges of the InterfaceTrafficStat.
-func (InterfaceTrafficStat) Edges() []ent.Edge {
+// Edges of the Ipv6Stream.
+func (Ipv6Stream) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> InterfaceTrafficStat
+		// 一对多 Account -> Ipv6Stream
 		edge.From("account", Account.Type).
-			Ref("interface_traffic_stats").
+			Ref("ipv6_streams").
 			Field("account_id").
 			Unique().
 			Required().

@@ -19,7 +19,7 @@ type HomepageWanStat struct {
 func (HomepageWanStat) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "homepage_wan_stat"},
-		schema.Comment("WAN 接口"),
+		schema.Comment("系统概览 WAN信息"),
 		entsql.WithComments(true),
 	}
 }

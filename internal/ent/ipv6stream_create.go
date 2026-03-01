@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -15,22 +15,22 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// Ipv6TrafficStatCreate is the builder for creating a Ipv6TrafficStat entity.
-type Ipv6TrafficStatCreate struct {
+// Ipv6StreamCreate is the builder for creating a Ipv6Stream entity.
+type Ipv6StreamCreate struct {
 	config
-	mutation *Ipv6TrafficStatMutation
+	mutation *Ipv6StreamMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (_c *Ipv6TrafficStatCreate) SetCreatedAt(v time.Time) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetCreatedAt(v time.Time) *Ipv6StreamCreate {
 	_c.mutation.SetCreatedAt(v)
 	return _c
 }
 
 // SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *Ipv6TrafficStatCreate) SetNillableCreatedAt(v *time.Time) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetNillableCreatedAt(v *time.Time) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetCreatedAt(*v)
 	}
@@ -38,13 +38,13 @@ func (_c *Ipv6TrafficStatCreate) SetNillableCreatedAt(v *time.Time) *Ipv6Traffic
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (_c *Ipv6TrafficStatCreate) SetUpdatedAt(v time.Time) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetUpdatedAt(v time.Time) *Ipv6StreamCreate {
 	_c.mutation.SetUpdatedAt(v)
 	return _c
 }
 
 // SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *Ipv6TrafficStatCreate) SetNillableUpdatedAt(v *time.Time) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetNillableUpdatedAt(v *time.Time) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetUpdatedAt(*v)
 	}
@@ -52,25 +52,25 @@ func (_c *Ipv6TrafficStatCreate) SetNillableUpdatedAt(v *time.Time) *Ipv6Traffic
 }
 
 // SetAccountID sets the "account_id" field.
-func (_c *Ipv6TrafficStatCreate) SetAccountID(v uint64) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetAccountID(v uint64) *Ipv6StreamCreate {
 	_c.mutation.SetAccountID(v)
 	return _c
 }
 
 // SetInterface sets the "interface" field.
-func (_c *Ipv6TrafficStatCreate) SetInterface(v string) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetInterface(v string) *Ipv6StreamCreate {
 	_c.mutation.SetInterface(v)
 	return _c
 }
 
 // SetConn sets the "conn" field.
-func (_c *Ipv6TrafficStatCreate) SetConn(v int) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetConn(v int) *Ipv6StreamCreate {
 	_c.mutation.SetConn(v)
 	return _c
 }
 
 // SetNillableConn sets the "conn" field if the given value is not nil.
-func (_c *Ipv6TrafficStatCreate) SetNillableConn(v *int) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetNillableConn(v *int) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetConn(*v)
 	}
@@ -78,13 +78,13 @@ func (_c *Ipv6TrafficStatCreate) SetNillableConn(v *int) *Ipv6TrafficStatCreate 
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (_c *Ipv6TrafficStatCreate) SetTotalUpload(v int64) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetTotalUpload(v int64) *Ipv6StreamCreate {
 	_c.mutation.SetTotalUpload(v)
 	return _c
 }
 
 // SetNillableTotalUpload sets the "total_upload" field if the given value is not nil.
-func (_c *Ipv6TrafficStatCreate) SetNillableTotalUpload(v *int64) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetNillableTotalUpload(v *int64) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetTotalUpload(*v)
 	}
@@ -92,13 +92,13 @@ func (_c *Ipv6TrafficStatCreate) SetNillableTotalUpload(v *int64) *Ipv6TrafficSt
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (_c *Ipv6TrafficStatCreate) SetTotalDownload(v int64) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetTotalDownload(v int64) *Ipv6StreamCreate {
 	_c.mutation.SetTotalDownload(v)
 	return _c
 }
 
 // SetNillableTotalDownload sets the "total_download" field if the given value is not nil.
-func (_c *Ipv6TrafficStatCreate) SetNillableTotalDownload(v *int64) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetNillableTotalDownload(v *int64) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetTotalDownload(*v)
 	}
@@ -106,29 +106,29 @@ func (_c *Ipv6TrafficStatCreate) SetNillableTotalDownload(v *int64) *Ipv6Traffic
 }
 
 // SetID sets the "id" field.
-func (_c *Ipv6TrafficStatCreate) SetID(v uint64) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetID(v uint64) *Ipv6StreamCreate {
 	_c.mutation.SetID(v)
 	return _c
 }
 
 // SetAccount sets the "account" edge to the Account entity.
-func (_c *Ipv6TrafficStatCreate) SetAccount(v *Account) *Ipv6TrafficStatCreate {
+func (_c *Ipv6StreamCreate) SetAccount(v *Account) *Ipv6StreamCreate {
 	return _c.SetAccountID(v.ID)
 }
 
-// Mutation returns the Ipv6TrafficStatMutation object of the builder.
-func (_c *Ipv6TrafficStatCreate) Mutation() *Ipv6TrafficStatMutation {
+// Mutation returns the Ipv6StreamMutation object of the builder.
+func (_c *Ipv6StreamCreate) Mutation() *Ipv6StreamMutation {
 	return _c.mutation
 }
 
-// Save creates the Ipv6TrafficStat in the database.
-func (_c *Ipv6TrafficStatCreate) Save(ctx context.Context) (*Ipv6TrafficStat, error) {
+// Save creates the Ipv6Stream in the database.
+func (_c *Ipv6StreamCreate) Save(ctx context.Context) (*Ipv6Stream, error) {
 	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
 // SaveX calls Save and panics if Save returns an error.
-func (_c *Ipv6TrafficStatCreate) SaveX(ctx context.Context) *Ipv6TrafficStat {
+func (_c *Ipv6StreamCreate) SaveX(ctx context.Context) *Ipv6Stream {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -137,66 +137,66 @@ func (_c *Ipv6TrafficStatCreate) SaveX(ctx context.Context) *Ipv6TrafficStat {
 }
 
 // Exec executes the query.
-func (_c *Ipv6TrafficStatCreate) Exec(ctx context.Context) error {
+func (_c *Ipv6StreamCreate) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *Ipv6TrafficStatCreate) ExecX(ctx context.Context) {
+func (_c *Ipv6StreamCreate) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *Ipv6TrafficStatCreate) defaults() {
+func (_c *Ipv6StreamCreate) defaults() {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := ipv6trafficstat.DefaultCreatedAt()
+		v := ipv6stream.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		v := ipv6trafficstat.DefaultUpdatedAt()
+		v := ipv6stream.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_c *Ipv6TrafficStatCreate) check() error {
+func (_c *Ipv6StreamCreate) check() error {
 	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Ipv6TrafficStat.created_at"`)}
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Ipv6Stream.created_at"`)}
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Ipv6TrafficStat.updated_at"`)}
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Ipv6Stream.updated_at"`)}
 	}
 	if _, ok := _c.mutation.AccountID(); !ok {
-		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "Ipv6TrafficStat.account_id"`)}
+		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "Ipv6Stream.account_id"`)}
 	}
 	if v, ok := _c.mutation.AccountID(); ok {
-		if err := ipv6trafficstat.AccountIDValidator(v); err != nil {
-			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "Ipv6TrafficStat.account_id": %w`, err)}
+		if err := ipv6stream.AccountIDValidator(v); err != nil {
+			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.account_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Interface(); !ok {
-		return &ValidationError{Name: "interface", err: errors.New(`ent: missing required field "Ipv6TrafficStat.interface"`)}
+		return &ValidationError{Name: "interface", err: errors.New(`ent: missing required field "Ipv6Stream.interface"`)}
 	}
 	if v, ok := _c.mutation.Interface(); ok {
-		if err := ipv6trafficstat.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6TrafficStat.interface": %w`, err)}
+		if err := ipv6stream.InterfaceValidator(v); err != nil {
+			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
 		}
 	}
 	if v, ok := _c.mutation.ID(); ok {
-		if err := ipv6trafficstat.IDValidator(v); err != nil {
-			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "Ipv6TrafficStat.id": %w`, err)}
+		if err := ipv6stream.IDValidator(v); err != nil {
+			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.id": %w`, err)}
 		}
 	}
 	if len(_c.mutation.AccountIDs()) == 0 {
-		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "Ipv6TrafficStat.account"`)}
+		return &ValidationError{Name: "account", err: errors.New(`ent: missing required edge "Ipv6Stream.account"`)}
 	}
 	return nil
 }
 
-func (_c *Ipv6TrafficStatCreate) sqlSave(ctx context.Context) (*Ipv6TrafficStat, error) {
+func (_c *Ipv6StreamCreate) sqlSave(ctx context.Context) (*Ipv6Stream, error) {
 	if err := _c.check(); err != nil {
 		return nil, err
 	}
@@ -216,10 +216,10 @@ func (_c *Ipv6TrafficStatCreate) sqlSave(ctx context.Context) (*Ipv6TrafficStat,
 	return _node, nil
 }
 
-func (_c *Ipv6TrafficStatCreate) createSpec() (*Ipv6TrafficStat, *sqlgraph.CreateSpec) {
+func (_c *Ipv6StreamCreate) createSpec() (*Ipv6Stream, *sqlgraph.CreateSpec) {
 	var (
-		_node = &Ipv6TrafficStat{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(ipv6trafficstat.Table, sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64))
+		_node = &Ipv6Stream{config: _c.config}
+		_spec = sqlgraph.NewCreateSpec(ipv6stream.Table, sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64))
 	)
 	_spec.OnConflict = _c.conflict
 	if id, ok := _c.mutation.ID(); ok {
@@ -227,35 +227,35 @@ func (_c *Ipv6TrafficStatCreate) createSpec() (*Ipv6TrafficStat, *sqlgraph.Creat
 		_spec.ID.Value = id
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(ipv6trafficstat.FieldCreatedAt, field.TypeTime, value)
+		_spec.SetField(ipv6stream.FieldCreatedAt, field.TypeTime, value)
 		_node.CreatedAt = value
 	}
 	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(ipv6trafficstat.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
 	}
 	if value, ok := _c.mutation.Interface(); ok {
-		_spec.SetField(ipv6trafficstat.FieldInterface, field.TypeString, value)
+		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 		_node.Interface = value
 	}
 	if value, ok := _c.mutation.Conn(); ok {
-		_spec.SetField(ipv6trafficstat.FieldConn, field.TypeInt, value)
+		_spec.SetField(ipv6stream.FieldConn, field.TypeInt, value)
 		_node.Conn = value
 	}
 	if value, ok := _c.mutation.TotalUpload(); ok {
-		_spec.SetField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64, value)
+		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 		_node.TotalUpload = value
 	}
 	if value, ok := _c.mutation.TotalDownload(); ok {
-		_spec.SetField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64, value)
+		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 		_node.TotalDownload = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
 			Inverse: true,
-			Table:   ipv6trafficstat.AccountTable,
-			Columns: []string{ipv6trafficstat.AccountColumn},
+			Table:   ipv6stream.AccountTable,
+			Columns: []string{ipv6stream.AccountColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(account.FieldID, field.TypeUint64),
@@ -273,7 +273,7 @@ func (_c *Ipv6TrafficStatCreate) createSpec() (*Ipv6TrafficStat, *sqlgraph.Creat
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
@@ -282,13 +282,13 @@ func (_c *Ipv6TrafficStatCreate) createSpec() (*Ipv6TrafficStat, *sqlgraph.Creat
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.Ipv6TrafficStatUpsert) {
+//		Update(func(u *ent.Ipv6StreamUpsert) {
 //			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *Ipv6TrafficStatCreate) OnConflict(opts ...sql.ConflictOption) *Ipv6TrafficStatUpsertOne {
+func (_c *Ipv6StreamCreate) OnConflict(opts ...sql.ConflictOption) *Ipv6StreamUpsertOne {
 	_c.conflict = opts
-	return &Ipv6TrafficStatUpsertOne{
+	return &Ipv6StreamUpsertOne{
 		create: _c,
 	}
 }
@@ -296,138 +296,138 @@ func (_c *Ipv6TrafficStatCreate) OnConflict(opts ...sql.ConflictOption) *Ipv6Tra
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *Ipv6TrafficStatCreate) OnConflictColumns(columns ...string) *Ipv6TrafficStatUpsertOne {
+func (_c *Ipv6StreamCreate) OnConflictColumns(columns ...string) *Ipv6StreamUpsertOne {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &Ipv6TrafficStatUpsertOne{
+	return &Ipv6StreamUpsertOne{
 		create: _c,
 	}
 }
 
 type (
-	// Ipv6TrafficStatUpsertOne is the builder for "upsert"-ing
-	//  one Ipv6TrafficStat node.
-	Ipv6TrafficStatUpsertOne struct {
-		create *Ipv6TrafficStatCreate
+	// Ipv6StreamUpsertOne is the builder for "upsert"-ing
+	//  one Ipv6Stream node.
+	Ipv6StreamUpsertOne struct {
+		create *Ipv6StreamCreate
 	}
 
-	// Ipv6TrafficStatUpsert is the "OnConflict" setter.
-	Ipv6TrafficStatUpsert struct {
+	// Ipv6StreamUpsert is the "OnConflict" setter.
+	Ipv6StreamUpsert struct {
 		*sql.UpdateSet
 	}
 )
 
 // SetInterface sets the "interface" field.
-func (u *Ipv6TrafficStatUpsert) SetInterface(v string) *Ipv6TrafficStatUpsert {
-	u.Set(ipv6trafficstat.FieldInterface, v)
+func (u *Ipv6StreamUpsert) SetInterface(v string) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldInterface, v)
 	return u
 }
 
 // UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsert) UpdateInterface() *Ipv6TrafficStatUpsert {
-	u.SetExcluded(ipv6trafficstat.FieldInterface)
+func (u *Ipv6StreamUpsert) UpdateInterface() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldInterface)
 	return u
 }
 
 // SetConn sets the "conn" field.
-func (u *Ipv6TrafficStatUpsert) SetConn(v int) *Ipv6TrafficStatUpsert {
-	u.Set(ipv6trafficstat.FieldConn, v)
+func (u *Ipv6StreamUpsert) SetConn(v int) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldConn, v)
 	return u
 }
 
 // UpdateConn sets the "conn" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsert) UpdateConn() *Ipv6TrafficStatUpsert {
-	u.SetExcluded(ipv6trafficstat.FieldConn)
+func (u *Ipv6StreamUpsert) UpdateConn() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldConn)
 	return u
 }
 
 // AddConn adds v to the "conn" field.
-func (u *Ipv6TrafficStatUpsert) AddConn(v int) *Ipv6TrafficStatUpsert {
-	u.Add(ipv6trafficstat.FieldConn, v)
+func (u *Ipv6StreamUpsert) AddConn(v int) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldConn, v)
 	return u
 }
 
 // ClearConn clears the value of the "conn" field.
-func (u *Ipv6TrafficStatUpsert) ClearConn() *Ipv6TrafficStatUpsert {
-	u.SetNull(ipv6trafficstat.FieldConn)
+func (u *Ipv6StreamUpsert) ClearConn() *Ipv6StreamUpsert {
+	u.SetNull(ipv6stream.FieldConn)
 	return u
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (u *Ipv6TrafficStatUpsert) SetTotalUpload(v int64) *Ipv6TrafficStatUpsert {
-	u.Set(ipv6trafficstat.FieldTotalUpload, v)
+func (u *Ipv6StreamUpsert) SetTotalUpload(v int64) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldTotalUpload, v)
 	return u
 }
 
 // UpdateTotalUpload sets the "total_upload" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsert) UpdateTotalUpload() *Ipv6TrafficStatUpsert {
-	u.SetExcluded(ipv6trafficstat.FieldTotalUpload)
+func (u *Ipv6StreamUpsert) UpdateTotalUpload() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldTotalUpload)
 	return u
 }
 
 // AddTotalUpload adds v to the "total_upload" field.
-func (u *Ipv6TrafficStatUpsert) AddTotalUpload(v int64) *Ipv6TrafficStatUpsert {
-	u.Add(ipv6trafficstat.FieldTotalUpload, v)
+func (u *Ipv6StreamUpsert) AddTotalUpload(v int64) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldTotalUpload, v)
 	return u
 }
 
 // ClearTotalUpload clears the value of the "total_upload" field.
-func (u *Ipv6TrafficStatUpsert) ClearTotalUpload() *Ipv6TrafficStatUpsert {
-	u.SetNull(ipv6trafficstat.FieldTotalUpload)
+func (u *Ipv6StreamUpsert) ClearTotalUpload() *Ipv6StreamUpsert {
+	u.SetNull(ipv6stream.FieldTotalUpload)
 	return u
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (u *Ipv6TrafficStatUpsert) SetTotalDownload(v int64) *Ipv6TrafficStatUpsert {
-	u.Set(ipv6trafficstat.FieldTotalDownload, v)
+func (u *Ipv6StreamUpsert) SetTotalDownload(v int64) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldTotalDownload, v)
 	return u
 }
 
 // UpdateTotalDownload sets the "total_download" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsert) UpdateTotalDownload() *Ipv6TrafficStatUpsert {
-	u.SetExcluded(ipv6trafficstat.FieldTotalDownload)
+func (u *Ipv6StreamUpsert) UpdateTotalDownload() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldTotalDownload)
 	return u
 }
 
 // AddTotalDownload adds v to the "total_download" field.
-func (u *Ipv6TrafficStatUpsert) AddTotalDownload(v int64) *Ipv6TrafficStatUpsert {
-	u.Add(ipv6trafficstat.FieldTotalDownload, v)
+func (u *Ipv6StreamUpsert) AddTotalDownload(v int64) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldTotalDownload, v)
 	return u
 }
 
 // ClearTotalDownload clears the value of the "total_download" field.
-func (u *Ipv6TrafficStatUpsert) ClearTotalDownload() *Ipv6TrafficStatUpsert {
-	u.SetNull(ipv6trafficstat.FieldTotalDownload)
+func (u *Ipv6StreamUpsert) ClearTotalDownload() *Ipv6StreamUpsert {
+	u.SetNull(ipv6stream.FieldTotalDownload)
 	return u
 }
 
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(ipv6trafficstat.FieldID)
+//				u.SetIgnore(ipv6stream.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *Ipv6TrafficStatUpsertOne) UpdateNewValues() *Ipv6TrafficStatUpsertOne {
+func (u *Ipv6StreamUpsertOne) UpdateNewValues() *Ipv6StreamUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
-			s.SetIgnore(ipv6trafficstat.FieldID)
+			s.SetIgnore(ipv6stream.FieldID)
 		}
 		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(ipv6trafficstat.FieldCreatedAt)
+			s.SetIgnore(ipv6stream.FieldCreatedAt)
 		}
 		if _, exists := u.create.mutation.UpdatedAt(); exists {
-			s.SetIgnore(ipv6trafficstat.FieldUpdatedAt)
+			s.SetIgnore(ipv6stream.FieldUpdatedAt)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
-			s.SetIgnore(ipv6trafficstat.FieldAccountID)
+			s.SetIgnore(ipv6stream.FieldAccountID)
 		}
 	}))
 	return u
@@ -436,145 +436,145 @@ func (u *Ipv6TrafficStatUpsertOne) UpdateNewValues() *Ipv6TrafficStatUpsertOne {
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //	    OnConflict(sql.ResolveWithIgnore()).
 //	    Exec(ctx)
-func (u *Ipv6TrafficStatUpsertOne) Ignore() *Ipv6TrafficStatUpsertOne {
+func (u *Ipv6StreamUpsertOne) Ignore() *Ipv6StreamUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *Ipv6TrafficStatUpsertOne) DoNothing() *Ipv6TrafficStatUpsertOne {
+func (u *Ipv6StreamUpsertOne) DoNothing() *Ipv6StreamUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the Ipv6TrafficStatCreate.OnConflict
+// Update allows overriding fields `UPDATE` values. See the Ipv6StreamCreate.OnConflict
 // documentation for more info.
-func (u *Ipv6TrafficStatUpsertOne) Update(set func(*Ipv6TrafficStatUpsert)) *Ipv6TrafficStatUpsertOne {
+func (u *Ipv6StreamUpsertOne) Update(set func(*Ipv6StreamUpsert)) *Ipv6StreamUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&Ipv6TrafficStatUpsert{UpdateSet: update})
+		set(&Ipv6StreamUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetInterface sets the "interface" field.
-func (u *Ipv6TrafficStatUpsertOne) SetInterface(v string) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) SetInterface(v string) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetInterface(v)
 	})
 }
 
 // UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertOne) UpdateInterface() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) UpdateInterface() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateInterface()
 	})
 }
 
 // SetConn sets the "conn" field.
-func (u *Ipv6TrafficStatUpsertOne) SetConn(v int) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) SetConn(v int) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetConn(v)
 	})
 }
 
 // AddConn adds v to the "conn" field.
-func (u *Ipv6TrafficStatUpsertOne) AddConn(v int) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) AddConn(v int) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.AddConn(v)
 	})
 }
 
 // UpdateConn sets the "conn" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertOne) UpdateConn() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) UpdateConn() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateConn()
 	})
 }
 
 // ClearConn clears the value of the "conn" field.
-func (u *Ipv6TrafficStatUpsertOne) ClearConn() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) ClearConn() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearConn()
 	})
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (u *Ipv6TrafficStatUpsertOne) SetTotalUpload(v int64) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) SetTotalUpload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetTotalUpload(v)
 	})
 }
 
 // AddTotalUpload adds v to the "total_upload" field.
-func (u *Ipv6TrafficStatUpsertOne) AddTotalUpload(v int64) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) AddTotalUpload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.AddTotalUpload(v)
 	})
 }
 
 // UpdateTotalUpload sets the "total_upload" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertOne) UpdateTotalUpload() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) UpdateTotalUpload() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateTotalUpload()
 	})
 }
 
 // ClearTotalUpload clears the value of the "total_upload" field.
-func (u *Ipv6TrafficStatUpsertOne) ClearTotalUpload() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) ClearTotalUpload() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearTotalUpload()
 	})
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (u *Ipv6TrafficStatUpsertOne) SetTotalDownload(v int64) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) SetTotalDownload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetTotalDownload(v)
 	})
 }
 
 // AddTotalDownload adds v to the "total_download" field.
-func (u *Ipv6TrafficStatUpsertOne) AddTotalDownload(v int64) *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) AddTotalDownload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.AddTotalDownload(v)
 	})
 }
 
 // UpdateTotalDownload sets the "total_download" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertOne) UpdateTotalDownload() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) UpdateTotalDownload() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateTotalDownload()
 	})
 }
 
 // ClearTotalDownload clears the value of the "total_download" field.
-func (u *Ipv6TrafficStatUpsertOne) ClearTotalDownload() *Ipv6TrafficStatUpsertOne {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertOne) ClearTotalDownload() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearTotalDownload()
 	})
 }
 
 // Exec executes the query.
-func (u *Ipv6TrafficStatUpsertOne) Exec(ctx context.Context) error {
+func (u *Ipv6StreamUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for Ipv6TrafficStatCreate.OnConflict")
+		return errors.New("ent: missing options for Ipv6StreamCreate.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *Ipv6TrafficStatUpsertOne) ExecX(ctx context.Context) {
+func (u *Ipv6StreamUpsertOne) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // Exec executes the UPSERT query and returns the inserted/updated ID.
-func (u *Ipv6TrafficStatUpsertOne) ID(ctx context.Context) (id uint64, err error) {
+func (u *Ipv6StreamUpsertOne) ID(ctx context.Context) (id uint64, err error) {
 	node, err := u.create.Save(ctx)
 	if err != nil {
 		return id, err
@@ -583,7 +583,7 @@ func (u *Ipv6TrafficStatUpsertOne) ID(ctx context.Context) (id uint64, err error
 }
 
 // IDX is like ID, but panics if an error occurs.
-func (u *Ipv6TrafficStatUpsertOne) IDX(ctx context.Context) uint64 {
+func (u *Ipv6StreamUpsertOne) IDX(ctx context.Context) uint64 {
 	id, err := u.ID(ctx)
 	if err != nil {
 		panic(err)
@@ -591,28 +591,28 @@ func (u *Ipv6TrafficStatUpsertOne) IDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Ipv6TrafficStatCreateBulk is the builder for creating many Ipv6TrafficStat entities in bulk.
-type Ipv6TrafficStatCreateBulk struct {
+// Ipv6StreamCreateBulk is the builder for creating many Ipv6Stream entities in bulk.
+type Ipv6StreamCreateBulk struct {
 	config
 	err      error
-	builders []*Ipv6TrafficStatCreate
+	builders []*Ipv6StreamCreate
 	conflict []sql.ConflictOption
 }
 
-// Save creates the Ipv6TrafficStat entities in the database.
-func (_c *Ipv6TrafficStatCreateBulk) Save(ctx context.Context) ([]*Ipv6TrafficStat, error) {
+// Save creates the Ipv6Stream entities in the database.
+func (_c *Ipv6StreamCreateBulk) Save(ctx context.Context) ([]*Ipv6Stream, error) {
 	if _c.err != nil {
 		return nil, _c.err
 	}
 	specs := make([]*sqlgraph.CreateSpec, len(_c.builders))
-	nodes := make([]*Ipv6TrafficStat, len(_c.builders))
+	nodes := make([]*Ipv6Stream, len(_c.builders))
 	mutators := make([]Mutator, len(_c.builders))
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
 			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
-				mutation, ok := m.(*Ipv6TrafficStatMutation)
+				mutation, ok := m.(*Ipv6StreamMutation)
 				if !ok {
 					return nil, fmt.Errorf("unexpected mutation type %T", m)
 				}
@@ -660,7 +660,7 @@ func (_c *Ipv6TrafficStatCreateBulk) Save(ctx context.Context) ([]*Ipv6TrafficSt
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_c *Ipv6TrafficStatCreateBulk) SaveX(ctx context.Context) []*Ipv6TrafficStat {
+func (_c *Ipv6StreamCreateBulk) SaveX(ctx context.Context) []*Ipv6Stream {
 	v, err := _c.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -669,13 +669,13 @@ func (_c *Ipv6TrafficStatCreateBulk) SaveX(ctx context.Context) []*Ipv6TrafficSt
 }
 
 // Exec executes the query.
-func (_c *Ipv6TrafficStatCreateBulk) Exec(ctx context.Context) error {
+func (_c *Ipv6StreamCreateBulk) Exec(ctx context.Context) error {
 	_, err := _c.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_c *Ipv6TrafficStatCreateBulk) ExecX(ctx context.Context) {
+func (_c *Ipv6StreamCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
 		panic(err)
 	}
@@ -684,7 +684,7 @@ func (_c *Ipv6TrafficStatCreateBulk) ExecX(ctx context.Context) {
 // OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
 // of the `INSERT` statement. For example:
 //
-//	client.Ipv6TrafficStat.CreateBulk(builders...).
+//	client.Ipv6Stream.CreateBulk(builders...).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -692,13 +692,13 @@ func (_c *Ipv6TrafficStatCreateBulk) ExecX(ctx context.Context) {
 //		).
 //		// Override some of the fields with custom
 //		// update values.
-//		Update(func(u *ent.Ipv6TrafficStatUpsert) {
+//		Update(func(u *ent.Ipv6StreamUpsert) {
 //			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
-func (_c *Ipv6TrafficStatCreateBulk) OnConflict(opts ...sql.ConflictOption) *Ipv6TrafficStatUpsertBulk {
+func (_c *Ipv6StreamCreateBulk) OnConflict(opts ...sql.ConflictOption) *Ipv6StreamUpsertBulk {
 	_c.conflict = opts
-	return &Ipv6TrafficStatUpsertBulk{
+	return &Ipv6StreamUpsertBulk{
 		create: _c,
 	}
 }
@@ -706,48 +706,48 @@ func (_c *Ipv6TrafficStatCreateBulk) OnConflict(opts ...sql.ConflictOption) *Ipv
 // OnConflictColumns calls `OnConflict` and configures the columns
 // as conflict target. Using this option is equivalent to using:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //		OnConflict(sql.ConflictColumns(columns...)).
 //		Exec(ctx)
-func (_c *Ipv6TrafficStatCreateBulk) OnConflictColumns(columns ...string) *Ipv6TrafficStatUpsertBulk {
+func (_c *Ipv6StreamCreateBulk) OnConflictColumns(columns ...string) *Ipv6StreamUpsertBulk {
 	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
-	return &Ipv6TrafficStatUpsertBulk{
+	return &Ipv6StreamUpsertBulk{
 		create: _c,
 	}
 }
 
-// Ipv6TrafficStatUpsertBulk is the builder for "upsert"-ing
-// a bulk of Ipv6TrafficStat nodes.
-type Ipv6TrafficStatUpsertBulk struct {
-	create *Ipv6TrafficStatCreateBulk
+// Ipv6StreamUpsertBulk is the builder for "upsert"-ing
+// a bulk of Ipv6Stream nodes.
+type Ipv6StreamUpsertBulk struct {
+	create *Ipv6StreamCreateBulk
 }
 
 // UpdateNewValues updates the mutable fields using the new values that
 // were set on create. Using this option is equivalent to using:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //		OnConflict(
 //			sql.ResolveWithNewValues(),
 //			sql.ResolveWith(func(u *sql.UpdateSet) {
-//				u.SetIgnore(ipv6trafficstat.FieldID)
+//				u.SetIgnore(ipv6stream.FieldID)
 //			}),
 //		).
 //		Exec(ctx)
-func (u *Ipv6TrafficStatUpsertBulk) UpdateNewValues() *Ipv6TrafficStatUpsertBulk {
+func (u *Ipv6StreamUpsertBulk) UpdateNewValues() *Ipv6StreamUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
-				s.SetIgnore(ipv6trafficstat.FieldID)
+				s.SetIgnore(ipv6stream.FieldID)
 			}
 			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(ipv6trafficstat.FieldCreatedAt)
+				s.SetIgnore(ipv6stream.FieldCreatedAt)
 			}
 			if _, exists := b.mutation.UpdatedAt(); exists {
-				s.SetIgnore(ipv6trafficstat.FieldUpdatedAt)
+				s.SetIgnore(ipv6stream.FieldUpdatedAt)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
-				s.SetIgnore(ipv6trafficstat.FieldAccountID)
+				s.SetIgnore(ipv6stream.FieldAccountID)
 			}
 		}
 	}))
@@ -757,146 +757,146 @@ func (u *Ipv6TrafficStatUpsertBulk) UpdateNewValues() *Ipv6TrafficStatUpsertBulk
 // Ignore sets each column to itself in case of conflict.
 // Using this option is equivalent to using:
 //
-//	client.Ipv6TrafficStat.Create().
+//	client.Ipv6Stream.Create().
 //		OnConflict(sql.ResolveWithIgnore()).
 //		Exec(ctx)
-func (u *Ipv6TrafficStatUpsertBulk) Ignore() *Ipv6TrafficStatUpsertBulk {
+func (u *Ipv6StreamUpsertBulk) Ignore() *Ipv6StreamUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
 	return u
 }
 
 // DoNothing configures the conflict_action to `DO NOTHING`.
 // Supported only by SQLite and PostgreSQL.
-func (u *Ipv6TrafficStatUpsertBulk) DoNothing() *Ipv6TrafficStatUpsertBulk {
+func (u *Ipv6StreamUpsertBulk) DoNothing() *Ipv6StreamUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.DoNothing())
 	return u
 }
 
-// Update allows overriding fields `UPDATE` values. See the Ipv6TrafficStatCreateBulk.OnConflict
+// Update allows overriding fields `UPDATE` values. See the Ipv6StreamCreateBulk.OnConflict
 // documentation for more info.
-func (u *Ipv6TrafficStatUpsertBulk) Update(set func(*Ipv6TrafficStatUpsert)) *Ipv6TrafficStatUpsertBulk {
+func (u *Ipv6StreamUpsertBulk) Update(set func(*Ipv6StreamUpsert)) *Ipv6StreamUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
-		set(&Ipv6TrafficStatUpsert{UpdateSet: update})
+		set(&Ipv6StreamUpsert{UpdateSet: update})
 	}))
 	return u
 }
 
 // SetInterface sets the "interface" field.
-func (u *Ipv6TrafficStatUpsertBulk) SetInterface(v string) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) SetInterface(v string) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetInterface(v)
 	})
 }
 
 // UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertBulk) UpdateInterface() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) UpdateInterface() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateInterface()
 	})
 }
 
 // SetConn sets the "conn" field.
-func (u *Ipv6TrafficStatUpsertBulk) SetConn(v int) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) SetConn(v int) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetConn(v)
 	})
 }
 
 // AddConn adds v to the "conn" field.
-func (u *Ipv6TrafficStatUpsertBulk) AddConn(v int) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) AddConn(v int) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.AddConn(v)
 	})
 }
 
 // UpdateConn sets the "conn" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertBulk) UpdateConn() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) UpdateConn() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateConn()
 	})
 }
 
 // ClearConn clears the value of the "conn" field.
-func (u *Ipv6TrafficStatUpsertBulk) ClearConn() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) ClearConn() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearConn()
 	})
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (u *Ipv6TrafficStatUpsertBulk) SetTotalUpload(v int64) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) SetTotalUpload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetTotalUpload(v)
 	})
 }
 
 // AddTotalUpload adds v to the "total_upload" field.
-func (u *Ipv6TrafficStatUpsertBulk) AddTotalUpload(v int64) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) AddTotalUpload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.AddTotalUpload(v)
 	})
 }
 
 // UpdateTotalUpload sets the "total_upload" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertBulk) UpdateTotalUpload() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) UpdateTotalUpload() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateTotalUpload()
 	})
 }
 
 // ClearTotalUpload clears the value of the "total_upload" field.
-func (u *Ipv6TrafficStatUpsertBulk) ClearTotalUpload() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) ClearTotalUpload() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearTotalUpload()
 	})
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (u *Ipv6TrafficStatUpsertBulk) SetTotalDownload(v int64) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) SetTotalDownload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.SetTotalDownload(v)
 	})
 }
 
 // AddTotalDownload adds v to the "total_download" field.
-func (u *Ipv6TrafficStatUpsertBulk) AddTotalDownload(v int64) *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) AddTotalDownload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.AddTotalDownload(v)
 	})
 }
 
 // UpdateTotalDownload sets the "total_download" field to the value that was provided on create.
-func (u *Ipv6TrafficStatUpsertBulk) UpdateTotalDownload() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) UpdateTotalDownload() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateTotalDownload()
 	})
 }
 
 // ClearTotalDownload clears the value of the "total_download" field.
-func (u *Ipv6TrafficStatUpsertBulk) ClearTotalDownload() *Ipv6TrafficStatUpsertBulk {
-	return u.Update(func(s *Ipv6TrafficStatUpsert) {
+func (u *Ipv6StreamUpsertBulk) ClearTotalDownload() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearTotalDownload()
 	})
 }
 
 // Exec executes the query.
-func (u *Ipv6TrafficStatUpsertBulk) Exec(ctx context.Context) error {
+func (u *Ipv6StreamUpsertBulk) Exec(ctx context.Context) error {
 	if u.create.err != nil {
 		return u.create.err
 	}
 	for i, b := range u.create.builders {
 		if len(b.conflict) != 0 {
-			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the Ipv6TrafficStatCreateBulk instead", i)
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the Ipv6StreamCreateBulk instead", i)
 		}
 	}
 	if len(u.create.conflict) == 0 {
-		return errors.New("ent: missing options for Ipv6TrafficStatCreateBulk.OnConflict")
+		return errors.New("ent: missing options for Ipv6StreamCreateBulk.OnConflict")
 	}
 	return u.create.Exec(ctx)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (u *Ipv6TrafficStatUpsertBulk) ExecX(ctx context.Context) {
+func (u *Ipv6StreamUpsertBulk) ExecX(ctx context.Context) {
 	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}

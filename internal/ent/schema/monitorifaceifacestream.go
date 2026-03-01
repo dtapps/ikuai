@@ -10,29 +10,29 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// Ipv6TrafficStat holds the schema definition for the Ipv6TrafficStat entity.
-type Ipv6TrafficStat struct {
+// MonitorIfaceIfaceStream holds the schema definition for the MonitorIfaceIfaceStream entity.
+type MonitorIfaceIfaceStream struct {
 	ent.Schema
 }
 
-// Annotations of the Ipv6TrafficStat.
-func (Ipv6TrafficStat) Annotations() []schema.Annotation {
+// Annotations of the MonitorIfaceIfaceStream.
+func (MonitorIfaceIfaceStream) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "ipv6_traffic_stat"},
-		schema.Comment("线路监控 IPv6线路详情"),
+		entsql.Annotation{Table: "monitor_iface_iface_stream"},
+		schema.Comment("监控中心 线路监控 线路监控"),
 		entsql.WithComments(true),
 	}
 }
 
-// Mixin of the Ipv6TrafficStat.
-func (Ipv6TrafficStat) Mixin() []ent.Mixin {
+// Mixin of the MonitorIfaceIfaceStream.
+func (MonitorIfaceIfaceStream) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		schemamixin.AtMixin{},
 	}
 }
 
-// Fields of the Ipv6TrafficStat.
-func (Ipv6TrafficStat) Fields() []ent.Field {
+// Fields of the MonitorIfaceIfaceStream.
+func (MonitorIfaceIfaceStream) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("id").
 			StorageKey("id"). // 用 id 覆盖 框架的 id
@@ -51,26 +51,30 @@ func (Ipv6TrafficStat) Fields() []ent.Field {
 			NotEmpty().
 			Comment("线路"),
 
-		field.Int("conn").
+		field.String("ip_addr").
+			Optional().
+			Comment("IP地址"),
+
+		field.Int("connect_num").
 			Optional().
 			Comment("连接数"),
 
-		field.Int64("total_upload").
+		field.Int64("total_up").
 			Optional().
 			Comment("累计上行"),
 
-		field.Int64("total_download").
+		field.Int64("total_down").
 			Optional().
 			Comment("累计下行"),
 	}
 }
 
-// Edges of the Ipv6TrafficStat.
-func (Ipv6TrafficStat) Edges() []ent.Edge {
+// Edges of the MonitorIfaceIfaceStream.
+func (MonitorIfaceIfaceStream) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> Ipv6TrafficStat
+		// 一对多 Account -> MonitorIfaceIfaceStream
 		edge.From("account", Account.Type).
-			Ref("ipv6_traffic_stats").
+			Ref("monitor_iface_iface_streams").
 			Field("account_id").
 			Unique().
 			Required().

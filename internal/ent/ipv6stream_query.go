@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/interfacetrafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/predicate"
 	"math"
 
@@ -16,13 +16,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// InterfaceTrafficStatQuery is the builder for querying InterfaceTrafficStat entities.
-type InterfaceTrafficStatQuery struct {
+// Ipv6StreamQuery is the builder for querying Ipv6Stream entities.
+type Ipv6StreamQuery struct {
 	config
 	ctx         *QueryContext
-	order       []interfacetrafficstat.OrderOption
+	order       []ipv6stream.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.InterfaceTrafficStat
+	predicates  []predicate.Ipv6Stream
 	withAccount *AccountQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -30,39 +30,39 @@ type InterfaceTrafficStatQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the InterfaceTrafficStatQuery builder.
-func (_q *InterfaceTrafficStatQuery) Where(ps ...predicate.InterfaceTrafficStat) *InterfaceTrafficStatQuery {
+// Where adds a new predicate for the Ipv6StreamQuery builder.
+func (_q *Ipv6StreamQuery) Where(ps ...predicate.Ipv6Stream) *Ipv6StreamQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *InterfaceTrafficStatQuery) Limit(limit int) *InterfaceTrafficStatQuery {
+func (_q *Ipv6StreamQuery) Limit(limit int) *Ipv6StreamQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *InterfaceTrafficStatQuery) Offset(offset int) *InterfaceTrafficStatQuery {
+func (_q *Ipv6StreamQuery) Offset(offset int) *Ipv6StreamQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *InterfaceTrafficStatQuery) Unique(unique bool) *InterfaceTrafficStatQuery {
+func (_q *Ipv6StreamQuery) Unique(unique bool) *Ipv6StreamQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *InterfaceTrafficStatQuery) Order(o ...interfacetrafficstat.OrderOption) *InterfaceTrafficStatQuery {
+func (_q *Ipv6StreamQuery) Order(o ...ipv6stream.OrderOption) *Ipv6StreamQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryAccount chains the current query on the "account" edge.
-func (_q *InterfaceTrafficStatQuery) QueryAccount() *AccountQuery {
+func (_q *Ipv6StreamQuery) QueryAccount() *AccountQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -73,9 +73,9 @@ func (_q *InterfaceTrafficStatQuery) QueryAccount() *AccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(interfacetrafficstat.Table, interfacetrafficstat.FieldID, selector),
+			sqlgraph.From(ipv6stream.Table, ipv6stream.FieldID, selector),
 			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, interfacetrafficstat.AccountTable, interfacetrafficstat.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, ipv6stream.AccountTable, ipv6stream.AccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -83,21 +83,21 @@ func (_q *InterfaceTrafficStatQuery) QueryAccount() *AccountQuery {
 	return query
 }
 
-// First returns the first InterfaceTrafficStat entity from the query.
-// Returns a *NotFoundError when no InterfaceTrafficStat was found.
-func (_q *InterfaceTrafficStatQuery) First(ctx context.Context) (*InterfaceTrafficStat, error) {
+// First returns the first Ipv6Stream entity from the query.
+// Returns a *NotFoundError when no Ipv6Stream was found.
+func (_q *Ipv6StreamQuery) First(ctx context.Context) (*Ipv6Stream, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{interfacetrafficstat.Label}
+		return nil, &NotFoundError{ipv6stream.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) FirstX(ctx context.Context) *InterfaceTrafficStat {
+func (_q *Ipv6StreamQuery) FirstX(ctx context.Context) *Ipv6Stream {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -105,22 +105,22 @@ func (_q *InterfaceTrafficStatQuery) FirstX(ctx context.Context) *InterfaceTraff
 	return node
 }
 
-// FirstID returns the first InterfaceTrafficStat ID from the query.
-// Returns a *NotFoundError when no InterfaceTrafficStat ID was found.
-func (_q *InterfaceTrafficStatQuery) FirstID(ctx context.Context) (id uint64, err error) {
+// FirstID returns the first Ipv6Stream ID from the query.
+// Returns a *NotFoundError when no Ipv6Stream ID was found.
+func (_q *Ipv6StreamQuery) FirstID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{interfacetrafficstat.Label}
+		err = &NotFoundError{ipv6stream.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) FirstIDX(ctx context.Context) uint64 {
+func (_q *Ipv6StreamQuery) FirstIDX(ctx context.Context) uint64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -128,10 +128,10 @@ func (_q *InterfaceTrafficStatQuery) FirstIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Only returns a single InterfaceTrafficStat entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one InterfaceTrafficStat entity is found.
-// Returns a *NotFoundError when no InterfaceTrafficStat entities are found.
-func (_q *InterfaceTrafficStatQuery) Only(ctx context.Context) (*InterfaceTrafficStat, error) {
+// Only returns a single Ipv6Stream entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one Ipv6Stream entity is found.
+// Returns a *NotFoundError when no Ipv6Stream entities are found.
+func (_q *Ipv6StreamQuery) Only(ctx context.Context) (*Ipv6Stream, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -140,14 +140,14 @@ func (_q *InterfaceTrafficStatQuery) Only(ctx context.Context) (*InterfaceTraffi
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{interfacetrafficstat.Label}
+		return nil, &NotFoundError{ipv6stream.Label}
 	default:
-		return nil, &NotSingularError{interfacetrafficstat.Label}
+		return nil, &NotSingularError{ipv6stream.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) OnlyX(ctx context.Context) *InterfaceTrafficStat {
+func (_q *Ipv6StreamQuery) OnlyX(ctx context.Context) *Ipv6Stream {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -155,10 +155,10 @@ func (_q *InterfaceTrafficStatQuery) OnlyX(ctx context.Context) *InterfaceTraffi
 	return node
 }
 
-// OnlyID is like Only, but returns the only InterfaceTrafficStat ID in the query.
-// Returns a *NotSingularError when more than one InterfaceTrafficStat ID is found.
+// OnlyID is like Only, but returns the only Ipv6Stream ID in the query.
+// Returns a *NotSingularError when more than one Ipv6Stream ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *InterfaceTrafficStatQuery) OnlyID(ctx context.Context) (id uint64, err error) {
+func (_q *Ipv6StreamQuery) OnlyID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -167,15 +167,15 @@ func (_q *InterfaceTrafficStatQuery) OnlyID(ctx context.Context) (id uint64, err
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{interfacetrafficstat.Label}
+		err = &NotFoundError{ipv6stream.Label}
 	default:
-		err = &NotSingularError{interfacetrafficstat.Label}
+		err = &NotSingularError{ipv6stream.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) OnlyIDX(ctx context.Context) uint64 {
+func (_q *Ipv6StreamQuery) OnlyIDX(ctx context.Context) uint64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -183,18 +183,18 @@ func (_q *InterfaceTrafficStatQuery) OnlyIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// All executes the query and returns a list of InterfaceTrafficStats.
-func (_q *InterfaceTrafficStatQuery) All(ctx context.Context) ([]*InterfaceTrafficStat, error) {
+// All executes the query and returns a list of Ipv6Streams.
+func (_q *Ipv6StreamQuery) All(ctx context.Context) ([]*Ipv6Stream, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*InterfaceTrafficStat, *InterfaceTrafficStatQuery]()
-	return withInterceptors[[]*InterfaceTrafficStat](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*Ipv6Stream, *Ipv6StreamQuery]()
+	return withInterceptors[[]*Ipv6Stream](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) AllX(ctx context.Context) []*InterfaceTrafficStat {
+func (_q *Ipv6StreamQuery) AllX(ctx context.Context) []*Ipv6Stream {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -202,20 +202,20 @@ func (_q *InterfaceTrafficStatQuery) AllX(ctx context.Context) []*InterfaceTraff
 	return nodes
 }
 
-// IDs executes the query and returns a list of InterfaceTrafficStat IDs.
-func (_q *InterfaceTrafficStatQuery) IDs(ctx context.Context) (ids []uint64, err error) {
+// IDs executes the query and returns a list of Ipv6Stream IDs.
+func (_q *Ipv6StreamQuery) IDs(ctx context.Context) (ids []uint64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(interfacetrafficstat.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(ipv6stream.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) IDsX(ctx context.Context) []uint64 {
+func (_q *Ipv6StreamQuery) IDsX(ctx context.Context) []uint64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -224,16 +224,16 @@ func (_q *InterfaceTrafficStatQuery) IDsX(ctx context.Context) []uint64 {
 }
 
 // Count returns the count of the given query.
-func (_q *InterfaceTrafficStatQuery) Count(ctx context.Context) (int, error) {
+func (_q *Ipv6StreamQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*InterfaceTrafficStatQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*Ipv6StreamQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) CountX(ctx context.Context) int {
+func (_q *Ipv6StreamQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -242,7 +242,7 @@ func (_q *InterfaceTrafficStatQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *InterfaceTrafficStatQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *Ipv6StreamQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -255,7 +255,7 @@ func (_q *InterfaceTrafficStatQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *InterfaceTrafficStatQuery) ExistX(ctx context.Context) bool {
+func (_q *Ipv6StreamQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -263,18 +263,18 @@ func (_q *InterfaceTrafficStatQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the InterfaceTrafficStatQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the Ipv6StreamQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *InterfaceTrafficStatQuery) Clone() *InterfaceTrafficStatQuery {
+func (_q *Ipv6StreamQuery) Clone() *Ipv6StreamQuery {
 	if _q == nil {
 		return nil
 	}
-	return &InterfaceTrafficStatQuery{
+	return &Ipv6StreamQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]interfacetrafficstat.OrderOption{}, _q.order...),
+		order:       append([]ipv6stream.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.InterfaceTrafficStat{}, _q.predicates...),
+		predicates:  append([]predicate.Ipv6Stream{}, _q.predicates...),
 		withAccount: _q.withAccount.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -285,7 +285,7 @@ func (_q *InterfaceTrafficStatQuery) Clone() *InterfaceTrafficStatQuery {
 
 // WithAccount tells the query-builder to eager-load the nodes that are connected to
 // the "account" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *InterfaceTrafficStatQuery) WithAccount(opts ...func(*AccountQuery)) *InterfaceTrafficStatQuery {
+func (_q *Ipv6StreamQuery) WithAccount(opts ...func(*AccountQuery)) *Ipv6StreamQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -304,15 +304,15 @@ func (_q *InterfaceTrafficStatQuery) WithAccount(opts ...func(*AccountQuery)) *I
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.InterfaceTrafficStat.Query().
-//		GroupBy(interfacetrafficstat.FieldCreatedAt).
+//	client.Ipv6Stream.Query().
+//		GroupBy(ipv6stream.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *InterfaceTrafficStatQuery) GroupBy(field string, fields ...string) *InterfaceTrafficStatGroupBy {
+func (_q *Ipv6StreamQuery) GroupBy(field string, fields ...string) *Ipv6StreamGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &InterfaceTrafficStatGroupBy{build: _q}
+	grbuild := &Ipv6StreamGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = interfacetrafficstat.Label
+	grbuild.label = ipv6stream.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -326,23 +326,23 @@ func (_q *InterfaceTrafficStatQuery) GroupBy(field string, fields ...string) *In
 //		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.InterfaceTrafficStat.Query().
-//		Select(interfacetrafficstat.FieldCreatedAt).
+//	client.Ipv6Stream.Query().
+//		Select(ipv6stream.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *InterfaceTrafficStatQuery) Select(fields ...string) *InterfaceTrafficStatSelect {
+func (_q *Ipv6StreamQuery) Select(fields ...string) *Ipv6StreamSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &InterfaceTrafficStatSelect{InterfaceTrafficStatQuery: _q}
-	sbuild.label = interfacetrafficstat.Label
+	sbuild := &Ipv6StreamSelect{Ipv6StreamQuery: _q}
+	sbuild.label = ipv6stream.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a InterfaceTrafficStatSelect configured with the given aggregations.
-func (_q *InterfaceTrafficStatQuery) Aggregate(fns ...AggregateFunc) *InterfaceTrafficStatSelect {
+// Aggregate returns a Ipv6StreamSelect configured with the given aggregations.
+func (_q *Ipv6StreamQuery) Aggregate(fns ...AggregateFunc) *Ipv6StreamSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *InterfaceTrafficStatQuery) prepareQuery(ctx context.Context) error {
+func (_q *Ipv6StreamQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +354,7 @@ func (_q *InterfaceTrafficStatQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !interfacetrafficstat.ValidColumn(f) {
+		if !ipv6stream.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,19 +368,19 @@ func (_q *InterfaceTrafficStatQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *InterfaceTrafficStatQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*InterfaceTrafficStat, error) {
+func (_q *Ipv6StreamQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Ipv6Stream, error) {
 	var (
-		nodes       = []*InterfaceTrafficStat{}
+		nodes       = []*Ipv6Stream{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withAccount != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*InterfaceTrafficStat).scanValues(nil, columns)
+		return (*Ipv6Stream).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &InterfaceTrafficStat{config: _q.config}
+		node := &Ipv6Stream{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -399,16 +399,16 @@ func (_q *InterfaceTrafficStatQuery) sqlAll(ctx context.Context, hooks ...queryH
 	}
 	if query := _q.withAccount; query != nil {
 		if err := _q.loadAccount(ctx, query, nodes, nil,
-			func(n *InterfaceTrafficStat, e *Account) { n.Edges.Account = e }); err != nil {
+			func(n *Ipv6Stream, e *Account) { n.Edges.Account = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *InterfaceTrafficStatQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*InterfaceTrafficStat, init func(*InterfaceTrafficStat), assign func(*InterfaceTrafficStat, *Account)) error {
+func (_q *Ipv6StreamQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*Ipv6Stream, init func(*Ipv6Stream), assign func(*Ipv6Stream, *Account)) error {
 	ids := make([]uint64, 0, len(nodes))
-	nodeids := make(map[uint64][]*InterfaceTrafficStat)
+	nodeids := make(map[uint64][]*Ipv6Stream)
 	for i := range nodes {
 		fk := nodes[i].AccountID
 		if _, ok := nodeids[fk]; !ok {
@@ -436,7 +436,7 @@ func (_q *InterfaceTrafficStatQuery) loadAccount(ctx context.Context, query *Acc
 	return nil
 }
 
-func (_q *InterfaceTrafficStatQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *Ipv6StreamQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +448,8 @@ func (_q *InterfaceTrafficStatQuery) sqlCount(ctx context.Context) (int, error) 
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *InterfaceTrafficStatQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(interfacetrafficstat.Table, interfacetrafficstat.Columns, sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64))
+func (_q *Ipv6StreamQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(ipv6stream.Table, ipv6stream.Columns, sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +458,14 @@ func (_q *InterfaceTrafficStatQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, interfacetrafficstat.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, ipv6stream.FieldID)
 		for i := range fields {
-			if fields[i] != interfacetrafficstat.FieldID {
+			if fields[i] != ipv6stream.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withAccount != nil {
-			_spec.Node.AddColumnOnce(interfacetrafficstat.FieldAccountID)
+			_spec.Node.AddColumnOnce(ipv6stream.FieldAccountID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +491,12 @@ func (_q *InterfaceTrafficStatQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *InterfaceTrafficStatQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *Ipv6StreamQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(interfacetrafficstat.Table)
+	t1 := builder.Table(ipv6stream.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = interfacetrafficstat.Columns
+		columns = ipv6stream.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -527,33 +527,33 @@ func (_q *InterfaceTrafficStatQuery) sqlQuery(ctx context.Context) *sql.Selector
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *InterfaceTrafficStatQuery) Modify(modifiers ...func(s *sql.Selector)) *InterfaceTrafficStatSelect {
+func (_q *Ipv6StreamQuery) Modify(modifiers ...func(s *sql.Selector)) *Ipv6StreamSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// InterfaceTrafficStatGroupBy is the group-by builder for InterfaceTrafficStat entities.
-type InterfaceTrafficStatGroupBy struct {
+// Ipv6StreamGroupBy is the group-by builder for Ipv6Stream entities.
+type Ipv6StreamGroupBy struct {
 	selector
-	build *InterfaceTrafficStatQuery
+	build *Ipv6StreamQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *InterfaceTrafficStatGroupBy) Aggregate(fns ...AggregateFunc) *InterfaceTrafficStatGroupBy {
+func (_g *Ipv6StreamGroupBy) Aggregate(fns ...AggregateFunc) *Ipv6StreamGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *InterfaceTrafficStatGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *Ipv6StreamGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*InterfaceTrafficStatQuery, *InterfaceTrafficStatGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*Ipv6StreamQuery, *Ipv6StreamGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *InterfaceTrafficStatGroupBy) sqlScan(ctx context.Context, root *InterfaceTrafficStatQuery, v any) error {
+func (_g *Ipv6StreamGroupBy) sqlScan(ctx context.Context, root *Ipv6StreamQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -580,28 +580,28 @@ func (_g *InterfaceTrafficStatGroupBy) sqlScan(ctx context.Context, root *Interf
 	return sql.ScanSlice(rows, v)
 }
 
-// InterfaceTrafficStatSelect is the builder for selecting fields of InterfaceTrafficStat entities.
-type InterfaceTrafficStatSelect struct {
-	*InterfaceTrafficStatQuery
+// Ipv6StreamSelect is the builder for selecting fields of Ipv6Stream entities.
+type Ipv6StreamSelect struct {
+	*Ipv6StreamQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *InterfaceTrafficStatSelect) Aggregate(fns ...AggregateFunc) *InterfaceTrafficStatSelect {
+func (_s *Ipv6StreamSelect) Aggregate(fns ...AggregateFunc) *Ipv6StreamSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *InterfaceTrafficStatSelect) Scan(ctx context.Context, v any) error {
+func (_s *Ipv6StreamSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*InterfaceTrafficStatQuery, *InterfaceTrafficStatSelect](ctx, _s.InterfaceTrafficStatQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*Ipv6StreamQuery, *Ipv6StreamSelect](ctx, _s.Ipv6StreamQuery, _s, _s.inters, v)
 }
 
-func (_s *InterfaceTrafficStatSelect) sqlScan(ctx context.Context, root *InterfaceTrafficStatQuery, v any) error {
+func (_s *Ipv6StreamSelect) sqlScan(ctx context.Context, root *Ipv6StreamQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -623,7 +623,7 @@ func (_s *InterfaceTrafficStatSelect) sqlScan(ctx context.Context, root *Interfa
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *InterfaceTrafficStatSelect) Modify(modifiers ...func(s *sql.Selector)) *InterfaceTrafficStatSelect {
+func (_s *Ipv6StreamSelect) Modify(modifiers ...func(s *sql.Selector)) *Ipv6StreamSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

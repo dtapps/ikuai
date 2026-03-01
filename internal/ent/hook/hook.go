@@ -32,28 +32,16 @@ func (f HomepageWanStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.HomepageWanStatMutation", m)
 }
 
-// The InterfaceTrafficStatFunc type is an adapter to allow the use of ordinary
-// function as InterfaceTrafficStat mutator.
-type InterfaceTrafficStatFunc func(context.Context, *ent.InterfaceTrafficStatMutation) (ent.Value, error)
+// The Ipv6StreamFunc type is an adapter to allow the use of ordinary
+// function as Ipv6Stream mutator.
+type Ipv6StreamFunc func(context.Context, *ent.Ipv6StreamMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f InterfaceTrafficStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.InterfaceTrafficStatMutation); ok {
+func (f Ipv6StreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.Ipv6StreamMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InterfaceTrafficStatMutation", m)
-}
-
-// The Ipv6TrafficStatFunc type is an adapter to allow the use of ordinary
-// function as Ipv6TrafficStat mutator.
-type Ipv6TrafficStatFunc func(context.Context, *ent.Ipv6TrafficStatMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f Ipv6TrafficStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.Ipv6TrafficStatMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.Ipv6TrafficStatMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.Ipv6StreamMutation", m)
 }
 
 // The MonitorAppFlowProto3ListFunc type is an adapter to allow the use of ordinary
@@ -66,6 +54,18 @@ func (f MonitorAppFlowProto3ListFunc) Mutate(ctx context.Context, m ent.Mutation
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorAppFlowProto3ListMutation", m)
+}
+
+// The MonitorIfaceIfaceStreamFunc type is an adapter to allow the use of ordinary
+// function as MonitorIfaceIfaceStream mutator.
+type MonitorIfaceIfaceStreamFunc func(context.Context, *ent.MonitorIfaceIfaceStreamMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorIfaceIfaceStreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorIfaceIfaceStreamMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorIfaceIfaceStreamMutation", m)
 }
 
 // The MonitorSystemConnNumFunc type is an adapter to allow the use of ordinary

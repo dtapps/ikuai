@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/interfacetrafficstat"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
@@ -30,15 +30,15 @@ type AccountQuery struct {
 	inters                             []Interceptor
 	predicates                         []predicate.Account
 	withHomepageWanStats               *HomepageWanStatQuery
-	withInterfaceTrafficStats          *InterfaceTrafficStatQuery
-	withIpv6TrafficStats               *Ipv6TrafficStatQuery
+	withMonitorIfaceIfaceStreams       *MonitorIfaceIfaceStreamQuery
+	withIpv6Streams                    *Ipv6StreamQuery
 	withMonitorSystemConnNums          *MonitorSystemConnNumQuery
 	withMonitorSystemOnTerminals       *MonitorSystemOnTerminalQuery
 	withMonitorAppFlowProto3Lists      *MonitorAppFlowProto3ListQuery
 	modifiers                          []func(*sql.Selector)
 	withNamedHomepageWanStats          map[string]*HomepageWanStatQuery
-	withNamedInterfaceTrafficStats     map[string]*InterfaceTrafficStatQuery
-	withNamedIpv6TrafficStats          map[string]*Ipv6TrafficStatQuery
+	withNamedMonitorIfaceIfaceStreams  map[string]*MonitorIfaceIfaceStreamQuery
+	withNamedIpv6Streams               map[string]*Ipv6StreamQuery
 	withNamedMonitorSystemConnNums     map[string]*MonitorSystemConnNumQuery
 	withNamedMonitorSystemOnTerminals  map[string]*MonitorSystemOnTerminalQuery
 	withNamedMonitorAppFlowProto3Lists map[string]*MonitorAppFlowProto3ListQuery
@@ -100,9 +100,9 @@ func (_q *AccountQuery) QueryHomepageWanStats() *HomepageWanStatQuery {
 	return query
 }
 
-// QueryInterfaceTrafficStats chains the current query on the "interface_traffic_stats" edge.
-func (_q *AccountQuery) QueryInterfaceTrafficStats() *InterfaceTrafficStatQuery {
-	query := (&InterfaceTrafficStatClient{config: _q.config}).Query()
+// QueryMonitorIfaceIfaceStreams chains the current query on the "monitor_iface_iface_streams" edge.
+func (_q *AccountQuery) QueryMonitorIfaceIfaceStreams() *MonitorIfaceIfaceStreamQuery {
+	query := (&MonitorIfaceIfaceStreamClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -113,8 +113,8 @@ func (_q *AccountQuery) QueryInterfaceTrafficStats() *InterfaceTrafficStatQuery 
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, selector),
-			sqlgraph.To(interfacetrafficstat.Table, interfacetrafficstat.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.InterfaceTrafficStatsTable, account.InterfaceTrafficStatsColumn),
+			sqlgraph.To(monitorifaceifacestream.Table, monitorifaceifacestream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorIfaceIfaceStreamsTable, account.MonitorIfaceIfaceStreamsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -122,9 +122,9 @@ func (_q *AccountQuery) QueryInterfaceTrafficStats() *InterfaceTrafficStatQuery 
 	return query
 }
 
-// QueryIpv6TrafficStats chains the current query on the "ipv6_traffic_stats" edge.
-func (_q *AccountQuery) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
-	query := (&Ipv6TrafficStatClient{config: _q.config}).Query()
+// QueryIpv6Streams chains the current query on the "ipv6_streams" edge.
+func (_q *AccountQuery) QueryIpv6Streams() *Ipv6StreamQuery {
+	query := (&Ipv6StreamClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -135,8 +135,8 @@ func (_q *AccountQuery) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, selector),
-			sqlgraph.To(ipv6trafficstat.Table, ipv6trafficstat.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.Ipv6TrafficStatsTable, account.Ipv6TrafficStatsColumn),
+			sqlgraph.To(ipv6stream.Table, ipv6stream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.Ipv6StreamsTable, account.Ipv6StreamsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -403,8 +403,8 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		inters:                        append([]Interceptor{}, _q.inters...),
 		predicates:                    append([]predicate.Account{}, _q.predicates...),
 		withHomepageWanStats:          _q.withHomepageWanStats.Clone(),
-		withInterfaceTrafficStats:     _q.withInterfaceTrafficStats.Clone(),
-		withIpv6TrafficStats:          _q.withIpv6TrafficStats.Clone(),
+		withMonitorIfaceIfaceStreams:  _q.withMonitorIfaceIfaceStreams.Clone(),
+		withIpv6Streams:               _q.withIpv6Streams.Clone(),
 		withMonitorSystemConnNums:     _q.withMonitorSystemConnNums.Clone(),
 		withMonitorSystemOnTerminals:  _q.withMonitorSystemOnTerminals.Clone(),
 		withMonitorAppFlowProto3Lists: _q.withMonitorAppFlowProto3Lists.Clone(),
@@ -426,25 +426,25 @@ func (_q *AccountQuery) WithHomepageWanStats(opts ...func(*HomepageWanStatQuery)
 	return _q
 }
 
-// WithInterfaceTrafficStats tells the query-builder to eager-load the nodes that are connected to
-// the "interface_traffic_stats" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithInterfaceTrafficStats(opts ...func(*InterfaceTrafficStatQuery)) *AccountQuery {
-	query := (&InterfaceTrafficStatClient{config: _q.config}).Query()
+// WithMonitorIfaceIfaceStreams tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_iface_iface_streams" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorIfaceIfaceStreams(opts ...func(*MonitorIfaceIfaceStreamQuery)) *AccountQuery {
+	query := (&MonitorIfaceIfaceStreamClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withInterfaceTrafficStats = query
+	_q.withMonitorIfaceIfaceStreams = query
 	return _q
 }
 
-// WithIpv6TrafficStats tells the query-builder to eager-load the nodes that are connected to
-// the "ipv6_traffic_stats" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithIpv6TrafficStats(opts ...func(*Ipv6TrafficStatQuery)) *AccountQuery {
-	query := (&Ipv6TrafficStatClient{config: _q.config}).Query()
+// WithIpv6Streams tells the query-builder to eager-load the nodes that are connected to
+// the "ipv6_streams" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithIpv6Streams(opts ...func(*Ipv6StreamQuery)) *AccountQuery {
+	query := (&Ipv6StreamClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withIpv6TrafficStats = query
+	_q.withIpv6Streams = query
 	return _q
 }
 
@@ -561,8 +561,8 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 		_spec       = _q.querySpec()
 		loadedTypes = [6]bool{
 			_q.withHomepageWanStats != nil,
-			_q.withInterfaceTrafficStats != nil,
-			_q.withIpv6TrafficStats != nil,
+			_q.withMonitorIfaceIfaceStreams != nil,
+			_q.withIpv6Streams != nil,
 			_q.withMonitorSystemConnNums != nil,
 			_q.withMonitorSystemOnTerminals != nil,
 			_q.withMonitorAppFlowProto3Lists != nil,
@@ -601,11 +601,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	if query := _q.withInterfaceTrafficStats; query != nil {
-		if err := _q.loadInterfaceTrafficStats(ctx, query, nodes,
-			func(n *Account) { n.Edges.InterfaceTrafficStats = []*InterfaceTrafficStat{} },
-			func(n *Account, e *InterfaceTrafficStat) {
-				n.Edges.InterfaceTrafficStats = append(n.Edges.InterfaceTrafficStats, e)
+	if query := _q.withMonitorIfaceIfaceStreams; query != nil {
+		if err := _q.loadMonitorIfaceIfaceStreams(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorIfaceIfaceStreams = []*MonitorIfaceIfaceStream{} },
+			func(n *Account, e *MonitorIfaceIfaceStream) {
+				n.Edges.MonitorIfaceIfaceStreams = append(n.Edges.MonitorIfaceIfaceStreams, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -613,11 +613,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	if query := _q.withIpv6TrafficStats; query != nil {
-		if err := _q.loadIpv6TrafficStats(ctx, query, nodes,
-			func(n *Account) { n.Edges.Ipv6TrafficStats = []*Ipv6TrafficStat{} },
-			func(n *Account, e *Ipv6TrafficStat) {
-				n.Edges.Ipv6TrafficStats = append(n.Edges.Ipv6TrafficStats, e)
+	if query := _q.withIpv6Streams; query != nil {
+		if err := _q.loadIpv6Streams(ctx, query, nodes,
+			func(n *Account) { n.Edges.Ipv6Streams = []*Ipv6Stream{} },
+			func(n *Account, e *Ipv6Stream) {
+				n.Edges.Ipv6Streams = append(n.Edges.Ipv6Streams, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -673,11 +673,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedInterfaceTrafficStats {
-		if err := _q.loadInterfaceTrafficStats(ctx, query, nodes,
-			func(n *Account) { n.appendNamedInterfaceTrafficStats(name) },
-			func(n *Account, e *InterfaceTrafficStat) {
-				n.appendNamedInterfaceTrafficStats(name, e)
+	for name, query := range _q.withNamedMonitorIfaceIfaceStreams {
+		if err := _q.loadMonitorIfaceIfaceStreams(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorIfaceIfaceStreams(name) },
+			func(n *Account, e *MonitorIfaceIfaceStream) {
+				n.appendNamedMonitorIfaceIfaceStreams(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -685,11 +685,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedIpv6TrafficStats {
-		if err := _q.loadIpv6TrafficStats(ctx, query, nodes,
-			func(n *Account) { n.appendNamedIpv6TrafficStats(name) },
-			func(n *Account, e *Ipv6TrafficStat) {
-				n.appendNamedIpv6TrafficStats(name, e)
+	for name, query := range _q.withNamedIpv6Streams {
+		if err := _q.loadIpv6Streams(ctx, query, nodes,
+			func(n *Account) { n.appendNamedIpv6Streams(name) },
+			func(n *Account, e *Ipv6Stream) {
+				n.appendNamedIpv6Streams(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -766,7 +766,7 @@ func (_q *AccountQuery) loadHomepageWanStats(ctx context.Context, query *Homepag
 	}
 	return nil
 }
-func (_q *AccountQuery) loadInterfaceTrafficStats(ctx context.Context, query *InterfaceTrafficStatQuery, nodes []*Account, init func(*Account), assign func(*Account, *InterfaceTrafficStat)) error {
+func (_q *AccountQuery) loadMonitorIfaceIfaceStreams(ctx context.Context, query *MonitorIfaceIfaceStreamQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorIfaceIfaceStream)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Account)
 	for i := range nodes {
@@ -777,10 +777,10 @@ func (_q *AccountQuery) loadInterfaceTrafficStats(ctx context.Context, query *In
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(interfacetrafficstat.FieldAccountID)
+		query.ctx.AppendFieldOnce(monitorifaceifacestream.FieldAccountID)
 	}
-	query.Where(predicate.InterfaceTrafficStat(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(account.InterfaceTrafficStatsColumn), fks...))
+	query.Where(predicate.MonitorIfaceIfaceStream(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorIfaceIfaceStreamsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -796,7 +796,7 @@ func (_q *AccountQuery) loadInterfaceTrafficStats(ctx context.Context, query *In
 	}
 	return nil
 }
-func (_q *AccountQuery) loadIpv6TrafficStats(ctx context.Context, query *Ipv6TrafficStatQuery, nodes []*Account, init func(*Account), assign func(*Account, *Ipv6TrafficStat)) error {
+func (_q *AccountQuery) loadIpv6Streams(ctx context.Context, query *Ipv6StreamQuery, nodes []*Account, init func(*Account), assign func(*Account, *Ipv6Stream)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Account)
 	for i := range nodes {
@@ -807,10 +807,10 @@ func (_q *AccountQuery) loadIpv6TrafficStats(ctx context.Context, query *Ipv6Tra
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(ipv6trafficstat.FieldAccountID)
+		query.ctx.AppendFieldOnce(ipv6stream.FieldAccountID)
 	}
-	query.Where(predicate.Ipv6TrafficStat(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(account.Ipv6TrafficStatsColumn), fks...))
+	query.Where(predicate.Ipv6Stream(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.Ipv6StreamsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -1024,31 +1024,31 @@ func (_q *AccountQuery) WithNamedHomepageWanStats(name string, opts ...func(*Hom
 	return _q
 }
 
-// WithNamedInterfaceTrafficStats tells the query-builder to eager-load the nodes that are connected to the "interface_traffic_stats"
+// WithNamedMonitorIfaceIfaceStreams tells the query-builder to eager-load the nodes that are connected to the "monitor_iface_iface_streams"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithNamedInterfaceTrafficStats(name string, opts ...func(*InterfaceTrafficStatQuery)) *AccountQuery {
-	query := (&InterfaceTrafficStatClient{config: _q.config}).Query()
+func (_q *AccountQuery) WithNamedMonitorIfaceIfaceStreams(name string, opts ...func(*MonitorIfaceIfaceStreamQuery)) *AccountQuery {
+	query := (&MonitorIfaceIfaceStreamClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedInterfaceTrafficStats == nil {
-		_q.withNamedInterfaceTrafficStats = make(map[string]*InterfaceTrafficStatQuery)
+	if _q.withNamedMonitorIfaceIfaceStreams == nil {
+		_q.withNamedMonitorIfaceIfaceStreams = make(map[string]*MonitorIfaceIfaceStreamQuery)
 	}
-	_q.withNamedInterfaceTrafficStats[name] = query
+	_q.withNamedMonitorIfaceIfaceStreams[name] = query
 	return _q
 }
 
-// WithNamedIpv6TrafficStats tells the query-builder to eager-load the nodes that are connected to the "ipv6_traffic_stats"
+// WithNamedIpv6Streams tells the query-builder to eager-load the nodes that are connected to the "ipv6_streams"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithNamedIpv6TrafficStats(name string, opts ...func(*Ipv6TrafficStatQuery)) *AccountQuery {
-	query := (&Ipv6TrafficStatClient{config: _q.config}).Query()
+func (_q *AccountQuery) WithNamedIpv6Streams(name string, opts ...func(*Ipv6StreamQuery)) *AccountQuery {
+	query := (&Ipv6StreamClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedIpv6TrafficStats == nil {
-		_q.withNamedIpv6TrafficStats = make(map[string]*Ipv6TrafficStatQuery)
+	if _q.withNamedIpv6Streams == nil {
+		_q.withNamedIpv6Streams = make(map[string]*Ipv6StreamQuery)
 	}
-	_q.withNamedIpv6TrafficStats[name] = query
+	_q.withNamedIpv6Streams[name] = query
 	return _q
 }
 

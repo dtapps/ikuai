@@ -43,9 +43,9 @@ type AccountEdges struct {
 	// 关联的WAN接口
 	HomepageWanStats []*HomepageWanStat `json:"homepage_wan_stats,omitempty"`
 	// 关联的接口流量统计
-	InterfaceTrafficStats []*InterfaceTrafficStat `json:"interface_traffic_stats,omitempty"`
+	MonitorIfaceIfaceStreams []*MonitorIfaceIfaceStream `json:"monitor_iface_iface_streams,omitempty"`
 	// 关联的IPv6流量统计
-	Ipv6TrafficStats []*Ipv6TrafficStat `json:"ipv6_traffic_stats,omitempty"`
+	Ipv6Streams []*Ipv6Stream `json:"ipv6_streams,omitempty"`
 	// 关联的连接数监控
 	MonitorSystemConnNums []*MonitorSystemConnNum `json:"monitor_system_conn_nums,omitempty"`
 	// 关联的在线终端监控
@@ -56,8 +56,8 @@ type AccountEdges struct {
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes                    [6]bool
 	namedHomepageWanStats          map[string][]*HomepageWanStat
-	namedInterfaceTrafficStats     map[string][]*InterfaceTrafficStat
-	namedIpv6TrafficStats          map[string][]*Ipv6TrafficStat
+	namedMonitorIfaceIfaceStreams  map[string][]*MonitorIfaceIfaceStream
+	namedIpv6Streams               map[string][]*Ipv6Stream
 	namedMonitorSystemConnNums     map[string][]*MonitorSystemConnNum
 	namedMonitorSystemOnTerminals  map[string][]*MonitorSystemOnTerminal
 	namedMonitorAppFlowProto3Lists map[string][]*MonitorAppFlowProto3List
@@ -72,22 +72,22 @@ func (e AccountEdges) HomepageWanStatsOrErr() ([]*HomepageWanStat, error) {
 	return nil, &NotLoadedError{edge: "homepage_wan_stats"}
 }
 
-// InterfaceTrafficStatsOrErr returns the InterfaceTrafficStats value or an error if the edge
+// MonitorIfaceIfaceStreamsOrErr returns the MonitorIfaceIfaceStreams value or an error if the edge
 // was not loaded in eager-loading.
-func (e AccountEdges) InterfaceTrafficStatsOrErr() ([]*InterfaceTrafficStat, error) {
+func (e AccountEdges) MonitorIfaceIfaceStreamsOrErr() ([]*MonitorIfaceIfaceStream, error) {
 	if e.loadedTypes[1] {
-		return e.InterfaceTrafficStats, nil
+		return e.MonitorIfaceIfaceStreams, nil
 	}
-	return nil, &NotLoadedError{edge: "interface_traffic_stats"}
+	return nil, &NotLoadedError{edge: "monitor_iface_iface_streams"}
 }
 
-// Ipv6TrafficStatsOrErr returns the Ipv6TrafficStats value or an error if the edge
+// Ipv6StreamsOrErr returns the Ipv6Streams value or an error if the edge
 // was not loaded in eager-loading.
-func (e AccountEdges) Ipv6TrafficStatsOrErr() ([]*Ipv6TrafficStat, error) {
+func (e AccountEdges) Ipv6StreamsOrErr() ([]*Ipv6Stream, error) {
 	if e.loadedTypes[2] {
-		return e.Ipv6TrafficStats, nil
+		return e.Ipv6Streams, nil
 	}
-	return nil, &NotLoadedError{edge: "ipv6_traffic_stats"}
+	return nil, &NotLoadedError{edge: "ipv6_streams"}
 }
 
 // MonitorSystemConnNumsOrErr returns the MonitorSystemConnNums value or an error if the edge
@@ -209,14 +209,14 @@ func (_m *Account) QueryHomepageWanStats() *HomepageWanStatQuery {
 	return NewAccountClient(_m.config).QueryHomepageWanStats(_m)
 }
 
-// QueryInterfaceTrafficStats queries the "interface_traffic_stats" edge of the Account entity.
-func (_m *Account) QueryInterfaceTrafficStats() *InterfaceTrafficStatQuery {
-	return NewAccountClient(_m.config).QueryInterfaceTrafficStats(_m)
+// QueryMonitorIfaceIfaceStreams queries the "monitor_iface_iface_streams" edge of the Account entity.
+func (_m *Account) QueryMonitorIfaceIfaceStreams() *MonitorIfaceIfaceStreamQuery {
+	return NewAccountClient(_m.config).QueryMonitorIfaceIfaceStreams(_m)
 }
 
-// QueryIpv6TrafficStats queries the "ipv6_traffic_stats" edge of the Account entity.
-func (_m *Account) QueryIpv6TrafficStats() *Ipv6TrafficStatQuery {
-	return NewAccountClient(_m.config).QueryIpv6TrafficStats(_m)
+// QueryIpv6Streams queries the "ipv6_streams" edge of the Account entity.
+func (_m *Account) QueryIpv6Streams() *Ipv6StreamQuery {
+	return NewAccountClient(_m.config).QueryIpv6Streams(_m)
 }
 
 // QueryMonitorSystemConnNums queries the "monitor_system_conn_nums" edge of the Account entity.
@@ -304,51 +304,51 @@ func (_m *Account) appendNamedHomepageWanStats(name string, edges ...*HomepageWa
 	}
 }
 
-// NamedInterfaceTrafficStats returns the InterfaceTrafficStats named value or an error if the edge was not
+// NamedMonitorIfaceIfaceStreams returns the MonitorIfaceIfaceStreams named value or an error if the edge was not
 // loaded in eager-loading with this name.
-func (_m *Account) NamedInterfaceTrafficStats(name string) ([]*InterfaceTrafficStat, error) {
-	if _m.Edges.namedInterfaceTrafficStats == nil {
+func (_m *Account) NamedMonitorIfaceIfaceStreams(name string) ([]*MonitorIfaceIfaceStream, error) {
+	if _m.Edges.namedMonitorIfaceIfaceStreams == nil {
 		return nil, &NotLoadedError{edge: name}
 	}
-	nodes, ok := _m.Edges.namedInterfaceTrafficStats[name]
+	nodes, ok := _m.Edges.namedMonitorIfaceIfaceStreams[name]
 	if !ok {
 		return nil, &NotLoadedError{edge: name}
 	}
 	return nodes, nil
 }
 
-func (_m *Account) appendNamedInterfaceTrafficStats(name string, edges ...*InterfaceTrafficStat) {
-	if _m.Edges.namedInterfaceTrafficStats == nil {
-		_m.Edges.namedInterfaceTrafficStats = make(map[string][]*InterfaceTrafficStat)
+func (_m *Account) appendNamedMonitorIfaceIfaceStreams(name string, edges ...*MonitorIfaceIfaceStream) {
+	if _m.Edges.namedMonitorIfaceIfaceStreams == nil {
+		_m.Edges.namedMonitorIfaceIfaceStreams = make(map[string][]*MonitorIfaceIfaceStream)
 	}
 	if len(edges) == 0 {
-		_m.Edges.namedInterfaceTrafficStats[name] = []*InterfaceTrafficStat{}
+		_m.Edges.namedMonitorIfaceIfaceStreams[name] = []*MonitorIfaceIfaceStream{}
 	} else {
-		_m.Edges.namedInterfaceTrafficStats[name] = append(_m.Edges.namedInterfaceTrafficStats[name], edges...)
+		_m.Edges.namedMonitorIfaceIfaceStreams[name] = append(_m.Edges.namedMonitorIfaceIfaceStreams[name], edges...)
 	}
 }
 
-// NamedIpv6TrafficStats returns the Ipv6TrafficStats named value or an error if the edge was not
+// NamedIpv6Streams returns the Ipv6Streams named value or an error if the edge was not
 // loaded in eager-loading with this name.
-func (_m *Account) NamedIpv6TrafficStats(name string) ([]*Ipv6TrafficStat, error) {
-	if _m.Edges.namedIpv6TrafficStats == nil {
+func (_m *Account) NamedIpv6Streams(name string) ([]*Ipv6Stream, error) {
+	if _m.Edges.namedIpv6Streams == nil {
 		return nil, &NotLoadedError{edge: name}
 	}
-	nodes, ok := _m.Edges.namedIpv6TrafficStats[name]
+	nodes, ok := _m.Edges.namedIpv6Streams[name]
 	if !ok {
 		return nil, &NotLoadedError{edge: name}
 	}
 	return nodes, nil
 }
 
-func (_m *Account) appendNamedIpv6TrafficStats(name string, edges ...*Ipv6TrafficStat) {
-	if _m.Edges.namedIpv6TrafficStats == nil {
-		_m.Edges.namedIpv6TrafficStats = make(map[string][]*Ipv6TrafficStat)
+func (_m *Account) appendNamedIpv6Streams(name string, edges ...*Ipv6Stream) {
+	if _m.Edges.namedIpv6Streams == nil {
+		_m.Edges.namedIpv6Streams = make(map[string][]*Ipv6Stream)
 	}
 	if len(edges) == 0 {
-		_m.Edges.namedIpv6TrafficStats[name] = []*Ipv6TrafficStat{}
+		_m.Edges.namedIpv6Streams[name] = []*Ipv6Stream{}
 	} else {
-		_m.Edges.namedIpv6TrafficStats[name] = append(_m.Edges.namedIpv6TrafficStats[name], edges...)
+		_m.Edges.namedIpv6Streams[name] = append(_m.Edges.namedIpv6Streams[name], edges...)
 	}
 }
 

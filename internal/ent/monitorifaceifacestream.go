@@ -5,7 +5,7 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"strings"
 	"time"
 
@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// 线路监控 IPv6线路详情
-type Ipv6TrafficStat struct {
+// 监控中心 线路监控 线路监控
+type MonitorIfaceIfaceStream struct {
 	config `json:"-"`
 	// ID of the ent.
 	// 序号
@@ -27,20 +27,22 @@ type Ipv6TrafficStat struct {
 	AccountID uint64 `json:"account_id,omitempty"`
 	// 线路
 	Interface string `json:"interface,omitempty"`
+	// IP地址
+	IPAddr string `json:"ip_addr,omitempty"`
 	// 连接数
-	Conn int `json:"conn,omitempty"`
+	ConnectNum int `json:"connect_num,omitempty"`
 	// 累计上行
-	TotalUpload int64 `json:"total_upload,omitempty"`
+	TotalUp int64 `json:"total_up,omitempty"`
 	// 累计下行
-	TotalDownload int64 `json:"total_download,omitempty"`
+	TotalDown int64 `json:"total_down,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the Ipv6TrafficStatQuery when eager-loading is set.
-	Edges        Ipv6TrafficStatEdges `json:"edges"`
+	// The values are being populated by the MonitorIfaceIfaceStreamQuery when eager-loading is set.
+	Edges        MonitorIfaceIfaceStreamEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// Ipv6TrafficStatEdges holds the relations/edges for other nodes in the graph.
-type Ipv6TrafficStatEdges struct {
+// MonitorIfaceIfaceStreamEdges holds the relations/edges for other nodes in the graph.
+type MonitorIfaceIfaceStreamEdges struct {
 	// 关联的账号
 	Account *Account `json:"account,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -50,7 +52,7 @@ type Ipv6TrafficStatEdges struct {
 
 // AccountOrErr returns the Account value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e Ipv6TrafficStatEdges) AccountOrErr() (*Account, error) {
+func (e MonitorIfaceIfaceStreamEdges) AccountOrErr() (*Account, error) {
 	if e.Account != nil {
 		return e.Account, nil
 	} else if e.loadedTypes[0] {
@@ -60,15 +62,15 @@ func (e Ipv6TrafficStatEdges) AccountOrErr() (*Account, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*Ipv6TrafficStat) scanValues(columns []string) ([]any, error) {
+func (*MonitorIfaceIfaceStream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case ipv6trafficstat.FieldID, ipv6trafficstat.FieldAccountID, ipv6trafficstat.FieldConn, ipv6trafficstat.FieldTotalUpload, ipv6trafficstat.FieldTotalDownload:
+		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldConnectNum, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldTotalDown:
 			values[i] = new(sql.NullInt64)
-		case ipv6trafficstat.FieldInterface:
+		case monitorifaceifacestream.FieldInterface, monitorifaceifacestream.FieldIPAddr:
 			values[i] = new(sql.NullString)
-		case ipv6trafficstat.FieldCreatedAt, ipv6trafficstat.FieldUpdatedAt:
+		case monitorifaceifacestream.FieldCreatedAt, monitorifaceifacestream.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -78,60 +80,66 @@ func (*Ipv6TrafficStat) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the Ipv6TrafficStat fields.
-func (_m *Ipv6TrafficStat) assignValues(columns []string, values []any) error {
+// to the MonitorIfaceIfaceStream fields.
+func (_m *MonitorIfaceIfaceStream) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case ipv6trafficstat.FieldID:
+		case monitorifaceifacestream.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case ipv6trafficstat.FieldCreatedAt:
+		case monitorifaceifacestream.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case ipv6trafficstat.FieldUpdatedAt:
+		case monitorifaceifacestream.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
-		case ipv6trafficstat.FieldAccountID:
+		case monitorifaceifacestream.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
 			}
-		case ipv6trafficstat.FieldInterface:
+		case monitorifaceifacestream.FieldInterface:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field interface", values[i])
 			} else if value.Valid {
 				_m.Interface = value.String
 			}
-		case ipv6trafficstat.FieldConn:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field conn", values[i])
+		case monitorifaceifacestream.FieldIPAddr:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ip_addr", values[i])
 			} else if value.Valid {
-				_m.Conn = int(value.Int64)
+				_m.IPAddr = value.String
 			}
-		case ipv6trafficstat.FieldTotalUpload:
+		case monitorifaceifacestream.FieldConnectNum:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field total_upload", values[i])
+				return fmt.Errorf("unexpected type %T for field connect_num", values[i])
 			} else if value.Valid {
-				_m.TotalUpload = value.Int64
+				_m.ConnectNum = int(value.Int64)
 			}
-		case ipv6trafficstat.FieldTotalDownload:
+		case monitorifaceifacestream.FieldTotalUp:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field total_download", values[i])
+				return fmt.Errorf("unexpected type %T for field total_up", values[i])
 			} else if value.Valid {
-				_m.TotalDownload = value.Int64
+				_m.TotalUp = value.Int64
+			}
+		case monitorifaceifacestream.FieldTotalDown:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_down", values[i])
+			} else if value.Valid {
+				_m.TotalDown = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -140,39 +148,39 @@ func (_m *Ipv6TrafficStat) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the Ipv6TrafficStat.
+// Value returns the ent.Value that was dynamically selected and assigned to the MonitorIfaceIfaceStream.
 // This includes values selected through modifiers, order, etc.
-func (_m *Ipv6TrafficStat) Value(name string) (ent.Value, error) {
+func (_m *MonitorIfaceIfaceStream) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryAccount queries the "account" edge of the Ipv6TrafficStat entity.
-func (_m *Ipv6TrafficStat) QueryAccount() *AccountQuery {
-	return NewIpv6TrafficStatClient(_m.config).QueryAccount(_m)
+// QueryAccount queries the "account" edge of the MonitorIfaceIfaceStream entity.
+func (_m *MonitorIfaceIfaceStream) QueryAccount() *AccountQuery {
+	return NewMonitorIfaceIfaceStreamClient(_m.config).QueryAccount(_m)
 }
 
-// Update returns a builder for updating this Ipv6TrafficStat.
-// Note that you need to call Ipv6TrafficStat.Unwrap() before calling this method if this Ipv6TrafficStat
+// Update returns a builder for updating this MonitorIfaceIfaceStream.
+// Note that you need to call MonitorIfaceIfaceStream.Unwrap() before calling this method if this MonitorIfaceIfaceStream
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *Ipv6TrafficStat) Update() *Ipv6TrafficStatUpdateOne {
-	return NewIpv6TrafficStatClient(_m.config).UpdateOne(_m)
+func (_m *MonitorIfaceIfaceStream) Update() *MonitorIfaceIfaceStreamUpdateOne {
+	return NewMonitorIfaceIfaceStreamClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the Ipv6TrafficStat entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the MonitorIfaceIfaceStream entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *Ipv6TrafficStat) Unwrap() *Ipv6TrafficStat {
+func (_m *MonitorIfaceIfaceStream) Unwrap() *MonitorIfaceIfaceStream {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: Ipv6TrafficStat is not a transactional entity")
+		panic("ent: MonitorIfaceIfaceStream is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *Ipv6TrafficStat) String() string {
+func (_m *MonitorIfaceIfaceStream) String() string {
 	var builder strings.Builder
-	builder.WriteString("Ipv6TrafficStat(")
+	builder.WriteString("MonitorIfaceIfaceStream(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
@@ -186,17 +194,20 @@ func (_m *Ipv6TrafficStat) String() string {
 	builder.WriteString("interface=")
 	builder.WriteString(_m.Interface)
 	builder.WriteString(", ")
-	builder.WriteString("conn=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Conn))
+	builder.WriteString("ip_addr=")
+	builder.WriteString(_m.IPAddr)
 	builder.WriteString(", ")
-	builder.WriteString("total_upload=")
-	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpload))
+	builder.WriteString("connect_num=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnectNum))
 	builder.WriteString(", ")
-	builder.WriteString("total_download=")
-	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownload))
+	builder.WriteString("total_up=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))
+	builder.WriteString(", ")
+	builder.WriteString("total_down=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
 	builder.WriteByte(')')
 	return builder.String()
 }
 
-// Ipv6TrafficStats is a parsable slice of Ipv6TrafficStat.
-type Ipv6TrafficStats []*Ipv6TrafficStat
+// MonitorIfaceIfaceStreams is a parsable slice of MonitorIfaceIfaceStream.
+type MonitorIfaceIfaceStreams []*MonitorIfaceIfaceStream

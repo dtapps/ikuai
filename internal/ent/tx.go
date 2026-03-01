@@ -18,12 +18,12 @@ type Tx struct {
 	Account *AccountClient
 	// HomepageWanStat is the client for interacting with the HomepageWanStat builders.
 	HomepageWanStat *HomepageWanStatClient
-	// InterfaceTrafficStat is the client for interacting with the InterfaceTrafficStat builders.
-	InterfaceTrafficStat *InterfaceTrafficStatClient
-	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
-	Ipv6TrafficStat *Ipv6TrafficStatClient
+	// Ipv6Stream is the client for interacting with the Ipv6Stream builders.
+	Ipv6Stream *Ipv6StreamClient
 	// MonitorAppFlowProto3List is the client for interacting with the MonitorAppFlowProto3List builders.
 	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
+	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
+	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
 	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
@@ -161,9 +161,9 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
 	tx.HomepageWanStat = NewHomepageWanStatClient(tx.config)
-	tx.InterfaceTrafficStat = NewInterfaceTrafficStatClient(tx.config)
-	tx.Ipv6TrafficStat = NewIpv6TrafficStatClient(tx.config)
+	tx.Ipv6Stream = NewIpv6StreamClient(tx.config)
 	tx.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(tx.config)
+	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
 	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
 	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
 }

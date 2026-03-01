@@ -84,19 +84,19 @@ func (Account) Edges() []ent.Edge {
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 
-		// 一对多 Account -> InterfaceTrafficStat
-		edge.To("interface_traffic_stats", InterfaceTrafficStat.Type).
+		// 一对多 Account -> MonitorIfaceIfaceStream
+		edge.To("monitor_iface_iface_streams", MonitorIfaceIfaceStream.Type).
 			Comment("关联的接口流量统计").
 			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 InterfaceTrafficStat 记录也应删除
+				// 级联删除：删除 Account 时，其所有 MonitorIfaceIfaceStream 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 
-		// 一对多 Account -> Ipv6TrafficStat
-		edge.To("ipv6_traffic_stats", Ipv6TrafficStat.Type).
+		// 一对多 Account -> Ipv6Stream
+		edge.To("ipv6_streams", Ipv6Stream.Type).
 			Comment("关联的IPv6流量统计").
 			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 Ipv6TrafficStat 记录也应删除
+				// 级联删除：删除 Account 时，其所有 Ipv6Stream 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 

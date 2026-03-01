@@ -5,9 +5,9 @@ package ent
 import (
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/interfacetrafficstat"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/schema"
@@ -126,60 +126,33 @@ func init() {
 	homepagewanstatDescID := homepagewanstatFields[0].Descriptor()
 	// homepagewanstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	homepagewanstat.IDValidator = homepagewanstatDescID.Validators[0].(func(uint64) error)
-	interfacetrafficstatMixin := schema.InterfaceTrafficStat{}.Mixin()
-	interfacetrafficstatMixinFields0 := interfacetrafficstatMixin[0].Fields()
-	_ = interfacetrafficstatMixinFields0
-	interfacetrafficstatFields := schema.InterfaceTrafficStat{}.Fields()
-	_ = interfacetrafficstatFields
-	// interfacetrafficstatDescCreatedAt is the schema descriptor for created_at field.
-	interfacetrafficstatDescCreatedAt := interfacetrafficstatMixinFields0[0].Descriptor()
-	// interfacetrafficstat.DefaultCreatedAt holds the default value on creation for the created_at field.
-	interfacetrafficstat.DefaultCreatedAt = interfacetrafficstatDescCreatedAt.Default.(func() time.Time)
-	// interfacetrafficstatDescUpdatedAt is the schema descriptor for updated_at field.
-	interfacetrafficstatDescUpdatedAt := interfacetrafficstatMixinFields0[1].Descriptor()
-	// interfacetrafficstat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	interfacetrafficstat.DefaultUpdatedAt = interfacetrafficstatDescUpdatedAt.Default.(func() time.Time)
-	// interfacetrafficstat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	interfacetrafficstat.UpdateDefaultUpdatedAt = interfacetrafficstatDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// interfacetrafficstatDescAccountID is the schema descriptor for account_id field.
-	interfacetrafficstatDescAccountID := interfacetrafficstatFields[1].Descriptor()
-	// interfacetrafficstat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	interfacetrafficstat.AccountIDValidator = interfacetrafficstatDescAccountID.Validators[0].(func(uint64) error)
-	// interfacetrafficstatDescInterface is the schema descriptor for interface field.
-	interfacetrafficstatDescInterface := interfacetrafficstatFields[2].Descriptor()
-	// interfacetrafficstat.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
-	interfacetrafficstat.InterfaceValidator = interfacetrafficstatDescInterface.Validators[0].(func(string) error)
-	// interfacetrafficstatDescID is the schema descriptor for id field.
-	interfacetrafficstatDescID := interfacetrafficstatFields[0].Descriptor()
-	// interfacetrafficstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	interfacetrafficstat.IDValidator = interfacetrafficstatDescID.Validators[0].(func(uint64) error)
-	ipv6trafficstatMixin := schema.Ipv6TrafficStat{}.Mixin()
-	ipv6trafficstatMixinFields0 := ipv6trafficstatMixin[0].Fields()
-	_ = ipv6trafficstatMixinFields0
-	ipv6trafficstatFields := schema.Ipv6TrafficStat{}.Fields()
-	_ = ipv6trafficstatFields
-	// ipv6trafficstatDescCreatedAt is the schema descriptor for created_at field.
-	ipv6trafficstatDescCreatedAt := ipv6trafficstatMixinFields0[0].Descriptor()
-	// ipv6trafficstat.DefaultCreatedAt holds the default value on creation for the created_at field.
-	ipv6trafficstat.DefaultCreatedAt = ipv6trafficstatDescCreatedAt.Default.(func() time.Time)
-	// ipv6trafficstatDescUpdatedAt is the schema descriptor for updated_at field.
-	ipv6trafficstatDescUpdatedAt := ipv6trafficstatMixinFields0[1].Descriptor()
-	// ipv6trafficstat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	ipv6trafficstat.DefaultUpdatedAt = ipv6trafficstatDescUpdatedAt.Default.(func() time.Time)
-	// ipv6trafficstat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	ipv6trafficstat.UpdateDefaultUpdatedAt = ipv6trafficstatDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// ipv6trafficstatDescAccountID is the schema descriptor for account_id field.
-	ipv6trafficstatDescAccountID := ipv6trafficstatFields[1].Descriptor()
-	// ipv6trafficstat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	ipv6trafficstat.AccountIDValidator = ipv6trafficstatDescAccountID.Validators[0].(func(uint64) error)
-	// ipv6trafficstatDescInterface is the schema descriptor for interface field.
-	ipv6trafficstatDescInterface := ipv6trafficstatFields[2].Descriptor()
-	// ipv6trafficstat.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
-	ipv6trafficstat.InterfaceValidator = ipv6trafficstatDescInterface.Validators[0].(func(string) error)
-	// ipv6trafficstatDescID is the schema descriptor for id field.
-	ipv6trafficstatDescID := ipv6trafficstatFields[0].Descriptor()
-	// ipv6trafficstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	ipv6trafficstat.IDValidator = ipv6trafficstatDescID.Validators[0].(func(uint64) error)
+	ipv6streamMixin := schema.Ipv6Stream{}.Mixin()
+	ipv6streamMixinFields0 := ipv6streamMixin[0].Fields()
+	_ = ipv6streamMixinFields0
+	ipv6streamFields := schema.Ipv6Stream{}.Fields()
+	_ = ipv6streamFields
+	// ipv6streamDescCreatedAt is the schema descriptor for created_at field.
+	ipv6streamDescCreatedAt := ipv6streamMixinFields0[0].Descriptor()
+	// ipv6stream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ipv6stream.DefaultCreatedAt = ipv6streamDescCreatedAt.Default.(func() time.Time)
+	// ipv6streamDescUpdatedAt is the schema descriptor for updated_at field.
+	ipv6streamDescUpdatedAt := ipv6streamMixinFields0[1].Descriptor()
+	// ipv6stream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ipv6stream.DefaultUpdatedAt = ipv6streamDescUpdatedAt.Default.(func() time.Time)
+	// ipv6stream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ipv6stream.UpdateDefaultUpdatedAt = ipv6streamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// ipv6streamDescAccountID is the schema descriptor for account_id field.
+	ipv6streamDescAccountID := ipv6streamFields[1].Descriptor()
+	// ipv6stream.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	ipv6stream.AccountIDValidator = ipv6streamDescAccountID.Validators[0].(func(uint64) error)
+	// ipv6streamDescInterface is the schema descriptor for interface field.
+	ipv6streamDescInterface := ipv6streamFields[2].Descriptor()
+	// ipv6stream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
+	ipv6stream.InterfaceValidator = ipv6streamDescInterface.Validators[0].(func(string) error)
+	// ipv6streamDescID is the schema descriptor for id field.
+	ipv6streamDescID := ipv6streamFields[0].Descriptor()
+	// ipv6stream.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	ipv6stream.IDValidator = ipv6streamDescID.Validators[0].(func(uint64) error)
 	monitorappflowproto3listMixin := schema.MonitorAppFlowProto3List{}.Mixin()
 	monitorappflowproto3listMixinFields0 := monitorappflowproto3listMixin[0].Fields()
 	_ = monitorappflowproto3listMixinFields0
@@ -223,6 +196,33 @@ func init() {
 	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
 	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorappflowproto3list.IDValidator = monitorappflowproto3listDescID.Validators[0].(func(uint64) error)
+	monitorifaceifacestreamMixin := schema.MonitorIfaceIfaceStream{}.Mixin()
+	monitorifaceifacestreamMixinFields0 := monitorifaceifacestreamMixin[0].Fields()
+	_ = monitorifaceifacestreamMixinFields0
+	monitorifaceifacestreamFields := schema.MonitorIfaceIfaceStream{}.Fields()
+	_ = monitorifaceifacestreamFields
+	// monitorifaceifacestreamDescCreatedAt is the schema descriptor for created_at field.
+	monitorifaceifacestreamDescCreatedAt := monitorifaceifacestreamMixinFields0[0].Descriptor()
+	// monitorifaceifacestream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorifaceifacestream.DefaultCreatedAt = monitorifaceifacestreamDescCreatedAt.Default.(func() time.Time)
+	// monitorifaceifacestreamDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorifaceifacestreamDescUpdatedAt := monitorifaceifacestreamMixinFields0[1].Descriptor()
+	// monitorifaceifacestream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorifaceifacestream.DefaultUpdatedAt = monitorifaceifacestreamDescUpdatedAt.Default.(func() time.Time)
+	// monitorifaceifacestream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorifaceifacestream.UpdateDefaultUpdatedAt = monitorifaceifacestreamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorifaceifacestreamDescAccountID is the schema descriptor for account_id field.
+	monitorifaceifacestreamDescAccountID := monitorifaceifacestreamFields[1].Descriptor()
+	// monitorifaceifacestream.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorifaceifacestream.AccountIDValidator = monitorifaceifacestreamDescAccountID.Validators[0].(func(uint64) error)
+	// monitorifaceifacestreamDescInterface is the schema descriptor for interface field.
+	monitorifaceifacestreamDescInterface := monitorifaceifacestreamFields[2].Descriptor()
+	// monitorifaceifacestream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
+	monitorifaceifacestream.InterfaceValidator = monitorifaceifacestreamDescInterface.Validators[0].(func(string) error)
+	// monitorifaceifacestreamDescID is the schema descriptor for id field.
+	monitorifaceifacestreamDescID := monitorifaceifacestreamFields[0].Descriptor()
+	// monitorifaceifacestream.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorifaceifacestream.IDValidator = monitorifaceifacestreamDescID.Validators[0].(func(uint64) error)
 	monitorsystemconnnumFields := schema.MonitorSystemConnNum{}.Fields()
 	_ = monitorsystemconnnumFields
 	// monitorsystemconnnumDescAccountID is the schema descriptor for account_id field.

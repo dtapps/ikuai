@@ -13,7 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// WAN 接口
+// 系统概览 WAN信息
 type HomepageWanStat struct {
 	config `json:"-"`
 	// ID of the ent.

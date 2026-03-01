@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/interfacetrafficstat"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"reflect"
@@ -81,9 +81,9 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			account.Table:                  account.ValidColumn,
 			homepagewanstat.Table:          homepagewanstat.ValidColumn,
-			interfacetrafficstat.Table:     interfacetrafficstat.ValidColumn,
-			ipv6trafficstat.Table:          ipv6trafficstat.ValidColumn,
+			ipv6stream.Table:               ipv6stream.ValidColumn,
 			monitorappflowproto3list.Table: monitorappflowproto3list.ValidColumn,
+			monitorifaceifacestream.Table:  monitorifaceifacestream.ValidColumn,
 			monitorsystemconnnum.Table:     monitorsystemconnnum.ValidColumn,
 			monitorsystemonterminal.Table:  monitorsystemonterminal.ValidColumn,
 		})

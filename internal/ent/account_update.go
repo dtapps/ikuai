@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/interfacetrafficstat"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
@@ -125,34 +125,34 @@ func (_u *AccountUpdate) AddHomepageWanStats(v ...*HomepageWanStat) *AccountUpda
 	return _u.AddHomepageWanStatIDs(ids...)
 }
 
-// AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
-func (_u *AccountUpdate) AddInterfaceTrafficStatIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.AddInterfaceTrafficStatIDs(ids...)
+// AddMonitorIfaceIfaceStreamIDs adds the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity by IDs.
+func (_u *AccountUpdate) AddMonitorIfaceIfaceStreamIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddMonitorIfaceIfaceStreamIDs(ids...)
 	return _u
 }
 
-// AddInterfaceTrafficStats adds the "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
-func (_u *AccountUpdate) AddInterfaceTrafficStats(v ...*InterfaceTrafficStat) *AccountUpdate {
+// AddMonitorIfaceIfaceStreams adds the "monitor_iface_iface_streams" edges to the MonitorIfaceIfaceStream entity.
+func (_u *AccountUpdate) AddMonitorIfaceIfaceStreams(v ...*MonitorIfaceIfaceStream) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddInterfaceTrafficStatIDs(ids...)
+	return _u.AddMonitorIfaceIfaceStreamIDs(ids...)
 }
 
-// AddIpv6TrafficStatIDs adds the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity by IDs.
-func (_u *AccountUpdate) AddIpv6TrafficStatIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.AddIpv6TrafficStatIDs(ids...)
+// AddIpv6StreamIDs adds the "ipv6_streams" edge to the Ipv6Stream entity by IDs.
+func (_u *AccountUpdate) AddIpv6StreamIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddIpv6StreamIDs(ids...)
 	return _u
 }
 
-// AddIpv6TrafficStats adds the "ipv6_traffic_stats" edges to the Ipv6TrafficStat entity.
-func (_u *AccountUpdate) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountUpdate {
+// AddIpv6Streams adds the "ipv6_streams" edges to the Ipv6Stream entity.
+func (_u *AccountUpdate) AddIpv6Streams(v ...*Ipv6Stream) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddIpv6TrafficStatIDs(ids...)
+	return _u.AddIpv6StreamIDs(ids...)
 }
 
 // AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
@@ -226,46 +226,46 @@ func (_u *AccountUpdate) RemoveHomepageWanStats(v ...*HomepageWanStat) *AccountU
 	return _u.RemoveHomepageWanStatIDs(ids...)
 }
 
-// ClearInterfaceTrafficStats clears all "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
-func (_u *AccountUpdate) ClearInterfaceTrafficStats() *AccountUpdate {
-	_u.mutation.ClearInterfaceTrafficStats()
+// ClearMonitorIfaceIfaceStreams clears all "monitor_iface_iface_streams" edges to the MonitorIfaceIfaceStream entity.
+func (_u *AccountUpdate) ClearMonitorIfaceIfaceStreams() *AccountUpdate {
+	_u.mutation.ClearMonitorIfaceIfaceStreams()
 	return _u
 }
 
-// RemoveInterfaceTrafficStatIDs removes the "interface_traffic_stats" edge to InterfaceTrafficStat entities by IDs.
-func (_u *AccountUpdate) RemoveInterfaceTrafficStatIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.RemoveInterfaceTrafficStatIDs(ids...)
+// RemoveMonitorIfaceIfaceStreamIDs removes the "monitor_iface_iface_streams" edge to MonitorIfaceIfaceStream entities by IDs.
+func (_u *AccountUpdate) RemoveMonitorIfaceIfaceStreamIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveMonitorIfaceIfaceStreamIDs(ids...)
 	return _u
 }
 
-// RemoveInterfaceTrafficStats removes "interface_traffic_stats" edges to InterfaceTrafficStat entities.
-func (_u *AccountUpdate) RemoveInterfaceTrafficStats(v ...*InterfaceTrafficStat) *AccountUpdate {
+// RemoveMonitorIfaceIfaceStreams removes "monitor_iface_iface_streams" edges to MonitorIfaceIfaceStream entities.
+func (_u *AccountUpdate) RemoveMonitorIfaceIfaceStreams(v ...*MonitorIfaceIfaceStream) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveInterfaceTrafficStatIDs(ids...)
+	return _u.RemoveMonitorIfaceIfaceStreamIDs(ids...)
 }
 
-// ClearIpv6TrafficStats clears all "ipv6_traffic_stats" edges to the Ipv6TrafficStat entity.
-func (_u *AccountUpdate) ClearIpv6TrafficStats() *AccountUpdate {
-	_u.mutation.ClearIpv6TrafficStats()
+// ClearIpv6Streams clears all "ipv6_streams" edges to the Ipv6Stream entity.
+func (_u *AccountUpdate) ClearIpv6Streams() *AccountUpdate {
+	_u.mutation.ClearIpv6Streams()
 	return _u
 }
 
-// RemoveIpv6TrafficStatIDs removes the "ipv6_traffic_stats" edge to Ipv6TrafficStat entities by IDs.
-func (_u *AccountUpdate) RemoveIpv6TrafficStatIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.RemoveIpv6TrafficStatIDs(ids...)
+// RemoveIpv6StreamIDs removes the "ipv6_streams" edge to Ipv6Stream entities by IDs.
+func (_u *AccountUpdate) RemoveIpv6StreamIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveIpv6StreamIDs(ids...)
 	return _u
 }
 
-// RemoveIpv6TrafficStats removes "ipv6_traffic_stats" edges to Ipv6TrafficStat entities.
-func (_u *AccountUpdate) RemoveIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountUpdate {
+// RemoveIpv6Streams removes "ipv6_streams" edges to Ipv6Stream entities.
+func (_u *AccountUpdate) RemoveIpv6Streams(v ...*Ipv6Stream) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveIpv6TrafficStatIDs(ids...)
+	return _u.RemoveIpv6StreamIDs(ids...)
 }
 
 // ClearMonitorSystemConnNums clears all "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
@@ -481,28 +481,28 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.InterfaceTrafficStatsCleared() {
+	if _u.mutation.MonitorIfaceIfaceStreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedInterfaceTrafficStatsIDs(); len(nodes) > 0 && !_u.mutation.InterfaceTrafficStatsCleared() {
+	if nodes := _u.mutation.RemovedMonitorIfaceIfaceStreamsIDs(); len(nodes) > 0 && !_u.mutation.MonitorIfaceIfaceStreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -510,15 +510,15 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.InterfaceTrafficStatsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.MonitorIfaceIfaceStreamsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -526,28 +526,28 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.Ipv6TrafficStatsCleared() {
+	if _u.mutation.Ipv6StreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedIpv6TrafficStatsIDs(); len(nodes) > 0 && !_u.mutation.Ipv6TrafficStatsCleared() {
+	if nodes := _u.mutation.RemovedIpv6StreamsIDs(); len(nodes) > 0 && !_u.mutation.Ipv6StreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -555,15 +555,15 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.Ipv6TrafficStatsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.Ipv6StreamsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -819,34 +819,34 @@ func (_u *AccountUpdateOne) AddHomepageWanStats(v ...*HomepageWanStat) *AccountU
 	return _u.AddHomepageWanStatIDs(ids...)
 }
 
-// AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
-func (_u *AccountUpdateOne) AddInterfaceTrafficStatIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.AddInterfaceTrafficStatIDs(ids...)
+// AddMonitorIfaceIfaceStreamIDs adds the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity by IDs.
+func (_u *AccountUpdateOne) AddMonitorIfaceIfaceStreamIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddMonitorIfaceIfaceStreamIDs(ids...)
 	return _u
 }
 
-// AddInterfaceTrafficStats adds the "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
-func (_u *AccountUpdateOne) AddInterfaceTrafficStats(v ...*InterfaceTrafficStat) *AccountUpdateOne {
+// AddMonitorIfaceIfaceStreams adds the "monitor_iface_iface_streams" edges to the MonitorIfaceIfaceStream entity.
+func (_u *AccountUpdateOne) AddMonitorIfaceIfaceStreams(v ...*MonitorIfaceIfaceStream) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddInterfaceTrafficStatIDs(ids...)
+	return _u.AddMonitorIfaceIfaceStreamIDs(ids...)
 }
 
-// AddIpv6TrafficStatIDs adds the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity by IDs.
-func (_u *AccountUpdateOne) AddIpv6TrafficStatIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.AddIpv6TrafficStatIDs(ids...)
+// AddIpv6StreamIDs adds the "ipv6_streams" edge to the Ipv6Stream entity by IDs.
+func (_u *AccountUpdateOne) AddIpv6StreamIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddIpv6StreamIDs(ids...)
 	return _u
 }
 
-// AddIpv6TrafficStats adds the "ipv6_traffic_stats" edges to the Ipv6TrafficStat entity.
-func (_u *AccountUpdateOne) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountUpdateOne {
+// AddIpv6Streams adds the "ipv6_streams" edges to the Ipv6Stream entity.
+func (_u *AccountUpdateOne) AddIpv6Streams(v ...*Ipv6Stream) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddIpv6TrafficStatIDs(ids...)
+	return _u.AddIpv6StreamIDs(ids...)
 }
 
 // AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
@@ -920,46 +920,46 @@ func (_u *AccountUpdateOne) RemoveHomepageWanStats(v ...*HomepageWanStat) *Accou
 	return _u.RemoveHomepageWanStatIDs(ids...)
 }
 
-// ClearInterfaceTrafficStats clears all "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
-func (_u *AccountUpdateOne) ClearInterfaceTrafficStats() *AccountUpdateOne {
-	_u.mutation.ClearInterfaceTrafficStats()
+// ClearMonitorIfaceIfaceStreams clears all "monitor_iface_iface_streams" edges to the MonitorIfaceIfaceStream entity.
+func (_u *AccountUpdateOne) ClearMonitorIfaceIfaceStreams() *AccountUpdateOne {
+	_u.mutation.ClearMonitorIfaceIfaceStreams()
 	return _u
 }
 
-// RemoveInterfaceTrafficStatIDs removes the "interface_traffic_stats" edge to InterfaceTrafficStat entities by IDs.
-func (_u *AccountUpdateOne) RemoveInterfaceTrafficStatIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.RemoveInterfaceTrafficStatIDs(ids...)
+// RemoveMonitorIfaceIfaceStreamIDs removes the "monitor_iface_iface_streams" edge to MonitorIfaceIfaceStream entities by IDs.
+func (_u *AccountUpdateOne) RemoveMonitorIfaceIfaceStreamIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveMonitorIfaceIfaceStreamIDs(ids...)
 	return _u
 }
 
-// RemoveInterfaceTrafficStats removes "interface_traffic_stats" edges to InterfaceTrafficStat entities.
-func (_u *AccountUpdateOne) RemoveInterfaceTrafficStats(v ...*InterfaceTrafficStat) *AccountUpdateOne {
+// RemoveMonitorIfaceIfaceStreams removes "monitor_iface_iface_streams" edges to MonitorIfaceIfaceStream entities.
+func (_u *AccountUpdateOne) RemoveMonitorIfaceIfaceStreams(v ...*MonitorIfaceIfaceStream) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveInterfaceTrafficStatIDs(ids...)
+	return _u.RemoveMonitorIfaceIfaceStreamIDs(ids...)
 }
 
-// ClearIpv6TrafficStats clears all "ipv6_traffic_stats" edges to the Ipv6TrafficStat entity.
-func (_u *AccountUpdateOne) ClearIpv6TrafficStats() *AccountUpdateOne {
-	_u.mutation.ClearIpv6TrafficStats()
+// ClearIpv6Streams clears all "ipv6_streams" edges to the Ipv6Stream entity.
+func (_u *AccountUpdateOne) ClearIpv6Streams() *AccountUpdateOne {
+	_u.mutation.ClearIpv6Streams()
 	return _u
 }
 
-// RemoveIpv6TrafficStatIDs removes the "ipv6_traffic_stats" edge to Ipv6TrafficStat entities by IDs.
-func (_u *AccountUpdateOne) RemoveIpv6TrafficStatIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.RemoveIpv6TrafficStatIDs(ids...)
+// RemoveIpv6StreamIDs removes the "ipv6_streams" edge to Ipv6Stream entities by IDs.
+func (_u *AccountUpdateOne) RemoveIpv6StreamIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveIpv6StreamIDs(ids...)
 	return _u
 }
 
-// RemoveIpv6TrafficStats removes "ipv6_traffic_stats" edges to Ipv6TrafficStat entities.
-func (_u *AccountUpdateOne) RemoveIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountUpdateOne {
+// RemoveIpv6Streams removes "ipv6_streams" edges to Ipv6Stream entities.
+func (_u *AccountUpdateOne) RemoveIpv6Streams(v ...*Ipv6Stream) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveIpv6TrafficStatIDs(ids...)
+	return _u.RemoveIpv6StreamIDs(ids...)
 }
 
 // ClearMonitorSystemConnNums clears all "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
@@ -1205,28 +1205,28 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.InterfaceTrafficStatsCleared() {
+	if _u.mutation.MonitorIfaceIfaceStreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedInterfaceTrafficStatsIDs(); len(nodes) > 0 && !_u.mutation.InterfaceTrafficStatsCleared() {
+	if nodes := _u.mutation.RemovedMonitorIfaceIfaceStreamsIDs(); len(nodes) > 0 && !_u.mutation.MonitorIfaceIfaceStreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1234,15 +1234,15 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.InterfaceTrafficStatsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.MonitorIfaceIfaceStreamsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1250,28 +1250,28 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.Ipv6TrafficStatsCleared() {
+	if _u.mutation.Ipv6StreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedIpv6TrafficStatsIDs(); len(nodes) > 0 && !_u.mutation.Ipv6TrafficStatsCleared() {
+	if nodes := _u.mutation.RemovedIpv6StreamsIDs(); len(nodes) > 0 && !_u.mutation.Ipv6StreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1279,15 +1279,15 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.Ipv6TrafficStatsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.Ipv6StreamsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

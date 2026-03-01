@@ -12,14 +12,14 @@ type Account func(*sql.Selector)
 // HomepageWanStat is the predicate function for homepagewanstat builders.
 type HomepageWanStat func(*sql.Selector)
 
-// InterfaceTrafficStat is the predicate function for interfacetrafficstat builders.
-type InterfaceTrafficStat func(*sql.Selector)
-
-// Ipv6TrafficStat is the predicate function for ipv6trafficstat builders.
-type Ipv6TrafficStat func(*sql.Selector)
+// Ipv6Stream is the predicate function for ipv6stream builders.
+type Ipv6Stream func(*sql.Selector)
 
 // MonitorAppFlowProto3List is the predicate function for monitorappflowproto3list builders.
 type MonitorAppFlowProto3List func(*sql.Selector)
+
+// MonitorIfaceIfaceStream is the predicate function for monitorifaceifacestream builders.
+type MonitorIfaceIfaceStream func(*sql.Selector)
 
 // MonitorSystemConnNum is the predicate function for monitorsystemconnnum builders.
 type MonitorSystemConnNum func(*sql.Selector)

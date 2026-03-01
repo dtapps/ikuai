@@ -30,10 +30,10 @@ const (
 	FieldRemark = "remark"
 	// EdgeHomepageWanStats holds the string denoting the homepage_wan_stats edge name in mutations.
 	EdgeHomepageWanStats = "homepage_wan_stats"
-	// EdgeInterfaceTrafficStats holds the string denoting the interface_traffic_stats edge name in mutations.
-	EdgeInterfaceTrafficStats = "interface_traffic_stats"
-	// EdgeIpv6TrafficStats holds the string denoting the ipv6_traffic_stats edge name in mutations.
-	EdgeIpv6TrafficStats = "ipv6_traffic_stats"
+	// EdgeMonitorIfaceIfaceStreams holds the string denoting the monitor_iface_iface_streams edge name in mutations.
+	EdgeMonitorIfaceIfaceStreams = "monitor_iface_iface_streams"
+	// EdgeIpv6Streams holds the string denoting the ipv6_streams edge name in mutations.
+	EdgeIpv6Streams = "ipv6_streams"
 	// EdgeMonitorSystemConnNums holds the string denoting the monitor_system_conn_nums edge name in mutations.
 	EdgeMonitorSystemConnNums = "monitor_system_conn_nums"
 	// EdgeMonitorSystemOnTerminals holds the string denoting the monitor_system_on_terminals edge name in mutations.
@@ -49,20 +49,20 @@ const (
 	HomepageWanStatsInverseTable = "homepage_wan_stat"
 	// HomepageWanStatsColumn is the table column denoting the homepage_wan_stats relation/edge.
 	HomepageWanStatsColumn = "account_id"
-	// InterfaceTrafficStatsTable is the table that holds the interface_traffic_stats relation/edge.
-	InterfaceTrafficStatsTable = "interface_traffic_stat"
-	// InterfaceTrafficStatsInverseTable is the table name for the InterfaceTrafficStat entity.
-	// It exists in this package in order to avoid circular dependency with the "interfacetrafficstat" package.
-	InterfaceTrafficStatsInverseTable = "interface_traffic_stat"
-	// InterfaceTrafficStatsColumn is the table column denoting the interface_traffic_stats relation/edge.
-	InterfaceTrafficStatsColumn = "account_id"
-	// Ipv6TrafficStatsTable is the table that holds the ipv6_traffic_stats relation/edge.
-	Ipv6TrafficStatsTable = "ipv6_traffic_stat"
-	// Ipv6TrafficStatsInverseTable is the table name for the Ipv6TrafficStat entity.
-	// It exists in this package in order to avoid circular dependency with the "ipv6trafficstat" package.
-	Ipv6TrafficStatsInverseTable = "ipv6_traffic_stat"
-	// Ipv6TrafficStatsColumn is the table column denoting the ipv6_traffic_stats relation/edge.
-	Ipv6TrafficStatsColumn = "account_id"
+	// MonitorIfaceIfaceStreamsTable is the table that holds the monitor_iface_iface_streams relation/edge.
+	MonitorIfaceIfaceStreamsTable = "monitor_iface_iface_stream"
+	// MonitorIfaceIfaceStreamsInverseTable is the table name for the MonitorIfaceIfaceStream entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorifaceifacestream" package.
+	MonitorIfaceIfaceStreamsInverseTable = "monitor_iface_iface_stream"
+	// MonitorIfaceIfaceStreamsColumn is the table column denoting the monitor_iface_iface_streams relation/edge.
+	MonitorIfaceIfaceStreamsColumn = "account_id"
+	// Ipv6StreamsTable is the table that holds the ipv6_streams relation/edge.
+	Ipv6StreamsTable = "ipv6_stream"
+	// Ipv6StreamsInverseTable is the table name for the Ipv6Stream entity.
+	// It exists in this package in order to avoid circular dependency with the "ipv6stream" package.
+	Ipv6StreamsInverseTable = "ipv6_stream"
+	// Ipv6StreamsColumn is the table column denoting the ipv6_streams relation/edge.
+	Ipv6StreamsColumn = "account_id"
 	// MonitorSystemConnNumsTable is the table that holds the monitor_system_conn_nums relation/edge.
 	MonitorSystemConnNumsTable = "monitor_system_conn_num"
 	// MonitorSystemConnNumsInverseTable is the table name for the MonitorSystemConnNum entity.
@@ -188,31 +188,31 @@ func ByHomepageWanStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
-// ByInterfaceTrafficStatsCount orders the results by interface_traffic_stats count.
-func ByInterfaceTrafficStatsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByMonitorIfaceIfaceStreamsCount orders the results by monitor_iface_iface_streams count.
+func ByMonitorIfaceIfaceStreamsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newInterfaceTrafficStatsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newMonitorIfaceIfaceStreamsStep(), opts...)
 	}
 }
 
-// ByInterfaceTrafficStats orders the results by interface_traffic_stats terms.
-func ByInterfaceTrafficStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByMonitorIfaceIfaceStreams orders the results by monitor_iface_iface_streams terms.
+func ByMonitorIfaceIfaceStreams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newInterfaceTrafficStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newMonitorIfaceIfaceStreamsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
-// ByIpv6TrafficStatsCount orders the results by ipv6_traffic_stats count.
-func ByIpv6TrafficStatsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByIpv6StreamsCount orders the results by ipv6_streams count.
+func ByIpv6StreamsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newIpv6TrafficStatsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newIpv6StreamsStep(), opts...)
 	}
 }
 
-// ByIpv6TrafficStats orders the results by ipv6_traffic_stats terms.
-func ByIpv6TrafficStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByIpv6Streams orders the results by ipv6_streams terms.
+func ByIpv6Streams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newIpv6TrafficStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newIpv6StreamsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -264,18 +264,18 @@ func newHomepageWanStatsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, HomepageWanStatsTable, HomepageWanStatsColumn),
 	)
 }
-func newInterfaceTrafficStatsStep() *sqlgraph.Step {
+func newMonitorIfaceIfaceStreamsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(InterfaceTrafficStatsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, InterfaceTrafficStatsTable, InterfaceTrafficStatsColumn),
+		sqlgraph.To(MonitorIfaceIfaceStreamsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorIfaceIfaceStreamsTable, MonitorIfaceIfaceStreamsColumn),
 	)
 }
-func newIpv6TrafficStatsStep() *sqlgraph.Step {
+func newIpv6StreamsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(Ipv6TrafficStatsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, Ipv6TrafficStatsTable, Ipv6TrafficStatsColumn),
+		sqlgraph.To(Ipv6StreamsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, Ipv6StreamsTable, Ipv6StreamsColumn),
 	)
 }
 func newMonitorSystemConnNumsStep() *sqlgraph.Step {

@@ -4,9 +4,9 @@ import (
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/interfacetrafficstat"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/global"
@@ -51,20 +51,20 @@ func StartSync(ctx context.Context) (err error) {
 				return err
 			}
 
-			// 记录WAN接口
+			// 系统概览 WAN信息
 			err = RecordHomepageWanStat(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
 
-			// 线路监控 线路监控
-			err = RecordInterfaceTrafficStats(egCtx, account, ikuaiClient)
+			// 监控中心 线路监控 线路监控
+			err = RecordMonitorIfaceIfaceStream(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
 
-			// 线路监控 IPv6线路详情
-			err = RecordIpv6TrafficStat(egCtx, account, ikuaiClient)
+			// 监控中心 线路监控 IPv6线路详情
+			err = RecordIpv6Stream(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -92,7 +92,7 @@ func StartSync(ctx context.Context) (err error) {
 	return nil
 }
 
-// 记录WAN接口
+// 系统概览 WAN信息
 func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	// 获取WAN列表
@@ -186,8 +186,8 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 	return nil
 }
 
-// 线路监控 线路监控
-func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+// 监控中心 线路监控 线路监控
+func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	// 线路监控 线路监控
 	lineMonitoring, err := ikuaiClient.GetLineMonitoring(ctx)
@@ -197,15 +197,15 @@ func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikua
 	for _, item := range lineMonitoring.IfaceStream {
 
 		// 查询
-		interfaceTrafficStats, err := account.QueryInterfaceTrafficStats().
-			Where(interfacetrafficstat.InterfaceEQ(item.Interface)).
+		first, err := account.QueryMonitorIfaceIfaceStreams().
+			Where(monitorifaceifacestream.InterfaceEQ(item.Interface)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
 				return err
 			}
 			// 创建
-			err = global.GvaEntDb.InterfaceTrafficStat.Create().
+			err = global.GvaEntDb.MonitorIfaceIfaceStream.Create().
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
 				SetIPAddr(item.IpAddr).
@@ -219,7 +219,7 @@ func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikua
 		} else {
 
 			// 处理累计
-			persistedTotalUp := interfaceTrafficStats.TotalUp
+			persistedTotalUp := first.TotalUp
 			currentTotalUp := cast.ToInt64(item.TotalUp)
 			var newTotalUp int64
 
@@ -235,7 +235,7 @@ func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikua
 				newTotalUp = currentTotalUp
 			}
 
-			persistedTotalDown := interfaceTrafficStats.TotalDown
+			persistedTotalDown := first.TotalDown
 			currentTotalDown := cast.ToInt64(item.TotalDown)
 			var newTotalDown int64
 
@@ -252,7 +252,7 @@ func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikua
 			}
 
 			// 更新
-			err = global.GvaEntDb.InterfaceTrafficStat.UpdateOne(interfaceTrafficStats).
+			err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
 				SetIPAddr(item.IpAddr).
 				SetConnectNum(cast.ToInt(item.ConnectNum)).
 				SetTotalUp(newTotalUp).
@@ -267,8 +267,8 @@ func RecordInterfaceTrafficStats(ctx context.Context, account *ent.Account, ikua
 	return nil
 }
 
-// 线路监控 IPv6线路详情
-func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+// 监控中心 线路监控 IPv6线路详情
+func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	// 线路监控 IPv6线路详情
 	ipv6LineMonitoring, err := ikuaiClient.GetIPv6LineMonitoring(ctx)
@@ -280,15 +280,15 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 		conn := cast.ToInt(item.Conn)
 
 		// 查询
-		ipv6TrafficStats, err := account.QueryIpv6TrafficStats().
-			Where(ipv6trafficstat.InterfaceEQ(item.Interface)).
+		first, err := account.QueryIpv6Streams().
+			Where(ipv6stream.InterfaceEQ(item.Interface)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
 				return err
 			}
 			// 创建
-			err = global.GvaEntDb.Ipv6TrafficStat.Create().
+			err = global.GvaEntDb.Ipv6Stream.Create().
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
 				SetConn(conn).
@@ -301,7 +301,7 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 		} else {
 
 			// 处理累计
-			persistedTotalUpload := ipv6TrafficStats.TotalUpload
+			persistedTotalUpload := first.TotalUpload
 			currentTotalUpload := cast.ToInt64(item.TotalUpload)
 			var newTotalUpload int64
 
@@ -317,7 +317,7 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 				newTotalUpload = currentTotalUpload
 			}
 
-			persistedTotalDownload := ipv6TrafficStats.TotalDownload
+			persistedTotalDownload := first.TotalDownload
 			currentTotalDownload := cast.ToInt64(item.TotalDownload)
 			var newTotalDownload int64
 
@@ -334,10 +334,10 @@ func RecordIpv6TrafficStat(ctx context.Context, account *ent.Account, ikuaiClien
 			}
 
 			// 判断是否需要更新
-			if newTotalUpload != ipv6TrafficStats.TotalUpload || newTotalDownload != ipv6TrafficStats.TotalDownload || conn != ipv6TrafficStats.Conn {
+			if newTotalUpload != first.TotalUpload || newTotalDownload != first.TotalDownload || conn != first.Conn {
 
 				// 更新
-				err = global.GvaEntDb.Ipv6TrafficStat.UpdateOne(ipv6TrafficStats).
+				err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
 					SetConn(conn).
 					SetTotalUpload(newTotalUpload).
 					SetTotalDownload(newTotalDownload).

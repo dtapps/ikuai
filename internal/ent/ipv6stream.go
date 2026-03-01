@@ -5,7 +5,7 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/interfacetrafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"strings"
 	"time"
 
@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// 线路监控 线路监控
-type InterfaceTrafficStat struct {
+// 监控中心 线路监控 IPv6线路详情
+type Ipv6Stream struct {
 	config `json:"-"`
 	// ID of the ent.
 	// 序号
@@ -27,22 +27,20 @@ type InterfaceTrafficStat struct {
 	AccountID uint64 `json:"account_id,omitempty"`
 	// 线路
 	Interface string `json:"interface,omitempty"`
-	// IP地址
-	IPAddr string `json:"ip_addr,omitempty"`
 	// 连接数
-	ConnectNum int `json:"connect_num,omitempty"`
+	Conn int `json:"conn,omitempty"`
 	// 累计上行
-	TotalUp int64 `json:"total_up,omitempty"`
+	TotalUpload int64 `json:"total_upload,omitempty"`
 	// 累计下行
-	TotalDown int64 `json:"total_down,omitempty"`
+	TotalDownload int64 `json:"total_download,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the InterfaceTrafficStatQuery when eager-loading is set.
-	Edges        InterfaceTrafficStatEdges `json:"edges"`
+	// The values are being populated by the Ipv6StreamQuery when eager-loading is set.
+	Edges        Ipv6StreamEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// InterfaceTrafficStatEdges holds the relations/edges for other nodes in the graph.
-type InterfaceTrafficStatEdges struct {
+// Ipv6StreamEdges holds the relations/edges for other nodes in the graph.
+type Ipv6StreamEdges struct {
 	// 关联的账号
 	Account *Account `json:"account,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -52,7 +50,7 @@ type InterfaceTrafficStatEdges struct {
 
 // AccountOrErr returns the Account value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e InterfaceTrafficStatEdges) AccountOrErr() (*Account, error) {
+func (e Ipv6StreamEdges) AccountOrErr() (*Account, error) {
 	if e.Account != nil {
 		return e.Account, nil
 	} else if e.loadedTypes[0] {
@@ -62,15 +60,15 @@ func (e InterfaceTrafficStatEdges) AccountOrErr() (*Account, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*InterfaceTrafficStat) scanValues(columns []string) ([]any, error) {
+func (*Ipv6Stream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case interfacetrafficstat.FieldID, interfacetrafficstat.FieldAccountID, interfacetrafficstat.FieldConnectNum, interfacetrafficstat.FieldTotalUp, interfacetrafficstat.FieldTotalDown:
+		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldConn, ipv6stream.FieldTotalUpload, ipv6stream.FieldTotalDownload:
 			values[i] = new(sql.NullInt64)
-		case interfacetrafficstat.FieldInterface, interfacetrafficstat.FieldIPAddr:
+		case ipv6stream.FieldInterface:
 			values[i] = new(sql.NullString)
-		case interfacetrafficstat.FieldCreatedAt, interfacetrafficstat.FieldUpdatedAt:
+		case ipv6stream.FieldCreatedAt, ipv6stream.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -80,66 +78,60 @@ func (*InterfaceTrafficStat) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the InterfaceTrafficStat fields.
-func (_m *InterfaceTrafficStat) assignValues(columns []string, values []any) error {
+// to the Ipv6Stream fields.
+func (_m *Ipv6Stream) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case interfacetrafficstat.FieldID:
+		case ipv6stream.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case interfacetrafficstat.FieldCreatedAt:
+		case ipv6stream.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case interfacetrafficstat.FieldUpdatedAt:
+		case ipv6stream.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
-		case interfacetrafficstat.FieldAccountID:
+		case ipv6stream.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
 			}
-		case interfacetrafficstat.FieldInterface:
+		case ipv6stream.FieldInterface:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field interface", values[i])
 			} else if value.Valid {
 				_m.Interface = value.String
 			}
-		case interfacetrafficstat.FieldIPAddr:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field ip_addr", values[i])
-			} else if value.Valid {
-				_m.IPAddr = value.String
-			}
-		case interfacetrafficstat.FieldConnectNum:
+		case ipv6stream.FieldConn:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field connect_num", values[i])
+				return fmt.Errorf("unexpected type %T for field conn", values[i])
 			} else if value.Valid {
-				_m.ConnectNum = int(value.Int64)
+				_m.Conn = int(value.Int64)
 			}
-		case interfacetrafficstat.FieldTotalUp:
+		case ipv6stream.FieldTotalUpload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field total_up", values[i])
+				return fmt.Errorf("unexpected type %T for field total_upload", values[i])
 			} else if value.Valid {
-				_m.TotalUp = value.Int64
+				_m.TotalUpload = value.Int64
 			}
-		case interfacetrafficstat.FieldTotalDown:
+		case ipv6stream.FieldTotalDownload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field total_down", values[i])
+				return fmt.Errorf("unexpected type %T for field total_download", values[i])
 			} else if value.Valid {
-				_m.TotalDown = value.Int64
+				_m.TotalDownload = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -148,39 +140,39 @@ func (_m *InterfaceTrafficStat) assignValues(columns []string, values []any) err
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the InterfaceTrafficStat.
+// Value returns the ent.Value that was dynamically selected and assigned to the Ipv6Stream.
 // This includes values selected through modifiers, order, etc.
-func (_m *InterfaceTrafficStat) Value(name string) (ent.Value, error) {
+func (_m *Ipv6Stream) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryAccount queries the "account" edge of the InterfaceTrafficStat entity.
-func (_m *InterfaceTrafficStat) QueryAccount() *AccountQuery {
-	return NewInterfaceTrafficStatClient(_m.config).QueryAccount(_m)
+// QueryAccount queries the "account" edge of the Ipv6Stream entity.
+func (_m *Ipv6Stream) QueryAccount() *AccountQuery {
+	return NewIpv6StreamClient(_m.config).QueryAccount(_m)
 }
 
-// Update returns a builder for updating this InterfaceTrafficStat.
-// Note that you need to call InterfaceTrafficStat.Unwrap() before calling this method if this InterfaceTrafficStat
+// Update returns a builder for updating this Ipv6Stream.
+// Note that you need to call Ipv6Stream.Unwrap() before calling this method if this Ipv6Stream
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *InterfaceTrafficStat) Update() *InterfaceTrafficStatUpdateOne {
-	return NewInterfaceTrafficStatClient(_m.config).UpdateOne(_m)
+func (_m *Ipv6Stream) Update() *Ipv6StreamUpdateOne {
+	return NewIpv6StreamClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the InterfaceTrafficStat entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the Ipv6Stream entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *InterfaceTrafficStat) Unwrap() *InterfaceTrafficStat {
+func (_m *Ipv6Stream) Unwrap() *Ipv6Stream {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: InterfaceTrafficStat is not a transactional entity")
+		panic("ent: Ipv6Stream is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *InterfaceTrafficStat) String() string {
+func (_m *Ipv6Stream) String() string {
 	var builder strings.Builder
-	builder.WriteString("InterfaceTrafficStat(")
+	builder.WriteString("Ipv6Stream(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
@@ -194,20 +186,17 @@ func (_m *InterfaceTrafficStat) String() string {
 	builder.WriteString("interface=")
 	builder.WriteString(_m.Interface)
 	builder.WriteString(", ")
-	builder.WriteString("ip_addr=")
-	builder.WriteString(_m.IPAddr)
+	builder.WriteString("conn=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Conn))
 	builder.WriteString(", ")
-	builder.WriteString("connect_num=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ConnectNum))
+	builder.WriteString("total_upload=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpload))
 	builder.WriteString(", ")
-	builder.WriteString("total_up=")
-	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))
-	builder.WriteString(", ")
-	builder.WriteString("total_down=")
-	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
+	builder.WriteString("total_download=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownload))
 	builder.WriteByte(')')
 	return builder.String()
 }
 
-// InterfaceTrafficStats is a parsable slice of InterfaceTrafficStat.
-type InterfaceTrafficStats []*InterfaceTrafficStat
+// Ipv6Streams is a parsable slice of Ipv6Stream.
+type Ipv6Streams []*Ipv6Stream

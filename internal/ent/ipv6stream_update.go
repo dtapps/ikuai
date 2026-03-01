@@ -6,7 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
@@ -14,28 +14,28 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// Ipv6TrafficStatUpdate is the builder for updating Ipv6TrafficStat entities.
-type Ipv6TrafficStatUpdate struct {
+// Ipv6StreamUpdate is the builder for updating Ipv6Stream entities.
+type Ipv6StreamUpdate struct {
 	config
 	hooks     []Hook
-	mutation  *Ipv6TrafficStatMutation
+	mutation  *Ipv6StreamMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// Where appends a list predicates to the Ipv6TrafficStatUpdate builder.
-func (_u *Ipv6TrafficStatUpdate) Where(ps ...predicate.Ipv6TrafficStat) *Ipv6TrafficStatUpdate {
+// Where appends a list predicates to the Ipv6StreamUpdate builder.
+func (_u *Ipv6StreamUpdate) Where(ps ...predicate.Ipv6Stream) *Ipv6StreamUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // SetInterface sets the "interface" field.
-func (_u *Ipv6TrafficStatUpdate) SetInterface(v string) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetInterface(v string) *Ipv6StreamUpdate {
 	_u.mutation.SetInterface(v)
 	return _u
 }
 
 // SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdate) SetNillableInterface(v *string) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetNillableInterface(v *string) *Ipv6StreamUpdate {
 	if v != nil {
 		_u.SetInterface(*v)
 	}
@@ -43,14 +43,14 @@ func (_u *Ipv6TrafficStatUpdate) SetNillableInterface(v *string) *Ipv6TrafficSta
 }
 
 // SetConn sets the "conn" field.
-func (_u *Ipv6TrafficStatUpdate) SetConn(v int) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetConn(v int) *Ipv6StreamUpdate {
 	_u.mutation.ResetConn()
 	_u.mutation.SetConn(v)
 	return _u
 }
 
 // SetNillableConn sets the "conn" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdate) SetNillableConn(v *int) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetNillableConn(v *int) *Ipv6StreamUpdate {
 	if v != nil {
 		_u.SetConn(*v)
 	}
@@ -58,26 +58,26 @@ func (_u *Ipv6TrafficStatUpdate) SetNillableConn(v *int) *Ipv6TrafficStatUpdate 
 }
 
 // AddConn adds value to the "conn" field.
-func (_u *Ipv6TrafficStatUpdate) AddConn(v int) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) AddConn(v int) *Ipv6StreamUpdate {
 	_u.mutation.AddConn(v)
 	return _u
 }
 
 // ClearConn clears the value of the "conn" field.
-func (_u *Ipv6TrafficStatUpdate) ClearConn() *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) ClearConn() *Ipv6StreamUpdate {
 	_u.mutation.ClearConn()
 	return _u
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (_u *Ipv6TrafficStatUpdate) SetTotalUpload(v int64) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetTotalUpload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetTotalUpload()
 	_u.mutation.SetTotalUpload(v)
 	return _u
 }
 
 // SetNillableTotalUpload sets the "total_upload" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdate) SetNillableTotalUpload(v *int64) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetNillableTotalUpload(v *int64) *Ipv6StreamUpdate {
 	if v != nil {
 		_u.SetTotalUpload(*v)
 	}
@@ -85,26 +85,26 @@ func (_u *Ipv6TrafficStatUpdate) SetNillableTotalUpload(v *int64) *Ipv6TrafficSt
 }
 
 // AddTotalUpload adds value to the "total_upload" field.
-func (_u *Ipv6TrafficStatUpdate) AddTotalUpload(v int64) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) AddTotalUpload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.AddTotalUpload(v)
 	return _u
 }
 
 // ClearTotalUpload clears the value of the "total_upload" field.
-func (_u *Ipv6TrafficStatUpdate) ClearTotalUpload() *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) ClearTotalUpload() *Ipv6StreamUpdate {
 	_u.mutation.ClearTotalUpload()
 	return _u
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (_u *Ipv6TrafficStatUpdate) SetTotalDownload(v int64) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetTotalDownload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetTotalDownload()
 	_u.mutation.SetTotalDownload(v)
 	return _u
 }
 
 // SetNillableTotalDownload sets the "total_download" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdate) SetNillableTotalDownload(v *int64) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) SetNillableTotalDownload(v *int64) *Ipv6StreamUpdate {
 	if v != nil {
 		_u.SetTotalDownload(*v)
 	}
@@ -112,30 +112,30 @@ func (_u *Ipv6TrafficStatUpdate) SetNillableTotalDownload(v *int64) *Ipv6Traffic
 }
 
 // AddTotalDownload adds value to the "total_download" field.
-func (_u *Ipv6TrafficStatUpdate) AddTotalDownload(v int64) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) AddTotalDownload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.AddTotalDownload(v)
 	return _u
 }
 
 // ClearTotalDownload clears the value of the "total_download" field.
-func (_u *Ipv6TrafficStatUpdate) ClearTotalDownload() *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) ClearTotalDownload() *Ipv6StreamUpdate {
 	_u.mutation.ClearTotalDownload()
 	return _u
 }
 
-// Mutation returns the Ipv6TrafficStatMutation object of the builder.
-func (_u *Ipv6TrafficStatUpdate) Mutation() *Ipv6TrafficStatMutation {
+// Mutation returns the Ipv6StreamMutation object of the builder.
+func (_u *Ipv6StreamUpdate) Mutation() *Ipv6StreamMutation {
 	return _u.mutation
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *Ipv6TrafficStatUpdate) Save(ctx context.Context) (int, error) {
+func (_u *Ipv6StreamUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *Ipv6TrafficStatUpdate) SaveX(ctx context.Context) int {
+func (_u *Ipv6StreamUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -144,50 +144,50 @@ func (_u *Ipv6TrafficStatUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *Ipv6TrafficStatUpdate) Exec(ctx context.Context) error {
+func (_u *Ipv6StreamUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *Ipv6TrafficStatUpdate) ExecX(ctx context.Context) {
+func (_u *Ipv6StreamUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *Ipv6TrafficStatUpdate) defaults() {
+func (_u *Ipv6StreamUpdate) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := ipv6trafficstat.UpdateDefaultUpdatedAt()
+		v := ipv6stream.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *Ipv6TrafficStatUpdate) check() error {
+func (_u *Ipv6StreamUpdate) check() error {
 	if v, ok := _u.mutation.Interface(); ok {
-		if err := ipv6trafficstat.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6TrafficStat.interface": %w`, err)}
+		if err := ipv6stream.InterfaceValidator(v); err != nil {
+			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
 		}
 	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Ipv6TrafficStat.account"`)
+		return errors.New(`ent: clearing a required unique edge "Ipv6Stream.account"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *Ipv6TrafficStatUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Ipv6TrafficStatUpdate {
+func (_u *Ipv6StreamUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Ipv6StreamUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *Ipv6TrafficStatUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+func (_u *Ipv6StreamUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(ipv6trafficstat.Table, ipv6trafficstat.Columns, sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64))
+	_spec := sqlgraph.NewUpdateSpec(ipv6stream.Table, ipv6stream.Columns, sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -196,42 +196,42 @@ func (_u *Ipv6TrafficStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 		}
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(ipv6trafficstat.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(ipv6trafficstat.FieldInterface, field.TypeString, value)
+		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Conn(); ok {
-		_spec.SetField(ipv6trafficstat.FieldConn, field.TypeInt, value)
+		_spec.SetField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedConn(); ok {
-		_spec.AddField(ipv6trafficstat.FieldConn, field.TypeInt, value)
+		_spec.AddField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
 	if _u.mutation.ConnCleared() {
-		_spec.ClearField(ipv6trafficstat.FieldConn, field.TypeInt)
+		_spec.ClearField(ipv6stream.FieldConn, field.TypeInt)
 	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
-		_spec.SetField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64, value)
+		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalUpload(); ok {
-		_spec.AddField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64, value)
+		_spec.AddField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
 	if _u.mutation.TotalUploadCleared() {
-		_spec.ClearField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64)
+		_spec.ClearField(ipv6stream.FieldTotalUpload, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.TotalDownload(); ok {
-		_spec.SetField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64, value)
+		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalDownload(); ok {
-		_spec.AddField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64, value)
+		_spec.AddField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
 	if _u.mutation.TotalDownloadCleared() {
-		_spec.ClearField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64)
+		_spec.ClearField(ipv6stream.FieldTotalDownload, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{ipv6trafficstat.Label}
+			err = &NotFoundError{ipv6stream.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -241,23 +241,23 @@ func (_u *Ipv6TrafficStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 	return _node, nil
 }
 
-// Ipv6TrafficStatUpdateOne is the builder for updating a single Ipv6TrafficStat entity.
-type Ipv6TrafficStatUpdateOne struct {
+// Ipv6StreamUpdateOne is the builder for updating a single Ipv6Stream entity.
+type Ipv6StreamUpdateOne struct {
 	config
 	fields    []string
 	hooks     []Hook
-	mutation  *Ipv6TrafficStatMutation
+	mutation  *Ipv6StreamMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
 // SetInterface sets the "interface" field.
-func (_u *Ipv6TrafficStatUpdateOne) SetInterface(v string) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetInterface(v string) *Ipv6StreamUpdateOne {
 	_u.mutation.SetInterface(v)
 	return _u
 }
 
 // SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdateOne) SetNillableInterface(v *string) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetNillableInterface(v *string) *Ipv6StreamUpdateOne {
 	if v != nil {
 		_u.SetInterface(*v)
 	}
@@ -265,14 +265,14 @@ func (_u *Ipv6TrafficStatUpdateOne) SetNillableInterface(v *string) *Ipv6Traffic
 }
 
 // SetConn sets the "conn" field.
-func (_u *Ipv6TrafficStatUpdateOne) SetConn(v int) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetConn(v int) *Ipv6StreamUpdateOne {
 	_u.mutation.ResetConn()
 	_u.mutation.SetConn(v)
 	return _u
 }
 
 // SetNillableConn sets the "conn" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdateOne) SetNillableConn(v *int) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetNillableConn(v *int) *Ipv6StreamUpdateOne {
 	if v != nil {
 		_u.SetConn(*v)
 	}
@@ -280,26 +280,26 @@ func (_u *Ipv6TrafficStatUpdateOne) SetNillableConn(v *int) *Ipv6TrafficStatUpda
 }
 
 // AddConn adds value to the "conn" field.
-func (_u *Ipv6TrafficStatUpdateOne) AddConn(v int) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) AddConn(v int) *Ipv6StreamUpdateOne {
 	_u.mutation.AddConn(v)
 	return _u
 }
 
 // ClearConn clears the value of the "conn" field.
-func (_u *Ipv6TrafficStatUpdateOne) ClearConn() *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) ClearConn() *Ipv6StreamUpdateOne {
 	_u.mutation.ClearConn()
 	return _u
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (_u *Ipv6TrafficStatUpdateOne) SetTotalUpload(v int64) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetTotalUpload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.ResetTotalUpload()
 	_u.mutation.SetTotalUpload(v)
 	return _u
 }
 
 // SetNillableTotalUpload sets the "total_upload" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdateOne) SetNillableTotalUpload(v *int64) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetNillableTotalUpload(v *int64) *Ipv6StreamUpdateOne {
 	if v != nil {
 		_u.SetTotalUpload(*v)
 	}
@@ -307,26 +307,26 @@ func (_u *Ipv6TrafficStatUpdateOne) SetNillableTotalUpload(v *int64) *Ipv6Traffi
 }
 
 // AddTotalUpload adds value to the "total_upload" field.
-func (_u *Ipv6TrafficStatUpdateOne) AddTotalUpload(v int64) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) AddTotalUpload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.AddTotalUpload(v)
 	return _u
 }
 
 // ClearTotalUpload clears the value of the "total_upload" field.
-func (_u *Ipv6TrafficStatUpdateOne) ClearTotalUpload() *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) ClearTotalUpload() *Ipv6StreamUpdateOne {
 	_u.mutation.ClearTotalUpload()
 	return _u
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (_u *Ipv6TrafficStatUpdateOne) SetTotalDownload(v int64) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetTotalDownload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.ResetTotalDownload()
 	_u.mutation.SetTotalDownload(v)
 	return _u
 }
 
 // SetNillableTotalDownload sets the "total_download" field if the given value is not nil.
-func (_u *Ipv6TrafficStatUpdateOne) SetNillableTotalDownload(v *int64) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) SetNillableTotalDownload(v *int64) *Ipv6StreamUpdateOne {
 	if v != nil {
 		_u.SetTotalDownload(*v)
 	}
@@ -334,43 +334,43 @@ func (_u *Ipv6TrafficStatUpdateOne) SetNillableTotalDownload(v *int64) *Ipv6Traf
 }
 
 // AddTotalDownload adds value to the "total_download" field.
-func (_u *Ipv6TrafficStatUpdateOne) AddTotalDownload(v int64) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) AddTotalDownload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.AddTotalDownload(v)
 	return _u
 }
 
 // ClearTotalDownload clears the value of the "total_download" field.
-func (_u *Ipv6TrafficStatUpdateOne) ClearTotalDownload() *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) ClearTotalDownload() *Ipv6StreamUpdateOne {
 	_u.mutation.ClearTotalDownload()
 	return _u
 }
 
-// Mutation returns the Ipv6TrafficStatMutation object of the builder.
-func (_u *Ipv6TrafficStatUpdateOne) Mutation() *Ipv6TrafficStatMutation {
+// Mutation returns the Ipv6StreamMutation object of the builder.
+func (_u *Ipv6StreamUpdateOne) Mutation() *Ipv6StreamMutation {
 	return _u.mutation
 }
 
-// Where appends a list predicates to the Ipv6TrafficStatUpdate builder.
-func (_u *Ipv6TrafficStatUpdateOne) Where(ps ...predicate.Ipv6TrafficStat) *Ipv6TrafficStatUpdateOne {
+// Where appends a list predicates to the Ipv6StreamUpdate builder.
+func (_u *Ipv6StreamUpdateOne) Where(ps ...predicate.Ipv6Stream) *Ipv6StreamUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *Ipv6TrafficStatUpdateOne) Select(field string, fields ...string) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) Select(field string, fields ...string) *Ipv6StreamUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated Ipv6TrafficStat entity.
-func (_u *Ipv6TrafficStatUpdateOne) Save(ctx context.Context) (*Ipv6TrafficStat, error) {
+// Save executes the query and returns the updated Ipv6Stream entity.
+func (_u *Ipv6StreamUpdateOne) Save(ctx context.Context) (*Ipv6Stream, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *Ipv6TrafficStatUpdateOne) SaveX(ctx context.Context) *Ipv6TrafficStat {
+func (_u *Ipv6StreamUpdateOne) SaveX(ctx context.Context) *Ipv6Stream {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -379,63 +379,63 @@ func (_u *Ipv6TrafficStatUpdateOne) SaveX(ctx context.Context) *Ipv6TrafficStat 
 }
 
 // Exec executes the query on the entity.
-func (_u *Ipv6TrafficStatUpdateOne) Exec(ctx context.Context) error {
+func (_u *Ipv6StreamUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *Ipv6TrafficStatUpdateOne) ExecX(ctx context.Context) {
+func (_u *Ipv6StreamUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *Ipv6TrafficStatUpdateOne) defaults() {
+func (_u *Ipv6StreamUpdateOne) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := ipv6trafficstat.UpdateDefaultUpdatedAt()
+		v := ipv6stream.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *Ipv6TrafficStatUpdateOne) check() error {
+func (_u *Ipv6StreamUpdateOne) check() error {
 	if v, ok := _u.mutation.Interface(); ok {
-		if err := ipv6trafficstat.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6TrafficStat.interface": %w`, err)}
+		if err := ipv6stream.InterfaceValidator(v); err != nil {
+			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
 		}
 	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "Ipv6TrafficStat.account"`)
+		return errors.New(`ent: clearing a required unique edge "Ipv6Stream.account"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *Ipv6TrafficStatUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Ipv6TrafficStatUpdateOne {
+func (_u *Ipv6StreamUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Ipv6StreamUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *Ipv6TrafficStatUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6TrafficStat, err error) {
+func (_u *Ipv6StreamUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Stream, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(ipv6trafficstat.Table, ipv6trafficstat.Columns, sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64))
+	_spec := sqlgraph.NewUpdateSpec(ipv6stream.Table, ipv6stream.Columns, sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Ipv6TrafficStat.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Ipv6Stream.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, ipv6trafficstat.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, ipv6stream.FieldID)
 		for _, f := range fields {
-			if !ipv6trafficstat.ValidColumn(f) {
+			if !ipv6stream.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != ipv6trafficstat.FieldID {
+			if f != ipv6stream.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -448,45 +448,45 @@ func (_u *Ipv6TrafficStatUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Tra
 		}
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(ipv6trafficstat.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(ipv6trafficstat.FieldInterface, field.TypeString, value)
+		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Conn(); ok {
-		_spec.SetField(ipv6trafficstat.FieldConn, field.TypeInt, value)
+		_spec.SetField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.AddedConn(); ok {
-		_spec.AddField(ipv6trafficstat.FieldConn, field.TypeInt, value)
+		_spec.AddField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
 	if _u.mutation.ConnCleared() {
-		_spec.ClearField(ipv6trafficstat.FieldConn, field.TypeInt)
+		_spec.ClearField(ipv6stream.FieldConn, field.TypeInt)
 	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
-		_spec.SetField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64, value)
+		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalUpload(); ok {
-		_spec.AddField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64, value)
+		_spec.AddField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
 	if _u.mutation.TotalUploadCleared() {
-		_spec.ClearField(ipv6trafficstat.FieldTotalUpload, field.TypeInt64)
+		_spec.ClearField(ipv6stream.FieldTotalUpload, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.TotalDownload(); ok {
-		_spec.SetField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64, value)
+		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalDownload(); ok {
-		_spec.AddField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64, value)
+		_spec.AddField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
 	if _u.mutation.TotalDownloadCleared() {
-		_spec.ClearField(ipv6trafficstat.FieldTotalDownload, field.TypeInt64)
+		_spec.ClearField(ipv6stream.FieldTotalDownload, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
-	_node = &Ipv6TrafficStat{config: _u.config}
+	_node = &Ipv6Stream{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{ipv6trafficstat.Label}
+			err = &NotFoundError{ipv6stream.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

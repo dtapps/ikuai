@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/interfacetrafficstat"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"time"
@@ -123,34 +123,34 @@ func (_c *AccountCreate) AddHomepageWanStats(v ...*HomepageWanStat) *AccountCrea
 	return _c.AddHomepageWanStatIDs(ids...)
 }
 
-// AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
-func (_c *AccountCreate) AddInterfaceTrafficStatIDs(ids ...uint64) *AccountCreate {
-	_c.mutation.AddInterfaceTrafficStatIDs(ids...)
+// AddMonitorIfaceIfaceStreamIDs adds the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity by IDs.
+func (_c *AccountCreate) AddMonitorIfaceIfaceStreamIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddMonitorIfaceIfaceStreamIDs(ids...)
 	return _c
 }
 
-// AddInterfaceTrafficStats adds the "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
-func (_c *AccountCreate) AddInterfaceTrafficStats(v ...*InterfaceTrafficStat) *AccountCreate {
+// AddMonitorIfaceIfaceStreams adds the "monitor_iface_iface_streams" edges to the MonitorIfaceIfaceStream entity.
+func (_c *AccountCreate) AddMonitorIfaceIfaceStreams(v ...*MonitorIfaceIfaceStream) *AccountCreate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddInterfaceTrafficStatIDs(ids...)
+	return _c.AddMonitorIfaceIfaceStreamIDs(ids...)
 }
 
-// AddIpv6TrafficStatIDs adds the "ipv6_traffic_stats" edge to the Ipv6TrafficStat entity by IDs.
-func (_c *AccountCreate) AddIpv6TrafficStatIDs(ids ...uint64) *AccountCreate {
-	_c.mutation.AddIpv6TrafficStatIDs(ids...)
+// AddIpv6StreamIDs adds the "ipv6_streams" edge to the Ipv6Stream entity by IDs.
+func (_c *AccountCreate) AddIpv6StreamIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddIpv6StreamIDs(ids...)
 	return _c
 }
 
-// AddIpv6TrafficStats adds the "ipv6_traffic_stats" edges to the Ipv6TrafficStat entity.
-func (_c *AccountCreate) AddIpv6TrafficStats(v ...*Ipv6TrafficStat) *AccountCreate {
+// AddIpv6Streams adds the "ipv6_streams" edges to the Ipv6Stream entity.
+func (_c *AccountCreate) AddIpv6Streams(v ...*Ipv6Stream) *AccountCreate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddIpv6TrafficStatIDs(ids...)
+	return _c.AddIpv6StreamIDs(ids...)
 }
 
 // AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
@@ -374,15 +374,15 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.InterfaceTrafficStatsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.MonitorIfaceIfaceStreamsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.InterfaceTrafficStatsTable,
-			Columns: []string{account.InterfaceTrafficStatsColumn},
+			Table:   account.MonitorIfaceIfaceStreamsTable,
+			Columns: []string{account.MonitorIfaceIfaceStreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(interfacetrafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorifaceifacestream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -390,15 +390,15 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.Ipv6TrafficStatsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.Ipv6StreamsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.Ipv6TrafficStatsTable,
-			Columns: []string{account.Ipv6TrafficStatsColumn},
+			Table:   account.Ipv6StreamsTable,
+			Columns: []string{account.Ipv6StreamsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

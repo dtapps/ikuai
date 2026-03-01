@@ -50,7 +50,7 @@ var (
 	// HomepageWanStatTable holds the schema information for the "homepage_wan_stat" table.
 	HomepageWanStatTable = &schema.Table{
 		Name:       "homepage_wan_stat",
-		Comment:    "WAN 接口",
+		Comment:    "系统概览 WAN信息",
 		Columns:    HomepageWanStatColumns,
 		PrimaryKey: []*schema.Column{HomepageWanStatColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
@@ -62,35 +62,8 @@ var (
 			},
 		},
 	}
-	// InterfaceTrafficStatColumns holds the columns for the "interface_traffic_stat" table.
-	InterfaceTrafficStatColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
-		{Name: "interface", Type: field.TypeString, Comment: "线路"},
-		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
-		{Name: "connect_num", Type: field.TypeInt, Nullable: true, Comment: "连接数"},
-		{Name: "total_up", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
-		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
-		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
-	}
-	// InterfaceTrafficStatTable holds the schema information for the "interface_traffic_stat" table.
-	InterfaceTrafficStatTable = &schema.Table{
-		Name:       "interface_traffic_stat",
-		Comment:    "线路监控 线路监控",
-		Columns:    InterfaceTrafficStatColumns,
-		PrimaryKey: []*schema.Column{InterfaceTrafficStatColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "interface_traffic_stat_account_interface_traffic_stats",
-				Columns:    []*schema.Column{InterfaceTrafficStatColumns[8]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
-	// Ipv6TrafficStatColumns holds the columns for the "ipv6_traffic_stat" table.
-	Ipv6TrafficStatColumns = []*schema.Column{
+	// Ipv6StreamColumns holds the columns for the "ipv6_stream" table.
+	Ipv6StreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -100,16 +73,16 @@ var (
 		{Name: "total_download", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// Ipv6TrafficStatTable holds the schema information for the "ipv6_traffic_stat" table.
-	Ipv6TrafficStatTable = &schema.Table{
-		Name:       "ipv6_traffic_stat",
-		Comment:    "线路监控 IPv6线路详情",
-		Columns:    Ipv6TrafficStatColumns,
-		PrimaryKey: []*schema.Column{Ipv6TrafficStatColumns[0]},
+	// Ipv6StreamTable holds the schema information for the "ipv6_stream" table.
+	Ipv6StreamTable = &schema.Table{
+		Name:       "ipv6_stream",
+		Comment:    "监控中心 线路监控 IPv6线路详情",
+		Columns:    Ipv6StreamColumns,
+		PrimaryKey: []*schema.Column{Ipv6StreamColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "ipv6_traffic_stat_account_ipv6_traffic_stats",
-				Columns:    []*schema.Column{Ipv6TrafficStatColumns[7]},
+				Symbol:     "ipv6_stream_account_ipv6_streams",
+				Columns:    []*schema.Column{Ipv6StreamColumns[7]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -140,6 +113,33 @@ var (
 			{
 				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
 				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[11]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// MonitorIfaceIfaceStreamColumns holds the columns for the "monitor_iface_iface_stream" table.
+	MonitorIfaceIfaceStreamColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "interface", Type: field.TypeString, Comment: "线路"},
+		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
+		{Name: "connect_num", Type: field.TypeInt, Nullable: true, Comment: "连接数"},
+		{Name: "total_up", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
+		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// MonitorIfaceIfaceStreamTable holds the schema information for the "monitor_iface_iface_stream" table.
+	MonitorIfaceIfaceStreamTable = &schema.Table{
+		Name:       "monitor_iface_iface_stream",
+		Comment:    "监控中心 线路监控 线路监控",
+		Columns:    MonitorIfaceIfaceStreamColumns,
+		PrimaryKey: []*schema.Column{MonitorIfaceIfaceStreamColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "monitor_iface_iface_stream_account_monitor_iface_iface_streams",
+				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[8]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -193,9 +193,9 @@ var (
 	Tables = []*schema.Table{
 		AccountTable,
 		HomepageWanStatTable,
-		InterfaceTrafficStatTable,
-		Ipv6TrafficStatTable,
+		Ipv6StreamTable,
 		MonitorAppFlowProto3ListTable,
+		MonitorIfaceIfaceStreamTable,
 		MonitorSystemConnNumTable,
 		MonitorSystemOnTerminalTable,
 	}
@@ -209,17 +209,17 @@ func init() {
 	HomepageWanStatTable.Annotation = &entsql.Annotation{
 		Table: "homepage_wan_stat",
 	}
-	InterfaceTrafficStatTable.ForeignKeys[0].RefTable = AccountTable
-	InterfaceTrafficStatTable.Annotation = &entsql.Annotation{
-		Table: "interface_traffic_stat",
-	}
-	Ipv6TrafficStatTable.ForeignKeys[0].RefTable = AccountTable
-	Ipv6TrafficStatTable.Annotation = &entsql.Annotation{
-		Table: "ipv6_traffic_stat",
+	Ipv6StreamTable.ForeignKeys[0].RefTable = AccountTable
+	Ipv6StreamTable.Annotation = &entsql.Annotation{
+		Table: "ipv6_stream",
 	}
 	MonitorAppFlowProto3ListTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorAppFlowProto3ListTable.Annotation = &entsql.Annotation{
 		Table: "monitor_app_flow_proto3_list",
+	}
+	MonitorIfaceIfaceStreamTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorIfaceIfaceStreamTable.Annotation = &entsql.Annotation{
+		Table: "monitor_iface_iface_stream",
 	}
 	MonitorSystemConnNumTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorSystemConnNumTable.Annotation = &entsql.Annotation{

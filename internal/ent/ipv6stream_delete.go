@@ -4,7 +4,7 @@ package ent
 
 import (
 	"context"
-	"ikuai/internal/ent/ipv6trafficstat"
+	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
@@ -12,26 +12,26 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// Ipv6TrafficStatDelete is the builder for deleting a Ipv6TrafficStat entity.
-type Ipv6TrafficStatDelete struct {
+// Ipv6StreamDelete is the builder for deleting a Ipv6Stream entity.
+type Ipv6StreamDelete struct {
 	config
 	hooks    []Hook
-	mutation *Ipv6TrafficStatMutation
+	mutation *Ipv6StreamMutation
 }
 
-// Where appends a list predicates to the Ipv6TrafficStatDelete builder.
-func (_d *Ipv6TrafficStatDelete) Where(ps ...predicate.Ipv6TrafficStat) *Ipv6TrafficStatDelete {
+// Where appends a list predicates to the Ipv6StreamDelete builder.
+func (_d *Ipv6StreamDelete) Where(ps ...predicate.Ipv6Stream) *Ipv6StreamDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *Ipv6TrafficStatDelete) Exec(ctx context.Context) (int, error) {
+func (_d *Ipv6StreamDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *Ipv6TrafficStatDelete) ExecX(ctx context.Context) int {
+func (_d *Ipv6StreamDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *Ipv6TrafficStatDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *Ipv6TrafficStatDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(ipv6trafficstat.Table, sqlgraph.NewFieldSpec(ipv6trafficstat.FieldID, field.TypeUint64))
+func (_d *Ipv6StreamDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(ipv6stream.Table, sqlgraph.NewFieldSpec(ipv6stream.FieldID, field.TypeUint64))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *Ipv6TrafficStatDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// Ipv6TrafficStatDeleteOne is the builder for deleting a single Ipv6TrafficStat entity.
-type Ipv6TrafficStatDeleteOne struct {
-	_d *Ipv6TrafficStatDelete
+// Ipv6StreamDeleteOne is the builder for deleting a single Ipv6Stream entity.
+type Ipv6StreamDeleteOne struct {
+	_d *Ipv6StreamDelete
 }
 
-// Where appends a list predicates to the Ipv6TrafficStatDelete builder.
-func (_d *Ipv6TrafficStatDeleteOne) Where(ps ...predicate.Ipv6TrafficStat) *Ipv6TrafficStatDeleteOne {
+// Where appends a list predicates to the Ipv6StreamDelete builder.
+func (_d *Ipv6StreamDeleteOne) Where(ps ...predicate.Ipv6Stream) *Ipv6StreamDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *Ipv6TrafficStatDeleteOne) Exec(ctx context.Context) error {
+func (_d *Ipv6StreamDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{ipv6trafficstat.Label}
+		return &NotFoundError{ipv6stream.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *Ipv6TrafficStatDeleteOne) ExecX(ctx context.Context) {
+func (_d *Ipv6StreamDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}
