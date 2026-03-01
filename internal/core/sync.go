@@ -138,8 +138,8 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 				SetComment(wanInfo.WanStat.Comment).
 				SetIsp(wanInfo.WanStat.Isp).
 				SetRtt(currRtt).
-				SetTotal(currRawTotal).
-				SetLastRawTotal(currRawTotal).
+				SetTotal(currRawTotal).        // 记录永久累计值
+				SetLastRawTotal(currRawTotal). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -175,7 +175,8 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 			SetComment(wanInfo.WanStat.Comment).
 			SetIsp(wanInfo.WanStat.Isp).
 			SetRtt(currRtt).
-			SetTotal(newTotal).
+			SetTotal(newTotal).            // 更新永久累计值
+			SetLastRawTotal(currRawTotal). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -213,8 +214,10 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 				SetInterface(item.Interface).
 				SetIPAddr(item.IpAddr).
 				SetConnectNum(currRawConnectNum).
-				SetTotalUp(currRawUp).
-				SetTotalDown(currRawDown).
+				SetTotalUp(currRawUp).       // 记录永久累计值
+				SetLastRawUp(currRawUp).     // 记录原始参考值
+				SetTotalDown(currRawDown).   // 记录永久累计值
+				SetLastRawDown(currRawDown). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -256,8 +259,10 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 		err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
 			SetIPAddr(item.IpAddr).
 			SetConnectNum(currRawConnectNum).
-			SetTotalUp(newTotalUp).
-			SetTotalDown(newTotalDown).
+			SetTotalUp(newTotalUp).      // 更新永久累计值
+			SetLastRawUp(currRawUp).     // 更新原始参考值
+			SetTotalDown(newTotalDown).  // 更新永久累计值
+			SetLastRawDown(currRawDown). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -295,8 +300,10 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
 				SetConn(currConn).
-				SetTotalUpload(currRawUpload).
-				SetTotalDownload(currRawDownload).
+				SetTotalUpload(currRawUpload).       // 记录永久累计值
+				SetLastRawUpload(currRawUpload).     // 记录原始参考值
+				SetTotalDownload(currRawDownload).   // 记录永久累计值
+				SetLastRawDownload(currRawDownload). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -337,8 +344,10 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 		// 更新
 		err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
 			SetConn(currConn).
-			SetTotalUpload(newTotalUpload).
-			SetTotalDownload(newTotalDownload).
+			SetTotalUpload(newTotalUpload).      // 更新永久累计值
+			SetLastRawUpload(currRawUpload).     // 更新原始参考值
+			SetTotalDownload(newTotalDownload).  // 更新永久累计值
+			SetLastRawDownload(currRawDownload). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -439,10 +448,10 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				SetProto1Name(item.Proto1Name).
 				SetProto2Name(item.Proto2Name).
 				SetConnCnt(item.ConnCnt).
-				SetTotalUp(currRawUp).
-				SetLastRawUp(currRawUp).
-				SetTotalDown(currRawDown).
-				SetLastRawDown(currRawDown).
+				SetTotalUp(currRawUp).       // 记录永久累计值
+				SetLastRawUp(currRawUp).     // 记录原始参考值
+				SetTotalDown(currRawDown).   // 记录永久累计值
+				SetLastRawDown(currRawDown). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
