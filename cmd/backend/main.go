@@ -45,8 +45,13 @@ func main() {
 	// 创建上下文
 	ctx := context.Background()
 
-	initialize.InitEntDb(ctx, slog.Default())  // 初始化 业务数据库
-	initialize.InitGoCron(ctx, slog.Default()) // 初始化 GoCron 调度器
+	initialize.InitSLog("backend")       // 初始化 日志
+	initialize.InitEntSLog("backend")    // 初始化 ent 日志
+	initialize.InitGocronSLog("backend") // 初始化 gocron 日志
+	initialize.EnsureDefaultSLog()       // 确保日志不为 nil
+
+	initialize.InitEntDb(ctx, global.GvaEntSlog)     // 初始化 业务数据库
+	initialize.InitGoCron(ctx, global.GvaGocronSlog) // 初始化 GoCron 调度器
 
 	// 打印
 	slog.InfoContext(ctx, "服务启动",
@@ -56,7 +61,7 @@ func main() {
 	)
 
 	// 启动 GoCron 调度器
-	initialize.StartGoCron(ctx, slog.Default())
+	initialize.StartGoCron(ctx, global.GvaGocronSlog)
 
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(10*time.Minute),
@@ -101,10 +106,10 @@ func gracefulShutdown() {
 		defer cancel()
 
 		// 关闭 GoCron 调度器
-		initialize.CloseGoCron(ctx, slog.Default())
+		initialize.CloseGoCron(ctx, global.GvaGocronSlog)
 
 		// 关闭 业务数据库
-		initialize.CloseEntDb(ctx, slog.Default())
+		initialize.CloseEntDb(ctx, global.GvaEntSlog)
 
 		slog.Info("所有资源已优雅关闭")
 	})

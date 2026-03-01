@@ -6,6 +6,7 @@ import (
 	"ikuai/internal/ent"
 	_ "ikuai/internal/ent/runtime"
 	"ikuai/internal/global"
+	"ikuai/internal/helper/ent_slog"
 	"log/slog"
 	"sync"
 
@@ -53,6 +54,10 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 		opts = append(
 			opts,
 			ent.Driver(driver),
+		)
+		opts = append(
+			opts,
+			ent.Log(ent_slog.NewSlogLogger(logger, "ent").Log),
 		)
 		opts = append(
 			opts,

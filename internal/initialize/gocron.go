@@ -3,6 +3,7 @@ package initialize
 import (
 	"context"
 	"ikuai/internal/global"
+	"ikuai/internal/helper/gocron_slog"
 	"log/slog"
 	"sync"
 	"time"
@@ -20,6 +21,8 @@ func InitGoCron(ctx context.Context, logger *slog.Logger) {
 		logger.InfoContext(ctx, "GoCron 服务正在启动")
 
 		options := make([]gocron.SchedulerOption, 0, 4)
+		// 日志
+		options = append(options, gocron.WithLogger(gocron_slog.NewSlogLogger(logger)))
 		// 设置时区
 		options = append(options, gocron.WithLocation(time.Local))
 		// 全局任务选项
