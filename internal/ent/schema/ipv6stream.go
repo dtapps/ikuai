@@ -59,9 +59,17 @@ func (Ipv6Stream) Fields() []ent.Field {
 			Optional().
 			Comment("累计上行"),
 
+		field.Int64("last_raw_upload").
+			Default(0).
+			Comment("最新累计上行"),
+
 		field.Int64("total_download").
 			Optional().
 			Comment("累计下行"),
+
+		field.Int64("last_raw_download").
+			Default(0).
+			Comment("最新累计下行"),
 	}
 }
 

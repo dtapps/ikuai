@@ -31,8 +31,12 @@ type Ipv6Stream struct {
 	Conn int `json:"conn,omitempty"`
 	// 累计上行
 	TotalUpload int64 `json:"total_upload,omitempty"`
+	// 最新累计上行
+	LastRawUpload int64 `json:"last_raw_upload,omitempty"`
 	// 累计下行
 	TotalDownload int64 `json:"total_download,omitempty"`
+	// 最新累计下行
+	LastRawDownload int64 `json:"last_raw_download,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the Ipv6StreamQuery when eager-loading is set.
 	Edges        Ipv6StreamEdges `json:"edges"`
@@ -64,7 +68,7 @@ func (*Ipv6Stream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldConn, ipv6stream.FieldTotalUpload, ipv6stream.FieldTotalDownload:
+		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldConn, ipv6stream.FieldTotalUpload, ipv6stream.FieldLastRawUpload, ipv6stream.FieldTotalDownload, ipv6stream.FieldLastRawDownload:
 			values[i] = new(sql.NullInt64)
 		case ipv6stream.FieldInterface:
 			values[i] = new(sql.NullString)
@@ -127,11 +131,23 @@ func (_m *Ipv6Stream) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TotalUpload = value.Int64
 			}
+		case ipv6stream.FieldLastRawUpload:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_raw_upload", values[i])
+			} else if value.Valid {
+				_m.LastRawUpload = value.Int64
+			}
 		case ipv6stream.FieldTotalDownload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_download", values[i])
 			} else if value.Valid {
 				_m.TotalDownload = value.Int64
+			}
+		case ipv6stream.FieldLastRawDownload:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_raw_download", values[i])
+			} else if value.Valid {
+				_m.LastRawDownload = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -192,8 +208,14 @@ func (_m *Ipv6Stream) String() string {
 	builder.WriteString("total_upload=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpload))
 	builder.WriteString(", ")
+	builder.WriteString("last_raw_upload=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRawUpload))
+	builder.WriteString(", ")
 	builder.WriteString("total_download=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownload))
+	builder.WriteString(", ")
+	builder.WriteString("last_raw_download=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRawDownload))
 	builder.WriteByte(')')
 	return builder.String()
 }

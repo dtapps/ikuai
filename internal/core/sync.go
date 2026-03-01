@@ -189,12 +189,15 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 // 监控中心 线路监控 线路监控
 func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
-	// 线路监控 线路监控
+	// 线路监控
 	lineMonitoring, err := ikuaiClient.GetLineMonitoring(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range lineMonitoring.IfaceStream {
+		currRawConnectNum := cast.ToInt(item.ConnectNum)
+		currRawUp := cast.ToInt64(item.TotalUp)
+		currRawDown := cast.ToInt64(item.TotalDown)
 
 		// 查询
 		first, err := account.QueryMonitorIfaceIfaceStreams().
@@ -209,59 +212,57 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
 				SetIPAddr(item.IpAddr).
-				SetConnectNum(cast.ToInt(item.ConnectNum)).
-				SetTotalUp(cast.ToInt64(item.TotalUp)).
-				SetTotalDown(cast.ToInt64(item.TotalDown)).
+				SetConnectNum(currRawConnectNum).
+				SetTotalUp(currRawUp).
+				SetTotalDown(currRawDown).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
-		} else {
-
-			// 处理累计
-			persistedTotalUp := first.TotalUp
-			currentTotalUp := cast.ToInt64(item.TotalUp)
-			var newTotalUp int64
-
-			if currentTotalUp < persistedTotalUp {
-				newTotalUp = persistedTotalUp + currentTotalUp
-				slog.DebugContext(ctx, "检测到重启，保留 TotalUp 累计",
-					slog.String("interface", item.Interface),
-					slog.Int64("persistedTotalUp", persistedTotalUp),
-					slog.Int64("currentTotalUp", currentTotalUp),
-					slog.Int64("newTotalUp", newTotalUp),
-				)
-			} else {
-				newTotalUp = currentTotalUp
-			}
-
-			persistedTotalDown := first.TotalDown
-			currentTotalDown := cast.ToInt64(item.TotalDown)
-			var newTotalDown int64
-
-			if currentTotalDown < persistedTotalDown {
-				newTotalDown = persistedTotalDown + currentTotalDown
-				slog.DebugContext(ctx, "检测到重启，保留 TotalDown 累计",
-					slog.String("interface", item.Interface),
-					slog.Int64("persistedTotalDown", persistedTotalDown),
-					slog.Int64("currentTotalDown", currentTotalDown),
-					slog.Int64("newTotalDown", newTotalDown),
-				)
-			} else {
-				newTotalDown = currentTotalDown
-			}
-
-			// 更新
-			err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
-				SetIPAddr(item.IpAddr).
-				SetConnectNum(cast.ToInt(item.ConnectNum)).
-				SetTotalUp(newTotalUp).
-				SetTotalDown(newTotalDown).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+			continue
 		}
+
+		// 计算增量
+		var deltaUp int64
+		if currRawUp < first.LastRawUp {
+			// 检测到重置（重启/内存回收/跨天）
+			deltaUp = currRawUp
+			slog.DebugContext(ctx,
+				"[RecordMonitorIfaceIfaceStream]检测到统计重置",
+				slog.Int64("deltaUp", deltaUp),
+			)
+		} else {
+			// 正常增量
+			deltaUp = currRawUp - first.LastRawUp
+		}
+
+		var deltaDown int64
+		if currRawDown < first.LastRawDown {
+			// 检测到重置（重启/内存回收/跨天）
+			deltaDown = currRawDown
+			slog.DebugContext(ctx,
+				"[RecordMonitorAppFlowProto3List]检测到统计重置",
+				slog.Int64("deltaDown", deltaDown),
+			)
+		} else {
+			// 正常增量
+			deltaDown = currRawDown - first.LastRawDown
+		}
+
+		newTotalUp := first.TotalUp + deltaUp
+		newTotalDown := first.TotalDown + deltaDown
+
+		// 更新
+		err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
+			SetIPAddr(item.IpAddr).
+			SetConnectNum(currRawConnectNum).
+			SetTotalUp(newTotalUp).
+			SetTotalDown(newTotalDown).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+
 	}
 
 	return nil
@@ -270,14 +271,16 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 // 监控中心 线路监控 IPv6线路详情
 func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
-	// 线路监控 IPv6线路详情
+	// IPv6线路详情
 	ipv6LineMonitoring, err := ikuaiClient.GetIPv6LineMonitoring(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range ipv6LineMonitoring.Data {
 
-		conn := cast.ToInt(item.Conn)
+		currConn := cast.ToInt(item.Conn)
+		currRawUpload := cast.ToInt64(item.TotalUpload)
+		currRawDownload := cast.ToInt64(item.TotalDownload)
 
 		// 查询
 		first, err := account.QueryIpv6Streams().
@@ -291,63 +294,56 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 			err = global.GvaEntDb.Ipv6Stream.Create().
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
-				SetConn(conn).
-				SetTotalUpload(cast.ToInt64(item.TotalUpload)).
-				SetTotalDownload(cast.ToInt64(item.TotalDownload)).
+				SetConn(currConn).
+				SetTotalUpload(currRawUpload).
+				SetTotalDownload(currRawDownload).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
-		} else {
-
-			// 处理累计
-			persistedTotalUpload := first.TotalUpload
-			currentTotalUpload := cast.ToInt64(item.TotalUpload)
-			var newTotalUpload int64
-
-			if currentTotalUpload < persistedTotalUpload {
-				newTotalUpload = persistedTotalUpload + currentTotalUpload
-				slog.DebugContext(ctx, "检测到重启，保留 TotalUpload 累计",
-					slog.String("interface", item.Interface),
-					slog.Int64("persistedTotalUpload", persistedTotalUpload),
-					slog.Int64("currentTotalUpload", currentTotalUpload),
-					slog.Int64("newTotalUpload", newTotalUpload),
-				)
-			} else {
-				newTotalUpload = currentTotalUpload
-			}
-
-			persistedTotalDownload := first.TotalDownload
-			currentTotalDownload := cast.ToInt64(item.TotalDownload)
-			var newTotalDownload int64
-
-			if currentTotalDownload < persistedTotalDownload {
-				newTotalDownload = persistedTotalDownload + currentTotalDownload
-				slog.DebugContext(ctx, "检测到重启，保留 TotalDownload 累计",
-					slog.String("interface", item.Interface),
-					slog.Int64("persistedTotalDownload", persistedTotalDownload),
-					slog.Int64("currentTotalDownload", currentTotalDownload),
-					slog.Int64("newTotalDownload", newTotalDownload),
-				)
-			} else {
-				newTotalDownload = currentTotalDownload
-			}
-
-			// 判断是否需要更新
-			if newTotalUpload != first.TotalUpload || newTotalDownload != first.TotalDownload || conn != first.Conn {
-
-				// 更新
-				err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
-					SetConn(conn).
-					SetTotalUpload(newTotalUpload).
-					SetTotalDownload(newTotalDownload).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-
-			}
+			continue
 		}
+
+		// 计算增量
+		var deltaUpload int64
+		if currRawUpload < first.LastRawUpload {
+			// 检测到重置（重启/内存回收/跨天）
+			deltaUpload = currRawUpload
+			slog.DebugContext(ctx,
+				"[RecordIpv6Stream]检测到统计重置",
+				slog.Int64("deltaUpload", deltaUpload),
+			)
+		} else {
+			// 正常增量
+			deltaUpload = currRawUpload - first.LastRawUpload
+		}
+
+		var deltaDownload int64
+		if currRawDownload < first.LastRawDownload {
+			// 检测到重置（重启/内存回收/跨天）
+			deltaDownload = currRawDownload
+			slog.DebugContext(ctx,
+				"[RecordIpv6Stream]检测到统计重置",
+				slog.Int64("deltaDownload", deltaDownload),
+			)
+		} else {
+			// 正常增量
+			deltaDownload = currRawDownload - first.LastRawDownload
+		}
+
+		newTotalUpload := first.TotalUpload + deltaUpload
+		newTotalDownload := first.TotalDownload + deltaDownload
+
+		// 更新
+		err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
+			SetConn(currConn).
+			SetTotalUpload(newTotalUpload).
+			SetTotalDownload(newTotalDownload).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+
 	}
 
 	return nil
@@ -356,6 +352,7 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 // 监控中心 负载监控
 func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
+	// 负载监控
 	loadMonitoring, err := ikuaiClient.GetLoadMonitoring(ctx, "month")
 	if err != nil {
 		return err
@@ -415,12 +412,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 // 监控中心 行为洞察 协议列表
 func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
-	// 行为洞察 协议列表
+	// 协议列表
 	protocolList, err := ikuaiClient.GetProtocolList(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range protocolList.Data {
+
 		currRawUp := cast.ToInt64(item.TotalUp)
 		currRawDown := cast.ToInt64(item.TotalDown)
 
@@ -485,8 +483,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			deltaDown = currRawDown - first.LastRawDown
 		}
 
-		// 判断是否需要更新 (有流量增量或连接数变化)
-		// if deltaUp > 0 || deltaDown > 0 || item.ConnCnt != first.ConnCnt {
 		newTotalUp := first.TotalUp + deltaUp
 		newTotalDown := first.TotalDown + deltaDown
 
@@ -501,7 +497,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 		if err != nil {
 			return err
 		}
-		// }
 
 	}
 

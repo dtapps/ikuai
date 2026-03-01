@@ -90,9 +90,19 @@ func TotalUp(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUp, v))
 }
 
+// LastRawUp applies equality check predicate on the "last_raw_up" field. It's identical to LastRawUpEQ.
+func LastRawUp(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawUp, v))
+}
+
 // TotalDown applies equality check predicate on the "total_down" field. It's identical to TotalDownEQ.
 func TotalDown(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDown, v))
+}
+
+// LastRawDown applies equality check predicate on the "last_raw_down" field. It's identical to LastRawDownEQ.
+func LastRawDown(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawDown, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -435,6 +445,46 @@ func TotalUpNotNil() predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldTotalUp))
 }
 
+// LastRawUpEQ applies the EQ predicate on the "last_raw_up" field.
+func LastRawUpEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawUp, v))
+}
+
+// LastRawUpNEQ applies the NEQ predicate on the "last_raw_up" field.
+func LastRawUpNEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldLastRawUp, v))
+}
+
+// LastRawUpIn applies the In predicate on the "last_raw_up" field.
+func LastRawUpIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldLastRawUp, vs...))
+}
+
+// LastRawUpNotIn applies the NotIn predicate on the "last_raw_up" field.
+func LastRawUpNotIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldLastRawUp, vs...))
+}
+
+// LastRawUpGT applies the GT predicate on the "last_raw_up" field.
+func LastRawUpGT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldLastRawUp, v))
+}
+
+// LastRawUpGTE applies the GTE predicate on the "last_raw_up" field.
+func LastRawUpGTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldLastRawUp, v))
+}
+
+// LastRawUpLT applies the LT predicate on the "last_raw_up" field.
+func LastRawUpLT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldLastRawUp, v))
+}
+
+// LastRawUpLTE applies the LTE predicate on the "last_raw_up" field.
+func LastRawUpLTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldLastRawUp, v))
+}
+
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDown, v))
@@ -483,6 +533,46 @@ func TotalDownIsNil() predicate.MonitorIfaceIfaceStream {
 // TotalDownNotNil applies the NotNil predicate on the "total_down" field.
 func TotalDownNotNil() predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldTotalDown))
+}
+
+// LastRawDownEQ applies the EQ predicate on the "last_raw_down" field.
+func LastRawDownEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawDown, v))
+}
+
+// LastRawDownNEQ applies the NEQ predicate on the "last_raw_down" field.
+func LastRawDownNEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldLastRawDown, v))
+}
+
+// LastRawDownIn applies the In predicate on the "last_raw_down" field.
+func LastRawDownIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldLastRawDown, vs...))
+}
+
+// LastRawDownNotIn applies the NotIn predicate on the "last_raw_down" field.
+func LastRawDownNotIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldLastRawDown, vs...))
+}
+
+// LastRawDownGT applies the GT predicate on the "last_raw_down" field.
+func LastRawDownGT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldLastRawDown, v))
+}
+
+// LastRawDownGTE applies the GTE predicate on the "last_raw_down" field.
+func LastRawDownGTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldLastRawDown, v))
+}
+
+// LastRawDownLT applies the LT predicate on the "last_raw_down" field.
+func LastRawDownLT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldLastRawDown, v))
+}
+
+// LastRawDownLTE applies the LTE predicate on the "last_raw_down" field.
+func LastRawDownLTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldLastRawDown, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

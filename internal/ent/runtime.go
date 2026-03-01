@@ -149,6 +149,14 @@ func init() {
 	ipv6streamDescInterface := ipv6streamFields[2].Descriptor()
 	// ipv6stream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	ipv6stream.InterfaceValidator = ipv6streamDescInterface.Validators[0].(func(string) error)
+	// ipv6streamDescLastRawUpload is the schema descriptor for last_raw_upload field.
+	ipv6streamDescLastRawUpload := ipv6streamFields[5].Descriptor()
+	// ipv6stream.DefaultLastRawUpload holds the default value on creation for the last_raw_upload field.
+	ipv6stream.DefaultLastRawUpload = ipv6streamDescLastRawUpload.Default.(int64)
+	// ipv6streamDescLastRawDownload is the schema descriptor for last_raw_download field.
+	ipv6streamDescLastRawDownload := ipv6streamFields[7].Descriptor()
+	// ipv6stream.DefaultLastRawDownload holds the default value on creation for the last_raw_download field.
+	ipv6stream.DefaultLastRawDownload = ipv6streamDescLastRawDownload.Default.(int64)
 	// ipv6streamDescID is the schema descriptor for id field.
 	ipv6streamDescID := ipv6streamFields[0].Descriptor()
 	// ipv6stream.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -219,6 +227,14 @@ func init() {
 	monitorifaceifacestreamDescInterface := monitorifaceifacestreamFields[2].Descriptor()
 	// monitorifaceifacestream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	monitorifaceifacestream.InterfaceValidator = monitorifaceifacestreamDescInterface.Validators[0].(func(string) error)
+	// monitorifaceifacestreamDescLastRawUp is the schema descriptor for last_raw_up field.
+	monitorifaceifacestreamDescLastRawUp := monitorifaceifacestreamFields[6].Descriptor()
+	// monitorifaceifacestream.DefaultLastRawUp holds the default value on creation for the last_raw_up field.
+	monitorifaceifacestream.DefaultLastRawUp = monitorifaceifacestreamDescLastRawUp.Default.(int64)
+	// monitorifaceifacestreamDescLastRawDown is the schema descriptor for last_raw_down field.
+	monitorifaceifacestreamDescLastRawDown := monitorifaceifacestreamFields[8].Descriptor()
+	// monitorifaceifacestream.DefaultLastRawDown holds the default value on creation for the last_raw_down field.
+	monitorifaceifacestream.DefaultLastRawDown = monitorifaceifacestreamDescLastRawDown.Default.(int64)
 	// monitorifaceifacestreamDescID is the schema descriptor for id field.
 	monitorifaceifacestreamDescID := monitorifaceifacestreamFields[0].Descriptor()
 	// monitorifaceifacestream.IDValidator is a validator for the "id" field. It is called by the builders before save.

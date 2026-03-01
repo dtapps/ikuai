@@ -70,7 +70,9 @@ var (
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "conn", Type: field.TypeInt, Nullable: true, Comment: "连接数"},
 		{Name: "total_upload", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
+		{Name: "last_raw_upload", Type: field.TypeInt64, Comment: "最新累计上行", Default: 0},
 		{Name: "total_download", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
+		{Name: "last_raw_download", Type: field.TypeInt64, Comment: "最新累计下行", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// Ipv6StreamTable holds the schema information for the "ipv6_stream" table.
@@ -82,7 +84,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ipv6_stream_account_ipv6_streams",
-				Columns:    []*schema.Column{Ipv6StreamColumns[7]},
+				Columns:    []*schema.Column{Ipv6StreamColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -127,7 +129,9 @@ var (
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
 		{Name: "connect_num", Type: field.TypeInt, Nullable: true, Comment: "连接数"},
 		{Name: "total_up", Type: field.TypeInt64, Nullable: true, Comment: "累计上行"},
+		{Name: "last_raw_up", Type: field.TypeInt64, Comment: "最新累计上行", Default: 0},
 		{Name: "total_down", Type: field.TypeInt64, Nullable: true, Comment: "累计下行"},
+		{Name: "last_raw_down", Type: field.TypeInt64, Comment: "最新累计下行", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorIfaceIfaceStreamTable holds the schema information for the "monitor_iface_iface_stream" table.
@@ -139,7 +143,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_iface_iface_stream_account_monitor_iface_iface_streams",
-				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[8]},
+				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[10]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

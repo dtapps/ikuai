@@ -2700,24 +2700,28 @@ func (m *HomepageWanStatMutation) ResetEdge(name string) error {
 // Ipv6StreamMutation represents an operation that mutates the Ipv6Stream nodes in the graph.
 type Ipv6StreamMutation struct {
 	config
-	op                Op
-	typ               string
-	id                *uint64
-	created_at        *time.Time
-	updated_at        *time.Time
-	_interface        *string
-	conn              *int
-	addconn           *int
-	total_upload      *int64
-	addtotal_upload   *int64
-	total_download    *int64
-	addtotal_download *int64
-	clearedFields     map[string]struct{}
-	account           *uint64
-	clearedaccount    bool
-	done              bool
-	oldValue          func(context.Context) (*Ipv6Stream, error)
-	predicates        []predicate.Ipv6Stream
+	op                   Op
+	typ                  string
+	id                   *uint64
+	created_at           *time.Time
+	updated_at           *time.Time
+	_interface           *string
+	conn                 *int
+	addconn              *int
+	total_upload         *int64
+	addtotal_upload      *int64
+	last_raw_upload      *int64
+	addlast_raw_upload   *int64
+	total_download       *int64
+	addtotal_download    *int64
+	last_raw_download    *int64
+	addlast_raw_download *int64
+	clearedFields        map[string]struct{}
+	account              *uint64
+	clearedaccount       bool
+	done                 bool
+	oldValue             func(context.Context) (*Ipv6Stream, error)
+	predicates           []predicate.Ipv6Stream
 }
 
 var _ ent.Mutation = (*Ipv6StreamMutation)(nil)
@@ -3108,6 +3112,62 @@ func (m *Ipv6StreamMutation) ResetTotalUpload() {
 	delete(m.clearedFields, ipv6stream.FieldTotalUpload)
 }
 
+// SetLastRawUpload sets the "last_raw_upload" field.
+func (m *Ipv6StreamMutation) SetLastRawUpload(i int64) {
+	m.last_raw_upload = &i
+	m.addlast_raw_upload = nil
+}
+
+// LastRawUpload returns the value of the "last_raw_upload" field in the mutation.
+func (m *Ipv6StreamMutation) LastRawUpload() (r int64, exists bool) {
+	v := m.last_raw_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRawUpload returns the old "last_raw_upload" field's value of the Ipv6Stream entity.
+// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6StreamMutation) OldLastRawUpload(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRawUpload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRawUpload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRawUpload: %w", err)
+	}
+	return oldValue.LastRawUpload, nil
+}
+
+// AddLastRawUpload adds i to the "last_raw_upload" field.
+func (m *Ipv6StreamMutation) AddLastRawUpload(i int64) {
+	if m.addlast_raw_upload != nil {
+		*m.addlast_raw_upload += i
+	} else {
+		m.addlast_raw_upload = &i
+	}
+}
+
+// AddedLastRawUpload returns the value that was added to the "last_raw_upload" field in this mutation.
+func (m *Ipv6StreamMutation) AddedLastRawUpload() (r int64, exists bool) {
+	v := m.addlast_raw_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRawUpload resets all changes to the "last_raw_upload" field.
+func (m *Ipv6StreamMutation) ResetLastRawUpload() {
+	m.last_raw_upload = nil
+	m.addlast_raw_upload = nil
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (m *Ipv6StreamMutation) SetTotalDownload(i int64) {
 	m.total_download = &i
@@ -3178,6 +3238,62 @@ func (m *Ipv6StreamMutation) ResetTotalDownload() {
 	delete(m.clearedFields, ipv6stream.FieldTotalDownload)
 }
 
+// SetLastRawDownload sets the "last_raw_download" field.
+func (m *Ipv6StreamMutation) SetLastRawDownload(i int64) {
+	m.last_raw_download = &i
+	m.addlast_raw_download = nil
+}
+
+// LastRawDownload returns the value of the "last_raw_download" field in the mutation.
+func (m *Ipv6StreamMutation) LastRawDownload() (r int64, exists bool) {
+	v := m.last_raw_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRawDownload returns the old "last_raw_download" field's value of the Ipv6Stream entity.
+// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6StreamMutation) OldLastRawDownload(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRawDownload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRawDownload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRawDownload: %w", err)
+	}
+	return oldValue.LastRawDownload, nil
+}
+
+// AddLastRawDownload adds i to the "last_raw_download" field.
+func (m *Ipv6StreamMutation) AddLastRawDownload(i int64) {
+	if m.addlast_raw_download != nil {
+		*m.addlast_raw_download += i
+	} else {
+		m.addlast_raw_download = &i
+	}
+}
+
+// AddedLastRawDownload returns the value that was added to the "last_raw_download" field in this mutation.
+func (m *Ipv6StreamMutation) AddedLastRawDownload() (r int64, exists bool) {
+	v := m.addlast_raw_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRawDownload resets all changes to the "last_raw_download" field.
+func (m *Ipv6StreamMutation) ResetLastRawDownload() {
+	m.last_raw_download = nil
+	m.addlast_raw_download = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *Ipv6StreamMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -3239,7 +3355,7 @@ func (m *Ipv6StreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Ipv6StreamMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, ipv6stream.FieldCreatedAt)
 	}
@@ -3258,8 +3374,14 @@ func (m *Ipv6StreamMutation) Fields() []string {
 	if m.total_upload != nil {
 		fields = append(fields, ipv6stream.FieldTotalUpload)
 	}
+	if m.last_raw_upload != nil {
+		fields = append(fields, ipv6stream.FieldLastRawUpload)
+	}
 	if m.total_download != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownload)
+	}
+	if m.last_raw_download != nil {
+		fields = append(fields, ipv6stream.FieldLastRawDownload)
 	}
 	return fields
 }
@@ -3281,8 +3403,12 @@ func (m *Ipv6StreamMutation) Field(name string) (ent.Value, bool) {
 		return m.Conn()
 	case ipv6stream.FieldTotalUpload:
 		return m.TotalUpload()
+	case ipv6stream.FieldLastRawUpload:
+		return m.LastRawUpload()
 	case ipv6stream.FieldTotalDownload:
 		return m.TotalDownload()
+	case ipv6stream.FieldLastRawDownload:
+		return m.LastRawDownload()
 	}
 	return nil, false
 }
@@ -3304,8 +3430,12 @@ func (m *Ipv6StreamMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldConn(ctx)
 	case ipv6stream.FieldTotalUpload:
 		return m.OldTotalUpload(ctx)
+	case ipv6stream.FieldLastRawUpload:
+		return m.OldLastRawUpload(ctx)
 	case ipv6stream.FieldTotalDownload:
 		return m.OldTotalDownload(ctx)
+	case ipv6stream.FieldLastRawDownload:
+		return m.OldLastRawDownload(ctx)
 	}
 	return nil, fmt.Errorf("unknown Ipv6Stream field %s", name)
 }
@@ -3357,12 +3487,26 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotalUpload(v)
 		return nil
+	case ipv6stream.FieldLastRawUpload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRawUpload(v)
+		return nil
 	case ipv6stream.FieldTotalDownload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownload(v)
+		return nil
+	case ipv6stream.FieldLastRawDownload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRawDownload(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Ipv6Stream field %s", name)
@@ -3378,8 +3522,14 @@ func (m *Ipv6StreamMutation) AddedFields() []string {
 	if m.addtotal_upload != nil {
 		fields = append(fields, ipv6stream.FieldTotalUpload)
 	}
+	if m.addlast_raw_upload != nil {
+		fields = append(fields, ipv6stream.FieldLastRawUpload)
+	}
 	if m.addtotal_download != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownload)
+	}
+	if m.addlast_raw_download != nil {
+		fields = append(fields, ipv6stream.FieldLastRawDownload)
 	}
 	return fields
 }
@@ -3393,8 +3543,12 @@ func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedConn()
 	case ipv6stream.FieldTotalUpload:
 		return m.AddedTotalUpload()
+	case ipv6stream.FieldLastRawUpload:
+		return m.AddedLastRawUpload()
 	case ipv6stream.FieldTotalDownload:
 		return m.AddedTotalDownload()
+	case ipv6stream.FieldLastRawDownload:
+		return m.AddedLastRawDownload()
 	}
 	return nil, false
 }
@@ -3418,12 +3572,26 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotalUpload(v)
 		return nil
+	case ipv6stream.FieldLastRawUpload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRawUpload(v)
+		return nil
 	case ipv6stream.FieldTotalDownload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownload(v)
+		return nil
+	case ipv6stream.FieldLastRawDownload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRawDownload(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Ipv6Stream numeric field %s", name)
@@ -3491,8 +3659,14 @@ func (m *Ipv6StreamMutation) ResetField(name string) error {
 	case ipv6stream.FieldTotalUpload:
 		m.ResetTotalUpload()
 		return nil
+	case ipv6stream.FieldLastRawUpload:
+		m.ResetLastRawUpload()
+		return nil
 	case ipv6stream.FieldTotalDownload:
 		m.ResetTotalDownload()
+		return nil
+	case ipv6stream.FieldLastRawDownload:
+		m.ResetLastRawDownload()
 		return nil
 	}
 	return fmt.Errorf("unknown Ipv6Stream field %s", name)
@@ -4743,25 +4917,29 @@ func (m *MonitorAppFlowProto3ListMutation) ResetEdge(name string) error {
 // MonitorIfaceIfaceStreamMutation represents an operation that mutates the MonitorIfaceIfaceStream nodes in the graph.
 type MonitorIfaceIfaceStreamMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uint64
-	created_at     *time.Time
-	updated_at     *time.Time
-	_interface     *string
-	ip_addr        *string
-	connect_num    *int
-	addconnect_num *int
-	total_up       *int64
-	addtotal_up    *int64
-	total_down     *int64
-	addtotal_down  *int64
-	clearedFields  map[string]struct{}
-	account        *uint64
-	clearedaccount bool
-	done           bool
-	oldValue       func(context.Context) (*MonitorIfaceIfaceStream, error)
-	predicates     []predicate.MonitorIfaceIfaceStream
+	op               Op
+	typ              string
+	id               *uint64
+	created_at       *time.Time
+	updated_at       *time.Time
+	_interface       *string
+	ip_addr          *string
+	connect_num      *int
+	addconnect_num   *int
+	total_up         *int64
+	addtotal_up      *int64
+	last_raw_up      *int64
+	addlast_raw_up   *int64
+	total_down       *int64
+	addtotal_down    *int64
+	last_raw_down    *int64
+	addlast_raw_down *int64
+	clearedFields    map[string]struct{}
+	account          *uint64
+	clearedaccount   bool
+	done             bool
+	oldValue         func(context.Context) (*MonitorIfaceIfaceStream, error)
+	predicates       []predicate.MonitorIfaceIfaceStream
 }
 
 var _ ent.Mutation = (*MonitorIfaceIfaceStreamMutation)(nil)
@@ -5201,6 +5379,62 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUp() {
 	delete(m.clearedFields, monitorifaceifacestream.FieldTotalUp)
 }
 
+// SetLastRawUp sets the "last_raw_up" field.
+func (m *MonitorIfaceIfaceStreamMutation) SetLastRawUp(i int64) {
+	m.last_raw_up = &i
+	m.addlast_raw_up = nil
+}
+
+// LastRawUp returns the value of the "last_raw_up" field in the mutation.
+func (m *MonitorIfaceIfaceStreamMutation) LastRawUp() (r int64, exists bool) {
+	v := m.last_raw_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRawUp returns the old "last_raw_up" field's value of the MonitorIfaceIfaceStream entity.
+// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorIfaceIfaceStreamMutation) OldLastRawUp(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRawUp is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRawUp requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRawUp: %w", err)
+	}
+	return oldValue.LastRawUp, nil
+}
+
+// AddLastRawUp adds i to the "last_raw_up" field.
+func (m *MonitorIfaceIfaceStreamMutation) AddLastRawUp(i int64) {
+	if m.addlast_raw_up != nil {
+		*m.addlast_raw_up += i
+	} else {
+		m.addlast_raw_up = &i
+	}
+}
+
+// AddedLastRawUp returns the value that was added to the "last_raw_up" field in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) AddedLastRawUp() (r int64, exists bool) {
+	v := m.addlast_raw_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRawUp resets all changes to the "last_raw_up" field.
+func (m *MonitorIfaceIfaceStreamMutation) ResetLastRawUp() {
+	m.last_raw_up = nil
+	m.addlast_raw_up = nil
+}
+
 // SetTotalDown sets the "total_down" field.
 func (m *MonitorIfaceIfaceStreamMutation) SetTotalDown(i int64) {
 	m.total_down = &i
@@ -5271,6 +5505,62 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDown() {
 	delete(m.clearedFields, monitorifaceifacestream.FieldTotalDown)
 }
 
+// SetLastRawDown sets the "last_raw_down" field.
+func (m *MonitorIfaceIfaceStreamMutation) SetLastRawDown(i int64) {
+	m.last_raw_down = &i
+	m.addlast_raw_down = nil
+}
+
+// LastRawDown returns the value of the "last_raw_down" field in the mutation.
+func (m *MonitorIfaceIfaceStreamMutation) LastRawDown() (r int64, exists bool) {
+	v := m.last_raw_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRawDown returns the old "last_raw_down" field's value of the MonitorIfaceIfaceStream entity.
+// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorIfaceIfaceStreamMutation) OldLastRawDown(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRawDown is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRawDown requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRawDown: %w", err)
+	}
+	return oldValue.LastRawDown, nil
+}
+
+// AddLastRawDown adds i to the "last_raw_down" field.
+func (m *MonitorIfaceIfaceStreamMutation) AddLastRawDown(i int64) {
+	if m.addlast_raw_down != nil {
+		*m.addlast_raw_down += i
+	} else {
+		m.addlast_raw_down = &i
+	}
+}
+
+// AddedLastRawDown returns the value that was added to the "last_raw_down" field in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) AddedLastRawDown() (r int64, exists bool) {
+	v := m.addlast_raw_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRawDown resets all changes to the "last_raw_down" field.
+func (m *MonitorIfaceIfaceStreamMutation) ResetLastRawDown() {
+	m.last_raw_down = nil
+	m.addlast_raw_down = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorIfaceIfaceStreamMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -5332,7 +5622,7 @@ func (m *MonitorIfaceIfaceStreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
 	}
@@ -5354,8 +5644,14 @@ func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
 	if m.total_up != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
 	}
+	if m.last_raw_up != nil {
+		fields = append(fields, monitorifaceifacestream.FieldLastRawUp)
+	}
 	if m.total_down != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
+	}
+	if m.last_raw_down != nil {
+		fields = append(fields, monitorifaceifacestream.FieldLastRawDown)
 	}
 	return fields
 }
@@ -5379,8 +5675,12 @@ func (m *MonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectNum()
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.TotalUp()
+	case monitorifaceifacestream.FieldLastRawUp:
+		return m.LastRawUp()
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.TotalDown()
+	case monitorifaceifacestream.FieldLastRawDown:
+		return m.LastRawDown()
 	}
 	return nil, false
 }
@@ -5404,8 +5704,12 @@ func (m *MonitorIfaceIfaceStreamMutation) OldField(ctx context.Context, name str
 		return m.OldConnectNum(ctx)
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.OldTotalUp(ctx)
+	case monitorifaceifacestream.FieldLastRawUp:
+		return m.OldLastRawUp(ctx)
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.OldTotalDown(ctx)
+	case monitorifaceifacestream.FieldLastRawDown:
+		return m.OldLastRawDown(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
 }
@@ -5464,12 +5768,26 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 		}
 		m.SetTotalUp(v)
 		return nil
+	case monitorifaceifacestream.FieldLastRawUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRawUp(v)
+		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDown(v)
+		return nil
+	case monitorifaceifacestream.FieldLastRawDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRawDown(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
@@ -5485,8 +5803,14 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
 	if m.addtotal_up != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
 	}
+	if m.addlast_raw_up != nil {
+		fields = append(fields, monitorifaceifacestream.FieldLastRawUp)
+	}
 	if m.addtotal_down != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
+	}
+	if m.addlast_raw_down != nil {
+		fields = append(fields, monitorifaceifacestream.FieldLastRawDown)
 	}
 	return fields
 }
@@ -5500,8 +5824,12 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bo
 		return m.AddedConnectNum()
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.AddedTotalUp()
+	case monitorifaceifacestream.FieldLastRawUp:
+		return m.AddedLastRawUp()
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.AddedTotalDown()
+	case monitorifaceifacestream.FieldLastRawDown:
+		return m.AddedLastRawDown()
 	}
 	return nil, false
 }
@@ -5525,12 +5853,26 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 		}
 		m.AddTotalUp(v)
 		return nil
+	case monitorifaceifacestream.FieldLastRawUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRawUp(v)
+		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDown(v)
+		return nil
+	case monitorifaceifacestream.FieldLastRawDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRawDown(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream numeric field %s", name)
@@ -5607,8 +5949,14 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetField(name string) error {
 	case monitorifaceifacestream.FieldTotalUp:
 		m.ResetTotalUp()
 		return nil
+	case monitorifaceifacestream.FieldLastRawUp:
+		m.ResetLastRawUp()
+		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		m.ResetTotalDown()
+		return nil
+	case monitorifaceifacestream.FieldLastRawDown:
+		m.ResetLastRawDown()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)

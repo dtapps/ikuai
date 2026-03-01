@@ -33,8 +33,12 @@ type MonitorIfaceIfaceStream struct {
 	ConnectNum int `json:"connect_num,omitempty"`
 	// 累计上行
 	TotalUp int64 `json:"total_up,omitempty"`
+	// 最新累计上行
+	LastRawUp int64 `json:"last_raw_up,omitempty"`
 	// 累计下行
 	TotalDown int64 `json:"total_down,omitempty"`
+	// 最新累计下行
+	LastRawDown int64 `json:"last_raw_down,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the MonitorIfaceIfaceStreamQuery when eager-loading is set.
 	Edges        MonitorIfaceIfaceStreamEdges `json:"edges"`
@@ -66,7 +70,7 @@ func (*MonitorIfaceIfaceStream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldConnectNum, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldTotalDown:
+		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldConnectNum, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldLastRawUp, monitorifaceifacestream.FieldTotalDown, monitorifaceifacestream.FieldLastRawDown:
 			values[i] = new(sql.NullInt64)
 		case monitorifaceifacestream.FieldInterface, monitorifaceifacestream.FieldIPAddr:
 			values[i] = new(sql.NullString)
@@ -135,11 +139,23 @@ func (_m *MonitorIfaceIfaceStream) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.TotalUp = value.Int64
 			}
+		case monitorifaceifacestream.FieldLastRawUp:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_raw_up", values[i])
+			} else if value.Valid {
+				_m.LastRawUp = value.Int64
+			}
 		case monitorifaceifacestream.FieldTotalDown:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_down", values[i])
 			} else if value.Valid {
 				_m.TotalDown = value.Int64
+			}
+		case monitorifaceifacestream.FieldLastRawDown:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_raw_down", values[i])
+			} else if value.Valid {
+				_m.LastRawDown = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -203,8 +219,14 @@ func (_m *MonitorIfaceIfaceStream) String() string {
 	builder.WriteString("total_up=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))
 	builder.WriteString(", ")
+	builder.WriteString("last_raw_up=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRawUp))
+	builder.WriteString(", ")
 	builder.WriteString("total_down=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
+	builder.WriteString(", ")
+	builder.WriteString("last_raw_down=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRawDown))
 	builder.WriteByte(')')
 	return builder.String()
 }

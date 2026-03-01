@@ -85,9 +85,19 @@ func TotalUpload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUpload, v))
 }
 
+// LastRawUpload applies equality check predicate on the "last_raw_upload" field. It's identical to LastRawUploadEQ.
+func LastRawUpload(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawUpload, v))
+}
+
 // TotalDownload applies equality check predicate on the "total_download" field. It's identical to TotalDownloadEQ.
 func TotalDownload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownload, v))
+}
+
+// LastRawDownload applies equality check predicate on the "last_raw_download" field. It's identical to LastRawDownloadEQ.
+func LastRawDownload(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawDownload, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -355,6 +365,46 @@ func TotalUploadNotNil() predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldNotNull(FieldTotalUpload))
 }
 
+// LastRawUploadEQ applies the EQ predicate on the "last_raw_upload" field.
+func LastRawUploadEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawUpload, v))
+}
+
+// LastRawUploadNEQ applies the NEQ predicate on the "last_raw_upload" field.
+func LastRawUploadNEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldLastRawUpload, v))
+}
+
+// LastRawUploadIn applies the In predicate on the "last_raw_upload" field.
+func LastRawUploadIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldLastRawUpload, vs...))
+}
+
+// LastRawUploadNotIn applies the NotIn predicate on the "last_raw_upload" field.
+func LastRawUploadNotIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldLastRawUpload, vs...))
+}
+
+// LastRawUploadGT applies the GT predicate on the "last_raw_upload" field.
+func LastRawUploadGT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldLastRawUpload, v))
+}
+
+// LastRawUploadGTE applies the GTE predicate on the "last_raw_upload" field.
+func LastRawUploadGTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldLastRawUpload, v))
+}
+
+// LastRawUploadLT applies the LT predicate on the "last_raw_upload" field.
+func LastRawUploadLT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldLastRawUpload, v))
+}
+
+// LastRawUploadLTE applies the LTE predicate on the "last_raw_upload" field.
+func LastRawUploadLTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldLastRawUpload, v))
+}
+
 // TotalDownloadEQ applies the EQ predicate on the "total_download" field.
 func TotalDownloadEQ(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownload, v))
@@ -403,6 +453,46 @@ func TotalDownloadIsNil() predicate.Ipv6Stream {
 // TotalDownloadNotNil applies the NotNil predicate on the "total_download" field.
 func TotalDownloadNotNil() predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldNotNull(FieldTotalDownload))
+}
+
+// LastRawDownloadEQ applies the EQ predicate on the "last_raw_download" field.
+func LastRawDownloadEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawDownload, v))
+}
+
+// LastRawDownloadNEQ applies the NEQ predicate on the "last_raw_download" field.
+func LastRawDownloadNEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldLastRawDownload, v))
+}
+
+// LastRawDownloadIn applies the In predicate on the "last_raw_download" field.
+func LastRawDownloadIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldLastRawDownload, vs...))
+}
+
+// LastRawDownloadNotIn applies the NotIn predicate on the "last_raw_download" field.
+func LastRawDownloadNotIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldLastRawDownload, vs...))
+}
+
+// LastRawDownloadGT applies the GT predicate on the "last_raw_download" field.
+func LastRawDownloadGT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldLastRawDownload, v))
+}
+
+// LastRawDownloadGTE applies the GTE predicate on the "last_raw_download" field.
+func LastRawDownloadGTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldLastRawDownload, v))
+}
+
+// LastRawDownloadLT applies the LT predicate on the "last_raw_download" field.
+func LastRawDownloadLT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldLastRawDownload, v))
+}
+
+// LastRawDownloadLTE applies the LTE predicate on the "last_raw_download" field.
+func LastRawDownloadLTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldLastRawDownload, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

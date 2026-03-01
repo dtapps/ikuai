@@ -26,8 +26,12 @@ const (
 	FieldConn = "conn"
 	// FieldTotalUpload holds the string denoting the total_upload field in the database.
 	FieldTotalUpload = "total_upload"
+	// FieldLastRawUpload holds the string denoting the last_raw_upload field in the database.
+	FieldLastRawUpload = "last_raw_upload"
 	// FieldTotalDownload holds the string denoting the total_download field in the database.
 	FieldTotalDownload = "total_download"
+	// FieldLastRawDownload holds the string denoting the last_raw_download field in the database.
+	FieldLastRawDownload = "last_raw_download"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the ipv6stream in the database.
@@ -50,7 +54,9 @@ var Columns = []string{
 	FieldInterface,
 	FieldConn,
 	FieldTotalUpload,
+	FieldLastRawUpload,
 	FieldTotalDownload,
+	FieldLastRawDownload,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -74,6 +80,10 @@ var (
 	AccountIDValidator func(uint64) error
 	// InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	InterfaceValidator func(string) error
+	// DefaultLastRawUpload holds the default value on creation for the "last_raw_upload" field.
+	DefaultLastRawUpload int64
+	// DefaultLastRawDownload holds the default value on creation for the "last_raw_download" field.
+	DefaultLastRawDownload int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -116,9 +126,19 @@ func ByTotalUpload(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUpload, opts...).ToFunc()
 }
 
+// ByLastRawUpload orders the results by the last_raw_upload field.
+func ByLastRawUpload(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRawUpload, opts...).ToFunc()
+}
+
 // ByTotalDownload orders the results by the total_download field.
 func ByTotalDownload(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownload, opts...).ToFunc()
+}
+
+// ByLastRawDownload orders the results by the last_raw_download field.
+func ByLastRawDownload(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRawDownload, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

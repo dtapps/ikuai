@@ -91,6 +91,20 @@ func (_c *Ipv6StreamCreate) SetNillableTotalUpload(v *int64) *Ipv6StreamCreate {
 	return _c
 }
 
+// SetLastRawUpload sets the "last_raw_upload" field.
+func (_c *Ipv6StreamCreate) SetLastRawUpload(v int64) *Ipv6StreamCreate {
+	_c.mutation.SetLastRawUpload(v)
+	return _c
+}
+
+// SetNillableLastRawUpload sets the "last_raw_upload" field if the given value is not nil.
+func (_c *Ipv6StreamCreate) SetNillableLastRawUpload(v *int64) *Ipv6StreamCreate {
+	if v != nil {
+		_c.SetLastRawUpload(*v)
+	}
+	return _c
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (_c *Ipv6StreamCreate) SetTotalDownload(v int64) *Ipv6StreamCreate {
 	_c.mutation.SetTotalDownload(v)
@@ -101,6 +115,20 @@ func (_c *Ipv6StreamCreate) SetTotalDownload(v int64) *Ipv6StreamCreate {
 func (_c *Ipv6StreamCreate) SetNillableTotalDownload(v *int64) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetTotalDownload(*v)
+	}
+	return _c
+}
+
+// SetLastRawDownload sets the "last_raw_download" field.
+func (_c *Ipv6StreamCreate) SetLastRawDownload(v int64) *Ipv6StreamCreate {
+	_c.mutation.SetLastRawDownload(v)
+	return _c
+}
+
+// SetNillableLastRawDownload sets the "last_raw_download" field if the given value is not nil.
+func (_c *Ipv6StreamCreate) SetNillableLastRawDownload(v *int64) *Ipv6StreamCreate {
+	if v != nil {
+		_c.SetLastRawDownload(*v)
 	}
 	return _c
 }
@@ -159,6 +187,14 @@ func (_c *Ipv6StreamCreate) defaults() {
 		v := ipv6stream.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.LastRawUpload(); !ok {
+		v := ipv6stream.DefaultLastRawUpload
+		_c.mutation.SetLastRawUpload(v)
+	}
+	if _, ok := _c.mutation.LastRawDownload(); !ok {
+		v := ipv6stream.DefaultLastRawDownload
+		_c.mutation.SetLastRawDownload(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -184,6 +220,12 @@ func (_c *Ipv6StreamCreate) check() error {
 		if err := ipv6stream.InterfaceValidator(v); err != nil {
 			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.LastRawUpload(); !ok {
+		return &ValidationError{Name: "last_raw_upload", err: errors.New(`ent: missing required field "Ipv6Stream.last_raw_upload"`)}
+	}
+	if _, ok := _c.mutation.LastRawDownload(); !ok {
+		return &ValidationError{Name: "last_raw_download", err: errors.New(`ent: missing required field "Ipv6Stream.last_raw_download"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := ipv6stream.IDValidator(v); err != nil {
@@ -246,9 +288,17 @@ func (_c *Ipv6StreamCreate) createSpec() (*Ipv6Stream, *sqlgraph.CreateSpec) {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 		_node.TotalUpload = value
 	}
+	if value, ok := _c.mutation.LastRawUpload(); ok {
+		_spec.SetField(ipv6stream.FieldLastRawUpload, field.TypeInt64, value)
+		_node.LastRawUpload = value
+	}
 	if value, ok := _c.mutation.TotalDownload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 		_node.TotalDownload = value
+	}
+	if value, ok := _c.mutation.LastRawDownload(); ok {
+		_spec.SetField(ipv6stream.FieldLastRawDownload, field.TypeInt64, value)
+		_node.LastRawDownload = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -379,6 +429,24 @@ func (u *Ipv6StreamUpsert) ClearTotalUpload() *Ipv6StreamUpsert {
 	return u
 }
 
+// SetLastRawUpload sets the "last_raw_upload" field.
+func (u *Ipv6StreamUpsert) SetLastRawUpload(v int64) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldLastRawUpload, v)
+	return u
+}
+
+// UpdateLastRawUpload sets the "last_raw_upload" field to the value that was provided on create.
+func (u *Ipv6StreamUpsert) UpdateLastRawUpload() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldLastRawUpload)
+	return u
+}
+
+// AddLastRawUpload adds v to the "last_raw_upload" field.
+func (u *Ipv6StreamUpsert) AddLastRawUpload(v int64) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldLastRawUpload, v)
+	return u
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (u *Ipv6StreamUpsert) SetTotalDownload(v int64) *Ipv6StreamUpsert {
 	u.Set(ipv6stream.FieldTotalDownload, v)
@@ -400,6 +468,24 @@ func (u *Ipv6StreamUpsert) AddTotalDownload(v int64) *Ipv6StreamUpsert {
 // ClearTotalDownload clears the value of the "total_download" field.
 func (u *Ipv6StreamUpsert) ClearTotalDownload() *Ipv6StreamUpsert {
 	u.SetNull(ipv6stream.FieldTotalDownload)
+	return u
+}
+
+// SetLastRawDownload sets the "last_raw_download" field.
+func (u *Ipv6StreamUpsert) SetLastRawDownload(v int64) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldLastRawDownload, v)
+	return u
+}
+
+// UpdateLastRawDownload sets the "last_raw_download" field to the value that was provided on create.
+func (u *Ipv6StreamUpsert) UpdateLastRawDownload() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldLastRawDownload)
+	return u
+}
+
+// AddLastRawDownload adds v to the "last_raw_download" field.
+func (u *Ipv6StreamUpsert) AddLastRawDownload(v int64) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldLastRawDownload, v)
 	return u
 }
 
@@ -530,6 +616,27 @@ func (u *Ipv6StreamUpsertOne) ClearTotalUpload() *Ipv6StreamUpsertOne {
 	})
 }
 
+// SetLastRawUpload sets the "last_raw_upload" field.
+func (u *Ipv6StreamUpsertOne) SetLastRawUpload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetLastRawUpload(v)
+	})
+}
+
+// AddLastRawUpload adds v to the "last_raw_upload" field.
+func (u *Ipv6StreamUpsertOne) AddLastRawUpload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddLastRawUpload(v)
+	})
+}
+
+// UpdateLastRawUpload sets the "last_raw_upload" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertOne) UpdateLastRawUpload() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateLastRawUpload()
+	})
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (u *Ipv6StreamUpsertOne) SetTotalDownload(v int64) *Ipv6StreamUpsertOne {
 	return u.Update(func(s *Ipv6StreamUpsert) {
@@ -555,6 +662,27 @@ func (u *Ipv6StreamUpsertOne) UpdateTotalDownload() *Ipv6StreamUpsertOne {
 func (u *Ipv6StreamUpsertOne) ClearTotalDownload() *Ipv6StreamUpsertOne {
 	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearTotalDownload()
+	})
+}
+
+// SetLastRawDownload sets the "last_raw_download" field.
+func (u *Ipv6StreamUpsertOne) SetLastRawDownload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetLastRawDownload(v)
+	})
+}
+
+// AddLastRawDownload adds v to the "last_raw_download" field.
+func (u *Ipv6StreamUpsertOne) AddLastRawDownload(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddLastRawDownload(v)
+	})
+}
+
+// UpdateLastRawDownload sets the "last_raw_download" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertOne) UpdateLastRawDownload() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateLastRawDownload()
 	})
 }
 
@@ -851,6 +979,27 @@ func (u *Ipv6StreamUpsertBulk) ClearTotalUpload() *Ipv6StreamUpsertBulk {
 	})
 }
 
+// SetLastRawUpload sets the "last_raw_upload" field.
+func (u *Ipv6StreamUpsertBulk) SetLastRawUpload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetLastRawUpload(v)
+	})
+}
+
+// AddLastRawUpload adds v to the "last_raw_upload" field.
+func (u *Ipv6StreamUpsertBulk) AddLastRawUpload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddLastRawUpload(v)
+	})
+}
+
+// UpdateLastRawUpload sets the "last_raw_upload" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertBulk) UpdateLastRawUpload() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateLastRawUpload()
+	})
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (u *Ipv6StreamUpsertBulk) SetTotalDownload(v int64) *Ipv6StreamUpsertBulk {
 	return u.Update(func(s *Ipv6StreamUpsert) {
@@ -876,6 +1025,27 @@ func (u *Ipv6StreamUpsertBulk) UpdateTotalDownload() *Ipv6StreamUpsertBulk {
 func (u *Ipv6StreamUpsertBulk) ClearTotalDownload() *Ipv6StreamUpsertBulk {
 	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.ClearTotalDownload()
+	})
+}
+
+// SetLastRawDownload sets the "last_raw_download" field.
+func (u *Ipv6StreamUpsertBulk) SetLastRawDownload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetLastRawDownload(v)
+	})
+}
+
+// AddLastRawDownload adds v to the "last_raw_download" field.
+func (u *Ipv6StreamUpsertBulk) AddLastRawDownload(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddLastRawDownload(v)
+	})
+}
+
+// UpdateLastRawDownload sets the "last_raw_download" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertBulk) UpdateLastRawDownload() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateLastRawDownload()
 	})
 }
 

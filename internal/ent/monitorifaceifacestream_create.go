@@ -105,6 +105,20 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalUp(v *int64) *MonitorIf
 	return _c
 }
 
+// SetLastRawUp sets the "last_raw_up" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetLastRawUp(v int64) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetLastRawUp(v)
+	return _c
+}
+
+// SetNillableLastRawUp sets the "last_raw_up" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableLastRawUp(v *int64) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetLastRawUp(*v)
+	}
+	return _c
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDown(v int64) *MonitorIfaceIfaceStreamCreate {
 	_c.mutation.SetTotalDown(v)
@@ -115,6 +129,20 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDown(v int64) *MonitorIfaceIfac
 func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalDown(v *int64) *MonitorIfaceIfaceStreamCreate {
 	if v != nil {
 		_c.SetTotalDown(*v)
+	}
+	return _c
+}
+
+// SetLastRawDown sets the "last_raw_down" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetLastRawDown(v)
+	return _c
+}
+
+// SetNillableLastRawDown sets the "last_raw_down" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableLastRawDown(v *int64) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetLastRawDown(*v)
 	}
 	return _c
 }
@@ -173,6 +201,14 @@ func (_c *MonitorIfaceIfaceStreamCreate) defaults() {
 		v := monitorifaceifacestream.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.LastRawUp(); !ok {
+		v := monitorifaceifacestream.DefaultLastRawUp
+		_c.mutation.SetLastRawUp(v)
+	}
+	if _, ok := _c.mutation.LastRawDown(); !ok {
+		v := monitorifaceifacestream.DefaultLastRawDown
+		_c.mutation.SetLastRawDown(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -198,6 +234,12 @@ func (_c *MonitorIfaceIfaceStreamCreate) check() error {
 		if err := monitorifaceifacestream.InterfaceValidator(v); err != nil {
 			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "MonitorIfaceIfaceStream.interface": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.LastRawUp(); !ok {
+		return &ValidationError{Name: "last_raw_up", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.last_raw_up"`)}
+	}
+	if _, ok := _c.mutation.LastRawDown(); !ok {
+		return &ValidationError{Name: "last_raw_down", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.last_raw_down"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorifaceifacestream.IDValidator(v); err != nil {
@@ -264,9 +306,17 @@ func (_c *MonitorIfaceIfaceStreamCreate) createSpec() (*MonitorIfaceIfaceStream,
 		_spec.SetField(monitorifaceifacestream.FieldTotalUp, field.TypeInt64, value)
 		_node.TotalUp = value
 	}
+	if value, ok := _c.mutation.LastRawUp(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldLastRawUp, field.TypeInt64, value)
+		_node.LastRawUp = value
+	}
 	if value, ok := _c.mutation.TotalDown(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
 		_node.TotalDown = value
+	}
+	if value, ok := _c.mutation.LastRawDown(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldLastRawDown, field.TypeInt64, value)
+		_node.LastRawDown = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -415,6 +465,24 @@ func (u *MonitorIfaceIfaceStreamUpsert) ClearTotalUp() *MonitorIfaceIfaceStreamU
 	return u
 }
 
+// SetLastRawUp sets the "last_raw_up" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetLastRawUp(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldLastRawUp, v)
+	return u
+}
+
+// UpdateLastRawUp sets the "last_raw_up" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateLastRawUp() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldLastRawUp)
+	return u
+}
+
+// AddLastRawUp adds v to the "last_raw_up" field.
+func (u *MonitorIfaceIfaceStreamUpsert) AddLastRawUp(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Add(monitorifaceifacestream.FieldLastRawUp, v)
+	return u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsert) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Set(monitorifaceifacestream.FieldTotalDown, v)
@@ -436,6 +504,24 @@ func (u *MonitorIfaceIfaceStreamUpsert) AddTotalDown(v int64) *MonitorIfaceIface
 // ClearTotalDown clears the value of the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsert) ClearTotalDown() *MonitorIfaceIfaceStreamUpsert {
 	u.SetNull(monitorifaceifacestream.FieldTotalDown)
+	return u
+}
+
+// SetLastRawDown sets the "last_raw_down" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldLastRawDown, v)
+	return u
+}
+
+// UpdateLastRawDown sets the "last_raw_down" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateLastRawDown() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldLastRawDown)
+	return u
+}
+
+// AddLastRawDown adds v to the "last_raw_down" field.
+func (u *MonitorIfaceIfaceStreamUpsert) AddLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Add(monitorifaceifacestream.FieldLastRawDown, v)
 	return u
 }
 
@@ -587,6 +673,27 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) ClearTotalUp() *MonitorIfaceIfaceStre
 	})
 }
 
+// SetLastRawUp sets the "last_raw_up" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetLastRawUp(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetLastRawUp(v)
+	})
+}
+
+// AddLastRawUp adds v to the "last_raw_up" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) AddLastRawUp(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddLastRawUp(v)
+	})
+}
+
+// UpdateLastRawUp sets the "last_raw_up" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateLastRawUp() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateLastRawUp()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -612,6 +719,27 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalDown() *MonitorIfaceIfaceS
 func (u *MonitorIfaceIfaceStreamUpsertOne) ClearTotalDown() *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.ClearTotalDown()
+	})
+}
+
+// SetLastRawDown sets the "last_raw_down" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetLastRawDown(v)
+	})
+}
+
+// AddLastRawDown adds v to the "last_raw_down" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) AddLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddLastRawDown(v)
+	})
+}
+
+// UpdateLastRawDown sets the "last_raw_down" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateLastRawDown() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateLastRawDown()
 	})
 }
 
@@ -929,6 +1057,27 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearTotalUp() *MonitorIfaceIfaceStr
 	})
 }
 
+// SetLastRawUp sets the "last_raw_up" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetLastRawUp(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetLastRawUp(v)
+	})
+}
+
+// AddLastRawUp adds v to the "last_raw_up" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) AddLastRawUp(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddLastRawUp(v)
+	})
+}
+
+// UpdateLastRawUp sets the "last_raw_up" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateLastRawUp() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateLastRawUp()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -954,6 +1103,27 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalDown() *MonitorIfaceIface
 func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearTotalDown() *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.ClearTotalDown()
+	})
+}
+
+// SetLastRawDown sets the "last_raw_down" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetLastRawDown(v)
+	})
+}
+
+// AddLastRawDown adds v to the "last_raw_down" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) AddLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddLastRawDown(v)
+	})
+}
+
+// UpdateLastRawDown sets the "last_raw_down" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateLastRawDown() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateLastRawDown()
 	})
 }
 

@@ -63,9 +63,17 @@ func (MonitorIfaceIfaceStream) Fields() []ent.Field {
 			Optional().
 			Comment("累计上行"),
 
+		field.Int64("last_raw_up").
+			Default(0).
+			Comment("最新累计上行"),
+
 		field.Int64("total_down").
 			Optional().
 			Comment("累计下行"),
+
+		field.Int64("last_raw_down").
+			Default(0).
+			Comment("最新累计下行"),
 	}
 }
 
