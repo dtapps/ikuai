@@ -153,7 +153,10 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 			// 检测到重置（重启/内存回收/跨天）
 			deltaTotal = currRawTotal
 			slog.DebugContext(ctx,
-				"[RecordHomepageWanStat]检测到统计重置",
+				"检测到统计重置",
+				slog.String("table", "HomepageWanStat"),
+				slog.Int64("currRawTotal", currRawTotal),
+				slog.Int64("LastRawTotal", first.LastRawTotal),
 				slog.Int64("deltaTotal", deltaTotal),
 			)
 		} else {
@@ -231,7 +234,10 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUp = currRawUp
 			slog.DebugContext(ctx,
-				"[RecordMonitorIfaceIfaceStream]检测到统计重置",
+				"检测到统计重置",
+				slog.String("table", "MonitorIfaceIfaceStream"),
+				slog.Int64("currRawUp", currRawUp),
+				slog.Int64("LastRawUp", first.LastRawUp),
 				slog.Int64("deltaUp", deltaUp),
 			)
 		} else {
@@ -244,7 +250,10 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 			// 检测到重置（重启/内存回收/跨天）
 			deltaDown = currRawDown
 			slog.DebugContext(ctx,
-				"[RecordMonitorAppFlowProto3List]检测到统计重置",
+				"检测到统计重置",
+				slog.String("table", "MonitorIfaceIfaceStream"),
+				slog.Int64("currRawDown", currRawDown),
+				slog.Int64("LastRawDown", first.LastRawDown),
 				slog.Int64("deltaDown", deltaDown),
 			)
 		} else {
@@ -317,7 +326,10 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUpload = currRawUpload
 			slog.DebugContext(ctx,
-				"[RecordIpv6Stream]检测到统计重置",
+				"检测到统计重置",
+				slog.String("table", "Ipv6Stream"),
+				slog.Int64("currRawUpload", currRawUpload),
+				slog.Int64("LastRawUpload", first.LastRawUpload),
 				slog.Int64("deltaUpload", deltaUpload),
 			)
 		} else {
@@ -330,7 +342,10 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 			// 检测到重置（重启/内存回收/跨天）
 			deltaDownload = currRawDownload
 			slog.DebugContext(ctx,
-				"[RecordIpv6Stream]检测到统计重置",
+				"检测到统计重置",
+				slog.String("table", "Ipv6Stream"),
+				slog.Int64("currRawDownload", currRawDownload),
+				slog.Int64("LastRawDownload", first.LastRawDownload),
 				slog.Int64("deltaDownload", deltaDownload),
 			)
 		} else {
@@ -465,10 +480,13 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUp = currRawUp
 			slog.DebugContext(ctx,
-				"[RecordMonitorAppFlowProto3List]检测到统计重置",
+				"检测到统计重置",
 				slog.Int64("AppID", item.AppID),
 				slog.String("Proto1Name", item.Proto1Name),
 				slog.String("Proto2Name", item.Proto2Name),
+				slog.String("table", "MonitorAppFlowProto3List"),
+				slog.Int64("currRawUp", currRawUp),
+				slog.Int64("LastRawUp", first.LastRawUp),
 				slog.Int64("deltaUp", deltaUp),
 			)
 		} else {
@@ -481,10 +499,13 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			// 检测到重置（重启/内存回收/跨天）
 			deltaDown = currRawDown
 			slog.DebugContext(ctx,
-				"[RecordMonitorAppFlowProto3List]检测到统计重置",
+				"检测到统计重置",
 				slog.Int64("AppID", item.AppID),
 				slog.String("Proto1Name", item.Proto1Name),
 				slog.String("Proto2Name", item.Proto2Name),
+				slog.String("table", "MonitorAppFlowProto3List"),
+				slog.Int64("currRawDown", currRawDown),
+				slog.Int64("LastRawDown", first.LastRawDown),
 				slog.Int64("deltaDown", deltaDown),
 			)
 		} else {
