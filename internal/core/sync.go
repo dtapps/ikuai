@@ -18,7 +18,7 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-func StartSync(ctx context.Context) (err error) {
+func StartSyncOr15Minute(ctx context.Context) (err error) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
@@ -69,14 +69,102 @@ func StartSync(ctx context.Context) (err error) {
 				return err
 			}
 
-			// 监控中心 负载监控
-			err = RecordMonitorSystem(egCtx, account, ikuaiClient)
+			return nil
+		})
+	}
+
+	if err = eg.Wait(); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func StartSyncOr5Minute(ctx context.Context) (err error) {
+	// 查询全部账号
+	accountAll, err := global.GvaEntDb.Account.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 并发
+	eg, egCtx := errgroup.WithContext(ctx)
+	eg.SetLimit(10) // 最多 10 个并发
+
+	for _, itemAccount := range accountAll {
+		account := itemAccount
+		eg.Go(func() error {
+
+			// 获取爱快客户端
+			ikuaiClient, err := ikuai.NewIKuaiClient(
+				egCtx,
+				account.BaseURL,
+				account.Username,
+				account.Password,
+			)
+			if err != nil {
+				return err
+			}
+
+			// 登录
+			err = ikuaiClient.Login(egCtx)
 			if err != nil {
 				return err
 			}
 
 			// 监控中心 行为洞察 协议列表
 			err = RecordMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
+			if err != nil {
+				return err
+			}
+
+			return nil
+		})
+	}
+
+	if err = eg.Wait(); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func StartSyncOr1Hour(ctx context.Context) (err error) {
+	// 查询全部账号
+	accountAll, err := global.GvaEntDb.Account.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 并发
+	eg, egCtx := errgroup.WithContext(ctx)
+	eg.SetLimit(10) // 最多 10 个并发
+
+	for _, itemAccount := range accountAll {
+		account := itemAccount
+		eg.Go(func() error {
+
+			// 获取爱快客户端
+			ikuaiClient, err := ikuai.NewIKuaiClient(
+				egCtx,
+				account.BaseURL,
+				account.Username,
+				account.Password,
+			)
+			if err != nil {
+				return err
+			}
+
+			// 登录
+			err = ikuaiClient.Login(egCtx)
+			if err != nil {
+				return err
+			}
+
+			// 监控中心 负载监控
+			err = RecordMonitorSystem(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}

@@ -64,9 +64,37 @@ func main() {
 	initialize.StartGoCron(ctx, global.GvaGocronSlog)
 
 	global.GvaGoCron.NewJob(
-		gocron.DurationJob(10*time.Minute),
+		gocron.DurationJob(15*time.Minute),
 		gocron.NewTask(func() {
-			err := core.StartSync(ctx)
+			err := core.StartSyncOr15Minute(ctx)
+			if err != nil {
+				slog.ErrorContext(ctx, "执行错误",
+					slog.Any("err", err),
+				)
+			}
+		}),
+		gocron.WithStartAt(gocron.WithStartImmediately()),
+		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+	)
+
+	global.GvaGoCron.NewJob(
+		gocron.DurationJob(5*time.Minute),
+		gocron.NewTask(func() {
+			err := core.StartSyncOr5Minute(ctx)
+			if err != nil {
+				slog.ErrorContext(ctx, "执行错误",
+					slog.Any("err", err),
+				)
+			}
+		}),
+		gocron.WithStartAt(gocron.WithStartImmediately()),
+		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+	)
+
+	global.GvaGoCron.NewJob(
+		gocron.DurationJob(1*time.Hour),
+		gocron.NewTask(func() {
+			err := core.StartSyncOr1Hour(ctx)
 			if err != nil {
 				slog.ErrorContext(ctx, "执行错误",
 					slog.Any("err", err),
