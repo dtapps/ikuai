@@ -472,10 +472,10 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 	for _, item := range loadMonitoring.ConnNum {
 
-		syncAt := gotime.SetCurrentUnix(item.Timestamp).Time
+		syncAt := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 
 		// 查询
-		_, err := account.QueryMonitorSystemConnNums().
+		first, err := account.QueryMonitorSystemConnNums().
 			Where(monitorsystemconnnum.SyncAtEQ(syncAt)).
 			First(ctx)
 		if err != nil {
@@ -491,15 +491,24 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			if err != nil {
 				return err
 			}
+			continue
+		}
+
+		// 更新
+		err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
+			SetConnNum(item.ConnNum).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
 	}
 
 	for _, item := range loadMonitoring.OnTerminal {
 
-		syncAt := gotime.SetCurrentUnix(item.Timestamp).Time
+		syncAt := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 
 		// 查询
-		_, err := account.QueryMonitorSystemOnTerminals().
+		first, err := account.QueryMonitorSystemOnTerminals().
 			Where(monitorsystemonterminal.SyncAtEQ(syncAt)).
 			First(ctx)
 		if err != nil {
@@ -515,6 +524,15 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			if err != nil {
 				return err
 			}
+			continue
+		}
+
+		// 更新
+		err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
+			SetOnTerminal(item.OnTerminal).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
 	}
 
