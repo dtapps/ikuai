@@ -5,7 +5,7 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/waninterface"
+	"ikuai/internal/ent/homepagewanstat"
 	"strings"
 	"time"
 
@@ -14,7 +14,7 @@ import (
 )
 
 // WAN 接口
-type WanInterface struct {
+type HomepageWanStat struct {
 	config `json:"-"`
 	// ID of the ent.
 	// 序号
@@ -50,13 +50,13 @@ type WanInterface struct {
 	// 累计总流量 (bytes)
 	Total int64 `json:"total,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the WanInterfaceQuery when eager-loading is set.
-	Edges        WanInterfaceEdges `json:"edges"`
+	// The values are being populated by the HomepageWanStatQuery when eager-loading is set.
+	Edges        HomepageWanStatEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// WanInterfaceEdges holds the relations/edges for other nodes in the graph.
-type WanInterfaceEdges struct {
+// HomepageWanStatEdges holds the relations/edges for other nodes in the graph.
+type HomepageWanStatEdges struct {
 	// 关联的账号
 	Account *Account `json:"account,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -66,7 +66,7 @@ type WanInterfaceEdges struct {
 
 // AccountOrErr returns the Account value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e WanInterfaceEdges) AccountOrErr() (*Account, error) {
+func (e HomepageWanStatEdges) AccountOrErr() (*Account, error) {
 	if e.Account != nil {
 		return e.Account, nil
 	} else if e.loadedTypes[0] {
@@ -76,17 +76,17 @@ func (e WanInterfaceEdges) AccountOrErr() (*Account, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*WanInterface) scanValues(columns []string) ([]any, error) {
+func (*HomepageWanStat) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case waninterface.FieldRtt:
+		case homepagewanstat.FieldRtt:
 			values[i] = new(sql.NullFloat64)
-		case waninterface.FieldID, waninterface.FieldAccountID, waninterface.FieldTotal:
+		case homepagewanstat.FieldID, homepagewanstat.FieldAccountID, homepagewanstat.FieldTotal:
 			values[i] = new(sql.NullInt64)
-		case waninterface.FieldInterface, waninterface.FieldParentInterface, waninterface.FieldIPAddr, waninterface.FieldGateway, waninterface.FieldInternet, waninterface.FieldAutoSwitch, waninterface.FieldResult, waninterface.FieldErrmsg, waninterface.FieldComment, waninterface.FieldIsp:
+		case homepagewanstat.FieldInterface, homepagewanstat.FieldParentInterface, homepagewanstat.FieldIPAddr, homepagewanstat.FieldGateway, homepagewanstat.FieldInternet, homepagewanstat.FieldAutoSwitch, homepagewanstat.FieldResult, homepagewanstat.FieldErrmsg, homepagewanstat.FieldComment, homepagewanstat.FieldIsp:
 			values[i] = new(sql.NullString)
-		case waninterface.FieldCreatedAt, waninterface.FieldUpdatedAt:
+		case homepagewanstat.FieldCreatedAt, homepagewanstat.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -96,104 +96,104 @@ func (*WanInterface) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the WanInterface fields.
-func (_m *WanInterface) assignValues(columns []string, values []any) error {
+// to the HomepageWanStat fields.
+func (_m *HomepageWanStat) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case waninterface.FieldID:
+		case homepagewanstat.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case waninterface.FieldCreatedAt:
+		case homepagewanstat.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case waninterface.FieldUpdatedAt:
+		case homepagewanstat.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
-		case waninterface.FieldAccountID:
+		case homepagewanstat.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
 			}
-		case waninterface.FieldInterface:
+		case homepagewanstat.FieldInterface:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field interface", values[i])
 			} else if value.Valid {
 				_m.Interface = value.String
 			}
-		case waninterface.FieldParentInterface:
+		case homepagewanstat.FieldParentInterface:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field parent_interface", values[i])
 			} else if value.Valid {
 				_m.ParentInterface = value.String
 			}
-		case waninterface.FieldIPAddr:
+		case homepagewanstat.FieldIPAddr:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field ip_addr", values[i])
 			} else if value.Valid {
 				_m.IPAddr = value.String
 			}
-		case waninterface.FieldGateway:
+		case homepagewanstat.FieldGateway:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field gateway", values[i])
 			} else if value.Valid {
 				_m.Gateway = value.String
 			}
-		case waninterface.FieldInternet:
+		case homepagewanstat.FieldInternet:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field internet", values[i])
 			} else if value.Valid {
 				_m.Internet = value.String
 			}
-		case waninterface.FieldAutoSwitch:
+		case homepagewanstat.FieldAutoSwitch:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field auto_switch", values[i])
 			} else if value.Valid {
 				_m.AutoSwitch = value.String
 			}
-		case waninterface.FieldResult:
+		case homepagewanstat.FieldResult:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field result", values[i])
 			} else if value.Valid {
 				_m.Result = value.String
 			}
-		case waninterface.FieldErrmsg:
+		case homepagewanstat.FieldErrmsg:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field errmsg", values[i])
 			} else if value.Valid {
 				_m.Errmsg = value.String
 			}
-		case waninterface.FieldComment:
+		case homepagewanstat.FieldComment:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field comment", values[i])
 			} else if value.Valid {
 				_m.Comment = value.String
 			}
-		case waninterface.FieldIsp:
+		case homepagewanstat.FieldIsp:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field isp", values[i])
 			} else if value.Valid {
 				_m.Isp = value.String
 			}
-		case waninterface.FieldRtt:
+		case homepagewanstat.FieldRtt:
 			if value, ok := values[i].(*sql.NullFloat64); !ok {
 				return fmt.Errorf("unexpected type %T for field rtt", values[i])
 			} else if value.Valid {
 				_m.Rtt = value.Float64
 			}
-		case waninterface.FieldTotal:
+		case homepagewanstat.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
 			} else if value.Valid {
@@ -206,39 +206,39 @@ func (_m *WanInterface) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the WanInterface.
+// Value returns the ent.Value that was dynamically selected and assigned to the HomepageWanStat.
 // This includes values selected through modifiers, order, etc.
-func (_m *WanInterface) Value(name string) (ent.Value, error) {
+func (_m *HomepageWanStat) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryAccount queries the "account" edge of the WanInterface entity.
-func (_m *WanInterface) QueryAccount() *AccountQuery {
-	return NewWanInterfaceClient(_m.config).QueryAccount(_m)
+// QueryAccount queries the "account" edge of the HomepageWanStat entity.
+func (_m *HomepageWanStat) QueryAccount() *AccountQuery {
+	return NewHomepageWanStatClient(_m.config).QueryAccount(_m)
 }
 
-// Update returns a builder for updating this WanInterface.
-// Note that you need to call WanInterface.Unwrap() before calling this method if this WanInterface
+// Update returns a builder for updating this HomepageWanStat.
+// Note that you need to call HomepageWanStat.Unwrap() before calling this method if this HomepageWanStat
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *WanInterface) Update() *WanInterfaceUpdateOne {
-	return NewWanInterfaceClient(_m.config).UpdateOne(_m)
+func (_m *HomepageWanStat) Update() *HomepageWanStatUpdateOne {
+	return NewHomepageWanStatClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the WanInterface entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the HomepageWanStat entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *WanInterface) Unwrap() *WanInterface {
+func (_m *HomepageWanStat) Unwrap() *HomepageWanStat {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: WanInterface is not a transactional entity")
+		panic("ent: HomepageWanStat is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *WanInterface) String() string {
+func (_m *HomepageWanStat) String() string {
 	var builder strings.Builder
-	builder.WriteString("WanInterface(")
+	builder.WriteString("HomepageWanStat(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
@@ -288,5 +288,5 @@ func (_m *WanInterface) String() string {
 	return builder.String()
 }
 
-// WanInterfaces is a parsable slice of WanInterface.
-type WanInterfaces []*WanInterface
+// HomepageWanStats is a parsable slice of HomepageWanStat.
+type HomepageWanStats []*HomepageWanStat

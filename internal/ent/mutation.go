@@ -7,13 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
-	"ikuai/internal/ent/waninterface"
 	"sync"
 	"time"
 
@@ -31,14 +31,12 @@ const (
 
 	// Node types.
 	TypeAccount                  = "Account"
-	TypeInterfaceStatusCheck     = "InterfaceStatusCheck"
+	TypeHomepageWanStat          = "HomepageWanStat"
 	TypeInterfaceTrafficStat     = "InterfaceTrafficStat"
 	TypeIpv6TrafficStat          = "Ipv6TrafficStat"
 	TypeMonitorAppFlowProto3List = "MonitorAppFlowProto3List"
 	TypeMonitorSystemConnNum     = "MonitorSystemConnNum"
 	TypeMonitorSystemOnTerminal  = "MonitorSystemOnTerminal"
-	TypeNetInterface             = "NetInterface"
-	TypeWanInterface             = "WanInterface"
 )
 
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
@@ -55,9 +53,9 @@ type AccountMutation struct {
 	password                             *string
 	remark                               *string
 	clearedFields                        map[string]struct{}
-	wan_interfaces                       map[uint64]struct{}
-	removedwan_interfaces                map[uint64]struct{}
-	clearedwan_interfaces                bool
+	homepage_wan_stats                   map[uint64]struct{}
+	removedhomepage_wan_stats            map[uint64]struct{}
+	clearedhomepage_wan_stats            bool
 	interface_traffic_stats              map[uint64]struct{}
 	removedinterface_traffic_stats       map[uint64]struct{}
 	clearedinterface_traffic_stats       bool
@@ -447,58 +445,58 @@ func (m *AccountMutation) ResetRemark() {
 	delete(m.clearedFields, account.FieldRemark)
 }
 
-// AddWanInterfaceIDs adds the "wan_interfaces" edge to the WanInterface entity by ids.
-func (m *AccountMutation) AddWanInterfaceIDs(ids ...uint64) {
-	if m.wan_interfaces == nil {
-		m.wan_interfaces = make(map[uint64]struct{})
+// AddHomepageWanStatIDs adds the "homepage_wan_stats" edge to the HomepageWanStat entity by ids.
+func (m *AccountMutation) AddHomepageWanStatIDs(ids ...uint64) {
+	if m.homepage_wan_stats == nil {
+		m.homepage_wan_stats = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		m.wan_interfaces[ids[i]] = struct{}{}
+		m.homepage_wan_stats[ids[i]] = struct{}{}
 	}
 }
 
-// ClearWanInterfaces clears the "wan_interfaces" edge to the WanInterface entity.
-func (m *AccountMutation) ClearWanInterfaces() {
-	m.clearedwan_interfaces = true
+// ClearHomepageWanStats clears the "homepage_wan_stats" edge to the HomepageWanStat entity.
+func (m *AccountMutation) ClearHomepageWanStats() {
+	m.clearedhomepage_wan_stats = true
 }
 
-// WanInterfacesCleared reports if the "wan_interfaces" edge to the WanInterface entity was cleared.
-func (m *AccountMutation) WanInterfacesCleared() bool {
-	return m.clearedwan_interfaces
+// HomepageWanStatsCleared reports if the "homepage_wan_stats" edge to the HomepageWanStat entity was cleared.
+func (m *AccountMutation) HomepageWanStatsCleared() bool {
+	return m.clearedhomepage_wan_stats
 }
 
-// RemoveWanInterfaceIDs removes the "wan_interfaces" edge to the WanInterface entity by IDs.
-func (m *AccountMutation) RemoveWanInterfaceIDs(ids ...uint64) {
-	if m.removedwan_interfaces == nil {
-		m.removedwan_interfaces = make(map[uint64]struct{})
+// RemoveHomepageWanStatIDs removes the "homepage_wan_stats" edge to the HomepageWanStat entity by IDs.
+func (m *AccountMutation) RemoveHomepageWanStatIDs(ids ...uint64) {
+	if m.removedhomepage_wan_stats == nil {
+		m.removedhomepage_wan_stats = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		delete(m.wan_interfaces, ids[i])
-		m.removedwan_interfaces[ids[i]] = struct{}{}
+		delete(m.homepage_wan_stats, ids[i])
+		m.removedhomepage_wan_stats[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedWanInterfaces returns the removed IDs of the "wan_interfaces" edge to the WanInterface entity.
-func (m *AccountMutation) RemovedWanInterfacesIDs() (ids []uint64) {
-	for id := range m.removedwan_interfaces {
+// RemovedHomepageWanStats returns the removed IDs of the "homepage_wan_stats" edge to the HomepageWanStat entity.
+func (m *AccountMutation) RemovedHomepageWanStatsIDs() (ids []uint64) {
+	for id := range m.removedhomepage_wan_stats {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// WanInterfacesIDs returns the "wan_interfaces" edge IDs in the mutation.
-func (m *AccountMutation) WanInterfacesIDs() (ids []uint64) {
-	for id := range m.wan_interfaces {
+// HomepageWanStatsIDs returns the "homepage_wan_stats" edge IDs in the mutation.
+func (m *AccountMutation) HomepageWanStatsIDs() (ids []uint64) {
+	for id := range m.homepage_wan_stats {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetWanInterfaces resets all changes to the "wan_interfaces" edge.
-func (m *AccountMutation) ResetWanInterfaces() {
-	m.wan_interfaces = nil
-	m.clearedwan_interfaces = false
-	m.removedwan_interfaces = nil
+// ResetHomepageWanStats resets all changes to the "homepage_wan_stats" edge.
+func (m *AccountMutation) ResetHomepageWanStats() {
+	m.homepage_wan_stats = nil
+	m.clearedhomepage_wan_stats = false
+	m.removedhomepage_wan_stats = nil
 }
 
 // AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by ids.
@@ -1016,8 +1014,8 @@ func (m *AccountMutation) ResetField(name string) error {
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
 	edges := make([]string, 0, 6)
-	if m.wan_interfaces != nil {
-		edges = append(edges, account.EdgeWanInterfaces)
+	if m.homepage_wan_stats != nil {
+		edges = append(edges, account.EdgeHomepageWanStats)
 	}
 	if m.interface_traffic_stats != nil {
 		edges = append(edges, account.EdgeInterfaceTrafficStats)
@@ -1041,9 +1039,9 @@ func (m *AccountMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case account.EdgeWanInterfaces:
-		ids := make([]ent.Value, 0, len(m.wan_interfaces))
-		for id := range m.wan_interfaces {
+	case account.EdgeHomepageWanStats:
+		ids := make([]ent.Value, 0, len(m.homepage_wan_stats))
+		for id := range m.homepage_wan_stats {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1084,8 +1082,8 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 6)
-	if m.removedwan_interfaces != nil {
-		edges = append(edges, account.EdgeWanInterfaces)
+	if m.removedhomepage_wan_stats != nil {
+		edges = append(edges, account.EdgeHomepageWanStats)
 	}
 	if m.removedinterface_traffic_stats != nil {
 		edges = append(edges, account.EdgeInterfaceTrafficStats)
@@ -1109,9 +1107,9 @@ func (m *AccountMutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case account.EdgeWanInterfaces:
-		ids := make([]ent.Value, 0, len(m.removedwan_interfaces))
-		for id := range m.removedwan_interfaces {
+	case account.EdgeHomepageWanStats:
+		ids := make([]ent.Value, 0, len(m.removedhomepage_wan_stats))
+		for id := range m.removedhomepage_wan_stats {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1152,8 +1150,8 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 6)
-	if m.clearedwan_interfaces {
-		edges = append(edges, account.EdgeWanInterfaces)
+	if m.clearedhomepage_wan_stats {
+		edges = append(edges, account.EdgeHomepageWanStats)
 	}
 	if m.clearedinterface_traffic_stats {
 		edges = append(edges, account.EdgeInterfaceTrafficStats)
@@ -1177,8 +1175,8 @@ func (m *AccountMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *AccountMutation) EdgeCleared(name string) bool {
 	switch name {
-	case account.EdgeWanInterfaces:
-		return m.clearedwan_interfaces
+	case account.EdgeHomepageWanStats:
+		return m.clearedhomepage_wan_stats
 	case account.EdgeInterfaceTrafficStats:
 		return m.clearedinterface_traffic_stats
 	case account.EdgeIpv6TrafficStats:
@@ -1205,8 +1203,8 @@ func (m *AccountMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AccountMutation) ResetEdge(name string) error {
 	switch name {
-	case account.EdgeWanInterfaces:
-		m.ResetWanInterfaces()
+	case account.EdgeHomepageWanStats:
+		m.ResetHomepageWanStats()
 		return nil
 	case account.EdgeInterfaceTrafficStats:
 		m.ResetInterfaceTrafficStats()
@@ -1227,29 +1225,47 @@ func (m *AccountMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown Account edge %s", name)
 }
 
-// InterfaceStatusCheckMutation represents an operation that mutates the InterfaceStatusCheck nodes in the graph.
-type InterfaceStatusCheckMutation struct {
+// HomepageWanStatMutation represents an operation that mutates the HomepageWanStat nodes in the graph.
+type HomepageWanStatMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *int
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*InterfaceStatusCheck, error)
-	predicates    []predicate.InterfaceStatusCheck
+	op               Op
+	typ              string
+	id               *uint64
+	created_at       *time.Time
+	updated_at       *time.Time
+	_interface       *string
+	parent_interface *string
+	ip_addr          *string
+	gateway          *string
+	internet         *string
+	auto_switch      *string
+	result           *string
+	errmsg           *string
+	comment          *string
+	isp              *string
+	rtt              *float64
+	addrtt           *float64
+	total            *int64
+	addtotal         *int64
+	clearedFields    map[string]struct{}
+	account          *uint64
+	clearedaccount   bool
+	done             bool
+	oldValue         func(context.Context) (*HomepageWanStat, error)
+	predicates       []predicate.HomepageWanStat
 }
 
-var _ ent.Mutation = (*InterfaceStatusCheckMutation)(nil)
+var _ ent.Mutation = (*HomepageWanStatMutation)(nil)
 
-// interfacestatuscheckOption allows management of the mutation configuration using functional options.
-type interfacestatuscheckOption func(*InterfaceStatusCheckMutation)
+// homepagewanstatOption allows management of the mutation configuration using functional options.
+type homepagewanstatOption func(*HomepageWanStatMutation)
 
-// newInterfaceStatusCheckMutation creates new mutation for the InterfaceStatusCheck entity.
-func newInterfaceStatusCheckMutation(c config, op Op, opts ...interfacestatuscheckOption) *InterfaceStatusCheckMutation {
-	m := &InterfaceStatusCheckMutation{
+// newHomepageWanStatMutation creates new mutation for the HomepageWanStat entity.
+func newHomepageWanStatMutation(c config, op Op, opts ...homepagewanstatOption) *HomepageWanStatMutation {
+	m := &HomepageWanStatMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeInterfaceStatusCheck,
+		typ:           TypeHomepageWanStat,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -1258,20 +1274,20 @@ func newInterfaceStatusCheckMutation(c config, op Op, opts ...interfacestatusche
 	return m
 }
 
-// withInterfaceStatusCheckID sets the ID field of the mutation.
-func withInterfaceStatusCheckID(id int) interfacestatuscheckOption {
-	return func(m *InterfaceStatusCheckMutation) {
+// withHomepageWanStatID sets the ID field of the mutation.
+func withHomepageWanStatID(id uint64) homepagewanstatOption {
+	return func(m *HomepageWanStatMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *InterfaceStatusCheck
+			value *HomepageWanStat
 		)
-		m.oldValue = func(ctx context.Context) (*InterfaceStatusCheck, error) {
+		m.oldValue = func(ctx context.Context) (*HomepageWanStat, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().InterfaceStatusCheck.Get(ctx, id)
+					value, err = m.Client().HomepageWanStat.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -1280,10 +1296,10 @@ func withInterfaceStatusCheckID(id int) interfacestatuscheckOption {
 	}
 }
 
-// withInterfaceStatusCheck sets the old InterfaceStatusCheck of the mutation.
-func withInterfaceStatusCheck(node *InterfaceStatusCheck) interfacestatuscheckOption {
-	return func(m *InterfaceStatusCheckMutation) {
-		m.oldValue = func(context.Context) (*InterfaceStatusCheck, error) {
+// withHomepageWanStat sets the old HomepageWanStat of the mutation.
+func withHomepageWanStat(node *HomepageWanStat) homepagewanstatOption {
+	return func(m *HomepageWanStatMutation) {
+		m.oldValue = func(context.Context) (*HomepageWanStat, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -1292,7 +1308,7 @@ func withInterfaceStatusCheck(node *InterfaceStatusCheck) interfacestatuscheckOp
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m InterfaceStatusCheckMutation) Client() *Client {
+func (m HomepageWanStatMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -1300,7 +1316,7 @@ func (m InterfaceStatusCheckMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m InterfaceStatusCheckMutation) Tx() (*Tx, error) {
+func (m HomepageWanStatMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -1309,9 +1325,15 @@ func (m InterfaceStatusCheckMutation) Tx() (*Tx, error) {
 	return tx, nil
 }
 
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of HomepageWanStat entities.
+func (m *HomepageWanStatMutation) SetID(id uint64) {
+	m.id = &id
+}
+
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *InterfaceStatusCheckMutation) ID() (id int, exists bool) {
+func (m *HomepageWanStatMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -1322,30 +1344,754 @@ func (m *InterfaceStatusCheckMutation) ID() (id int, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *InterfaceStatusCheckMutation) IDs(ctx context.Context) ([]int, error) {
+func (m *HomepageWanStatMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []int{id}, nil
+			return []uint64{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().InterfaceStatusCheck.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().HomepageWanStat.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
-// Where appends a list predicates to the InterfaceStatusCheckMutation builder.
-func (m *InterfaceStatusCheckMutation) Where(ps ...predicate.InterfaceStatusCheck) {
+// SetCreatedAt sets the "created_at" field.
+func (m *HomepageWanStatMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *HomepageWanStatMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *HomepageWanStatMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *HomepageWanStatMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *HomepageWanStatMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *HomepageWanStatMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *HomepageWanStatMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *HomepageWanStatMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *HomepageWanStatMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetInterface sets the "interface" field.
+func (m *HomepageWanStatMutation) SetInterface(s string) {
+	m._interface = &s
+}
+
+// Interface returns the value of the "interface" field in the mutation.
+func (m *HomepageWanStatMutation) Interface() (r string, exists bool) {
+	v := m._interface
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInterface returns the old "interface" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldInterface(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInterface requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInterface: %w", err)
+	}
+	return oldValue.Interface, nil
+}
+
+// ResetInterface resets all changes to the "interface" field.
+func (m *HomepageWanStatMutation) ResetInterface() {
+	m._interface = nil
+}
+
+// SetParentInterface sets the "parent_interface" field.
+func (m *HomepageWanStatMutation) SetParentInterface(s string) {
+	m.parent_interface = &s
+}
+
+// ParentInterface returns the value of the "parent_interface" field in the mutation.
+func (m *HomepageWanStatMutation) ParentInterface() (r string, exists bool) {
+	v := m.parent_interface
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldParentInterface returns the old "parent_interface" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldParentInterface(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldParentInterface is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldParentInterface requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldParentInterface: %w", err)
+	}
+	return oldValue.ParentInterface, nil
+}
+
+// ClearParentInterface clears the value of the "parent_interface" field.
+func (m *HomepageWanStatMutation) ClearParentInterface() {
+	m.parent_interface = nil
+	m.clearedFields[homepagewanstat.FieldParentInterface] = struct{}{}
+}
+
+// ParentInterfaceCleared returns if the "parent_interface" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) ParentInterfaceCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldParentInterface]
+	return ok
+}
+
+// ResetParentInterface resets all changes to the "parent_interface" field.
+func (m *HomepageWanStatMutation) ResetParentInterface() {
+	m.parent_interface = nil
+	delete(m.clearedFields, homepagewanstat.FieldParentInterface)
+}
+
+// SetIPAddr sets the "ip_addr" field.
+func (m *HomepageWanStatMutation) SetIPAddr(s string) {
+	m.ip_addr = &s
+}
+
+// IPAddr returns the value of the "ip_addr" field in the mutation.
+func (m *HomepageWanStatMutation) IPAddr() (r string, exists bool) {
+	v := m.ip_addr
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIPAddr returns the old "ip_addr" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldIPAddr(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIPAddr requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIPAddr: %w", err)
+	}
+	return oldValue.IPAddr, nil
+}
+
+// ClearIPAddr clears the value of the "ip_addr" field.
+func (m *HomepageWanStatMutation) ClearIPAddr() {
+	m.ip_addr = nil
+	m.clearedFields[homepagewanstat.FieldIPAddr] = struct{}{}
+}
+
+// IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) IPAddrCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldIPAddr]
+	return ok
+}
+
+// ResetIPAddr resets all changes to the "ip_addr" field.
+func (m *HomepageWanStatMutation) ResetIPAddr() {
+	m.ip_addr = nil
+	delete(m.clearedFields, homepagewanstat.FieldIPAddr)
+}
+
+// SetGateway sets the "gateway" field.
+func (m *HomepageWanStatMutation) SetGateway(s string) {
+	m.gateway = &s
+}
+
+// Gateway returns the value of the "gateway" field in the mutation.
+func (m *HomepageWanStatMutation) Gateway() (r string, exists bool) {
+	v := m.gateway
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGateway returns the old "gateway" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldGateway(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGateway is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGateway requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGateway: %w", err)
+	}
+	return oldValue.Gateway, nil
+}
+
+// ClearGateway clears the value of the "gateway" field.
+func (m *HomepageWanStatMutation) ClearGateway() {
+	m.gateway = nil
+	m.clearedFields[homepagewanstat.FieldGateway] = struct{}{}
+}
+
+// GatewayCleared returns if the "gateway" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) GatewayCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldGateway]
+	return ok
+}
+
+// ResetGateway resets all changes to the "gateway" field.
+func (m *HomepageWanStatMutation) ResetGateway() {
+	m.gateway = nil
+	delete(m.clearedFields, homepagewanstat.FieldGateway)
+}
+
+// SetInternet sets the "internet" field.
+func (m *HomepageWanStatMutation) SetInternet(s string) {
+	m.internet = &s
+}
+
+// Internet returns the value of the "internet" field in the mutation.
+func (m *HomepageWanStatMutation) Internet() (r string, exists bool) {
+	v := m.internet
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternet returns the old "internet" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldInternet(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternet is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternet requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternet: %w", err)
+	}
+	return oldValue.Internet, nil
+}
+
+// ClearInternet clears the value of the "internet" field.
+func (m *HomepageWanStatMutation) ClearInternet() {
+	m.internet = nil
+	m.clearedFields[homepagewanstat.FieldInternet] = struct{}{}
+}
+
+// InternetCleared returns if the "internet" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) InternetCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldInternet]
+	return ok
+}
+
+// ResetInternet resets all changes to the "internet" field.
+func (m *HomepageWanStatMutation) ResetInternet() {
+	m.internet = nil
+	delete(m.clearedFields, homepagewanstat.FieldInternet)
+}
+
+// SetAutoSwitch sets the "auto_switch" field.
+func (m *HomepageWanStatMutation) SetAutoSwitch(s string) {
+	m.auto_switch = &s
+}
+
+// AutoSwitch returns the value of the "auto_switch" field in the mutation.
+func (m *HomepageWanStatMutation) AutoSwitch() (r string, exists bool) {
+	v := m.auto_switch
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAutoSwitch returns the old "auto_switch" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldAutoSwitch(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAutoSwitch is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAutoSwitch requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutoSwitch: %w", err)
+	}
+	return oldValue.AutoSwitch, nil
+}
+
+// ClearAutoSwitch clears the value of the "auto_switch" field.
+func (m *HomepageWanStatMutation) ClearAutoSwitch() {
+	m.auto_switch = nil
+	m.clearedFields[homepagewanstat.FieldAutoSwitch] = struct{}{}
+}
+
+// AutoSwitchCleared returns if the "auto_switch" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) AutoSwitchCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldAutoSwitch]
+	return ok
+}
+
+// ResetAutoSwitch resets all changes to the "auto_switch" field.
+func (m *HomepageWanStatMutation) ResetAutoSwitch() {
+	m.auto_switch = nil
+	delete(m.clearedFields, homepagewanstat.FieldAutoSwitch)
+}
+
+// SetResult sets the "result" field.
+func (m *HomepageWanStatMutation) SetResult(s string) {
+	m.result = &s
+}
+
+// Result returns the value of the "result" field in the mutation.
+func (m *HomepageWanStatMutation) Result() (r string, exists bool) {
+	v := m.result
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResult returns the old "result" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldResult(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResult is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResult requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResult: %w", err)
+	}
+	return oldValue.Result, nil
+}
+
+// ClearResult clears the value of the "result" field.
+func (m *HomepageWanStatMutation) ClearResult() {
+	m.result = nil
+	m.clearedFields[homepagewanstat.FieldResult] = struct{}{}
+}
+
+// ResultCleared returns if the "result" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) ResultCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldResult]
+	return ok
+}
+
+// ResetResult resets all changes to the "result" field.
+func (m *HomepageWanStatMutation) ResetResult() {
+	m.result = nil
+	delete(m.clearedFields, homepagewanstat.FieldResult)
+}
+
+// SetErrmsg sets the "errmsg" field.
+func (m *HomepageWanStatMutation) SetErrmsg(s string) {
+	m.errmsg = &s
+}
+
+// Errmsg returns the value of the "errmsg" field in the mutation.
+func (m *HomepageWanStatMutation) Errmsg() (r string, exists bool) {
+	v := m.errmsg
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldErrmsg returns the old "errmsg" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldErrmsg(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldErrmsg is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldErrmsg requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrmsg: %w", err)
+	}
+	return oldValue.Errmsg, nil
+}
+
+// ClearErrmsg clears the value of the "errmsg" field.
+func (m *HomepageWanStatMutation) ClearErrmsg() {
+	m.errmsg = nil
+	m.clearedFields[homepagewanstat.FieldErrmsg] = struct{}{}
+}
+
+// ErrmsgCleared returns if the "errmsg" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) ErrmsgCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldErrmsg]
+	return ok
+}
+
+// ResetErrmsg resets all changes to the "errmsg" field.
+func (m *HomepageWanStatMutation) ResetErrmsg() {
+	m.errmsg = nil
+	delete(m.clearedFields, homepagewanstat.FieldErrmsg)
+}
+
+// SetComment sets the "comment" field.
+func (m *HomepageWanStatMutation) SetComment(s string) {
+	m.comment = &s
+}
+
+// Comment returns the value of the "comment" field in the mutation.
+func (m *HomepageWanStatMutation) Comment() (r string, exists bool) {
+	v := m.comment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldComment returns the old "comment" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldComment(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldComment is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldComment requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldComment: %w", err)
+	}
+	return oldValue.Comment, nil
+}
+
+// ClearComment clears the value of the "comment" field.
+func (m *HomepageWanStatMutation) ClearComment() {
+	m.comment = nil
+	m.clearedFields[homepagewanstat.FieldComment] = struct{}{}
+}
+
+// CommentCleared returns if the "comment" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) CommentCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldComment]
+	return ok
+}
+
+// ResetComment resets all changes to the "comment" field.
+func (m *HomepageWanStatMutation) ResetComment() {
+	m.comment = nil
+	delete(m.clearedFields, homepagewanstat.FieldComment)
+}
+
+// SetIsp sets the "isp" field.
+func (m *HomepageWanStatMutation) SetIsp(s string) {
+	m.isp = &s
+}
+
+// Isp returns the value of the "isp" field in the mutation.
+func (m *HomepageWanStatMutation) Isp() (r string, exists bool) {
+	v := m.isp
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsp returns the old "isp" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldIsp(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsp is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsp requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsp: %w", err)
+	}
+	return oldValue.Isp, nil
+}
+
+// ClearIsp clears the value of the "isp" field.
+func (m *HomepageWanStatMutation) ClearIsp() {
+	m.isp = nil
+	m.clearedFields[homepagewanstat.FieldIsp] = struct{}{}
+}
+
+// IspCleared returns if the "isp" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) IspCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldIsp]
+	return ok
+}
+
+// ResetIsp resets all changes to the "isp" field.
+func (m *HomepageWanStatMutation) ResetIsp() {
+	m.isp = nil
+	delete(m.clearedFields, homepagewanstat.FieldIsp)
+}
+
+// SetRtt sets the "rtt" field.
+func (m *HomepageWanStatMutation) SetRtt(f float64) {
+	m.rtt = &f
+	m.addrtt = nil
+}
+
+// Rtt returns the value of the "rtt" field in the mutation.
+func (m *HomepageWanStatMutation) Rtt() (r float64, exists bool) {
+	v := m.rtt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRtt returns the old "rtt" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldRtt(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRtt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRtt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRtt: %w", err)
+	}
+	return oldValue.Rtt, nil
+}
+
+// AddRtt adds f to the "rtt" field.
+func (m *HomepageWanStatMutation) AddRtt(f float64) {
+	if m.addrtt != nil {
+		*m.addrtt += f
+	} else {
+		m.addrtt = &f
+	}
+}
+
+// AddedRtt returns the value that was added to the "rtt" field in this mutation.
+func (m *HomepageWanStatMutation) AddedRtt() (r float64, exists bool) {
+	v := m.addrtt
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRtt resets all changes to the "rtt" field.
+func (m *HomepageWanStatMutation) ResetRtt() {
+	m.rtt = nil
+	m.addrtt = nil
+}
+
+// SetTotal sets the "total" field.
+func (m *HomepageWanStatMutation) SetTotal(i int64) {
+	m.total = &i
+	m.addtotal = nil
+}
+
+// Total returns the value of the "total" field in the mutation.
+func (m *HomepageWanStatMutation) Total() (r int64, exists bool) {
+	v := m.total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotal returns the old "total" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldTotal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotal: %w", err)
+	}
+	return oldValue.Total, nil
+}
+
+// AddTotal adds i to the "total" field.
+func (m *HomepageWanStatMutation) AddTotal(i int64) {
+	if m.addtotal != nil {
+		*m.addtotal += i
+	} else {
+		m.addtotal = &i
+	}
+}
+
+// AddedTotal returns the value that was added to the "total" field in this mutation.
+func (m *HomepageWanStatMutation) AddedTotal() (r int64, exists bool) {
+	v := m.addtotal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotal resets all changes to the "total" field.
+func (m *HomepageWanStatMutation) ResetTotal() {
+	m.total = nil
+	m.addtotal = nil
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *HomepageWanStatMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[homepagewanstat.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *HomepageWanStatMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *HomepageWanStatMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *HomepageWanStatMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the HomepageWanStatMutation builder.
+func (m *HomepageWanStatMutation) Where(ps ...predicate.HomepageWanStat) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the InterfaceStatusCheckMutation builder. Using this method,
+// WhereP appends storage-level predicates to the HomepageWanStatMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *InterfaceStatusCheckMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.InterfaceStatusCheck, len(ps))
+func (m *HomepageWanStatMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.HomepageWanStat, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -1353,142 +2099,515 @@ func (m *InterfaceStatusCheckMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *InterfaceStatusCheckMutation) Op() Op {
+func (m *HomepageWanStatMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *InterfaceStatusCheckMutation) SetOp(op Op) {
+func (m *HomepageWanStatMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (InterfaceStatusCheck).
-func (m *InterfaceStatusCheckMutation) Type() string {
+// Type returns the node type of this mutation (HomepageWanStat).
+func (m *HomepageWanStatMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *InterfaceStatusCheckMutation) Fields() []string {
-	fields := make([]string, 0, 0)
+func (m *HomepageWanStatMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.created_at != nil {
+		fields = append(fields, homepagewanstat.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, homepagewanstat.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, homepagewanstat.FieldAccountID)
+	}
+	if m._interface != nil {
+		fields = append(fields, homepagewanstat.FieldInterface)
+	}
+	if m.parent_interface != nil {
+		fields = append(fields, homepagewanstat.FieldParentInterface)
+	}
+	if m.ip_addr != nil {
+		fields = append(fields, homepagewanstat.FieldIPAddr)
+	}
+	if m.gateway != nil {
+		fields = append(fields, homepagewanstat.FieldGateway)
+	}
+	if m.internet != nil {
+		fields = append(fields, homepagewanstat.FieldInternet)
+	}
+	if m.auto_switch != nil {
+		fields = append(fields, homepagewanstat.FieldAutoSwitch)
+	}
+	if m.result != nil {
+		fields = append(fields, homepagewanstat.FieldResult)
+	}
+	if m.errmsg != nil {
+		fields = append(fields, homepagewanstat.FieldErrmsg)
+	}
+	if m.comment != nil {
+		fields = append(fields, homepagewanstat.FieldComment)
+	}
+	if m.isp != nil {
+		fields = append(fields, homepagewanstat.FieldIsp)
+	}
+	if m.rtt != nil {
+		fields = append(fields, homepagewanstat.FieldRtt)
+	}
+	if m.total != nil {
+		fields = append(fields, homepagewanstat.FieldTotal)
+	}
 	return fields
 }
 
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *InterfaceStatusCheckMutation) Field(name string) (ent.Value, bool) {
+func (m *HomepageWanStatMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case homepagewanstat.FieldCreatedAt:
+		return m.CreatedAt()
+	case homepagewanstat.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case homepagewanstat.FieldAccountID:
+		return m.AccountID()
+	case homepagewanstat.FieldInterface:
+		return m.Interface()
+	case homepagewanstat.FieldParentInterface:
+		return m.ParentInterface()
+	case homepagewanstat.FieldIPAddr:
+		return m.IPAddr()
+	case homepagewanstat.FieldGateway:
+		return m.Gateway()
+	case homepagewanstat.FieldInternet:
+		return m.Internet()
+	case homepagewanstat.FieldAutoSwitch:
+		return m.AutoSwitch()
+	case homepagewanstat.FieldResult:
+		return m.Result()
+	case homepagewanstat.FieldErrmsg:
+		return m.Errmsg()
+	case homepagewanstat.FieldComment:
+		return m.Comment()
+	case homepagewanstat.FieldIsp:
+		return m.Isp()
+	case homepagewanstat.FieldRtt:
+		return m.Rtt()
+	case homepagewanstat.FieldTotal:
+		return m.Total()
+	}
 	return nil, false
 }
 
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *InterfaceStatusCheckMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	return nil, fmt.Errorf("unknown InterfaceStatusCheck field %s", name)
+func (m *HomepageWanStatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case homepagewanstat.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case homepagewanstat.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case homepagewanstat.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case homepagewanstat.FieldInterface:
+		return m.OldInterface(ctx)
+	case homepagewanstat.FieldParentInterface:
+		return m.OldParentInterface(ctx)
+	case homepagewanstat.FieldIPAddr:
+		return m.OldIPAddr(ctx)
+	case homepagewanstat.FieldGateway:
+		return m.OldGateway(ctx)
+	case homepagewanstat.FieldInternet:
+		return m.OldInternet(ctx)
+	case homepagewanstat.FieldAutoSwitch:
+		return m.OldAutoSwitch(ctx)
+	case homepagewanstat.FieldResult:
+		return m.OldResult(ctx)
+	case homepagewanstat.FieldErrmsg:
+		return m.OldErrmsg(ctx)
+	case homepagewanstat.FieldComment:
+		return m.OldComment(ctx)
+	case homepagewanstat.FieldIsp:
+		return m.OldIsp(ctx)
+	case homepagewanstat.FieldRtt:
+		return m.OldRtt(ctx)
+	case homepagewanstat.FieldTotal:
+		return m.OldTotal(ctx)
+	}
+	return nil, fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *InterfaceStatusCheckMutation) SetField(name string, value ent.Value) error {
+func (m *HomepageWanStatMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case homepagewanstat.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case homepagewanstat.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case homepagewanstat.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case homepagewanstat.FieldInterface:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInterface(v)
+		return nil
+	case homepagewanstat.FieldParentInterface:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetParentInterface(v)
+		return nil
+	case homepagewanstat.FieldIPAddr:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIPAddr(v)
+		return nil
+	case homepagewanstat.FieldGateway:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGateway(v)
+		return nil
+	case homepagewanstat.FieldInternet:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternet(v)
+		return nil
+	case homepagewanstat.FieldAutoSwitch:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAutoSwitch(v)
+		return nil
+	case homepagewanstat.FieldResult:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResult(v)
+		return nil
+	case homepagewanstat.FieldErrmsg:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetErrmsg(v)
+		return nil
+	case homepagewanstat.FieldComment:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetComment(v)
+		return nil
+	case homepagewanstat.FieldIsp:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsp(v)
+		return nil
+	case homepagewanstat.FieldRtt:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRtt(v)
+		return nil
+	case homepagewanstat.FieldTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotal(v)
+		return nil
 	}
-	return fmt.Errorf("unknown InterfaceStatusCheck field %s", name)
+	return fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *InterfaceStatusCheckMutation) AddedFields() []string {
-	return nil
+func (m *HomepageWanStatMutation) AddedFields() []string {
+	var fields []string
+	if m.addrtt != nil {
+		fields = append(fields, homepagewanstat.FieldRtt)
+	}
+	if m.addtotal != nil {
+		fields = append(fields, homepagewanstat.FieldTotal)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *InterfaceStatusCheckMutation) AddedField(name string) (ent.Value, bool) {
+func (m *HomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case homepagewanstat.FieldRtt:
+		return m.AddedRtt()
+	case homepagewanstat.FieldTotal:
+		return m.AddedTotal()
+	}
 	return nil, false
 }
 
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *InterfaceStatusCheckMutation) AddField(name string, value ent.Value) error {
-	return fmt.Errorf("unknown InterfaceStatusCheck numeric field %s", name)
+func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case homepagewanstat.FieldRtt:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRtt(v)
+		return nil
+	case homepagewanstat.FieldTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotal(v)
+		return nil
+	}
+	return fmt.Errorf("unknown HomepageWanStat numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *InterfaceStatusCheckMutation) ClearedFields() []string {
-	return nil
+func (m *HomepageWanStatMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(homepagewanstat.FieldParentInterface) {
+		fields = append(fields, homepagewanstat.FieldParentInterface)
+	}
+	if m.FieldCleared(homepagewanstat.FieldIPAddr) {
+		fields = append(fields, homepagewanstat.FieldIPAddr)
+	}
+	if m.FieldCleared(homepagewanstat.FieldGateway) {
+		fields = append(fields, homepagewanstat.FieldGateway)
+	}
+	if m.FieldCleared(homepagewanstat.FieldInternet) {
+		fields = append(fields, homepagewanstat.FieldInternet)
+	}
+	if m.FieldCleared(homepagewanstat.FieldAutoSwitch) {
+		fields = append(fields, homepagewanstat.FieldAutoSwitch)
+	}
+	if m.FieldCleared(homepagewanstat.FieldResult) {
+		fields = append(fields, homepagewanstat.FieldResult)
+	}
+	if m.FieldCleared(homepagewanstat.FieldErrmsg) {
+		fields = append(fields, homepagewanstat.FieldErrmsg)
+	}
+	if m.FieldCleared(homepagewanstat.FieldComment) {
+		fields = append(fields, homepagewanstat.FieldComment)
+	}
+	if m.FieldCleared(homepagewanstat.FieldIsp) {
+		fields = append(fields, homepagewanstat.FieldIsp)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *InterfaceStatusCheckMutation) FieldCleared(name string) bool {
+func (m *HomepageWanStatMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *InterfaceStatusCheckMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown InterfaceStatusCheck nullable field %s", name)
+func (m *HomepageWanStatMutation) ClearField(name string) error {
+	switch name {
+	case homepagewanstat.FieldParentInterface:
+		m.ClearParentInterface()
+		return nil
+	case homepagewanstat.FieldIPAddr:
+		m.ClearIPAddr()
+		return nil
+	case homepagewanstat.FieldGateway:
+		m.ClearGateway()
+		return nil
+	case homepagewanstat.FieldInternet:
+		m.ClearInternet()
+		return nil
+	case homepagewanstat.FieldAutoSwitch:
+		m.ClearAutoSwitch()
+		return nil
+	case homepagewanstat.FieldResult:
+		m.ClearResult()
+		return nil
+	case homepagewanstat.FieldErrmsg:
+		m.ClearErrmsg()
+		return nil
+	case homepagewanstat.FieldComment:
+		m.ClearComment()
+		return nil
+	case homepagewanstat.FieldIsp:
+		m.ClearIsp()
+		return nil
+	}
+	return fmt.Errorf("unknown HomepageWanStat nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *InterfaceStatusCheckMutation) ResetField(name string) error {
-	return fmt.Errorf("unknown InterfaceStatusCheck field %s", name)
+func (m *HomepageWanStatMutation) ResetField(name string) error {
+	switch name {
+	case homepagewanstat.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case homepagewanstat.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case homepagewanstat.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case homepagewanstat.FieldInterface:
+		m.ResetInterface()
+		return nil
+	case homepagewanstat.FieldParentInterface:
+		m.ResetParentInterface()
+		return nil
+	case homepagewanstat.FieldIPAddr:
+		m.ResetIPAddr()
+		return nil
+	case homepagewanstat.FieldGateway:
+		m.ResetGateway()
+		return nil
+	case homepagewanstat.FieldInternet:
+		m.ResetInternet()
+		return nil
+	case homepagewanstat.FieldAutoSwitch:
+		m.ResetAutoSwitch()
+		return nil
+	case homepagewanstat.FieldResult:
+		m.ResetResult()
+		return nil
+	case homepagewanstat.FieldErrmsg:
+		m.ResetErrmsg()
+		return nil
+	case homepagewanstat.FieldComment:
+		m.ResetComment()
+		return nil
+	case homepagewanstat.FieldIsp:
+		m.ResetIsp()
+		return nil
+	case homepagewanstat.FieldRtt:
+		m.ResetRtt()
+		return nil
+	case homepagewanstat.FieldTotal:
+		m.ResetTotal()
+		return nil
+	}
+	return fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *InterfaceStatusCheckMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
+func (m *HomepageWanStatMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, homepagewanstat.EdgeAccount)
+	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *InterfaceStatusCheckMutation) AddedIDs(name string) []ent.Value {
+func (m *HomepageWanStatMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case homepagewanstat.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *InterfaceStatusCheckMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
+func (m *HomepageWanStatMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *InterfaceStatusCheckMutation) RemovedIDs(name string) []ent.Value {
+func (m *HomepageWanStatMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *InterfaceStatusCheckMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
+func (m *HomepageWanStatMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, homepagewanstat.EdgeAccount)
+	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *InterfaceStatusCheckMutation) EdgeCleared(name string) bool {
+func (m *HomepageWanStatMutation) EdgeCleared(name string) bool {
+	switch name {
+	case homepagewanstat.EdgeAccount:
+		return m.clearedaccount
+	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *InterfaceStatusCheckMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown InterfaceStatusCheck unique edge %s", name)
+func (m *HomepageWanStatMutation) ClearEdge(name string) error {
+	switch name {
+	case homepagewanstat.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown HomepageWanStat unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *InterfaceStatusCheckMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown InterfaceStatusCheck edge %s", name)
+func (m *HomepageWanStatMutation) ResetEdge(name string) error {
+	switch name {
+	case homepagewanstat.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown HomepageWanStat edge %s", name)
 }
 
 // InterfaceTrafficStatMutation represents an operation that mutates the InterfaceTrafficStat nodes in the graph.
@@ -5724,1653 +6843,4 @@ func (m *MonitorSystemOnTerminalMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal edge %s", name)
-}
-
-// NetInterfaceMutation represents an operation that mutates the NetInterface nodes in the graph.
-type NetInterfaceMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*NetInterface, error)
-	predicates    []predicate.NetInterface
-}
-
-var _ ent.Mutation = (*NetInterfaceMutation)(nil)
-
-// netinterfaceOption allows management of the mutation configuration using functional options.
-type netinterfaceOption func(*NetInterfaceMutation)
-
-// newNetInterfaceMutation creates new mutation for the NetInterface entity.
-func newNetInterfaceMutation(c config, op Op, opts ...netinterfaceOption) *NetInterfaceMutation {
-	m := &NetInterfaceMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeNetInterface,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withNetInterfaceID sets the ID field of the mutation.
-func withNetInterfaceID(id int) netinterfaceOption {
-	return func(m *NetInterfaceMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *NetInterface
-		)
-		m.oldValue = func(ctx context.Context) (*NetInterface, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().NetInterface.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withNetInterface sets the old NetInterface of the mutation.
-func withNetInterface(node *NetInterface) netinterfaceOption {
-	return func(m *NetInterfaceMutation) {
-		m.oldValue = func(context.Context) (*NetInterface, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m NetInterfaceMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m NetInterfaceMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *NetInterfaceMutation) ID() (id int, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *NetInterfaceMutation) IDs(ctx context.Context) ([]int, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().NetInterface.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// Where appends a list predicates to the NetInterfaceMutation builder.
-func (m *NetInterfaceMutation) Where(ps ...predicate.NetInterface) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the NetInterfaceMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *NetInterfaceMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.NetInterface, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *NetInterfaceMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *NetInterfaceMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (NetInterface).
-func (m *NetInterfaceMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *NetInterfaceMutation) Fields() []string {
-	fields := make([]string, 0, 0)
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *NetInterfaceMutation) Field(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *NetInterfaceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	return nil, fmt.Errorf("unknown NetInterface field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *NetInterfaceMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown NetInterface field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *NetInterfaceMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *NetInterfaceMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *NetInterfaceMutation) AddField(name string, value ent.Value) error {
-	return fmt.Errorf("unknown NetInterface numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *NetInterfaceMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *NetInterfaceMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *NetInterfaceMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown NetInterface nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *NetInterfaceMutation) ResetField(name string) error {
-	return fmt.Errorf("unknown NetInterface field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *NetInterfaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *NetInterfaceMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *NetInterfaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *NetInterfaceMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *NetInterfaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *NetInterfaceMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *NetInterfaceMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown NetInterface unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *NetInterfaceMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown NetInterface edge %s", name)
-}
-
-// WanInterfaceMutation represents an operation that mutates the WanInterface nodes in the graph.
-type WanInterfaceMutation struct {
-	config
-	op               Op
-	typ              string
-	id               *uint64
-	created_at       *time.Time
-	updated_at       *time.Time
-	_interface       *string
-	parent_interface *string
-	ip_addr          *string
-	gateway          *string
-	internet         *string
-	auto_switch      *string
-	result           *string
-	errmsg           *string
-	comment          *string
-	isp              *string
-	rtt              *float64
-	addrtt           *float64
-	total            *int64
-	addtotal         *int64
-	clearedFields    map[string]struct{}
-	account          *uint64
-	clearedaccount   bool
-	done             bool
-	oldValue         func(context.Context) (*WanInterface, error)
-	predicates       []predicate.WanInterface
-}
-
-var _ ent.Mutation = (*WanInterfaceMutation)(nil)
-
-// waninterfaceOption allows management of the mutation configuration using functional options.
-type waninterfaceOption func(*WanInterfaceMutation)
-
-// newWanInterfaceMutation creates new mutation for the WanInterface entity.
-func newWanInterfaceMutation(c config, op Op, opts ...waninterfaceOption) *WanInterfaceMutation {
-	m := &WanInterfaceMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeWanInterface,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withWanInterfaceID sets the ID field of the mutation.
-func withWanInterfaceID(id uint64) waninterfaceOption {
-	return func(m *WanInterfaceMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *WanInterface
-		)
-		m.oldValue = func(ctx context.Context) (*WanInterface, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().WanInterface.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withWanInterface sets the old WanInterface of the mutation.
-func withWanInterface(node *WanInterface) waninterfaceOption {
-	return func(m *WanInterfaceMutation) {
-		m.oldValue = func(context.Context) (*WanInterface, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m WanInterfaceMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m WanInterfaceMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of WanInterface entities.
-func (m *WanInterfaceMutation) SetID(id uint64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *WanInterfaceMutation) ID() (id uint64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *WanInterfaceMutation) IDs(ctx context.Context) ([]uint64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uint64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().WanInterface.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *WanInterfaceMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *WanInterfaceMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *WanInterfaceMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *WanInterfaceMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *WanInterfaceMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *WanInterfaceMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetAccountID sets the "account_id" field.
-func (m *WanInterfaceMutation) SetAccountID(u uint64) {
-	m.account = &u
-}
-
-// AccountID returns the value of the "account_id" field in the mutation.
-func (m *WanInterfaceMutation) AccountID() (r uint64, exists bool) {
-	v := m.account
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccountID returns the old "account_id" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccountID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
-	}
-	return oldValue.AccountID, nil
-}
-
-// ResetAccountID resets all changes to the "account_id" field.
-func (m *WanInterfaceMutation) ResetAccountID() {
-	m.account = nil
-}
-
-// SetInterface sets the "interface" field.
-func (m *WanInterfaceMutation) SetInterface(s string) {
-	m._interface = &s
-}
-
-// Interface returns the value of the "interface" field in the mutation.
-func (m *WanInterfaceMutation) Interface() (r string, exists bool) {
-	v := m._interface
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldInterface returns the old "interface" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldInterface(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldInterface requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldInterface: %w", err)
-	}
-	return oldValue.Interface, nil
-}
-
-// ResetInterface resets all changes to the "interface" field.
-func (m *WanInterfaceMutation) ResetInterface() {
-	m._interface = nil
-}
-
-// SetParentInterface sets the "parent_interface" field.
-func (m *WanInterfaceMutation) SetParentInterface(s string) {
-	m.parent_interface = &s
-}
-
-// ParentInterface returns the value of the "parent_interface" field in the mutation.
-func (m *WanInterfaceMutation) ParentInterface() (r string, exists bool) {
-	v := m.parent_interface
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldParentInterface returns the old "parent_interface" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldParentInterface(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldParentInterface is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldParentInterface requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldParentInterface: %w", err)
-	}
-	return oldValue.ParentInterface, nil
-}
-
-// ClearParentInterface clears the value of the "parent_interface" field.
-func (m *WanInterfaceMutation) ClearParentInterface() {
-	m.parent_interface = nil
-	m.clearedFields[waninterface.FieldParentInterface] = struct{}{}
-}
-
-// ParentInterfaceCleared returns if the "parent_interface" field was cleared in this mutation.
-func (m *WanInterfaceMutation) ParentInterfaceCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldParentInterface]
-	return ok
-}
-
-// ResetParentInterface resets all changes to the "parent_interface" field.
-func (m *WanInterfaceMutation) ResetParentInterface() {
-	m.parent_interface = nil
-	delete(m.clearedFields, waninterface.FieldParentInterface)
-}
-
-// SetIPAddr sets the "ip_addr" field.
-func (m *WanInterfaceMutation) SetIPAddr(s string) {
-	m.ip_addr = &s
-}
-
-// IPAddr returns the value of the "ip_addr" field in the mutation.
-func (m *WanInterfaceMutation) IPAddr() (r string, exists bool) {
-	v := m.ip_addr
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIPAddr returns the old "ip_addr" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldIPAddr(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIPAddr requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIPAddr: %w", err)
-	}
-	return oldValue.IPAddr, nil
-}
-
-// ClearIPAddr clears the value of the "ip_addr" field.
-func (m *WanInterfaceMutation) ClearIPAddr() {
-	m.ip_addr = nil
-	m.clearedFields[waninterface.FieldIPAddr] = struct{}{}
-}
-
-// IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
-func (m *WanInterfaceMutation) IPAddrCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldIPAddr]
-	return ok
-}
-
-// ResetIPAddr resets all changes to the "ip_addr" field.
-func (m *WanInterfaceMutation) ResetIPAddr() {
-	m.ip_addr = nil
-	delete(m.clearedFields, waninterface.FieldIPAddr)
-}
-
-// SetGateway sets the "gateway" field.
-func (m *WanInterfaceMutation) SetGateway(s string) {
-	m.gateway = &s
-}
-
-// Gateway returns the value of the "gateway" field in the mutation.
-func (m *WanInterfaceMutation) Gateway() (r string, exists bool) {
-	v := m.gateway
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGateway returns the old "gateway" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldGateway(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGateway is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGateway requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGateway: %w", err)
-	}
-	return oldValue.Gateway, nil
-}
-
-// ClearGateway clears the value of the "gateway" field.
-func (m *WanInterfaceMutation) ClearGateway() {
-	m.gateway = nil
-	m.clearedFields[waninterface.FieldGateway] = struct{}{}
-}
-
-// GatewayCleared returns if the "gateway" field was cleared in this mutation.
-func (m *WanInterfaceMutation) GatewayCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldGateway]
-	return ok
-}
-
-// ResetGateway resets all changes to the "gateway" field.
-func (m *WanInterfaceMutation) ResetGateway() {
-	m.gateway = nil
-	delete(m.clearedFields, waninterface.FieldGateway)
-}
-
-// SetInternet sets the "internet" field.
-func (m *WanInterfaceMutation) SetInternet(s string) {
-	m.internet = &s
-}
-
-// Internet returns the value of the "internet" field in the mutation.
-func (m *WanInterfaceMutation) Internet() (r string, exists bool) {
-	v := m.internet
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldInternet returns the old "internet" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldInternet(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldInternet is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldInternet requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldInternet: %w", err)
-	}
-	return oldValue.Internet, nil
-}
-
-// ClearInternet clears the value of the "internet" field.
-func (m *WanInterfaceMutation) ClearInternet() {
-	m.internet = nil
-	m.clearedFields[waninterface.FieldInternet] = struct{}{}
-}
-
-// InternetCleared returns if the "internet" field was cleared in this mutation.
-func (m *WanInterfaceMutation) InternetCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldInternet]
-	return ok
-}
-
-// ResetInternet resets all changes to the "internet" field.
-func (m *WanInterfaceMutation) ResetInternet() {
-	m.internet = nil
-	delete(m.clearedFields, waninterface.FieldInternet)
-}
-
-// SetAutoSwitch sets the "auto_switch" field.
-func (m *WanInterfaceMutation) SetAutoSwitch(s string) {
-	m.auto_switch = &s
-}
-
-// AutoSwitch returns the value of the "auto_switch" field in the mutation.
-func (m *WanInterfaceMutation) AutoSwitch() (r string, exists bool) {
-	v := m.auto_switch
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAutoSwitch returns the old "auto_switch" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldAutoSwitch(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAutoSwitch is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAutoSwitch requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAutoSwitch: %w", err)
-	}
-	return oldValue.AutoSwitch, nil
-}
-
-// ClearAutoSwitch clears the value of the "auto_switch" field.
-func (m *WanInterfaceMutation) ClearAutoSwitch() {
-	m.auto_switch = nil
-	m.clearedFields[waninterface.FieldAutoSwitch] = struct{}{}
-}
-
-// AutoSwitchCleared returns if the "auto_switch" field was cleared in this mutation.
-func (m *WanInterfaceMutation) AutoSwitchCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldAutoSwitch]
-	return ok
-}
-
-// ResetAutoSwitch resets all changes to the "auto_switch" field.
-func (m *WanInterfaceMutation) ResetAutoSwitch() {
-	m.auto_switch = nil
-	delete(m.clearedFields, waninterface.FieldAutoSwitch)
-}
-
-// SetResult sets the "result" field.
-func (m *WanInterfaceMutation) SetResult(s string) {
-	m.result = &s
-}
-
-// Result returns the value of the "result" field in the mutation.
-func (m *WanInterfaceMutation) Result() (r string, exists bool) {
-	v := m.result
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldResult returns the old "result" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldResult(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldResult is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldResult requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldResult: %w", err)
-	}
-	return oldValue.Result, nil
-}
-
-// ClearResult clears the value of the "result" field.
-func (m *WanInterfaceMutation) ClearResult() {
-	m.result = nil
-	m.clearedFields[waninterface.FieldResult] = struct{}{}
-}
-
-// ResultCleared returns if the "result" field was cleared in this mutation.
-func (m *WanInterfaceMutation) ResultCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldResult]
-	return ok
-}
-
-// ResetResult resets all changes to the "result" field.
-func (m *WanInterfaceMutation) ResetResult() {
-	m.result = nil
-	delete(m.clearedFields, waninterface.FieldResult)
-}
-
-// SetErrmsg sets the "errmsg" field.
-func (m *WanInterfaceMutation) SetErrmsg(s string) {
-	m.errmsg = &s
-}
-
-// Errmsg returns the value of the "errmsg" field in the mutation.
-func (m *WanInterfaceMutation) Errmsg() (r string, exists bool) {
-	v := m.errmsg
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldErrmsg returns the old "errmsg" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldErrmsg(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldErrmsg is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldErrmsg requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldErrmsg: %w", err)
-	}
-	return oldValue.Errmsg, nil
-}
-
-// ClearErrmsg clears the value of the "errmsg" field.
-func (m *WanInterfaceMutation) ClearErrmsg() {
-	m.errmsg = nil
-	m.clearedFields[waninterface.FieldErrmsg] = struct{}{}
-}
-
-// ErrmsgCleared returns if the "errmsg" field was cleared in this mutation.
-func (m *WanInterfaceMutation) ErrmsgCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldErrmsg]
-	return ok
-}
-
-// ResetErrmsg resets all changes to the "errmsg" field.
-func (m *WanInterfaceMutation) ResetErrmsg() {
-	m.errmsg = nil
-	delete(m.clearedFields, waninterface.FieldErrmsg)
-}
-
-// SetComment sets the "comment" field.
-func (m *WanInterfaceMutation) SetComment(s string) {
-	m.comment = &s
-}
-
-// Comment returns the value of the "comment" field in the mutation.
-func (m *WanInterfaceMutation) Comment() (r string, exists bool) {
-	v := m.comment
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldComment returns the old "comment" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldComment(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldComment is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldComment requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldComment: %w", err)
-	}
-	return oldValue.Comment, nil
-}
-
-// ClearComment clears the value of the "comment" field.
-func (m *WanInterfaceMutation) ClearComment() {
-	m.comment = nil
-	m.clearedFields[waninterface.FieldComment] = struct{}{}
-}
-
-// CommentCleared returns if the "comment" field was cleared in this mutation.
-func (m *WanInterfaceMutation) CommentCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldComment]
-	return ok
-}
-
-// ResetComment resets all changes to the "comment" field.
-func (m *WanInterfaceMutation) ResetComment() {
-	m.comment = nil
-	delete(m.clearedFields, waninterface.FieldComment)
-}
-
-// SetIsp sets the "isp" field.
-func (m *WanInterfaceMutation) SetIsp(s string) {
-	m.isp = &s
-}
-
-// Isp returns the value of the "isp" field in the mutation.
-func (m *WanInterfaceMutation) Isp() (r string, exists bool) {
-	v := m.isp
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIsp returns the old "isp" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldIsp(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIsp is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIsp requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIsp: %w", err)
-	}
-	return oldValue.Isp, nil
-}
-
-// ClearIsp clears the value of the "isp" field.
-func (m *WanInterfaceMutation) ClearIsp() {
-	m.isp = nil
-	m.clearedFields[waninterface.FieldIsp] = struct{}{}
-}
-
-// IspCleared returns if the "isp" field was cleared in this mutation.
-func (m *WanInterfaceMutation) IspCleared() bool {
-	_, ok := m.clearedFields[waninterface.FieldIsp]
-	return ok
-}
-
-// ResetIsp resets all changes to the "isp" field.
-func (m *WanInterfaceMutation) ResetIsp() {
-	m.isp = nil
-	delete(m.clearedFields, waninterface.FieldIsp)
-}
-
-// SetRtt sets the "rtt" field.
-func (m *WanInterfaceMutation) SetRtt(f float64) {
-	m.rtt = &f
-	m.addrtt = nil
-}
-
-// Rtt returns the value of the "rtt" field in the mutation.
-func (m *WanInterfaceMutation) Rtt() (r float64, exists bool) {
-	v := m.rtt
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRtt returns the old "rtt" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldRtt(ctx context.Context) (v float64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRtt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRtt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRtt: %w", err)
-	}
-	return oldValue.Rtt, nil
-}
-
-// AddRtt adds f to the "rtt" field.
-func (m *WanInterfaceMutation) AddRtt(f float64) {
-	if m.addrtt != nil {
-		*m.addrtt += f
-	} else {
-		m.addrtt = &f
-	}
-}
-
-// AddedRtt returns the value that was added to the "rtt" field in this mutation.
-func (m *WanInterfaceMutation) AddedRtt() (r float64, exists bool) {
-	v := m.addrtt
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRtt resets all changes to the "rtt" field.
-func (m *WanInterfaceMutation) ResetRtt() {
-	m.rtt = nil
-	m.addrtt = nil
-}
-
-// SetTotal sets the "total" field.
-func (m *WanInterfaceMutation) SetTotal(i int64) {
-	m.total = &i
-	m.addtotal = nil
-}
-
-// Total returns the value of the "total" field in the mutation.
-func (m *WanInterfaceMutation) Total() (r int64, exists bool) {
-	v := m.total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotal returns the old "total" field's value of the WanInterface entity.
-// If the WanInterface object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *WanInterfaceMutation) OldTotal(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotal requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotal: %w", err)
-	}
-	return oldValue.Total, nil
-}
-
-// AddTotal adds i to the "total" field.
-func (m *WanInterfaceMutation) AddTotal(i int64) {
-	if m.addtotal != nil {
-		*m.addtotal += i
-	} else {
-		m.addtotal = &i
-	}
-}
-
-// AddedTotal returns the value that was added to the "total" field in this mutation.
-func (m *WanInterfaceMutation) AddedTotal() (r int64, exists bool) {
-	v := m.addtotal
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetTotal resets all changes to the "total" field.
-func (m *WanInterfaceMutation) ResetTotal() {
-	m.total = nil
-	m.addtotal = nil
-}
-
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *WanInterfaceMutation) ClearAccount() {
-	m.clearedaccount = true
-	m.clearedFields[waninterface.FieldAccountID] = struct{}{}
-}
-
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *WanInterfaceMutation) AccountCleared() bool {
-	return m.clearedaccount
-}
-
-// AccountIDs returns the "account" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AccountID instead. It exists only for internal usage by the builders.
-func (m *WanInterfaceMutation) AccountIDs() (ids []uint64) {
-	if id := m.account; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAccount resets all changes to the "account" edge.
-func (m *WanInterfaceMutation) ResetAccount() {
-	m.account = nil
-	m.clearedaccount = false
-}
-
-// Where appends a list predicates to the WanInterfaceMutation builder.
-func (m *WanInterfaceMutation) Where(ps ...predicate.WanInterface) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the WanInterfaceMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *WanInterfaceMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.WanInterface, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *WanInterfaceMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *WanInterfaceMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (WanInterface).
-func (m *WanInterfaceMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *WanInterfaceMutation) Fields() []string {
-	fields := make([]string, 0, 15)
-	if m.created_at != nil {
-		fields = append(fields, waninterface.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, waninterface.FieldUpdatedAt)
-	}
-	if m.account != nil {
-		fields = append(fields, waninterface.FieldAccountID)
-	}
-	if m._interface != nil {
-		fields = append(fields, waninterface.FieldInterface)
-	}
-	if m.parent_interface != nil {
-		fields = append(fields, waninterface.FieldParentInterface)
-	}
-	if m.ip_addr != nil {
-		fields = append(fields, waninterface.FieldIPAddr)
-	}
-	if m.gateway != nil {
-		fields = append(fields, waninterface.FieldGateway)
-	}
-	if m.internet != nil {
-		fields = append(fields, waninterface.FieldInternet)
-	}
-	if m.auto_switch != nil {
-		fields = append(fields, waninterface.FieldAutoSwitch)
-	}
-	if m.result != nil {
-		fields = append(fields, waninterface.FieldResult)
-	}
-	if m.errmsg != nil {
-		fields = append(fields, waninterface.FieldErrmsg)
-	}
-	if m.comment != nil {
-		fields = append(fields, waninterface.FieldComment)
-	}
-	if m.isp != nil {
-		fields = append(fields, waninterface.FieldIsp)
-	}
-	if m.rtt != nil {
-		fields = append(fields, waninterface.FieldRtt)
-	}
-	if m.total != nil {
-		fields = append(fields, waninterface.FieldTotal)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *WanInterfaceMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case waninterface.FieldCreatedAt:
-		return m.CreatedAt()
-	case waninterface.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case waninterface.FieldAccountID:
-		return m.AccountID()
-	case waninterface.FieldInterface:
-		return m.Interface()
-	case waninterface.FieldParentInterface:
-		return m.ParentInterface()
-	case waninterface.FieldIPAddr:
-		return m.IPAddr()
-	case waninterface.FieldGateway:
-		return m.Gateway()
-	case waninterface.FieldInternet:
-		return m.Internet()
-	case waninterface.FieldAutoSwitch:
-		return m.AutoSwitch()
-	case waninterface.FieldResult:
-		return m.Result()
-	case waninterface.FieldErrmsg:
-		return m.Errmsg()
-	case waninterface.FieldComment:
-		return m.Comment()
-	case waninterface.FieldIsp:
-		return m.Isp()
-	case waninterface.FieldRtt:
-		return m.Rtt()
-	case waninterface.FieldTotal:
-		return m.Total()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *WanInterfaceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case waninterface.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case waninterface.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case waninterface.FieldAccountID:
-		return m.OldAccountID(ctx)
-	case waninterface.FieldInterface:
-		return m.OldInterface(ctx)
-	case waninterface.FieldParentInterface:
-		return m.OldParentInterface(ctx)
-	case waninterface.FieldIPAddr:
-		return m.OldIPAddr(ctx)
-	case waninterface.FieldGateway:
-		return m.OldGateway(ctx)
-	case waninterface.FieldInternet:
-		return m.OldInternet(ctx)
-	case waninterface.FieldAutoSwitch:
-		return m.OldAutoSwitch(ctx)
-	case waninterface.FieldResult:
-		return m.OldResult(ctx)
-	case waninterface.FieldErrmsg:
-		return m.OldErrmsg(ctx)
-	case waninterface.FieldComment:
-		return m.OldComment(ctx)
-	case waninterface.FieldIsp:
-		return m.OldIsp(ctx)
-	case waninterface.FieldRtt:
-		return m.OldRtt(ctx)
-	case waninterface.FieldTotal:
-		return m.OldTotal(ctx)
-	}
-	return nil, fmt.Errorf("unknown WanInterface field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *WanInterfaceMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case waninterface.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case waninterface.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case waninterface.FieldAccountID:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccountID(v)
-		return nil
-	case waninterface.FieldInterface:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetInterface(v)
-		return nil
-	case waninterface.FieldParentInterface:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetParentInterface(v)
-		return nil
-	case waninterface.FieldIPAddr:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIPAddr(v)
-		return nil
-	case waninterface.FieldGateway:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGateway(v)
-		return nil
-	case waninterface.FieldInternet:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetInternet(v)
-		return nil
-	case waninterface.FieldAutoSwitch:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAutoSwitch(v)
-		return nil
-	case waninterface.FieldResult:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetResult(v)
-		return nil
-	case waninterface.FieldErrmsg:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetErrmsg(v)
-		return nil
-	case waninterface.FieldComment:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetComment(v)
-		return nil
-	case waninterface.FieldIsp:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIsp(v)
-		return nil
-	case waninterface.FieldRtt:
-		v, ok := value.(float64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRtt(v)
-		return nil
-	case waninterface.FieldTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotal(v)
-		return nil
-	}
-	return fmt.Errorf("unknown WanInterface field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *WanInterfaceMutation) AddedFields() []string {
-	var fields []string
-	if m.addrtt != nil {
-		fields = append(fields, waninterface.FieldRtt)
-	}
-	if m.addtotal != nil {
-		fields = append(fields, waninterface.FieldTotal)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *WanInterfaceMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case waninterface.FieldRtt:
-		return m.AddedRtt()
-	case waninterface.FieldTotal:
-		return m.AddedTotal()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *WanInterfaceMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case waninterface.FieldRtt:
-		v, ok := value.(float64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRtt(v)
-		return nil
-	case waninterface.FieldTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddTotal(v)
-		return nil
-	}
-	return fmt.Errorf("unknown WanInterface numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *WanInterfaceMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(waninterface.FieldParentInterface) {
-		fields = append(fields, waninterface.FieldParentInterface)
-	}
-	if m.FieldCleared(waninterface.FieldIPAddr) {
-		fields = append(fields, waninterface.FieldIPAddr)
-	}
-	if m.FieldCleared(waninterface.FieldGateway) {
-		fields = append(fields, waninterface.FieldGateway)
-	}
-	if m.FieldCleared(waninterface.FieldInternet) {
-		fields = append(fields, waninterface.FieldInternet)
-	}
-	if m.FieldCleared(waninterface.FieldAutoSwitch) {
-		fields = append(fields, waninterface.FieldAutoSwitch)
-	}
-	if m.FieldCleared(waninterface.FieldResult) {
-		fields = append(fields, waninterface.FieldResult)
-	}
-	if m.FieldCleared(waninterface.FieldErrmsg) {
-		fields = append(fields, waninterface.FieldErrmsg)
-	}
-	if m.FieldCleared(waninterface.FieldComment) {
-		fields = append(fields, waninterface.FieldComment)
-	}
-	if m.FieldCleared(waninterface.FieldIsp) {
-		fields = append(fields, waninterface.FieldIsp)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *WanInterfaceMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *WanInterfaceMutation) ClearField(name string) error {
-	switch name {
-	case waninterface.FieldParentInterface:
-		m.ClearParentInterface()
-		return nil
-	case waninterface.FieldIPAddr:
-		m.ClearIPAddr()
-		return nil
-	case waninterface.FieldGateway:
-		m.ClearGateway()
-		return nil
-	case waninterface.FieldInternet:
-		m.ClearInternet()
-		return nil
-	case waninterface.FieldAutoSwitch:
-		m.ClearAutoSwitch()
-		return nil
-	case waninterface.FieldResult:
-		m.ClearResult()
-		return nil
-	case waninterface.FieldErrmsg:
-		m.ClearErrmsg()
-		return nil
-	case waninterface.FieldComment:
-		m.ClearComment()
-		return nil
-	case waninterface.FieldIsp:
-		m.ClearIsp()
-		return nil
-	}
-	return fmt.Errorf("unknown WanInterface nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *WanInterfaceMutation) ResetField(name string) error {
-	switch name {
-	case waninterface.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case waninterface.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case waninterface.FieldAccountID:
-		m.ResetAccountID()
-		return nil
-	case waninterface.FieldInterface:
-		m.ResetInterface()
-		return nil
-	case waninterface.FieldParentInterface:
-		m.ResetParentInterface()
-		return nil
-	case waninterface.FieldIPAddr:
-		m.ResetIPAddr()
-		return nil
-	case waninterface.FieldGateway:
-		m.ResetGateway()
-		return nil
-	case waninterface.FieldInternet:
-		m.ResetInternet()
-		return nil
-	case waninterface.FieldAutoSwitch:
-		m.ResetAutoSwitch()
-		return nil
-	case waninterface.FieldResult:
-		m.ResetResult()
-		return nil
-	case waninterface.FieldErrmsg:
-		m.ResetErrmsg()
-		return nil
-	case waninterface.FieldComment:
-		m.ResetComment()
-		return nil
-	case waninterface.FieldIsp:
-		m.ResetIsp()
-		return nil
-	case waninterface.FieldRtt:
-		m.ResetRtt()
-		return nil
-	case waninterface.FieldTotal:
-		m.ResetTotal()
-		return nil
-	}
-	return fmt.Errorf("unknown WanInterface field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *WanInterfaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.account != nil {
-		edges = append(edges, waninterface.EdgeAccount)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *WanInterfaceMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case waninterface.EdgeAccount:
-		if id := m.account; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *WanInterfaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *WanInterfaceMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *WanInterfaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedaccount {
-		edges = append(edges, waninterface.EdgeAccount)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *WanInterfaceMutation) EdgeCleared(name string) bool {
-	switch name {
-	case waninterface.EdgeAccount:
-		return m.clearedaccount
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *WanInterfaceMutation) ClearEdge(name string) error {
-	switch name {
-	case waninterface.EdgeAccount:
-		m.ClearAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown WanInterface unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *WanInterfaceMutation) ResetEdge(name string) error {
-	switch name {
-	case waninterface.EdgeAccount:
-		m.ResetAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown WanInterface edge %s", name)
 }

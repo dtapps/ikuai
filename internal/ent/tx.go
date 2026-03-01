@@ -16,8 +16,8 @@ type Tx struct {
 	config
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
-	// InterfaceStatusCheck is the client for interacting with the InterfaceStatusCheck builders.
-	InterfaceStatusCheck *InterfaceStatusCheckClient
+	// HomepageWanStat is the client for interacting with the HomepageWanStat builders.
+	HomepageWanStat *HomepageWanStatClient
 	// InterfaceTrafficStat is the client for interacting with the InterfaceTrafficStat builders.
 	InterfaceTrafficStat *InterfaceTrafficStatClient
 	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
@@ -28,10 +28,6 @@ type Tx struct {
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
 	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
-	// NetInterface is the client for interacting with the NetInterface builders.
-	NetInterface *NetInterfaceClient
-	// WanInterface is the client for interacting with the WanInterface builders.
-	WanInterface *WanInterfaceClient
 
 	// lazily loaded.
 	client     *Client
@@ -164,14 +160,12 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
-	tx.InterfaceStatusCheck = NewInterfaceStatusCheckClient(tx.config)
+	tx.HomepageWanStat = NewHomepageWanStatClient(tx.config)
 	tx.InterfaceTrafficStat = NewInterfaceTrafficStatClient(tx.config)
 	tx.Ipv6TrafficStat = NewIpv6TrafficStatClient(tx.config)
 	tx.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(tx.config)
 	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
 	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
-	tx.NetInterface = NewNetInterfaceClient(tx.config)
-	tx.WanInterface = NewWanInterfaceClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

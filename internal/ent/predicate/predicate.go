@@ -9,8 +9,8 @@ import (
 // Account is the predicate function for account builders.
 type Account func(*sql.Selector)
 
-// InterfaceStatusCheck is the predicate function for interfacestatuscheck builders.
-type InterfaceStatusCheck func(*sql.Selector)
+// HomepageWanStat is the predicate function for homepagewanstat builders.
+type HomepageWanStat func(*sql.Selector)
 
 // InterfaceTrafficStat is the predicate function for interfacetrafficstat builders.
 type InterfaceTrafficStat func(*sql.Selector)
@@ -26,9 +26,3 @@ type MonitorSystemConnNum func(*sql.Selector)
 
 // MonitorSystemOnTerminal is the predicate function for monitorsystemonterminal builders.
 type MonitorSystemOnTerminal func(*sql.Selector)
-
-// NetInterface is the predicate function for netinterface builders.
-type NetInterface func(*sql.Selector)
-
-// WanInterface is the predicate function for waninterface builders.
-type WanInterface func(*sql.Selector)

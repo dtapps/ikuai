@@ -76,11 +76,11 @@ func (Account) Fields() []ent.Field {
 // Edges of the Account.
 func (Account) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> WanInterface
-		edge.To("wan_interfaces", WanInterface.Type).
+		// 一对多 Account -> HomepageWanStat
+		edge.To("homepage_wan_stats", HomepageWanStat.Type).
 			Comment("关联的WAN接口").
 			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 WanInterface 记录也应删除
+				// 级联删除：删除 Account 时，其所有 HomepageWanStat 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 

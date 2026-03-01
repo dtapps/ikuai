@@ -20,16 +20,16 @@ func (f AccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountMutation", m)
 }
 
-// The InterfaceStatusCheckFunc type is an adapter to allow the use of ordinary
-// function as InterfaceStatusCheck mutator.
-type InterfaceStatusCheckFunc func(context.Context, *ent.InterfaceStatusCheckMutation) (ent.Value, error)
+// The HomepageWanStatFunc type is an adapter to allow the use of ordinary
+// function as HomepageWanStat mutator.
+type HomepageWanStatFunc func(context.Context, *ent.HomepageWanStatMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f InterfaceStatusCheckFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.InterfaceStatusCheckMutation); ok {
+func (f HomepageWanStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.HomepageWanStatMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.InterfaceStatusCheckMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.HomepageWanStatMutation", m)
 }
 
 // The InterfaceTrafficStatFunc type is an adapter to allow the use of ordinary
@@ -90,30 +90,6 @@ func (f MonitorSystemOnTerminalFunc) Mutate(ctx context.Context, m ent.Mutation)
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemOnTerminalMutation", m)
-}
-
-// The NetInterfaceFunc type is an adapter to allow the use of ordinary
-// function as NetInterface mutator.
-type NetInterfaceFunc func(context.Context, *ent.NetInterfaceMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f NetInterfaceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.NetInterfaceMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.NetInterfaceMutation", m)
-}
-
-// The WanInterfaceFunc type is an adapter to allow the use of ordinary
-// function as WanInterface mutator.
-type WanInterfaceFunc func(context.Context, *ent.WanInterfaceMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f WanInterfaceFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.WanInterfaceMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WanInterfaceMutation", m)
 }
 
 // Condition is a hook condition function.

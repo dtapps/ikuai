@@ -4,13 +4,13 @@ package ent
 
 import (
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/schema"
-	"ikuai/internal/ent/waninterface"
 	"time"
 )
 
@@ -87,6 +87,41 @@ func init() {
 	accountDescID := accountFields[0].Descriptor()
 	// account.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	account.IDValidator = accountDescID.Validators[0].(func(uint64) error)
+	homepagewanstatMixin := schema.HomepageWanStat{}.Mixin()
+	homepagewanstatMixinFields0 := homepagewanstatMixin[0].Fields()
+	_ = homepagewanstatMixinFields0
+	homepagewanstatFields := schema.HomepageWanStat{}.Fields()
+	_ = homepagewanstatFields
+	// homepagewanstatDescCreatedAt is the schema descriptor for created_at field.
+	homepagewanstatDescCreatedAt := homepagewanstatMixinFields0[0].Descriptor()
+	// homepagewanstat.DefaultCreatedAt holds the default value on creation for the created_at field.
+	homepagewanstat.DefaultCreatedAt = homepagewanstatDescCreatedAt.Default.(func() time.Time)
+	// homepagewanstatDescUpdatedAt is the schema descriptor for updated_at field.
+	homepagewanstatDescUpdatedAt := homepagewanstatMixinFields0[1].Descriptor()
+	// homepagewanstat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	homepagewanstat.DefaultUpdatedAt = homepagewanstatDescUpdatedAt.Default.(func() time.Time)
+	// homepagewanstat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	homepagewanstat.UpdateDefaultUpdatedAt = homepagewanstatDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// homepagewanstatDescAccountID is the schema descriptor for account_id field.
+	homepagewanstatDescAccountID := homepagewanstatFields[1].Descriptor()
+	// homepagewanstat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	homepagewanstat.AccountIDValidator = homepagewanstatDescAccountID.Validators[0].(func(uint64) error)
+	// homepagewanstatDescInterface is the schema descriptor for interface field.
+	homepagewanstatDescInterface := homepagewanstatFields[2].Descriptor()
+	// homepagewanstat.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
+	homepagewanstat.InterfaceValidator = homepagewanstatDescInterface.Validators[0].(func(string) error)
+	// homepagewanstatDescRtt is the schema descriptor for rtt field.
+	homepagewanstatDescRtt := homepagewanstatFields[12].Descriptor()
+	// homepagewanstat.DefaultRtt holds the default value on creation for the rtt field.
+	homepagewanstat.DefaultRtt = homepagewanstatDescRtt.Default.(float64)
+	// homepagewanstatDescTotal is the schema descriptor for total field.
+	homepagewanstatDescTotal := homepagewanstatFields[13].Descriptor()
+	// homepagewanstat.DefaultTotal holds the default value on creation for the total field.
+	homepagewanstat.DefaultTotal = homepagewanstatDescTotal.Default.(int64)
+	// homepagewanstatDescID is the schema descriptor for id field.
+	homepagewanstatDescID := homepagewanstatFields[0].Descriptor()
+	// homepagewanstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	homepagewanstat.IDValidator = homepagewanstatDescID.Validators[0].(func(uint64) error)
 	interfacetrafficstatMixin := schema.InterfaceTrafficStat{}.Mixin()
 	interfacetrafficstatMixinFields0 := interfacetrafficstatMixin[0].Fields()
 	_ = interfacetrafficstatMixinFields0
@@ -184,39 +219,4 @@ func init() {
 	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
 	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorsystemonterminal.IDValidator = monitorsystemonterminalDescID.Validators[0].(func(uint64) error)
-	waninterfaceMixin := schema.WanInterface{}.Mixin()
-	waninterfaceMixinFields0 := waninterfaceMixin[0].Fields()
-	_ = waninterfaceMixinFields0
-	waninterfaceFields := schema.WanInterface{}.Fields()
-	_ = waninterfaceFields
-	// waninterfaceDescCreatedAt is the schema descriptor for created_at field.
-	waninterfaceDescCreatedAt := waninterfaceMixinFields0[0].Descriptor()
-	// waninterface.DefaultCreatedAt holds the default value on creation for the created_at field.
-	waninterface.DefaultCreatedAt = waninterfaceDescCreatedAt.Default.(func() time.Time)
-	// waninterfaceDescUpdatedAt is the schema descriptor for updated_at field.
-	waninterfaceDescUpdatedAt := waninterfaceMixinFields0[1].Descriptor()
-	// waninterface.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	waninterface.DefaultUpdatedAt = waninterfaceDescUpdatedAt.Default.(func() time.Time)
-	// waninterface.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	waninterface.UpdateDefaultUpdatedAt = waninterfaceDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// waninterfaceDescAccountID is the schema descriptor for account_id field.
-	waninterfaceDescAccountID := waninterfaceFields[1].Descriptor()
-	// waninterface.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	waninterface.AccountIDValidator = waninterfaceDescAccountID.Validators[0].(func(uint64) error)
-	// waninterfaceDescInterface is the schema descriptor for interface field.
-	waninterfaceDescInterface := waninterfaceFields[2].Descriptor()
-	// waninterface.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
-	waninterface.InterfaceValidator = waninterfaceDescInterface.Validators[0].(func(string) error)
-	// waninterfaceDescRtt is the schema descriptor for rtt field.
-	waninterfaceDescRtt := waninterfaceFields[12].Descriptor()
-	// waninterface.DefaultRtt holds the default value on creation for the rtt field.
-	waninterface.DefaultRtt = waninterfaceDescRtt.Default.(float64)
-	// waninterfaceDescTotal is the schema descriptor for total field.
-	waninterfaceDescTotal := waninterfaceFields[13].Descriptor()
-	// waninterface.DefaultTotal holds the default value on creation for the total field.
-	waninterface.DefaultTotal = waninterfaceDescTotal.Default.(int64)
-	// waninterfaceDescID is the schema descriptor for id field.
-	waninterfaceDescID := waninterfaceFields[0].Descriptor()
-	// waninterface.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	waninterface.IDValidator = waninterfaceDescID.Validators[0].(func(uint64) error)
 }

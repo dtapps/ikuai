@@ -6,8 +6,8 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/predicate"
-	"ikuai/internal/ent/waninterface"
 	"math"
 
 	"entgo.io/ent"
@@ -16,13 +16,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// WanInterfaceQuery is the builder for querying WanInterface entities.
-type WanInterfaceQuery struct {
+// HomepageWanStatQuery is the builder for querying HomepageWanStat entities.
+type HomepageWanStatQuery struct {
 	config
 	ctx         *QueryContext
-	order       []waninterface.OrderOption
+	order       []homepagewanstat.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.WanInterface
+	predicates  []predicate.HomepageWanStat
 	withAccount *AccountQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -30,39 +30,39 @@ type WanInterfaceQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the WanInterfaceQuery builder.
-func (_q *WanInterfaceQuery) Where(ps ...predicate.WanInterface) *WanInterfaceQuery {
+// Where adds a new predicate for the HomepageWanStatQuery builder.
+func (_q *HomepageWanStatQuery) Where(ps ...predicate.HomepageWanStat) *HomepageWanStatQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *WanInterfaceQuery) Limit(limit int) *WanInterfaceQuery {
+func (_q *HomepageWanStatQuery) Limit(limit int) *HomepageWanStatQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *WanInterfaceQuery) Offset(offset int) *WanInterfaceQuery {
+func (_q *HomepageWanStatQuery) Offset(offset int) *HomepageWanStatQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *WanInterfaceQuery) Unique(unique bool) *WanInterfaceQuery {
+func (_q *HomepageWanStatQuery) Unique(unique bool) *HomepageWanStatQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *WanInterfaceQuery) Order(o ...waninterface.OrderOption) *WanInterfaceQuery {
+func (_q *HomepageWanStatQuery) Order(o ...homepagewanstat.OrderOption) *HomepageWanStatQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryAccount chains the current query on the "account" edge.
-func (_q *WanInterfaceQuery) QueryAccount() *AccountQuery {
+func (_q *HomepageWanStatQuery) QueryAccount() *AccountQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -73,9 +73,9 @@ func (_q *WanInterfaceQuery) QueryAccount() *AccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(waninterface.Table, waninterface.FieldID, selector),
+			sqlgraph.From(homepagewanstat.Table, homepagewanstat.FieldID, selector),
 			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, waninterface.AccountTable, waninterface.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, homepagewanstat.AccountTable, homepagewanstat.AccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -83,21 +83,21 @@ func (_q *WanInterfaceQuery) QueryAccount() *AccountQuery {
 	return query
 }
 
-// First returns the first WanInterface entity from the query.
-// Returns a *NotFoundError when no WanInterface was found.
-func (_q *WanInterfaceQuery) First(ctx context.Context) (*WanInterface, error) {
+// First returns the first HomepageWanStat entity from the query.
+// Returns a *NotFoundError when no HomepageWanStat was found.
+func (_q *HomepageWanStatQuery) First(ctx context.Context) (*HomepageWanStat, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{waninterface.Label}
+		return nil, &NotFoundError{homepagewanstat.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *WanInterfaceQuery) FirstX(ctx context.Context) *WanInterface {
+func (_q *HomepageWanStatQuery) FirstX(ctx context.Context) *HomepageWanStat {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -105,22 +105,22 @@ func (_q *WanInterfaceQuery) FirstX(ctx context.Context) *WanInterface {
 	return node
 }
 
-// FirstID returns the first WanInterface ID from the query.
-// Returns a *NotFoundError when no WanInterface ID was found.
-func (_q *WanInterfaceQuery) FirstID(ctx context.Context) (id uint64, err error) {
+// FirstID returns the first HomepageWanStat ID from the query.
+// Returns a *NotFoundError when no HomepageWanStat ID was found.
+func (_q *HomepageWanStatQuery) FirstID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{waninterface.Label}
+		err = &NotFoundError{homepagewanstat.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *WanInterfaceQuery) FirstIDX(ctx context.Context) uint64 {
+func (_q *HomepageWanStatQuery) FirstIDX(ctx context.Context) uint64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -128,10 +128,10 @@ func (_q *WanInterfaceQuery) FirstIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Only returns a single WanInterface entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one WanInterface entity is found.
-// Returns a *NotFoundError when no WanInterface entities are found.
-func (_q *WanInterfaceQuery) Only(ctx context.Context) (*WanInterface, error) {
+// Only returns a single HomepageWanStat entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one HomepageWanStat entity is found.
+// Returns a *NotFoundError when no HomepageWanStat entities are found.
+func (_q *HomepageWanStatQuery) Only(ctx context.Context) (*HomepageWanStat, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -140,14 +140,14 @@ func (_q *WanInterfaceQuery) Only(ctx context.Context) (*WanInterface, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{waninterface.Label}
+		return nil, &NotFoundError{homepagewanstat.Label}
 	default:
-		return nil, &NotSingularError{waninterface.Label}
+		return nil, &NotSingularError{homepagewanstat.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *WanInterfaceQuery) OnlyX(ctx context.Context) *WanInterface {
+func (_q *HomepageWanStatQuery) OnlyX(ctx context.Context) *HomepageWanStat {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -155,10 +155,10 @@ func (_q *WanInterfaceQuery) OnlyX(ctx context.Context) *WanInterface {
 	return node
 }
 
-// OnlyID is like Only, but returns the only WanInterface ID in the query.
-// Returns a *NotSingularError when more than one WanInterface ID is found.
+// OnlyID is like Only, but returns the only HomepageWanStat ID in the query.
+// Returns a *NotSingularError when more than one HomepageWanStat ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *WanInterfaceQuery) OnlyID(ctx context.Context) (id uint64, err error) {
+func (_q *HomepageWanStatQuery) OnlyID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -167,15 +167,15 @@ func (_q *WanInterfaceQuery) OnlyID(ctx context.Context) (id uint64, err error) 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{waninterface.Label}
+		err = &NotFoundError{homepagewanstat.Label}
 	default:
-		err = &NotSingularError{waninterface.Label}
+		err = &NotSingularError{homepagewanstat.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *WanInterfaceQuery) OnlyIDX(ctx context.Context) uint64 {
+func (_q *HomepageWanStatQuery) OnlyIDX(ctx context.Context) uint64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -183,18 +183,18 @@ func (_q *WanInterfaceQuery) OnlyIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// All executes the query and returns a list of WanInterfaces.
-func (_q *WanInterfaceQuery) All(ctx context.Context) ([]*WanInterface, error) {
+// All executes the query and returns a list of HomepageWanStats.
+func (_q *HomepageWanStatQuery) All(ctx context.Context) ([]*HomepageWanStat, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*WanInterface, *WanInterfaceQuery]()
-	return withInterceptors[[]*WanInterface](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*HomepageWanStat, *HomepageWanStatQuery]()
+	return withInterceptors[[]*HomepageWanStat](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *WanInterfaceQuery) AllX(ctx context.Context) []*WanInterface {
+func (_q *HomepageWanStatQuery) AllX(ctx context.Context) []*HomepageWanStat {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -202,20 +202,20 @@ func (_q *WanInterfaceQuery) AllX(ctx context.Context) []*WanInterface {
 	return nodes
 }
 
-// IDs executes the query and returns a list of WanInterface IDs.
-func (_q *WanInterfaceQuery) IDs(ctx context.Context) (ids []uint64, err error) {
+// IDs executes the query and returns a list of HomepageWanStat IDs.
+func (_q *HomepageWanStatQuery) IDs(ctx context.Context) (ids []uint64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(waninterface.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(homepagewanstat.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *WanInterfaceQuery) IDsX(ctx context.Context) []uint64 {
+func (_q *HomepageWanStatQuery) IDsX(ctx context.Context) []uint64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -224,16 +224,16 @@ func (_q *WanInterfaceQuery) IDsX(ctx context.Context) []uint64 {
 }
 
 // Count returns the count of the given query.
-func (_q *WanInterfaceQuery) Count(ctx context.Context) (int, error) {
+func (_q *HomepageWanStatQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*WanInterfaceQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*HomepageWanStatQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *WanInterfaceQuery) CountX(ctx context.Context) int {
+func (_q *HomepageWanStatQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -242,7 +242,7 @@ func (_q *WanInterfaceQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *WanInterfaceQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *HomepageWanStatQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -255,7 +255,7 @@ func (_q *WanInterfaceQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *WanInterfaceQuery) ExistX(ctx context.Context) bool {
+func (_q *HomepageWanStatQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -263,18 +263,18 @@ func (_q *WanInterfaceQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the WanInterfaceQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the HomepageWanStatQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *WanInterfaceQuery) Clone() *WanInterfaceQuery {
+func (_q *HomepageWanStatQuery) Clone() *HomepageWanStatQuery {
 	if _q == nil {
 		return nil
 	}
-	return &WanInterfaceQuery{
+	return &HomepageWanStatQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]waninterface.OrderOption{}, _q.order...),
+		order:       append([]homepagewanstat.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.WanInterface{}, _q.predicates...),
+		predicates:  append([]predicate.HomepageWanStat{}, _q.predicates...),
 		withAccount: _q.withAccount.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -285,7 +285,7 @@ func (_q *WanInterfaceQuery) Clone() *WanInterfaceQuery {
 
 // WithAccount tells the query-builder to eager-load the nodes that are connected to
 // the "account" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WanInterfaceQuery) WithAccount(opts ...func(*AccountQuery)) *WanInterfaceQuery {
+func (_q *HomepageWanStatQuery) WithAccount(opts ...func(*AccountQuery)) *HomepageWanStatQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -304,15 +304,15 @@ func (_q *WanInterfaceQuery) WithAccount(opts ...func(*AccountQuery)) *WanInterf
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.WanInterface.Query().
-//		GroupBy(waninterface.FieldCreatedAt).
+//	client.HomepageWanStat.Query().
+//		GroupBy(homepagewanstat.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *WanInterfaceQuery) GroupBy(field string, fields ...string) *WanInterfaceGroupBy {
+func (_q *HomepageWanStatQuery) GroupBy(field string, fields ...string) *HomepageWanStatGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &WanInterfaceGroupBy{build: _q}
+	grbuild := &HomepageWanStatGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = waninterface.Label
+	grbuild.label = homepagewanstat.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -326,23 +326,23 @@ func (_q *WanInterfaceQuery) GroupBy(field string, fields ...string) *WanInterfa
 //		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.WanInterface.Query().
-//		Select(waninterface.FieldCreatedAt).
+//	client.HomepageWanStat.Query().
+//		Select(homepagewanstat.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *WanInterfaceQuery) Select(fields ...string) *WanInterfaceSelect {
+func (_q *HomepageWanStatQuery) Select(fields ...string) *HomepageWanStatSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &WanInterfaceSelect{WanInterfaceQuery: _q}
-	sbuild.label = waninterface.Label
+	sbuild := &HomepageWanStatSelect{HomepageWanStatQuery: _q}
+	sbuild.label = homepagewanstat.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a WanInterfaceSelect configured with the given aggregations.
-func (_q *WanInterfaceQuery) Aggregate(fns ...AggregateFunc) *WanInterfaceSelect {
+// Aggregate returns a HomepageWanStatSelect configured with the given aggregations.
+func (_q *HomepageWanStatQuery) Aggregate(fns ...AggregateFunc) *HomepageWanStatSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *WanInterfaceQuery) prepareQuery(ctx context.Context) error {
+func (_q *HomepageWanStatQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +354,7 @@ func (_q *WanInterfaceQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !waninterface.ValidColumn(f) {
+		if !homepagewanstat.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,19 +368,19 @@ func (_q *WanInterfaceQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *WanInterfaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*WanInterface, error) {
+func (_q *HomepageWanStatQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*HomepageWanStat, error) {
 	var (
-		nodes       = []*WanInterface{}
+		nodes       = []*HomepageWanStat{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withAccount != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*WanInterface).scanValues(nil, columns)
+		return (*HomepageWanStat).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &WanInterface{config: _q.config}
+		node := &HomepageWanStat{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -399,16 +399,16 @@ func (_q *WanInterfaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	}
 	if query := _q.withAccount; query != nil {
 		if err := _q.loadAccount(ctx, query, nodes, nil,
-			func(n *WanInterface, e *Account) { n.Edges.Account = e }); err != nil {
+			func(n *HomepageWanStat, e *Account) { n.Edges.Account = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *WanInterfaceQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*WanInterface, init func(*WanInterface), assign func(*WanInterface, *Account)) error {
+func (_q *HomepageWanStatQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*HomepageWanStat, init func(*HomepageWanStat), assign func(*HomepageWanStat, *Account)) error {
 	ids := make([]uint64, 0, len(nodes))
-	nodeids := make(map[uint64][]*WanInterface)
+	nodeids := make(map[uint64][]*HomepageWanStat)
 	for i := range nodes {
 		fk := nodes[i].AccountID
 		if _, ok := nodeids[fk]; !ok {
@@ -436,7 +436,7 @@ func (_q *WanInterfaceQuery) loadAccount(ctx context.Context, query *AccountQuer
 	return nil
 }
 
-func (_q *WanInterfaceQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *HomepageWanStatQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +448,8 @@ func (_q *WanInterfaceQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *WanInterfaceQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(waninterface.Table, waninterface.Columns, sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64))
+func (_q *HomepageWanStatQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(homepagewanstat.Table, homepagewanstat.Columns, sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +458,14 @@ func (_q *WanInterfaceQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, waninterface.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, homepagewanstat.FieldID)
 		for i := range fields {
-			if fields[i] != waninterface.FieldID {
+			if fields[i] != homepagewanstat.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withAccount != nil {
-			_spec.Node.AddColumnOnce(waninterface.FieldAccountID)
+			_spec.Node.AddColumnOnce(homepagewanstat.FieldAccountID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +491,12 @@ func (_q *WanInterfaceQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *WanInterfaceQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *HomepageWanStatQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(waninterface.Table)
+	t1 := builder.Table(homepagewanstat.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = waninterface.Columns
+		columns = homepagewanstat.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -527,33 +527,33 @@ func (_q *WanInterfaceQuery) sqlQuery(ctx context.Context) *sql.Selector {
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *WanInterfaceQuery) Modify(modifiers ...func(s *sql.Selector)) *WanInterfaceSelect {
+func (_q *HomepageWanStatQuery) Modify(modifiers ...func(s *sql.Selector)) *HomepageWanStatSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// WanInterfaceGroupBy is the group-by builder for WanInterface entities.
-type WanInterfaceGroupBy struct {
+// HomepageWanStatGroupBy is the group-by builder for HomepageWanStat entities.
+type HomepageWanStatGroupBy struct {
 	selector
-	build *WanInterfaceQuery
+	build *HomepageWanStatQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *WanInterfaceGroupBy) Aggregate(fns ...AggregateFunc) *WanInterfaceGroupBy {
+func (_g *HomepageWanStatGroupBy) Aggregate(fns ...AggregateFunc) *HomepageWanStatGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *WanInterfaceGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *HomepageWanStatGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*WanInterfaceQuery, *WanInterfaceGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*HomepageWanStatQuery, *HomepageWanStatGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *WanInterfaceGroupBy) sqlScan(ctx context.Context, root *WanInterfaceQuery, v any) error {
+func (_g *HomepageWanStatGroupBy) sqlScan(ctx context.Context, root *HomepageWanStatQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -580,28 +580,28 @@ func (_g *WanInterfaceGroupBy) sqlScan(ctx context.Context, root *WanInterfaceQu
 	return sql.ScanSlice(rows, v)
 }
 
-// WanInterfaceSelect is the builder for selecting fields of WanInterface entities.
-type WanInterfaceSelect struct {
-	*WanInterfaceQuery
+// HomepageWanStatSelect is the builder for selecting fields of HomepageWanStat entities.
+type HomepageWanStatSelect struct {
+	*HomepageWanStatQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *WanInterfaceSelect) Aggregate(fns ...AggregateFunc) *WanInterfaceSelect {
+func (_s *HomepageWanStatSelect) Aggregate(fns ...AggregateFunc) *HomepageWanStatSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *WanInterfaceSelect) Scan(ctx context.Context, v any) error {
+func (_s *HomepageWanStatSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*WanInterfaceQuery, *WanInterfaceSelect](ctx, _s.WanInterfaceQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*HomepageWanStatQuery, *HomepageWanStatSelect](ctx, _s.HomepageWanStatQuery, _s, _s.inters, v)
 }
 
-func (_s *WanInterfaceSelect) sqlScan(ctx context.Context, root *WanInterfaceQuery, v any) error {
+func (_s *HomepageWanStatSelect) sqlScan(ctx context.Context, root *HomepageWanStatQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -623,7 +623,7 @@ func (_s *WanInterfaceSelect) sqlScan(ctx context.Context, root *WanInterfaceQue
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *WanInterfaceSelect) Modify(modifiers ...func(s *sql.Selector)) *WanInterfaceSelect {
+func (_s *HomepageWanStatSelect) Modify(modifiers ...func(s *sql.Selector)) *HomepageWanStatSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

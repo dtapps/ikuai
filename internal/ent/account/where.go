@@ -505,21 +505,21 @@ func RemarkContainsFold(v string) predicate.Account {
 	return predicate.Account(sql.FieldContainsFold(FieldRemark, v))
 }
 
-// HasWanInterfaces applies the HasEdge predicate on the "wan_interfaces" edge.
-func HasWanInterfaces() predicate.Account {
+// HasHomepageWanStats applies the HasEdge predicate on the "homepage_wan_stats" edge.
+func HasHomepageWanStats() predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, WanInterfacesTable, WanInterfacesColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, HomepageWanStatsTable, HomepageWanStatsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasWanInterfacesWith applies the HasEdge predicate on the "wan_interfaces" edge with a given conditions (other predicates).
-func HasWanInterfacesWith(preds ...predicate.WanInterface) predicate.Account {
+// HasHomepageWanStatsWith applies the HasEdge predicate on the "homepage_wan_stats" edge with a given conditions (other predicates).
+func HasHomepageWanStatsWith(preds ...predicate.HomepageWanStat) predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
-		step := newWanInterfacesStep()
+		step := newHomepageWanStatsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

@@ -6,36 +6,36 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/predicate"
-	"ikuai/internal/ent/waninterface"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
 
-// WanInterfaceUpdate is the builder for updating WanInterface entities.
-type WanInterfaceUpdate struct {
+// HomepageWanStatUpdate is the builder for updating HomepageWanStat entities.
+type HomepageWanStatUpdate struct {
 	config
 	hooks     []Hook
-	mutation  *WanInterfaceMutation
+	mutation  *HomepageWanStatMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// Where appends a list predicates to the WanInterfaceUpdate builder.
-func (_u *WanInterfaceUpdate) Where(ps ...predicate.WanInterface) *WanInterfaceUpdate {
+// Where appends a list predicates to the HomepageWanStatUpdate builder.
+func (_u *HomepageWanStatUpdate) Where(ps ...predicate.HomepageWanStat) *HomepageWanStatUpdate {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // SetInterface sets the "interface" field.
-func (_u *WanInterfaceUpdate) SetInterface(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetInterface(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetInterface(v)
 	return _u
 }
 
 // SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableInterface(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableInterface(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetInterface(*v)
 	}
@@ -43,13 +43,13 @@ func (_u *WanInterfaceUpdate) SetNillableInterface(v *string) *WanInterfaceUpdat
 }
 
 // SetParentInterface sets the "parent_interface" field.
-func (_u *WanInterfaceUpdate) SetParentInterface(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetParentInterface(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetParentInterface(v)
 	return _u
 }
 
 // SetNillableParentInterface sets the "parent_interface" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableParentInterface(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableParentInterface(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetParentInterface(*v)
 	}
@@ -57,19 +57,19 @@ func (_u *WanInterfaceUpdate) SetNillableParentInterface(v *string) *WanInterfac
 }
 
 // ClearParentInterface clears the value of the "parent_interface" field.
-func (_u *WanInterfaceUpdate) ClearParentInterface() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearParentInterface() *HomepageWanStatUpdate {
 	_u.mutation.ClearParentInterface()
 	return _u
 }
 
 // SetIPAddr sets the "ip_addr" field.
-func (_u *WanInterfaceUpdate) SetIPAddr(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetIPAddr(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetIPAddr(v)
 	return _u
 }
 
 // SetNillableIPAddr sets the "ip_addr" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableIPAddr(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableIPAddr(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetIPAddr(*v)
 	}
@@ -77,19 +77,19 @@ func (_u *WanInterfaceUpdate) SetNillableIPAddr(v *string) *WanInterfaceUpdate {
 }
 
 // ClearIPAddr clears the value of the "ip_addr" field.
-func (_u *WanInterfaceUpdate) ClearIPAddr() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearIPAddr() *HomepageWanStatUpdate {
 	_u.mutation.ClearIPAddr()
 	return _u
 }
 
 // SetGateway sets the "gateway" field.
-func (_u *WanInterfaceUpdate) SetGateway(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetGateway(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetGateway(v)
 	return _u
 }
 
 // SetNillableGateway sets the "gateway" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableGateway(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableGateway(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetGateway(*v)
 	}
@@ -97,19 +97,19 @@ func (_u *WanInterfaceUpdate) SetNillableGateway(v *string) *WanInterfaceUpdate 
 }
 
 // ClearGateway clears the value of the "gateway" field.
-func (_u *WanInterfaceUpdate) ClearGateway() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearGateway() *HomepageWanStatUpdate {
 	_u.mutation.ClearGateway()
 	return _u
 }
 
 // SetInternet sets the "internet" field.
-func (_u *WanInterfaceUpdate) SetInternet(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetInternet(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetInternet(v)
 	return _u
 }
 
 // SetNillableInternet sets the "internet" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableInternet(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableInternet(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetInternet(*v)
 	}
@@ -117,19 +117,19 @@ func (_u *WanInterfaceUpdate) SetNillableInternet(v *string) *WanInterfaceUpdate
 }
 
 // ClearInternet clears the value of the "internet" field.
-func (_u *WanInterfaceUpdate) ClearInternet() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearInternet() *HomepageWanStatUpdate {
 	_u.mutation.ClearInternet()
 	return _u
 }
 
 // SetAutoSwitch sets the "auto_switch" field.
-func (_u *WanInterfaceUpdate) SetAutoSwitch(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetAutoSwitch(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetAutoSwitch(v)
 	return _u
 }
 
 // SetNillableAutoSwitch sets the "auto_switch" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableAutoSwitch(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableAutoSwitch(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetAutoSwitch(*v)
 	}
@@ -137,19 +137,19 @@ func (_u *WanInterfaceUpdate) SetNillableAutoSwitch(v *string) *WanInterfaceUpda
 }
 
 // ClearAutoSwitch clears the value of the "auto_switch" field.
-func (_u *WanInterfaceUpdate) ClearAutoSwitch() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearAutoSwitch() *HomepageWanStatUpdate {
 	_u.mutation.ClearAutoSwitch()
 	return _u
 }
 
 // SetResult sets the "result" field.
-func (_u *WanInterfaceUpdate) SetResult(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetResult(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetResult(v)
 	return _u
 }
 
 // SetNillableResult sets the "result" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableResult(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableResult(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetResult(*v)
 	}
@@ -157,19 +157,19 @@ func (_u *WanInterfaceUpdate) SetNillableResult(v *string) *WanInterfaceUpdate {
 }
 
 // ClearResult clears the value of the "result" field.
-func (_u *WanInterfaceUpdate) ClearResult() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearResult() *HomepageWanStatUpdate {
 	_u.mutation.ClearResult()
 	return _u
 }
 
 // SetErrmsg sets the "errmsg" field.
-func (_u *WanInterfaceUpdate) SetErrmsg(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetErrmsg(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetErrmsg(v)
 	return _u
 }
 
 // SetNillableErrmsg sets the "errmsg" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableErrmsg(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableErrmsg(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetErrmsg(*v)
 	}
@@ -177,19 +177,19 @@ func (_u *WanInterfaceUpdate) SetNillableErrmsg(v *string) *WanInterfaceUpdate {
 }
 
 // ClearErrmsg clears the value of the "errmsg" field.
-func (_u *WanInterfaceUpdate) ClearErrmsg() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearErrmsg() *HomepageWanStatUpdate {
 	_u.mutation.ClearErrmsg()
 	return _u
 }
 
 // SetComment sets the "comment" field.
-func (_u *WanInterfaceUpdate) SetComment(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetComment(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetComment(v)
 	return _u
 }
 
 // SetNillableComment sets the "comment" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableComment(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableComment(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetComment(*v)
 	}
@@ -197,19 +197,19 @@ func (_u *WanInterfaceUpdate) SetNillableComment(v *string) *WanInterfaceUpdate 
 }
 
 // ClearComment clears the value of the "comment" field.
-func (_u *WanInterfaceUpdate) ClearComment() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearComment() *HomepageWanStatUpdate {
 	_u.mutation.ClearComment()
 	return _u
 }
 
 // SetIsp sets the "isp" field.
-func (_u *WanInterfaceUpdate) SetIsp(v string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetIsp(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetIsp(v)
 	return _u
 }
 
 // SetNillableIsp sets the "isp" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableIsp(v *string) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableIsp(v *string) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetIsp(*v)
 	}
@@ -217,20 +217,20 @@ func (_u *WanInterfaceUpdate) SetNillableIsp(v *string) *WanInterfaceUpdate {
 }
 
 // ClearIsp clears the value of the "isp" field.
-func (_u *WanInterfaceUpdate) ClearIsp() *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) ClearIsp() *HomepageWanStatUpdate {
 	_u.mutation.ClearIsp()
 	return _u
 }
 
 // SetRtt sets the "rtt" field.
-func (_u *WanInterfaceUpdate) SetRtt(v float64) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetRtt(v float64) *HomepageWanStatUpdate {
 	_u.mutation.ResetRtt()
 	_u.mutation.SetRtt(v)
 	return _u
 }
 
 // SetNillableRtt sets the "rtt" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableRtt(v *float64) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableRtt(v *float64) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetRtt(*v)
 	}
@@ -238,20 +238,20 @@ func (_u *WanInterfaceUpdate) SetNillableRtt(v *float64) *WanInterfaceUpdate {
 }
 
 // AddRtt adds value to the "rtt" field.
-func (_u *WanInterfaceUpdate) AddRtt(v float64) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) AddRtt(v float64) *HomepageWanStatUpdate {
 	_u.mutation.AddRtt(v)
 	return _u
 }
 
 // SetTotal sets the "total" field.
-func (_u *WanInterfaceUpdate) SetTotal(v int64) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetTotal(v int64) *HomepageWanStatUpdate {
 	_u.mutation.ResetTotal()
 	_u.mutation.SetTotal(v)
 	return _u
 }
 
 // SetNillableTotal sets the "total" field if the given value is not nil.
-func (_u *WanInterfaceUpdate) SetNillableTotal(v *int64) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) SetNillableTotal(v *int64) *HomepageWanStatUpdate {
 	if v != nil {
 		_u.SetTotal(*v)
 	}
@@ -259,24 +259,24 @@ func (_u *WanInterfaceUpdate) SetNillableTotal(v *int64) *WanInterfaceUpdate {
 }
 
 // AddTotal adds value to the "total" field.
-func (_u *WanInterfaceUpdate) AddTotal(v int64) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) AddTotal(v int64) *HomepageWanStatUpdate {
 	_u.mutation.AddTotal(v)
 	return _u
 }
 
-// Mutation returns the WanInterfaceMutation object of the builder.
-func (_u *WanInterfaceUpdate) Mutation() *WanInterfaceMutation {
+// Mutation returns the HomepageWanStatMutation object of the builder.
+func (_u *HomepageWanStatUpdate) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
-func (_u *WanInterfaceUpdate) Save(ctx context.Context) (int, error) {
+func (_u *HomepageWanStatUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *WanInterfaceUpdate) SaveX(ctx context.Context) int {
+func (_u *HomepageWanStatUpdate) SaveX(ctx context.Context) int {
 	affected, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -285,50 +285,50 @@ func (_u *WanInterfaceUpdate) SaveX(ctx context.Context) int {
 }
 
 // Exec executes the query.
-func (_u *WanInterfaceUpdate) Exec(ctx context.Context) error {
+func (_u *HomepageWanStatUpdate) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *WanInterfaceUpdate) ExecX(ctx context.Context) {
+func (_u *HomepageWanStatUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *WanInterfaceUpdate) defaults() {
+func (_u *HomepageWanStatUpdate) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := waninterface.UpdateDefaultUpdatedAt()
+		v := homepagewanstat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *WanInterfaceUpdate) check() error {
+func (_u *HomepageWanStatUpdate) check() error {
 	if v, ok := _u.mutation.Interface(); ok {
-		if err := waninterface.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "WanInterface.interface": %w`, err)}
+		if err := homepagewanstat.InterfaceValidator(v); err != nil {
+			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "HomepageWanStat.interface": %w`, err)}
 		}
 	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "WanInterface.account"`)
+		return errors.New(`ent: clearing a required unique edge "HomepageWanStat.account"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *WanInterfaceUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *WanInterfaceUpdate {
+func (_u *HomepageWanStatUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *HomepageWanStatUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *WanInterfaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
+func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(waninterface.Table, waninterface.Columns, sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64))
+	_spec := sqlgraph.NewUpdateSpec(homepagewanstat.Table, homepagewanstat.Columns, sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -337,81 +337,81 @@ func (_u *WanInterfaceUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(waninterface.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(waninterface.FieldInterface, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ParentInterface(); ok {
-		_spec.SetField(waninterface.FieldParentInterface, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldParentInterface, field.TypeString, value)
 	}
 	if _u.mutation.ParentInterfaceCleared() {
-		_spec.ClearField(waninterface.FieldParentInterface, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldParentInterface, field.TypeString)
 	}
 	if value, ok := _u.mutation.IPAddr(); ok {
-		_spec.SetField(waninterface.FieldIPAddr, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldIPAddr, field.TypeString, value)
 	}
 	if _u.mutation.IPAddrCleared() {
-		_spec.ClearField(waninterface.FieldIPAddr, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldIPAddr, field.TypeString)
 	}
 	if value, ok := _u.mutation.Gateway(); ok {
-		_spec.SetField(waninterface.FieldGateway, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldGateway, field.TypeString, value)
 	}
 	if _u.mutation.GatewayCleared() {
-		_spec.ClearField(waninterface.FieldGateway, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldGateway, field.TypeString)
 	}
 	if value, ok := _u.mutation.Internet(); ok {
-		_spec.SetField(waninterface.FieldInternet, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldInternet, field.TypeString, value)
 	}
 	if _u.mutation.InternetCleared() {
-		_spec.ClearField(waninterface.FieldInternet, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldInternet, field.TypeString)
 	}
 	if value, ok := _u.mutation.AutoSwitch(); ok {
-		_spec.SetField(waninterface.FieldAutoSwitch, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldAutoSwitch, field.TypeString, value)
 	}
 	if _u.mutation.AutoSwitchCleared() {
-		_spec.ClearField(waninterface.FieldAutoSwitch, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldAutoSwitch, field.TypeString)
 	}
 	if value, ok := _u.mutation.Result(); ok {
-		_spec.SetField(waninterface.FieldResult, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldResult, field.TypeString, value)
 	}
 	if _u.mutation.ResultCleared() {
-		_spec.ClearField(waninterface.FieldResult, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldResult, field.TypeString)
 	}
 	if value, ok := _u.mutation.Errmsg(); ok {
-		_spec.SetField(waninterface.FieldErrmsg, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldErrmsg, field.TypeString, value)
 	}
 	if _u.mutation.ErrmsgCleared() {
-		_spec.ClearField(waninterface.FieldErrmsg, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldErrmsg, field.TypeString)
 	}
 	if value, ok := _u.mutation.Comment(); ok {
-		_spec.SetField(waninterface.FieldComment, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldComment, field.TypeString, value)
 	}
 	if _u.mutation.CommentCleared() {
-		_spec.ClearField(waninterface.FieldComment, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldComment, field.TypeString)
 	}
 	if value, ok := _u.mutation.Isp(); ok {
-		_spec.SetField(waninterface.FieldIsp, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldIsp, field.TypeString, value)
 	}
 	if _u.mutation.IspCleared() {
-		_spec.ClearField(waninterface.FieldIsp, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldIsp, field.TypeString)
 	}
 	if value, ok := _u.mutation.Rtt(); ok {
-		_spec.SetField(waninterface.FieldRtt, field.TypeFloat64, value)
+		_spec.SetField(homepagewanstat.FieldRtt, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedRtt(); ok {
-		_spec.AddField(waninterface.FieldRtt, field.TypeFloat64, value)
+		_spec.AddField(homepagewanstat.FieldRtt, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.Total(); ok {
-		_spec.SetField(waninterface.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(homepagewanstat.FieldTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
-		_spec.AddField(waninterface.FieldTotal, field.TypeInt64, value)
+		_spec.AddField(homepagewanstat.FieldTotal, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{waninterface.Label}
+			err = &NotFoundError{homepagewanstat.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -421,23 +421,23 @@ func (_u *WanInterfaceUpdate) sqlSave(ctx context.Context) (_node int, err error
 	return _node, nil
 }
 
-// WanInterfaceUpdateOne is the builder for updating a single WanInterface entity.
-type WanInterfaceUpdateOne struct {
+// HomepageWanStatUpdateOne is the builder for updating a single HomepageWanStat entity.
+type HomepageWanStatUpdateOne struct {
 	config
 	fields    []string
 	hooks     []Hook
-	mutation  *WanInterfaceMutation
+	mutation  *HomepageWanStatMutation
 	modifiers []func(*sql.UpdateBuilder)
 }
 
 // SetInterface sets the "interface" field.
-func (_u *WanInterfaceUpdateOne) SetInterface(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetInterface(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetInterface(v)
 	return _u
 }
 
 // SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableInterface(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableInterface(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetInterface(*v)
 	}
@@ -445,13 +445,13 @@ func (_u *WanInterfaceUpdateOne) SetNillableInterface(v *string) *WanInterfaceUp
 }
 
 // SetParentInterface sets the "parent_interface" field.
-func (_u *WanInterfaceUpdateOne) SetParentInterface(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetParentInterface(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetParentInterface(v)
 	return _u
 }
 
 // SetNillableParentInterface sets the "parent_interface" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableParentInterface(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableParentInterface(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetParentInterface(*v)
 	}
@@ -459,19 +459,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableParentInterface(v *string) *WanInter
 }
 
 // ClearParentInterface clears the value of the "parent_interface" field.
-func (_u *WanInterfaceUpdateOne) ClearParentInterface() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearParentInterface() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearParentInterface()
 	return _u
 }
 
 // SetIPAddr sets the "ip_addr" field.
-func (_u *WanInterfaceUpdateOne) SetIPAddr(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetIPAddr(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetIPAddr(v)
 	return _u
 }
 
 // SetNillableIPAddr sets the "ip_addr" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableIPAddr(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableIPAddr(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetIPAddr(*v)
 	}
@@ -479,19 +479,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableIPAddr(v *string) *WanInterfaceUpdat
 }
 
 // ClearIPAddr clears the value of the "ip_addr" field.
-func (_u *WanInterfaceUpdateOne) ClearIPAddr() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearIPAddr() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearIPAddr()
 	return _u
 }
 
 // SetGateway sets the "gateway" field.
-func (_u *WanInterfaceUpdateOne) SetGateway(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetGateway(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetGateway(v)
 	return _u
 }
 
 // SetNillableGateway sets the "gateway" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableGateway(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableGateway(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetGateway(*v)
 	}
@@ -499,19 +499,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableGateway(v *string) *WanInterfaceUpda
 }
 
 // ClearGateway clears the value of the "gateway" field.
-func (_u *WanInterfaceUpdateOne) ClearGateway() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearGateway() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearGateway()
 	return _u
 }
 
 // SetInternet sets the "internet" field.
-func (_u *WanInterfaceUpdateOne) SetInternet(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetInternet(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetInternet(v)
 	return _u
 }
 
 // SetNillableInternet sets the "internet" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableInternet(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableInternet(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetInternet(*v)
 	}
@@ -519,19 +519,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableInternet(v *string) *WanInterfaceUpd
 }
 
 // ClearInternet clears the value of the "internet" field.
-func (_u *WanInterfaceUpdateOne) ClearInternet() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearInternet() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearInternet()
 	return _u
 }
 
 // SetAutoSwitch sets the "auto_switch" field.
-func (_u *WanInterfaceUpdateOne) SetAutoSwitch(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetAutoSwitch(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetAutoSwitch(v)
 	return _u
 }
 
 // SetNillableAutoSwitch sets the "auto_switch" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableAutoSwitch(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableAutoSwitch(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetAutoSwitch(*v)
 	}
@@ -539,19 +539,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableAutoSwitch(v *string) *WanInterfaceU
 }
 
 // ClearAutoSwitch clears the value of the "auto_switch" field.
-func (_u *WanInterfaceUpdateOne) ClearAutoSwitch() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearAutoSwitch() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearAutoSwitch()
 	return _u
 }
 
 // SetResult sets the "result" field.
-func (_u *WanInterfaceUpdateOne) SetResult(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetResult(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetResult(v)
 	return _u
 }
 
 // SetNillableResult sets the "result" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableResult(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableResult(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetResult(*v)
 	}
@@ -559,19 +559,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableResult(v *string) *WanInterfaceUpdat
 }
 
 // ClearResult clears the value of the "result" field.
-func (_u *WanInterfaceUpdateOne) ClearResult() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearResult() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearResult()
 	return _u
 }
 
 // SetErrmsg sets the "errmsg" field.
-func (_u *WanInterfaceUpdateOne) SetErrmsg(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetErrmsg(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetErrmsg(v)
 	return _u
 }
 
 // SetNillableErrmsg sets the "errmsg" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableErrmsg(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableErrmsg(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetErrmsg(*v)
 	}
@@ -579,19 +579,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableErrmsg(v *string) *WanInterfaceUpdat
 }
 
 // ClearErrmsg clears the value of the "errmsg" field.
-func (_u *WanInterfaceUpdateOne) ClearErrmsg() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearErrmsg() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearErrmsg()
 	return _u
 }
 
 // SetComment sets the "comment" field.
-func (_u *WanInterfaceUpdateOne) SetComment(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetComment(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetComment(v)
 	return _u
 }
 
 // SetNillableComment sets the "comment" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableComment(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableComment(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetComment(*v)
 	}
@@ -599,19 +599,19 @@ func (_u *WanInterfaceUpdateOne) SetNillableComment(v *string) *WanInterfaceUpda
 }
 
 // ClearComment clears the value of the "comment" field.
-func (_u *WanInterfaceUpdateOne) ClearComment() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearComment() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearComment()
 	return _u
 }
 
 // SetIsp sets the "isp" field.
-func (_u *WanInterfaceUpdateOne) SetIsp(v string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetIsp(v string) *HomepageWanStatUpdateOne {
 	_u.mutation.SetIsp(v)
 	return _u
 }
 
 // SetNillableIsp sets the "isp" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableIsp(v *string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableIsp(v *string) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetIsp(*v)
 	}
@@ -619,20 +619,20 @@ func (_u *WanInterfaceUpdateOne) SetNillableIsp(v *string) *WanInterfaceUpdateOn
 }
 
 // ClearIsp clears the value of the "isp" field.
-func (_u *WanInterfaceUpdateOne) ClearIsp() *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) ClearIsp() *HomepageWanStatUpdateOne {
 	_u.mutation.ClearIsp()
 	return _u
 }
 
 // SetRtt sets the "rtt" field.
-func (_u *WanInterfaceUpdateOne) SetRtt(v float64) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetRtt(v float64) *HomepageWanStatUpdateOne {
 	_u.mutation.ResetRtt()
 	_u.mutation.SetRtt(v)
 	return _u
 }
 
 // SetNillableRtt sets the "rtt" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableRtt(v *float64) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableRtt(v *float64) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetRtt(*v)
 	}
@@ -640,20 +640,20 @@ func (_u *WanInterfaceUpdateOne) SetNillableRtt(v *float64) *WanInterfaceUpdateO
 }
 
 // AddRtt adds value to the "rtt" field.
-func (_u *WanInterfaceUpdateOne) AddRtt(v float64) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) AddRtt(v float64) *HomepageWanStatUpdateOne {
 	_u.mutation.AddRtt(v)
 	return _u
 }
 
 // SetTotal sets the "total" field.
-func (_u *WanInterfaceUpdateOne) SetTotal(v int64) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetTotal(v int64) *HomepageWanStatUpdateOne {
 	_u.mutation.ResetTotal()
 	_u.mutation.SetTotal(v)
 	return _u
 }
 
 // SetNillableTotal sets the "total" field if the given value is not nil.
-func (_u *WanInterfaceUpdateOne) SetNillableTotal(v *int64) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) SetNillableTotal(v *int64) *HomepageWanStatUpdateOne {
 	if v != nil {
 		_u.SetTotal(*v)
 	}
@@ -661,37 +661,37 @@ func (_u *WanInterfaceUpdateOne) SetNillableTotal(v *int64) *WanInterfaceUpdateO
 }
 
 // AddTotal adds value to the "total" field.
-func (_u *WanInterfaceUpdateOne) AddTotal(v int64) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) AddTotal(v int64) *HomepageWanStatUpdateOne {
 	_u.mutation.AddTotal(v)
 	return _u
 }
 
-// Mutation returns the WanInterfaceMutation object of the builder.
-func (_u *WanInterfaceUpdateOne) Mutation() *WanInterfaceMutation {
+// Mutation returns the HomepageWanStatMutation object of the builder.
+func (_u *HomepageWanStatUpdateOne) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
 }
 
-// Where appends a list predicates to the WanInterfaceUpdate builder.
-func (_u *WanInterfaceUpdateOne) Where(ps ...predicate.WanInterface) *WanInterfaceUpdateOne {
+// Where appends a list predicates to the HomepageWanStatUpdate builder.
+func (_u *HomepageWanStatUpdateOne) Where(ps ...predicate.HomepageWanStat) *HomepageWanStatUpdateOne {
 	_u.mutation.Where(ps...)
 	return _u
 }
 
 // Select allows selecting one or more fields (columns) of the returned entity.
 // The default is selecting all fields defined in the entity schema.
-func (_u *WanInterfaceUpdateOne) Select(field string, fields ...string) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) Select(field string, fields ...string) *HomepageWanStatUpdateOne {
 	_u.fields = append([]string{field}, fields...)
 	return _u
 }
 
-// Save executes the query and returns the updated WanInterface entity.
-func (_u *WanInterfaceUpdateOne) Save(ctx context.Context) (*WanInterface, error) {
+// Save executes the query and returns the updated HomepageWanStat entity.
+func (_u *HomepageWanStatUpdateOne) Save(ctx context.Context) (*HomepageWanStat, error) {
 	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
 // SaveX is like Save, but panics if an error occurs.
-func (_u *WanInterfaceUpdateOne) SaveX(ctx context.Context) *WanInterface {
+func (_u *HomepageWanStatUpdateOne) SaveX(ctx context.Context) *HomepageWanStat {
 	node, err := _u.Save(ctx)
 	if err != nil {
 		panic(err)
@@ -700,63 +700,63 @@ func (_u *WanInterfaceUpdateOne) SaveX(ctx context.Context) *WanInterface {
 }
 
 // Exec executes the query on the entity.
-func (_u *WanInterfaceUpdateOne) Exec(ctx context.Context) error {
+func (_u *HomepageWanStatUpdateOne) Exec(ctx context.Context) error {
 	_, err := _u.Save(ctx)
 	return err
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_u *WanInterfaceUpdateOne) ExecX(ctx context.Context) {
+func (_u *HomepageWanStatUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
 }
 
 // defaults sets the default values of the builder before save.
-func (_u *WanInterfaceUpdateOne) defaults() {
+func (_u *HomepageWanStatUpdateOne) defaults() {
 	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := waninterface.UpdateDefaultUpdatedAt()
+		v := homepagewanstat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
 // check runs all checks and user-defined validators on the builder.
-func (_u *WanInterfaceUpdateOne) check() error {
+func (_u *HomepageWanStatUpdateOne) check() error {
 	if v, ok := _u.mutation.Interface(); ok {
-		if err := waninterface.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "WanInterface.interface": %w`, err)}
+		if err := homepagewanstat.InterfaceValidator(v); err != nil {
+			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "HomepageWanStat.interface": %w`, err)}
 		}
 	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "WanInterface.account"`)
+		return errors.New(`ent: clearing a required unique edge "HomepageWanStat.account"`)
 	}
 	return nil
 }
 
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
-func (_u *WanInterfaceUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *WanInterfaceUpdateOne {
+func (_u *HomepageWanStatUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *HomepageWanStatUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
 	return _u
 }
 
-func (_u *WanInterfaceUpdateOne) sqlSave(ctx context.Context) (_node *WanInterface, err error) {
+func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *HomepageWanStat, err error) {
 	if err := _u.check(); err != nil {
 		return _node, err
 	}
-	_spec := sqlgraph.NewUpdateSpec(waninterface.Table, waninterface.Columns, sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64))
+	_spec := sqlgraph.NewUpdateSpec(homepagewanstat.Table, homepagewanstat.Columns, sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64))
 	id, ok := _u.mutation.ID()
 	if !ok {
-		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "WanInterface.id" for update`)}
+		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "HomepageWanStat.id" for update`)}
 	}
 	_spec.Node.ID.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, waninterface.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, homepagewanstat.FieldID)
 		for _, f := range fields {
-			if !waninterface.ValidColumn(f) {
+			if !homepagewanstat.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != waninterface.FieldID {
+			if f != homepagewanstat.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -769,84 +769,84 @@ func (_u *WanInterfaceUpdateOne) sqlSave(ctx context.Context) (_node *WanInterfa
 		}
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(waninterface.FieldUpdatedAt, field.TypeTime, value)
+		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(waninterface.FieldInterface, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ParentInterface(); ok {
-		_spec.SetField(waninterface.FieldParentInterface, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldParentInterface, field.TypeString, value)
 	}
 	if _u.mutation.ParentInterfaceCleared() {
-		_spec.ClearField(waninterface.FieldParentInterface, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldParentInterface, field.TypeString)
 	}
 	if value, ok := _u.mutation.IPAddr(); ok {
-		_spec.SetField(waninterface.FieldIPAddr, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldIPAddr, field.TypeString, value)
 	}
 	if _u.mutation.IPAddrCleared() {
-		_spec.ClearField(waninterface.FieldIPAddr, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldIPAddr, field.TypeString)
 	}
 	if value, ok := _u.mutation.Gateway(); ok {
-		_spec.SetField(waninterface.FieldGateway, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldGateway, field.TypeString, value)
 	}
 	if _u.mutation.GatewayCleared() {
-		_spec.ClearField(waninterface.FieldGateway, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldGateway, field.TypeString)
 	}
 	if value, ok := _u.mutation.Internet(); ok {
-		_spec.SetField(waninterface.FieldInternet, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldInternet, field.TypeString, value)
 	}
 	if _u.mutation.InternetCleared() {
-		_spec.ClearField(waninterface.FieldInternet, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldInternet, field.TypeString)
 	}
 	if value, ok := _u.mutation.AutoSwitch(); ok {
-		_spec.SetField(waninterface.FieldAutoSwitch, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldAutoSwitch, field.TypeString, value)
 	}
 	if _u.mutation.AutoSwitchCleared() {
-		_spec.ClearField(waninterface.FieldAutoSwitch, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldAutoSwitch, field.TypeString)
 	}
 	if value, ok := _u.mutation.Result(); ok {
-		_spec.SetField(waninterface.FieldResult, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldResult, field.TypeString, value)
 	}
 	if _u.mutation.ResultCleared() {
-		_spec.ClearField(waninterface.FieldResult, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldResult, field.TypeString)
 	}
 	if value, ok := _u.mutation.Errmsg(); ok {
-		_spec.SetField(waninterface.FieldErrmsg, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldErrmsg, field.TypeString, value)
 	}
 	if _u.mutation.ErrmsgCleared() {
-		_spec.ClearField(waninterface.FieldErrmsg, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldErrmsg, field.TypeString)
 	}
 	if value, ok := _u.mutation.Comment(); ok {
-		_spec.SetField(waninterface.FieldComment, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldComment, field.TypeString, value)
 	}
 	if _u.mutation.CommentCleared() {
-		_spec.ClearField(waninterface.FieldComment, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldComment, field.TypeString)
 	}
 	if value, ok := _u.mutation.Isp(); ok {
-		_spec.SetField(waninterface.FieldIsp, field.TypeString, value)
+		_spec.SetField(homepagewanstat.FieldIsp, field.TypeString, value)
 	}
 	if _u.mutation.IspCleared() {
-		_spec.ClearField(waninterface.FieldIsp, field.TypeString)
+		_spec.ClearField(homepagewanstat.FieldIsp, field.TypeString)
 	}
 	if value, ok := _u.mutation.Rtt(); ok {
-		_spec.SetField(waninterface.FieldRtt, field.TypeFloat64, value)
+		_spec.SetField(homepagewanstat.FieldRtt, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedRtt(); ok {
-		_spec.AddField(waninterface.FieldRtt, field.TypeFloat64, value)
+		_spec.AddField(homepagewanstat.FieldRtt, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.Total(); ok {
-		_spec.SetField(waninterface.FieldTotal, field.TypeInt64, value)
+		_spec.SetField(homepagewanstat.FieldTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
-		_spec.AddField(waninterface.FieldTotal, field.TypeInt64, value)
+		_spec.AddField(homepagewanstat.FieldTotal, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
-	_node = &WanInterface{config: _u.config}
+	_node = &HomepageWanStat{config: _u.config}
 	_spec.Assign = _node.assignValues
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{waninterface.Label}
+			err = &NotFoundError{homepagewanstat.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

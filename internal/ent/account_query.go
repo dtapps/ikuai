@@ -7,13 +7,13 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
-	"ikuai/internal/ent/waninterface"
 	"math"
 
 	"entgo.io/ent"
@@ -29,14 +29,14 @@ type AccountQuery struct {
 	order                              []account.OrderOption
 	inters                             []Interceptor
 	predicates                         []predicate.Account
-	withWanInterfaces                  *WanInterfaceQuery
+	withHomepageWanStats               *HomepageWanStatQuery
 	withInterfaceTrafficStats          *InterfaceTrafficStatQuery
 	withIpv6TrafficStats               *Ipv6TrafficStatQuery
 	withMonitorSystemConnNums          *MonitorSystemConnNumQuery
 	withMonitorSystemOnTerminals       *MonitorSystemOnTerminalQuery
 	withMonitorAppFlowProto3Lists      *MonitorAppFlowProto3ListQuery
 	modifiers                          []func(*sql.Selector)
-	withNamedWanInterfaces             map[string]*WanInterfaceQuery
+	withNamedHomepageWanStats          map[string]*HomepageWanStatQuery
 	withNamedInterfaceTrafficStats     map[string]*InterfaceTrafficStatQuery
 	withNamedIpv6TrafficStats          map[string]*Ipv6TrafficStatQuery
 	withNamedMonitorSystemConnNums     map[string]*MonitorSystemConnNumQuery
@@ -78,9 +78,9 @@ func (_q *AccountQuery) Order(o ...account.OrderOption) *AccountQuery {
 	return _q
 }
 
-// QueryWanInterfaces chains the current query on the "wan_interfaces" edge.
-func (_q *AccountQuery) QueryWanInterfaces() *WanInterfaceQuery {
-	query := (&WanInterfaceClient{config: _q.config}).Query()
+// QueryHomepageWanStats chains the current query on the "homepage_wan_stats" edge.
+func (_q *AccountQuery) QueryHomepageWanStats() *HomepageWanStatQuery {
+	query := (&HomepageWanStatClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -91,8 +91,8 @@ func (_q *AccountQuery) QueryWanInterfaces() *WanInterfaceQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, selector),
-			sqlgraph.To(waninterface.Table, waninterface.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.WanInterfacesTable, account.WanInterfacesColumn),
+			sqlgraph.To(homepagewanstat.Table, homepagewanstat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.HomepageWanStatsTable, account.HomepageWanStatsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -402,7 +402,7 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		order:                         append([]account.OrderOption{}, _q.order...),
 		inters:                        append([]Interceptor{}, _q.inters...),
 		predicates:                    append([]predicate.Account{}, _q.predicates...),
-		withWanInterfaces:             _q.withWanInterfaces.Clone(),
+		withHomepageWanStats:          _q.withHomepageWanStats.Clone(),
 		withInterfaceTrafficStats:     _q.withInterfaceTrafficStats.Clone(),
 		withIpv6TrafficStats:          _q.withIpv6TrafficStats.Clone(),
 		withMonitorSystemConnNums:     _q.withMonitorSystemConnNums.Clone(),
@@ -415,14 +415,14 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 	}
 }
 
-// WithWanInterfaces tells the query-builder to eager-load the nodes that are connected to
-// the "wan_interfaces" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithWanInterfaces(opts ...func(*WanInterfaceQuery)) *AccountQuery {
-	query := (&WanInterfaceClient{config: _q.config}).Query()
+// WithHomepageWanStats tells the query-builder to eager-load the nodes that are connected to
+// the "homepage_wan_stats" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithHomepageWanStats(opts ...func(*HomepageWanStatQuery)) *AccountQuery {
+	query := (&HomepageWanStatClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withWanInterfaces = query
+	_q.withHomepageWanStats = query
 	return _q
 }
 
@@ -560,7 +560,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
 		loadedTypes = [6]bool{
-			_q.withWanInterfaces != nil,
+			_q.withHomepageWanStats != nil,
 			_q.withInterfaceTrafficStats != nil,
 			_q.withIpv6TrafficStats != nil,
 			_q.withMonitorSystemConnNums != nil,
@@ -589,11 +589,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	if len(nodes) == 0 {
 		return nodes, nil
 	}
-	if query := _q.withWanInterfaces; query != nil {
-		if err := _q.loadWanInterfaces(ctx, query, nodes,
-			func(n *Account) { n.Edges.WanInterfaces = []*WanInterface{} },
-			func(n *Account, e *WanInterface) {
-				n.Edges.WanInterfaces = append(n.Edges.WanInterfaces, e)
+	if query := _q.withHomepageWanStats; query != nil {
+		if err := _q.loadHomepageWanStats(ctx, query, nodes,
+			func(n *Account) { n.Edges.HomepageWanStats = []*HomepageWanStat{} },
+			func(n *Account, e *HomepageWanStat) {
+				n.Edges.HomepageWanStats = append(n.Edges.HomepageWanStats, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -661,11 +661,11 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedWanInterfaces {
-		if err := _q.loadWanInterfaces(ctx, query, nodes,
-			func(n *Account) { n.appendNamedWanInterfaces(name) },
-			func(n *Account, e *WanInterface) {
-				n.appendNamedWanInterfaces(name, e)
+	for name, query := range _q.withNamedHomepageWanStats {
+		if err := _q.loadHomepageWanStats(ctx, query, nodes,
+			func(n *Account) { n.appendNamedHomepageWanStats(name) },
+			func(n *Account, e *HomepageWanStat) {
+				n.appendNamedHomepageWanStats(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -736,7 +736,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	return nodes, nil
 }
 
-func (_q *AccountQuery) loadWanInterfaces(ctx context.Context, query *WanInterfaceQuery, nodes []*Account, init func(*Account), assign func(*Account, *WanInterface)) error {
+func (_q *AccountQuery) loadHomepageWanStats(ctx context.Context, query *HomepageWanStatQuery, nodes []*Account, init func(*Account), assign func(*Account, *HomepageWanStat)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*Account)
 	for i := range nodes {
@@ -747,10 +747,10 @@ func (_q *AccountQuery) loadWanInterfaces(ctx context.Context, query *WanInterfa
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(waninterface.FieldAccountID)
+		query.ctx.AppendFieldOnce(homepagewanstat.FieldAccountID)
 	}
-	query.Where(predicate.WanInterface(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(account.WanInterfacesColumn), fks...))
+	query.Where(predicate.HomepageWanStat(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.HomepageWanStatsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -1010,17 +1010,17 @@ func (_q *AccountQuery) Modify(modifiers ...func(s *sql.Selector)) *AccountSelec
 	return _q.Select()
 }
 
-// WithNamedWanInterfaces tells the query-builder to eager-load the nodes that are connected to the "wan_interfaces"
+// WithNamedHomepageWanStats tells the query-builder to eager-load the nodes that are connected to the "homepage_wan_stats"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccountQuery) WithNamedWanInterfaces(name string, opts ...func(*WanInterfaceQuery)) *AccountQuery {
-	query := (&WanInterfaceClient{config: _q.config}).Query()
+func (_q *AccountQuery) WithNamedHomepageWanStats(name string, opts ...func(*HomepageWanStatQuery)) *AccountQuery {
+	query := (&HomepageWanStatClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	if _q.withNamedWanInterfaces == nil {
-		_q.withNamedWanInterfaces = make(map[string]*WanInterfaceQuery)
+	if _q.withNamedHomepageWanStats == nil {
+		_q.withNamedHomepageWanStats = make(map[string]*HomepageWanStatQuery)
 	}
-	_q.withNamedWanInterfaces[name] = query
+	_q.withNamedHomepageWanStats[name] = query
 	return _q
 }
 

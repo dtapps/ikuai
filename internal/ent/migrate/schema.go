@@ -27,15 +27,39 @@ var (
 		Columns:    AccountColumns,
 		PrimaryKey: []*schema.Column{AccountColumns[0]},
 	}
-	// InterfaceStatusChecksColumns holds the columns for the "interface_status_checks" table.
-	InterfaceStatusChecksColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
+	// HomepageWanStatColumns holds the columns for the "homepage_wan_stat" table.
+	HomepageWanStatColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "interface", Type: field.TypeString, Comment: "接口名称"},
+		{Name: "parent_interface", Type: field.TypeString, Nullable: true, Comment: "父接口"},
+		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP 地址"},
+		{Name: "gateway", Type: field.TypeString, Nullable: true, Comment: "网关"},
+		{Name: "internet", Type: field.TypeString, Nullable: true, Comment: "接入方式"},
+		{Name: "auto_switch", Type: field.TypeString, Nullable: true, Comment: "自动切换"},
+		{Name: "result", Type: field.TypeString, Nullable: true, Comment: "检测结果"},
+		{Name: "errmsg", Type: field.TypeString, Nullable: true, Comment: "错误信息"},
+		{Name: "comment", Type: field.TypeString, Nullable: true, Comment: "备注"},
+		{Name: "isp", Type: field.TypeString, Nullable: true, Comment: "运营商"},
+		{Name: "rtt", Type: field.TypeFloat64, Comment: "延迟 (ms)", Default: 0},
+		{Name: "total", Type: field.TypeInt64, Comment: "累计总流量 (bytes)", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// InterfaceStatusChecksTable holds the schema information for the "interface_status_checks" table.
-	InterfaceStatusChecksTable = &schema.Table{
-		Name:       "interface_status_checks",
-		Columns:    InterfaceStatusChecksColumns,
-		PrimaryKey: []*schema.Column{InterfaceStatusChecksColumns[0]},
+	// HomepageWanStatTable holds the schema information for the "homepage_wan_stat" table.
+	HomepageWanStatTable = &schema.Table{
+		Name:       "homepage_wan_stat",
+		Comment:    "WAN 接口",
+		Columns:    HomepageWanStatColumns,
+		PrimaryKey: []*schema.Column{HomepageWanStatColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "homepage_wan_stat_account_homepage_wan_stats",
+				Columns:    []*schema.Column{HomepageWanStatColumns[15]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
 	}
 	// InterfaceTrafficStatColumns holds the columns for the "interface_traffic_stat" table.
 	InterfaceTrafficStatColumns = []*schema.Column{
@@ -164,67 +188,25 @@ var (
 			},
 		},
 	}
-	// NetInterfacesColumns holds the columns for the "net_interfaces" table.
-	NetInterfacesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
-	}
-	// NetInterfacesTable holds the schema information for the "net_interfaces" table.
-	NetInterfacesTable = &schema.Table{
-		Name:       "net_interfaces",
-		Columns:    NetInterfacesColumns,
-		PrimaryKey: []*schema.Column{NetInterfacesColumns[0]},
-	}
-	// WanInterfaceColumns holds the columns for the "wan_interface" table.
-	WanInterfaceColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
-		{Name: "interface", Type: field.TypeString, Comment: "接口名称"},
-		{Name: "parent_interface", Type: field.TypeString, Nullable: true, Comment: "父接口"},
-		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP 地址"},
-		{Name: "gateway", Type: field.TypeString, Nullable: true, Comment: "网关"},
-		{Name: "internet", Type: field.TypeString, Nullable: true, Comment: "接入方式"},
-		{Name: "auto_switch", Type: field.TypeString, Nullable: true, Comment: "自动切换"},
-		{Name: "result", Type: field.TypeString, Nullable: true, Comment: "检测结果"},
-		{Name: "errmsg", Type: field.TypeString, Nullable: true, Comment: "错误信息"},
-		{Name: "comment", Type: field.TypeString, Nullable: true, Comment: "备注"},
-		{Name: "isp", Type: field.TypeString, Nullable: true, Comment: "运营商"},
-		{Name: "rtt", Type: field.TypeFloat64, Comment: "延迟 (ms)", Default: 0},
-		{Name: "total", Type: field.TypeInt64, Comment: "累计总流量 (bytes)", Default: 0},
-		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
-	}
-	// WanInterfaceTable holds the schema information for the "wan_interface" table.
-	WanInterfaceTable = &schema.Table{
-		Name:       "wan_interface",
-		Comment:    "WAN 接口",
-		Columns:    WanInterfaceColumns,
-		PrimaryKey: []*schema.Column{WanInterfaceColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "wan_interface_account_wan_interfaces",
-				Columns:    []*schema.Column{WanInterfaceColumns[15]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountTable,
-		InterfaceStatusChecksTable,
+		HomepageWanStatTable,
 		InterfaceTrafficStatTable,
 		Ipv6TrafficStatTable,
 		MonitorAppFlowProto3ListTable,
 		MonitorSystemConnNumTable,
 		MonitorSystemOnTerminalTable,
-		NetInterfacesTable,
-		WanInterfaceTable,
 	}
 )
 
 func init() {
 	AccountTable.Annotation = &entsql.Annotation{
 		Table: "account",
+	}
+	HomepageWanStatTable.ForeignKeys[0].RefTable = AccountTable
+	HomepageWanStatTable.Annotation = &entsql.Annotation{
+		Table: "homepage_wan_stat",
 	}
 	InterfaceTrafficStatTable.ForeignKeys[0].RefTable = AccountTable
 	InterfaceTrafficStatTable.Annotation = &entsql.Annotation{
@@ -245,9 +227,5 @@ func init() {
 	MonitorSystemOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorSystemOnTerminalTable.Annotation = &entsql.Annotation{
 		Table: "monitor_system_on_terminal",
-	}
-	WanInterfaceTable.ForeignKeys[0].RefTable = AccountTable
-	WanInterfaceTable.Annotation = &entsql.Annotation{
-		Table: "wan_interface",
 	}
 }

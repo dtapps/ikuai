@@ -28,8 +28,8 @@ const (
 	FieldPassword = "password"
 	// FieldRemark holds the string denoting the remark field in the database.
 	FieldRemark = "remark"
-	// EdgeWanInterfaces holds the string denoting the wan_interfaces edge name in mutations.
-	EdgeWanInterfaces = "wan_interfaces"
+	// EdgeHomepageWanStats holds the string denoting the homepage_wan_stats edge name in mutations.
+	EdgeHomepageWanStats = "homepage_wan_stats"
 	// EdgeInterfaceTrafficStats holds the string denoting the interface_traffic_stats edge name in mutations.
 	EdgeInterfaceTrafficStats = "interface_traffic_stats"
 	// EdgeIpv6TrafficStats holds the string denoting the ipv6_traffic_stats edge name in mutations.
@@ -42,13 +42,13 @@ const (
 	EdgeMonitorAppFlowProto3Lists = "monitor_app_flow_proto3_lists"
 	// Table holds the table name of the account in the database.
 	Table = "account"
-	// WanInterfacesTable is the table that holds the wan_interfaces relation/edge.
-	WanInterfacesTable = "wan_interface"
-	// WanInterfacesInverseTable is the table name for the WanInterface entity.
-	// It exists in this package in order to avoid circular dependency with the "waninterface" package.
-	WanInterfacesInverseTable = "wan_interface"
-	// WanInterfacesColumn is the table column denoting the wan_interfaces relation/edge.
-	WanInterfacesColumn = "account_id"
+	// HomepageWanStatsTable is the table that holds the homepage_wan_stats relation/edge.
+	HomepageWanStatsTable = "homepage_wan_stat"
+	// HomepageWanStatsInverseTable is the table name for the HomepageWanStat entity.
+	// It exists in this package in order to avoid circular dependency with the "homepagewanstat" package.
+	HomepageWanStatsInverseTable = "homepage_wan_stat"
+	// HomepageWanStatsColumn is the table column denoting the homepage_wan_stats relation/edge.
+	HomepageWanStatsColumn = "account_id"
 	// InterfaceTrafficStatsTable is the table that holds the interface_traffic_stats relation/edge.
 	InterfaceTrafficStatsTable = "interface_traffic_stat"
 	// InterfaceTrafficStatsInverseTable is the table name for the InterfaceTrafficStat entity.
@@ -174,17 +174,17 @@ func ByRemark(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemark, opts...).ToFunc()
 }
 
-// ByWanInterfacesCount orders the results by wan_interfaces count.
-func ByWanInterfacesCount(opts ...sql.OrderTermOption) OrderOption {
+// ByHomepageWanStatsCount orders the results by homepage_wan_stats count.
+func ByHomepageWanStatsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newWanInterfacesStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newHomepageWanStatsStep(), opts...)
 	}
 }
 
-// ByWanInterfaces orders the results by wan_interfaces terms.
-func ByWanInterfaces(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByHomepageWanStats orders the results by homepage_wan_stats terms.
+func ByHomepageWanStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newWanInterfacesStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newHomepageWanStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -257,11 +257,11 @@ func ByMonitorAppFlowProto3Lists(term sql.OrderTerm, terms ...sql.OrderTerm) Ord
 		sqlgraph.OrderByNeighborTerms(s, newMonitorAppFlowProto3ListsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-func newWanInterfacesStep() *sqlgraph.Step {
+func newHomepageWanStatsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(WanInterfacesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, WanInterfacesTable, WanInterfacesColumn),
+		sqlgraph.To(HomepageWanStatsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, HomepageWanStatsTable, HomepageWanStatsColumn),
 	)
 }
 func newInterfaceTrafficStatsStep() *sqlgraph.Step {

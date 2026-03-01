@@ -12,14 +12,12 @@ import (
 	"ikuai/internal/ent/migrate"
 
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/interfacestatuscheck"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/netinterface"
-	"ikuai/internal/ent/waninterface"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -36,8 +34,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
-	// InterfaceStatusCheck is the client for interacting with the InterfaceStatusCheck builders.
-	InterfaceStatusCheck *InterfaceStatusCheckClient
+	// HomepageWanStat is the client for interacting with the HomepageWanStat builders.
+	HomepageWanStat *HomepageWanStatClient
 	// InterfaceTrafficStat is the client for interacting with the InterfaceTrafficStat builders.
 	InterfaceTrafficStat *InterfaceTrafficStatClient
 	// Ipv6TrafficStat is the client for interacting with the Ipv6TrafficStat builders.
@@ -48,10 +46,6 @@ type Client struct {
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
 	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
-	// NetInterface is the client for interacting with the NetInterface builders.
-	NetInterface *NetInterfaceClient
-	// WanInterface is the client for interacting with the WanInterface builders.
-	WanInterface *WanInterfaceClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -64,14 +58,12 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Account = NewAccountClient(c.config)
-	c.InterfaceStatusCheck = NewInterfaceStatusCheckClient(c.config)
+	c.HomepageWanStat = NewHomepageWanStatClient(c.config)
 	c.InterfaceTrafficStat = NewInterfaceTrafficStatClient(c.config)
 	c.Ipv6TrafficStat = NewIpv6TrafficStatClient(c.config)
 	c.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(c.config)
 	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
 	c.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(c.config)
-	c.NetInterface = NewNetInterfaceClient(c.config)
-	c.WanInterface = NewWanInterfaceClient(c.config)
 }
 
 type (
@@ -165,14 +157,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                      ctx,
 		config:                   cfg,
 		Account:                  NewAccountClient(cfg),
-		InterfaceStatusCheck:     NewInterfaceStatusCheckClient(cfg),
+		HomepageWanStat:          NewHomepageWanStatClient(cfg),
 		InterfaceTrafficStat:     NewInterfaceTrafficStatClient(cfg),
 		Ipv6TrafficStat:          NewIpv6TrafficStatClient(cfg),
 		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
-		NetInterface:             NewNetInterfaceClient(cfg),
-		WanInterface:             NewWanInterfaceClient(cfg),
 	}, nil
 }
 
@@ -193,14 +183,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                      ctx,
 		config:                   cfg,
 		Account:                  NewAccountClient(cfg),
-		InterfaceStatusCheck:     NewInterfaceStatusCheckClient(cfg),
+		HomepageWanStat:          NewHomepageWanStatClient(cfg),
 		InterfaceTrafficStat:     NewInterfaceTrafficStatClient(cfg),
 		Ipv6TrafficStat:          NewIpv6TrafficStatClient(cfg),
 		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
-		NetInterface:             NewNetInterfaceClient(cfg),
-		WanInterface:             NewWanInterfaceClient(cfg),
 	}, nil
 }
 
@@ -230,9 +218,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Account, c.InterfaceStatusCheck, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
+		c.Account, c.HomepageWanStat, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
 		c.MonitorAppFlowProto3List, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
-		c.NetInterface, c.WanInterface,
 	} {
 		n.Use(hooks...)
 	}
@@ -242,9 +229,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Account, c.InterfaceStatusCheck, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
+		c.Account, c.HomepageWanStat, c.InterfaceTrafficStat, c.Ipv6TrafficStat,
 		c.MonitorAppFlowProto3List, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
-		c.NetInterface, c.WanInterface,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -255,8 +241,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AccountMutation:
 		return c.Account.mutate(ctx, m)
-	case *InterfaceStatusCheckMutation:
-		return c.InterfaceStatusCheck.mutate(ctx, m)
+	case *HomepageWanStatMutation:
+		return c.HomepageWanStat.mutate(ctx, m)
 	case *InterfaceTrafficStatMutation:
 		return c.InterfaceTrafficStat.mutate(ctx, m)
 	case *Ipv6TrafficStatMutation:
@@ -267,10 +253,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MonitorSystemConnNum.mutate(ctx, m)
 	case *MonitorSystemOnTerminalMutation:
 		return c.MonitorSystemOnTerminal.mutate(ctx, m)
-	case *NetInterfaceMutation:
-		return c.NetInterface.mutate(ctx, m)
-	case *WanInterfaceMutation:
-		return c.WanInterface.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -384,15 +366,15 @@ func (c *AccountClient) GetX(ctx context.Context, id uint64) *Account {
 	return obj
 }
 
-// QueryWanInterfaces queries the wan_interfaces edge of a Account.
-func (c *AccountClient) QueryWanInterfaces(_m *Account) *WanInterfaceQuery {
-	query := (&WanInterfaceClient{config: c.config}).Query()
+// QueryHomepageWanStats queries the homepage_wan_stats edge of a Account.
+func (c *AccountClient) QueryHomepageWanStats(_m *Account) *HomepageWanStatQuery {
+	query := (&HomepageWanStatClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(waninterface.Table, waninterface.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.WanInterfacesTable, account.WanInterfacesColumn),
+			sqlgraph.To(homepagewanstat.Table, homepagewanstat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.HomepageWanStatsTable, account.HomepageWanStatsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -505,107 +487,107 @@ func (c *AccountClient) mutate(ctx context.Context, m *AccountMutation) (Value, 
 	}
 }
 
-// InterfaceStatusCheckClient is a client for the InterfaceStatusCheck schema.
-type InterfaceStatusCheckClient struct {
+// HomepageWanStatClient is a client for the HomepageWanStat schema.
+type HomepageWanStatClient struct {
 	config
 }
 
-// NewInterfaceStatusCheckClient returns a client for the InterfaceStatusCheck from the given config.
-func NewInterfaceStatusCheckClient(c config) *InterfaceStatusCheckClient {
-	return &InterfaceStatusCheckClient{config: c}
+// NewHomepageWanStatClient returns a client for the HomepageWanStat from the given config.
+func NewHomepageWanStatClient(c config) *HomepageWanStatClient {
+	return &HomepageWanStatClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `interfacestatuscheck.Hooks(f(g(h())))`.
-func (c *InterfaceStatusCheckClient) Use(hooks ...Hook) {
-	c.hooks.InterfaceStatusCheck = append(c.hooks.InterfaceStatusCheck, hooks...)
+// A call to `Use(f, g, h)` equals to `homepagewanstat.Hooks(f(g(h())))`.
+func (c *HomepageWanStatClient) Use(hooks ...Hook) {
+	c.hooks.HomepageWanStat = append(c.hooks.HomepageWanStat, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `interfacestatuscheck.Intercept(f(g(h())))`.
-func (c *InterfaceStatusCheckClient) Intercept(interceptors ...Interceptor) {
-	c.inters.InterfaceStatusCheck = append(c.inters.InterfaceStatusCheck, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `homepagewanstat.Intercept(f(g(h())))`.
+func (c *HomepageWanStatClient) Intercept(interceptors ...Interceptor) {
+	c.inters.HomepageWanStat = append(c.inters.HomepageWanStat, interceptors...)
 }
 
-// Create returns a builder for creating a InterfaceStatusCheck entity.
-func (c *InterfaceStatusCheckClient) Create() *InterfaceStatusCheckCreate {
-	mutation := newInterfaceStatusCheckMutation(c.config, OpCreate)
-	return &InterfaceStatusCheckCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a HomepageWanStat entity.
+func (c *HomepageWanStatClient) Create() *HomepageWanStatCreate {
+	mutation := newHomepageWanStatMutation(c.config, OpCreate)
+	return &HomepageWanStatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of InterfaceStatusCheck entities.
-func (c *InterfaceStatusCheckClient) CreateBulk(builders ...*InterfaceStatusCheckCreate) *InterfaceStatusCheckCreateBulk {
-	return &InterfaceStatusCheckCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of HomepageWanStat entities.
+func (c *HomepageWanStatClient) CreateBulk(builders ...*HomepageWanStatCreate) *HomepageWanStatCreateBulk {
+	return &HomepageWanStatCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *InterfaceStatusCheckClient) MapCreateBulk(slice any, setFunc func(*InterfaceStatusCheckCreate, int)) *InterfaceStatusCheckCreateBulk {
+func (c *HomepageWanStatClient) MapCreateBulk(slice any, setFunc func(*HomepageWanStatCreate, int)) *HomepageWanStatCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &InterfaceStatusCheckCreateBulk{err: fmt.Errorf("calling to InterfaceStatusCheckClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &HomepageWanStatCreateBulk{err: fmt.Errorf("calling to HomepageWanStatClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*InterfaceStatusCheckCreate, rv.Len())
+	builders := make([]*HomepageWanStatCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &InterfaceStatusCheckCreateBulk{config: c.config, builders: builders}
+	return &HomepageWanStatCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for InterfaceStatusCheck.
-func (c *InterfaceStatusCheckClient) Update() *InterfaceStatusCheckUpdate {
-	mutation := newInterfaceStatusCheckMutation(c.config, OpUpdate)
-	return &InterfaceStatusCheckUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for HomepageWanStat.
+func (c *HomepageWanStatClient) Update() *HomepageWanStatUpdate {
+	mutation := newHomepageWanStatMutation(c.config, OpUpdate)
+	return &HomepageWanStatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *InterfaceStatusCheckClient) UpdateOne(_m *InterfaceStatusCheck) *InterfaceStatusCheckUpdateOne {
-	mutation := newInterfaceStatusCheckMutation(c.config, OpUpdateOne, withInterfaceStatusCheck(_m))
-	return &InterfaceStatusCheckUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *HomepageWanStatClient) UpdateOne(_m *HomepageWanStat) *HomepageWanStatUpdateOne {
+	mutation := newHomepageWanStatMutation(c.config, OpUpdateOne, withHomepageWanStat(_m))
+	return &HomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *InterfaceStatusCheckClient) UpdateOneID(id int) *InterfaceStatusCheckUpdateOne {
-	mutation := newInterfaceStatusCheckMutation(c.config, OpUpdateOne, withInterfaceStatusCheckID(id))
-	return &InterfaceStatusCheckUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *HomepageWanStatClient) UpdateOneID(id uint64) *HomepageWanStatUpdateOne {
+	mutation := newHomepageWanStatMutation(c.config, OpUpdateOne, withHomepageWanStatID(id))
+	return &HomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for InterfaceStatusCheck.
-func (c *InterfaceStatusCheckClient) Delete() *InterfaceStatusCheckDelete {
-	mutation := newInterfaceStatusCheckMutation(c.config, OpDelete)
-	return &InterfaceStatusCheckDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for HomepageWanStat.
+func (c *HomepageWanStatClient) Delete() *HomepageWanStatDelete {
+	mutation := newHomepageWanStatMutation(c.config, OpDelete)
+	return &HomepageWanStatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *InterfaceStatusCheckClient) DeleteOne(_m *InterfaceStatusCheck) *InterfaceStatusCheckDeleteOne {
+func (c *HomepageWanStatClient) DeleteOne(_m *HomepageWanStat) *HomepageWanStatDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *InterfaceStatusCheckClient) DeleteOneID(id int) *InterfaceStatusCheckDeleteOne {
-	builder := c.Delete().Where(interfacestatuscheck.ID(id))
+func (c *HomepageWanStatClient) DeleteOneID(id uint64) *HomepageWanStatDeleteOne {
+	builder := c.Delete().Where(homepagewanstat.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &InterfaceStatusCheckDeleteOne{builder}
+	return &HomepageWanStatDeleteOne{builder}
 }
 
-// Query returns a query builder for InterfaceStatusCheck.
-func (c *InterfaceStatusCheckClient) Query() *InterfaceStatusCheckQuery {
-	return &InterfaceStatusCheckQuery{
+// Query returns a query builder for HomepageWanStat.
+func (c *HomepageWanStatClient) Query() *HomepageWanStatQuery {
+	return &HomepageWanStatQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeInterfaceStatusCheck},
+		ctx:    &QueryContext{Type: TypeHomepageWanStat},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a InterfaceStatusCheck entity by its id.
-func (c *InterfaceStatusCheckClient) Get(ctx context.Context, id int) (*InterfaceStatusCheck, error) {
-	return c.Query().Where(interfacestatuscheck.ID(id)).Only(ctx)
+// Get returns a HomepageWanStat entity by its id.
+func (c *HomepageWanStatClient) Get(ctx context.Context, id uint64) (*HomepageWanStat, error) {
+	return c.Query().Where(homepagewanstat.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *InterfaceStatusCheckClient) GetX(ctx context.Context, id int) *InterfaceStatusCheck {
+func (c *HomepageWanStatClient) GetX(ctx context.Context, id uint64) *HomepageWanStat {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -613,28 +595,44 @@ func (c *InterfaceStatusCheckClient) GetX(ctx context.Context, id int) *Interfac
 	return obj
 }
 
+// QueryAccount queries the account edge of a HomepageWanStat.
+func (c *HomepageWanStatClient) QueryAccount(_m *HomepageWanStat) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(homepagewanstat.Table, homepagewanstat.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, homepagewanstat.AccountTable, homepagewanstat.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
-func (c *InterfaceStatusCheckClient) Hooks() []Hook {
-	return c.hooks.InterfaceStatusCheck
+func (c *HomepageWanStatClient) Hooks() []Hook {
+	return c.hooks.HomepageWanStat
 }
 
 // Interceptors returns the client interceptors.
-func (c *InterfaceStatusCheckClient) Interceptors() []Interceptor {
-	return c.inters.InterfaceStatusCheck
+func (c *HomepageWanStatClient) Interceptors() []Interceptor {
+	return c.inters.HomepageWanStat
 }
 
-func (c *InterfaceStatusCheckClient) mutate(ctx context.Context, m *InterfaceStatusCheckMutation) (Value, error) {
+func (c *HomepageWanStatClient) mutate(ctx context.Context, m *HomepageWanStatMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&InterfaceStatusCheckCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&HomepageWanStatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&InterfaceStatusCheckUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&HomepageWanStatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&InterfaceStatusCheckUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&HomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&InterfaceStatusCheckDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&HomepageWanStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown InterfaceStatusCheck mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown HomepageWanStat mutation op: %q", m.Op())
 	}
 }
 
@@ -1383,299 +1381,17 @@ func (c *MonitorSystemOnTerminalClient) mutate(ctx context.Context, m *MonitorSy
 	}
 }
 
-// NetInterfaceClient is a client for the NetInterface schema.
-type NetInterfaceClient struct {
-	config
-}
-
-// NewNetInterfaceClient returns a client for the NetInterface from the given config.
-func NewNetInterfaceClient(c config) *NetInterfaceClient {
-	return &NetInterfaceClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `netinterface.Hooks(f(g(h())))`.
-func (c *NetInterfaceClient) Use(hooks ...Hook) {
-	c.hooks.NetInterface = append(c.hooks.NetInterface, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `netinterface.Intercept(f(g(h())))`.
-func (c *NetInterfaceClient) Intercept(interceptors ...Interceptor) {
-	c.inters.NetInterface = append(c.inters.NetInterface, interceptors...)
-}
-
-// Create returns a builder for creating a NetInterface entity.
-func (c *NetInterfaceClient) Create() *NetInterfaceCreate {
-	mutation := newNetInterfaceMutation(c.config, OpCreate)
-	return &NetInterfaceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of NetInterface entities.
-func (c *NetInterfaceClient) CreateBulk(builders ...*NetInterfaceCreate) *NetInterfaceCreateBulk {
-	return &NetInterfaceCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *NetInterfaceClient) MapCreateBulk(slice any, setFunc func(*NetInterfaceCreate, int)) *NetInterfaceCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &NetInterfaceCreateBulk{err: fmt.Errorf("calling to NetInterfaceClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*NetInterfaceCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &NetInterfaceCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for NetInterface.
-func (c *NetInterfaceClient) Update() *NetInterfaceUpdate {
-	mutation := newNetInterfaceMutation(c.config, OpUpdate)
-	return &NetInterfaceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *NetInterfaceClient) UpdateOne(_m *NetInterface) *NetInterfaceUpdateOne {
-	mutation := newNetInterfaceMutation(c.config, OpUpdateOne, withNetInterface(_m))
-	return &NetInterfaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *NetInterfaceClient) UpdateOneID(id int) *NetInterfaceUpdateOne {
-	mutation := newNetInterfaceMutation(c.config, OpUpdateOne, withNetInterfaceID(id))
-	return &NetInterfaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for NetInterface.
-func (c *NetInterfaceClient) Delete() *NetInterfaceDelete {
-	mutation := newNetInterfaceMutation(c.config, OpDelete)
-	return &NetInterfaceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *NetInterfaceClient) DeleteOne(_m *NetInterface) *NetInterfaceDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *NetInterfaceClient) DeleteOneID(id int) *NetInterfaceDeleteOne {
-	builder := c.Delete().Where(netinterface.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &NetInterfaceDeleteOne{builder}
-}
-
-// Query returns a query builder for NetInterface.
-func (c *NetInterfaceClient) Query() *NetInterfaceQuery {
-	return &NetInterfaceQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeNetInterface},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a NetInterface entity by its id.
-func (c *NetInterfaceClient) Get(ctx context.Context, id int) (*NetInterface, error) {
-	return c.Query().Where(netinterface.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *NetInterfaceClient) GetX(ctx context.Context, id int) *NetInterface {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *NetInterfaceClient) Hooks() []Hook {
-	return c.hooks.NetInterface
-}
-
-// Interceptors returns the client interceptors.
-func (c *NetInterfaceClient) Interceptors() []Interceptor {
-	return c.inters.NetInterface
-}
-
-func (c *NetInterfaceClient) mutate(ctx context.Context, m *NetInterfaceMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&NetInterfaceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&NetInterfaceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&NetInterfaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&NetInterfaceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown NetInterface mutation op: %q", m.Op())
-	}
-}
-
-// WanInterfaceClient is a client for the WanInterface schema.
-type WanInterfaceClient struct {
-	config
-}
-
-// NewWanInterfaceClient returns a client for the WanInterface from the given config.
-func NewWanInterfaceClient(c config) *WanInterfaceClient {
-	return &WanInterfaceClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `waninterface.Hooks(f(g(h())))`.
-func (c *WanInterfaceClient) Use(hooks ...Hook) {
-	c.hooks.WanInterface = append(c.hooks.WanInterface, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `waninterface.Intercept(f(g(h())))`.
-func (c *WanInterfaceClient) Intercept(interceptors ...Interceptor) {
-	c.inters.WanInterface = append(c.inters.WanInterface, interceptors...)
-}
-
-// Create returns a builder for creating a WanInterface entity.
-func (c *WanInterfaceClient) Create() *WanInterfaceCreate {
-	mutation := newWanInterfaceMutation(c.config, OpCreate)
-	return &WanInterfaceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of WanInterface entities.
-func (c *WanInterfaceClient) CreateBulk(builders ...*WanInterfaceCreate) *WanInterfaceCreateBulk {
-	return &WanInterfaceCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *WanInterfaceClient) MapCreateBulk(slice any, setFunc func(*WanInterfaceCreate, int)) *WanInterfaceCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &WanInterfaceCreateBulk{err: fmt.Errorf("calling to WanInterfaceClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*WanInterfaceCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &WanInterfaceCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for WanInterface.
-func (c *WanInterfaceClient) Update() *WanInterfaceUpdate {
-	mutation := newWanInterfaceMutation(c.config, OpUpdate)
-	return &WanInterfaceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *WanInterfaceClient) UpdateOne(_m *WanInterface) *WanInterfaceUpdateOne {
-	mutation := newWanInterfaceMutation(c.config, OpUpdateOne, withWanInterface(_m))
-	return &WanInterfaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *WanInterfaceClient) UpdateOneID(id uint64) *WanInterfaceUpdateOne {
-	mutation := newWanInterfaceMutation(c.config, OpUpdateOne, withWanInterfaceID(id))
-	return &WanInterfaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for WanInterface.
-func (c *WanInterfaceClient) Delete() *WanInterfaceDelete {
-	mutation := newWanInterfaceMutation(c.config, OpDelete)
-	return &WanInterfaceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *WanInterfaceClient) DeleteOne(_m *WanInterface) *WanInterfaceDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *WanInterfaceClient) DeleteOneID(id uint64) *WanInterfaceDeleteOne {
-	builder := c.Delete().Where(waninterface.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &WanInterfaceDeleteOne{builder}
-}
-
-// Query returns a query builder for WanInterface.
-func (c *WanInterfaceClient) Query() *WanInterfaceQuery {
-	return &WanInterfaceQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeWanInterface},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a WanInterface entity by its id.
-func (c *WanInterfaceClient) Get(ctx context.Context, id uint64) (*WanInterface, error) {
-	return c.Query().Where(waninterface.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *WanInterfaceClient) GetX(ctx context.Context, id uint64) *WanInterface {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryAccount queries the account edge of a WanInterface.
-func (c *WanInterfaceClient) QueryAccount(_m *WanInterface) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(waninterface.Table, waninterface.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, waninterface.AccountTable, waninterface.AccountColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *WanInterfaceClient) Hooks() []Hook {
-	return c.hooks.WanInterface
-}
-
-// Interceptors returns the client interceptors.
-func (c *WanInterfaceClient) Interceptors() []Interceptor {
-	return c.inters.WanInterface
-}
-
-func (c *WanInterfaceClient) mutate(ctx context.Context, m *WanInterfaceMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&WanInterfaceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&WanInterfaceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&WanInterfaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&WanInterfaceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown WanInterface mutation op: %q", m.Op())
-	}
-}
-
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, InterfaceStatusCheck, InterfaceTrafficStat, Ipv6TrafficStat,
-		MonitorAppFlowProto3List, MonitorSystemConnNum, MonitorSystemOnTerminal,
-		NetInterface, WanInterface []ent.Hook
+		Account, HomepageWanStat, InterfaceTrafficStat, Ipv6TrafficStat,
+		MonitorAppFlowProto3List, MonitorSystemConnNum,
+		MonitorSystemOnTerminal []ent.Hook
 	}
 	inters struct {
-		Account, InterfaceStatusCheck, InterfaceTrafficStat, Ipv6TrafficStat,
-		MonitorAppFlowProto3List, MonitorSystemConnNum, MonitorSystemOnTerminal,
-		NetInterface, WanInterface []ent.Interceptor
+		Account, HomepageWanStat, InterfaceTrafficStat, Ipv6TrafficStat,
+		MonitorAppFlowProto3List, MonitorSystemConnNum,
+		MonitorSystemOnTerminal []ent.Interceptor
 	}
 )
 

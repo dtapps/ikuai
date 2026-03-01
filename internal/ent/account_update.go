@@ -7,13 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
-	"ikuai/internal/ent/waninterface"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -110,19 +110,19 @@ func (_u *AccountUpdate) ClearRemark() *AccountUpdate {
 	return _u
 }
 
-// AddWanInterfaceIDs adds the "wan_interfaces" edge to the WanInterface entity by IDs.
-func (_u *AccountUpdate) AddWanInterfaceIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.AddWanInterfaceIDs(ids...)
+// AddHomepageWanStatIDs adds the "homepage_wan_stats" edge to the HomepageWanStat entity by IDs.
+func (_u *AccountUpdate) AddHomepageWanStatIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddHomepageWanStatIDs(ids...)
 	return _u
 }
 
-// AddWanInterfaces adds the "wan_interfaces" edges to the WanInterface entity.
-func (_u *AccountUpdate) AddWanInterfaces(v ...*WanInterface) *AccountUpdate {
+// AddHomepageWanStats adds the "homepage_wan_stats" edges to the HomepageWanStat entity.
+func (_u *AccountUpdate) AddHomepageWanStats(v ...*HomepageWanStat) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddWanInterfaceIDs(ids...)
+	return _u.AddHomepageWanStatIDs(ids...)
 }
 
 // AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
@@ -205,25 +205,25 @@ func (_u *AccountUpdate) Mutation() *AccountMutation {
 	return _u.mutation
 }
 
-// ClearWanInterfaces clears all "wan_interfaces" edges to the WanInterface entity.
-func (_u *AccountUpdate) ClearWanInterfaces() *AccountUpdate {
-	_u.mutation.ClearWanInterfaces()
+// ClearHomepageWanStats clears all "homepage_wan_stats" edges to the HomepageWanStat entity.
+func (_u *AccountUpdate) ClearHomepageWanStats() *AccountUpdate {
+	_u.mutation.ClearHomepageWanStats()
 	return _u
 }
 
-// RemoveWanInterfaceIDs removes the "wan_interfaces" edge to WanInterface entities by IDs.
-func (_u *AccountUpdate) RemoveWanInterfaceIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.RemoveWanInterfaceIDs(ids...)
+// RemoveHomepageWanStatIDs removes the "homepage_wan_stats" edge to HomepageWanStat entities by IDs.
+func (_u *AccountUpdate) RemoveHomepageWanStatIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveHomepageWanStatIDs(ids...)
 	return _u
 }
 
-// RemoveWanInterfaces removes "wan_interfaces" edges to WanInterface entities.
-func (_u *AccountUpdate) RemoveWanInterfaces(v ...*WanInterface) *AccountUpdate {
+// RemoveHomepageWanStats removes "homepage_wan_stats" edges to HomepageWanStat entities.
+func (_u *AccountUpdate) RemoveHomepageWanStats(v ...*HomepageWanStat) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveWanInterfaceIDs(ids...)
+	return _u.RemoveHomepageWanStatIDs(ids...)
 }
 
 // ClearInterfaceTrafficStats clears all "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
@@ -436,28 +436,28 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.RemarkCleared() {
 		_spec.ClearField(account.FieldRemark, field.TypeString)
 	}
-	if _u.mutation.WanInterfacesCleared() {
+	if _u.mutation.HomepageWanStatsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedWanInterfacesIDs(); len(nodes) > 0 && !_u.mutation.WanInterfacesCleared() {
+	if nodes := _u.mutation.RemovedHomepageWanStatsIDs(); len(nodes) > 0 && !_u.mutation.HomepageWanStatsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -465,15 +465,15 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.WanInterfacesIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.HomepageWanStatsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -804,19 +804,19 @@ func (_u *AccountUpdateOne) ClearRemark() *AccountUpdateOne {
 	return _u
 }
 
-// AddWanInterfaceIDs adds the "wan_interfaces" edge to the WanInterface entity by IDs.
-func (_u *AccountUpdateOne) AddWanInterfaceIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.AddWanInterfaceIDs(ids...)
+// AddHomepageWanStatIDs adds the "homepage_wan_stats" edge to the HomepageWanStat entity by IDs.
+func (_u *AccountUpdateOne) AddHomepageWanStatIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddHomepageWanStatIDs(ids...)
 	return _u
 }
 
-// AddWanInterfaces adds the "wan_interfaces" edges to the WanInterface entity.
-func (_u *AccountUpdateOne) AddWanInterfaces(v ...*WanInterface) *AccountUpdateOne {
+// AddHomepageWanStats adds the "homepage_wan_stats" edges to the HomepageWanStat entity.
+func (_u *AccountUpdateOne) AddHomepageWanStats(v ...*HomepageWanStat) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddWanInterfaceIDs(ids...)
+	return _u.AddHomepageWanStatIDs(ids...)
 }
 
 // AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
@@ -899,25 +899,25 @@ func (_u *AccountUpdateOne) Mutation() *AccountMutation {
 	return _u.mutation
 }
 
-// ClearWanInterfaces clears all "wan_interfaces" edges to the WanInterface entity.
-func (_u *AccountUpdateOne) ClearWanInterfaces() *AccountUpdateOne {
-	_u.mutation.ClearWanInterfaces()
+// ClearHomepageWanStats clears all "homepage_wan_stats" edges to the HomepageWanStat entity.
+func (_u *AccountUpdateOne) ClearHomepageWanStats() *AccountUpdateOne {
+	_u.mutation.ClearHomepageWanStats()
 	return _u
 }
 
-// RemoveWanInterfaceIDs removes the "wan_interfaces" edge to WanInterface entities by IDs.
-func (_u *AccountUpdateOne) RemoveWanInterfaceIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.RemoveWanInterfaceIDs(ids...)
+// RemoveHomepageWanStatIDs removes the "homepage_wan_stats" edge to HomepageWanStat entities by IDs.
+func (_u *AccountUpdateOne) RemoveHomepageWanStatIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveHomepageWanStatIDs(ids...)
 	return _u
 }
 
-// RemoveWanInterfaces removes "wan_interfaces" edges to WanInterface entities.
-func (_u *AccountUpdateOne) RemoveWanInterfaces(v ...*WanInterface) *AccountUpdateOne {
+// RemoveHomepageWanStats removes "homepage_wan_stats" edges to HomepageWanStat entities.
+func (_u *AccountUpdateOne) RemoveHomepageWanStats(v ...*HomepageWanStat) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveWanInterfaceIDs(ids...)
+	return _u.RemoveHomepageWanStatIDs(ids...)
 }
 
 // ClearInterfaceTrafficStats clears all "interface_traffic_stats" edges to the InterfaceTrafficStat entity.
@@ -1160,28 +1160,28 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 	if _u.mutation.RemarkCleared() {
 		_spec.ClearField(account.FieldRemark, field.TypeString)
 	}
-	if _u.mutation.WanInterfacesCleared() {
+	if _u.mutation.HomepageWanStatsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedWanInterfacesIDs(); len(nodes) > 0 && !_u.mutation.WanInterfacesCleared() {
+	if nodes := _u.mutation.RemovedHomepageWanStatsIDs(); len(nodes) > 0 && !_u.mutation.HomepageWanStatsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1189,15 +1189,15 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.WanInterfacesIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.HomepageWanStatsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

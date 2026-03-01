@@ -3,12 +3,12 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/waninterface"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 	"log/slog"
@@ -52,7 +52,7 @@ func StartSync(ctx context.Context) (err error) {
 			}
 
 			// 记录WAN接口
-			err = RecordWanInterface(egCtx, account, ikuaiClient)
+			err = RecordHomepageWanStat(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -93,7 +93,7 @@ func StartSync(ctx context.Context) (err error) {
 }
 
 // 记录WAN接口
-func RecordWanInterface(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	// 获取WAN列表
 	wanList, err := ikuaiClient.GetWANList(ctx)
@@ -113,16 +113,16 @@ func RecordWanInterface(ctx context.Context, account *ent.Account, ikuaiClient *
 			return err
 		}
 
-		// 查询WAN接口
-		wanInterface, err := account.QueryWanInterfaces().
-			Where(waninterface.InterfaceEQ(wanInfo.WanStat.Interface)).
+		// 查询
+		first, err := account.QueryHomepageWanStats().
+			Where(homepagewanstat.InterfaceEQ(wanInfo.WanStat.Interface)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
 				return err
 			}
 			// 创建WAN接口
-			err = global.GvaEntDb.WanInterface.Create().
+			err = global.GvaEntDb.HomepageWanStat.Create().
 				SetAccountID(account.ID).
 				SetInterface(wanInfo.WanStat.Interface).
 				SetParentInterface(wanInfo.WanStat.ParentInterface).
@@ -143,7 +143,7 @@ func RecordWanInterface(ctx context.Context, account *ent.Account, ikuaiClient *
 		} else {
 
 			// 处理 Total 累计值
-			persistedTotal := wanInterface.Total
+			persistedTotal := first.Total
 			currentTotal := wanInfo.WanStat.Total
 
 			var newTotal int64
@@ -161,7 +161,7 @@ func RecordWanInterface(ctx context.Context, account *ent.Account, ikuaiClient *
 			}
 
 			// 更新WAN接口
-			err = global.GvaEntDb.WanInterface.UpdateOne(wanInterface).
+			err = global.GvaEntDb.HomepageWanStat.UpdateOne(first).
 				SetParentInterface(wanInfo.WanStat.ParentInterface).
 				SetIPAddr(wanInfo.WanStat.IpAddr).
 				SetGateway(wanInfo.WanStat.Gateway).

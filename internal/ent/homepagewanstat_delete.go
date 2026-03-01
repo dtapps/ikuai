@@ -4,34 +4,34 @@ package ent
 
 import (
 	"context"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/predicate"
-	"ikuai/internal/ent/waninterface"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
 
-// WanInterfaceDelete is the builder for deleting a WanInterface entity.
-type WanInterfaceDelete struct {
+// HomepageWanStatDelete is the builder for deleting a HomepageWanStat entity.
+type HomepageWanStatDelete struct {
 	config
 	hooks    []Hook
-	mutation *WanInterfaceMutation
+	mutation *HomepageWanStatMutation
 }
 
-// Where appends a list predicates to the WanInterfaceDelete builder.
-func (_d *WanInterfaceDelete) Where(ps ...predicate.WanInterface) *WanInterfaceDelete {
+// Where appends a list predicates to the HomepageWanStatDelete builder.
+func (_d *HomepageWanStatDelete) Where(ps ...predicate.HomepageWanStat) *HomepageWanStatDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *WanInterfaceDelete) Exec(ctx context.Context) (int, error) {
+func (_d *HomepageWanStatDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *WanInterfaceDelete) ExecX(ctx context.Context) int {
+func (_d *HomepageWanStatDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *WanInterfaceDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *WanInterfaceDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(waninterface.Table, sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64))
+func (_d *HomepageWanStatDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(homepagewanstat.Table, sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *WanInterfaceDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// WanInterfaceDeleteOne is the builder for deleting a single WanInterface entity.
-type WanInterfaceDeleteOne struct {
-	_d *WanInterfaceDelete
+// HomepageWanStatDeleteOne is the builder for deleting a single HomepageWanStat entity.
+type HomepageWanStatDeleteOne struct {
+	_d *HomepageWanStatDelete
 }
 
-// Where appends a list predicates to the WanInterfaceDelete builder.
-func (_d *WanInterfaceDeleteOne) Where(ps ...predicate.WanInterface) *WanInterfaceDeleteOne {
+// Where appends a list predicates to the HomepageWanStatDelete builder.
+func (_d *HomepageWanStatDeleteOne) Where(ps ...predicate.HomepageWanStat) *HomepageWanStatDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *WanInterfaceDeleteOne) Exec(ctx context.Context) error {
+func (_d *HomepageWanStatDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{waninterface.Label}
+		return &NotFoundError{homepagewanstat.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *WanInterfaceDeleteOne) ExecX(ctx context.Context) {
+func (_d *HomepageWanStatDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

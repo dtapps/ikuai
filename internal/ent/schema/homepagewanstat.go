@@ -10,29 +10,29 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// WanInterface holds the schema definition for the WanInterface entity.
-type WanInterface struct {
+// HomepageWanStat holds the schema definition for the HomepageWanStat entity.
+type HomepageWanStat struct {
 	ent.Schema
 }
 
-// Annotations of the WanInterface.
-func (WanInterface) Annotations() []schema.Annotation {
+// Annotations of the HomepageWanStat.
+func (HomepageWanStat) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "wan_interface"},
+		entsql.Annotation{Table: "homepage_wan_stat"},
 		schema.Comment("WAN 接口"),
 		entsql.WithComments(true),
 	}
 }
 
-// Mixin of the WanInterface.
-func (WanInterface) Mixin() []ent.Mixin {
+// Mixin of the HomepageWanStat.
+func (HomepageWanStat) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		schemamixin.AtMixin{},
 	}
 }
 
-// Fields of the WanInterface.
-func (WanInterface) Fields() []ent.Field {
+// Fields of the HomepageWanStat.
+func (HomepageWanStat) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("id").
 			StorageKey("id"). // 用 id 覆盖 框架的 id
@@ -97,12 +97,12 @@ func (WanInterface) Fields() []ent.Field {
 	}
 }
 
-// Edges of the WanInterface.
-func (WanInterface) Edges() []ent.Edge {
+// Edges of the HomepageWanStat.
+func (HomepageWanStat) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> WanInterface
+		// 一对多 Account -> HomepageWanStat
 		edge.From("account", Account.Type).
-			Ref("wan_interfaces").
+			Ref("homepage_wan_stats").
 			Field("account_id").
 			Unique().
 			Required().
@@ -112,7 +112,7 @@ func (WanInterface) Edges() []ent.Edge {
 	}
 }
 
-// Indexes of the WanInterface.
-func (WanInterface) Indexes() []ent.Index {
+// Indexes of the HomepageWanStat.
+func (HomepageWanStat) Indexes() []ent.Index {
 	return []ent.Index{}
 }

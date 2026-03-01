@@ -7,12 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/interfacetrafficstat"
 	"ikuai/internal/ent/ipv6trafficstat"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/waninterface"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -108,19 +108,19 @@ func (_c *AccountCreate) SetID(v uint64) *AccountCreate {
 	return _c
 }
 
-// AddWanInterfaceIDs adds the "wan_interfaces" edge to the WanInterface entity by IDs.
-func (_c *AccountCreate) AddWanInterfaceIDs(ids ...uint64) *AccountCreate {
-	_c.mutation.AddWanInterfaceIDs(ids...)
+// AddHomepageWanStatIDs adds the "homepage_wan_stats" edge to the HomepageWanStat entity by IDs.
+func (_c *AccountCreate) AddHomepageWanStatIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddHomepageWanStatIDs(ids...)
 	return _c
 }
 
-// AddWanInterfaces adds the "wan_interfaces" edges to the WanInterface entity.
-func (_c *AccountCreate) AddWanInterfaces(v ...*WanInterface) *AccountCreate {
+// AddHomepageWanStats adds the "homepage_wan_stats" edges to the HomepageWanStat entity.
+func (_c *AccountCreate) AddHomepageWanStats(v ...*HomepageWanStat) *AccountCreate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddWanInterfaceIDs(ids...)
+	return _c.AddHomepageWanStatIDs(ids...)
 }
 
 // AddInterfaceTrafficStatIDs adds the "interface_traffic_stats" edge to the InterfaceTrafficStat entity by IDs.
@@ -358,15 +358,15 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 		_spec.SetField(account.FieldRemark, field.TypeString, value)
 		_node.Remark = value
 	}
-	if nodes := _c.mutation.WanInterfacesIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.HomepageWanStatsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.WanInterfacesTable,
-			Columns: []string{account.WanInterfacesColumn},
+			Table:   account.HomepageWanStatsTable,
+			Columns: []string{account.HomepageWanStatsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(waninterface.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(homepagewanstat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

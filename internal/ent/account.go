@@ -41,7 +41,7 @@ type Account struct {
 // AccountEdges holds the relations/edges for other nodes in the graph.
 type AccountEdges struct {
 	// 关联的WAN接口
-	WanInterfaces []*WanInterface `json:"wan_interfaces,omitempty"`
+	HomepageWanStats []*HomepageWanStat `json:"homepage_wan_stats,omitempty"`
 	// 关联的接口流量统计
 	InterfaceTrafficStats []*InterfaceTrafficStat `json:"interface_traffic_stats,omitempty"`
 	// 关联的IPv6流量统计
@@ -55,7 +55,7 @@ type AccountEdges struct {
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes                    [6]bool
-	namedWanInterfaces             map[string][]*WanInterface
+	namedHomepageWanStats          map[string][]*HomepageWanStat
 	namedInterfaceTrafficStats     map[string][]*InterfaceTrafficStat
 	namedIpv6TrafficStats          map[string][]*Ipv6TrafficStat
 	namedMonitorSystemConnNums     map[string][]*MonitorSystemConnNum
@@ -63,13 +63,13 @@ type AccountEdges struct {
 	namedMonitorAppFlowProto3Lists map[string][]*MonitorAppFlowProto3List
 }
 
-// WanInterfacesOrErr returns the WanInterfaces value or an error if the edge
+// HomepageWanStatsOrErr returns the HomepageWanStats value or an error if the edge
 // was not loaded in eager-loading.
-func (e AccountEdges) WanInterfacesOrErr() ([]*WanInterface, error) {
+func (e AccountEdges) HomepageWanStatsOrErr() ([]*HomepageWanStat, error) {
 	if e.loadedTypes[0] {
-		return e.WanInterfaces, nil
+		return e.HomepageWanStats, nil
 	}
-	return nil, &NotLoadedError{edge: "wan_interfaces"}
+	return nil, &NotLoadedError{edge: "homepage_wan_stats"}
 }
 
 // InterfaceTrafficStatsOrErr returns the InterfaceTrafficStats value or an error if the edge
@@ -204,9 +204,9 @@ func (_m *Account) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryWanInterfaces queries the "wan_interfaces" edge of the Account entity.
-func (_m *Account) QueryWanInterfaces() *WanInterfaceQuery {
-	return NewAccountClient(_m.config).QueryWanInterfaces(_m)
+// QueryHomepageWanStats queries the "homepage_wan_stats" edge of the Account entity.
+func (_m *Account) QueryHomepageWanStats() *HomepageWanStatQuery {
+	return NewAccountClient(_m.config).QueryHomepageWanStats(_m)
 }
 
 // QueryInterfaceTrafficStats queries the "interface_traffic_stats" edge of the Account entity.
@@ -280,27 +280,27 @@ func (_m *Account) String() string {
 	return builder.String()
 }
 
-// NamedWanInterfaces returns the WanInterfaces named value or an error if the edge was not
+// NamedHomepageWanStats returns the HomepageWanStats named value or an error if the edge was not
 // loaded in eager-loading with this name.
-func (_m *Account) NamedWanInterfaces(name string) ([]*WanInterface, error) {
-	if _m.Edges.namedWanInterfaces == nil {
+func (_m *Account) NamedHomepageWanStats(name string) ([]*HomepageWanStat, error) {
+	if _m.Edges.namedHomepageWanStats == nil {
 		return nil, &NotLoadedError{edge: name}
 	}
-	nodes, ok := _m.Edges.namedWanInterfaces[name]
+	nodes, ok := _m.Edges.namedHomepageWanStats[name]
 	if !ok {
 		return nil, &NotLoadedError{edge: name}
 	}
 	return nodes, nil
 }
 
-func (_m *Account) appendNamedWanInterfaces(name string, edges ...*WanInterface) {
-	if _m.Edges.namedWanInterfaces == nil {
-		_m.Edges.namedWanInterfaces = make(map[string][]*WanInterface)
+func (_m *Account) appendNamedHomepageWanStats(name string, edges ...*HomepageWanStat) {
+	if _m.Edges.namedHomepageWanStats == nil {
+		_m.Edges.namedHomepageWanStats = make(map[string][]*HomepageWanStat)
 	}
 	if len(edges) == 0 {
-		_m.Edges.namedWanInterfaces[name] = []*WanInterface{}
+		_m.Edges.namedHomepageWanStats[name] = []*HomepageWanStat{}
 	} else {
-		_m.Edges.namedWanInterfaces[name] = append(_m.Edges.namedWanInterfaces[name], edges...)
+		_m.Edges.namedHomepageWanStats[name] = append(_m.Edges.namedHomepageWanStats[name], edges...)
 	}
 }
 
