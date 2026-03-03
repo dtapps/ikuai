@@ -71,37 +71,17 @@
             BACKEND_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
             BACKEND_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:latest" # latest镜像地址
 
-            REPORTER_IMAGE_NAME="${CNB_REPO_SLUG_LOWERCASE}/reporter"  # 镜像名
-            REPORTER_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${REPORTER_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
-            REPORTER_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${REPORTER_IMAGE_NAME}:latest" # latest镜像地址
-
-            FORWARDER_IMAGE_NAME="${CNB_REPO_SLUG_LOWERCASE}/forwarder"  # 镜像名
-            FORWARDER_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${FORWARDER_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
-            FORWARDER_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${FORWARDER_IMAGE_NAME}:latest" # latest镜像地址
-
             # 4. 构建 Docker 镜像
-            echo "构建 Docker 镜像: ${BACKEND_DOCKER_IMAGE_FULL} ${BACKEND_DOCKER_IMAGE_LATEST} ${REPORTER_DOCKER_IMAGE_FULL} ${REPORTER_DOCKER_IMAGE_LATEST} ${FORWARDER_DOCKER_IMAGE_FULL} ${FORWARDER_DOCKER_IMAGE_LATEST}"
+            echo "构建 Docker 镜像: ${BACKEND_DOCKER_IMAGE_FULL} ${BACKEND_DOCKER_IMAGE_LATEST}"
             docker build \
               -f "./cmd/backend/Dockerfile" \
               -t "${BACKEND_DOCKER_IMAGE_FULL}" \
               -t "${BACKEND_DOCKER_IMAGE_LATEST}" .
-            docker build \
-              -f "./cmd/reporter/Dockerfile" \
-              -t "${REPORTER_DOCKER_IMAGE_FULL}" \
-              -t "${REPORTER_DOCKER_IMAGE_LATEST}" .
-            docker build \
-              -f "./cmd/forwarder/Dockerfile" \
-              -t "${FORWARDER_DOCKER_IMAGE_FULL}" \
-              -t "${FORWARDER_DOCKER_IMAGE_LATEST}" .
 
             # 5. 推送 Docker 镜像
-            echo "推送 Docker 镜像: ${BACKEND_DOCKER_IMAGE_FULL} ${BACKEND_DOCKER_IMAGE_LATEST} ${REPORTER_DOCKER_IMAGE_FULL} ${REPORTER_DOCKER_IMAGE_LATEST} ${FORWARDER_DOCKER_IMAGE_FULL} ${FORWARDER_DOCKER_IMAGE_LATEST}"
+            echo "推送 Docker 镜像: ${BACKEND_DOCKER_IMAGE_FULL} ${BACKEND_DOCKER_IMAGE_LATEST}"
             docker push "${BACKEND_DOCKER_IMAGE_FULL}"
             docker push "${BACKEND_DOCKER_IMAGE_LATEST}"
-            docker push "${REPORTER_DOCKER_IMAGE_FULL}"
-            docker push "${REPORTER_DOCKER_IMAGE_LATEST}"
-            docker push "${FORWARDER_DOCKER_IMAGE_FULL}"
-            docker push "${FORWARDER_DOCKER_IMAGE_LATEST}"
 
             echo "=============================="
             echo "🎉 处理结束 web_trigger_build_docker_image"

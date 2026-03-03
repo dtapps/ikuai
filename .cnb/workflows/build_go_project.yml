@@ -86,8 +86,6 @@
             tag: ${INTERIOR_VERSION}
             attachments:
               - "bin/backend-*"
-              - "bin/reporter-*"
-              - "bin/forwarder-*"
           exports:
             FILES: FILES
 
