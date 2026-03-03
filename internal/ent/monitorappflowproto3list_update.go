@@ -42,6 +42,12 @@ func (_u *MonitorAppFlowProto3ListUpdate) SetNillableAppname(v *string) *Monitor
 	return _u
 }
 
+// ClearAppname clears the value of the "appname" field.
+func (_u *MonitorAppFlowProto3ListUpdate) ClearAppname() *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ClearAppname()
+	return _u
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetProto1Name(v string) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.SetProto1Name(v)
@@ -56,6 +62,12 @@ func (_u *MonitorAppFlowProto3ListUpdate) SetNillableProto1Name(v *string) *Moni
 	return _u
 }
 
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (_u *MonitorAppFlowProto3ListUpdate) ClearProto1Name() *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ClearProto1Name()
+	return _u
+}
+
 // SetProto2Name sets the "proto2_name" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetProto2Name(v string) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.SetProto2Name(v)
@@ -67,6 +79,12 @@ func (_u *MonitorAppFlowProto3ListUpdate) SetNillableProto2Name(v *string) *Moni
 	if v != nil {
 		_u.SetProto2Name(*v)
 	}
+	return _u
+}
+
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (_u *MonitorAppFlowProto3ListUpdate) ClearProto2Name() *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ClearProto2Name()
 	return _u
 }
 
@@ -287,14 +305,32 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if _u.mutation.AppidCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldAppid, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.Appname(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)
+	}
+	if _u.mutation.AppnameCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldAppname, field.TypeString)
+	}
+	if _u.mutation.Proto1IDCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto1ID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Proto1Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto1Name, field.TypeString, value)
 	}
+	if _u.mutation.Proto1NameCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto1Name, field.TypeString)
+	}
+	if _u.mutation.Proto2IDCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto2ID, field.TypeString)
+	}
 	if value, ok := _u.mutation.Proto2Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto2Name, field.TypeString, value)
+	}
+	if _u.mutation.Proto2NameCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto2Name, field.TypeString)
 	}
 	if value, ok := _u.mutation.ConnCnt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)
@@ -374,6 +410,12 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableAppname(v *string) *Moni
 	return _u
 }
 
+// ClearAppname clears the value of the "appname" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) ClearAppname() *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ClearAppname()
+	return _u
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) SetProto1Name(v string) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.SetProto1Name(v)
@@ -388,6 +430,12 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableProto1Name(v *string) *M
 	return _u
 }
 
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) ClearProto1Name() *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ClearProto1Name()
+	return _u
+}
+
 // SetProto2Name sets the "proto2_name" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) SetProto2Name(v string) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.SetProto2Name(v)
@@ -399,6 +447,12 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableProto2Name(v *string) *M
 	if v != nil {
 		_u.SetProto2Name(*v)
 	}
+	return _u
+}
+
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) ClearProto2Name() *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ClearProto2Name()
 	return _u
 }
 
@@ -649,14 +703,32 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if _u.mutation.AppidCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldAppid, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.Appname(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)
+	}
+	if _u.mutation.AppnameCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldAppname, field.TypeString)
+	}
+	if _u.mutation.Proto1IDCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto1ID, field.TypeString)
 	}
 	if value, ok := _u.mutation.Proto1Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto1Name, field.TypeString, value)
 	}
+	if _u.mutation.Proto1NameCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto1Name, field.TypeString)
+	}
+	if _u.mutation.Proto2IDCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto2ID, field.TypeString)
+	}
 	if value, ok := _u.mutation.Proto2Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto2Name, field.TypeString, value)
+	}
+	if _u.mutation.Proto2NameCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldProto2Name, field.TypeString)
 	}
 	if value, ok := _u.mutation.ConnCnt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)

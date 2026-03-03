@@ -275,6 +275,16 @@ func AppidLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldAppid, v))
 }
 
+// AppidIsNil applies the IsNil predicate on the "appid" field.
+func AppidIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldAppid))
+}
+
+// AppidNotNil applies the NotNil predicate on the "appid" field.
+func AppidNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldAppid))
+}
+
 // AppnameEQ applies the EQ predicate on the "appname" field.
 func AppnameEQ(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldAppname, v))
@@ -328,6 +338,16 @@ func AppnameHasPrefix(v string) predicate.MonitorAppFlowProto3List {
 // AppnameHasSuffix applies the HasSuffix predicate on the "appname" field.
 func AppnameHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldAppname, v))
+}
+
+// AppnameIsNil applies the IsNil predicate on the "appname" field.
+func AppnameIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldAppname))
+}
+
+// AppnameNotNil applies the NotNil predicate on the "appname" field.
+func AppnameNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldAppname))
 }
 
 // AppnameEqualFold applies the EqualFold predicate on the "appname" field.
@@ -395,6 +415,16 @@ func Proto1IDHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto1ID, v))
 }
 
+// Proto1IDIsNil applies the IsNil predicate on the "proto1_id" field.
+func Proto1IDIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto1ID))
+}
+
+// Proto1IDNotNil applies the NotNil predicate on the "proto1_id" field.
+func Proto1IDNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto1ID))
+}
+
 // Proto1IDEqualFold applies the EqualFold predicate on the "proto1_id" field.
 func Proto1IDEqualFold(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEqualFold(FieldProto1ID, v))
@@ -458,6 +488,16 @@ func Proto1NameHasPrefix(v string) predicate.MonitorAppFlowProto3List {
 // Proto1NameHasSuffix applies the HasSuffix predicate on the "proto1_name" field.
 func Proto1NameHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto1Name, v))
+}
+
+// Proto1NameIsNil applies the IsNil predicate on the "proto1_name" field.
+func Proto1NameIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto1Name))
+}
+
+// Proto1NameNotNil applies the NotNil predicate on the "proto1_name" field.
+func Proto1NameNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto1Name))
 }
 
 // Proto1NameEqualFold applies the EqualFold predicate on the "proto1_name" field.
@@ -525,6 +565,16 @@ func Proto2IDHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto2ID, v))
 }
 
+// Proto2IDIsNil applies the IsNil predicate on the "proto2_id" field.
+func Proto2IDIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto2ID))
+}
+
+// Proto2IDNotNil applies the NotNil predicate on the "proto2_id" field.
+func Proto2IDNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto2ID))
+}
+
 // Proto2IDEqualFold applies the EqualFold predicate on the "proto2_id" field.
 func Proto2IDEqualFold(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEqualFold(FieldProto2ID, v))
@@ -588,6 +638,16 @@ func Proto2NameHasPrefix(v string) predicate.MonitorAppFlowProto3List {
 // Proto2NameHasSuffix applies the HasSuffix predicate on the "proto2_name" field.
 func Proto2NameHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto2Name, v))
+}
+
+// Proto2NameIsNil applies the IsNil predicate on the "proto2_name" field.
+func Proto2NameIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto2Name))
+}
+
+// Proto2NameNotNil applies the NotNil predicate on the "proto2_name" field.
+func Proto2NameNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto2Name))
 }
 
 // Proto2NameEqualFold applies the EqualFold predicate on the "proto2_name" field.

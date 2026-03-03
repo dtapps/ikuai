@@ -4045,10 +4045,24 @@ func (m *MonitorAppFlowProto3ListMutation) AddedAppid() (r int64, exists bool) {
 	return *v, true
 }
 
+// ClearAppid clears the value of the "appid" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearAppid() {
+	m.appid = nil
+	m.addappid = nil
+	m.clearedFields[monitorappflowproto3list.FieldAppid] = struct{}{}
+}
+
+// AppidCleared returns if the "appid" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AppidCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldAppid]
+	return ok
+}
+
 // ResetAppid resets all changes to the "appid" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetAppid() {
 	m.appid = nil
 	m.addappid = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldAppid)
 }
 
 // SetAppname sets the "appname" field.
@@ -4082,9 +4096,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldAppname(ctx context.Context) (v st
 	return oldValue.Appname, nil
 }
 
+// ClearAppname clears the value of the "appname" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearAppname() {
+	m.appname = nil
+	m.clearedFields[monitorappflowproto3list.FieldAppname] = struct{}{}
+}
+
+// AppnameCleared returns if the "appname" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AppnameCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldAppname]
+	return ok
+}
+
 // ResetAppname resets all changes to the "appname" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetAppname() {
 	m.appname = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldAppname)
 }
 
 // SetProto1ID sets the "proto1_id" field.
@@ -4118,9 +4145,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto1ID(ctx context.Context) (v s
 	return oldValue.Proto1ID, nil
 }
 
+// ClearProto1ID clears the value of the "proto1_id" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearProto1ID() {
+	m.proto1_id = nil
+	m.clearedFields[monitorappflowproto3list.FieldProto1ID] = struct{}{}
+}
+
+// Proto1IDCleared returns if the "proto1_id" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto1IDCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto1ID]
+	return ok
+}
+
 // ResetProto1ID resets all changes to the "proto1_id" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetProto1ID() {
 	m.proto1_id = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldProto1ID)
 }
 
 // SetProto1Name sets the "proto1_name" field.
@@ -4154,9 +4194,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto1Name(ctx context.Context) (v
 	return oldValue.Proto1Name, nil
 }
 
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearProto1Name() {
+	m.proto1_name = nil
+	m.clearedFields[monitorappflowproto3list.FieldProto1Name] = struct{}{}
+}
+
+// Proto1NameCleared returns if the "proto1_name" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto1NameCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto1Name]
+	return ok
+}
+
 // ResetProto1Name resets all changes to the "proto1_name" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetProto1Name() {
 	m.proto1_name = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldProto1Name)
 }
 
 // SetProto2ID sets the "proto2_id" field.
@@ -4190,9 +4243,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto2ID(ctx context.Context) (v s
 	return oldValue.Proto2ID, nil
 }
 
+// ClearProto2ID clears the value of the "proto2_id" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearProto2ID() {
+	m.proto2_id = nil
+	m.clearedFields[monitorappflowproto3list.FieldProto2ID] = struct{}{}
+}
+
+// Proto2IDCleared returns if the "proto2_id" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto2IDCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto2ID]
+	return ok
+}
+
 // ResetProto2ID resets all changes to the "proto2_id" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetProto2ID() {
 	m.proto2_id = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldProto2ID)
 }
 
 // SetProto2Name sets the "proto2_name" field.
@@ -4226,9 +4292,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto2Name(ctx context.Context) (v
 	return oldValue.Proto2Name, nil
 }
 
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearProto2Name() {
+	m.proto2_name = nil
+	m.clearedFields[monitorappflowproto3list.FieldProto2Name] = struct{}{}
+}
+
+// Proto2NameCleared returns if the "proto2_name" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto2NameCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto2Name]
+	return ok
+}
+
 // ResetProto2Name resets all changes to the "proto2_name" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetProto2Name() {
 	m.proto2_name = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldProto2Name)
 }
 
 // SetConnCnt sets the "conn_cnt" field.
@@ -5063,7 +5142,26 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(monitorappflowproto3list.FieldAppid) {
+		fields = append(fields, monitorappflowproto3list.FieldAppid)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldAppname) {
+		fields = append(fields, monitorappflowproto3list.FieldAppname)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldProto1ID) {
+		fields = append(fields, monitorappflowproto3list.FieldProto1ID)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldProto1Name) {
+		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldProto2ID) {
+		fields = append(fields, monitorappflowproto3list.FieldProto2ID)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldProto2Name) {
+		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -5076,6 +5174,26 @@ func (m *MonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
+	switch name {
+	case monitorappflowproto3list.FieldAppid:
+		m.ClearAppid()
+		return nil
+	case monitorappflowproto3list.FieldAppname:
+		m.ClearAppname()
+		return nil
+	case monitorappflowproto3list.FieldProto1ID:
+		m.ClearProto1ID()
+		return nil
+	case monitorappflowproto3list.FieldProto1Name:
+		m.ClearProto1Name()
+		return nil
+	case monitorappflowproto3list.FieldProto2ID:
+		m.ClearProto2ID()
+		return nil
+	case monitorappflowproto3list.FieldProto2Name:
+		m.ClearProto2Name()
+		return nil
+	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List nullable field %s", name)
 }
 

@@ -63,9 +63,25 @@ func (_c *MonitorAppFlowProto3ListCreate) SetAppid(v int64) *MonitorAppFlowProto
 	return _c
 }
 
+// SetNillableAppid sets the "appid" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableAppid(v *int64) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetAppid(*v)
+	}
+	return _c
+}
+
 // SetAppname sets the "appname" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetAppname(v string) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetAppname(v)
+	return _c
+}
+
+// SetNillableAppname sets the "appname" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableAppname(v *string) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetAppname(*v)
+	}
 	return _c
 }
 
@@ -75,9 +91,25 @@ func (_c *MonitorAppFlowProto3ListCreate) SetProto1ID(v string) *MonitorAppFlowP
 	return _c
 }
 
+// SetNillableProto1ID sets the "proto1_id" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto1ID(v *string) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetProto1ID(*v)
+	}
+	return _c
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetProto1Name(v string) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetProto1Name(v)
+	return _c
+}
+
+// SetNillableProto1Name sets the "proto1_name" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto1Name(v *string) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetProto1Name(*v)
+	}
 	return _c
 }
 
@@ -87,9 +119,25 @@ func (_c *MonitorAppFlowProto3ListCreate) SetProto2ID(v string) *MonitorAppFlowP
 	return _c
 }
 
+// SetNillableProto2ID sets the "proto2_id" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto2ID(v *string) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetProto2ID(*v)
+	}
+	return _c
+}
+
 // SetProto2Name sets the "proto2_name" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetProto2Name(v string) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetProto2Name(v)
+	return _c
+}
+
+// SetNillableProto2Name sets the "proto2_name" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto2Name(v *string) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetProto2Name(*v)
+	}
 	return _c
 }
 
@@ -290,24 +338,6 @@ func (_c *MonitorAppFlowProto3ListCreate) check() error {
 		if err := monitorappflowproto3list.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorAppFlowProto3List.account_id": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.Appid(); !ok {
-		return &ValidationError{Name: "appid", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.appid"`)}
-	}
-	if _, ok := _c.mutation.Appname(); !ok {
-		return &ValidationError{Name: "appname", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.appname"`)}
-	}
-	if _, ok := _c.mutation.Proto1ID(); !ok {
-		return &ValidationError{Name: "proto1_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto1_id"`)}
-	}
-	if _, ok := _c.mutation.Proto1Name(); !ok {
-		return &ValidationError{Name: "proto1_name", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto1_name"`)}
-	}
-	if _, ok := _c.mutation.Proto2ID(); !ok {
-		return &ValidationError{Name: "proto2_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto2_id"`)}
-	}
-	if _, ok := _c.mutation.Proto2Name(); !ok {
-		return &ValidationError{Name: "proto2_name", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto2_name"`)}
 	}
 	if _, ok := _c.mutation.ConnCnt(); !ok {
 		return &ValidationError{Name: "conn_cnt", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.conn_cnt"`)}
@@ -512,6 +542,12 @@ func (u *MonitorAppFlowProto3ListUpsert) UpdateAppname() *MonitorAppFlowProto3Li
 	return u
 }
 
+// ClearAppname clears the value of the "appname" field.
+func (u *MonitorAppFlowProto3ListUpsert) ClearAppname() *MonitorAppFlowProto3ListUpsert {
+	u.SetNull(monitorappflowproto3list.FieldAppname)
+	return u
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (u *MonitorAppFlowProto3ListUpsert) SetProto1Name(v string) *MonitorAppFlowProto3ListUpsert {
 	u.Set(monitorappflowproto3list.FieldProto1Name, v)
@@ -524,6 +560,12 @@ func (u *MonitorAppFlowProto3ListUpsert) UpdateProto1Name() *MonitorAppFlowProto
 	return u
 }
 
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (u *MonitorAppFlowProto3ListUpsert) ClearProto1Name() *MonitorAppFlowProto3ListUpsert {
+	u.SetNull(monitorappflowproto3list.FieldProto1Name)
+	return u
+}
+
 // SetProto2Name sets the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsert) SetProto2Name(v string) *MonitorAppFlowProto3ListUpsert {
 	u.Set(monitorappflowproto3list.FieldProto2Name, v)
@@ -533,6 +575,12 @@ func (u *MonitorAppFlowProto3ListUpsert) SetProto2Name(v string) *MonitorAppFlow
 // UpdateProto2Name sets the "proto2_name" field to the value that was provided on create.
 func (u *MonitorAppFlowProto3ListUpsert) UpdateProto2Name() *MonitorAppFlowProto3ListUpsert {
 	u.SetExcluded(monitorappflowproto3list.FieldProto2Name)
+	return u
+}
+
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (u *MonitorAppFlowProto3ListUpsert) ClearProto2Name() *MonitorAppFlowProto3ListUpsert {
+	u.SetNull(monitorappflowproto3list.FieldProto2Name)
 	return u
 }
 
@@ -742,6 +790,13 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateAppname() *MonitorAppFlowProto
 	})
 }
 
+// ClearAppname clears the value of the "appname" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) ClearAppname() *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.ClearAppname()
+	})
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (u *MonitorAppFlowProto3ListUpsertOne) SetProto1Name(v string) *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -756,6 +811,13 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateProto1Name() *MonitorAppFlowPr
 	})
 }
 
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) ClearProto1Name() *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.ClearProto1Name()
+	})
+}
+
 // SetProto2Name sets the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsertOne) SetProto2Name(v string) *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -767,6 +829,13 @@ func (u *MonitorAppFlowProto3ListUpsertOne) SetProto2Name(v string) *MonitorAppF
 func (u *MonitorAppFlowProto3ListUpsertOne) UpdateProto2Name() *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateProto2Name()
+	})
+}
+
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) ClearProto2Name() *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.ClearProto2Name()
 	})
 }
 
@@ -1163,6 +1232,13 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateAppname() *MonitorAppFlowProt
 	})
 }
 
+// ClearAppname clears the value of the "appname" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) ClearAppname() *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.ClearAppname()
+	})
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (u *MonitorAppFlowProto3ListUpsertBulk) SetProto1Name(v string) *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1177,6 +1253,13 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateProto1Name() *MonitorAppFlowP
 	})
 }
 
+// ClearProto1Name clears the value of the "proto1_name" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) ClearProto1Name() *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.ClearProto1Name()
+	})
+}
+
 // SetProto2Name sets the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsertBulk) SetProto2Name(v string) *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1188,6 +1271,13 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) SetProto2Name(v string) *MonitorApp
 func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateProto2Name() *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateProto2Name()
+	})
+}
+
+// ClearProto2Name clears the value of the "proto2_name" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) ClearProto2Name() *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.ClearProto2Name()
 	})
 }
 

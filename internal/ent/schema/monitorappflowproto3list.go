@@ -48,24 +48,30 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("appid").
+			Optional().
 			Immutable().
 			Comment("应用ID"),
 
 		field.String("appname").
+			Optional().
 			Comment("应用名称"),
 
 		field.String("proto1_id").
+			Optional().
 			Immutable().
 			Comment("协议1ID"),
 
 		field.String("proto1_name").
+			Optional().
 			Comment("协议1名称"),
 
 		field.String("proto2_id").
+			Optional().
 			Immutable().
 			Comment("协议2ID"),
 
 		field.String("proto2_name").
+			Optional().
 			Comment("协议2名称"),
 
 		field.Int64("conn_cnt").
