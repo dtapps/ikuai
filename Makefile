@@ -1,6 +1,25 @@
 
+version:
+	go version
+
+download:
+	go get -u ./...
+
 tidy:
 	go mod tidy
+
+vendor:
+	go mod vendor
+
+mod: 
+	go version
+	go get -u ./...
+	go mod tidy
+	go mod vendor
+
+pnpm_update:
+	cd cmd/$(BINARY_NAME_FRONTEND) && \
+	pnpm update --latest
 
 ent_new:
 	ent new MonitorAppFlowProto3List --target ./internal/ent/schema
