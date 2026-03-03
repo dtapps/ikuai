@@ -48,14 +48,24 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("appid").
+			Immutable().
 			Comment("应用ID"),
 
+		field.String("appname").
+			Comment("应用名称"),
+
+		field.String("proto1_id").
+			Immutable().
+			Comment("协议1ID"),
+
 		field.String("proto1_name").
-			Optional().
 			Comment("协议1名称"),
 
+		field.String("proto2_id").
+			Immutable().
+			Comment("协议2ID"),
+
 		field.String("proto2_name").
-			Optional().
 			Comment("协议2名称"),
 
 		field.Int64("conn_cnt").
@@ -77,6 +87,14 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 		field.Int64("last_raw_down").
 			Default(0).
 			Comment("最新下行"),
+
+		field.Int64("total").
+			Default(0).
+			Comment("累计"),
+
+		field.Int64("last_raw_total").
+			Default(0).
+			Comment("最新累计"),
 	}
 }
 

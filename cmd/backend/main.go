@@ -2,10 +2,13 @@ package main
 
 import (
 	"context"
+	"embed"
 	"fmt"
 	"ikuai/internal/core"
+	"ikuai/internal/gin_server"
 	"ikuai/internal/global"
 	"ikuai/internal/initialize"
+	"ikuai/internal/manager/mixed_manager"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -16,6 +19,9 @@ import (
 
 	"github.com/go-co-op/gocron/v2"
 )
+
+//go:embed templates static
+var embeddedFiles embed.FS
 
 func main() {
 
@@ -48,6 +54,7 @@ func main() {
 	initialize.InitSLog("backend")       // 初始化 日志
 	initialize.InitEntSLog("backend")    // 初始化 ent 日志
 	initialize.InitGocronSLog("backend") // 初始化 gocron 日志
+	initialize.InitGinSLog("backend")    // 初始化 gin 日志
 	initialize.EnsureDefaultSLog()       // 确保日志不为 nil
 
 	initialize.InitEntDb(ctx, global.GvaEntSlog)     // 初始化 业务数据库
@@ -59,6 +66,27 @@ func main() {
 		slog.String("git_commit", global.GitCommit),
 		slog.String("build_time", global.BuildTime),
 	)
+
+	// 创建 Gin 服务
+	ginMgr := gin_server.NewManager(global.GvaGinSlog, gin_server.Config{
+		Debug:   true,
+		Version: global.Version,
+	})
+
+	// 初始化 Gin 资源、路由
+	ginMgr.GetServer()
+	ginMgr.InitResource(ctx, embeddedFiles)
+
+	// 聚合所有路由注册
+	ginMgr.InitRoutes()
+
+	// 启动 混合 服务
+	mixedMgr := mixed_manager.NewMixedServerManager(
+		"0.0.0.0:9999",
+		ginMgr,
+		global.GvaSlog,
+	)
+	go mixedMgr.Run(ctx)
 
 	// 启动 GoCron 调度器
 	initialize.StartGoCron(ctx, global.GvaGocronSlog)
@@ -132,6 +160,17 @@ func gracefulShutdown() {
 		// 创建上下文，设置超时时间为 30 秒
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
+
+		// 创建 Gin 服务
+		ginMgr := gin_server.NewManager(global.GvaGinSlog, gin_server.Config{})
+
+		// 关闭 混合 服务
+		mixedMgr := mixed_manager.NewMixedServerManager(
+			"0.0.0.0:9999",
+			ginMgr,
+			global.GvaSlog,
+		)
+		go mixedMgr.Stop(ctx)
 
 		// 关闭 GoCron 调度器
 		initialize.CloseGoCron(ctx, global.GvaGocronSlog)

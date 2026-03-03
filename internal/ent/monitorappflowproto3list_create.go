@@ -63,31 +63,33 @@ func (_c *MonitorAppFlowProto3ListCreate) SetAppid(v int64) *MonitorAppFlowProto
 	return _c
 }
 
+// SetAppname sets the "appname" field.
+func (_c *MonitorAppFlowProto3ListCreate) SetAppname(v string) *MonitorAppFlowProto3ListCreate {
+	_c.mutation.SetAppname(v)
+	return _c
+}
+
+// SetProto1ID sets the "proto1_id" field.
+func (_c *MonitorAppFlowProto3ListCreate) SetProto1ID(v string) *MonitorAppFlowProto3ListCreate {
+	_c.mutation.SetProto1ID(v)
+	return _c
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetProto1Name(v string) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetProto1Name(v)
 	return _c
 }
 
-// SetNillableProto1Name sets the "proto1_name" field if the given value is not nil.
-func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto1Name(v *string) *MonitorAppFlowProto3ListCreate {
-	if v != nil {
-		_c.SetProto1Name(*v)
-	}
+// SetProto2ID sets the "proto2_id" field.
+func (_c *MonitorAppFlowProto3ListCreate) SetProto2ID(v string) *MonitorAppFlowProto3ListCreate {
+	_c.mutation.SetProto2ID(v)
 	return _c
 }
 
 // SetProto2Name sets the "proto2_name" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetProto2Name(v string) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetProto2Name(v)
-	return _c
-}
-
-// SetNillableProto2Name sets the "proto2_name" field if the given value is not nil.
-func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto2Name(v *string) *MonitorAppFlowProto3ListCreate {
-	if v != nil {
-		_c.SetProto2Name(*v)
-	}
 	return _c
 }
 
@@ -157,6 +159,34 @@ func (_c *MonitorAppFlowProto3ListCreate) SetLastRawDown(v int64) *MonitorAppFlo
 func (_c *MonitorAppFlowProto3ListCreate) SetNillableLastRawDown(v *int64) *MonitorAppFlowProto3ListCreate {
 	if v != nil {
 		_c.SetLastRawDown(*v)
+	}
+	return _c
+}
+
+// SetTotal sets the "total" field.
+func (_c *MonitorAppFlowProto3ListCreate) SetTotal(v int64) *MonitorAppFlowProto3ListCreate {
+	_c.mutation.SetTotal(v)
+	return _c
+}
+
+// SetNillableTotal sets the "total" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableTotal(v *int64) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetTotal(*v)
+	}
+	return _c
+}
+
+// SetLastRawTotal sets the "last_raw_total" field.
+func (_c *MonitorAppFlowProto3ListCreate) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListCreate {
+	_c.mutation.SetLastRawTotal(v)
+	return _c
+}
+
+// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
+func (_c *MonitorAppFlowProto3ListCreate) SetNillableLastRawTotal(v *int64) *MonitorAppFlowProto3ListCreate {
+	if v != nil {
+		_c.SetLastRawTotal(*v)
 	}
 	return _c
 }
@@ -235,6 +265,14 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 		v := monitorappflowproto3list.DefaultLastRawDown
 		_c.mutation.SetLastRawDown(v)
 	}
+	if _, ok := _c.mutation.Total(); !ok {
+		v := monitorappflowproto3list.DefaultTotal
+		_c.mutation.SetTotal(v)
+	}
+	if _, ok := _c.mutation.LastRawTotal(); !ok {
+		v := monitorappflowproto3list.DefaultLastRawTotal
+		_c.mutation.SetLastRawTotal(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -256,6 +294,21 @@ func (_c *MonitorAppFlowProto3ListCreate) check() error {
 	if _, ok := _c.mutation.Appid(); !ok {
 		return &ValidationError{Name: "appid", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.appid"`)}
 	}
+	if _, ok := _c.mutation.Appname(); !ok {
+		return &ValidationError{Name: "appname", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.appname"`)}
+	}
+	if _, ok := _c.mutation.Proto1ID(); !ok {
+		return &ValidationError{Name: "proto1_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto1_id"`)}
+	}
+	if _, ok := _c.mutation.Proto1Name(); !ok {
+		return &ValidationError{Name: "proto1_name", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto1_name"`)}
+	}
+	if _, ok := _c.mutation.Proto2ID(); !ok {
+		return &ValidationError{Name: "proto2_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto2_id"`)}
+	}
+	if _, ok := _c.mutation.Proto2Name(); !ok {
+		return &ValidationError{Name: "proto2_name", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto2_name"`)}
+	}
 	if _, ok := _c.mutation.ConnCnt(); !ok {
 		return &ValidationError{Name: "conn_cnt", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.conn_cnt"`)}
 	}
@@ -270,6 +323,12 @@ func (_c *MonitorAppFlowProto3ListCreate) check() error {
 	}
 	if _, ok := _c.mutation.LastRawDown(); !ok {
 		return &ValidationError{Name: "last_raw_down", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.last_raw_down"`)}
+	}
+	if _, ok := _c.mutation.Total(); !ok {
+		return &ValidationError{Name: "total", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total"`)}
+	}
+	if _, ok := _c.mutation.LastRawTotal(); !ok {
+		return &ValidationError{Name: "last_raw_total", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.last_raw_total"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorappflowproto3list.IDValidator(v); err != nil {
@@ -324,9 +383,21 @@ func (_c *MonitorAppFlowProto3ListCreate) createSpec() (*MonitorAppFlowProto3Lis
 		_spec.SetField(monitorappflowproto3list.FieldAppid, field.TypeInt64, value)
 		_node.Appid = value
 	}
+	if value, ok := _c.mutation.Appname(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)
+		_node.Appname = value
+	}
+	if value, ok := _c.mutation.Proto1ID(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldProto1ID, field.TypeString, value)
+		_node.Proto1ID = value
+	}
 	if value, ok := _c.mutation.Proto1Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto1Name, field.TypeString, value)
 		_node.Proto1Name = value
+	}
+	if value, ok := _c.mutation.Proto2ID(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldProto2ID, field.TypeString, value)
+		_node.Proto2ID = value
 	}
 	if value, ok := _c.mutation.Proto2Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto2Name, field.TypeString, value)
@@ -351,6 +422,14 @@ func (_c *MonitorAppFlowProto3ListCreate) createSpec() (*MonitorAppFlowProto3Lis
 	if value, ok := _c.mutation.LastRawDown(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldLastRawDown, field.TypeInt64, value)
 		_node.LastRawDown = value
+	}
+	if value, ok := _c.mutation.Total(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotal, field.TypeInt64, value)
+		_node.Total = value
+	}
+	if value, ok := _c.mutation.LastRawTotal(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldLastRawTotal, field.TypeInt64, value)
+		_node.LastRawTotal = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -421,21 +500,15 @@ type (
 	}
 )
 
-// SetAppid sets the "appid" field.
-func (u *MonitorAppFlowProto3ListUpsert) SetAppid(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Set(monitorappflowproto3list.FieldAppid, v)
+// SetAppname sets the "appname" field.
+func (u *MonitorAppFlowProto3ListUpsert) SetAppname(v string) *MonitorAppFlowProto3ListUpsert {
+	u.Set(monitorappflowproto3list.FieldAppname, v)
 	return u
 }
 
-// UpdateAppid sets the "appid" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsert) UpdateAppid() *MonitorAppFlowProto3ListUpsert {
-	u.SetExcluded(monitorappflowproto3list.FieldAppid)
-	return u
-}
-
-// AddAppid adds v to the "appid" field.
-func (u *MonitorAppFlowProto3ListUpsert) AddAppid(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Add(monitorappflowproto3list.FieldAppid, v)
+// UpdateAppname sets the "appname" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsert) UpdateAppname() *MonitorAppFlowProto3ListUpsert {
+	u.SetExcluded(monitorappflowproto3list.FieldAppname)
 	return u
 }
 
@@ -451,12 +524,6 @@ func (u *MonitorAppFlowProto3ListUpsert) UpdateProto1Name() *MonitorAppFlowProto
 	return u
 }
 
-// ClearProto1Name clears the value of the "proto1_name" field.
-func (u *MonitorAppFlowProto3ListUpsert) ClearProto1Name() *MonitorAppFlowProto3ListUpsert {
-	u.SetNull(monitorappflowproto3list.FieldProto1Name)
-	return u
-}
-
 // SetProto2Name sets the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsert) SetProto2Name(v string) *MonitorAppFlowProto3ListUpsert {
 	u.Set(monitorappflowproto3list.FieldProto2Name, v)
@@ -466,12 +533,6 @@ func (u *MonitorAppFlowProto3ListUpsert) SetProto2Name(v string) *MonitorAppFlow
 // UpdateProto2Name sets the "proto2_name" field to the value that was provided on create.
 func (u *MonitorAppFlowProto3ListUpsert) UpdateProto2Name() *MonitorAppFlowProto3ListUpsert {
 	u.SetExcluded(monitorappflowproto3list.FieldProto2Name)
-	return u
-}
-
-// ClearProto2Name clears the value of the "proto2_name" field.
-func (u *MonitorAppFlowProto3ListUpsert) ClearProto2Name() *MonitorAppFlowProto3ListUpsert {
-	u.SetNull(monitorappflowproto3list.FieldProto2Name)
 	return u
 }
 
@@ -565,6 +626,42 @@ func (u *MonitorAppFlowProto3ListUpsert) AddLastRawDown(v int64) *MonitorAppFlow
 	return u
 }
 
+// SetTotal sets the "total" field.
+func (u *MonitorAppFlowProto3ListUpsert) SetTotal(v int64) *MonitorAppFlowProto3ListUpsert {
+	u.Set(monitorappflowproto3list.FieldTotal, v)
+	return u
+}
+
+// UpdateTotal sets the "total" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsert) UpdateTotal() *MonitorAppFlowProto3ListUpsert {
+	u.SetExcluded(monitorappflowproto3list.FieldTotal)
+	return u
+}
+
+// AddTotal adds v to the "total" field.
+func (u *MonitorAppFlowProto3ListUpsert) AddTotal(v int64) *MonitorAppFlowProto3ListUpsert {
+	u.Add(monitorappflowproto3list.FieldTotal, v)
+	return u
+}
+
+// SetLastRawTotal sets the "last_raw_total" field.
+func (u *MonitorAppFlowProto3ListUpsert) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsert {
+	u.Set(monitorappflowproto3list.FieldLastRawTotal, v)
+	return u
+}
+
+// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsert) UpdateLastRawTotal() *MonitorAppFlowProto3ListUpsert {
+	u.SetExcluded(monitorappflowproto3list.FieldLastRawTotal)
+	return u
+}
+
+// AddLastRawTotal adds v to the "last_raw_total" field.
+func (u *MonitorAppFlowProto3ListUpsert) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsert {
+	u.Add(monitorappflowproto3list.FieldLastRawTotal, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -590,6 +687,15 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateNewValues() *MonitorAppFlowPro
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorappflowproto3list.FieldAccountID)
+		}
+		if _, exists := u.create.mutation.Appid(); exists {
+			s.SetIgnore(monitorappflowproto3list.FieldAppid)
+		}
+		if _, exists := u.create.mutation.Proto1ID(); exists {
+			s.SetIgnore(monitorappflowproto3list.FieldProto1ID)
+		}
+		if _, exists := u.create.mutation.Proto2ID(); exists {
+			s.SetIgnore(monitorappflowproto3list.FieldProto2ID)
 		}
 	}))
 	return u
@@ -622,24 +728,17 @@ func (u *MonitorAppFlowProto3ListUpsertOne) Update(set func(*MonitorAppFlowProto
 	return u
 }
 
-// SetAppid sets the "appid" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) SetAppid(v int64) *MonitorAppFlowProto3ListUpsertOne {
+// SetAppname sets the "appname" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) SetAppname(v string) *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetAppid(v)
+		s.SetAppname(v)
 	})
 }
 
-// AddAppid adds v to the "appid" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) AddAppid(v int64) *MonitorAppFlowProto3ListUpsertOne {
+// UpdateAppname sets the "appname" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsertOne) UpdateAppname() *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddAppid(v)
-	})
-}
-
-// UpdateAppid sets the "appid" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertOne) UpdateAppid() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateAppid()
+		s.UpdateAppname()
 	})
 }
 
@@ -657,13 +756,6 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateProto1Name() *MonitorAppFlowPr
 	})
 }
 
-// ClearProto1Name clears the value of the "proto1_name" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) ClearProto1Name() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.ClearProto1Name()
-	})
-}
-
 // SetProto2Name sets the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsertOne) SetProto2Name(v string) *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -675,13 +767,6 @@ func (u *MonitorAppFlowProto3ListUpsertOne) SetProto2Name(v string) *MonitorAppF
 func (u *MonitorAppFlowProto3ListUpsertOne) UpdateProto2Name() *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateProto2Name()
-	})
-}
-
-// ClearProto2Name clears the value of the "proto2_name" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) ClearProto2Name() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.ClearProto2Name()
 	})
 }
 
@@ -787,6 +872,48 @@ func (u *MonitorAppFlowProto3ListUpsertOne) AddLastRawDown(v int64) *MonitorAppF
 func (u *MonitorAppFlowProto3ListUpsertOne) UpdateLastRawDown() *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateLastRawDown()
+	})
+}
+
+// SetTotal sets the "total" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) SetTotal(v int64) *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.SetTotal(v)
+	})
+}
+
+// AddTotal adds v to the "total" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) AddTotal(v int64) *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.AddTotal(v)
+	})
+}
+
+// UpdateTotal sets the "total" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsertOne) UpdateTotal() *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.UpdateTotal()
+	})
+}
+
+// SetLastRawTotal sets the "last_raw_total" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.SetLastRawTotal(v)
+	})
+}
+
+// AddLastRawTotal adds v to the "last_raw_total" field.
+func (u *MonitorAppFlowProto3ListUpsertOne) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.AddLastRawTotal(v)
+	})
+}
+
+// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsertOne) UpdateLastRawTotal() *MonitorAppFlowProto3ListUpsertOne {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.UpdateLastRawTotal()
 	})
 }
 
@@ -981,6 +1108,15 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateNewValues() *MonitorAppFlowPr
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorappflowproto3list.FieldAccountID)
 			}
+			if _, exists := b.mutation.Appid(); exists {
+				s.SetIgnore(monitorappflowproto3list.FieldAppid)
+			}
+			if _, exists := b.mutation.Proto1ID(); exists {
+				s.SetIgnore(monitorappflowproto3list.FieldProto1ID)
+			}
+			if _, exists := b.mutation.Proto2ID(); exists {
+				s.SetIgnore(monitorappflowproto3list.FieldProto2ID)
+			}
 		}
 	}))
 	return u
@@ -1013,24 +1149,17 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) Update(set func(*MonitorAppFlowProt
 	return u
 }
 
-// SetAppid sets the "appid" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) SetAppid(v int64) *MonitorAppFlowProto3ListUpsertBulk {
+// SetAppname sets the "appname" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) SetAppname(v string) *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetAppid(v)
+		s.SetAppname(v)
 	})
 }
 
-// AddAppid adds v to the "appid" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) AddAppid(v int64) *MonitorAppFlowProto3ListUpsertBulk {
+// UpdateAppname sets the "appname" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateAppname() *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddAppid(v)
-	})
-}
-
-// UpdateAppid sets the "appid" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateAppid() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateAppid()
+		s.UpdateAppname()
 	})
 }
 
@@ -1048,13 +1177,6 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateProto1Name() *MonitorAppFlowP
 	})
 }
 
-// ClearProto1Name clears the value of the "proto1_name" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) ClearProto1Name() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.ClearProto1Name()
-	})
-}
-
 // SetProto2Name sets the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsertBulk) SetProto2Name(v string) *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1066,13 +1188,6 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) SetProto2Name(v string) *MonitorApp
 func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateProto2Name() *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateProto2Name()
-	})
-}
-
-// ClearProto2Name clears the value of the "proto2_name" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) ClearProto2Name() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.ClearProto2Name()
 	})
 }
 
@@ -1178,6 +1293,48 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) AddLastRawDown(v int64) *MonitorApp
 func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateLastRawDown() *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateLastRawDown()
+	})
+}
+
+// SetTotal sets the "total" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) SetTotal(v int64) *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.SetTotal(v)
+	})
+}
+
+// AddTotal adds v to the "total" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) AddTotal(v int64) *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.AddTotal(v)
+	})
+}
+
+// UpdateTotal sets the "total" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateTotal() *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.UpdateTotal()
+	})
+}
+
+// SetLastRawTotal sets the "last_raw_total" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.SetLastRawTotal(v)
+	})
+}
+
+// AddLastRawTotal adds v to the "last_raw_total" field.
+func (u *MonitorAppFlowProto3ListUpsertBulk) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.AddLastRawTotal(v)
+	})
+}
+
+// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
+func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateLastRawTotal() *MonitorAppFlowProto3ListUpsertBulk {
+	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
+		s.UpdateLastRawTotal()
 	})
 }
 

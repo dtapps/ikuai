@@ -1,0 +1,20 @@
+package gin_server
+
+import (
+	"ikuai/internal/handlers"
+)
+
+// InitRoutes 聚合所有路由注册
+func (m *GinServerManager) InitRoutes() {
+	m.setupWebRouter()
+}
+
+// setupWebRouter 配置 Web 路由
+func (m *GinServerManager) setupWebRouter() {
+	r := m.engine
+
+	// 根路径 - 提供HTML页面并渲染数据
+	r.GET("/", handlers.Dashboard)
+	r.GET("/dashboard", handlers.Dashboard)
+
+}

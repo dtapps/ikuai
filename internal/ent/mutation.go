@@ -3749,31 +3749,38 @@ func (m *Ipv6StreamMutation) ResetEdge(name string) error {
 // MonitorAppFlowProto3ListMutation represents an operation that mutates the MonitorAppFlowProto3List nodes in the graph.
 type MonitorAppFlowProto3ListMutation struct {
 	config
-	op               Op
-	typ              string
-	id               *uint64
-	created_at       *time.Time
-	updated_at       *time.Time
-	appid            *int64
-	addappid         *int64
-	proto1_name      *string
-	proto2_name      *string
-	conn_cnt         *int64
-	addconn_cnt      *int64
-	total_up         *int64
-	addtotal_up      *int64
-	last_raw_up      *int64
-	addlast_raw_up   *int64
-	total_down       *int64
-	addtotal_down    *int64
-	last_raw_down    *int64
-	addlast_raw_down *int64
-	clearedFields    map[string]struct{}
-	account          *uint64
-	clearedaccount   bool
-	done             bool
-	oldValue         func(context.Context) (*MonitorAppFlowProto3List, error)
-	predicates       []predicate.MonitorAppFlowProto3List
+	op                Op
+	typ               string
+	id                *uint64
+	created_at        *time.Time
+	updated_at        *time.Time
+	appid             *int64
+	addappid          *int64
+	appname           *string
+	proto1_id         *string
+	proto1_name       *string
+	proto2_id         *string
+	proto2_name       *string
+	conn_cnt          *int64
+	addconn_cnt       *int64
+	total_up          *int64
+	addtotal_up       *int64
+	last_raw_up       *int64
+	addlast_raw_up    *int64
+	total_down        *int64
+	addtotal_down     *int64
+	last_raw_down     *int64
+	addlast_raw_down  *int64
+	total             *int64
+	addtotal          *int64
+	last_raw_total    *int64
+	addlast_raw_total *int64
+	clearedFields     map[string]struct{}
+	account           *uint64
+	clearedaccount    bool
+	done              bool
+	oldValue          func(context.Context) (*MonitorAppFlowProto3List, error)
+	predicates        []predicate.MonitorAppFlowProto3List
 }
 
 var _ ent.Mutation = (*MonitorAppFlowProto3ListMutation)(nil)
@@ -4044,6 +4051,78 @@ func (m *MonitorAppFlowProto3ListMutation) ResetAppid() {
 	m.addappid = nil
 }
 
+// SetAppname sets the "appname" field.
+func (m *MonitorAppFlowProto3ListMutation) SetAppname(s string) {
+	m.appname = &s
+}
+
+// Appname returns the value of the "appname" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Appname() (r string, exists bool) {
+	v := m.appname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAppname returns the old "appname" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldAppname(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAppname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAppname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAppname: %w", err)
+	}
+	return oldValue.Appname, nil
+}
+
+// ResetAppname resets all changes to the "appname" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetAppname() {
+	m.appname = nil
+}
+
+// SetProto1ID sets the "proto1_id" field.
+func (m *MonitorAppFlowProto3ListMutation) SetProto1ID(s string) {
+	m.proto1_id = &s
+}
+
+// Proto1ID returns the value of the "proto1_id" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto1ID() (r string, exists bool) {
+	v := m.proto1_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProto1ID returns the old "proto1_id" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldProto1ID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProto1ID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProto1ID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProto1ID: %w", err)
+	}
+	return oldValue.Proto1ID, nil
+}
+
+// ResetProto1ID resets all changes to the "proto1_id" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetProto1ID() {
+	m.proto1_id = nil
+}
+
 // SetProto1Name sets the "proto1_name" field.
 func (m *MonitorAppFlowProto3ListMutation) SetProto1Name(s string) {
 	m.proto1_name = &s
@@ -4075,22 +4154,45 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto1Name(ctx context.Context) (v
 	return oldValue.Proto1Name, nil
 }
 
-// ClearProto1Name clears the value of the "proto1_name" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearProto1Name() {
-	m.proto1_name = nil
-	m.clearedFields[monitorappflowproto3list.FieldProto1Name] = struct{}{}
-}
-
-// Proto1NameCleared returns if the "proto1_name" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto1NameCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto1Name]
-	return ok
-}
-
 // ResetProto1Name resets all changes to the "proto1_name" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetProto1Name() {
 	m.proto1_name = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldProto1Name)
+}
+
+// SetProto2ID sets the "proto2_id" field.
+func (m *MonitorAppFlowProto3ListMutation) SetProto2ID(s string) {
+	m.proto2_id = &s
+}
+
+// Proto2ID returns the value of the "proto2_id" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Proto2ID() (r string, exists bool) {
+	v := m.proto2_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProto2ID returns the old "proto2_id" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldProto2ID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProto2ID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProto2ID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProto2ID: %w", err)
+	}
+	return oldValue.Proto2ID, nil
+}
+
+// ResetProto2ID resets all changes to the "proto2_id" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetProto2ID() {
+	m.proto2_id = nil
 }
 
 // SetProto2Name sets the "proto2_name" field.
@@ -4124,22 +4226,9 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto2Name(ctx context.Context) (v
 	return oldValue.Proto2Name, nil
 }
 
-// ClearProto2Name clears the value of the "proto2_name" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearProto2Name() {
-	m.proto2_name = nil
-	m.clearedFields[monitorappflowproto3list.FieldProto2Name] = struct{}{}
-}
-
-// Proto2NameCleared returns if the "proto2_name" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto2NameCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto2Name]
-	return ok
-}
-
 // ResetProto2Name resets all changes to the "proto2_name" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetProto2Name() {
 	m.proto2_name = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldProto2Name)
 }
 
 // SetConnCnt sets the "conn_cnt" field.
@@ -4422,6 +4511,118 @@ func (m *MonitorAppFlowProto3ListMutation) ResetLastRawDown() {
 	m.addlast_raw_down = nil
 }
 
+// SetTotal sets the "total" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotal(i int64) {
+	m.total = &i
+	m.addtotal = nil
+}
+
+// Total returns the value of the "total" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) Total() (r int64, exists bool) {
+	v := m.total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotal returns the old "total" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotal: %w", err)
+	}
+	return oldValue.Total, nil
+}
+
+// AddTotal adds i to the "total" field.
+func (m *MonitorAppFlowProto3ListMutation) AddTotal(i int64) {
+	if m.addtotal != nil {
+		*m.addtotal += i
+	} else {
+		m.addtotal = &i
+	}
+}
+
+// AddedTotal returns the value that was added to the "total" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedTotal() (r int64, exists bool) {
+	v := m.addtotal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotal resets all changes to the "total" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotal() {
+	m.total = nil
+	m.addtotal = nil
+}
+
+// SetLastRawTotal sets the "last_raw_total" field.
+func (m *MonitorAppFlowProto3ListMutation) SetLastRawTotal(i int64) {
+	m.last_raw_total = &i
+	m.addlast_raw_total = nil
+}
+
+// LastRawTotal returns the value of the "last_raw_total" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) LastRawTotal() (r int64, exists bool) {
+	v := m.last_raw_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRawTotal returns the old "last_raw_total" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldLastRawTotal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRawTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRawTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRawTotal: %w", err)
+	}
+	return oldValue.LastRawTotal, nil
+}
+
+// AddLastRawTotal adds i to the "last_raw_total" field.
+func (m *MonitorAppFlowProto3ListMutation) AddLastRawTotal(i int64) {
+	if m.addlast_raw_total != nil {
+		*m.addlast_raw_total += i
+	} else {
+		m.addlast_raw_total = &i
+	}
+}
+
+// AddedLastRawTotal returns the value that was added to the "last_raw_total" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedLastRawTotal() (r int64, exists bool) {
+	v := m.addlast_raw_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastRawTotal resets all changes to the "last_raw_total" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetLastRawTotal() {
+	m.last_raw_total = nil
+	m.addlast_raw_total = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorAppFlowProto3ListMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -4483,7 +4684,7 @@ func (m *MonitorAppFlowProto3ListMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
 	}
@@ -4496,8 +4697,17 @@ func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
 	if m.appid != nil {
 		fields = append(fields, monitorappflowproto3list.FieldAppid)
 	}
+	if m.appname != nil {
+		fields = append(fields, monitorappflowproto3list.FieldAppname)
+	}
+	if m.proto1_id != nil {
+		fields = append(fields, monitorappflowproto3list.FieldProto1ID)
+	}
 	if m.proto1_name != nil {
 		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
+	}
+	if m.proto2_id != nil {
+		fields = append(fields, monitorappflowproto3list.FieldProto2ID)
 	}
 	if m.proto2_name != nil {
 		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
@@ -4517,6 +4727,12 @@ func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
 	if m.last_raw_down != nil {
 		fields = append(fields, monitorappflowproto3list.FieldLastRawDown)
 	}
+	if m.total != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotal)
+	}
+	if m.last_raw_total != nil {
+		fields = append(fields, monitorappflowproto3list.FieldLastRawTotal)
+	}
 	return fields
 }
 
@@ -4533,8 +4749,14 @@ func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) 
 		return m.AccountID()
 	case monitorappflowproto3list.FieldAppid:
 		return m.Appid()
+	case monitorappflowproto3list.FieldAppname:
+		return m.Appname()
+	case monitorappflowproto3list.FieldProto1ID:
+		return m.Proto1ID()
 	case monitorappflowproto3list.FieldProto1Name:
 		return m.Proto1Name()
+	case monitorappflowproto3list.FieldProto2ID:
+		return m.Proto2ID()
 	case monitorappflowproto3list.FieldProto2Name:
 		return m.Proto2Name()
 	case monitorappflowproto3list.FieldConnCnt:
@@ -4547,6 +4769,10 @@ func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) 
 		return m.TotalDown()
 	case monitorappflowproto3list.FieldLastRawDown:
 		return m.LastRawDown()
+	case monitorappflowproto3list.FieldTotal:
+		return m.Total()
+	case monitorappflowproto3list.FieldLastRawTotal:
+		return m.LastRawTotal()
 	}
 	return nil, false
 }
@@ -4564,8 +4790,14 @@ func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name st
 		return m.OldAccountID(ctx)
 	case monitorappflowproto3list.FieldAppid:
 		return m.OldAppid(ctx)
+	case monitorappflowproto3list.FieldAppname:
+		return m.OldAppname(ctx)
+	case monitorappflowproto3list.FieldProto1ID:
+		return m.OldProto1ID(ctx)
 	case monitorappflowproto3list.FieldProto1Name:
 		return m.OldProto1Name(ctx)
+	case monitorappflowproto3list.FieldProto2ID:
+		return m.OldProto2ID(ctx)
 	case monitorappflowproto3list.FieldProto2Name:
 		return m.OldProto2Name(ctx)
 	case monitorappflowproto3list.FieldConnCnt:
@@ -4578,6 +4810,10 @@ func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name st
 		return m.OldTotalDown(ctx)
 	case monitorappflowproto3list.FieldLastRawDown:
 		return m.OldLastRawDown(ctx)
+	case monitorappflowproto3list.FieldTotal:
+		return m.OldTotal(ctx)
+	case monitorappflowproto3list.FieldLastRawTotal:
+		return m.OldLastRawTotal(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
 }
@@ -4615,12 +4851,33 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetAppid(v)
 		return nil
+	case monitorappflowproto3list.FieldAppname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAppname(v)
+		return nil
+	case monitorappflowproto3list.FieldProto1ID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProto1ID(v)
+		return nil
 	case monitorappflowproto3list.FieldProto1Name:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProto1Name(v)
+		return nil
+	case monitorappflowproto3list.FieldProto2ID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProto2ID(v)
 		return nil
 	case monitorappflowproto3list.FieldProto2Name:
 		v, ok := value.(string)
@@ -4664,6 +4921,20 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetLastRawDown(v)
 		return nil
+	case monitorappflowproto3list.FieldTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotal(v)
+		return nil
+	case monitorappflowproto3list.FieldLastRawTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRawTotal(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
 }
@@ -4690,6 +4961,12 @@ func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
 	if m.addlast_raw_down != nil {
 		fields = append(fields, monitorappflowproto3list.FieldLastRawDown)
 	}
+	if m.addtotal != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotal)
+	}
+	if m.addlast_raw_total != nil {
+		fields = append(fields, monitorappflowproto3list.FieldLastRawTotal)
+	}
 	return fields
 }
 
@@ -4710,6 +4987,10 @@ func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, b
 		return m.AddedTotalDown()
 	case monitorappflowproto3list.FieldLastRawDown:
 		return m.AddedLastRawDown()
+	case monitorappflowproto3list.FieldTotal:
+		return m.AddedTotal()
+	case monitorappflowproto3list.FieldLastRawTotal:
+		return m.AddedLastRawTotal()
 	}
 	return nil, false
 }
@@ -4761,6 +5042,20 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 		}
 		m.AddLastRawDown(v)
 		return nil
+	case monitorappflowproto3list.FieldTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotal(v)
+		return nil
+	case monitorappflowproto3list.FieldLastRawTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRawTotal(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List numeric field %s", name)
 }
@@ -4768,14 +5063,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(monitorappflowproto3list.FieldProto1Name) {
-		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
-	}
-	if m.FieldCleared(monitorappflowproto3list.FieldProto2Name) {
-		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -4788,14 +5076,6 @@ func (m *MonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
-	switch name {
-	case monitorappflowproto3list.FieldProto1Name:
-		m.ClearProto1Name()
-		return nil
-	case monitorappflowproto3list.FieldProto2Name:
-		m.ClearProto2Name()
-		return nil
-	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List nullable field %s", name)
 }
 
@@ -4815,8 +5095,17 @@ func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
 	case monitorappflowproto3list.FieldAppid:
 		m.ResetAppid()
 		return nil
+	case monitorappflowproto3list.FieldAppname:
+		m.ResetAppname()
+		return nil
+	case monitorappflowproto3list.FieldProto1ID:
+		m.ResetProto1ID()
+		return nil
 	case monitorappflowproto3list.FieldProto1Name:
 		m.ResetProto1Name()
+		return nil
+	case monitorappflowproto3list.FieldProto2ID:
+		m.ResetProto2ID()
 		return nil
 	case monitorappflowproto3list.FieldProto2Name:
 		m.ResetProto2Name()
@@ -4835,6 +5124,12 @@ func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
 		return nil
 	case monitorappflowproto3list.FieldLastRawDown:
 		m.ResetLastRawDown()
+		return nil
+	case monitorappflowproto3list.FieldTotal:
+		m.ResetTotal()
+		return nil
+	case monitorappflowproto3list.FieldLastRawTotal:
+		m.ResetLastRawTotal()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)

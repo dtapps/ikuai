@@ -1,0 +1,14 @@
+{{ define "body" }}
+
+{{/* 初始化局部变量 */}}
+{{ $activeMenu := .ActiveMenu }}
+
+{{/* 最终兜底 */}}
+{{ if not $activeMenu }}
+{{ $activeMenu = "dashboard" }}
+{{ end }}
+
+<div class="main-container">
+  {{ template "content" . }}
+</div>
+{{ end }}

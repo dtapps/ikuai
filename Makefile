@@ -3,7 +3,7 @@ tidy:
 	go mod tidy
 
 ent_new:
-	ent new Account --target ./internal/ent/schema
+	ent new MonitorAppFlowProto3List --target ./internal/ent/schema
 
 ent_new_log:
 	ent new CronJobLog --target ./internal/ent_log/schema
@@ -18,6 +18,11 @@ BUILD_DIR=bin
 
 # 环境参数
 ENV_DEBUG=true
+
+# 启动前端服务（css 热更新）
+dev_frontend:
+	cd cmd/$(BINARY_NAME_FRONTEND) && \
+	pnpm dev
 
 # 启动后端服务
 dev_backend:

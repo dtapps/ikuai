@@ -22,8 +22,14 @@ const (
 	FieldAccountID = "account_id"
 	// FieldAppid holds the string denoting the appid field in the database.
 	FieldAppid = "appid"
+	// FieldAppname holds the string denoting the appname field in the database.
+	FieldAppname = "appname"
+	// FieldProto1ID holds the string denoting the proto1_id field in the database.
+	FieldProto1ID = "proto1_id"
 	// FieldProto1Name holds the string denoting the proto1_name field in the database.
 	FieldProto1Name = "proto1_name"
+	// FieldProto2ID holds the string denoting the proto2_id field in the database.
+	FieldProto2ID = "proto2_id"
 	// FieldProto2Name holds the string denoting the proto2_name field in the database.
 	FieldProto2Name = "proto2_name"
 	// FieldConnCnt holds the string denoting the conn_cnt field in the database.
@@ -36,6 +42,10 @@ const (
 	FieldTotalDown = "total_down"
 	// FieldLastRawDown holds the string denoting the last_raw_down field in the database.
 	FieldLastRawDown = "last_raw_down"
+	// FieldTotal holds the string denoting the total field in the database.
+	FieldTotal = "total"
+	// FieldLastRawTotal holds the string denoting the last_raw_total field in the database.
+	FieldLastRawTotal = "last_raw_total"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorappflowproto3list in the database.
@@ -56,13 +66,18 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldAccountID,
 	FieldAppid,
+	FieldAppname,
+	FieldProto1ID,
 	FieldProto1Name,
+	FieldProto2ID,
 	FieldProto2Name,
 	FieldConnCnt,
 	FieldTotalUp,
 	FieldLastRawUp,
 	FieldTotalDown,
 	FieldLastRawDown,
+	FieldTotal,
+	FieldLastRawTotal,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -94,6 +109,10 @@ var (
 	DefaultTotalDown int64
 	// DefaultLastRawDown holds the default value on creation for the "last_raw_down" field.
 	DefaultLastRawDown int64
+	// DefaultTotal holds the default value on creation for the "total" field.
+	DefaultTotal int64
+	// DefaultLastRawTotal holds the default value on creation for the "last_raw_total" field.
+	DefaultLastRawTotal int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -126,9 +145,24 @@ func ByAppid(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAppid, opts...).ToFunc()
 }
 
+// ByAppname orders the results by the appname field.
+func ByAppname(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAppname, opts...).ToFunc()
+}
+
+// ByProto1ID orders the results by the proto1_id field.
+func ByProto1ID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProto1ID, opts...).ToFunc()
+}
+
 // ByProto1Name orders the results by the proto1_name field.
 func ByProto1Name(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProto1Name, opts...).ToFunc()
+}
+
+// ByProto2ID orders the results by the proto2_id field.
+func ByProto2ID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProto2ID, opts...).ToFunc()
 }
 
 // ByProto2Name orders the results by the proto2_name field.
@@ -159,6 +193,16 @@ func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 // ByLastRawDown orders the results by the last_raw_down field.
 func ByLastRawDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastRawDown, opts...).ToFunc()
+}
+
+// ByTotal orders the results by the total field.
+func ByTotal(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotal, opts...).ToFunc()
+}
+
+// ByLastRawTotal orders the results by the last_raw_total field.
+func ByLastRawTotal(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRawTotal, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

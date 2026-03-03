@@ -75,9 +75,24 @@ func Appid(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldAppid, v))
 }
 
+// Appname applies equality check predicate on the "appname" field. It's identical to AppnameEQ.
+func Appname(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldAppname, v))
+}
+
+// Proto1ID applies equality check predicate on the "proto1_id" field. It's identical to Proto1IDEQ.
+func Proto1ID(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto1ID, v))
+}
+
 // Proto1Name applies equality check predicate on the "proto1_name" field. It's identical to Proto1NameEQ.
 func Proto1Name(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto1Name, v))
+}
+
+// Proto2ID applies equality check predicate on the "proto2_id" field. It's identical to Proto2IDEQ.
+func Proto2ID(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto2ID, v))
 }
 
 // Proto2Name applies equality check predicate on the "proto2_name" field. It's identical to Proto2NameEQ.
@@ -108,6 +123,16 @@ func TotalDown(v int64) predicate.MonitorAppFlowProto3List {
 // LastRawDown applies equality check predicate on the "last_raw_down" field. It's identical to LastRawDownEQ.
 func LastRawDown(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawDown, v))
+}
+
+// Total applies equality check predicate on the "total" field. It's identical to TotalEQ.
+func Total(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotal, v))
+}
+
+// LastRawTotal applies equality check predicate on the "last_raw_total" field. It's identical to LastRawTotalEQ.
+func LastRawTotal(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawTotal, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -250,6 +275,136 @@ func AppidLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldAppid, v))
 }
 
+// AppnameEQ applies the EQ predicate on the "appname" field.
+func AppnameEQ(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldAppname, v))
+}
+
+// AppnameNEQ applies the NEQ predicate on the "appname" field.
+func AppnameNEQ(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldAppname, v))
+}
+
+// AppnameIn applies the In predicate on the "appname" field.
+func AppnameIn(vs ...string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldAppname, vs...))
+}
+
+// AppnameNotIn applies the NotIn predicate on the "appname" field.
+func AppnameNotIn(vs ...string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldAppname, vs...))
+}
+
+// AppnameGT applies the GT predicate on the "appname" field.
+func AppnameGT(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldAppname, v))
+}
+
+// AppnameGTE applies the GTE predicate on the "appname" field.
+func AppnameGTE(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldAppname, v))
+}
+
+// AppnameLT applies the LT predicate on the "appname" field.
+func AppnameLT(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldAppname, v))
+}
+
+// AppnameLTE applies the LTE predicate on the "appname" field.
+func AppnameLTE(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldAppname, v))
+}
+
+// AppnameContains applies the Contains predicate on the "appname" field.
+func AppnameContains(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldContains(FieldAppname, v))
+}
+
+// AppnameHasPrefix applies the HasPrefix predicate on the "appname" field.
+func AppnameHasPrefix(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldHasPrefix(FieldAppname, v))
+}
+
+// AppnameHasSuffix applies the HasSuffix predicate on the "appname" field.
+func AppnameHasSuffix(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldAppname, v))
+}
+
+// AppnameEqualFold applies the EqualFold predicate on the "appname" field.
+func AppnameEqualFold(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEqualFold(FieldAppname, v))
+}
+
+// AppnameContainsFold applies the ContainsFold predicate on the "appname" field.
+func AppnameContainsFold(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldContainsFold(FieldAppname, v))
+}
+
+// Proto1IDEQ applies the EQ predicate on the "proto1_id" field.
+func Proto1IDEQ(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto1ID, v))
+}
+
+// Proto1IDNEQ applies the NEQ predicate on the "proto1_id" field.
+func Proto1IDNEQ(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldProto1ID, v))
+}
+
+// Proto1IDIn applies the In predicate on the "proto1_id" field.
+func Proto1IDIn(vs ...string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldProto1ID, vs...))
+}
+
+// Proto1IDNotIn applies the NotIn predicate on the "proto1_id" field.
+func Proto1IDNotIn(vs ...string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldProto1ID, vs...))
+}
+
+// Proto1IDGT applies the GT predicate on the "proto1_id" field.
+func Proto1IDGT(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldProto1ID, v))
+}
+
+// Proto1IDGTE applies the GTE predicate on the "proto1_id" field.
+func Proto1IDGTE(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldProto1ID, v))
+}
+
+// Proto1IDLT applies the LT predicate on the "proto1_id" field.
+func Proto1IDLT(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldProto1ID, v))
+}
+
+// Proto1IDLTE applies the LTE predicate on the "proto1_id" field.
+func Proto1IDLTE(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldProto1ID, v))
+}
+
+// Proto1IDContains applies the Contains predicate on the "proto1_id" field.
+func Proto1IDContains(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldContains(FieldProto1ID, v))
+}
+
+// Proto1IDHasPrefix applies the HasPrefix predicate on the "proto1_id" field.
+func Proto1IDHasPrefix(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldHasPrefix(FieldProto1ID, v))
+}
+
+// Proto1IDHasSuffix applies the HasSuffix predicate on the "proto1_id" field.
+func Proto1IDHasSuffix(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto1ID, v))
+}
+
+// Proto1IDEqualFold applies the EqualFold predicate on the "proto1_id" field.
+func Proto1IDEqualFold(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEqualFold(FieldProto1ID, v))
+}
+
+// Proto1IDContainsFold applies the ContainsFold predicate on the "proto1_id" field.
+func Proto1IDContainsFold(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldContainsFold(FieldProto1ID, v))
+}
+
 // Proto1NameEQ applies the EQ predicate on the "proto1_name" field.
 func Proto1NameEQ(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto1Name, v))
@@ -305,16 +460,6 @@ func Proto1NameHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto1Name, v))
 }
 
-// Proto1NameIsNil applies the IsNil predicate on the "proto1_name" field.
-func Proto1NameIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto1Name))
-}
-
-// Proto1NameNotNil applies the NotNil predicate on the "proto1_name" field.
-func Proto1NameNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto1Name))
-}
-
 // Proto1NameEqualFold applies the EqualFold predicate on the "proto1_name" field.
 func Proto1NameEqualFold(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEqualFold(FieldProto1Name, v))
@@ -323,6 +468,71 @@ func Proto1NameEqualFold(v string) predicate.MonitorAppFlowProto3List {
 // Proto1NameContainsFold applies the ContainsFold predicate on the "proto1_name" field.
 func Proto1NameContainsFold(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldContainsFold(FieldProto1Name, v))
+}
+
+// Proto2IDEQ applies the EQ predicate on the "proto2_id" field.
+func Proto2IDEQ(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto2ID, v))
+}
+
+// Proto2IDNEQ applies the NEQ predicate on the "proto2_id" field.
+func Proto2IDNEQ(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldProto2ID, v))
+}
+
+// Proto2IDIn applies the In predicate on the "proto2_id" field.
+func Proto2IDIn(vs ...string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldProto2ID, vs...))
+}
+
+// Proto2IDNotIn applies the NotIn predicate on the "proto2_id" field.
+func Proto2IDNotIn(vs ...string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldProto2ID, vs...))
+}
+
+// Proto2IDGT applies the GT predicate on the "proto2_id" field.
+func Proto2IDGT(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldProto2ID, v))
+}
+
+// Proto2IDGTE applies the GTE predicate on the "proto2_id" field.
+func Proto2IDGTE(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldProto2ID, v))
+}
+
+// Proto2IDLT applies the LT predicate on the "proto2_id" field.
+func Proto2IDLT(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldProto2ID, v))
+}
+
+// Proto2IDLTE applies the LTE predicate on the "proto2_id" field.
+func Proto2IDLTE(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldProto2ID, v))
+}
+
+// Proto2IDContains applies the Contains predicate on the "proto2_id" field.
+func Proto2IDContains(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldContains(FieldProto2ID, v))
+}
+
+// Proto2IDHasPrefix applies the HasPrefix predicate on the "proto2_id" field.
+func Proto2IDHasPrefix(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldHasPrefix(FieldProto2ID, v))
+}
+
+// Proto2IDHasSuffix applies the HasSuffix predicate on the "proto2_id" field.
+func Proto2IDHasSuffix(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto2ID, v))
+}
+
+// Proto2IDEqualFold applies the EqualFold predicate on the "proto2_id" field.
+func Proto2IDEqualFold(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEqualFold(FieldProto2ID, v))
+}
+
+// Proto2IDContainsFold applies the ContainsFold predicate on the "proto2_id" field.
+func Proto2IDContainsFold(v string) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldContainsFold(FieldProto2ID, v))
 }
 
 // Proto2NameEQ applies the EQ predicate on the "proto2_name" field.
@@ -378,16 +588,6 @@ func Proto2NameHasPrefix(v string) predicate.MonitorAppFlowProto3List {
 // Proto2NameHasSuffix applies the HasSuffix predicate on the "proto2_name" field.
 func Proto2NameHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto2Name, v))
-}
-
-// Proto2NameIsNil applies the IsNil predicate on the "proto2_name" field.
-func Proto2NameIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto2Name))
-}
-
-// Proto2NameNotNil applies the NotNil predicate on the "proto2_name" field.
-func Proto2NameNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto2Name))
 }
 
 // Proto2NameEqualFold applies the EqualFold predicate on the "proto2_name" field.
@@ -598,6 +798,86 @@ func LastRawDownLT(v int64) predicate.MonitorAppFlowProto3List {
 // LastRawDownLTE applies the LTE predicate on the "last_raw_down" field.
 func LastRawDownLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawDown, v))
+}
+
+// TotalEQ applies the EQ predicate on the "total" field.
+func TotalEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotal, v))
+}
+
+// TotalNEQ applies the NEQ predicate on the "total" field.
+func TotalNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotal, v))
+}
+
+// TotalIn applies the In predicate on the "total" field.
+func TotalIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotal, vs...))
+}
+
+// TotalNotIn applies the NotIn predicate on the "total" field.
+func TotalNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotal, vs...))
+}
+
+// TotalGT applies the GT predicate on the "total" field.
+func TotalGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotal, v))
+}
+
+// TotalGTE applies the GTE predicate on the "total" field.
+func TotalGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotal, v))
+}
+
+// TotalLT applies the LT predicate on the "total" field.
+func TotalLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotal, v))
+}
+
+// TotalLTE applies the LTE predicate on the "total" field.
+func TotalLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotal, v))
+}
+
+// LastRawTotalEQ applies the EQ predicate on the "last_raw_total" field.
+func LastRawTotalEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawTotal, v))
+}
+
+// LastRawTotalNEQ applies the NEQ predicate on the "last_raw_total" field.
+func LastRawTotalNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldLastRawTotal, v))
+}
+
+// LastRawTotalIn applies the In predicate on the "last_raw_total" field.
+func LastRawTotalIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldLastRawTotal, vs...))
+}
+
+// LastRawTotalNotIn applies the NotIn predicate on the "last_raw_total" field.
+func LastRawTotalNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldLastRawTotal, vs...))
+}
+
+// LastRawTotalGT applies the GT predicate on the "last_raw_total" field.
+func LastRawTotalGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldLastRawTotal, v))
+}
+
+// LastRawTotalGTE applies the GTE predicate on the "last_raw_total" field.
+func LastRawTotalGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldLastRawTotal, v))
+}
+
+// LastRawTotalLT applies the LT predicate on the "last_raw_total" field.
+func LastRawTotalLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldLastRawTotal, v))
+}
+
+// LastRawTotalLTE applies the LTE predicate on the "last_raw_total" field.
+func LastRawTotalLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawTotal, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

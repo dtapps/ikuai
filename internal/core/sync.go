@@ -542,6 +542,12 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 // 监控中心 行为洞察 协议列表
 func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
+	// 协议对照
+	protocolMapping, err := ikuaiClient.GetProtocolMapping(ctx)
+	if err != nil {
+		return err
+	}
+
 	// 协议列表
 	protocolList, err := ikuaiClient.GetProtocolList(ctx)
 	if err != nil {
@@ -549,14 +555,20 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 	}
 	for _, item := range protocolList.Data {
 
+		// 协议名称
+		appname := protocolMapping[cast.ToString(item.AppID)]
+		proto1Name := protocolMapping[item.Proto1Name]
+		proto2Name := protocolMapping[item.Proto2Name]
+
 		currRawUp := cast.ToInt64(item.TotalUp)
 		currRawDown := cast.ToInt64(item.TotalDown)
+		currRawTotal := currRawUp + currRawDown
 
 		// 查询
 		first, err := account.QueryMonitorAppFlowProto3Lists().
 			Where(monitorappflowproto3list.AppidEQ(item.AppID)).
-			Where(monitorappflowproto3list.Proto1NameEQ(item.Proto1Name)).
-			Where(monitorappflowproto3list.Proto2NameEQ(item.Proto2Name)).
+			Where(monitorappflowproto3list.Proto1IDEQ(item.Proto1Name)).
+			Where(monitorappflowproto3list.Proto2IDEQ(item.Proto2Name)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
@@ -566,13 +578,18 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			err = global.GvaEntDb.MonitorAppFlowProto3List.Create().
 				SetAccountID(account.ID).
 				SetAppid(item.AppID).
-				SetProto1Name(item.Proto1Name).
-				SetProto2Name(item.Proto2Name).
+				SetAppname(appname).
+				SetProto1ID(item.Proto1Name).
+				SetProto1Name(proto1Name).
+				SetProto2ID(item.Proto2Name).
+				SetProto2Name(proto2Name).
 				SetConnCnt(item.ConnCnt).
-				SetTotalUp(currRawUp).       // 记录永久累计值
-				SetLastRawUp(currRawUp).     // 记录原始参考值
-				SetTotalDown(currRawDown).   // 记录永久累计值
-				SetLastRawDown(currRawDown). // 记录原始参考值
+				SetTotalUp(currRawUp).         // 记录永久累计值
+				SetLastRawUp(currRawUp).       // 记录原始参考值
+				SetTotalDown(currRawDown).     // 记录永久累计值
+				SetLastRawDown(currRawDown).   // 记录原始参考值
+				SetTotal(currRawTotal).        // 记录永久累计值
+				SetLastRawTotal(currRawTotal). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -621,14 +638,20 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 
 		newTotalUp := first.TotalUp + deltaUp
 		newTotalDown := first.TotalDown + deltaDown
+		newTotal := newTotalUp + newTotalDown
 
 		// 更新
 		err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
+			SetAppname(appname).
+			SetProto1Name(proto1Name).
+			SetProto2Name(proto2Name).
 			SetConnCnt(item.ConnCnt).
-			SetTotalUp(newTotalUp).      // 更新永久累计值
-			SetLastRawUp(currRawUp).     // 更新原始参考值
-			SetTotalDown(newTotalDown).  // 更新永久累计值
-			SetLastRawDown(currRawDown). // 更新原始参考值
+			SetTotalUp(newTotalUp).        // 更新永久累计值
+			SetLastRawUp(currRawUp).       // 更新原始参考值
+			SetTotalDown(newTotalDown).    // 更新永久累计值
+			SetLastRawDown(currRawDown).   // 更新原始参考值
+			SetTotal(newTotal).            // 更新永久累计值
+			SetLastRawTotal(currRawTotal). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err

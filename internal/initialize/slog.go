@@ -79,6 +79,15 @@ func InitEntSLog(name string) {
 	).WithLogger()
 }
 
+// InitGinSLog 初始化 gin 日志
+func InitGinSLog(name string) {
+	prefix := "gin"
+	global.GvaGinSlog = golog.NewSlog(
+		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
+		golog.WithSLogSetLevel(getLevel()),
+	).WithLogger()
+}
+
 // InitGocronSLog 初始化 gocron 日志
 func InitGocronSLog(name string) {
 	prefix := "gocron"

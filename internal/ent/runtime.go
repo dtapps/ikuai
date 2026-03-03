@@ -181,25 +181,33 @@ func init() {
 	// monitorappflowproto3list.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorappflowproto3list.AccountIDValidator = monitorappflowproto3listDescAccountID.Validators[0].(func(uint64) error)
 	// monitorappflowproto3listDescConnCnt is the schema descriptor for conn_cnt field.
-	monitorappflowproto3listDescConnCnt := monitorappflowproto3listFields[5].Descriptor()
+	monitorappflowproto3listDescConnCnt := monitorappflowproto3listFields[8].Descriptor()
 	// monitorappflowproto3list.DefaultConnCnt holds the default value on creation for the conn_cnt field.
 	monitorappflowproto3list.DefaultConnCnt = monitorappflowproto3listDescConnCnt.Default.(int64)
 	// monitorappflowproto3listDescTotalUp is the schema descriptor for total_up field.
-	monitorappflowproto3listDescTotalUp := monitorappflowproto3listFields[6].Descriptor()
+	monitorappflowproto3listDescTotalUp := monitorappflowproto3listFields[9].Descriptor()
 	// monitorappflowproto3list.DefaultTotalUp holds the default value on creation for the total_up field.
 	monitorappflowproto3list.DefaultTotalUp = monitorappflowproto3listDescTotalUp.Default.(int64)
 	// monitorappflowproto3listDescLastRawUp is the schema descriptor for last_raw_up field.
-	monitorappflowproto3listDescLastRawUp := monitorappflowproto3listFields[7].Descriptor()
+	monitorappflowproto3listDescLastRawUp := monitorappflowproto3listFields[10].Descriptor()
 	// monitorappflowproto3list.DefaultLastRawUp holds the default value on creation for the last_raw_up field.
 	monitorappflowproto3list.DefaultLastRawUp = monitorappflowproto3listDescLastRawUp.Default.(int64)
 	// monitorappflowproto3listDescTotalDown is the schema descriptor for total_down field.
-	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[8].Descriptor()
+	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[11].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorappflowproto3list.DefaultTotalDown = monitorappflowproto3listDescTotalDown.Default.(int64)
 	// monitorappflowproto3listDescLastRawDown is the schema descriptor for last_raw_down field.
-	monitorappflowproto3listDescLastRawDown := monitorappflowproto3listFields[9].Descriptor()
+	monitorappflowproto3listDescLastRawDown := monitorappflowproto3listFields[12].Descriptor()
 	// monitorappflowproto3list.DefaultLastRawDown holds the default value on creation for the last_raw_down field.
 	monitorappflowproto3list.DefaultLastRawDown = monitorappflowproto3listDescLastRawDown.Default.(int64)
+	// monitorappflowproto3listDescTotal is the schema descriptor for total field.
+	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[13].Descriptor()
+	// monitorappflowproto3list.DefaultTotal holds the default value on creation for the total field.
+	monitorappflowproto3list.DefaultTotal = monitorappflowproto3listDescTotal.Default.(int64)
+	// monitorappflowproto3listDescLastRawTotal is the schema descriptor for last_raw_total field.
+	monitorappflowproto3listDescLastRawTotal := monitorappflowproto3listFields[14].Descriptor()
+	// monitorappflowproto3list.DefaultLastRawTotal holds the default value on creation for the last_raw_total field.
+	monitorappflowproto3list.DefaultLastRawTotal = monitorappflowproto3listDescLastRawTotal.Default.(int64)
 	// monitorappflowproto3listDescID is the schema descriptor for id field.
 	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
 	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
