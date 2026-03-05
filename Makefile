@@ -1,3 +1,9 @@
+# 设置默认目标
+.DEFAULT_GOAL := setup
+
+# 一键设置项目（默认执行）
+setup: mod pnpm_update
+	@echo "🎉 Project setup completed!"
 
 version:
 	go version
@@ -15,7 +21,6 @@ mod:
 	go version
 	go get -u ./...
 	go mod tidy
-	go mod vendor
 
 pnpm_update:
 	cd cmd/$(BINARY_NAME_FRONTEND) && \
