@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
@@ -115,6 +116,12 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 
 			// 监控中心 行为洞察 协议列表
 			err = RecordMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
+			if err != nil {
+				return err
+			}
+
+			// 网络配置 DNS服务
+			err = RecordDNSCache(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -655,6 +662,94 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			Exec(ctx)
 		if err != nil {
 			return err
+		}
+
+	}
+
+	return nil
+}
+
+// 网络配置 DNS服务
+func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+
+	// DNS缓存状态
+	dNSCache, err := ikuaiClient.GetDNSCache(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range dNSCache.Data {
+
+		// 日期
+		date := cast.ToString(item.Date)
+
+		if date == "" || date == "0" {
+			// 需要记录到 DnsDnsCacheTotal
+
+			// 查询
+			first, err := account.QueryDNSDNSCacheTotals().
+				First(ctx)
+			if err != nil {
+				if !ent.IsNotFound(err) {
+					return err
+				}
+				// 创建
+				err = global.GvaEntDb.DnsDnsCacheTotal.Create().
+					SetAccountID(account.ID).
+					SetHit(item.Hit).
+					SetMiss(item.Miss).
+					SetRequest(item.Request).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
+			} else {
+				// 更新
+				err = global.GvaEntDb.DnsDnsCacheTotal.UpdateOne(first).
+					SetHit(item.Hit).
+					SetMiss(item.Miss).
+					SetRequest(item.Request).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
+			}
+
+		} else {
+			// 其他的记录到 DnsDnsCache
+
+			dateTime := gotime.SetCurrentParse(date).Time
+
+			// 查询
+			first, err := account.QueryDNSDNSCaches().
+				Where(dnsdnscache.DateEQ(dateTime)).
+				First(ctx)
+			if err != nil {
+				if !ent.IsNotFound(err) {
+					return err
+				}
+				// 创建
+				err = global.GvaEntDb.DnsDnsCache.Create().
+					SetAccountID(account.ID).
+					SetDate(dateTime).
+					SetHit(item.Hit).
+					SetMiss(item.Miss).
+					SetRequest(item.Request).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
+			} else {
+				// 更新
+				err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
+					SetHit(item.Hit).
+					SetMiss(item.Miss).
+					SetRequest(item.Request).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
+			}
+
 		}
 
 	}

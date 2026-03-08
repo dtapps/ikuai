@@ -142,9 +142,21 @@ func (c *IKuaiClient) ActionCall(ctx context.Context, action string, funcName st
 	return result, nil
 }
 
+type DNSCache struct {
+	Data []struct {
+		Date     any   `json:"date"`
+		Hit      int64 `json:"hit"`
+		ID       int64 `json:"id"`
+		Miss     int64 `json:"miss"`
+		Request  int64 `json:"request"`
+		SaveTime int64 `json:"save_time"`
+	} `json:"data"`
+	Total int64 `json:"total"`
+}
+
 // DNS缓存状态
 // /login#/networkConfiguration/dnsService
-func (c *IKuaiClient) GetDNSCache(ctx context.Context) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetDNSCache(ctx context.Context) (*DNSCache, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
@@ -156,7 +168,12 @@ func (c *IKuaiClient) GetDNSCache(ctx context.Context) (result *APIResponse, err
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &DNSCache{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // 实时流表
