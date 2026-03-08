@@ -4,6 +4,7 @@
 .idea
 .vscode
 .log
+.task
 *_test.go
 /bin
 /cmd/frontend/node_modules

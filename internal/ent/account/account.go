@@ -40,6 +40,10 @@ const (
 	EdgeMonitorSystemOnTerminals = "monitor_system_on_terminals"
 	// EdgeMonitorAppFlowProto3Lists holds the string denoting the monitor_app_flow_proto3_lists edge name in mutations.
 	EdgeMonitorAppFlowProto3Lists = "monitor_app_flow_proto3_lists"
+	// EdgeDNSDNSCaches holds the string denoting the dns_dns_caches edge name in mutations.
+	EdgeDNSDNSCaches = "dns_dns_caches"
+	// EdgeDNSDNSCacheTotals holds the string denoting the dns_dns_cache_totals edge name in mutations.
+	EdgeDNSDNSCacheTotals = "dns_dns_cache_totals"
 	// Table holds the table name of the account in the database.
 	Table = "account"
 	// HomepageWanStatsTable is the table that holds the homepage_wan_stats relation/edge.
@@ -84,6 +88,20 @@ const (
 	MonitorAppFlowProto3ListsInverseTable = "monitor_app_flow_proto3_list"
 	// MonitorAppFlowProto3ListsColumn is the table column denoting the monitor_app_flow_proto3_lists relation/edge.
 	MonitorAppFlowProto3ListsColumn = "account_id"
+	// DNSDNSCachesTable is the table that holds the dns_dns_caches relation/edge.
+	DNSDNSCachesTable = "dns_dns_cache"
+	// DNSDNSCachesInverseTable is the table name for the DnsDnsCache entity.
+	// It exists in this package in order to avoid circular dependency with the "dnsdnscache" package.
+	DNSDNSCachesInverseTable = "dns_dns_cache"
+	// DNSDNSCachesColumn is the table column denoting the dns_dns_caches relation/edge.
+	DNSDNSCachesColumn = "account_id"
+	// DNSDNSCacheTotalsTable is the table that holds the dns_dns_cache_totals relation/edge.
+	DNSDNSCacheTotalsTable = "dns_dns_cache_total"
+	// DNSDNSCacheTotalsInverseTable is the table name for the DnsDnsCacheTotal entity.
+	// It exists in this package in order to avoid circular dependency with the "dnsdnscachetotal" package.
+	DNSDNSCacheTotalsInverseTable = "dns_dns_cache_total"
+	// DNSDNSCacheTotalsColumn is the table column denoting the dns_dns_cache_totals relation/edge.
+	DNSDNSCacheTotalsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -257,6 +275,34 @@ func ByMonitorAppFlowProto3Lists(term sql.OrderTerm, terms ...sql.OrderTerm) Ord
 		sqlgraph.OrderByNeighborTerms(s, newMonitorAppFlowProto3ListsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByDNSDNSCachesCount orders the results by dns_dns_caches count.
+func ByDNSDNSCachesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDNSDNSCachesStep(), opts...)
+	}
+}
+
+// ByDNSDNSCaches orders the results by dns_dns_caches terms.
+func ByDNSDNSCaches(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDNSDNSCachesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByDNSDNSCacheTotalsCount orders the results by dns_dns_cache_totals count.
+func ByDNSDNSCacheTotalsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDNSDNSCacheTotalsStep(), opts...)
+	}
+}
+
+// ByDNSDNSCacheTotals orders the results by dns_dns_cache_totals terms.
+func ByDNSDNSCacheTotals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDNSDNSCacheTotalsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newHomepageWanStatsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -297,5 +343,19 @@ func newMonitorAppFlowProto3ListsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(MonitorAppFlowProto3ListsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, MonitorAppFlowProto3ListsTable, MonitorAppFlowProto3ListsColumn),
+	)
+}
+func newDNSDNSCachesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DNSDNSCachesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DNSDNSCachesTable, DNSDNSCachesColumn),
+	)
+}
+func newDNSDNSCacheTotalsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DNSDNSCacheTotalsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DNSDNSCacheTotalsTable, DNSDNSCacheTotalsColumn),
 	)
 }

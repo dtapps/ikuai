@@ -52,15 +52,21 @@ type AccountEdges struct {
 	MonitorSystemOnTerminals []*MonitorSystemOnTerminal `json:"monitor_system_on_terminals,omitempty"`
 	// 关联的应用流量协议3列表监控
 	MonitorAppFlowProto3Lists []*MonitorAppFlowProto3List `json:"monitor_app_flow_proto3_lists,omitempty"`
+	// 关联的DNS缓存
+	DNSDNSCaches []*DnsDnsCache `json:"dns_dns_caches,omitempty"`
+	// 关联的DNS缓存统计
+	DNSDNSCacheTotals []*DnsDnsCacheTotal `json:"dns_dns_cache_totals,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes                    [6]bool
+	loadedTypes                    [8]bool
 	namedHomepageWanStats          map[string][]*HomepageWanStat
 	namedMonitorIfaceIfaceStreams  map[string][]*MonitorIfaceIfaceStream
 	namedIpv6Streams               map[string][]*Ipv6Stream
 	namedMonitorSystemConnNums     map[string][]*MonitorSystemConnNum
 	namedMonitorSystemOnTerminals  map[string][]*MonitorSystemOnTerminal
 	namedMonitorAppFlowProto3Lists map[string][]*MonitorAppFlowProto3List
+	namedDNSDNSCaches              map[string][]*DnsDnsCache
+	namedDNSDNSCacheTotals         map[string][]*DnsDnsCacheTotal
 }
 
 // HomepageWanStatsOrErr returns the HomepageWanStats value or an error if the edge
@@ -115,6 +121,24 @@ func (e AccountEdges) MonitorAppFlowProto3ListsOrErr() ([]*MonitorAppFlowProto3L
 		return e.MonitorAppFlowProto3Lists, nil
 	}
 	return nil, &NotLoadedError{edge: "monitor_app_flow_proto3_lists"}
+}
+
+// DNSDNSCachesOrErr returns the DNSDNSCaches value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) DNSDNSCachesOrErr() ([]*DnsDnsCache, error) {
+	if e.loadedTypes[6] {
+		return e.DNSDNSCaches, nil
+	}
+	return nil, &NotLoadedError{edge: "dns_dns_caches"}
+}
+
+// DNSDNSCacheTotalsOrErr returns the DNSDNSCacheTotals value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) DNSDNSCacheTotalsOrErr() ([]*DnsDnsCacheTotal, error) {
+	if e.loadedTypes[7] {
+		return e.DNSDNSCacheTotals, nil
+	}
+	return nil, &NotLoadedError{edge: "dns_dns_cache_totals"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -232,6 +256,16 @@ func (_m *Account) QueryMonitorSystemOnTerminals() *MonitorSystemOnTerminalQuery
 // QueryMonitorAppFlowProto3Lists queries the "monitor_app_flow_proto3_lists" edge of the Account entity.
 func (_m *Account) QueryMonitorAppFlowProto3Lists() *MonitorAppFlowProto3ListQuery {
 	return NewAccountClient(_m.config).QueryMonitorAppFlowProto3Lists(_m)
+}
+
+// QueryDNSDNSCaches queries the "dns_dns_caches" edge of the Account entity.
+func (_m *Account) QueryDNSDNSCaches() *DnsDnsCacheQuery {
+	return NewAccountClient(_m.config).QueryDNSDNSCaches(_m)
+}
+
+// QueryDNSDNSCacheTotals queries the "dns_dns_cache_totals" edge of the Account entity.
+func (_m *Account) QueryDNSDNSCacheTotals() *DnsDnsCacheTotalQuery {
+	return NewAccountClient(_m.config).QueryDNSDNSCacheTotals(_m)
 }
 
 // Update returns a builder for updating this Account.
@@ -421,6 +455,54 @@ func (_m *Account) appendNamedMonitorAppFlowProto3Lists(name string, edges ...*M
 		_m.Edges.namedMonitorAppFlowProto3Lists[name] = []*MonitorAppFlowProto3List{}
 	} else {
 		_m.Edges.namedMonitorAppFlowProto3Lists[name] = append(_m.Edges.namedMonitorAppFlowProto3Lists[name], edges...)
+	}
+}
+
+// NamedDNSDNSCaches returns the DNSDNSCaches named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedDNSDNSCaches(name string) ([]*DnsDnsCache, error) {
+	if _m.Edges.namedDNSDNSCaches == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedDNSDNSCaches[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedDNSDNSCaches(name string, edges ...*DnsDnsCache) {
+	if _m.Edges.namedDNSDNSCaches == nil {
+		_m.Edges.namedDNSDNSCaches = make(map[string][]*DnsDnsCache)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedDNSDNSCaches[name] = []*DnsDnsCache{}
+	} else {
+		_m.Edges.namedDNSDNSCaches[name] = append(_m.Edges.namedDNSDNSCaches[name], edges...)
+	}
+}
+
+// NamedDNSDNSCacheTotals returns the DNSDNSCacheTotals named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedDNSDNSCacheTotals(name string) ([]*DnsDnsCacheTotal, error) {
+	if _m.Edges.namedDNSDNSCacheTotals == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedDNSDNSCacheTotals[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedDNSDNSCacheTotals(name string, edges ...*DnsDnsCacheTotal) {
+	if _m.Edges.namedDNSDNSCacheTotals == nil {
+		_m.Edges.namedDNSDNSCacheTotals = make(map[string][]*DnsDnsCacheTotal)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedDNSDNSCacheTotals[name] = []*DnsDnsCacheTotal{}
+	} else {
+		_m.Edges.namedDNSDNSCacheTotals[name] = append(_m.Edges.namedDNSDNSCacheTotals[name], edges...)
 	}
 }
 

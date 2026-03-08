@@ -1,0 +1,15 @@
+version: '3'
+
+includes:
+  common: ./cmd/Taskfile.yml
+  frontend: ./cmd/frontend/Taskfile.yml
+
+vars:
+  APP_NAME: "ikuai"
+  BIN_DIR: "bin"
+
+tasks:
+  dev:
+    summary: 运行开发模式
+    deps:
+      - task: frontend:dev

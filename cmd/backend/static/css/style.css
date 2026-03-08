@@ -186,9 +186,6 @@
   }
 }
 @layer utilities {
-  .visible {
-    visibility: visible;
-  }
   .end {
     inset-inline-end: var(--spacing);
   }

@@ -16,6 +16,10 @@ type Tx struct {
 	config
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// DnsDnsCache is the client for interacting with the DnsDnsCache builders.
+	DnsDnsCache *DnsDnsCacheClient
+	// DnsDnsCacheTotal is the client for interacting with the DnsDnsCacheTotal builders.
+	DnsDnsCacheTotal *DnsDnsCacheTotalClient
 	// HomepageWanStat is the client for interacting with the HomepageWanStat builders.
 	HomepageWanStat *HomepageWanStatClient
 	// Ipv6Stream is the client for interacting with the Ipv6Stream builders.
@@ -160,6 +164,8 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
+	tx.DnsDnsCache = NewDnsDnsCacheClient(tx.config)
+	tx.DnsDnsCacheTotal = NewDnsDnsCacheTotalClient(tx.config)
 	tx.HomepageWanStat = NewHomepageWanStatClient(tx.config)
 	tx.Ipv6Stream = NewIpv6StreamClient(tx.config)
 	tx.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(tx.config)

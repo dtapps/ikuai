@@ -1,0 +1,61 @@
+version: '3'
+
+tasks:
+  go:mod:tidy:
+    summary: 运行 `go mod tidy`
+    internal: true
+    cmds:
+      - go mod tidy
+
+  go:get:update:
+    summary: 运行 `go get -u ./...`
+    internal: true
+    cmds:
+      - go get -u ./...
+
+  install:frontend:deps:
+    summary: 运行 `pnpm install`
+    dir: frontend
+    sources:
+      - package.json
+      - pnpm-lock.yaml
+    generates:
+      - node_modules/*
+    cmds:
+      - pnpm install
+
+  update:frontend:deps:
+    summary: 运行 `pnpm update --latest`
+    dir: frontend
+    sources:
+      - package.json
+      - pnpm-lock.yaml
+    generates:
+      - node_modules/*
+    cmds:
+      - pnpm update --latest
+
+  build:frontend:
+    label: build:frontend (PRODUCTION={{.PRODUCTION}})
+    summary: 运行 `pnpm build`
+    dir: frontend
+    sources:
+      - "**/*"
+    generates:
+      - dist/**/*
+    deps:
+      - task: install:frontend:deps
+    cmds:
+      - pnpm run {{.BUILD_COMMAND}}
+    env:
+      PRODUCTION: '{{.PRODUCTION | default "false"}}'
+    vars:
+      BUILD_COMMAND: '{{if eq .PRODUCTION "true"}}build{{else}}build:dev{{end}}'
+
+  dev:frontend:
+    summary: 运行 `pnpm dev`
+    dir: cmd/frontend
+    deps:
+      - task: install:frontend:deps
+    cmds:
+      - pnpm dev

@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
@@ -80,6 +82,8 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			account.Table:                  account.ValidColumn,
+			dnsdnscache.Table:              dnsdnscache.ValidColumn,
+			dnsdnscachetotal.Table:         dnsdnscachetotal.ValidColumn,
 			homepagewanstat.Table:          homepagewanstat.ValidColumn,
 			ipv6stream.Table:               ipv6stream.ValidColumn,
 			monitorappflowproto3list.Table: monitorappflowproto3list.ValidColumn,

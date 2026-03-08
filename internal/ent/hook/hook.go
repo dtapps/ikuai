@@ -20,6 +20,30 @@ func (f AccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountMutation", m)
 }
 
+// The DnsDnsCacheFunc type is an adapter to allow the use of ordinary
+// function as DnsDnsCache mutator.
+type DnsDnsCacheFunc func(context.Context, *ent.DnsDnsCacheMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DnsDnsCacheFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DnsDnsCacheMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DnsDnsCacheMutation", m)
+}
+
+// The DnsDnsCacheTotalFunc type is an adapter to allow the use of ordinary
+// function as DnsDnsCacheTotal mutator.
+type DnsDnsCacheTotalFunc func(context.Context, *ent.DnsDnsCacheTotalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DnsDnsCacheTotalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DnsDnsCacheTotalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DnsDnsCacheTotalMutation", m)
+}
+
 // The HomepageWanStatFunc type is an adapter to allow the use of ordinary
 // function as HomepageWanStat mutator.
 type HomepageWanStatFunc func(context.Context, *ent.HomepageWanStatMutation) (ent.Value, error)

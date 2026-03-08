@@ -4,6 +4,8 @@ package ent
 
 import (
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
@@ -87,6 +89,76 @@ func init() {
 	accountDescID := accountFields[0].Descriptor()
 	// account.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	account.IDValidator = accountDescID.Validators[0].(func(uint64) error)
+	dnsdnscacheMixin := schema.DnsDnsCache{}.Mixin()
+	dnsdnscacheMixinFields0 := dnsdnscacheMixin[0].Fields()
+	_ = dnsdnscacheMixinFields0
+	dnsdnscacheFields := schema.DnsDnsCache{}.Fields()
+	_ = dnsdnscacheFields
+	// dnsdnscacheDescCreatedAt is the schema descriptor for created_at field.
+	dnsdnscacheDescCreatedAt := dnsdnscacheMixinFields0[0].Descriptor()
+	// dnsdnscache.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsdnscache.DefaultCreatedAt = dnsdnscacheDescCreatedAt.Default.(func() time.Time)
+	// dnsdnscacheDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsdnscacheDescUpdatedAt := dnsdnscacheMixinFields0[1].Descriptor()
+	// dnsdnscache.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsdnscache.DefaultUpdatedAt = dnsdnscacheDescUpdatedAt.Default.(func() time.Time)
+	// dnsdnscache.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsdnscache.UpdateDefaultUpdatedAt = dnsdnscacheDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsdnscacheDescAccountID is the schema descriptor for account_id field.
+	dnsdnscacheDescAccountID := dnsdnscacheFields[1].Descriptor()
+	// dnsdnscache.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	dnsdnscache.AccountIDValidator = dnsdnscacheDescAccountID.Validators[0].(func(uint64) error)
+	// dnsdnscacheDescHit is the schema descriptor for hit field.
+	dnsdnscacheDescHit := dnsdnscacheFields[3].Descriptor()
+	// dnsdnscache.DefaultHit holds the default value on creation for the hit field.
+	dnsdnscache.DefaultHit = dnsdnscacheDescHit.Default.(int64)
+	// dnsdnscacheDescMiss is the schema descriptor for miss field.
+	dnsdnscacheDescMiss := dnsdnscacheFields[4].Descriptor()
+	// dnsdnscache.DefaultMiss holds the default value on creation for the miss field.
+	dnsdnscache.DefaultMiss = dnsdnscacheDescMiss.Default.(int64)
+	// dnsdnscacheDescRequest is the schema descriptor for request field.
+	dnsdnscacheDescRequest := dnsdnscacheFields[5].Descriptor()
+	// dnsdnscache.DefaultRequest holds the default value on creation for the request field.
+	dnsdnscache.DefaultRequest = dnsdnscacheDescRequest.Default.(int64)
+	// dnsdnscacheDescID is the schema descriptor for id field.
+	dnsdnscacheDescID := dnsdnscacheFields[0].Descriptor()
+	// dnsdnscache.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsdnscache.IDValidator = dnsdnscacheDescID.Validators[0].(func(uint64) error)
+	dnsdnscachetotalMixin := schema.DnsDnsCacheTotal{}.Mixin()
+	dnsdnscachetotalMixinFields0 := dnsdnscachetotalMixin[0].Fields()
+	_ = dnsdnscachetotalMixinFields0
+	dnsdnscachetotalFields := schema.DnsDnsCacheTotal{}.Fields()
+	_ = dnsdnscachetotalFields
+	// dnsdnscachetotalDescCreatedAt is the schema descriptor for created_at field.
+	dnsdnscachetotalDescCreatedAt := dnsdnscachetotalMixinFields0[0].Descriptor()
+	// dnsdnscachetotal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsdnscachetotal.DefaultCreatedAt = dnsdnscachetotalDescCreatedAt.Default.(func() time.Time)
+	// dnsdnscachetotalDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsdnscachetotalDescUpdatedAt := dnsdnscachetotalMixinFields0[1].Descriptor()
+	// dnsdnscachetotal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsdnscachetotal.DefaultUpdatedAt = dnsdnscachetotalDescUpdatedAt.Default.(func() time.Time)
+	// dnsdnscachetotal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsdnscachetotal.UpdateDefaultUpdatedAt = dnsdnscachetotalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsdnscachetotalDescAccountID is the schema descriptor for account_id field.
+	dnsdnscachetotalDescAccountID := dnsdnscachetotalFields[1].Descriptor()
+	// dnsdnscachetotal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	dnsdnscachetotal.AccountIDValidator = dnsdnscachetotalDescAccountID.Validators[0].(func(uint64) error)
+	// dnsdnscachetotalDescHit is the schema descriptor for hit field.
+	dnsdnscachetotalDescHit := dnsdnscachetotalFields[2].Descriptor()
+	// dnsdnscachetotal.DefaultHit holds the default value on creation for the hit field.
+	dnsdnscachetotal.DefaultHit = dnsdnscachetotalDescHit.Default.(int64)
+	// dnsdnscachetotalDescMiss is the schema descriptor for miss field.
+	dnsdnscachetotalDescMiss := dnsdnscachetotalFields[3].Descriptor()
+	// dnsdnscachetotal.DefaultMiss holds the default value on creation for the miss field.
+	dnsdnscachetotal.DefaultMiss = dnsdnscachetotalDescMiss.Default.(int64)
+	// dnsdnscachetotalDescRequest is the schema descriptor for request field.
+	dnsdnscachetotalDescRequest := dnsdnscachetotalFields[4].Descriptor()
+	// dnsdnscachetotal.DefaultRequest holds the default value on creation for the request field.
+	dnsdnscachetotal.DefaultRequest = dnsdnscachetotalDescRequest.Default.(int64)
+	// dnsdnscachetotalDescID is the schema descriptor for id field.
+	dnsdnscachetotalDescID := dnsdnscachetotalFields[0].Descriptor()
+	// dnsdnscachetotal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsdnscachetotal.IDValidator = dnsdnscachetotalDescID.Validators[0].(func(uint64) error)
 	homepagewanstatMixin := schema.HomepageWanStat{}.Mixin()
 	homepagewanstatMixinFields0 := homepagewanstatMixin[0].Fields()
 	_ = homepagewanstatMixinFields0

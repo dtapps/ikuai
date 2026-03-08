@@ -9,6 +9,12 @@ import (
 // Account is the predicate function for account builders.
 type Account func(*sql.Selector)
 
+// DnsDnsCache is the predicate function for dnsdnscache builders.
+type DnsDnsCache func(*sql.Selector)
+
+// DnsDnsCacheTotal is the predicate function for dnsdnscachetotal builders.
+type DnsDnsCacheTotal func(*sql.Selector)
+
 // HomepageWanStat is the predicate function for homepagewanstat builders.
 type HomepageWanStat func(*sql.Selector)
 

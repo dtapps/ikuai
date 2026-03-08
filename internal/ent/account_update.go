@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
@@ -200,6 +202,36 @@ func (_u *AccountUpdate) AddMonitorAppFlowProto3Lists(v ...*MonitorAppFlowProto3
 	return _u.AddMonitorAppFlowProto3ListIDs(ids...)
 }
 
+// AddDNSDNSCachIDs adds the "dns_dns_caches" edge to the DnsDnsCache entity by IDs.
+func (_u *AccountUpdate) AddDNSDNSCachIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddDNSDNSCachIDs(ids...)
+	return _u
+}
+
+// AddDNSDNSCaches adds the "dns_dns_caches" edges to the DnsDnsCache entity.
+func (_u *AccountUpdate) AddDNSDNSCaches(v ...*DnsDnsCache) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDNSDNSCachIDs(ids...)
+}
+
+// AddDNSDNSCacheTotalIDs adds the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity by IDs.
+func (_u *AccountUpdate) AddDNSDNSCacheTotalIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddDNSDNSCacheTotalIDs(ids...)
+	return _u
+}
+
+// AddDNSDNSCacheTotals adds the "dns_dns_cache_totals" edges to the DnsDnsCacheTotal entity.
+func (_u *AccountUpdate) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDNSDNSCacheTotalIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdate) Mutation() *AccountMutation {
 	return _u.mutation
@@ -329,6 +361,48 @@ func (_u *AccountUpdate) RemoveMonitorAppFlowProto3Lists(v ...*MonitorAppFlowPro
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveMonitorAppFlowProto3ListIDs(ids...)
+}
+
+// ClearDNSDNSCaches clears all "dns_dns_caches" edges to the DnsDnsCache entity.
+func (_u *AccountUpdate) ClearDNSDNSCaches() *AccountUpdate {
+	_u.mutation.ClearDNSDNSCaches()
+	return _u
+}
+
+// RemoveDNSDNSCachIDs removes the "dns_dns_caches" edge to DnsDnsCache entities by IDs.
+func (_u *AccountUpdate) RemoveDNSDNSCachIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveDNSDNSCachIDs(ids...)
+	return _u
+}
+
+// RemoveDNSDNSCaches removes "dns_dns_caches" edges to DnsDnsCache entities.
+func (_u *AccountUpdate) RemoveDNSDNSCaches(v ...*DnsDnsCache) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDNSDNSCachIDs(ids...)
+}
+
+// ClearDNSDNSCacheTotals clears all "dns_dns_cache_totals" edges to the DnsDnsCacheTotal entity.
+func (_u *AccountUpdate) ClearDNSDNSCacheTotals() *AccountUpdate {
+	_u.mutation.ClearDNSDNSCacheTotals()
+	return _u
+}
+
+// RemoveDNSDNSCacheTotalIDs removes the "dns_dns_cache_totals" edge to DnsDnsCacheTotal entities by IDs.
+func (_u *AccountUpdate) RemoveDNSDNSCacheTotalIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveDNSDNSCacheTotalIDs(ids...)
+	return _u
+}
+
+// RemoveDNSDNSCacheTotals removes "dns_dns_cache_totals" edges to DnsDnsCacheTotal entities.
+func (_u *AccountUpdate) RemoveDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDNSDNSCacheTotalIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -706,6 +780,96 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.DNSDNSCachesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCachesTable,
+			Columns: []string{account.DNSDNSCachesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscache.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDNSDNSCachesIDs(); len(nodes) > 0 && !_u.mutation.DNSDNSCachesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCachesTable,
+			Columns: []string{account.DNSDNSCachesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscache.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DNSDNSCachesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCachesTable,
+			Columns: []string{account.DNSDNSCachesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscache.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DNSDNSCacheTotalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCacheTotalsTable,
+			Columns: []string{account.DNSDNSCacheTotalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDNSDNSCacheTotalsIDs(); len(nodes) > 0 && !_u.mutation.DNSDNSCacheTotalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCacheTotalsTable,
+			Columns: []string{account.DNSDNSCacheTotalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DNSDNSCacheTotalsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCacheTotalsTable,
+			Columns: []string{account.DNSDNSCacheTotalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -894,6 +1058,36 @@ func (_u *AccountUpdateOne) AddMonitorAppFlowProto3Lists(v ...*MonitorAppFlowPro
 	return _u.AddMonitorAppFlowProto3ListIDs(ids...)
 }
 
+// AddDNSDNSCachIDs adds the "dns_dns_caches" edge to the DnsDnsCache entity by IDs.
+func (_u *AccountUpdateOne) AddDNSDNSCachIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddDNSDNSCachIDs(ids...)
+	return _u
+}
+
+// AddDNSDNSCaches adds the "dns_dns_caches" edges to the DnsDnsCache entity.
+func (_u *AccountUpdateOne) AddDNSDNSCaches(v ...*DnsDnsCache) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDNSDNSCachIDs(ids...)
+}
+
+// AddDNSDNSCacheTotalIDs adds the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity by IDs.
+func (_u *AccountUpdateOne) AddDNSDNSCacheTotalIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddDNSDNSCacheTotalIDs(ids...)
+	return _u
+}
+
+// AddDNSDNSCacheTotals adds the "dns_dns_cache_totals" edges to the DnsDnsCacheTotal entity.
+func (_u *AccountUpdateOne) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDNSDNSCacheTotalIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdateOne) Mutation() *AccountMutation {
 	return _u.mutation
@@ -1023,6 +1217,48 @@ func (_u *AccountUpdateOne) RemoveMonitorAppFlowProto3Lists(v ...*MonitorAppFlow
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveMonitorAppFlowProto3ListIDs(ids...)
+}
+
+// ClearDNSDNSCaches clears all "dns_dns_caches" edges to the DnsDnsCache entity.
+func (_u *AccountUpdateOne) ClearDNSDNSCaches() *AccountUpdateOne {
+	_u.mutation.ClearDNSDNSCaches()
+	return _u
+}
+
+// RemoveDNSDNSCachIDs removes the "dns_dns_caches" edge to DnsDnsCache entities by IDs.
+func (_u *AccountUpdateOne) RemoveDNSDNSCachIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveDNSDNSCachIDs(ids...)
+	return _u
+}
+
+// RemoveDNSDNSCaches removes "dns_dns_caches" edges to DnsDnsCache entities.
+func (_u *AccountUpdateOne) RemoveDNSDNSCaches(v ...*DnsDnsCache) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDNSDNSCachIDs(ids...)
+}
+
+// ClearDNSDNSCacheTotals clears all "dns_dns_cache_totals" edges to the DnsDnsCacheTotal entity.
+func (_u *AccountUpdateOne) ClearDNSDNSCacheTotals() *AccountUpdateOne {
+	_u.mutation.ClearDNSDNSCacheTotals()
+	return _u
+}
+
+// RemoveDNSDNSCacheTotalIDs removes the "dns_dns_cache_totals" edge to DnsDnsCacheTotal entities by IDs.
+func (_u *AccountUpdateOne) RemoveDNSDNSCacheTotalIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveDNSDNSCacheTotalIDs(ids...)
+	return _u
+}
+
+// RemoveDNSDNSCacheTotals removes "dns_dns_cache_totals" edges to DnsDnsCacheTotal entities.
+func (_u *AccountUpdateOne) RemoveDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDNSDNSCacheTotalIDs(ids...)
 }
 
 // Where appends a list predicates to the AccountUpdate builder.
@@ -1423,6 +1659,96 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitorappflowproto3list.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DNSDNSCachesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCachesTable,
+			Columns: []string{account.DNSDNSCachesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscache.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDNSDNSCachesIDs(); len(nodes) > 0 && !_u.mutation.DNSDNSCachesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCachesTable,
+			Columns: []string{account.DNSDNSCachesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscache.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DNSDNSCachesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCachesTable,
+			Columns: []string{account.DNSDNSCachesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscache.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DNSDNSCacheTotalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCacheTotalsTable,
+			Columns: []string{account.DNSDNSCacheTotalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDNSDNSCacheTotalsIDs(); len(nodes) > 0 && !_u.mutation.DNSDNSCacheTotalsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCacheTotalsTable,
+			Columns: []string{account.DNSDNSCacheTotalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DNSDNSCacheTotalsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.DNSDNSCacheTotalsTable,
+			Columns: []string{account.DNSDNSCacheTotalsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

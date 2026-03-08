@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
@@ -31,6 +33,8 @@ const (
 
 	// Node types.
 	TypeAccount                  = "Account"
+	TypeDnsDnsCache              = "DnsDnsCache"
+	TypeDnsDnsCacheTotal         = "DnsDnsCacheTotal"
 	TypeHomepageWanStat          = "HomepageWanStat"
 	TypeIpv6Stream               = "Ipv6Stream"
 	TypeMonitorAppFlowProto3List = "MonitorAppFlowProto3List"
@@ -71,6 +75,12 @@ type AccountMutation struct {
 	monitor_app_flow_proto3_lists        map[uint64]struct{}
 	removedmonitor_app_flow_proto3_lists map[uint64]struct{}
 	clearedmonitor_app_flow_proto3_lists bool
+	dns_dns_caches                       map[uint64]struct{}
+	removeddns_dns_caches                map[uint64]struct{}
+	cleareddns_dns_caches                bool
+	dns_dns_cache_totals                 map[uint64]struct{}
+	removeddns_dns_cache_totals          map[uint64]struct{}
+	cleareddns_dns_cache_totals          bool
 	done                                 bool
 	oldValue                             func(context.Context) (*Account, error)
 	predicates                           []predicate.Account
@@ -769,6 +779,114 @@ func (m *AccountMutation) ResetMonitorAppFlowProto3Lists() {
 	m.removedmonitor_app_flow_proto3_lists = nil
 }
 
+// AddDNSDNSCachIDs adds the "dns_dns_caches" edge to the DnsDnsCache entity by ids.
+func (m *AccountMutation) AddDNSDNSCachIDs(ids ...uint64) {
+	if m.dns_dns_caches == nil {
+		m.dns_dns_caches = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.dns_dns_caches[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDNSDNSCaches clears the "dns_dns_caches" edge to the DnsDnsCache entity.
+func (m *AccountMutation) ClearDNSDNSCaches() {
+	m.cleareddns_dns_caches = true
+}
+
+// DNSDNSCachesCleared reports if the "dns_dns_caches" edge to the DnsDnsCache entity was cleared.
+func (m *AccountMutation) DNSDNSCachesCleared() bool {
+	return m.cleareddns_dns_caches
+}
+
+// RemoveDNSDNSCachIDs removes the "dns_dns_caches" edge to the DnsDnsCache entity by IDs.
+func (m *AccountMutation) RemoveDNSDNSCachIDs(ids ...uint64) {
+	if m.removeddns_dns_caches == nil {
+		m.removeddns_dns_caches = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.dns_dns_caches, ids[i])
+		m.removeddns_dns_caches[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDNSDNSCaches returns the removed IDs of the "dns_dns_caches" edge to the DnsDnsCache entity.
+func (m *AccountMutation) RemovedDNSDNSCachesIDs() (ids []uint64) {
+	for id := range m.removeddns_dns_caches {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DNSDNSCachesIDs returns the "dns_dns_caches" edge IDs in the mutation.
+func (m *AccountMutation) DNSDNSCachesIDs() (ids []uint64) {
+	for id := range m.dns_dns_caches {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDNSDNSCaches resets all changes to the "dns_dns_caches" edge.
+func (m *AccountMutation) ResetDNSDNSCaches() {
+	m.dns_dns_caches = nil
+	m.cleareddns_dns_caches = false
+	m.removeddns_dns_caches = nil
+}
+
+// AddDNSDNSCacheTotalIDs adds the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity by ids.
+func (m *AccountMutation) AddDNSDNSCacheTotalIDs(ids ...uint64) {
+	if m.dns_dns_cache_totals == nil {
+		m.dns_dns_cache_totals = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.dns_dns_cache_totals[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDNSDNSCacheTotals clears the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity.
+func (m *AccountMutation) ClearDNSDNSCacheTotals() {
+	m.cleareddns_dns_cache_totals = true
+}
+
+// DNSDNSCacheTotalsCleared reports if the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity was cleared.
+func (m *AccountMutation) DNSDNSCacheTotalsCleared() bool {
+	return m.cleareddns_dns_cache_totals
+}
+
+// RemoveDNSDNSCacheTotalIDs removes the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity by IDs.
+func (m *AccountMutation) RemoveDNSDNSCacheTotalIDs(ids ...uint64) {
+	if m.removeddns_dns_cache_totals == nil {
+		m.removeddns_dns_cache_totals = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.dns_dns_cache_totals, ids[i])
+		m.removeddns_dns_cache_totals[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDNSDNSCacheTotals returns the removed IDs of the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity.
+func (m *AccountMutation) RemovedDNSDNSCacheTotalsIDs() (ids []uint64) {
+	for id := range m.removeddns_dns_cache_totals {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DNSDNSCacheTotalsIDs returns the "dns_dns_cache_totals" edge IDs in the mutation.
+func (m *AccountMutation) DNSDNSCacheTotalsIDs() (ids []uint64) {
+	for id := range m.dns_dns_cache_totals {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDNSDNSCacheTotals resets all changes to the "dns_dns_cache_totals" edge.
+func (m *AccountMutation) ResetDNSDNSCacheTotals() {
+	m.dns_dns_cache_totals = nil
+	m.cleareddns_dns_cache_totals = false
+	m.removeddns_dns_cache_totals = nil
+}
+
 // Where appends a list predicates to the AccountMutation builder.
 func (m *AccountMutation) Where(ps ...predicate.Account) {
 	m.predicates = append(m.predicates, ps...)
@@ -1013,7 +1131,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 8)
 	if m.homepage_wan_stats != nil {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1031,6 +1149,12 @@ func (m *AccountMutation) AddedEdges() []string {
 	}
 	if m.monitor_app_flow_proto3_lists != nil {
 		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
+	}
+	if m.dns_dns_caches != nil {
+		edges = append(edges, account.EdgeDNSDNSCaches)
+	}
+	if m.dns_dns_cache_totals != nil {
+		edges = append(edges, account.EdgeDNSDNSCacheTotals)
 	}
 	return edges
 }
@@ -1075,13 +1199,25 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeDNSDNSCaches:
+		ids := make([]ent.Value, 0, len(m.dns_dns_caches))
+		for id := range m.dns_dns_caches {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeDNSDNSCacheTotals:
+		ids := make([]ent.Value, 0, len(m.dns_dns_cache_totals))
+		for id := range m.dns_dns_cache_totals {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 8)
 	if m.removedhomepage_wan_stats != nil {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1099,6 +1235,12 @@ func (m *AccountMutation) RemovedEdges() []string {
 	}
 	if m.removedmonitor_app_flow_proto3_lists != nil {
 		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
+	}
+	if m.removeddns_dns_caches != nil {
+		edges = append(edges, account.EdgeDNSDNSCaches)
+	}
+	if m.removeddns_dns_cache_totals != nil {
+		edges = append(edges, account.EdgeDNSDNSCacheTotals)
 	}
 	return edges
 }
@@ -1143,13 +1285,25 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeDNSDNSCaches:
+		ids := make([]ent.Value, 0, len(m.removeddns_dns_caches))
+		for id := range m.removeddns_dns_caches {
+			ids = append(ids, id)
+		}
+		return ids
+	case account.EdgeDNSDNSCacheTotals:
+		ids := make([]ent.Value, 0, len(m.removeddns_dns_cache_totals))
+		for id := range m.removeddns_dns_cache_totals {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 8)
 	if m.clearedhomepage_wan_stats {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1167,6 +1321,12 @@ func (m *AccountMutation) ClearedEdges() []string {
 	}
 	if m.clearedmonitor_app_flow_proto3_lists {
 		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
+	}
+	if m.cleareddns_dns_caches {
+		edges = append(edges, account.EdgeDNSDNSCaches)
+	}
+	if m.cleareddns_dns_cache_totals {
+		edges = append(edges, account.EdgeDNSDNSCacheTotals)
 	}
 	return edges
 }
@@ -1187,6 +1347,10 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedmonitor_system_on_terminals
 	case account.EdgeMonitorAppFlowProto3Lists:
 		return m.clearedmonitor_app_flow_proto3_lists
+	case account.EdgeDNSDNSCaches:
+		return m.cleareddns_dns_caches
+	case account.EdgeDNSDNSCacheTotals:
+		return m.cleareddns_dns_cache_totals
 	}
 	return false
 }
@@ -1221,8 +1385,1710 @@ func (m *AccountMutation) ResetEdge(name string) error {
 	case account.EdgeMonitorAppFlowProto3Lists:
 		m.ResetMonitorAppFlowProto3Lists()
 		return nil
+	case account.EdgeDNSDNSCaches:
+		m.ResetDNSDNSCaches()
+		return nil
+	case account.EdgeDNSDNSCacheTotals:
+		m.ResetDNSDNSCacheTotals()
+		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)
+}
+
+// DnsDnsCacheMutation represents an operation that mutates the DnsDnsCache nodes in the graph.
+type DnsDnsCacheMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	date           *time.Time
+	hit            *int64
+	addhit         *int64
+	miss           *int64
+	addmiss        *int64
+	request        *int64
+	addrequest     *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*DnsDnsCache, error)
+	predicates     []predicate.DnsDnsCache
+}
+
+var _ ent.Mutation = (*DnsDnsCacheMutation)(nil)
+
+// dnsdnscacheOption allows management of the mutation configuration using functional options.
+type dnsdnscacheOption func(*DnsDnsCacheMutation)
+
+// newDnsDnsCacheMutation creates new mutation for the DnsDnsCache entity.
+func newDnsDnsCacheMutation(c config, op Op, opts ...dnsdnscacheOption) *DnsDnsCacheMutation {
+	m := &DnsDnsCacheMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDnsDnsCache,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDnsDnsCacheID sets the ID field of the mutation.
+func withDnsDnsCacheID(id uint64) dnsdnscacheOption {
+	return func(m *DnsDnsCacheMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DnsDnsCache
+		)
+		m.oldValue = func(ctx context.Context) (*DnsDnsCache, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DnsDnsCache.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDnsDnsCache sets the old DnsDnsCache of the mutation.
+func withDnsDnsCache(node *DnsDnsCache) dnsdnscacheOption {
+	return func(m *DnsDnsCacheMutation) {
+		m.oldValue = func(context.Context) (*DnsDnsCache, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DnsDnsCacheMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DnsDnsCacheMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DnsDnsCache entities.
+func (m *DnsDnsCacheMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DnsDnsCacheMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DnsDnsCacheMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DnsDnsCache.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DnsDnsCacheMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DnsDnsCacheMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DnsDnsCacheMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DnsDnsCacheMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DnsDnsCacheMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DnsDnsCacheMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *DnsDnsCacheMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *DnsDnsCacheMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *DnsDnsCacheMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDate sets the "date" field.
+func (m *DnsDnsCacheMutation) SetDate(t time.Time) {
+	m.date = &t
+}
+
+// Date returns the value of the "date" field in the mutation.
+func (m *DnsDnsCacheMutation) Date() (r time.Time, exists bool) {
+	v := m.date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDate returns the old "date" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
+	}
+	return oldValue.Date, nil
+}
+
+// ResetDate resets all changes to the "date" field.
+func (m *DnsDnsCacheMutation) ResetDate() {
+	m.date = nil
+}
+
+// SetHit sets the "hit" field.
+func (m *DnsDnsCacheMutation) SetHit(i int64) {
+	m.hit = &i
+	m.addhit = nil
+}
+
+// Hit returns the value of the "hit" field in the mutation.
+func (m *DnsDnsCacheMutation) Hit() (r int64, exists bool) {
+	v := m.hit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHit returns the old "hit" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldHit(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHit: %w", err)
+	}
+	return oldValue.Hit, nil
+}
+
+// AddHit adds i to the "hit" field.
+func (m *DnsDnsCacheMutation) AddHit(i int64) {
+	if m.addhit != nil {
+		*m.addhit += i
+	} else {
+		m.addhit = &i
+	}
+}
+
+// AddedHit returns the value that was added to the "hit" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedHit() (r int64, exists bool) {
+	v := m.addhit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearHit clears the value of the "hit" field.
+func (m *DnsDnsCacheMutation) ClearHit() {
+	m.hit = nil
+	m.addhit = nil
+	m.clearedFields[dnsdnscache.FieldHit] = struct{}{}
+}
+
+// HitCleared returns if the "hit" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) HitCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldHit]
+	return ok
+}
+
+// ResetHit resets all changes to the "hit" field.
+func (m *DnsDnsCacheMutation) ResetHit() {
+	m.hit = nil
+	m.addhit = nil
+	delete(m.clearedFields, dnsdnscache.FieldHit)
+}
+
+// SetMiss sets the "miss" field.
+func (m *DnsDnsCacheMutation) SetMiss(i int64) {
+	m.miss = &i
+	m.addmiss = nil
+}
+
+// Miss returns the value of the "miss" field in the mutation.
+func (m *DnsDnsCacheMutation) Miss() (r int64, exists bool) {
+	v := m.miss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMiss returns the old "miss" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldMiss(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMiss is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMiss requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMiss: %w", err)
+	}
+	return oldValue.Miss, nil
+}
+
+// AddMiss adds i to the "miss" field.
+func (m *DnsDnsCacheMutation) AddMiss(i int64) {
+	if m.addmiss != nil {
+		*m.addmiss += i
+	} else {
+		m.addmiss = &i
+	}
+}
+
+// AddedMiss returns the value that was added to the "miss" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedMiss() (r int64, exists bool) {
+	v := m.addmiss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMiss clears the value of the "miss" field.
+func (m *DnsDnsCacheMutation) ClearMiss() {
+	m.miss = nil
+	m.addmiss = nil
+	m.clearedFields[dnsdnscache.FieldMiss] = struct{}{}
+}
+
+// MissCleared returns if the "miss" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) MissCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldMiss]
+	return ok
+}
+
+// ResetMiss resets all changes to the "miss" field.
+func (m *DnsDnsCacheMutation) ResetMiss() {
+	m.miss = nil
+	m.addmiss = nil
+	delete(m.clearedFields, dnsdnscache.FieldMiss)
+}
+
+// SetRequest sets the "request" field.
+func (m *DnsDnsCacheMutation) SetRequest(i int64) {
+	m.request = &i
+	m.addrequest = nil
+}
+
+// Request returns the value of the "request" field in the mutation.
+func (m *DnsDnsCacheMutation) Request() (r int64, exists bool) {
+	v := m.request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequest returns the old "request" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldRequest(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequest: %w", err)
+	}
+	return oldValue.Request, nil
+}
+
+// AddRequest adds i to the "request" field.
+func (m *DnsDnsCacheMutation) AddRequest(i int64) {
+	if m.addrequest != nil {
+		*m.addrequest += i
+	} else {
+		m.addrequest = &i
+	}
+}
+
+// AddedRequest returns the value that was added to the "request" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedRequest() (r int64, exists bool) {
+	v := m.addrequest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRequest clears the value of the "request" field.
+func (m *DnsDnsCacheMutation) ClearRequest() {
+	m.request = nil
+	m.addrequest = nil
+	m.clearedFields[dnsdnscache.FieldRequest] = struct{}{}
+}
+
+// RequestCleared returns if the "request" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) RequestCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldRequest]
+	return ok
+}
+
+// ResetRequest resets all changes to the "request" field.
+func (m *DnsDnsCacheMutation) ResetRequest() {
+	m.request = nil
+	m.addrequest = nil
+	delete(m.clearedFields, dnsdnscache.FieldRequest)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *DnsDnsCacheMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[dnsdnscache.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *DnsDnsCacheMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *DnsDnsCacheMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *DnsDnsCacheMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the DnsDnsCacheMutation builder.
+func (m *DnsDnsCacheMutation) Where(ps ...predicate.DnsDnsCache) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DnsDnsCacheMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DnsDnsCacheMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DnsDnsCache, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DnsDnsCacheMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DnsDnsCacheMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DnsDnsCache).
+func (m *DnsDnsCacheMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DnsDnsCacheMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, dnsdnscache.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dnsdnscache.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, dnsdnscache.FieldAccountID)
+	}
+	if m.date != nil {
+		fields = append(fields, dnsdnscache.FieldDate)
+	}
+	if m.hit != nil {
+		fields = append(fields, dnsdnscache.FieldHit)
+	}
+	if m.miss != nil {
+		fields = append(fields, dnsdnscache.FieldMiss)
+	}
+	if m.request != nil {
+		fields = append(fields, dnsdnscache.FieldRequest)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dnsdnscache.FieldCreatedAt:
+		return m.CreatedAt()
+	case dnsdnscache.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case dnsdnscache.FieldAccountID:
+		return m.AccountID()
+	case dnsdnscache.FieldDate:
+		return m.Date()
+	case dnsdnscache.FieldHit:
+		return m.Hit()
+	case dnsdnscache.FieldMiss:
+		return m.Miss()
+	case dnsdnscache.FieldRequest:
+		return m.Request()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dnsdnscache.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dnsdnscache.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dnsdnscache.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case dnsdnscache.FieldDate:
+		return m.OldDate(ctx)
+	case dnsdnscache.FieldHit:
+		return m.OldHit(ctx)
+	case dnsdnscache.FieldMiss:
+		return m.OldMiss(ctx)
+	case dnsdnscache.FieldRequest:
+		return m.OldRequest(ctx)
+	}
+	return nil, fmt.Errorf("unknown DnsDnsCache field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dnsdnscache.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dnsdnscache.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case dnsdnscache.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case dnsdnscache.FieldDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
+		return nil
+	case dnsdnscache.FieldHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHit(v)
+		return nil
+	case dnsdnscache.FieldMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMiss(v)
+		return nil
+	case dnsdnscache.FieldRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequest(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCache field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DnsDnsCacheMutation) AddedFields() []string {
+	var fields []string
+	if m.addhit != nil {
+		fields = append(fields, dnsdnscache.FieldHit)
+	}
+	if m.addmiss != nil {
+		fields = append(fields, dnsdnscache.FieldMiss)
+	}
+	if m.addrequest != nil {
+		fields = append(fields, dnsdnscache.FieldRequest)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dnsdnscache.FieldHit:
+		return m.AddedHit()
+	case dnsdnscache.FieldMiss:
+		return m.AddedMiss()
+	case dnsdnscache.FieldRequest:
+		return m.AddedRequest()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dnsdnscache.FieldHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHit(v)
+		return nil
+	case dnsdnscache.FieldMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMiss(v)
+		return nil
+	case dnsdnscache.FieldRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequest(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCache numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DnsDnsCacheMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dnsdnscache.FieldHit) {
+		fields = append(fields, dnsdnscache.FieldHit)
+	}
+	if m.FieldCleared(dnsdnscache.FieldMiss) {
+		fields = append(fields, dnsdnscache.FieldMiss)
+	}
+	if m.FieldCleared(dnsdnscache.FieldRequest) {
+		fields = append(fields, dnsdnscache.FieldRequest)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DnsDnsCacheMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DnsDnsCacheMutation) ClearField(name string) error {
+	switch name {
+	case dnsdnscache.FieldHit:
+		m.ClearHit()
+		return nil
+	case dnsdnscache.FieldMiss:
+		m.ClearMiss()
+		return nil
+	case dnsdnscache.FieldRequest:
+		m.ClearRequest()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCache nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DnsDnsCacheMutation) ResetField(name string) error {
+	switch name {
+	case dnsdnscache.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dnsdnscache.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case dnsdnscache.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case dnsdnscache.FieldDate:
+		m.ResetDate()
+		return nil
+	case dnsdnscache.FieldHit:
+		m.ResetHit()
+		return nil
+	case dnsdnscache.FieldMiss:
+		m.ResetMiss()
+		return nil
+	case dnsdnscache.FieldRequest:
+		m.ResetRequest()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCache field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DnsDnsCacheMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, dnsdnscache.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DnsDnsCacheMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case dnsdnscache.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DnsDnsCacheMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DnsDnsCacheMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DnsDnsCacheMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, dnsdnscache.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DnsDnsCacheMutation) EdgeCleared(name string) bool {
+	switch name {
+	case dnsdnscache.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DnsDnsCacheMutation) ClearEdge(name string) error {
+	switch name {
+	case dnsdnscache.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCache unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DnsDnsCacheMutation) ResetEdge(name string) error {
+	switch name {
+	case dnsdnscache.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCache edge %s", name)
+}
+
+// DnsDnsCacheTotalMutation represents an operation that mutates the DnsDnsCacheTotal nodes in the graph.
+type DnsDnsCacheTotalMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	hit            *int64
+	addhit         *int64
+	miss           *int64
+	addmiss        *int64
+	request        *int64
+	addrequest     *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*DnsDnsCacheTotal, error)
+	predicates     []predicate.DnsDnsCacheTotal
+}
+
+var _ ent.Mutation = (*DnsDnsCacheTotalMutation)(nil)
+
+// dnsdnscachetotalOption allows management of the mutation configuration using functional options.
+type dnsdnscachetotalOption func(*DnsDnsCacheTotalMutation)
+
+// newDnsDnsCacheTotalMutation creates new mutation for the DnsDnsCacheTotal entity.
+func newDnsDnsCacheTotalMutation(c config, op Op, opts ...dnsdnscachetotalOption) *DnsDnsCacheTotalMutation {
+	m := &DnsDnsCacheTotalMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeDnsDnsCacheTotal,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withDnsDnsCacheTotalID sets the ID field of the mutation.
+func withDnsDnsCacheTotalID(id uint64) dnsdnscachetotalOption {
+	return func(m *DnsDnsCacheTotalMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *DnsDnsCacheTotal
+		)
+		m.oldValue = func(ctx context.Context) (*DnsDnsCacheTotal, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().DnsDnsCacheTotal.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withDnsDnsCacheTotal sets the old DnsDnsCacheTotal of the mutation.
+func withDnsDnsCacheTotal(node *DnsDnsCacheTotal) dnsdnscachetotalOption {
+	return func(m *DnsDnsCacheTotalMutation) {
+		m.oldValue = func(context.Context) (*DnsDnsCacheTotal, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m DnsDnsCacheTotalMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m DnsDnsCacheTotalMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of DnsDnsCacheTotal entities.
+func (m *DnsDnsCacheTotalMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *DnsDnsCacheTotalMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *DnsDnsCacheTotalMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().DnsDnsCacheTotal.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *DnsDnsCacheTotalMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *DnsDnsCacheTotalMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *DnsDnsCacheTotalMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *DnsDnsCacheTotalMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *DnsDnsCacheTotalMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *DnsDnsCacheTotalMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetHit sets the "hit" field.
+func (m *DnsDnsCacheTotalMutation) SetHit(i int64) {
+	m.hit = &i
+	m.addhit = nil
+}
+
+// Hit returns the value of the "hit" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) Hit() (r int64, exists bool) {
+	v := m.hit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHit returns the old "hit" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldHit(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHit: %w", err)
+	}
+	return oldValue.Hit, nil
+}
+
+// AddHit adds i to the "hit" field.
+func (m *DnsDnsCacheTotalMutation) AddHit(i int64) {
+	if m.addhit != nil {
+		*m.addhit += i
+	} else {
+		m.addhit = &i
+	}
+}
+
+// AddedHit returns the value that was added to the "hit" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedHit() (r int64, exists bool) {
+	v := m.addhit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearHit clears the value of the "hit" field.
+func (m *DnsDnsCacheTotalMutation) ClearHit() {
+	m.hit = nil
+	m.addhit = nil
+	m.clearedFields[dnsdnscachetotal.FieldHit] = struct{}{}
+}
+
+// HitCleared returns if the "hit" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) HitCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldHit]
+	return ok
+}
+
+// ResetHit resets all changes to the "hit" field.
+func (m *DnsDnsCacheTotalMutation) ResetHit() {
+	m.hit = nil
+	m.addhit = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldHit)
+}
+
+// SetMiss sets the "miss" field.
+func (m *DnsDnsCacheTotalMutation) SetMiss(i int64) {
+	m.miss = &i
+	m.addmiss = nil
+}
+
+// Miss returns the value of the "miss" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) Miss() (r int64, exists bool) {
+	v := m.miss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMiss returns the old "miss" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldMiss(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMiss is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMiss requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMiss: %w", err)
+	}
+	return oldValue.Miss, nil
+}
+
+// AddMiss adds i to the "miss" field.
+func (m *DnsDnsCacheTotalMutation) AddMiss(i int64) {
+	if m.addmiss != nil {
+		*m.addmiss += i
+	} else {
+		m.addmiss = &i
+	}
+}
+
+// AddedMiss returns the value that was added to the "miss" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedMiss() (r int64, exists bool) {
+	v := m.addmiss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearMiss clears the value of the "miss" field.
+func (m *DnsDnsCacheTotalMutation) ClearMiss() {
+	m.miss = nil
+	m.addmiss = nil
+	m.clearedFields[dnsdnscachetotal.FieldMiss] = struct{}{}
+}
+
+// MissCleared returns if the "miss" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) MissCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldMiss]
+	return ok
+}
+
+// ResetMiss resets all changes to the "miss" field.
+func (m *DnsDnsCacheTotalMutation) ResetMiss() {
+	m.miss = nil
+	m.addmiss = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldMiss)
+}
+
+// SetRequest sets the "request" field.
+func (m *DnsDnsCacheTotalMutation) SetRequest(i int64) {
+	m.request = &i
+	m.addrequest = nil
+}
+
+// Request returns the value of the "request" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) Request() (r int64, exists bool) {
+	v := m.request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequest returns the old "request" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldRequest(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequest: %w", err)
+	}
+	return oldValue.Request, nil
+}
+
+// AddRequest adds i to the "request" field.
+func (m *DnsDnsCacheTotalMutation) AddRequest(i int64) {
+	if m.addrequest != nil {
+		*m.addrequest += i
+	} else {
+		m.addrequest = &i
+	}
+}
+
+// AddedRequest returns the value that was added to the "request" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedRequest() (r int64, exists bool) {
+	v := m.addrequest
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRequest clears the value of the "request" field.
+func (m *DnsDnsCacheTotalMutation) ClearRequest() {
+	m.request = nil
+	m.addrequest = nil
+	m.clearedFields[dnsdnscachetotal.FieldRequest] = struct{}{}
+}
+
+// RequestCleared returns if the "request" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) RequestCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldRequest]
+	return ok
+}
+
+// ResetRequest resets all changes to the "request" field.
+func (m *DnsDnsCacheTotalMutation) ResetRequest() {
+	m.request = nil
+	m.addrequest = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldRequest)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *DnsDnsCacheTotalMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[dnsdnscachetotal.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *DnsDnsCacheTotalMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *DnsDnsCacheTotalMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *DnsDnsCacheTotalMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the DnsDnsCacheTotalMutation builder.
+func (m *DnsDnsCacheTotalMutation) Where(ps ...predicate.DnsDnsCacheTotal) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the DnsDnsCacheTotalMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *DnsDnsCacheTotalMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DnsDnsCacheTotal, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *DnsDnsCacheTotalMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *DnsDnsCacheTotalMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (DnsDnsCacheTotal).
+func (m *DnsDnsCacheTotalMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *DnsDnsCacheTotalMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, dnsdnscachetotal.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, dnsdnscachetotal.FieldAccountID)
+	}
+	if m.hit != nil {
+		fields = append(fields, dnsdnscachetotal.FieldHit)
+	}
+	if m.miss != nil {
+		fields = append(fields, dnsdnscachetotal.FieldMiss)
+	}
+	if m.request != nil {
+		fields = append(fields, dnsdnscachetotal.FieldRequest)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case dnsdnscachetotal.FieldCreatedAt:
+		return m.CreatedAt()
+	case dnsdnscachetotal.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case dnsdnscachetotal.FieldAccountID:
+		return m.AccountID()
+	case dnsdnscachetotal.FieldHit:
+		return m.Hit()
+	case dnsdnscachetotal.FieldMiss:
+		return m.Miss()
+	case dnsdnscachetotal.FieldRequest:
+		return m.Request()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *DnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case dnsdnscachetotal.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case dnsdnscachetotal.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case dnsdnscachetotal.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case dnsdnscachetotal.FieldHit:
+		return m.OldHit(ctx)
+	case dnsdnscachetotal.FieldMiss:
+		return m.OldMiss(ctx)
+	case dnsdnscachetotal.FieldRequest:
+		return m.OldRequest(ctx)
+	}
+	return nil, fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case dnsdnscachetotal.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case dnsdnscachetotal.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case dnsdnscachetotal.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case dnsdnscachetotal.FieldHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHit(v)
+		return nil
+	case dnsdnscachetotal.FieldMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMiss(v)
+		return nil
+	case dnsdnscachetotal.FieldRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequest(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
+	var fields []string
+	if m.addhit != nil {
+		fields = append(fields, dnsdnscachetotal.FieldHit)
+	}
+	if m.addmiss != nil {
+		fields = append(fields, dnsdnscachetotal.FieldMiss)
+	}
+	if m.addrequest != nil {
+		fields = append(fields, dnsdnscachetotal.FieldRequest)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case dnsdnscachetotal.FieldHit:
+		return m.AddedHit()
+	case dnsdnscachetotal.FieldMiss:
+		return m.AddedMiss()
+	case dnsdnscachetotal.FieldRequest:
+		return m.AddedRequest()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case dnsdnscachetotal.FieldHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHit(v)
+		return nil
+	case dnsdnscachetotal.FieldMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMiss(v)
+		return nil
+	case dnsdnscachetotal.FieldRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequest(v)
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCacheTotal numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(dnsdnscachetotal.FieldHit) {
+		fields = append(fields, dnsdnscachetotal.FieldHit)
+	}
+	if m.FieldCleared(dnsdnscachetotal.FieldMiss) {
+		fields = append(fields, dnsdnscachetotal.FieldMiss)
+	}
+	if m.FieldCleared(dnsdnscachetotal.FieldRequest) {
+		fields = append(fields, dnsdnscachetotal.FieldRequest)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
+	switch name {
+	case dnsdnscachetotal.FieldHit:
+		m.ClearHit()
+		return nil
+	case dnsdnscachetotal.FieldMiss:
+		m.ClearMiss()
+		return nil
+	case dnsdnscachetotal.FieldRequest:
+		m.ClearRequest()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
+	switch name {
+	case dnsdnscachetotal.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case dnsdnscachetotal.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case dnsdnscachetotal.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case dnsdnscachetotal.FieldHit:
+		m.ResetHit()
+		return nil
+	case dnsdnscachetotal.FieldMiss:
+		m.ResetMiss()
+		return nil
+	case dnsdnscachetotal.FieldRequest:
+		m.ResetRequest()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, dnsdnscachetotal.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case dnsdnscachetotal.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *DnsDnsCacheTotalMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *DnsDnsCacheTotalMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, dnsdnscachetotal.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) EdgeCleared(name string) bool {
+	switch name {
+	case dnsdnscachetotal.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *DnsDnsCacheTotalMutation) ClearEdge(name string) error {
+	switch name {
+	case dnsdnscachetotal.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCacheTotal unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *DnsDnsCacheTotalMutation) ResetEdge(name string) error {
+	switch name {
+	case dnsdnscachetotal.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown DnsDnsCacheTotal edge %s", name)
 }
 
 // HomepageWanStatMutation represents an operation that mutates the HomepageWanStat nodes in the graph.

@@ -27,6 +27,57 @@ var (
 		Columns:    AccountColumns,
 		PrimaryKey: []*schema.Column{AccountColumns[0]},
 	}
+	// DNSDNSCacheColumns holds the columns for the "dns_dns_cache" table.
+	DNSDNSCacheColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期"},
+		{Name: "hit", Type: field.TypeInt64, Nullable: true, Comment: "命中缓存", Default: 0},
+		{Name: "miss", Type: field.TypeInt64, Nullable: true, Comment: "未命中缓存", Default: 0},
+		{Name: "request", Type: field.TypeInt64, Nullable: true, Comment: "请求次数", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// DNSDNSCacheTable holds the schema information for the "dns_dns_cache" table.
+	DNSDNSCacheTable = &schema.Table{
+		Name:       "dns_dns_cache",
+		Comment:    "网络配置 DNS服务 每日请求次数",
+		Columns:    DNSDNSCacheColumns,
+		PrimaryKey: []*schema.Column{DNSDNSCacheColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "dns_dns_cache_account_dns_dns_caches",
+				Columns:    []*schema.Column{DNSDNSCacheColumns[7]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// DNSDNSCacheTotalColumns holds the columns for the "dns_dns_cache_total" table.
+	DNSDNSCacheTotalColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "hit", Type: field.TypeInt64, Nullable: true, Comment: "命中缓存", Default: 0},
+		{Name: "miss", Type: field.TypeInt64, Nullable: true, Comment: "未命中缓存", Default: 0},
+		{Name: "request", Type: field.TypeInt64, Nullable: true, Comment: "请求次数", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// DNSDNSCacheTotalTable holds the schema information for the "dns_dns_cache_total" table.
+	DNSDNSCacheTotalTable = &schema.Table{
+		Name:       "dns_dns_cache_total",
+		Comment:    "网络配置 DNS服务 累计请求次数",
+		Columns:    DNSDNSCacheTotalColumns,
+		PrimaryKey: []*schema.Column{DNSDNSCacheTotalColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "dns_dns_cache_total_account_dns_dns_cache_totals",
+				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[6]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// HomepageWanStatColumns holds the columns for the "homepage_wan_stat" table.
 	HomepageWanStatColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -201,6 +252,8 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountTable,
+		DNSDNSCacheTable,
+		DNSDNSCacheTotalTable,
 		HomepageWanStatTable,
 		Ipv6StreamTable,
 		MonitorAppFlowProto3ListTable,
@@ -213,6 +266,14 @@ var (
 func init() {
 	AccountTable.Annotation = &entsql.Annotation{
 		Table: "account",
+	}
+	DNSDNSCacheTable.ForeignKeys[0].RefTable = AccountTable
+	DNSDNSCacheTable.Annotation = &entsql.Annotation{
+		Table: "dns_dns_cache",
+	}
+	DNSDNSCacheTotalTable.ForeignKeys[0].RefTable = AccountTable
+	DNSDNSCacheTotalTable.Annotation = &entsql.Annotation{
+		Table: "dns_dns_cache_total",
 	}
 	HomepageWanStatTable.ForeignKeys[0].RefTable = AccountTable
 	HomepageWanStatTable.Annotation = &entsql.Annotation{

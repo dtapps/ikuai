@@ -7,6 +7,8 @@ import (
 	"database/sql/driver"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
@@ -35,6 +37,8 @@ type AccountQuery struct {
 	withMonitorSystemConnNums          *MonitorSystemConnNumQuery
 	withMonitorSystemOnTerminals       *MonitorSystemOnTerminalQuery
 	withMonitorAppFlowProto3Lists      *MonitorAppFlowProto3ListQuery
+	withDNSDNSCaches                   *DnsDnsCacheQuery
+	withDNSDNSCacheTotals              *DnsDnsCacheTotalQuery
 	modifiers                          []func(*sql.Selector)
 	withNamedHomepageWanStats          map[string]*HomepageWanStatQuery
 	withNamedMonitorIfaceIfaceStreams  map[string]*MonitorIfaceIfaceStreamQuery
@@ -42,6 +46,8 @@ type AccountQuery struct {
 	withNamedMonitorSystemConnNums     map[string]*MonitorSystemConnNumQuery
 	withNamedMonitorSystemOnTerminals  map[string]*MonitorSystemOnTerminalQuery
 	withNamedMonitorAppFlowProto3Lists map[string]*MonitorAppFlowProto3ListQuery
+	withNamedDNSDNSCaches              map[string]*DnsDnsCacheQuery
+	withNamedDNSDNSCacheTotals         map[string]*DnsDnsCacheTotalQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -203,6 +209,50 @@ func (_q *AccountQuery) QueryMonitorAppFlowProto3Lists() *MonitorAppFlowProto3Li
 			sqlgraph.From(account.Table, account.FieldID, selector),
 			sqlgraph.To(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorAppFlowProto3ListsTable, account.MonitorAppFlowProto3ListsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDNSDNSCaches chains the current query on the "dns_dns_caches" edge.
+func (_q *AccountQuery) QueryDNSDNSCaches() *DnsDnsCacheQuery {
+	query := (&DnsDnsCacheClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(dnsdnscache.Table, dnsdnscache.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.DNSDNSCachesTable, account.DNSDNSCachesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDNSDNSCacheTotals chains the current query on the "dns_dns_cache_totals" edge.
+func (_q *AccountQuery) QueryDNSDNSCacheTotals() *DnsDnsCacheTotalQuery {
+	query := (&DnsDnsCacheTotalClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(dnsdnscachetotal.Table, dnsdnscachetotal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.DNSDNSCacheTotalsTable, account.DNSDNSCacheTotalsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -408,6 +458,8 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withMonitorSystemConnNums:     _q.withMonitorSystemConnNums.Clone(),
 		withMonitorSystemOnTerminals:  _q.withMonitorSystemOnTerminals.Clone(),
 		withMonitorAppFlowProto3Lists: _q.withMonitorAppFlowProto3Lists.Clone(),
+		withDNSDNSCaches:              _q.withDNSDNSCaches.Clone(),
+		withDNSDNSCacheTotals:         _q.withDNSDNSCacheTotals.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -478,6 +530,28 @@ func (_q *AccountQuery) WithMonitorAppFlowProto3Lists(opts ...func(*MonitorAppFl
 		opt(query)
 	}
 	_q.withMonitorAppFlowProto3Lists = query
+	return _q
+}
+
+// WithDNSDNSCaches tells the query-builder to eager-load the nodes that are connected to
+// the "dns_dns_caches" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithDNSDNSCaches(opts ...func(*DnsDnsCacheQuery)) *AccountQuery {
+	query := (&DnsDnsCacheClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDNSDNSCaches = query
+	return _q
+}
+
+// WithDNSDNSCacheTotals tells the query-builder to eager-load the nodes that are connected to
+// the "dns_dns_cache_totals" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithDNSDNSCacheTotals(opts ...func(*DnsDnsCacheTotalQuery)) *AccountQuery {
+	query := (&DnsDnsCacheTotalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDNSDNSCacheTotals = query
 	return _q
 }
 
@@ -559,13 +633,15 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [8]bool{
 			_q.withHomepageWanStats != nil,
 			_q.withMonitorIfaceIfaceStreams != nil,
 			_q.withIpv6Streams != nil,
 			_q.withMonitorSystemConnNums != nil,
 			_q.withMonitorSystemOnTerminals != nil,
 			_q.withMonitorAppFlowProto3Lists != nil,
+			_q.withDNSDNSCaches != nil,
+			_q.withDNSDNSCacheTotals != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -661,6 +737,30 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
+	if query := _q.withDNSDNSCaches; query != nil {
+		if err := _q.loadDNSDNSCaches(ctx, query, nodes,
+			func(n *Account) { n.Edges.DNSDNSCaches = []*DnsDnsCache{} },
+			func(n *Account, e *DnsDnsCache) {
+				n.Edges.DNSDNSCaches = append(n.Edges.DNSDNSCaches, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withDNSDNSCacheTotals; query != nil {
+		if err := _q.loadDNSDNSCacheTotals(ctx, query, nodes,
+			func(n *Account) { n.Edges.DNSDNSCacheTotals = []*DnsDnsCacheTotal{} },
+			func(n *Account, e *DnsDnsCacheTotal) {
+				n.Edges.DNSDNSCacheTotals = append(n.Edges.DNSDNSCacheTotals, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedHomepageWanStats {
 		if err := _q.loadHomepageWanStats(ctx, query, nodes,
 			func(n *Account) { n.appendNamedHomepageWanStats(name) },
@@ -726,6 +826,30 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			func(n *Account) { n.appendNamedMonitorAppFlowProto3Lists(name) },
 			func(n *Account, e *MonitorAppFlowProto3List) {
 				n.appendNamedMonitorAppFlowProto3Lists(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedDNSDNSCaches {
+		if err := _q.loadDNSDNSCaches(ctx, query, nodes,
+			func(n *Account) { n.appendNamedDNSDNSCaches(name) },
+			func(n *Account, e *DnsDnsCache) {
+				n.appendNamedDNSDNSCaches(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedDNSDNSCacheTotals {
+		if err := _q.loadDNSDNSCacheTotals(ctx, query, nodes,
+			func(n *Account) { n.appendNamedDNSDNSCacheTotals(name) },
+			func(n *Account, e *DnsDnsCacheTotal) {
+				n.appendNamedDNSDNSCacheTotals(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -916,6 +1040,66 @@ func (_q *AccountQuery) loadMonitorAppFlowProto3Lists(ctx context.Context, query
 	}
 	return nil
 }
+func (_q *AccountQuery) loadDNSDNSCaches(ctx context.Context, query *DnsDnsCacheQuery, nodes []*Account, init func(*Account), assign func(*Account, *DnsDnsCache)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(dnsdnscache.FieldAccountID)
+	}
+	query.Where(predicate.DnsDnsCache(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.DNSDNSCachesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccountQuery) loadDNSDNSCacheTotals(ctx context.Context, query *DnsDnsCacheTotalQuery, nodes []*Account, init func(*Account), assign func(*Account, *DnsDnsCacheTotal)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(dnsdnscachetotal.FieldAccountID)
+	}
+	query.Where(predicate.DnsDnsCacheTotal(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.DNSDNSCacheTotalsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *AccountQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -1091,6 +1275,34 @@ func (_q *AccountQuery) WithNamedMonitorAppFlowProto3Lists(name string, opts ...
 		_q.withNamedMonitorAppFlowProto3Lists = make(map[string]*MonitorAppFlowProto3ListQuery)
 	}
 	_q.withNamedMonitorAppFlowProto3Lists[name] = query
+	return _q
+}
+
+// WithNamedDNSDNSCaches tells the query-builder to eager-load the nodes that are connected to the "dns_dns_caches"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedDNSDNSCaches(name string, opts ...func(*DnsDnsCacheQuery)) *AccountQuery {
+	query := (&DnsDnsCacheClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedDNSDNSCaches == nil {
+		_q.withNamedDNSDNSCaches = make(map[string]*DnsDnsCacheQuery)
+	}
+	_q.withNamedDNSDNSCaches[name] = query
+	return _q
+}
+
+// WithNamedDNSDNSCacheTotals tells the query-builder to eager-load the nodes that are connected to the "dns_dns_cache_totals"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedDNSDNSCacheTotals(name string, opts ...func(*DnsDnsCacheTotalQuery)) *AccountQuery {
+	query := (&DnsDnsCacheTotalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedDNSDNSCacheTotals == nil {
+		_q.withNamedDNSDNSCacheTotals = make(map[string]*DnsDnsCacheTotalQuery)
+	}
+	_q.withNamedDNSDNSCacheTotals[name] = query
 	return _q
 }
 

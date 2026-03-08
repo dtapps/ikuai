@@ -643,6 +643,52 @@ func HasMonitorAppFlowProto3ListsWith(preds ...predicate.MonitorAppFlowProto3Lis
 	})
 }
 
+// HasDNSDNSCaches applies the HasEdge predicate on the "dns_dns_caches" edge.
+func HasDNSDNSCaches() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, DNSDNSCachesTable, DNSDNSCachesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDNSDNSCachesWith applies the HasEdge predicate on the "dns_dns_caches" edge with a given conditions (other predicates).
+func HasDNSDNSCachesWith(preds ...predicate.DnsDnsCache) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newDNSDNSCachesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasDNSDNSCacheTotals applies the HasEdge predicate on the "dns_dns_cache_totals" edge.
+func HasDNSDNSCacheTotals() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, DNSDNSCacheTotalsTable, DNSDNSCacheTotalsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDNSDNSCacheTotalsWith applies the HasEdge predicate on the "dns_dns_cache_totals" edge with a given conditions (other predicates).
+func HasDNSDNSCacheTotalsWith(preds ...predicate.DnsDnsCacheTotal) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newDNSDNSCacheTotalsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Account) predicate.Account {
 	return predicate.Account(sql.AndPredicates(predicates...))

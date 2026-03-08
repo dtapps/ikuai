@@ -1,0 +1,17 @@
+version: '3'
+
+includes:
+  common: ../Taskfile.yml
+
+tasks:
+  dev:
+    summary: 打包 frontend 项目
+    deps:
+      - task: common:dev:frontend
+        vars:
+          PRODUCTION: "false"
+  
+  build:
+    summary: 打包 frontend 项目
+    deps:
+      - task: common:build:frontend

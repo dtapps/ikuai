@@ -123,6 +123,22 @@ func (Account) Edges() []ent.Edge {
 				// 级联删除：删除 Account 时，其所有 MonitorAppFlowProto3List 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> DnsDnsCache
+		edge.To("dns_dns_caches", DnsDnsCache.Type).
+			Comment("关联的DNS缓存").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 DnsDnsCache 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> DnsDnsCacheTotal
+		edge.To("dns_dns_cache_totals", DnsDnsCacheTotal.Type).
+			Comment("关联的DNS缓存统计").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 DnsDnsCacheTotal 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
 	}
 }
 
