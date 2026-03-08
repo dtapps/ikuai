@@ -142,8 +142,8 @@ github.com/zclconf/go-cty-yaml v1.2.0 h1:GDyL4+e/Qe/S0B7YaecMLbVvAR/Mp21CXMOSiCT
 github.com/zclconf/go-cty-yaml v1.2.0/go.mod h1:9YLUH4g7lOhVWqUbctnVlZ5KLpg7JAprQNgxSZ1Gyxs=
 go.dtapp.net/library/utils/golog v1.0.180 h1:9jeS/cA4/eYrbVUzO7lQsbe9kybqgxnq1jPWD+YrrE4=
 go.dtapp.net/library/utils/golog v1.0.180/go.mod h1:gL4OTnJ6zJGG+go7HMN8faL9OODNUULy8JBp/F9/ehk=
-go.dtapp.net/library/utils/gotime v1.0.18 h1:aegkB9JiI7e1DWaqJ0X/WCq4fSi5uramu1tNt5IcRpE=
-go.dtapp.net/library/utils/gotime v1.0.18/go.mod h1:60Un/r+0aFC3+WxBKHodsi08UTaIuSwvQpj86gi/0Rg=
+go.dtapp.net/library/utils/gotime v1.0.19 h1:OwfgU46o25EisUVGHQQ2VjbTzkdBiI3Ppf7wBy/gWsQ=
+go.dtapp.net/library/utils/gotime v1.0.19/go.mod h1:ua0tWKd2jn800uKl/f/qZlu4roykoSXSDvXl6t96iZo=
 go.mongodb.org/mongo-driver/v2 v2.5.0 h1:yXUhImUjjAInNcpTcAlPHiT7bIXhshCTL3jVBkF3xaE=
 go.mongodb.org/mongo-driver/v2 v2.5.0/go.mod h1:yOI9kBsufol30iFsl1slpdq1I0eHPzybRWdyYUs8K/0=
 go.uber.org/goleak v1.3.0 h1:2K3zAYmnTNqV73imy9J1T3WC+gmCePx2hEGkimedGto=

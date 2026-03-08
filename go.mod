@@ -12,10 +12,6 @@ ignore ./sql
 
 require (
 	entgo.io/ent v0.14.5
-	resty.dev/v3 v3.0.0-beta.6
-)
-
-require (
 	github.com/dromara/carbon/v2 v2.6.16
 	github.com/dustin/go-humanize v1.0.1
 	github.com/gin-contrib/cors v1.7.6
@@ -27,11 +23,12 @@ require (
 	github.com/spf13/cast v1.10.0
 	github.com/tidwall/gjson v1.18.0
 	go.dtapp.net/library/utils/golog v1.0.180
-	go.dtapp.net/library/utils/gotime v1.0.18
+	go.dtapp.net/library/utils/gotime v1.0.19
 	golang.org/x/net v0.51.0
 	golang.org/x/sync v0.19.0
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1
 	modernc.org/sqlite v1.46.1
+	resty.dev/v3 v3.0.0-beta.6
 )
 
 require (
