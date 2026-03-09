@@ -187,6 +187,81 @@ func StartSyncOr1Hour(ctx context.Context) (err error) {
 	return nil
 }
 
+func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
+	// 查询全部账号
+	accountAll, err := global.GvaEntDb.Account.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 并发
+	eg, egCtx := errgroup.WithContext(ctx)
+	eg.SetLimit(10) // 最多 10 个并发
+
+	for _, itemAccount := range accountAll {
+		account := itemAccount
+		eg.Go(func() error {
+
+			// 获取爱快客户端
+			ikuaiClient, err := ikuai.NewIKuaiClient(
+				egCtx,
+				account.BaseURL,
+				account.Username,
+				account.Password,
+			)
+			if err != nil {
+				return err
+			}
+
+			// 登录
+			err = ikuaiClient.Login(egCtx)
+			if err != nil {
+				return err
+			}
+
+			// 网络配置 内外网设置 IPv6设置 内网设置
+			ipv6LanData, err := ikuaiClient.GetIpv6LanDataAndLanTotal(egCtx)
+			if err != nil {
+				return err
+			}
+
+			for _, item := range ipv6LanData.LanData {
+				// 判断 ipv6_addr 是否为空
+				if len(item.Ipv6Addr) == 0 {
+					// 可能异常了
+
+					// 判断是否已启用
+					if item.Enabled == "yes" {
+
+						// 停用
+						err = ikuaiClient.GetIpv6LanDataAndLanTotalDisabled(ctx, item.ID)
+						if err != nil {
+							return err
+						}
+
+					}
+
+					// 启用
+					err = ikuaiClient.GetIpv6LanDataAndLanTotalEnabled(ctx, item.ID)
+					if err != nil {
+						return err
+					}
+
+				}
+			}
+
+			return nil
+		})
+	}
+
+	if err = eg.Wait(); err != nil {
+		return err
+	}
+
+	return nil
+}
+
 // 系统概览 WAN信息
 func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 

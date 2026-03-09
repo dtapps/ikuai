@@ -8,6 +8,7 @@ import (
 	"net/http/cookiejar"
 	"time"
 
+	"github.com/spf13/cast"
 	"golang.org/x/net/publicsuffix"
 	"resty.dev/v3"
 )
@@ -639,4 +640,91 @@ func (c *IKuaiClient) GetTerminalCount(ctx context.Context) (result *APIResponse
 		return nil, err
 	}
 	return resp, nil
+}
+
+type Ipv6LanDataAndLanTotal struct {
+	LanData []struct {
+		ID        int64  `json:"id"`
+		Enabled   string `json:"enabled"`
+		Tagname   string `json:"tagname"`
+		Interface string `json:"interface"`
+		Parent    string `json:"parent"`
+		Internet  string `json:"internet"`
+		Ipv6Addr  string `json:"ipv6_addr"`
+		Dhcpv6    int    `json:"dhcpv6"`
+		UseDns6   int    `json:"use_dns6"`
+		Ipv6Dns1  string `json:"ipv6_dns1"`
+		Ipv6Dns2  string `json:"ipv6_dns2"`
+		PrefixLen string `json:"prefix_len"`
+		RaFlags   string `json:"ra_flags"`
+		RaStatic  int    `json:"ra_static"`
+		RaMtuSet  int    `json:"ra_mtu_set"`
+		RaMtu     int64  `json:"ra_mtu"`
+		LeaseTime string `json:"leasetime"`
+		Linkaddr  string `json:"linkaddr"`
+	} `json:"lan_data"`
+	LanTotal int64 `json:"lan_total"`
+}
+
+// 网络配置 内外网设置 IPv6设置 内网设置
+// /login#/networkConfiguration/internalAndExternalNetworkSettings
+func (c *IKuaiClient) GetIpv6LanDataAndLanTotal(ctx context.Context) (*Ipv6LanDataAndLanTotal, error) {
+	resp, err := c.ActionCall(
+		ctx,
+		"show",
+		"ipv6",
+		map[string]any{
+			"TYPE":  "lan_data,lan_total",
+			"limit": "0,500",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	result := &Ipv6LanDataAndLanTotal{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
+// 网络配置 内外网设置 IPv6设置 内网设置 停用
+// /login#/networkConfiguration/internalAndExternalNetworkSettings
+func (c *IKuaiClient) GetIpv6LanDataAndLanTotalDisabled(ctx context.Context, id int64) error {
+	resp, err := c.ActionCall(
+		ctx,
+		"down",
+		"ipv6",
+		map[string]any{
+			"id": cast.ToString(id),
+		},
+	)
+	if err != nil {
+		return err
+	}
+	if resp.Code != 0 {
+		return fmt.Errorf("code: %d, msg: %s", resp.Code, resp.Msg)
+	}
+	return nil
+}
+
+// 网络配置 内外网设置 IPv6设置 内网设置 开启
+// /login#/networkConfiguration/internalAndExternalNetworkSettings
+func (c *IKuaiClient) GetIpv6LanDataAndLanTotalEnabled(ctx context.Context, id int64) error {
+	resp, err := c.ActionCall(
+		ctx,
+		"up",
+		"ipv6",
+		map[string]any{
+			"id": cast.ToString(id),
+		},
+	)
+	if err != nil {
+		return err
+	}
+	if resp.Code != 0 {
+		return fmt.Errorf("code: %d, msg: %s", resp.Code, resp.Msg)
+	}
+	return nil
 }
