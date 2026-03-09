@@ -227,24 +227,42 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 			}
 
 			for _, item := range ipv6LanData.LanData {
+
+				slog.InfoContext(ctx, "检测",
+					slog.Int64("id", item.ID),
+					slog.String("ipv6_addr", item.Ipv6Addr),
+					slog.String("enabled", item.Enabled),
+				)
+
 				// 判断 ipv6_addr 是否为空
 				if len(item.Ipv6Addr) == 0 {
 					// 可能异常了
 
 					// 判断是否已启用
 					if item.Enabled == "yes" {
-
+						slog.InfoContext(ctx, "已启用, 尝试停用",
+							slog.Int64("id", item.ID),
+						)
 						// 停用
 						err = ikuaiClient.GetIpv6LanDataAndLanTotalDisabled(ctx, item.ID)
 						if err != nil {
+							slog.ErrorContext(ctx, "停用失败",
+								slog.Any("err", err),
+							)
 							return err
 						}
-
 					}
+
+					slog.InfoContext(ctx, "未启用, 尝试启用",
+						slog.Int64("id", item.ID),
+					)
 
 					// 启用
 					err = ikuaiClient.GetIpv6LanDataAndLanTotalEnabled(ctx, item.ID)
 					if err != nil {
+						slog.ErrorContext(ctx, "启用失败",
+							slog.Any("err", err),
+						)
 						return err
 					}
 
