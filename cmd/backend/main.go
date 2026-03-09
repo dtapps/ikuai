@@ -7,6 +7,7 @@ import (
 	"ikuai/internal/core"
 	"ikuai/internal/gin_server"
 	"ikuai/internal/global"
+	"ikuai/internal/helper/sys_env"
 	"ikuai/internal/initialize"
 	"ikuai/internal/manager/mixed_manager"
 	"log/slog"
@@ -82,7 +83,7 @@ func main() {
 
 	// 启动 混合 服务
 	mixedMgr := mixed_manager.NewMixedServerManager(
-		"0.0.0.0:9999",
+		sys_env.GvaEnv.SERVER_ADDR,
 		ginMgr,
 		global.GvaSlog,
 	)
@@ -133,6 +134,20 @@ func main() {
 		gocron.WithSingletonMode(gocron.LimitModeReschedule),
 	)
 
+	global.GvaGoCron.NewJob(
+		gocron.DurationJob(5*time.Minute),
+		gocron.NewTask(func() {
+			err := core.StartSyncOr5MinuteDetection(ctx)
+			if err != nil {
+				slog.ErrorContext(ctx, "执行错误",
+					slog.Any("err", err),
+				)
+			}
+		}),
+		gocron.WithStartAt(gocron.WithStartImmediately()),
+		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+	)
+
 	// 等待中断信号进行优雅关闭
 	waitForShutdown()
 }
@@ -166,7 +181,7 @@ func gracefulShutdown() {
 
 		// 关闭 混合 服务
 		mixedMgr := mixed_manager.NewMixedServerManager(
-			"0.0.0.0:9999",
+			sys_env.GvaEnv.SERVER_ADDR,
 			ginMgr,
 			global.GvaSlog,
 		)
