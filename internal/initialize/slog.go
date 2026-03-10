@@ -2,6 +2,7 @@ package initialize
 
 import (
 	"ikuai/internal/global"
+	"ikuai/internal/helper/sys_env"
 	"log/slog"
 	"path/filepath"
 	"strings"
@@ -47,7 +48,11 @@ func getLumberjack(prefix string, name string) *lumberjack.Logger {
 
 // getLevel 获取日志级别
 func getLevel() slog.Level {
-	return slog.LevelDebug
+	if sys_env.GvaEnv.DEBUG {
+		return slog.LevelDebug
+	} else {
+		return slog.LevelInfo
+	}
 }
 
 // getShowLine 获取是否显示行号
