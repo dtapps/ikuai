@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 )
@@ -23,8 +24,7 @@ func (c *IKuaiClient) getCookies() []*http.Cookie {
 	if c.jar == nil {
 		return nil
 	}
-	u := mustParseURL(c.BaseURL)
-	return c.jar.Cookies(u)
+	return c.jar.Cookies(c.getCookieURL())
 }
 
 // setCookies 恢复 Cookie 到 Jar
@@ -32,7 +32,7 @@ func (c *IKuaiClient) setCookies(cookies []*http.Cookie) {
 	if c.jar == nil {
 		return
 	}
-	u := mustParseURL(c.BaseURL)
+	u := c.getCookieURL()
 	for _, cookie := range cookies {
 		c.jar.SetCookies(u, []*http.Cookie{cookie})
 	}
@@ -68,6 +68,16 @@ func (c *IKuaiClient) loadCookies() bool {
 
 	c.setCookies(cookies)
 	return true
+}
+
+// getCookieURL 返回用于操作 CookieJar 的 URL（确保路径匹配后端设置的 Path=/）
+func (c *IKuaiClient) getCookieURL() *url.URL {
+	u := mustParseURL(c.BaseURL)
+	// 如果路径为空或是根路径，设置为 / 以匹配后端 Cookie 的 Path 属性
+	if u.Path == "" || u.Path == "/" {
+		u.Path = "/"
+	}
+	return u
 }
 
 // checkLoginStatus 轻量验证登录态

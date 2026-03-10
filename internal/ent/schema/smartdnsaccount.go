@@ -1,0 +1,87 @@
+package schema
+
+import (
+	"ikuai/internal/ent/schema/schemamixin"
+
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+)
+
+// SmartDnsAccount holds the schema definition for the SmartDnsAccount entity.
+type SmartDnsAccount struct {
+	ent.Schema
+}
+
+// Annotations of the SmartDnsAccount.
+func (SmartDnsAccount) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "smart_dns_account"},
+		schema.Comment("SmartDNS账号"),
+		entsql.WithComments(true),
+	}
+}
+
+// Mixin of the SmartDnsAccount.
+func (SmartDnsAccount) Mixin() []ent.Mixin {
+	return []ent.Mixin{
+		schemamixin.AtMixin{},
+	}
+}
+
+// Fields of the SmartDnsAccount.
+func (SmartDnsAccount) Fields() []ent.Field {
+	return []ent.Field{
+		field.Uint64("id").
+			StorageKey("id"). // 用 id 覆盖 框架的 id
+			Positive().       // 正数
+			Immutable().
+			Comment("序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("name").
+			NotEmpty().
+			MaxLen(64).
+			Comment("设备名称/备注，如：总部-电信, 分店-联通").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("base_url").
+			NotEmpty().
+			MaxLen(256).
+			Comment("管理地址，如 http://192.168.1.1:6080 或 https://ikuai.example.com").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("username").
+			NotEmpty().
+			Default("admin").
+			Comment("登录用户名").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("password").
+			NotEmpty().
+			Sensitive().
+			Comment("登录密码").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("remark").
+			Optional().
+			MaxLen(512).
+			Comment("备注").
+			Annotations(entsql.WithComments(true)),
+	}
+}
+
+// Edges of the SmartDnsAccount.
+func (SmartDnsAccount) Edges() []ent.Edge {
+	return []ent.Edge{
+		// 一对多 SmartDnsAccount -> SmartDnsDnsQuery
+		edge.To("dns_queries", SmartDnsDnsQuery.Type).
+			Comment("关联的DNS查询").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 DnsDnsQuery 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+	}
+}

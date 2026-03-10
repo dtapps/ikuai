@@ -249,6 +249,48 @@ var (
 			},
 		},
 	}
+	// SmartDNSAccountColumns holds the columns for the "smart_dns_account" table.
+	SmartDNSAccountColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "name", Type: field.TypeString, Size: 64, Comment: "设备名称/备注，如：总部-电信, 分店-联通"},
+		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1:6080 或 https://ikuai.example.com"},
+		{Name: "username", Type: field.TypeString, Comment: "登录用户名", Default: "admin"},
+		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Size: 512, Comment: "备注"},
+	}
+	// SmartDNSAccountTable holds the schema information for the "smart_dns_account" table.
+	SmartDNSAccountTable = &schema.Table{
+		Name:       "smart_dns_account",
+		Comment:    "SmartDNS账号",
+		Columns:    SmartDNSAccountColumns,
+		PrimaryKey: []*schema.Column{SmartDNSAccountColumns[0]},
+	}
+	// SmartDNSDNSQueryColumns holds the columns for the "smart_dns_dns_query" table.
+	SmartDNSDNSQueryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期"},
+		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.
+	SmartDNSDNSQueryTable = &schema.Table{
+		Name:       "smart_dns_dns_query",
+		Comment:    "SmartDNS DNS查询次数",
+		Columns:    SmartDNSDNSQueryColumns,
+		PrimaryKey: []*schema.Column{SmartDNSDNSQueryColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "smart_dns_dns_query_smart_dns_account_dns_queries",
+				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[5]},
+				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountTable,
@@ -260,6 +302,8 @@ var (
 		MonitorIfaceIfaceStreamTable,
 		MonitorSystemConnNumTable,
 		MonitorSystemOnTerminalTable,
+		SmartDNSAccountTable,
+		SmartDNSDNSQueryTable,
 	}
 )
 
@@ -298,5 +342,12 @@ func init() {
 	MonitorSystemOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorSystemOnTerminalTable.Annotation = &entsql.Annotation{
 		Table: "monitor_system_on_terminal",
+	}
+	SmartDNSAccountTable.Annotation = &entsql.Annotation{
+		Table: "smart_dns_account",
+	}
+	SmartDNSDNSQueryTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
+	SmartDNSDNSQueryTable.Annotation = &entsql.Annotation{
+		Table: "smart_dns_dns_query",
 	}
 }

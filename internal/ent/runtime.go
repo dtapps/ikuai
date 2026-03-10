@@ -13,6 +13,8 @@ import (
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/schema"
+	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsdnsquery"
 	"time"
 )
 
@@ -339,4 +341,100 @@ func init() {
 	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
 	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorsystemonterminal.IDValidator = monitorsystemonterminalDescID.Validators[0].(func(uint64) error)
+	smartdnsaccountMixin := schema.SmartDnsAccount{}.Mixin()
+	smartdnsaccountMixinFields0 := smartdnsaccountMixin[0].Fields()
+	_ = smartdnsaccountMixinFields0
+	smartdnsaccountFields := schema.SmartDnsAccount{}.Fields()
+	_ = smartdnsaccountFields
+	// smartdnsaccountDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsaccountDescCreatedAt := smartdnsaccountMixinFields0[0].Descriptor()
+	// smartdnsaccount.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsaccount.DefaultCreatedAt = smartdnsaccountDescCreatedAt.Default.(func() time.Time)
+	// smartdnsaccountDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsaccountDescUpdatedAt := smartdnsaccountMixinFields0[1].Descriptor()
+	// smartdnsaccount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsaccount.DefaultUpdatedAt = smartdnsaccountDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsaccount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsaccount.UpdateDefaultUpdatedAt = smartdnsaccountDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsaccountDescName is the schema descriptor for name field.
+	smartdnsaccountDescName := smartdnsaccountFields[1].Descriptor()
+	// smartdnsaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	smartdnsaccount.NameValidator = func() func(string) error {
+		validators := smartdnsaccountDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// smartdnsaccountDescBaseURL is the schema descriptor for base_url field.
+	smartdnsaccountDescBaseURL := smartdnsaccountFields[2].Descriptor()
+	// smartdnsaccount.BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
+	smartdnsaccount.BaseURLValidator = func() func(string) error {
+		validators := smartdnsaccountDescBaseURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(base_url string) error {
+			for _, fn := range fns {
+				if err := fn(base_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// smartdnsaccountDescUsername is the schema descriptor for username field.
+	smartdnsaccountDescUsername := smartdnsaccountFields[3].Descriptor()
+	// smartdnsaccount.DefaultUsername holds the default value on creation for the username field.
+	smartdnsaccount.DefaultUsername = smartdnsaccountDescUsername.Default.(string)
+	// smartdnsaccount.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
+	smartdnsaccount.UsernameValidator = smartdnsaccountDescUsername.Validators[0].(func(string) error)
+	// smartdnsaccountDescPassword is the schema descriptor for password field.
+	smartdnsaccountDescPassword := smartdnsaccountFields[4].Descriptor()
+	// smartdnsaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
+	smartdnsaccount.PasswordValidator = smartdnsaccountDescPassword.Validators[0].(func(string) error)
+	// smartdnsaccountDescRemark is the schema descriptor for remark field.
+	smartdnsaccountDescRemark := smartdnsaccountFields[5].Descriptor()
+	// smartdnsaccount.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
+	smartdnsaccount.RemarkValidator = smartdnsaccountDescRemark.Validators[0].(func(string) error)
+	// smartdnsaccountDescID is the schema descriptor for id field.
+	smartdnsaccountDescID := smartdnsaccountFields[0].Descriptor()
+	// smartdnsaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsaccount.IDValidator = smartdnsaccountDescID.Validators[0].(func(uint64) error)
+	smartdnsdnsqueryMixin := schema.SmartDnsDnsQuery{}.Mixin()
+	smartdnsdnsqueryMixinFields0 := smartdnsdnsqueryMixin[0].Fields()
+	_ = smartdnsdnsqueryMixinFields0
+	smartdnsdnsqueryFields := schema.SmartDnsDnsQuery{}.Fields()
+	_ = smartdnsdnsqueryFields
+	// smartdnsdnsqueryDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsdnsqueryDescCreatedAt := smartdnsdnsqueryMixinFields0[0].Descriptor()
+	// smartdnsdnsquery.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsdnsquery.DefaultCreatedAt = smartdnsdnsqueryDescCreatedAt.Default.(func() time.Time)
+	// smartdnsdnsqueryDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsdnsqueryDescUpdatedAt := smartdnsdnsqueryMixinFields0[1].Descriptor()
+	// smartdnsdnsquery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsdnsquery.DefaultUpdatedAt = smartdnsdnsqueryDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsdnsquery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsdnsquery.UpdateDefaultUpdatedAt = smartdnsdnsqueryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsdnsqueryDescAccountID is the schema descriptor for account_id field.
+	smartdnsdnsqueryDescAccountID := smartdnsdnsqueryFields[1].Descriptor()
+	// smartdnsdnsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsdnsquery.AccountIDValidator = smartdnsdnsqueryDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsdnsqueryDescQueryCount is the schema descriptor for query_count field.
+	smartdnsdnsqueryDescQueryCount := smartdnsdnsqueryFields[3].Descriptor()
+	// smartdnsdnsquery.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsdnsquery.DefaultQueryCount = smartdnsdnsqueryDescQueryCount.Default.(int64)
+	// smartdnsdnsqueryDescID is the schema descriptor for id field.
+	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
+	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsdnsquery.IDValidator = smartdnsdnsqueryDescID.Validators[0].(func(uint64) error)
 }

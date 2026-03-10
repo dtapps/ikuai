@@ -16,6 +16,8 @@ import (
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
+	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsdnsquery"
 	"sync"
 	"time"
 
@@ -41,6 +43,8 @@ const (
 	TypeMonitorIfaceIfaceStream  = "MonitorIfaceIfaceStream"
 	TypeMonitorSystemConnNum     = "MonitorSystemConnNum"
 	TypeMonitorSystemOnTerminal  = "MonitorSystemOnTerminal"
+	TypeSmartDnsAccount          = "SmartDnsAccount"
+	TypeSmartDnsDnsQuery         = "SmartDnsDnsQuery"
 )
 
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
@@ -9457,4 +9461,1436 @@ func (m *MonitorSystemOnTerminalMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal edge %s", name)
+}
+
+// SmartDnsAccountMutation represents an operation that mutates the SmartDnsAccount nodes in the graph.
+type SmartDnsAccountMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uint64
+	created_at         *time.Time
+	updated_at         *time.Time
+	name               *string
+	base_url           *string
+	username           *string
+	password           *string
+	remark             *string
+	clearedFields      map[string]struct{}
+	dns_queries        map[uint64]struct{}
+	removeddns_queries map[uint64]struct{}
+	cleareddns_queries bool
+	done               bool
+	oldValue           func(context.Context) (*SmartDnsAccount, error)
+	predicates         []predicate.SmartDnsAccount
+}
+
+var _ ent.Mutation = (*SmartDnsAccountMutation)(nil)
+
+// smartdnsaccountOption allows management of the mutation configuration using functional options.
+type smartdnsaccountOption func(*SmartDnsAccountMutation)
+
+// newSmartDnsAccountMutation creates new mutation for the SmartDnsAccount entity.
+func newSmartDnsAccountMutation(c config, op Op, opts ...smartdnsaccountOption) *SmartDnsAccountMutation {
+	m := &SmartDnsAccountMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSmartDnsAccount,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSmartDnsAccountID sets the ID field of the mutation.
+func withSmartDnsAccountID(id uint64) smartdnsaccountOption {
+	return func(m *SmartDnsAccountMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SmartDnsAccount
+		)
+		m.oldValue = func(ctx context.Context) (*SmartDnsAccount, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SmartDnsAccount.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSmartDnsAccount sets the old SmartDnsAccount of the mutation.
+func withSmartDnsAccount(node *SmartDnsAccount) smartdnsaccountOption {
+	return func(m *SmartDnsAccountMutation) {
+		m.oldValue = func(context.Context) (*SmartDnsAccount, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SmartDnsAccountMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SmartDnsAccountMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SmartDnsAccount entities.
+func (m *SmartDnsAccountMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SmartDnsAccountMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SmartDnsAccountMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SmartDnsAccount.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SmartDnsAccountMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SmartDnsAccountMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SmartDnsAccountMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SmartDnsAccountMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SmartDnsAccountMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SmartDnsAccountMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetName sets the "name" field.
+func (m *SmartDnsAccountMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *SmartDnsAccountMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *SmartDnsAccountMutation) ResetName() {
+	m.name = nil
+}
+
+// SetBaseURL sets the "base_url" field.
+func (m *SmartDnsAccountMutation) SetBaseURL(s string) {
+	m.base_url = &s
+}
+
+// BaseURL returns the value of the "base_url" field in the mutation.
+func (m *SmartDnsAccountMutation) BaseURL() (r string, exists bool) {
+	v := m.base_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBaseURL returns the old "base_url" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldBaseURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBaseURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBaseURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBaseURL: %w", err)
+	}
+	return oldValue.BaseURL, nil
+}
+
+// ResetBaseURL resets all changes to the "base_url" field.
+func (m *SmartDnsAccountMutation) ResetBaseURL() {
+	m.base_url = nil
+}
+
+// SetUsername sets the "username" field.
+func (m *SmartDnsAccountMutation) SetUsername(s string) {
+	m.username = &s
+}
+
+// Username returns the value of the "username" field in the mutation.
+func (m *SmartDnsAccountMutation) Username() (r string, exists bool) {
+	v := m.username
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUsername returns the old "username" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldUsername(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUsername is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUsername requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsername: %w", err)
+	}
+	return oldValue.Username, nil
+}
+
+// ResetUsername resets all changes to the "username" field.
+func (m *SmartDnsAccountMutation) ResetUsername() {
+	m.username = nil
+}
+
+// SetPassword sets the "password" field.
+func (m *SmartDnsAccountMutation) SetPassword(s string) {
+	m.password = &s
+}
+
+// Password returns the value of the "password" field in the mutation.
+func (m *SmartDnsAccountMutation) Password() (r string, exists bool) {
+	v := m.password
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPassword returns the old "password" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldPassword(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPassword is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPassword requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPassword: %w", err)
+	}
+	return oldValue.Password, nil
+}
+
+// ResetPassword resets all changes to the "password" field.
+func (m *SmartDnsAccountMutation) ResetPassword() {
+	m.password = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *SmartDnsAccountMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *SmartDnsAccountMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ClearRemark clears the value of the "remark" field.
+func (m *SmartDnsAccountMutation) ClearRemark() {
+	m.remark = nil
+	m.clearedFields[smartdnsaccount.FieldRemark] = struct{}{}
+}
+
+// RemarkCleared returns if the "remark" field was cleared in this mutation.
+func (m *SmartDnsAccountMutation) RemarkCleared() bool {
+	_, ok := m.clearedFields[smartdnsaccount.FieldRemark]
+	return ok
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *SmartDnsAccountMutation) ResetRemark() {
+	m.remark = nil
+	delete(m.clearedFields, smartdnsaccount.FieldRemark)
+}
+
+// AddDNSQueryIDs adds the "dns_queries" edge to the SmartDnsDnsQuery entity by ids.
+func (m *SmartDnsAccountMutation) AddDNSQueryIDs(ids ...uint64) {
+	if m.dns_queries == nil {
+		m.dns_queries = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.dns_queries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDNSQueries clears the "dns_queries" edge to the SmartDnsDnsQuery entity.
+func (m *SmartDnsAccountMutation) ClearDNSQueries() {
+	m.cleareddns_queries = true
+}
+
+// DNSQueriesCleared reports if the "dns_queries" edge to the SmartDnsDnsQuery entity was cleared.
+func (m *SmartDnsAccountMutation) DNSQueriesCleared() bool {
+	return m.cleareddns_queries
+}
+
+// RemoveDNSQueryIDs removes the "dns_queries" edge to the SmartDnsDnsQuery entity by IDs.
+func (m *SmartDnsAccountMutation) RemoveDNSQueryIDs(ids ...uint64) {
+	if m.removeddns_queries == nil {
+		m.removeddns_queries = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.dns_queries, ids[i])
+		m.removeddns_queries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDNSQueries returns the removed IDs of the "dns_queries" edge to the SmartDnsDnsQuery entity.
+func (m *SmartDnsAccountMutation) RemovedDNSQueriesIDs() (ids []uint64) {
+	for id := range m.removeddns_queries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DNSQueriesIDs returns the "dns_queries" edge IDs in the mutation.
+func (m *SmartDnsAccountMutation) DNSQueriesIDs() (ids []uint64) {
+	for id := range m.dns_queries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDNSQueries resets all changes to the "dns_queries" edge.
+func (m *SmartDnsAccountMutation) ResetDNSQueries() {
+	m.dns_queries = nil
+	m.cleareddns_queries = false
+	m.removeddns_queries = nil
+}
+
+// Where appends a list predicates to the SmartDnsAccountMutation builder.
+func (m *SmartDnsAccountMutation) Where(ps ...predicate.SmartDnsAccount) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SmartDnsAccountMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SmartDnsAccountMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SmartDnsAccount, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SmartDnsAccountMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SmartDnsAccountMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SmartDnsAccount).
+func (m *SmartDnsAccountMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SmartDnsAccountMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, smartdnsaccount.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, smartdnsaccount.FieldUpdatedAt)
+	}
+	if m.name != nil {
+		fields = append(fields, smartdnsaccount.FieldName)
+	}
+	if m.base_url != nil {
+		fields = append(fields, smartdnsaccount.FieldBaseURL)
+	}
+	if m.username != nil {
+		fields = append(fields, smartdnsaccount.FieldUsername)
+	}
+	if m.password != nil {
+		fields = append(fields, smartdnsaccount.FieldPassword)
+	}
+	if m.remark != nil {
+		fields = append(fields, smartdnsaccount.FieldRemark)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SmartDnsAccountMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsaccount.FieldCreatedAt:
+		return m.CreatedAt()
+	case smartdnsaccount.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case smartdnsaccount.FieldName:
+		return m.Name()
+	case smartdnsaccount.FieldBaseURL:
+		return m.BaseURL()
+	case smartdnsaccount.FieldUsername:
+		return m.Username()
+	case smartdnsaccount.FieldPassword:
+		return m.Password()
+	case smartdnsaccount.FieldRemark:
+		return m.Remark()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SmartDnsAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case smartdnsaccount.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case smartdnsaccount.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case smartdnsaccount.FieldName:
+		return m.OldName(ctx)
+	case smartdnsaccount.FieldBaseURL:
+		return m.OldBaseURL(ctx)
+	case smartdnsaccount.FieldUsername:
+		return m.OldUsername(ctx)
+	case smartdnsaccount.FieldPassword:
+		return m.OldPassword(ctx)
+	case smartdnsaccount.FieldRemark:
+		return m.OldRemark(ctx)
+	}
+	return nil, fmt.Errorf("unknown SmartDnsAccount field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsAccountMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsaccount.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case smartdnsaccount.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case smartdnsaccount.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case smartdnsaccount.FieldBaseURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBaseURL(v)
+		return nil
+	case smartdnsaccount.FieldUsername:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUsername(v)
+		return nil
+	case smartdnsaccount.FieldPassword:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPassword(v)
+		return nil
+	case smartdnsaccount.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsAccount field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SmartDnsAccountMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SmartDnsAccountMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsAccountMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown SmartDnsAccount numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SmartDnsAccountMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(smartdnsaccount.FieldRemark) {
+		fields = append(fields, smartdnsaccount.FieldRemark)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SmartDnsAccountMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SmartDnsAccountMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsaccount.FieldRemark:
+		m.ClearRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsAccount nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SmartDnsAccountMutation) ResetField(name string) error {
+	switch name {
+	case smartdnsaccount.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case smartdnsaccount.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case smartdnsaccount.FieldName:
+		m.ResetName()
+		return nil
+	case smartdnsaccount.FieldBaseURL:
+		m.ResetBaseURL()
+		return nil
+	case smartdnsaccount.FieldUsername:
+		m.ResetUsername()
+		return nil
+	case smartdnsaccount.FieldPassword:
+		m.ResetPassword()
+		return nil
+	case smartdnsaccount.FieldRemark:
+		m.ResetRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsAccount field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SmartDnsAccountMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.dns_queries != nil {
+		edges = append(edges, smartdnsaccount.EdgeDNSQueries)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SmartDnsAccountMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case smartdnsaccount.EdgeDNSQueries:
+		ids := make([]ent.Value, 0, len(m.dns_queries))
+		for id := range m.dns_queries {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SmartDnsAccountMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removeddns_queries != nil {
+		edges = append(edges, smartdnsaccount.EdgeDNSQueries)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SmartDnsAccountMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case smartdnsaccount.EdgeDNSQueries:
+		ids := make([]ent.Value, 0, len(m.removeddns_queries))
+		for id := range m.removeddns_queries {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SmartDnsAccountMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.cleareddns_queries {
+		edges = append(edges, smartdnsaccount.EdgeDNSQueries)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SmartDnsAccountMutation) EdgeCleared(name string) bool {
+	switch name {
+	case smartdnsaccount.EdgeDNSQueries:
+		return m.cleareddns_queries
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SmartDnsAccountMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown SmartDnsAccount unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SmartDnsAccountMutation) ResetEdge(name string) error {
+	switch name {
+	case smartdnsaccount.EdgeDNSQueries:
+		m.ResetDNSQueries()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsAccount edge %s", name)
+}
+
+// SmartDnsDnsQueryMutation represents an operation that mutates the SmartDnsDnsQuery nodes in the graph.
+type SmartDnsDnsQueryMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
+	date           *time.Time
+	query_count    *int64
+	addquery_count *int64
+	clearedFields  map[string]struct{}
+	account        *uint64
+	clearedaccount bool
+	done           bool
+	oldValue       func(context.Context) (*SmartDnsDnsQuery, error)
+	predicates     []predicate.SmartDnsDnsQuery
+}
+
+var _ ent.Mutation = (*SmartDnsDnsQueryMutation)(nil)
+
+// smartdnsdnsqueryOption allows management of the mutation configuration using functional options.
+type smartdnsdnsqueryOption func(*SmartDnsDnsQueryMutation)
+
+// newSmartDnsDnsQueryMutation creates new mutation for the SmartDnsDnsQuery entity.
+func newSmartDnsDnsQueryMutation(c config, op Op, opts ...smartdnsdnsqueryOption) *SmartDnsDnsQueryMutation {
+	m := &SmartDnsDnsQueryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSmartDnsDnsQuery,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSmartDnsDnsQueryID sets the ID field of the mutation.
+func withSmartDnsDnsQueryID(id uint64) smartdnsdnsqueryOption {
+	return func(m *SmartDnsDnsQueryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SmartDnsDnsQuery
+		)
+		m.oldValue = func(ctx context.Context) (*SmartDnsDnsQuery, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SmartDnsDnsQuery.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSmartDnsDnsQuery sets the old SmartDnsDnsQuery of the mutation.
+func withSmartDnsDnsQuery(node *SmartDnsDnsQuery) smartdnsdnsqueryOption {
+	return func(m *SmartDnsDnsQueryMutation) {
+		m.oldValue = func(context.Context) (*SmartDnsDnsQuery, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SmartDnsDnsQueryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SmartDnsDnsQueryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SmartDnsDnsQuery entities.
+func (m *SmartDnsDnsQueryMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SmartDnsDnsQueryMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SmartDnsDnsQueryMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SmartDnsDnsQuery.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SmartDnsDnsQueryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SmartDnsDnsQueryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SmartDnsDnsQueryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SmartDnsDnsQueryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *SmartDnsDnsQueryMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *SmartDnsDnsQueryMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDate sets the "date" field.
+func (m *SmartDnsDnsQueryMutation) SetDate(t time.Time) {
+	m.date = &t
+}
+
+// Date returns the value of the "date" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) Date() (r time.Time, exists bool) {
+	v := m.date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDate returns the old "date" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
+	}
+	return oldValue.Date, nil
+}
+
+// ResetDate resets all changes to the "date" field.
+func (m *SmartDnsDnsQueryMutation) ResetDate() {
+	m.date = nil
+}
+
+// SetQueryCount sets the "query_count" field.
+func (m *SmartDnsDnsQueryMutation) SetQueryCount(i int64) {
+	m.query_count = &i
+	m.addquery_count = nil
+}
+
+// QueryCount returns the value of the "query_count" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) QueryCount() (r int64, exists bool) {
+	v := m.query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQueryCount returns the old "query_count" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueryCount: %w", err)
+	}
+	return oldValue.QueryCount, nil
+}
+
+// AddQueryCount adds i to the "query_count" field.
+func (m *SmartDnsDnsQueryMutation) AddQueryCount(i int64) {
+	if m.addquery_count != nil {
+		*m.addquery_count += i
+	} else {
+		m.addquery_count = &i
+	}
+}
+
+// AddedQueryCount returns the value that was added to the "query_count" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedQueryCount() (r int64, exists bool) {
+	v := m.addquery_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueryCount clears the value of the "query_count" field.
+func (m *SmartDnsDnsQueryMutation) ClearQueryCount() {
+	m.query_count = nil
+	m.addquery_count = nil
+	m.clearedFields[smartdnsdnsquery.FieldQueryCount] = struct{}{}
+}
+
+// QueryCountCleared returns if the "query_count" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) QueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldQueryCount]
+	return ok
+}
+
+// ResetQueryCount resets all changes to the "query_count" field.
+func (m *SmartDnsDnsQueryMutation) ResetQueryCount() {
+	m.query_count = nil
+	m.addquery_count = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldQueryCount)
+}
+
+// ClearAccount clears the "account" edge to the SmartDnsAccount entity.
+func (m *SmartDnsDnsQueryMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[smartdnsdnsquery.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the SmartDnsAccount entity was cleared.
+func (m *SmartDnsDnsQueryMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *SmartDnsDnsQueryMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *SmartDnsDnsQueryMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the SmartDnsDnsQueryMutation builder.
+func (m *SmartDnsDnsQueryMutation) Where(ps ...predicate.SmartDnsDnsQuery) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SmartDnsDnsQueryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SmartDnsDnsQueryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SmartDnsDnsQuery, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SmartDnsDnsQueryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SmartDnsDnsQueryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SmartDnsDnsQuery).
+func (m *SmartDnsDnsQueryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SmartDnsDnsQueryMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.created_at != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, smartdnsdnsquery.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, smartdnsdnsquery.FieldAccountID)
+	}
+	if m.date != nil {
+		fields = append(fields, smartdnsdnsquery.FieldDate)
+	}
+	if m.query_count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SmartDnsDnsQueryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsdnsquery.FieldCreatedAt:
+		return m.CreatedAt()
+	case smartdnsdnsquery.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case smartdnsdnsquery.FieldAccountID:
+		return m.AccountID()
+	case smartdnsdnsquery.FieldDate:
+		return m.Date()
+	case smartdnsdnsquery.FieldQueryCount:
+		return m.QueryCount()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SmartDnsDnsQueryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case smartdnsdnsquery.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case smartdnsdnsquery.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case smartdnsdnsquery.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case smartdnsdnsquery.FieldDate:
+		return m.OldDate(ctx)
+	case smartdnsdnsquery.FieldQueryCount:
+		return m.OldQueryCount(ctx)
+	}
+	return nil, fmt.Errorf("unknown SmartDnsDnsQuery field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsDnsQueryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsdnsquery.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case smartdnsdnsquery.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case smartdnsdnsquery.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case smartdnsdnsquery.FieldDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
+		return nil
+	case smartdnsdnsquery.FieldQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueryCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDnsQuery field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedFields() []string {
+	var fields []string
+	if m.addquery_count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SmartDnsDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsdnsquery.FieldQueryCount:
+		return m.AddedQueryCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsdnsquery.FieldQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQueryCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDnsQuery numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SmartDnsDnsQueryMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(smartdnsdnsquery.FieldQueryCount) {
+		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SmartDnsDnsQueryMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsdnsquery.FieldQueryCount:
+		m.ClearQueryCount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDnsQuery nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SmartDnsDnsQueryMutation) ResetField(name string) error {
+	switch name {
+	case smartdnsdnsquery.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case smartdnsdnsquery.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case smartdnsdnsquery.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case smartdnsdnsquery.FieldDate:
+		m.ResetDate()
+		return nil
+	case smartdnsdnsquery.FieldQueryCount:
+		m.ResetQueryCount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDnsQuery field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, smartdnsdnsquery.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case smartdnsdnsquery.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SmartDnsDnsQueryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SmartDnsDnsQueryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, smartdnsdnsquery.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case smartdnsdnsquery.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SmartDnsDnsQueryMutation) ClearEdge(name string) error {
+	switch name {
+	case smartdnsdnsquery.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDnsQuery unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SmartDnsDnsQueryMutation) ResetEdge(name string) error {
+	switch name {
+	case smartdnsdnsquery.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDnsQuery edge %s", name)
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"ikuai/internal/helper/sys_env"
 	"net/http/cookiejar"
 	"time"
 
@@ -51,6 +52,7 @@ type IKuaiClient struct {
 	jar      *cookiejar.Jar
 }
 
+// NewIKuaiClient 创建一个新的 爱快 客户端
 func NewIKuaiClient(ctx context.Context, baseURL string, username string, password string) (*IKuaiClient, error) {
 	// 创建带 CookieJar 的 resty 客户端
 	jar, err := cookiejar.New(&cookiejar.Options{
@@ -64,9 +66,8 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 		SetBaseURL(baseURL).
 		SetCookieJar(jar).
 		SetHeader("Content-Type", "application/json").
-		// SetHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36").
 		SetTimeout(30 * time.Second).
-		SetDebug(true) // 调试时开启，生产环境关闭
+		SetDebug(sys_env.GvaEnv.DEBUG)
 
 	return &IKuaiClient{
 		Client:   client,

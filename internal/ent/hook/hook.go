@@ -116,6 +116,30 @@ func (f MonitorSystemOnTerminalFunc) Mutate(ctx context.Context, m ent.Mutation)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemOnTerminalMutation", m)
 }
 
+// The SmartDnsAccountFunc type is an adapter to allow the use of ordinary
+// function as SmartDnsAccount mutator.
+type SmartDnsAccountFunc func(context.Context, *ent.SmartDnsAccountMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SmartDnsAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SmartDnsAccountMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsAccountMutation", m)
+}
+
+// The SmartDnsDnsQueryFunc type is an adapter to allow the use of ordinary
+// function as SmartDnsDnsQuery mutator.
+type SmartDnsDnsQueryFunc func(context.Context, *ent.SmartDnsDnsQueryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SmartDnsDnsQueryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SmartDnsDnsQueryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsDnsQueryMutation", m)
+}
+
 // Condition is a hook condition function.
 type Condition func(context.Context, ent.Mutation) bool
 
