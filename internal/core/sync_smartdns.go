@@ -1,0 +1,107 @@
+package core
+
+import (
+	"context"
+	"ikuai/internal/ent"
+	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/global"
+	"ikuai/internal/helper/smartdns"
+
+	"go.dtapp.net/library/utils/gotime"
+	"golang.org/x/sync/errgroup"
+)
+
+func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
+	// 查询全部账号
+	accountAll, err := global.GvaEntDb.SmartDnsAccount.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 并发
+	eg, egCtx := errgroup.WithContext(ctx)
+	eg.SetLimit(10) // 最多 10 个并发
+
+	for _, itemAccount := range accountAll {
+		account := itemAccount
+		eg.Go(func() error {
+
+			// 获取 SmartDNS 客户端
+			smartdnsClient, err := smartdns.NewSmartDNSClient(
+				egCtx,
+				account.BaseURL,
+				account.Username,
+				account.Password,
+			)
+			if err != nil {
+				return err
+			}
+
+			// 登录
+			err = smartdnsClient.Login(egCtx)
+			if err != nil {
+				return err
+			}
+
+			// 仪表盘 每日查询次数
+			err = RecordSmartDNSDailyQueryCount(egCtx, account, smartdnsClient)
+			if err != nil {
+				return err
+			}
+
+			return nil
+		})
+	}
+
+	if err = eg.Wait(); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+// 仪表盘 每日查询次数
+func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+
+	// 获取每日查询次数
+	dailyQueryCount, err := smartdnsClient.GetDailyQueryCount(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range dailyQueryCount.DailyQueryCount {
+
+		day := gotime.SetCurrentParse(item.Day).Time
+
+		// 查询
+		first, err := account.QueryDNSQueries().
+			Where(smartdnsdnsquery.DateEQ(day)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建
+			err = global.GvaEntDb.SmartDnsDnsQuery.Create().
+				SetAccountID(account.ID).
+				SetDate(day).
+				SetQueryCount(item.QueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+			continue
+		}
+
+		// 更新
+		err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
+			SetQueryCount(item.QueryCount).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+
+	}
+
+	return nil
+}
