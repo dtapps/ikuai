@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"ikuai/internal/helper/sys_env"
+	"log/slog"
 	"net/http/cookiejar"
 	"time"
 
@@ -50,6 +51,7 @@ type IKuaiClient struct {
 	Username string
 	Password string
 	jar      *cookiejar.Jar
+	logger   *slog.Logger
 }
 
 // NewIKuaiClient 创建一个新的 爱快 客户端
@@ -75,6 +77,7 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 		Username: username,
 		Password: password,
 		jar:      jar,
+		logger:   slog.With("component", "IKuai"),
 	}, nil
 }
 
@@ -84,20 +87,24 @@ func (c *IKuaiClient) Login(ctx context.Context) error {
 	// 尝试恢复缓存的 Cookie
 	if c.loadCookies() {
 		// 验证会话是否还有效
-		if ok, _ := c.checkLoginStatus(); ok {
-			fmt.Printf("✅ [%s] 使用缓存会话登录\n", c.Username)
+		ok, err := c.checkLoginStatus()
+		if ok {
+			c.logger.Info("使用缓存会话登录",
+				slog.String("username", c.Username),
+				slog.Any("err", err),
+			)
 			return nil
 		}
-		fmt.Printf("⚠️ [%s] 缓存会话已过期，重新登录...\n", c.Username)
+		c.logger.Warn("缓存会话已过期，重新登录...")
 	}
 
-	// 执行标准登录流程
+	// 准备登录参数
 	passwd := md5String(c.Password)
 	pass := base64.StdEncoding.EncodeToString([]byte("salt_11" + c.Password))
 
 	result := &APIResponse{}
 
-	// 构造登录请求
+	// 登录请求
 	_, err := c.R().
 		SetBody(LoginRequest{
 			Username: c.Username,
@@ -107,10 +114,16 @@ func (c *IKuaiClient) Login(ctx context.Context) error {
 		SetResult(result).
 		Post("Action/login")
 	if err != nil {
+		c.logger.Error("请求失败",
+			slog.Any("err", err),
+		)
 		return fmt.Errorf("login request failed: %v", err)
 	}
 
 	if result.Code != 0 {
+		c.logger.Error("登录失败",
+			slog.Any("err", err),
+		)
 		return fmt.Errorf("login failed: code=%d, msg=%s", result.Code, result.Msg)
 	}
 

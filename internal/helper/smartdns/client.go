@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/helper/sys_env"
+	"log/slog"
 	"net/http/cookiejar"
 	"time"
 
@@ -18,6 +19,7 @@ type SmartDNSClient struct {
 	Username string
 	Password string
 	jar      *cookiejar.Jar
+	logger   *slog.Logger
 }
 
 // NewSmartDNSClient 创建一个新的 SmartDNS 客户端
@@ -43,6 +45,7 @@ func NewSmartDNSClient(ctx context.Context, baseURL string, username string, pas
 		Username: username,
 		Password: password,
 		jar:      jar,
+		logger:   slog.With("component", "SmartDNS"),
 	}, nil
 }
 
@@ -65,16 +68,20 @@ func (c *SmartDNSClient) Login(ctx context.Context) error {
 	// 尝试恢复缓存的 Cookie
 	if c.loadCookies() {
 		// 验证会话是否还有效
-		if ok, _ := c.checkLoginStatus(); ok {
-			fmt.Printf("✅ [%s] 使用缓存会话登录\n", c.Username)
+		ok, err := c.checkLoginStatus()
+		if ok {
+			c.logger.Info("使用缓存会话登录",
+				slog.String("username", c.Username),
+				slog.Any("err", err),
+			)
 			return nil
 		}
-		fmt.Printf("⚠️ [%s] 缓存会话已过期，重新登录...\n", c.Username)
+		c.logger.Warn("缓存会话已过期，重新登录...")
 	}
 
 	result := &LoginResponse{}
 
-	// 构造登录请求
+	// 登录请求
 	_, err := c.R().
 		SetBody(LoginRequest{
 			Password: c.Password,
@@ -83,10 +90,16 @@ func (c *SmartDNSClient) Login(ctx context.Context) error {
 		SetResult(result).
 		Post("api/auth/login")
 	if err != nil {
+		c.logger.Error("请求失败",
+			slog.Any("err", err),
+		)
 		return fmt.Errorf("login request failed: %v", err)
 	}
 
 	if result.Token == "" {
+		c.logger.Error("登录失败",
+			slog.Any("err", err),
+		)
 		return fmt.Errorf("login failed: token is empty")
 	}
 

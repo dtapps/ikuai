@@ -3,6 +3,7 @@ package smartdns
 import (
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -12,7 +13,8 @@ import (
 // cookieFile 返回多账号区分的缓存文件路径：./temp/session_{hash}.json
 func (c *SmartDNSClient) cookieFile() string {
 	key := fmt.Sprintf("%s@%s", c.Username, c.BaseURL)
-	hash := md5String(key)[:16] // 取前 16 位，足够唯一
+	// 取前 16 位，足够唯一
+	hash := md5String(key)[:16]
 
 	dir := filepath.Join(".", "temp")
 	_ = os.MkdirAll(dir, 0755)
@@ -41,13 +43,19 @@ func (c *SmartDNSClient) setCookies(cookies []*http.Cookie) {
 // saveCookies 保存 CookieJar 到文件
 func (c *SmartDNSClient) saveCookies() error {
 	cookies := c.getCookies()
-	fmt.Printf("🔍 saveCookies: 获取到 %d 个 Cookie\n", len(cookies))
+
+	c.logger.Debug("saveCookies 获取 Cookie",
+		slog.Int("count", len(cookies)),
+	)
 	if len(cookies) == 0 {
 		return nil // 无 Cookie 可保存
 	}
 
 	data, err := json.MarshalIndent(cookies, "", "  ")
 	if err != nil {
+		c.logger.Debug("saveCookies 序列化 Cookie 失败",
+			slog.Any("error", err),
+		)
 		return fmt.Errorf("marshal cookies failed: %v", err)
 	}
 
@@ -58,12 +66,18 @@ func (c *SmartDNSClient) saveCookies() error {
 func (c *SmartDNSClient) loadCookies() bool {
 	data, err := os.ReadFile(c.cookieFile())
 	if err != nil {
+		c.logger.Debug("loadCookies 获取 Cookie 文件失败",
+			slog.Any("error", err),
+		)
 		return false
 	}
 
 	var cookies []*http.Cookie
-	if err := json.Unmarshal(data, &cookies); err != nil {
-		fmt.Printf("⚠️ 解析 Cookie 文件失败: %v\n", err)
+	err = json.Unmarshal(data, &cookies)
+	if err != nil {
+		c.logger.Debug("loadCookies 解析 Cookie 文件失败",
+			slog.Any("error", err),
+		)
 		return false
 	}
 
@@ -83,19 +97,15 @@ func (c *SmartDNSClient) getCookieURL() *url.URL {
 
 // checkLoginStatus 轻量验证登录态
 func (c *SmartDNSClient) checkLoginStatus() (bool, error) {
-
-	var result struct {
-		Error    string `json:"error,omitempty"`
-		LogLevel string `json:"log_level,omitempty"`
-	}
-
-	// 构造登录请求
-	_, err := c.R().
-		SetResult(&result).
+	// 请求
+	resp, err := c.R().
 		Get("api/log/level")
 	if err != nil {
 		return false, err
 	}
 
-	return result.Error == "", nil
+	c.logger.Debug("checkLoginStatus 验证登录态",
+		slog.Int("status_code", resp.StatusCode()),
+	)
+	return resp.StatusCode() == http.StatusOK, nil
 }
