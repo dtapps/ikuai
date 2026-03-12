@@ -13,8 +13,8 @@ import (
 
 // Config Gin 服务所需的配置参数
 type Config struct {
-	Debug   bool
-	Version string
+	Debug   bool   // 是否开启调试模式
+	Version string // 版本号
 }
 
 // GinServerManager Gin 服务管理器
