@@ -65,11 +65,11 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 
 			// 检查长期信任 Cookie
 			trusted, err := c.Cookie("site_trusted")
-			slog.DebugContext(c, "getEsaIdentity",
+			slog.WarnContext(c, "getEsaIdentity",
 				slog.String("trusted", trusted),
 				slog.Any("err", err),
 			)
-			if err == nil && trusted == "1" {
+			if err == nil && trusted == "ok" {
 				return ""
 			}
 
