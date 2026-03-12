@@ -26,7 +26,7 @@ func MonitorDNS(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorDNSResponse{
-		Now:              time.Now(),                     // 当前时间
+		UpdateTime:       time.Time{},                    // 更新时间
 		Accounts:         []*ent.Account{},               // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
 		DnsTotal:         &ent.DnsDnsCacheTotal{},        // DNS 缓存总统计
@@ -69,6 +69,16 @@ func MonitorDNS(c *gin.Context) {
 	}
 	for _, item := range allList.Items {
 		pageData.DnsLogs = append(pageData.DnsLogs, item)
+	}
+
+	// 查询出最新更新时间
+	firstLastDate, err := global.GvaEntDb.DnsDnsCache.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, dnsdnscache.AccountID(requestParams.CurrentAccountID)).
+		Order(ent.Desc(dnsdnscache.FieldUpdatedAt)).
+		Select(dnsdnscache.FieldUpdatedAt).
+		First(c)
+	if err == nil {
+		pageData.UpdateTime = firstLastDate.UpdatedAt
 	}
 
 	// 渲染模板

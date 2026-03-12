@@ -25,7 +25,7 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSResponse{
-		Now:              time.Now(),                     // 当前时间
+		UpdateTime:       time.Time{},                    // 更新时间
 		Accounts:         []*ent.SmartDnsAccount{},       // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
 		Queries:          []*ent.SmartDnsDnsQuery{},      // SmartDNS DNS查询次数
@@ -53,6 +53,16 @@ func MonitorSmartDNS(c *gin.Context) {
 	}
 	for _, item := range allList.Items {
 		pageData.Queries = append(pageData.Queries, item)
+	}
+
+	// 查询出最新更新时间
+	firstLastDate, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountID(requestParams.CurrentAccountID)).
+		Order(ent.Desc(smartdnsdnsquery.FieldUpdatedAt)).
+		Select(smartdnsdnsquery.FieldUpdatedAt).
+		First(c)
+	if err == nil {
+		pageData.UpdateTime = firstLastDate.UpdatedAt
 	}
 
 	// 渲染模板

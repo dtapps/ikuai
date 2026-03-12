@@ -2,6 +2,7 @@
 
 {{/* 初始化局部变量 */}}
 {{ $title := .Title }} {{/* 页面标题 */}}
+{{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 {{ $queries := .Data.Queries }} {{/* SmartDNS DNS查询次数 */}}
@@ -16,9 +17,15 @@
             </h1>
             <p class="text-slate-500 text-sm mt-1">SmartDNS DNS查询审计</p>
         </div>
-        <div
-            class="text-right font-mono text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
-            Auto Refresh: 5m
+        <div class="flex gap-2 font-mono">
+            <div
+                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
+                Update: {{$updateTime | diffForHumans}} -  {{$updateTime | formatTime}}
+            </div>
+            <div
+                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
+                Auto Refresh: 5m
+            </div>
         </div>
     </div>
 
@@ -68,7 +75,8 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{ range $queries }}
-                <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
+                <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}"
+                    data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
                     </td>

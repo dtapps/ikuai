@@ -13,7 +13,7 @@ type MonitorAppsRequest struct {
 
 // MonitorAppsResponse 应用流量监控数据
 type MonitorAppsResponse struct {
-	Now              time.Time                       // 当前时间
+	UpdateTime       time.Time                       // 更新时间
 	Accounts         []*ent.Account                  // 账号列表
 	CurrentAccountID uint64                          // 当前选中的账号ID
 	Apps             []*ent.MonitorAppFlowProto3List // 应用流量列表

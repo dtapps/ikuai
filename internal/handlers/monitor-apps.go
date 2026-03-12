@@ -25,7 +25,7 @@ func MonitorApps(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorAppsResponse{
-		Now:              time.Now(),                        // 当前时间
+		UpdateTime:       time.Time{},                       // 更新时间
 		Accounts:         []*ent.Account{},                  // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID,    // 当前选中的账号ID
 		Apps:             []*ent.MonitorAppFlowProto3List{}, // 应用流量列表
@@ -50,6 +50,16 @@ func MonitorApps(c *gin.Context) {
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
+	}
+
+	// 查询出最新更新时间
+	firstLastDate, err := global.GvaEntDb.MonitorAppFlowProto3List.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountID(requestParams.CurrentAccountID)).
+		Order(ent.Desc(monitorappflowproto3list.FieldUpdatedAt)).
+		Select(monitorappflowproto3list.FieldUpdatedAt).
+		First(c)
+	if err == nil {
+		pageData.UpdateTime = firstLastDate.UpdatedAt
 	}
 
 	// 渲染模板
