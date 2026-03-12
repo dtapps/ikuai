@@ -14,6 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// MonitorApps 应用流量监控页面
 func MonitorApps(c *gin.Context) {
 	// 请求参数
 	var requestParams types.MonitorAppsRequest

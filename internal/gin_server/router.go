@@ -18,4 +18,7 @@ func (m *GinServerManager) setupWebRouter() {
 	r.GET("/dashboard", handlers.MonitorApps)
 	r.GET("/monitor/apps", handlers.MonitorApps)
 
+	// 监控 - DNS 审计
+	r.GET("/monitor/dns", handlers.MonitorDNS)
+
 }

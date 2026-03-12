@@ -270,6 +270,18 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"formatTime": func(t time.Time) string {
 			return t.Format("15:04:05")
 		},
+		"formatDate": func(t time.Time) string {
+			return t.Format("2006-01-02")
+		},
+		// 计算百分比并格式化为字符串
+		"formatPercent": func(hit, total int64) string {
+			if total <= 0 {
+				return "0%"
+			}
+			percent := float64(hit) / float64(total) * 100
+			// 保留一位小数
+			return fmt.Sprintf("%.1f%%", percent)
+		},
 		"addAny": func(a, b any) any {
 			return a.(int64) + b.(int64)
 		},
