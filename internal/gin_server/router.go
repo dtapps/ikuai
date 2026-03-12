@@ -13,6 +13,9 @@ func (m *GinServerManager) InitRoutes() {
 func (m *GinServerManager) setupWebRouter() {
 	r := m.engine
 
+	// 验证码
+	r.POST("/captcha", handlers.Captcha)
+
 	// 根路径 - 提供HTML页面并渲染数据
 	r.GET("/", handlers.MonitorApps)
 	r.GET("/dashboard", handlers.MonitorApps)

@@ -32,6 +32,7 @@
   {{/* ESA 强制验证遮罩层 */}}
   {{ $esaIdentity := getEsaIdentity .Context }}
   {{ if $esaIdentity }}
+
   <div id="captcha-modal"
     class="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center">
     <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center">
@@ -47,11 +48,16 @@
       <div id="captcha-element" class="min-h-[50px] flex justify-center"></div>
     </div>
   </div>
-  {{ end }}
+
+  {{else}}
 
   {{ block "body" . }}{{ end }}
 
+  {{ end }}
+
   {{ block "scripts" . }}
+
+  {{/* 全局 */}}
   <script>
     window.isDebug = "{{isDebug}}" === "true";
 
@@ -66,6 +72,7 @@
     }
 
   </script>
+
   {{/* 初始化验证码 */}}
   {{ $esaIdentity := getEsaIdentity .Context }}
   {{ $esaSceneId := getEsaSceneId }}
@@ -79,28 +86,28 @@
       success: async function (captchaVerifyParam) {
         console.log("success", captchaVerifyParam);
         try {
-          // 构造带有验证参数的当前页面 URL
-          const url = new URL(window.location.href);
-          url.searchParams.set('captcha_verify_param', captchaVerifyParam);
-
-          // 发起一次 fetch 请求 (此时后端 getEsaIdentity 会检测到验证码并下发 Cookie)
-          const response = await fetch(url.toString(), {
-            method: 'GET',
-            credentials: 'include' // 必须包含，确保后端 Set-Cookie 能成功写入
+          const response = await fetch('/captcha', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'captcha-verify-param': captchaVerifyParam 
+            },
+            body: JSON.stringify({
+              "timestamp": new Date().getTime(),
+            }),
+            credentials: 'include'
           });
 
-          // 检查 ESA 传回的验证头 (确保边缘节点也认为过关了)
-          const verifyCode = response.headers.get('X-Captcha-Verify-Code');
-
-          if (verifyCode === 'T001' || response.ok) {
-            console.log("身份核销成功");
-            // 移除遮罩并刷新页面，此时后端 getEsaIdentity 检测到 Cookie 将返回空字符串
-            hideCaptchaModal();
+          if (response.ok) {
+            console.log("核销成功，正在刷新页面...");
             window.location.reload();
           } else {
-            console.error("ESA 验签失败:", verifyCode);
+            const verifyCode = response.headers.get('X-Captcha-Verify-Code');
+            console.error("验证失败，状态码:", verifyCode);
+            if (captcha) {
+              captcha.refresh();
+            }
           }
-            if (captcha) captcha.refresh();
         } catch (err) {
           console.error("同步状态请求异常:", err);
         }

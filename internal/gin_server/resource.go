@@ -64,18 +64,12 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 			}
 
 			// 检查长期信任 Cookie
-			if trusted, err := c.Cookie("site_trusted"); err == nil && trusted == "1" {
-				return ""
-			}
-
-			// 检查核销凭证
-			// 逻辑：如果有 ESA 传来的 T001 Header (线上)
-			// 或者 URL 里带着 captcha_verify_param (本地开发或 ESA 透传)
-			param := c.Query("captcha_verify_param")
-			verifyHeader := c.GetHeader("X-Captcha-Verify-Code")
-			if verifyHeader == "T001" || param != "" {
-				// 下发 24 小时信任 Cookie
-				c.SetCookie("site_trusted", "1", 86400, "/", "", false, true)
+			trusted, err := c.Cookie("site_trusted")
+			slog.DebugContext(c, "getEsaIdentity",
+				slog.String("trusted", trusted),
+				slog.Any("err", err),
+			)
+			if err == nil && trusted == "1" {
 				return ""
 			}
 
