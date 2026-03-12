@@ -15,7 +15,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// MonitorDNS 监控 - DNS 审计
+// MonitorDNS 监控 - 爱快 DNS 审计
 func MonitorDNS(c *gin.Context) {
 	// 请求参数
 	var requestParams types.MonitorDNSRequest
@@ -76,7 +76,7 @@ func MonitorDNS(c *gin.Context) {
 		c,
 		filepath.Join("pages", "monitor-dns.html"),
 		types.BasePageData[types.MonitorDNSResponse]{
-			Title: "DNS 审计",
+			Title: "爱快 DNS 审计",
 			Data:  pageData,
 		},
 		"monitor-dns",

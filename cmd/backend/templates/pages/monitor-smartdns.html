@@ -1,0 +1,109 @@
+{{ define "content" }}
+
+{{/* 初始化局部变量 */}}
+{{ $title := .Title }} {{/* 页面标题 */}}
+{{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $queries := .Data.Queries }} {{/* SmartDNS DNS查询次数 */}}
+
+<div id="smartdns-content" class="max-w-6xl mx-auto p-8 pt-12">
+
+    {{/* 顶部标题栏 */}}
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight text-white">
+                <span class="text-sky-500">Statistics</span> {{ $title }}
+            </h1>
+            <p class="text-slate-500 text-sm mt-1">SmartDNS DNS查询审计</p>
+        </div>
+        <div
+            class="text-right font-mono text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+            Auto Refresh: 5m
+        </div>
+    </div>
+
+    {{/* 多账号切换栏 */}}
+    <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
+        {{/* 聚合选项 */}}
+        <button hx-get="/monitor/smartdns?account_id=0" hx-target="#main-content" hx-select="#smartdns-content"
+            hx-swap="innerHTML"
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            全部聚合
+        </button>
+
+        {{/* 分割线 */}}
+        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+
+        {{/* 循环渲染账号 */}}
+        {{range $accounts}}
+        <button hx-get="/monitor/smartdns?account_id={{.ID}}" hx-target="#smartdns-content"
+            hx-select="#smartdns-content" hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} 
+                    bg-slate-700 border-slate-600 text-white shadow-lg
+                {{else}} 
+                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
+                {{end}}">
+            <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
+                {{.Name}} - {{.Remark}}
+            </span>
+        </button>
+        {{end}}
+    </div>
+
+    {{/* 历史列表 */}}
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+        <table class="w-full text-left">
+            <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
+                <tr>
+                    <th class="p-4">
+                        查询日期</th>
+                    <th class="p-4 text-right">
+                        查询次数
+                    </th>
+                    <th class="p-4 text-right">
+                        日增长
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/50">
+                {{ range $queries }}
+                <tr class="hover:bg-emerald-500/5 transition-colors">
+                    <td class="p-4 font-mono text-sm text-slate-300">
+                        {{ .Date | formatDate }}
+                    </td>
+                    <td class="p-4 text-right font-mono text-white text-lg font-bold">
+                        {{ .QueryCount }}
+                    </td>
+                    <td class="p-4 text-right">
+                        {{/* 简单的状态点 */}}
+                        <div class="inline-block px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400">
+                            Normal
+                        </div>
+                    </td>
+                </tr>
+                {{ else }}
+                <tr>
+                    <td colspan="3" class="p-12 text-center text-slate-600">
+                        暂无数据
+                    </td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* 隐藏横向滚动条，防止干扰 UI */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+{{ end }}

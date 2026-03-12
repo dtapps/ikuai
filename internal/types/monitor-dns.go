@@ -5,13 +5,13 @@ import (
 	"time"
 )
 
-// MonitorDNSRequest DNS 审计页面 请求结构
+// MonitorDNSRequest 爱快 DNS 审计页面 请求结构
 type MonitorDNSRequest struct {
 	CommonPageRequest
 	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty"` // 当前选中的账号ID
 }
 
-// MonitorDNSResponse DNS 审计页面 响应结构
+// MonitorDNSResponse 爱快 DNS 审计页面 响应结构
 type MonitorDNSResponse struct {
 	Now              time.Time             // 当前时间
 	Accounts         []*ent.Account        // 账号列表
