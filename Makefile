@@ -27,10 +27,7 @@ pnpm_update:
 	pnpm update --latest
 
 ent_new:
-	ent new MonitorAppFlowProto3List --target ./internal/ent/schema
-
-ent_new_log:
-	ent new CronJobLog --target ./internal/ent_log/schema
+	ent new SmartDnsAccount SmartDnsDnsQuery --target ./internal/ent/schema
 
 # 二进制文件名
 BINARY_NAME=ikuai
