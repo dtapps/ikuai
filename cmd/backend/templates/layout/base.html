@@ -90,7 +90,7 @@
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'captcha-verify-param': captchaVerifyParam 
+              'captcha-verify-param': captchaVerifyParam
             },
             body: JSON.stringify({
               "timestamp": new Date().getTime(),
@@ -98,15 +98,23 @@
             credentials: 'include'
           });
 
+          const verify_code = response.headers.get('X-Captcha-Verify-Code')
+          console.log("verify_code", verify_code);
+          if (verify_code === 'T001') {
+            alert('验证码验证通过！');
+          } else {
+            alert('验证码验证失败: ', verify_code)
+          }
+
           if (response.ok) {
             console.log("核销成功，正在刷新页面...");
             window.location.reload();
           } else {
             const verifyCode = response.headers.get('X-Captcha-Verify-Code');
             console.error("验证失败，状态码:", verifyCode);
-            if (captcha) {
-              captcha.refresh();
-            }
+          }
+          if (captcha) {
+            captcha.refresh();
           }
         } catch (err) {
           console.error("同步状态请求异常:", err);
