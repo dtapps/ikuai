@@ -5,7 +5,7 @@
 
 {{/* 最终兜底 */}}
 {{ if not $activeMenu }}
-{{ $activeMenu = "dashboard" }}
+{{ $activeMenu = "monitor-apps" }}
 {{ end }}
 
 <div class="flex min-h-screen bg-slate-950 text-slate-200">
@@ -15,28 +15,27 @@
       <h1 class="text-xl font-black tracking-tighter text-white">
         <span class="text-sky-500 text-2xl">FLOW</span>PULSE
       </h1>
-      <p class="text-[10px] text-slate-500 font-mono tracking-widest mt-1">IKUAI & SMARTDNS</p>
+      <p class="text-[10px] text-slate-500 font-mono tracking-widest mt-1">
+        IKUAI & SMARTDNS
+      </p>
     </div>
 
     <nav class="flex-1 px-4 space-y-1.5">
-      {{/* 1. 核心监控：你现在的表格 */}}
+      {{/* 爱快：应用流量监控 */}}
       <a href="/monitor/apps"
-        class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu " traffic"}}
-        bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}">
+        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-apps"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
         <span class="text-sm font-bold">应用流量监控</span>
       </a>
 
-      {{/* 2. DNS 审计：展示 SmartDNS 的解析详情 */}}
+      {{/* SmartDNS：DNS 审计 */}}
       <a href="/monitor/dns"
-        class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu " dns"}}
-        bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}">
+        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-dns"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
         <span class="text-sm font-bold">SmartDNS 审计</span>
       </a>
 
-      {{/* 3. 设备列表：爱快里的在线终端 */}}
+      {{/* 爱快：终端设备列表 */}}
       <a href="/monitor/devices"
-        class="flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu " devices"}}
-        bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}">
+        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-devices"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
         <span class="text-sm font-bold">终端设备列表</span>
       </a>
     </nav>
@@ -44,7 +43,9 @@
     <div class="p-4 border-t border-slate-800/50">
       <div class="flex items-center space-x-2 px-2">
         <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-        <span class="text-[10px] font-mono text-slate-600 uppercase tracking-widest">System Online</span>
+        <span class="text-[10px] font-mono text-slate-600 uppercase tracking-widest">
+          System Online
+        </span>
       </div>
     </div>
   </aside>

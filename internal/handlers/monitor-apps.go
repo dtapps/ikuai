@@ -52,12 +52,13 @@ func MonitorApps(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTML(
+	renderHTMLWithMenu(
 		c,
 		filepath.Join("pages", "monitor-apps.html"),
 		types.BasePageData[types.MonitorAppsResponse]{
 			Title: "应用流量监控",
 			Data:  pageData,
 		},
+		"monitor-apps",
 	)
 }
