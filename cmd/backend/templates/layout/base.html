@@ -3,7 +3,12 @@
 
 <head>
   <meta charset="UTF-8" />
-  <title>{{ block "title" . }}爱快{{ end }}</title>
+  <title>
+    {{- if .Title -}}
+    {{ .Title }} - 
+    {{- end -}}
+    {{- block "title" . -}} 爱快 {{- end -}}
+  </title>
 
   <link rel="stylesheet" href="/static/css/style.css">
   <script src="/static/libs/htmx/htmx.min.js"></script>
@@ -13,14 +18,6 @@
 
 <body class="layout-body">
   {{ block "body" . }}{{ end }}
-
-  <!-- 右边工具栏 -->
-  <a href="javascript:location.reload()" class="float-btn btn-refresh" aria-label="刷新页面">
-    {{ template "icons" (dict "Name" "i-lucide-refresh-cw" "Class" "w-5 h-5") }}
-  </a>
-  <a href="#" class="float-btn btn-top" aria-label="回到顶部">
-    {{ template "icons" (dict "Name" "i-lucide-arrow-up-to-line" "Class" "w-5 h-5") }}
-  </a>
 
   {{ block "scripts" . }}
   <script>
