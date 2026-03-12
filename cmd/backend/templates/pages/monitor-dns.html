@@ -82,14 +82,14 @@
 
     {{/* 每日历史趋势表格 */}}
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-        <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+        <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/30">
             <h2 class="text-lg font-bold text-white">
                 DNS 审计记录 (Daily)
             </h2>
-            <button hx-get="/monitor/dns?refresh=true" hx-target="#dns-content" hx-select="#dns-content"
-                hx-swap="outerHTML"
-                class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg transition-colors">
-                手动同步
+            <button hx-get="/monitor/dns?refresh=true&account_id={{$currentID}}" hx-target="#dns-content"
+                hx-select="#dns-content" hx-swap="outerHTML"
+                class="text-xs bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 px-3 py-1.5 rounded-lg transition-colors">
+                同步最新数据
             </button>
         </div>
         <table class="w-full text-left">
@@ -117,9 +117,28 @@
                         {{ .Miss }}
                     </td>
                 </tr>
+                {{ else }}
+                <tr>
+                    <td colspan="5" class="p-12 text-center text-slate-600 italic">
+                        暂无 DNS 审计数据
+                    </td>
+                </tr>
                 {{ end }}
             </tbody>
         </table>
     </div>
 </div>
+
+<style>
+    /* 隐藏横向滚动条，防止干扰 UI */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
 {{ end }}
