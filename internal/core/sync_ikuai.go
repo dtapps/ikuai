@@ -60,6 +60,11 @@ func StartSyncOr15Minute(ctx context.Context) (err error) {
 					SetIsOnline(false).
 					Exec(ctx)
 				return err
+			} else {
+				// 更新账号状态为 在线
+				_ = account.Update().
+					SetIsOnline(true).
+					Exec(ctx)
 			}
 
 			// 系统概览 WAN信息
@@ -132,6 +137,11 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 					SetIsOnline(false).
 					Exec(ctx)
 				return err
+			} else {
+				// 更新账号状态为 在线
+				_ = account.Update().
+					SetIsOnline(true).
+					Exec(ctx)
 			}
 
 			// 监控中心 行为洞察 协议列表
@@ -198,6 +208,11 @@ func StartSyncOr1Hour(ctx context.Context) (err error) {
 					SetIsOnline(false).
 					Exec(ctx)
 				return err
+			} else {
+				// 更新账号状态为 在线
+				_ = account.Update().
+					SetIsOnline(true).
+					Exec(ctx)
 			}
 
 			// 监控中心 负载监控
@@ -258,6 +273,11 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 					SetIsOnline(false).
 					Exec(ctx)
 				return err
+			} else {
+				// 更新账号状态为 在线
+				_ = account.Update().
+					SetIsOnline(true).
+					Exec(ctx)
 			}
 
 			// 网络配置 内外网设置 IPv6设置 内网设置

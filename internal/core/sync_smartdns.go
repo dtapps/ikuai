@@ -53,6 +53,11 @@ func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
 					SetIsOnline(false).
 					Exec(ctx)
 				return err
+			} else {
+				// 更新账号状态为 在线
+				_ = account.Update().
+					SetIsOnline(true).
+					Exec(ctx)
 			}
 
 			// 仪表盘 每日查询次数
