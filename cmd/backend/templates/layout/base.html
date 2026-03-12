@@ -100,11 +100,11 @@
 
           const verify_code = response.headers.get('X-Captcha-Verify-Code')
           console.log("verify_code", verify_code);
-          if (verify_code === 'T001') {
-            alert('验证码验证通过！');
-          } else {
-            alert('验证码验证失败: ', verify_code)
-          }
+          // if (verify_code === 'T001') {
+          //   alert('验证码验证通过！');
+          // } else {
+          //   alert('验证码验证失败: ', verify_code)
+          // }
 
           if (response.ok) {
             console.log("核销成功，正在刷新页面...");
