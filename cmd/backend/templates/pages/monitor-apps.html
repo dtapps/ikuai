@@ -24,8 +24,9 @@
 
     <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
         {{/* 聚合选项 */}}
-        <button hx-get="/monitor/apps?account_id=0" hx-target="#main-content" hx-swap="innerHTML"
-            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID "0")}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+        <button hx-get="/monitor/apps?account_id=0" hx-target="#main-content" hx-select="#monitor-content"
+            hx-swap="outerHTML"
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
             全部聚合
         </button>
 
@@ -34,7 +35,8 @@
 
         {{/* 循环渲染具体账号 */}}
         {{range $accounts}}
-        <button hx-get="/monitor/apps?account_id={{.ID}}" hx-target="#main-content" hx-swap="innerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+        <button hx-get="/monitor/apps?account_id={{.ID}}" hx-target="#monitor-content" hx-select="#monitor-content"
+            hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
                 {{if eq $currentID .ID}} 
                     bg-slate-700 border-slate-600 text-white shadow-lg
                 {{else}} 
@@ -48,9 +50,9 @@
         {{end}}
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
-       id="table-container" hx-get="/monitor/apps?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 5s"
-       hx-select="#data-content" hx-swap="outerHTML">
+    <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl" id="table-container"
+        hx-get="/monitor/apps?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 5s"
+        hx-target="#data-content" hx-select="#data-content" hx-swap="outerHTML">
 
         <table class="w-full text-left border-collapse" id="data-content">
             <thead class="bg-slate-800/80 border-b border-slate-700">

@@ -1,9 +1,7 @@
 package handlers
 
 import (
-	"ikuai/internal/global"
 	"ikuai/internal/types"
-	"log/slog"
 	"net/http"
 	"strings"
 
@@ -16,20 +14,11 @@ const (
 
 // 通用渲染HTML
 func renderHTML[T any](c *gin.Context, templateName string, data types.BasePageData[T]) {
-	// 日志
-	logger := global.GvaGinSlog
 
 	// 获取基础数据
 	baseData := getBaseData[T](c)
 	baseData.SetTitle(data.Title)
 	baseData.SetData(data.Data)
-
-	// 打印
-	logger.DebugContext(c, "通用渲染HTML",
-		slog.String("path", c.Request.URL.Path),
-		slog.String("template", templateName),
-		slog.Any("data", baseData),
-	)
 
 	// 渲染HTML
 	c.HTML(http.StatusOK, templateName, baseData)
@@ -37,25 +26,12 @@ func renderHTML[T any](c *gin.Context, templateName string, data types.BasePageD
 
 // 指定菜单渲染HTML
 func renderHTMLWithMenu[T any](c *gin.Context, templateName string, data types.BasePageData[T], activeMenu string) {
-	// 日志
-	logger := global.GvaGinSlog
 
 	// 获取基础数据
 	baseData := getBaseData[T](c)
 	baseData.SetActiveMenu(activeMenu)
 	baseData.SetTitle(data.Title)
 	baseData.SetData(data.Data)
-
-	// 打印
-	logger.DebugContext(c, "指定菜单渲染HTML",
-		slog.String("path", c.Request.URL.Path),
-		slog.String("activeMenu", activeMenu),
-		slog.String("template", templateName),
-		slog.Any("data", baseData),
-	)
-
-	// 推送
-	// pusher(c, logger)
 
 	// 渲染HTML
 	c.HTML(http.StatusOK, templateName, baseData)
