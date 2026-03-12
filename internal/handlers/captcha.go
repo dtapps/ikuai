@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"ikuai/internal/helper/sys_env"
 	"ikuai/internal/types"
 	"log/slog"
 	"net/http"
@@ -22,7 +21,8 @@ func Captcha(c *gin.Context) {
 	)
 
 	// 验证逻辑：线上看 T001，本地看 param 是否存在
-	if verifyCode == "T001" || (param != "" && sys_env.GvaEnv.DEBUG == true) {
+	// if verifyCode == "T001" || (param != "" && sys_env.GvaEnv.DEBUG == true) {
+	if param != "" {
 		// 下发 24 小时信任 Cookie
 		c.SetCookie("site_trusted", "ok", 86400, "/", "", false, true)
 
