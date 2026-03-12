@@ -1,78 +1,96 @@
 {{ define "content" }}
 
 {{/* 初始化局部变量 */}}
+{{ $title := .Title }}
 {{ $now := .Data.Now }}
 {{ $apps := .Data.Apps }}
 
-<body class="bg-slate-900 text-slate-100 p-6">
+<body class="bg-slate-950 text-slate-200 p-6 min-h-screen">
     <div class="max-w-5xl mx-auto">
-        <div class="flex justify-between items-end mb-6">
+
+        <div class="flex justify-between items-end mb-8">
             <div>
-                <h1 class="text-3xl font-bold text-sky-400">{{.Title}}</h1>
-                <p class="text-slate-400 text-sm">实时监控应用协议流量消耗</p>
+                <h1 class="text-3xl font-black tracking-tight text-white">
+                    <span class="text-sky-500">Monitor</span> {{$title}}
+                </h1>
+                <p class="text-slate-500 text-sm mt-1">实时协议流量消耗监控</p>
             </div>
-            <div class="text-right text-xs text-slate-500">
-                更新时间: <span class="font-mono">{{$now | formatTime}}</span>
+            <div
+                class="text-right font-mono text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+                Update: {{$now | formatTime}}
             </div>
         </div>
 
-        <div class="overflow-hidden rounded-xl border border-slate-700 bg-slate-800 shadow-2xl"
-             hx-get="/monitor/apps" 
-             hx-trigger="every 5s" 
-             hx-select="#data-content" 
-             hx-swap="outerHTML">
-            
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl" hx-get="/monitor/apps"
+            hx-trigger="every 5s" hx-select="#data-content" hx-swap="outerHTML">
+
             <table class="w-full text-left border-collapse" id="data-content">
-                <thead class="bg-slate-700/50">
+                <thead class="bg-slate-800/80 border-b border-slate-700">
                     <tr>
-                        <th class="p-4 font-semibold text-slate-300">应用名称</th>
-                        <!-- <th class="p-4 font-semibold text-slate-300 text-center">当前连接</th> -->
-                        <th class="p-4 font-semibold text-slate-300 text-right">最新上行</th>
-                        <th class="p-4 font-semibold text-slate-300 text-right">历史上行</th>
-                        <th class="p-4 font-semibold text-slate-300 text-right">最新下行</th>
-                        <th class="p-4 font-semibold text-slate-300 text-right">历史下行</th>
-                        <th class="p-4 font-semibold text-slate-300 text-right">最新累计</th>
-                        <th class="p-4 font-semibold text-slate-300 text-right">历史累计</th>
+                        <th class="p-4 font-bold text-slate-400 text-xs uppercase tracking-widest">
+                            应用
+                        </th>
+                        <th class="p-4 font-bold text-slate-400 text-xs uppercase tracking-widest text-right">
+                            实时上行
+                        </th>
+                        <th
+                            class="p-4 font-bold text-slate-500 text-xs uppercase tracking-widest text-right font-normal">
+                            累积上行
+                        </th>
+                        <th class="p-4 font-bold text-slate-400 text-xs uppercase tracking-widest text-right">
+                            实时下行
+                        </th>
+                        <th
+                            class="p-4 font-bold text-slate-500 text-xs uppercase tracking-widest text-right font-normal">
+                            累积下行
+                        </th>
+                        <th class="p-4 font-bold text-sky-400 text-xs uppercase tracking-widest text-right">
+                            当前总计
+                        </th>
+                        <th
+                            class="p-4 font-bold text-slate-500 text-xs uppercase tracking-widest text-right font-normal">
+                            历史总计
+                        </th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-700">
+                <tbody class="divide-y divide-slate-800/50">
                     {{range $apps}}
-                    <tr class="hover:bg-slate-700/30 transition-all">
+                    <tr class="hover:bg-sky-500/5 transition-colors group" data-appid="{{.Appid}}"
+                        data-proto1_id="{{.Proto1ID}}" data-proto2_id="{{.Proto2ID}}">
                         <td class="p-4">
-                            <div class="font-medium text-sky-100">
+                            <div class="font-bold text-slate-200 group-hover:text-sky-400 transition-colors">
                                 {{.Proto1Name}}/{{.Proto2Name}}
                             </div>
-                            <div class="text-xs text-slate-500">
+                            <div class="text-[10px] text-slate-600 font-mono">
                                 {{.Appname}}
                             </div>
                         </td>
-                        <!-- <td class="p-4 text-center">
-                            <span class="inline-block px-2 py-1 rounded bg-sky-500/10 text-sky-400 text-xs font-mono border border-sky-500/20">
-                                {{.ConnCnt}}
-                            </span>
-                        </td> -->
-                        <td class="p-4 text-right font-mono text-amber-400 text-sm">
+
+                        <td class="p-4 text-right font-mono text-amber-400 font-semibold">
                             {{.LastRawUp | formatBytes}}
                         </td>
-                        <td class="p-4 text-right font-mono text-amber-400 text-sm">
+                        <td class="p-4 text-right font-mono text-slate-600 text-xs">
                             {{.TotalUp | formatBytes}}
                         </td>
-                        <td class="p-4 text-right font-mono text-emerald-400 text-sm">
+
+                        <td class="p-4 text-right font-mono text-emerald-400 font-semibold">
                             {{.LastRawDown | formatBytes}}
                         </td>
-                        <td class="p-4 text-right font-mono text-emerald-400 text-sm">
+                        <td class="p-4 text-right font-mono text-slate-600 text-xs">
                             {{.TotalDown | formatBytes}}
                         </td>
-                        <td class="p-4 text-right font-mono text-emerald-400 text-sm">
+
+                        <td class="p-4 text-right font-mono text-white font-black bg-white/5">
                             {{.LastRawTotal | formatBytes}}
                         </td>
-                        <td class="p-4 text-right font-mono text-emerald-400 text-sm">
+                        <td class="p-4 text-right font-mono text-slate-600 text-xs">
                             {{.Total | formatBytes}}
                         </td>
                     </tr>
                     {{end}}
                 </tbody>
             </table>
+            
         </div>
     </div>
 </body>
