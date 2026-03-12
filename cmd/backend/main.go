@@ -56,10 +56,13 @@ func main() {
 	initialize.InitEntSLog("backend")    // 初始化 ent 日志
 	initialize.InitGocronSLog("backend") // 初始化 gocron 日志
 	initialize.InitGinSLog("backend")    // 初始化 gin 日志
+	initialize.InitHttpSLog("backend")   // 初始化 HTTP 日志记录器
 	initialize.EnsureDefaultSLog()       // 确保日志不为 nil
 
 	initialize.InitEntDb(ctx, global.GvaEntSlog)       // 初始化 业务数据库
 	initialize.InitEntLogDb(ctx, global.GvaEntLogSlog) // 初始化 日志数据库
+
+	initialize.InitEntHttpLog(global.GvaHttpSlog) // 初始化 HTTP 日志记录器
 
 	initialize.InitGoCron(ctx, global.GvaGocronSlog) // 初始化 GoCron 调度器
 

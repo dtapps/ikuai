@@ -32,6 +32,7 @@ var (
 	GvaEntLogSlog *slog.Logger // ent log 日志
 	GvaGinSlog    *slog.Logger // gin 日志
 	GvaGocronSlog *slog.Logger // gocron 日志
+	GvaHttpSlog   *slog.Logger // http 日志
 
 	GvaEntDb    *ent.Client     // 业务数据库
 	GvaEntLogDb *ent_log.Client // 日志数据库

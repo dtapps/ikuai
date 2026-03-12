@@ -107,6 +107,16 @@ func InitGocronSLog(name string) {
 	).WithLogger()
 }
 
+// InitHttpSLog 初始化 http 日志
+func InitHttpSLog(name string) {
+	prefix := "http"
+	global.GvaHttpSlog = golog.NewSlog(
+		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
+		golog.WithSLogSetLevel(getLevel()),
+		golog.WithSLogShowLine(getShowLine()),
+	).WithLogger()
+}
+
 var setDefaultSlogOnce sync.Once
 
 // EnsureDefaultSLog 若全局日志器为 nil，则统一设置为  global.GvaSlog
@@ -115,8 +125,17 @@ func EnsureDefaultSLog() {
 		if global.GvaEntSlog == nil {
 			global.GvaEntSlog = global.GvaSlog
 		}
+		if global.GvaEntLogSlog == nil {
+			global.GvaEntLogSlog = global.GvaSlog
+		}
+		if global.GvaGinSlog == nil {
+			global.GvaGinSlog = global.GvaSlog
+		}
 		if global.GvaGocronSlog == nil {
 			global.GvaGocronSlog = global.GvaSlog
+		}
+		if global.GvaHttpSlog == nil {
+			global.GvaHttpSlog = global.GvaSlog
 		}
 	})
 }
