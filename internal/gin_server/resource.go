@@ -65,7 +65,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 
 			// 检查长期信任 Cookie
 			trusted, err := c.Cookie("site_trusted")
-			slog.WarnContext(c, "getEsaIdentity",
+			m.logger.DebugContext(c, "getEsaIdentity",
 				slog.String("trusted", trusted),
 				slog.Any("err", err),
 			)

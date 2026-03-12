@@ -29,7 +29,7 @@ func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
 		eg.Go(func() error {
 
 			// 获取 SmartDNS 客户端
-			smartdnsClient, err := smartdns.NewSmartDNSClient(
+			smartdnsClient, err := smartdns.GetOrCreateClient(
 				egCtx,
 				account.BaseURL,
 				account.Username,

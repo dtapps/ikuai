@@ -1,6 +1,7 @@
 package smartdns
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -101,15 +102,16 @@ func (c *SmartDNSClient) getCookieURL() *url.URL {
 }
 
 // checkLoginStatus 轻量验证登录态
-func (c *SmartDNSClient) checkLoginStatus() (bool, error) {
+func (c *SmartDNSClient) checkLoginStatus(ctx context.Context) (bool, error) {
 	// 请求
 	resp, err := c.R().
+		SetContext(ctx).
 		Get("api/log/level")
 	if err != nil {
 		return false, err
 	}
 
-	c.logger.Debug("checkLoginStatus 验证登录态",
+	c.logger.DebugContext(ctx, "checkLoginStatus 验证登录态",
 		slog.Int("status_code", resp.StatusCode()),
 	)
 	return resp.StatusCode() == http.StatusOK, nil

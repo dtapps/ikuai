@@ -1,6 +1,7 @@
 package ikuai
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -101,22 +102,31 @@ func (c *IKuaiClient) getCookieURL() *url.URL {
 }
 
 // checkLoginStatus 轻量验证登录态
-func (c *IKuaiClient) checkLoginStatus() (bool, error) {
+func (c *IKuaiClient) checkLoginStatus(ctx context.Context) (bool, error) {
 
 	var result struct {
 		Code int `json:"code"`
 	}
 
 	// 请求
-	_, err := c.R().
-		SetResult(result).
-		Get("Action/login")
+	resp, err := c.R().
+		SetBody(CommonRequest{
+			Action:   "show",
+			FuncName: "hardwareinfo",
+			Param: map[string]any{
+				"TYPE": "data",
+			},
+		}).
+		SetResult(&result).
+		SetContext(ctx).
+		Post("Action/call")
 	if err != nil {
 		return false, err
 	}
 
-	c.logger.Debug("checkLoginStatus 验证登录态",
+	c.logger.DebugContext(ctx, "checkLoginStatus 验证登录态",
+		slog.Int("status_code", resp.StatusCode()),
 		slog.Int("code", result.Code),
 	)
-	return result.Code == 0, nil
+	return resp.StatusCode() == http.StatusOK && result.Code == 0, nil
 }

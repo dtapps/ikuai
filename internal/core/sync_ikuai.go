@@ -36,7 +36,7 @@ func StartSyncOr15Minute(ctx context.Context) (err error) {
 		eg.Go(func() error {
 
 			// 获取爱快客户端
-			ikuaiClient, err := ikuai.NewIKuaiClient(
+			ikuaiClient, err := ikuai.GetOrCreateClient(
 				egCtx,
 				account.BaseURL,
 				account.Username,
@@ -118,7 +118,7 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 		eg.Go(func() error {
 
 			// 获取爱快客户端
-			ikuaiClient, err := ikuai.NewIKuaiClient(
+			ikuaiClient, err := ikuai.GetOrCreateClient(
 				egCtx,
 				account.BaseURL,
 				account.Username,
@@ -194,7 +194,7 @@ func StartSyncOr1Hour(ctx context.Context) (err error) {
 		eg.Go(func() error {
 
 			// 获取爱快客户端
-			ikuaiClient, err := ikuai.NewIKuaiClient(
+			ikuaiClient, err := ikuai.GetOrCreateClient(
 				egCtx,
 				account.BaseURL,
 				account.Username,
@@ -264,7 +264,7 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 		eg.Go(func() error {
 
 			// 获取爱快客户端
-			ikuaiClient, err := ikuai.NewIKuaiClient(
+			ikuaiClient, err := ikuai.GetOrCreateClient(
 				egCtx,
 				account.BaseURL,
 				account.Username,
