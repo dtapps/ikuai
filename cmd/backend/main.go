@@ -58,7 +58,9 @@ func main() {
 	initialize.InitGinSLog("backend")    // 初始化 gin 日志
 	initialize.EnsureDefaultSLog()       // 确保日志不为 nil
 
-	initialize.InitEntDb(ctx, global.GvaEntSlog)     // 初始化 业务数据库
+	initialize.InitEntDb(ctx, global.GvaEntSlog)       // 初始化 业务数据库
+	initialize.InitEntLogDb(ctx, global.GvaEntLogSlog) // 初始化 日志数据库
+
 	initialize.InitGoCron(ctx, global.GvaGocronSlog) // 初始化 GoCron 调度器
 
 	// 打印
@@ -206,6 +208,9 @@ func gracefulShutdown() {
 
 		// 关闭 业务数据库
 		initialize.CloseEntDb(ctx, global.GvaEntSlog)
+
+		// 关闭 日志数据库
+		initialize.CloseEntLogDb(ctx, global.GvaEntLogSlog)
 
 		slog.Info("所有资源已优雅关闭")
 	})

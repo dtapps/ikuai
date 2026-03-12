@@ -42,6 +42,11 @@ func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
 				return err
 			}
 
+			// 判断是否设置了 coreHttpTransport
+			if coreHttpTransport != nil {
+				smartdnsClient.SetTransport(coreHttpTransport.Instance(smartdnsClient.Transport()))
+			}
+
 			// 登录
 			err = smartdnsClient.Login(egCtx)
 			if err != nil {

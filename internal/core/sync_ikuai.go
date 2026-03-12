@@ -49,6 +49,11 @@ func StartSyncOr15Minute(ctx context.Context) (err error) {
 				return err
 			}
 
+			// 判断是否设置了 coreHttpTransport
+			if coreHttpTransport != nil {
+				ikuaiClient.SetTransport(coreHttpTransport.Instance(ikuaiClient.Transport()))
+			}
+
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
@@ -126,6 +131,11 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 				return err
 			}
 
+			// 判断是否设置了 coreHttpTransport
+			if coreHttpTransport != nil {
+				ikuaiClient.SetTransport(coreHttpTransport.Instance(ikuaiClient.Transport()))
+			}
+
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
@@ -197,6 +207,11 @@ func StartSyncOr1Hour(ctx context.Context) (err error) {
 				return err
 			}
 
+			// 判断是否设置了 coreHttpTransport
+			if coreHttpTransport != nil {
+				ikuaiClient.SetTransport(coreHttpTransport.Instance(ikuaiClient.Transport()))
+			}
+
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
@@ -260,6 +275,11 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 					slog.Any("err", err),
 				)
 				return err
+			}
+
+			// 判断是否设置了 coreHttpTransport
+			if coreHttpTransport != nil {
+				ikuaiClient.SetTransport(coreHttpTransport.Instance(ikuaiClient.Transport()))
 			}
 
 			// 登录

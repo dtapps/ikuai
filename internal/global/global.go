@@ -2,10 +2,12 @@ package global
 
 import (
 	"ikuai/internal/ent"
+	"ikuai/internal/ent_log"
 	"log/slog"
 	"time"
 
 	"github.com/go-co-op/gocron/v2"
+	"go.dtapp.net/library/contrib/http_log"
 )
 
 // 打包时注入
@@ -27,14 +29,17 @@ var (
 var (
 	GvaSlog       *slog.Logger // slog 日志
 	GvaEntSlog    *slog.Logger // ent 日志
+	GvaEntLogSlog *slog.Logger // ent log 日志
 	GvaGinSlog    *slog.Logger // gin 日志
 	GvaGocronSlog *slog.Logger // gocron 日志
 
-	GvaEntDb *ent.Client // 业务数据库
+	GvaEntDb    *ent.Client     // 业务数据库
+	GvaEntLogDb *ent_log.Client // 日志数据库
 
 	GvaGoCron        gocron.Scheduler // 定时任务
 	GvaGoCronRunning int32            // 定时任务状态 0=停 1=运行
 
+	GvaHttpLog *http_log.LoggingRoundTripper // HTTP框架日志
 )
 
 func init() {
