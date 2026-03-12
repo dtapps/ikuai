@@ -95,7 +95,11 @@ func (c *IKuaiClient) Login(ctx context.Context) error {
 			)
 			return nil
 		}
-		c.logger.Warn("缓存会话已过期，重新登录...")
+		c.logger.Warn("缓存会话已过期，清理旧 Cookie 并重新登录...")
+		c.jar, _ = cookiejar.New(&cookiejar.Options{
+			PublicSuffixList: publicsuffix.List,
+		})
+		c.Client.SetCookieJar(c.jar)
 	}
 
 	// 准备登录参数

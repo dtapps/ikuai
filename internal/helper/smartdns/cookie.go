@@ -16,6 +16,11 @@ func (c *SmartDNSClient) cookieFile() string {
 	// 取前 16 位，足够唯一
 	hash := md5String(key)[:16]
 
+	slog.Debug("cookieFile 生成 Cookie 文件路径",
+		slog.String("key", key),
+		slog.String("hash", hash),
+	)
+
 	dir := filepath.Join(".", "temp")
 	_ = os.MkdirAll(dir, 0755)
 	return filepath.Join(dir, fmt.Sprintf("session_%s.json", hash))
