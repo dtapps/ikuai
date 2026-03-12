@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"ikuai/internal/helper/sys_env"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -44,6 +45,18 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 	}
 
 	return template.FuncMap{
+		// 判断是否为调试模式
+		"isDebug": func() bool {
+			return sys_env.GvaEnv.DEBUG
+		},
+		// 获取 ESA 身份
+		"getEsaIdentity": func() string {
+			return sys_env.GvaEnv.ESA_IDENTITY
+		},
+		// 获取 ESA 场景ID
+		"getEsaSceneId": func() string {
+			return sys_env.GvaEnv.ESA_SCENE_ID
+		},
 		// 格式化时间为字符串，若为空则返回 "—"
 		"formatTimeOrNil": func(t time.Time) string {
 			if t.IsZero() {

@@ -5,23 +5,90 @@
   <meta charset="UTF-8" />
   <title>
     {{- if .Title -}}
-    {{ .Title }} - 
+    {{ .Title }} -
     {{- end -}}
-    {{- block "title" . -}} 爱快 {{- end -}}
+    {{- block "title" . -}} 统计 {{- end -}}
   </title>
 
   <link rel="stylesheet" href="/static/css/style.css">
   <script src="/static/libs/htmx/htmx.min.js"></script>
 
+  {{/* 注入 ESA 验证逻辑 */}}
+  {{ $esaIdentity := getEsaIdentity }}
+  {{ if $esaIdentity }}
+  <script>
+    window.AliyunCaptchaConfig = {
+      region: "cn",
+      prefix: "{{ $esaIdentity }}",
+    };
+  </script>
+  <script src="https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js"></script>
+  {{ end }}
+
   {{ block "head" . }}{{ end }}
 </head>
 
 <body class="layout-body">
+  {{/* ESA 强制验证遮罩层 */}}
+  {{ $esaIdentity := getEsaIdentity }}
+  {{ if $esaIdentity }}
+  <div id="captcha-modal"
+    class="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center">
+    <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl shadow-2xl max-w-sm w-full text-center">
+      <div class="w-16 h-16 bg-sky-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-black text-white mb-2">安全验证</h2>
+      <p class="text-slate-500 text-sm mb-6">为了系统访问安全，请完成下方验证以继续</p>
+
+      <div id="captcha-element" class="min-h-[50px] flex justify-center"></div>
+    </div>
+  </div>
+  {{ end }}
+
   {{ block "body" . }}{{ end }}
 
   {{ block "scripts" . }}
   <script>
+    window.isDebug = "{{isDebug}}" === "true";
+
+    // 初始化日志静默
+    if (!window.isDebug) {
+      const noop = () => { };
+      console.log = noop;
+      console.info = noop;
+      console.debug = noop;
+      // console.warn = noop;
+      // console.error = noop;
+    }
+
   </script>
+  {{/* 初始化验证码 */}}
+  {{ $esaIdentity := getEsaIdentity }}
+  {{ $esaSceneId := getEsaSceneId }}
+  {{ if $esaIdentity }}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initAliyunCaptcha === 'function') {
+        initAliyunCaptcha({
+          SceneId: '{{ $esaSceneId }}',
+          element: '#captcha-element',
+          onBizResult: function (bizResult) {
+            console.log("ESA Verify Success:", bizResult);
+            const modal = document.getElementById('captcha-modal');
+            if (modal) modal.remove();
+          },
+          onNotify: function (type, data) {
+            console.warn("ESA Notification:", type, data);
+          }
+        });
+      }
+    });
+  </script>
+  {{ end }}
   {{ end }}
 </body>
 
