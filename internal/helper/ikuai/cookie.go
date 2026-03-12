@@ -12,12 +12,12 @@ import (
 )
 
 // cookieFile 返回多账号区分的缓存文件路径：./temp/session_{hash}.json
-func (c *IKuaiClient) cookieFile() string {
+func (c *IKuaiClient) cookieFile(ctx context.Context) string {
 	key := fmt.Sprintf("%s@%s", c.Username, c.BaseURL)
 	// 取前 16 位，足够唯一
 	hash := md5String(key)[:16]
 
-	slog.Debug("cookieFile 生成 Cookie 文件路径",
+	slog.DebugContext(ctx, "cookieFile 生成 Cookie 文件路径",
 		slog.String("key", key),
 		slog.String("hash", hash),
 	)
@@ -28,7 +28,7 @@ func (c *IKuaiClient) cookieFile() string {
 }
 
 // getCookies 获取当前 baseURL 对应的所有 Cookie
-func (c *IKuaiClient) getCookies() []*http.Cookie {
+func (c *IKuaiClient) getCookies(ctx context.Context) []*http.Cookie {
 	if c.jar == nil {
 		return nil
 	}
@@ -36,7 +36,7 @@ func (c *IKuaiClient) getCookies() []*http.Cookie {
 }
 
 // setCookies 恢复 Cookie 到 Jar
-func (c *IKuaiClient) setCookies(cookies []*http.Cookie) {
+func (c *IKuaiClient) setCookies(ctx context.Context, cookies []*http.Cookie) {
 	if c.jar == nil {
 		return
 	}
@@ -47,10 +47,10 @@ func (c *IKuaiClient) setCookies(cookies []*http.Cookie) {
 }
 
 // saveCookies 保存 CookieJar 到文件
-func (c *IKuaiClient) saveCookies() error {
-	cookies := c.getCookies()
+func (c *IKuaiClient) saveCookies(ctx context.Context) error {
+	cookies := c.getCookies(ctx)
 
-	c.logger.Debug("saveCookies 获取 Cookie",
+	c.logger.DebugContext(ctx, "saveCookies 获取 Cookie",
 		slog.Int("count", len(cookies)),
 	)
 	if len(cookies) == 0 {
@@ -59,20 +59,20 @@ func (c *IKuaiClient) saveCookies() error {
 
 	data, err := json.MarshalIndent(cookies, "", "  ")
 	if err != nil {
-		c.logger.Debug("saveCookies 序列化 Cookie 失败",
+		c.logger.DebugContext(ctx, "saveCookies 序列化 Cookie 失败",
 			slog.Any("error", err),
 		)
 		return fmt.Errorf("marshal cookies failed: %v", err)
 	}
 
-	return os.WriteFile(c.cookieFile(), data, 0644)
+	return os.WriteFile(c.cookieFile(ctx), data, 0644)
 }
 
 // loadCookies 从文件恢复 CookieJar
-func (c *IKuaiClient) loadCookies() bool {
-	data, err := os.ReadFile(c.cookieFile())
+func (c *IKuaiClient) loadCookies(ctx context.Context) bool {
+	data, err := os.ReadFile(c.cookieFile(ctx))
 	if err != nil {
-		c.logger.Debug("loadCookies 获取 Cookie 文件失败",
+		c.logger.DebugContext(ctx, "loadCookies 获取 Cookie 文件失败",
 			slog.Any("error", err),
 		)
 		return false
@@ -81,19 +81,19 @@ func (c *IKuaiClient) loadCookies() bool {
 	var cookies []*http.Cookie
 	err = json.Unmarshal(data, &cookies)
 	if err != nil {
-		c.logger.Debug("loadCookies 解析 Cookie 文件失败",
+		c.logger.DebugContext(ctx, "loadCookies 解析 Cookie 文件失败",
 			slog.Any("error", err),
 		)
 		return false
 	}
 
-	c.setCookies(cookies)
+	c.setCookies(ctx, cookies)
 	return true
 }
 
 // getCookieURL 返回用于操作 CookieJar 的 URL（确保路径匹配后端设置的 Path=/）
 func (c *IKuaiClient) getCookieURL() *url.URL {
-	u := mustParseURL(c.BaseURL)
+	u, _ := url.Parse(c.BaseURL)
 	// 如果路径为空或是根路径，设置为 / 以匹配后端 Cookie 的 Path 属性
 	if u.Path == "" || u.Path == "/" {
 		u.Path = "/"

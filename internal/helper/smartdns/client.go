@@ -57,15 +57,15 @@ var (
 )
 
 // GetOrCreateClient 保证同一个账号只返回同一个 Client 实例
-func GetOrCreateClient(ctx context.Context, baseURL, username, password string) (*SmartDNSClient, error) {
+func GetOrCreateClient(ctx context.Context, baseURL string, username string, password string) (*SmartDNSClient, error) {
 	key := fmt.Sprintf("%s|%s", baseURL, username)
 
-	// 1. 先尝试直接从池里读
+	// 先尝试直接从池里读
 	if val, ok := clientPool.Load(key); ok {
 		return val.(*SmartDNSClient), nil
 	}
 
-	// 2. 加锁创建
+	// 加锁创建
 	poolMu.Lock()
 	defer poolMu.Unlock()
 

@@ -111,7 +111,7 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{ range $dailyLogs }}
-                <tr class="hover:bg-white/5 transition-colors" data-account_id="{{.AccountID}}">
+                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
                     </td>
