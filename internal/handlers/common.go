@@ -47,6 +47,7 @@ func getBaseData[T any](c *gin.Context) types.BasePageData[T] {
 	}
 
 	return types.BasePageData[T]{
+		Context:              c,
 		ActiveMenu:           getActiveMenu(c),
 		CurrentPath:          currentPath,
 		CurrentPathWithQuery: currentPathWithQuery,

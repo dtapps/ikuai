@@ -3,10 +3,14 @@ package types
 import (
 	"encoding/json"
 	"strconv"
+
+	"github.com/gin-gonic/gin"
 )
 
 // 公共 页面数据 结构
 type BasePageData[T any] struct {
+	Context *gin.Context // 请求上下文
+
 	ActiveMenu           string // 当前激活的菜单
 	Title                string // 页面标题
 	Data                 T      // 页面数据

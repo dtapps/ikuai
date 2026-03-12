@@ -18,6 +18,7 @@ import (
 	"github.com/dromara/carbon/v2"
 	"github.com/dustin/go-humanize"
 	"github.com/gin-contrib/multitemplate"
+	"github.com/gin-gonic/gin"
 	"github.com/spf13/cast"
 	"github.com/tidwall/gjson"
 )
@@ -50,8 +51,36 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 			return sys_env.GvaEnv.DEBUG
 		},
 		// 获取 ESA 身份
-		"getEsaIdentity": func() string {
-			return sys_env.GvaEnv.ESA_IDENTITY
+		"getEsaIdentity": func(c *gin.Context) string {
+			// 安全保护：防止 c 为 nil 导致崩溃
+			if c == nil {
+				return ""
+			}
+
+			// 获取 ENV 配置（如果没有配置身份标，说明不开启验证）
+			identity := sys_env.GvaEnv.ESA_IDENTITY
+			if identity == "" {
+				return ""
+			}
+
+			// 检查长期信任 Cookie
+			if trusted, err := c.Cookie("site_trusted"); err == nil && trusted == "1" {
+				return ""
+			}
+
+			// 检查核销凭证
+			// 逻辑：如果有 ESA 传来的 T001 Header (线上)
+			// 或者 URL 里带着 captcha_verify_param (本地开发或 ESA 透传)
+			param := c.Query("captcha_verify_param")
+			verifyHeader := c.GetHeader("X-Captcha-Verify-Code")
+			if verifyHeader == "T001" || param != "" {
+				// 下发 24 小时信任 Cookie
+				c.SetCookie("site_trusted", "1", 86400, "/", "", false, true)
+				return ""
+			}
+
+			// 以上都不满足，说明是新访客或已过期，返回 Identity 触发前端弹窗
+			return identity
 		},
 		// 获取 ESA 场景ID
 		"getEsaSceneId": func() string {

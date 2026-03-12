@@ -14,7 +14,7 @@
   <script src="/static/libs/htmx/htmx.min.js"></script>
 
   {{/* 注入 ESA 验证逻辑 */}}
-  {{ $esaIdentity := getEsaIdentity }}
+  {{ $esaIdentity := getEsaIdentity .Context }}
   {{ if $esaIdentity }}
   <script>
     window.AliyunCaptchaConfig = {
@@ -22,7 +22,7 @@
       prefix: "{{ $esaIdentity }}",
     };
   </script>
-  <script src="https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js"></script>
+  <script type="text/javascript" src="https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js"></script>
   {{ end }}
 
   {{ block "head" . }}{{ end }}
@@ -30,7 +30,7 @@
 
 <body class="layout-body">
   {{/* ESA 强制验证遮罩层 */}}
-  {{ $esaIdentity := getEsaIdentity }}
+  {{ $esaIdentity := getEsaIdentity .Context }}
   {{ if $esaIdentity }}
   <div id="captcha-modal"
     class="fixed inset-0 z-[100] bg-slate-950/90 backdrop-blur-md flex items-center justify-center">
@@ -67,26 +67,76 @@
 
   </script>
   {{/* 初始化验证码 */}}
-  {{ $esaIdentity := getEsaIdentity }}
+  {{ $esaIdentity := getEsaIdentity .Context }}
   {{ $esaSceneId := getEsaSceneId }}
   {{ if $esaIdentity }}
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if (typeof initAliyunCaptcha === 'function') {
-        initAliyunCaptcha({
-          SceneId: '{{ $esaSceneId }}',
-          element: '#captcha-element',
-          onBizResult: function (bizResult) {
-            console.log("ESA Verify Success:", bizResult);
-            const modal = document.getElementById('captcha-modal');
-            if (modal) modal.remove();
-          },
-          onNotify: function (type, data) {
-            console.warn("ESA Notification:", type, data);
+  <script type="text/javascript">
+    var captcha;
+    window.initAliyunCaptcha({
+      SceneId: '{{ $esaSceneId }}',
+      mode: "embed",
+      element: '#captcha-element',
+      success: async function (captchaVerifyParam) {
+        console.log("success", captchaVerifyParam);
+        try {
+          // 构造带有验证参数的当前页面 URL
+          const url = new URL(window.location.href);
+          url.searchParams.set('captcha_verify_param', captchaVerifyParam);
+
+          // 发起一次 fetch 请求 (此时后端 getEsaIdentity 会检测到验证码并下发 Cookie)
+          const response = await fetch(url.toString(), {
+            method: 'GET',
+            credentials: 'include' // 必须包含，确保后端 Set-Cookie 能成功写入
+          });
+
+          // 检查 ESA 传回的验证头 (确保边缘节点也认为过关了)
+          const verifyCode = response.headers.get('X-Captcha-Verify-Code');
+
+          if (verifyCode === 'T001' || response.ok) {
+            console.log("身份核销成功");
+            // 移除遮罩并刷新页面，此时后端 getEsaIdentity 检测到 Cookie 将返回空字符串
+            hideCaptchaModal();
+            window.location.reload();
+          } else {
+            console.error("ESA 验签失败:", verifyCode);
           }
-        });
+            if (captcha) captcha.refresh();
+        } catch (err) {
+          console.error("同步状态请求异常:", err);
+        }
+      },
+      fail: function (result) {
+        console.log("fail", result);
+      },
+      getInstance: function (instance) {
+        console.log("getInstance", instance);
+        captcha = instance;
+      },
+      onError: function (errorInfo) {
+        console.log("onError", errorInfo);
+        const { code, msg } = errorInfo;
+        console.log(code, msg);
       }
     });
+
+    // 统一的隐藏逻辑
+    function hideCaptchaModal() {
+      const modal = document.getElementById('captcha-modal');
+      if (modal) {
+        modal.style.transition = 'opacity 0.3s ease';
+        modal.style.opacity = '0';
+        setTimeout(() => modal.remove(), 300);
+      }
+    }
+
+    // 页面加载时自动清理验证参数，保持 URL 美观
+    (function () {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('captcha_verify_param')) {
+        url.searchParams.delete('captcha_verify_param');
+        window.history.replaceState({}, document.title, url.pathname + url.search);
+      }
+    })();
   </script>
   {{ end }}
   {{ end }}
