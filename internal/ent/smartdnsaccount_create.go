@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsdnsquery"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -21,34 +20,6 @@ type SmartDnsAccountCreate struct {
 	mutation *SmartDnsAccountMutation
 	hooks    []Hook
 	conflict []sql.ConflictOption
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (_c *SmartDnsAccountCreate) SetCreatedAt(v time.Time) *SmartDnsAccountCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *SmartDnsAccountCreate) SetNillableCreatedAt(v *time.Time) *SmartDnsAccountCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_c *SmartDnsAccountCreate) SetUpdatedAt(v time.Time) *SmartDnsAccountCreate {
-	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *SmartDnsAccountCreate) SetNillableUpdatedAt(v *time.Time) *SmartDnsAccountCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
-	return _c
 }
 
 // SetName sets the "name" field.
@@ -153,14 +124,6 @@ func (_c *SmartDnsAccountCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *SmartDnsAccountCreate) defaults() {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := smartdnsaccount.DefaultCreatedAt()
-		_c.mutation.SetCreatedAt(v)
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		v := smartdnsaccount.DefaultUpdatedAt()
-		_c.mutation.SetUpdatedAt(v)
-	}
 	if _, ok := _c.mutation.Username(); !ok {
 		v := smartdnsaccount.DefaultUsername
 		_c.mutation.SetUsername(v)
@@ -169,12 +132,6 @@ func (_c *SmartDnsAccountCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *SmartDnsAccountCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SmartDnsAccount.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "SmartDnsAccount.updated_at"`)}
-	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "SmartDnsAccount.name"`)}
 	}
@@ -250,14 +207,6 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(smartdnsaccount.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
-	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(smartdnsaccount.FieldUpdatedAt, field.TypeTime, value)
-		_node.UpdatedAt = value
-	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(smartdnsaccount.FieldName, field.TypeString, value)
 		_node.Name = value
@@ -301,7 +250,7 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 // of the `INSERT` statement. For example:
 //
 //	client.SmartDnsAccount.Create().
-//		SetCreatedAt(v).
+//		SetName(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -310,7 +259,7 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.SmartDnsAccountUpsert) {
-//			SetCreatedAt(v+v).
+//			SetName(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *SmartDnsAccountCreate) OnConflict(opts ...sql.ConflictOption) *SmartDnsAccountUpsertOne {
@@ -428,12 +377,6 @@ func (u *SmartDnsAccountUpsertOne) UpdateNewValues() *SmartDnsAccountUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(smartdnsaccount.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(smartdnsaccount.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.UpdatedAt(); exists {
-			s.SetIgnore(smartdnsaccount.FieldUpdatedAt)
 		}
 	}))
 	return u
@@ -678,7 +621,7 @@ func (_c *SmartDnsAccountCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.SmartDnsAccountUpsert) {
-//			SetCreatedAt(v+v).
+//			SetName(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *SmartDnsAccountCreateBulk) OnConflict(opts ...sql.ConflictOption) *SmartDnsAccountUpsertBulk {
@@ -724,12 +667,6 @@ func (u *SmartDnsAccountUpsertBulk) UpdateNewValues() *SmartDnsAccountUpsertBulk
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(smartdnsaccount.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(smartdnsaccount.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.UpdatedAt(); exists {
-				s.SetIgnore(smartdnsaccount.FieldUpdatedAt)
 			}
 		}
 	}))

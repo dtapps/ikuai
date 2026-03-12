@@ -1,8 +1,6 @@
 package schema
 
 import (
-	"ikuai/internal/ent/schema/schemamixin"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -26,9 +24,7 @@ func (SmartDnsAccount) Annotations() []schema.Annotation {
 
 // Mixin of the SmartDnsAccount.
 func (SmartDnsAccount) Mixin() []ent.Mixin {
-	return []ent.Mixin{
-		schemamixin.AtMixin{},
-	}
+	return []ent.Mixin{}
 }
 
 // Fields of the SmartDnsAccount.

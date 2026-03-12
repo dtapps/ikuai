@@ -302,12 +302,12 @@ func (_q *SmartDnsAccountQuery) WithDNSQueries(opts ...func(*SmartDnsDnsQueryQue
 // Example:
 //
 //	var v []struct {
-//		CreatedAt time.Time `json:"created_at,omitempty"`
+//		Name string `json:"name,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.SmartDnsAccount.Query().
-//		GroupBy(smartdnsaccount.FieldCreatedAt).
+//		GroupBy(smartdnsaccount.FieldName).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SmartDnsAccountQuery) GroupBy(field string, fields ...string) *SmartDnsAccountGroupBy {
@@ -325,11 +325,11 @@ func (_q *SmartDnsAccountQuery) GroupBy(field string, fields ...string) *SmartDn
 // Example:
 //
 //	var v []struct {
-//		CreatedAt time.Time `json:"created_at,omitempty"`
+//		Name string `json:"name,omitempty"`
 //	}
 //
 //	client.SmartDnsAccount.Query().
-//		Select(smartdnsaccount.FieldCreatedAt).
+//		Select(smartdnsaccount.FieldName).
 //		Scan(ctx, &v)
 func (_q *SmartDnsAccountQuery) Select(fields ...string) *SmartDnsAccountSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -14,7 +14,8 @@ func (m *GinServerManager) setupWebRouter() {
 	r := m.engine
 
 	// 根路径 - 提供HTML页面并渲染数据
-	r.GET("/", handlers.Dashboard)
-	r.GET("/dashboard", handlers.Dashboard)
+	r.GET("/", handlers.MonitorApps)
+	r.GET("/dashboard", handlers.MonitorApps)
+	r.GET("/monitor/apps", handlers.MonitorApps)
 
 }

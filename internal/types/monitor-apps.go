@@ -5,8 +5,8 @@ import (
 	"time"
 )
 
-// DashboardResponse 仪表盘数据
-type DashboardResponse struct {
+// MonitorAppsResponse 应用流量监控数据
+type MonitorAppsResponse struct {
 	Apps []*ent.MonitorAppFlowProto3List
 	Now  time.Time
 }

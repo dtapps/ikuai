@@ -22,21 +22,8 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
-	accountMixin := schema.Account{}.Mixin()
-	accountMixinFields0 := accountMixin[0].Fields()
-	_ = accountMixinFields0
 	accountFields := schema.Account{}.Fields()
 	_ = accountFields
-	// accountDescCreatedAt is the schema descriptor for created_at field.
-	accountDescCreatedAt := accountMixinFields0[0].Descriptor()
-	// account.DefaultCreatedAt holds the default value on creation for the created_at field.
-	account.DefaultCreatedAt = accountDescCreatedAt.Default.(func() time.Time)
-	// accountDescUpdatedAt is the schema descriptor for updated_at field.
-	accountDescUpdatedAt := accountMixinFields0[1].Descriptor()
-	// account.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	account.DefaultUpdatedAt = accountDescUpdatedAt.Default.(func() time.Time)
-	// account.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	account.UpdateDefaultUpdatedAt = accountDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// accountDescName is the schema descriptor for name field.
 	accountDescName := accountFields[1].Descriptor()
 	// account.NameValidator is a validator for the "name" field. It is called by the builders before save.
@@ -341,21 +328,8 @@ func init() {
 	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
 	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorsystemonterminal.IDValidator = monitorsystemonterminalDescID.Validators[0].(func(uint64) error)
-	smartdnsaccountMixin := schema.SmartDnsAccount{}.Mixin()
-	smartdnsaccountMixinFields0 := smartdnsaccountMixin[0].Fields()
-	_ = smartdnsaccountMixinFields0
 	smartdnsaccountFields := schema.SmartDnsAccount{}.Fields()
 	_ = smartdnsaccountFields
-	// smartdnsaccountDescCreatedAt is the schema descriptor for created_at field.
-	smartdnsaccountDescCreatedAt := smartdnsaccountMixinFields0[0].Descriptor()
-	// smartdnsaccount.DefaultCreatedAt holds the default value on creation for the created_at field.
-	smartdnsaccount.DefaultCreatedAt = smartdnsaccountDescCreatedAt.Default.(func() time.Time)
-	// smartdnsaccountDescUpdatedAt is the schema descriptor for updated_at field.
-	smartdnsaccountDescUpdatedAt := smartdnsaccountMixinFields0[1].Descriptor()
-	// smartdnsaccount.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	smartdnsaccount.DefaultUpdatedAt = smartdnsaccountDescUpdatedAt.Default.(func() time.Time)
-	// smartdnsaccount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	smartdnsaccount.UpdateDefaultUpdatedAt = smartdnsaccountDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// smartdnsaccountDescName is the schema descriptor for name field.
 	smartdnsaccountDescName := smartdnsaccountFields[1].Descriptor()
 	// smartdnsaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.

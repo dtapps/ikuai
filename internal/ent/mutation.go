@@ -53,8 +53,6 @@ type AccountMutation struct {
 	op                                   Op
 	typ                                  string
 	id                                   *uint64
-	created_at                           *time.Time
-	updated_at                           *time.Time
 	name                                 *string
 	base_url                             *string
 	username                             *string
@@ -192,78 +190,6 @@ func (m *AccountMutation) IDs(ctx context.Context) ([]uint64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *AccountMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *AccountMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *AccountMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *AccountMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *AccountMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *AccountMutation) ResetUpdatedAt() {
-	m.updated_at = nil
 }
 
 // SetName sets the "name" field.
@@ -925,13 +851,7 @@ func (m *AccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccountMutation) Fields() []string {
-	fields := make([]string, 0, 7)
-	if m.created_at != nil {
-		fields = append(fields, account.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, account.FieldUpdatedAt)
-	}
+	fields := make([]string, 0, 5)
 	if m.name != nil {
 		fields = append(fields, account.FieldName)
 	}
@@ -955,10 +875,6 @@ func (m *AccountMutation) Fields() []string {
 // schema.
 func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case account.FieldCreatedAt:
-		return m.CreatedAt()
-	case account.FieldUpdatedAt:
-		return m.UpdatedAt()
 	case account.FieldName:
 		return m.Name()
 	case account.FieldBaseURL:
@@ -978,10 +894,6 @@ func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case account.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case account.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
 	case account.FieldName:
 		return m.OldName(ctx)
 	case account.FieldBaseURL:
@@ -1001,20 +913,6 @@ func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value,
 // type.
 func (m *AccountMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case account.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case account.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
 	case account.FieldName:
 		v, ok := value.(string)
 		if !ok {
@@ -1108,12 +1006,6 @@ func (m *AccountMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *AccountMutation) ResetField(name string) error {
 	switch name {
-	case account.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case account.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
 	case account.FieldName:
 		m.ResetName()
 		return nil
@@ -9469,8 +9361,6 @@ type SmartDnsAccountMutation struct {
 	op                 Op
 	typ                string
 	id                 *uint64
-	created_at         *time.Time
-	updated_at         *time.Time
 	name               *string
 	base_url           *string
 	username           *string
@@ -9587,78 +9477,6 @@ func (m *SmartDnsAccountMutation) IDs(ctx context.Context) ([]uint64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *SmartDnsAccountMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *SmartDnsAccountMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the SmartDnsAccount entity.
-// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsAccountMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *SmartDnsAccountMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *SmartDnsAccountMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *SmartDnsAccountMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the SmartDnsAccount entity.
-// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsAccountMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *SmartDnsAccountMutation) ResetUpdatedAt() {
-	m.updated_at = nil
 }
 
 // SetName sets the "name" field.
@@ -9942,13 +9760,7 @@ func (m *SmartDnsAccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsAccountMutation) Fields() []string {
-	fields := make([]string, 0, 7)
-	if m.created_at != nil {
-		fields = append(fields, smartdnsaccount.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, smartdnsaccount.FieldUpdatedAt)
-	}
+	fields := make([]string, 0, 5)
 	if m.name != nil {
 		fields = append(fields, smartdnsaccount.FieldName)
 	}
@@ -9972,10 +9784,6 @@ func (m *SmartDnsAccountMutation) Fields() []string {
 // schema.
 func (m *SmartDnsAccountMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case smartdnsaccount.FieldCreatedAt:
-		return m.CreatedAt()
-	case smartdnsaccount.FieldUpdatedAt:
-		return m.UpdatedAt()
 	case smartdnsaccount.FieldName:
 		return m.Name()
 	case smartdnsaccount.FieldBaseURL:
@@ -9995,10 +9803,6 @@ func (m *SmartDnsAccountMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *SmartDnsAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case smartdnsaccount.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case smartdnsaccount.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
 	case smartdnsaccount.FieldName:
 		return m.OldName(ctx)
 	case smartdnsaccount.FieldBaseURL:
@@ -10018,20 +9822,6 @@ func (m *SmartDnsAccountMutation) OldField(ctx context.Context, name string) (en
 // type.
 func (m *SmartDnsAccountMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case smartdnsaccount.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case smartdnsaccount.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
 	case smartdnsaccount.FieldName:
 		v, ok := value.(string)
 		if !ok {
@@ -10125,12 +9915,6 @@ func (m *SmartDnsAccountMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *SmartDnsAccountMutation) ResetField(name string) error {
 	switch name {
-	case smartdnsaccount.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case smartdnsaccount.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
 	case smartdnsaccount.FieldName:
 		m.ResetName()
 		return nil

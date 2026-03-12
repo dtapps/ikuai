@@ -148,7 +148,6 @@ func (_u *SmartDnsAccountUpdate) RemoveDNSQueries(v ...*SmartDnsDnsQuery) *Smart
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *SmartDnsAccountUpdate) Save(ctx context.Context) (int, error) {
-	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -171,14 +170,6 @@ func (_u *SmartDnsAccountUpdate) Exec(ctx context.Context) error {
 func (_u *SmartDnsAccountUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
-	}
-}
-
-// defaults sets the default values of the builder before save.
-func (_u *SmartDnsAccountUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := smartdnsaccount.UpdateDefaultUpdatedAt()
-		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -229,9 +220,6 @@ func (_u *SmartDnsAccountUpdate) sqlSave(ctx context.Context) (_node int, err er
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(smartdnsaccount.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(smartdnsaccount.FieldName, field.TypeString, value)
@@ -450,7 +438,6 @@ func (_u *SmartDnsAccountUpdateOne) Select(field string, fields ...string) *Smar
 
 // Save executes the query and returns the updated SmartDnsAccount entity.
 func (_u *SmartDnsAccountUpdateOne) Save(ctx context.Context) (*SmartDnsAccount, error) {
-	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -473,14 +460,6 @@ func (_u *SmartDnsAccountUpdateOne) Exec(ctx context.Context) error {
 func (_u *SmartDnsAccountUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
-	}
-}
-
-// defaults sets the default values of the builder before save.
-func (_u *SmartDnsAccountUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := smartdnsaccount.UpdateDefaultUpdatedAt()
-		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -548,9 +527,6 @@ func (_u *SmartDnsAccountUpdateOne) sqlSave(ctx context.Context) (_node *SmartDn
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(smartdnsaccount.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(smartdnsaccount.FieldName, field.TypeString, value)

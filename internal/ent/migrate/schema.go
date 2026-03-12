@@ -12,8 +12,6 @@ var (
 	// AccountColumns holds the columns for the "account" table.
 	AccountColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "name", Type: field.TypeString, Size: 64, Comment: "设备名称/备注，如：总部-电信, 分店-联通"},
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://ikuai.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名", Default: "admin"},
@@ -252,8 +250,6 @@ var (
 	// SmartDNSAccountColumns holds the columns for the "smart_dns_account" table.
 	SmartDNSAccountColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "name", Type: field.TypeString, Size: 64, Comment: "设备名称/备注，如：总部-电信, 分店-联通"},
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1:6080 或 https://ikuai.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名", Default: "admin"},

@@ -12,9 +12,9 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func Dashboard(c *gin.Context) {
+func MonitorApps(c *gin.Context) {
 	// 准备页面数据
-	pageData := types.DashboardResponse{
+	pageData := types.MonitorAppsResponse{
 		Now:  time.Now(),
 		Apps: []*ent.MonitorAppFlowProto3List{},
 	}
@@ -34,9 +34,9 @@ func Dashboard(c *gin.Context) {
 	// 渲染模板
 	renderHTML(
 		c,
-		filepath.Join("pages", "dashboard.html"),
-		types.BasePageData[types.DashboardResponse]{
-			Title: "仪表盘",
+		filepath.Join("pages", "monitor-apps.html"),
+		types.BasePageData[types.MonitorAppsResponse]{
+			Title: "应用流量监控",
 			Data:  pageData,
 		},
 	)
