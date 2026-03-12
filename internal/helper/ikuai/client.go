@@ -77,7 +77,11 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 		Username: username,
 		Password: password,
 		jar:      jar,
-		logger:   slog.With("component", "IKuai"),
+		logger: slog.With(
+			"component", "IKuai",
+			"baseURL", baseURL,
+			"username", username,
+		),
 	}, nil
 }
 

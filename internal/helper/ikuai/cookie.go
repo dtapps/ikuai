@@ -17,7 +17,7 @@ func (c *IKuaiClient) cookieFile(ctx context.Context) string {
 	// 取前 16 位，足够唯一
 	hash := md5String(key)[:16]
 
-	slog.DebugContext(ctx, "cookieFile 生成 Cookie 文件路径",
+	slog.DebugContext(ctx, "生成 Cookie 文件路径",
 		slog.String("key", key),
 		slog.String("hash", hash),
 	)
@@ -50,7 +50,7 @@ func (c *IKuaiClient) setCookies(ctx context.Context, cookies []*http.Cookie) {
 func (c *IKuaiClient) saveCookies(ctx context.Context) error {
 	cookies := c.getCookies(ctx)
 
-	c.logger.DebugContext(ctx, "saveCookies 获取 Cookie",
+	c.logger.DebugContext(ctx, "获取 Cookie 数量",
 		slog.Int("count", len(cookies)),
 	)
 	if len(cookies) == 0 {
@@ -59,8 +59,8 @@ func (c *IKuaiClient) saveCookies(ctx context.Context) error {
 
 	data, err := json.MarshalIndent(cookies, "", "  ")
 	if err != nil {
-		c.logger.DebugContext(ctx, "saveCookies 序列化 Cookie 失败",
-			slog.Any("error", err),
+		c.logger.ErrorContext(ctx, "序列化保存 Cookie 失败",
+			slog.Any("err", err),
 		)
 		return fmt.Errorf("marshal cookies failed: %v", err)
 	}
@@ -72,8 +72,8 @@ func (c *IKuaiClient) saveCookies(ctx context.Context) error {
 func (c *IKuaiClient) loadCookies(ctx context.Context) bool {
 	data, err := os.ReadFile(c.cookieFile(ctx))
 	if err != nil {
-		c.logger.DebugContext(ctx, "loadCookies 获取 Cookie 文件失败",
-			slog.Any("error", err),
+		c.logger.ErrorContext(ctx, "获取 Cookie 文件失败",
+			slog.Any("err", err),
 		)
 		return false
 	}
@@ -81,8 +81,8 @@ func (c *IKuaiClient) loadCookies(ctx context.Context) bool {
 	var cookies []*http.Cookie
 	err = json.Unmarshal(data, &cookies)
 	if err != nil {
-		c.logger.DebugContext(ctx, "loadCookies 解析 Cookie 文件失败",
-			slog.Any("error", err),
+		c.logger.ErrorContext(ctx, "解析 Cookie 文件失败",
+			slog.Any("err", err),
 		)
 		return false
 	}
@@ -124,7 +124,7 @@ func (c *IKuaiClient) checkLoginStatus(ctx context.Context) (bool, error) {
 		return false, err
 	}
 
-	c.logger.DebugContext(ctx, "checkLoginStatus 验证登录态",
+	c.logger.DebugContext(ctx, "验证登录态",
 		slog.Int("status_code", resp.StatusCode()),
 		slog.Int("code", result.Code),
 	)

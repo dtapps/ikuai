@@ -47,7 +47,11 @@ func NewSmartDNSClient(ctx context.Context, baseURL string, username string, pas
 		Username: username,
 		Password: password,
 		jar:      jar,
-		logger:   slog.With("component", "SmartDNS"),
+		logger: slog.With(
+			"component", "SmartDNS",
+			"baseURL", baseURL,
+			"username", username,
+		),
 	}, nil
 }
 
