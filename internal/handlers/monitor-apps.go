@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/global"
+	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
@@ -13,19 +15,37 @@ import (
 )
 
 func MonitorApps(c *gin.Context) {
+	// 请求参数
+	var requestParams types.MonitorAppsRequest
+	if err := gin_helper.BindQueryWithDefaults(c, &requestParams); err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+
 	// 准备页面数据
 	pageData := types.MonitorAppsResponse{
-		Now:  time.Now(),
-		Apps: []*ent.MonitorAppFlowProto3List{},
+		Now:              time.Now(),                        // 当前时间
+		Accounts:         []*ent.Account{},                  // 账号列表
+		CurrentAccountID: requestParams.CurrentAccountID,    // 当前选中的账号ID
+		Apps:             []*ent.MonitorAppFlowProto3List{}, // 应用流量列表
 	}
 
 	var err error
 
-	// 按下载流量倒序排
+	// 查询账号列表
+	pageData.Accounts, err = global.GvaEntDb.Account.Query().
+		Order(ent.Asc(account.FieldID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	// 查询应用流量列表，按 当前总计 倒序
 	pageData.Apps, err = global.GvaEntDb.MonitorAppFlowProto3List.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountID(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorappflowproto3list.FieldLastRawTotal)).
 		All(c)
-
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return

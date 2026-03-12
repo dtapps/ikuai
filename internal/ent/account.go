@@ -25,6 +25,8 @@ type Account struct {
 	Username string `json:"username,omitempty"`
 	// 登录密码
 	Password string `json:"-"`
+	// 是否在线
+	IsOnline bool `json:"is_online,omitempty"`
 	// 备注
 	Remark string `json:"remark,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -141,6 +143,8 @@ func (*Account) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case account.FieldIsOnline:
+			values[i] = new(sql.NullBool)
 		case account.FieldID:
 			values[i] = new(sql.NullInt64)
 		case account.FieldName, account.FieldBaseURL, account.FieldUsername, account.FieldPassword, account.FieldRemark:
@@ -189,6 +193,12 @@ func (_m *Account) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field password", values[i])
 			} else if value.Valid {
 				_m.Password = value.String
+			}
+		case account.FieldIsOnline:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_online", values[i])
+			} else if value.Valid {
+				_m.IsOnline = value.Bool
 			}
 		case account.FieldRemark:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -282,6 +292,9 @@ func (_m *Account) String() string {
 	builder.WriteString(_m.Username)
 	builder.WriteString(", ")
 	builder.WriteString("password=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("is_online=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsOnline))
 	builder.WriteString(", ")
 	builder.WriteString("remark=")
 	builder.WriteString(_m.Remark)

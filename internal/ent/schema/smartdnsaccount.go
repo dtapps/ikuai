@@ -61,9 +61,13 @@ func (SmartDnsAccount) Fields() []ent.Field {
 			Comment("登录密码").
 			Annotations(entsql.WithComments(true)),
 
+		field.Bool("is_online").
+			Default(false).
+			Comment("是否在线").
+			Annotations(entsql.WithComments(true)),
+
 		field.String("remark").
 			Optional().
-			MaxLen(512).
 			Comment("备注").
 			Annotations(entsql.WithComments(true)),
 	}

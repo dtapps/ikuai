@@ -25,6 +25,8 @@ type SmartDnsAccount struct {
 	Username string `json:"username,omitempty"`
 	// 登录密码
 	Password string `json:"-"`
+	// 是否在线
+	IsOnline bool `json:"is_online,omitempty"`
 	// 备注
 	Remark string `json:"remark,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -57,6 +59,8 @@ func (*SmartDnsAccount) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case smartdnsaccount.FieldIsOnline:
+			values[i] = new(sql.NullBool)
 		case smartdnsaccount.FieldID:
 			values[i] = new(sql.NullInt64)
 		case smartdnsaccount.FieldName, smartdnsaccount.FieldBaseURL, smartdnsaccount.FieldUsername, smartdnsaccount.FieldPassword, smartdnsaccount.FieldRemark:
@@ -105,6 +109,12 @@ func (_m *SmartDnsAccount) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field password", values[i])
 			} else if value.Valid {
 				_m.Password = value.String
+			}
+		case smartdnsaccount.FieldIsOnline:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_online", values[i])
+			} else if value.Valid {
+				_m.IsOnline = value.Bool
 			}
 		case smartdnsaccount.FieldRemark:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -163,6 +173,9 @@ func (_m *SmartDnsAccount) String() string {
 	builder.WriteString(_m.Username)
 	builder.WriteString(", ")
 	builder.WriteString("password=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("is_online=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsOnline))
 	builder.WriteString(", ")
 	builder.WriteString("remark=")
 	builder.WriteString(_m.Remark)

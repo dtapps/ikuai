@@ -61,6 +61,20 @@ func (_c *AccountCreate) SetPassword(v string) *AccountCreate {
 	return _c
 }
 
+// SetIsOnline sets the "is_online" field.
+func (_c *AccountCreate) SetIsOnline(v bool) *AccountCreate {
+	_c.mutation.SetIsOnline(v)
+	return _c
+}
+
+// SetNillableIsOnline sets the "is_online" field if the given value is not nil.
+func (_c *AccountCreate) SetNillableIsOnline(v *bool) *AccountCreate {
+	if v != nil {
+		_c.SetIsOnline(*v)
+	}
+	return _c
+}
+
 // SetRemark sets the "remark" field.
 func (_c *AccountCreate) SetRemark(v string) *AccountCreate {
 	_c.mutation.SetRemark(v)
@@ -240,6 +254,10 @@ func (_c *AccountCreate) defaults() {
 		v := account.DefaultUsername
 		_c.mutation.SetUsername(v)
 	}
+	if _, ok := _c.mutation.IsOnline(); !ok {
+		v := account.DefaultIsOnline
+		_c.mutation.SetIsOnline(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -276,10 +294,8 @@ func (_c *AccountCreate) check() error {
 			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "Account.password": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.Remark(); ok {
-		if err := account.RemarkValidator(v); err != nil {
-			return &ValidationError{Name: "remark", err: fmt.Errorf(`ent: validator failed for field "Account.remark": %w`, err)}
-		}
+	if _, ok := _c.mutation.IsOnline(); !ok {
+		return &ValidationError{Name: "is_online", err: errors.New(`ent: missing required field "Account.is_online"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := account.IDValidator(v); err != nil {
@@ -334,6 +350,10 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Password(); ok {
 		_spec.SetField(account.FieldPassword, field.TypeString, value)
 		_node.Password = value
+	}
+	if value, ok := _c.mutation.IsOnline(); ok {
+		_spec.SetField(account.FieldIsOnline, field.TypeBool, value)
+		_node.IsOnline = value
 	}
 	if value, ok := _c.mutation.Remark(); ok {
 		_spec.SetField(account.FieldRemark, field.TypeString, value)
@@ -567,6 +587,18 @@ func (u *AccountUpsert) UpdatePassword() *AccountUpsert {
 	return u
 }
 
+// SetIsOnline sets the "is_online" field.
+func (u *AccountUpsert) SetIsOnline(v bool) *AccountUpsert {
+	u.Set(account.FieldIsOnline, v)
+	return u
+}
+
+// UpdateIsOnline sets the "is_online" field to the value that was provided on create.
+func (u *AccountUpsert) UpdateIsOnline() *AccountUpsert {
+	u.SetExcluded(account.FieldIsOnline)
+	return u
+}
+
 // SetRemark sets the "remark" field.
 func (u *AccountUpsert) SetRemark(v string) *AccountUpsert {
 	u.Set(account.FieldRemark, v)
@@ -686,6 +718,20 @@ func (u *AccountUpsertOne) SetPassword(v string) *AccountUpsertOne {
 func (u *AccountUpsertOne) UpdatePassword() *AccountUpsertOne {
 	return u.Update(func(s *AccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetIsOnline sets the "is_online" field.
+func (u *AccountUpsertOne) SetIsOnline(v bool) *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.SetIsOnline(v)
+	})
+}
+
+// UpdateIsOnline sets the "is_online" field to the value that was provided on create.
+func (u *AccountUpsertOne) UpdateIsOnline() *AccountUpsertOne {
+	return u.Update(func(s *AccountUpsert) {
+		s.UpdateIsOnline()
 	})
 }
 
@@ -977,6 +1023,20 @@ func (u *AccountUpsertBulk) SetPassword(v string) *AccountUpsertBulk {
 func (u *AccountUpsertBulk) UpdatePassword() *AccountUpsertBulk {
 	return u.Update(func(s *AccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetIsOnline sets the "is_online" field.
+func (u *AccountUpsertBulk) SetIsOnline(v bool) *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.SetIsOnline(v)
+	})
+}
+
+// UpdateIsOnline sets the "is_online" field to the value that was provided on create.
+func (u *AccountUpsertBulk) UpdateIsOnline() *AccountUpsertBulk {
+	return u.Update(func(s *AccountUpsert) {
+		s.UpdateIsOnline()
 	})
 }
 

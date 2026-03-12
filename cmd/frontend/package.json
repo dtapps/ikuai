@@ -21,5 +21,8 @@
     "echarts": "^6.0.0",
     "jquery": "^4.0.0",
     "tailwindcss": "^4.2.1"
+  },
+  "dependencies": {
+    "htmx.org": "^2.0.8"
   }
 }

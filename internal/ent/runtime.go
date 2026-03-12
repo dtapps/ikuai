@@ -70,10 +70,10 @@ func init() {
 	accountDescPassword := accountFields[4].Descriptor()
 	// account.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
 	account.PasswordValidator = accountDescPassword.Validators[0].(func(string) error)
-	// accountDescRemark is the schema descriptor for remark field.
-	accountDescRemark := accountFields[5].Descriptor()
-	// account.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
-	account.RemarkValidator = accountDescRemark.Validators[0].(func(string) error)
+	// accountDescIsOnline is the schema descriptor for is_online field.
+	accountDescIsOnline := accountFields[5].Descriptor()
+	// account.DefaultIsOnline holds the default value on creation for the is_online field.
+	account.DefaultIsOnline = accountDescIsOnline.Default.(bool)
 	// accountDescID is the schema descriptor for id field.
 	accountDescID := accountFields[0].Descriptor()
 	// account.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -376,10 +376,10 @@ func init() {
 	smartdnsaccountDescPassword := smartdnsaccountFields[4].Descriptor()
 	// smartdnsaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
 	smartdnsaccount.PasswordValidator = smartdnsaccountDescPassword.Validators[0].(func(string) error)
-	// smartdnsaccountDescRemark is the schema descriptor for remark field.
-	smartdnsaccountDescRemark := smartdnsaccountFields[5].Descriptor()
-	// smartdnsaccount.RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
-	smartdnsaccount.RemarkValidator = smartdnsaccountDescRemark.Validators[0].(func(string) error)
+	// smartdnsaccountDescIsOnline is the schema descriptor for is_online field.
+	smartdnsaccountDescIsOnline := smartdnsaccountFields[5].Descriptor()
+	// smartdnsaccount.DefaultIsOnline holds the default value on creation for the is_online field.
+	smartdnsaccount.DefaultIsOnline = smartdnsaccountDescIsOnline.Default.(bool)
 	// smartdnsaccountDescID is the schema descriptor for id field.
 	smartdnsaccountDescID := smartdnsaccountFields[0].Descriptor()
 	// smartdnsaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.

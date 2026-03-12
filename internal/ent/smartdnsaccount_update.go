@@ -85,6 +85,20 @@ func (_u *SmartDnsAccountUpdate) SetNillablePassword(v *string) *SmartDnsAccount
 	return _u
 }
 
+// SetIsOnline sets the "is_online" field.
+func (_u *SmartDnsAccountUpdate) SetIsOnline(v bool) *SmartDnsAccountUpdate {
+	_u.mutation.SetIsOnline(v)
+	return _u
+}
+
+// SetNillableIsOnline sets the "is_online" field if the given value is not nil.
+func (_u *SmartDnsAccountUpdate) SetNillableIsOnline(v *bool) *SmartDnsAccountUpdate {
+	if v != nil {
+		_u.SetIsOnline(*v)
+	}
+	return _u
+}
+
 // SetRemark sets the "remark" field.
 func (_u *SmartDnsAccountUpdate) SetRemark(v string) *SmartDnsAccountUpdate {
 	_u.mutation.SetRemark(v)
@@ -195,11 +209,6 @@ func (_u *SmartDnsAccountUpdate) check() error {
 			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "SmartDnsAccount.password": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Remark(); ok {
-		if err := smartdnsaccount.RemarkValidator(v); err != nil {
-			return &ValidationError{Name: "remark", err: fmt.Errorf(`ent: validator failed for field "SmartDnsAccount.remark": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -232,6 +241,9 @@ func (_u *SmartDnsAccountUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(smartdnsaccount.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.IsOnline(); ok {
+		_spec.SetField(smartdnsaccount.FieldIsOnline, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(smartdnsaccount.FieldRemark, field.TypeString, value)
@@ -362,6 +374,20 @@ func (_u *SmartDnsAccountUpdateOne) SetNillablePassword(v *string) *SmartDnsAcco
 	return _u
 }
 
+// SetIsOnline sets the "is_online" field.
+func (_u *SmartDnsAccountUpdateOne) SetIsOnline(v bool) *SmartDnsAccountUpdateOne {
+	_u.mutation.SetIsOnline(v)
+	return _u
+}
+
+// SetNillableIsOnline sets the "is_online" field if the given value is not nil.
+func (_u *SmartDnsAccountUpdateOne) SetNillableIsOnline(v *bool) *SmartDnsAccountUpdateOne {
+	if v != nil {
+		_u.SetIsOnline(*v)
+	}
+	return _u
+}
+
 // SetRemark sets the "remark" field.
 func (_u *SmartDnsAccountUpdateOne) SetRemark(v string) *SmartDnsAccountUpdateOne {
 	_u.mutation.SetRemark(v)
@@ -485,11 +511,6 @@ func (_u *SmartDnsAccountUpdateOne) check() error {
 			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "SmartDnsAccount.password": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Remark(); ok {
-		if err := smartdnsaccount.RemarkValidator(v); err != nil {
-			return &ValidationError{Name: "remark", err: fmt.Errorf(`ent: validator failed for field "SmartDnsAccount.remark": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -539,6 +560,9 @@ func (_u *SmartDnsAccountUpdateOne) sqlSave(ctx context.Context) (_node *SmartDn
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(smartdnsaccount.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.IsOnline(); ok {
+		_spec.SetField(smartdnsaccount.FieldIsOnline, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(smartdnsaccount.FieldRemark, field.TypeString, value)

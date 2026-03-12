@@ -74,6 +74,11 @@ func Password(v string) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldPassword, v))
 }
 
+// IsOnline applies equality check predicate on the "is_online" field. It's identical to IsOnlineEQ.
+func IsOnline(v bool) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldIsOnline, v))
+}
+
 // Remark applies equality check predicate on the "remark" field. It's identical to RemarkEQ.
 func Remark(v string) predicate.Account {
 	return predicate.Account(sql.FieldEQ(FieldRemark, v))
@@ -337,6 +342,16 @@ func PasswordEqualFold(v string) predicate.Account {
 // PasswordContainsFold applies the ContainsFold predicate on the "password" field.
 func PasswordContainsFold(v string) predicate.Account {
 	return predicate.Account(sql.FieldContainsFold(FieldPassword, v))
+}
+
+// IsOnlineEQ applies the EQ predicate on the "is_online" field.
+func IsOnlineEQ(v bool) predicate.Account {
+	return predicate.Account(sql.FieldEQ(FieldIsOnline, v))
+}
+
+// IsOnlineNEQ applies the NEQ predicate on the "is_online" field.
+func IsOnlineNEQ(v bool) predicate.Account {
+	return predicate.Account(sql.FieldNEQ(FieldIsOnline, v))
 }
 
 // RemarkEQ applies the EQ predicate on the "remark" field.

@@ -74,6 +74,11 @@ func Password(v string) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldEQ(FieldPassword, v))
 }
 
+// IsOnline applies equality check predicate on the "is_online" field. It's identical to IsOnlineEQ.
+func IsOnline(v bool) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldEQ(FieldIsOnline, v))
+}
+
 // Remark applies equality check predicate on the "remark" field. It's identical to RemarkEQ.
 func Remark(v string) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldEQ(FieldRemark, v))
@@ -337,6 +342,16 @@ func PasswordEqualFold(v string) predicate.SmartDnsAccount {
 // PasswordContainsFold applies the ContainsFold predicate on the "password" field.
 func PasswordContainsFold(v string) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldContainsFold(FieldPassword, v))
+}
+
+// IsOnlineEQ applies the EQ predicate on the "is_online" field.
+func IsOnlineEQ(v bool) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldEQ(FieldIsOnline, v))
+}
+
+// IsOnlineNEQ applies the NEQ predicate on the "is_online" field.
+func IsOnlineNEQ(v bool) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldNEQ(FieldIsOnline, v))
 }
 
 // RemarkEQ applies the EQ predicate on the "remark" field.

@@ -54,6 +54,20 @@ func (_c *SmartDnsAccountCreate) SetPassword(v string) *SmartDnsAccountCreate {
 	return _c
 }
 
+// SetIsOnline sets the "is_online" field.
+func (_c *SmartDnsAccountCreate) SetIsOnline(v bool) *SmartDnsAccountCreate {
+	_c.mutation.SetIsOnline(v)
+	return _c
+}
+
+// SetNillableIsOnline sets the "is_online" field if the given value is not nil.
+func (_c *SmartDnsAccountCreate) SetNillableIsOnline(v *bool) *SmartDnsAccountCreate {
+	if v != nil {
+		_c.SetIsOnline(*v)
+	}
+	return _c
+}
+
 // SetRemark sets the "remark" field.
 func (_c *SmartDnsAccountCreate) SetRemark(v string) *SmartDnsAccountCreate {
 	_c.mutation.SetRemark(v)
@@ -128,6 +142,10 @@ func (_c *SmartDnsAccountCreate) defaults() {
 		v := smartdnsaccount.DefaultUsername
 		_c.mutation.SetUsername(v)
 	}
+	if _, ok := _c.mutation.IsOnline(); !ok {
+		v := smartdnsaccount.DefaultIsOnline
+		_c.mutation.SetIsOnline(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -164,10 +182,8 @@ func (_c *SmartDnsAccountCreate) check() error {
 			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "SmartDnsAccount.password": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.Remark(); ok {
-		if err := smartdnsaccount.RemarkValidator(v); err != nil {
-			return &ValidationError{Name: "remark", err: fmt.Errorf(`ent: validator failed for field "SmartDnsAccount.remark": %w`, err)}
-		}
+	if _, ok := _c.mutation.IsOnline(); !ok {
+		return &ValidationError{Name: "is_online", err: errors.New(`ent: missing required field "SmartDnsAccount.is_online"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := smartdnsaccount.IDValidator(v); err != nil {
@@ -222,6 +238,10 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 	if value, ok := _c.mutation.Password(); ok {
 		_spec.SetField(smartdnsaccount.FieldPassword, field.TypeString, value)
 		_node.Password = value
+	}
+	if value, ok := _c.mutation.IsOnline(); ok {
+		_spec.SetField(smartdnsaccount.FieldIsOnline, field.TypeBool, value)
+		_node.IsOnline = value
 	}
 	if value, ok := _c.mutation.Remark(); ok {
 		_spec.SetField(smartdnsaccount.FieldRemark, field.TypeString, value)
@@ -340,6 +360,18 @@ func (u *SmartDnsAccountUpsert) SetPassword(v string) *SmartDnsAccountUpsert {
 // UpdatePassword sets the "password" field to the value that was provided on create.
 func (u *SmartDnsAccountUpsert) UpdatePassword() *SmartDnsAccountUpsert {
 	u.SetExcluded(smartdnsaccount.FieldPassword)
+	return u
+}
+
+// SetIsOnline sets the "is_online" field.
+func (u *SmartDnsAccountUpsert) SetIsOnline(v bool) *SmartDnsAccountUpsert {
+	u.Set(smartdnsaccount.FieldIsOnline, v)
+	return u
+}
+
+// UpdateIsOnline sets the "is_online" field to the value that was provided on create.
+func (u *SmartDnsAccountUpsert) UpdateIsOnline() *SmartDnsAccountUpsert {
+	u.SetExcluded(smartdnsaccount.FieldIsOnline)
 	return u
 }
 
@@ -462,6 +494,20 @@ func (u *SmartDnsAccountUpsertOne) SetPassword(v string) *SmartDnsAccountUpsertO
 func (u *SmartDnsAccountUpsertOne) UpdatePassword() *SmartDnsAccountUpsertOne {
 	return u.Update(func(s *SmartDnsAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetIsOnline sets the "is_online" field.
+func (u *SmartDnsAccountUpsertOne) SetIsOnline(v bool) *SmartDnsAccountUpsertOne {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.SetIsOnline(v)
+	})
+}
+
+// UpdateIsOnline sets the "is_online" field to the value that was provided on create.
+func (u *SmartDnsAccountUpsertOne) UpdateIsOnline() *SmartDnsAccountUpsertOne {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.UpdateIsOnline()
 	})
 }
 
@@ -753,6 +799,20 @@ func (u *SmartDnsAccountUpsertBulk) SetPassword(v string) *SmartDnsAccountUpsert
 func (u *SmartDnsAccountUpsertBulk) UpdatePassword() *SmartDnsAccountUpsertBulk {
 	return u.Update(func(s *SmartDnsAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetIsOnline sets the "is_online" field.
+func (u *SmartDnsAccountUpsertBulk) SetIsOnline(v bool) *SmartDnsAccountUpsertBulk {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.SetIsOnline(v)
+	})
+}
+
+// UpdateIsOnline sets the "is_online" field to the value that was provided on create.
+func (u *SmartDnsAccountUpsertBulk) UpdateIsOnline() *SmartDnsAccountUpsertBulk {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.UpdateIsOnline()
 	})
 }
 

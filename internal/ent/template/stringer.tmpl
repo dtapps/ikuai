@@ -1,0 +1,18 @@
+{{ define "stringer" }}
+
+{{/* 以下行告诉IntelliJ/GoLand启用基于*gen.Graph类型的自动完成 */}}
+{{/* gotype: entgo.io/ent/entc/gen.Graph */}}
+
+{{ $pkg := base $.Config.Package }}
+{{ template "header" $ }}
+
+// GoString 实现了fmt.GoStringer接口。
+func ({{ $.Receiver  }} *{{ $.Name }}) GoString() string {
+	b, err := json.MarshalIndent({{ $.Receiver  }}, "", "\t")
+	if err != nil {
+		return err.Error()
+	}
+	return string(b)
+}
+
+{{ end }}

@@ -1,0 +1,133 @@
+{{ define "order_by" }}
+
+{{/* 以下行告诉IntelliJ/GoLand启用基于*gen.Graph类型的自动完成 */}}
+{{/* gotype: entgo.io/ent/entc/gen.Graph */}}
+
+{{/* 添加生成的文件的基头信息 */}}
+{{ $pkg := base $.Config.Package }}
+{{ template "header" $ }}
+
+const orderAsc = "ASC"
+const orderDesc = "DESC"
+
+// ==========================
+// 通用排序解析
+// ==========================
+
+// OrderItem 表示一个排序项，包含一组字段名和排序方向（ASC 或 DESC）。
+type OrderItem struct {
+	Fields    []string // 要排序的字段列表（已转换为 snake_case）
+	Direction string   // 排序方向，值为 "ASC" 或 "DESC"
+}
+
+// camelToSnake 将 CamelCase 或 PascalCase 格式的字符串转换为 snake_case。
+// 例如：UserName → user_name，UserID → user_id，XMLParser → xml_parser。
+func camelToSnake(input string) string {
+	// 正则匹配小写字母/数字后跟大写字母的情况，在中间插入下划线
+	re := regexp.MustCompile(`([a-z0-9])([A-Z])`)
+	snake := re.ReplaceAllString(input, `${1}_${2}`)
+
+	// 处理连续大写字母后接小写字母的情况，如 UserID → user_id（而非 user_i_d）
+	re2 := regexp.MustCompile(`([A-Z]+)([A-Z][a-z0-9]+)`)
+	snake = re2.ReplaceAllString(snake, `${1}_${2}`)
+
+	// 全部转为小写
+	return strings.ToLower(snake)
+}
+
+// parseSortExpr 解析排序表达式字符串。
+// 表达式格式示例："name ASC; age,created_at DESC"。
+// 每个分号分隔一个排序项，每个项由字段列表（逗号分隔）和可选方向（ASC/DESC）组成。
+// 默认方向为 ASC。无效项将被忽略。
+func parseSortExpr(expr string) ([]OrderItem, error) {
+	items := []OrderItem{}
+	parts := strings.Split(expr, ";")
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+
+		dir := orderAsc
+		var fields []string
+		segs := strings.Fields(part)
+		n := len(segs)
+		if n == 0 {
+			continue
+		} else if n == 1 {
+			// 仅字段，无方向：默认 ASC
+			_fields := strings.Split(segs[0], ",")
+			for i := range _fields {
+				field := strings.TrimSpace(_fields[i])
+				if field != "" {
+					fields = append(fields, camelToSnake(field))
+				}
+			}
+		} else if n == 2 {
+			// 字段 + 方向
+			_fields := strings.Split(segs[0], ",")
+			for i := range _fields {
+				field := strings.TrimSpace(_fields[i])
+				if field != "" {
+					fields = append(fields, camelToSnake(field))
+				}
+			}
+			if strings.ToUpper(segs[1]) == orderDesc {
+				dir = orderDesc
+			}
+			// 其他方向视为无效，保留默认 ASC
+		} else {
+			// 超过两个部分，视为格式错误，跳过
+			continue
+		}
+
+		if len(fields) > 0 {
+			items = append(items, OrderItem{
+				Fields:    fields,
+				Direction: dir,
+			})
+		}
+	}
+	return items, nil
+}
+
+// ==========================
+// 每个模型的 OrderByExpr 方法
+// ==========================
+{{ range $n, $t := $.Nodes }}
+
+// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
+// 表达式格式： "field1,field2 ASC; field3 DESC"
+// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
+// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
+func (q *{{ $t.Name }}Query) OrderByExpr(expr string) *{{ $t.Name }}Query {
+    q.log("OrderByExpr: expr=", expr)
+	if expr == "" {
+		return q
+	}
+
+	items, _ := parseSortExpr(expr)
+
+	for _, item := range items {
+		var fields []string
+		for _, f := range item.Fields {
+			// 校验字段是否为该实体的有效列
+			if {{ $t.Name | lower }}.ValidColumn(f) {
+				fields = append(fields, f)
+			}
+		}
+
+		if len(fields) > 0 {
+			if item.Direction == orderAsc {
+				q = q.Order(Asc(fields...))
+			} else {
+				q = q.Order(Desc(fields...))
+			}
+		}
+	}
+	return q
+}
+
+{{ end }}
+
+{{ end }}

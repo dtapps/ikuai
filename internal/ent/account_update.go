@@ -92,6 +92,20 @@ func (_u *AccountUpdate) SetNillablePassword(v *string) *AccountUpdate {
 	return _u
 }
 
+// SetIsOnline sets the "is_online" field.
+func (_u *AccountUpdate) SetIsOnline(v bool) *AccountUpdate {
+	_u.mutation.SetIsOnline(v)
+	return _u
+}
+
+// SetNillableIsOnline sets the "is_online" field if the given value is not nil.
+func (_u *AccountUpdate) SetNillableIsOnline(v *bool) *AccountUpdate {
+	if v != nil {
+		_u.SetIsOnline(*v)
+	}
+	return _u
+}
+
 // SetRemark sets the "remark" field.
 func (_u *AccountUpdate) SetRemark(v string) *AccountUpdate {
 	_u.mutation.SetRemark(v)
@@ -454,11 +468,6 @@ func (_u *AccountUpdate) check() error {
 			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "Account.password": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Remark(); ok {
-		if err := account.RemarkValidator(v); err != nil {
-			return &ValidationError{Name: "remark", err: fmt.Errorf(`ent: validator failed for field "Account.remark": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -491,6 +500,9 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(account.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.IsOnline(); ok {
+		_spec.SetField(account.FieldIsOnline, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(account.FieldRemark, field.TypeString, value)
@@ -936,6 +948,20 @@ func (_u *AccountUpdateOne) SetNillablePassword(v *string) *AccountUpdateOne {
 	return _u
 }
 
+// SetIsOnline sets the "is_online" field.
+func (_u *AccountUpdateOne) SetIsOnline(v bool) *AccountUpdateOne {
+	_u.mutation.SetIsOnline(v)
+	return _u
+}
+
+// SetNillableIsOnline sets the "is_online" field if the given value is not nil.
+func (_u *AccountUpdateOne) SetNillableIsOnline(v *bool) *AccountUpdateOne {
+	if v != nil {
+		_u.SetIsOnline(*v)
+	}
+	return _u
+}
+
 // SetRemark sets the "remark" field.
 func (_u *AccountUpdateOne) SetRemark(v string) *AccountUpdateOne {
 	_u.mutation.SetRemark(v)
@@ -1311,11 +1337,6 @@ func (_u *AccountUpdateOne) check() error {
 			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "Account.password": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Remark(); ok {
-		if err := account.RemarkValidator(v); err != nil {
-			return &ValidationError{Name: "remark", err: fmt.Errorf(`ent: validator failed for field "Account.remark": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -1365,6 +1386,9 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(account.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.IsOnline(); ok {
+		_spec.SetField(account.FieldIsOnline, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Remark(); ok {
 		_spec.SetField(account.FieldRemark, field.TypeString, value)

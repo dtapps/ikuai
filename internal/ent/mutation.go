@@ -57,6 +57,7 @@ type AccountMutation struct {
 	base_url                             *string
 	username                             *string
 	password                             *string
+	is_online                            *bool
 	remark                               *string
 	clearedFields                        map[string]struct{}
 	homepage_wan_stats                   map[uint64]struct{}
@@ -334,6 +335,42 @@ func (m *AccountMutation) OldPassword(ctx context.Context) (v string, err error)
 // ResetPassword resets all changes to the "password" field.
 func (m *AccountMutation) ResetPassword() {
 	m.password = nil
+}
+
+// SetIsOnline sets the "is_online" field.
+func (m *AccountMutation) SetIsOnline(b bool) {
+	m.is_online = &b
+}
+
+// IsOnline returns the value of the "is_online" field in the mutation.
+func (m *AccountMutation) IsOnline() (r bool, exists bool) {
+	v := m.is_online
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOnline returns the old "is_online" field's value of the Account entity.
+// If the Account object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccountMutation) OldIsOnline(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOnline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOnline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOnline: %w", err)
+	}
+	return oldValue.IsOnline, nil
+}
+
+// ResetIsOnline resets all changes to the "is_online" field.
+func (m *AccountMutation) ResetIsOnline() {
+	m.is_online = nil
 }
 
 // SetRemark sets the "remark" field.
@@ -851,7 +888,7 @@ func (m *AccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccountMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.name != nil {
 		fields = append(fields, account.FieldName)
 	}
@@ -863,6 +900,9 @@ func (m *AccountMutation) Fields() []string {
 	}
 	if m.password != nil {
 		fields = append(fields, account.FieldPassword)
+	}
+	if m.is_online != nil {
+		fields = append(fields, account.FieldIsOnline)
 	}
 	if m.remark != nil {
 		fields = append(fields, account.FieldRemark)
@@ -883,6 +923,8 @@ func (m *AccountMutation) Field(name string) (ent.Value, bool) {
 		return m.Username()
 	case account.FieldPassword:
 		return m.Password()
+	case account.FieldIsOnline:
+		return m.IsOnline()
 	case account.FieldRemark:
 		return m.Remark()
 	}
@@ -902,6 +944,8 @@ func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldUsername(ctx)
 	case account.FieldPassword:
 		return m.OldPassword(ctx)
+	case account.FieldIsOnline:
+		return m.OldIsOnline(ctx)
 	case account.FieldRemark:
 		return m.OldRemark(ctx)
 	}
@@ -940,6 +984,13 @@ func (m *AccountMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPassword(v)
+		return nil
+	case account.FieldIsOnline:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOnline(v)
 		return nil
 	case account.FieldRemark:
 		v, ok := value.(string)
@@ -1017,6 +1068,9 @@ func (m *AccountMutation) ResetField(name string) error {
 		return nil
 	case account.FieldPassword:
 		m.ResetPassword()
+		return nil
+	case account.FieldIsOnline:
+		m.ResetIsOnline()
 		return nil
 	case account.FieldRemark:
 		m.ResetRemark()
@@ -9365,6 +9419,7 @@ type SmartDnsAccountMutation struct {
 	base_url           *string
 	username           *string
 	password           *string
+	is_online          *bool
 	remark             *string
 	clearedFields      map[string]struct{}
 	dns_queries        map[uint64]struct{}
@@ -9623,6 +9678,42 @@ func (m *SmartDnsAccountMutation) ResetPassword() {
 	m.password = nil
 }
 
+// SetIsOnline sets the "is_online" field.
+func (m *SmartDnsAccountMutation) SetIsOnline(b bool) {
+	m.is_online = &b
+}
+
+// IsOnline returns the value of the "is_online" field in the mutation.
+func (m *SmartDnsAccountMutation) IsOnline() (r bool, exists bool) {
+	v := m.is_online
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOnline returns the old "is_online" field's value of the SmartDnsAccount entity.
+// If the SmartDnsAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsAccountMutation) OldIsOnline(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOnline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOnline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOnline: %w", err)
+	}
+	return oldValue.IsOnline, nil
+}
+
+// ResetIsOnline resets all changes to the "is_online" field.
+func (m *SmartDnsAccountMutation) ResetIsOnline() {
+	m.is_online = nil
+}
+
 // SetRemark sets the "remark" field.
 func (m *SmartDnsAccountMutation) SetRemark(s string) {
 	m.remark = &s
@@ -9760,7 +9851,7 @@ func (m *SmartDnsAccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsAccountMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.name != nil {
 		fields = append(fields, smartdnsaccount.FieldName)
 	}
@@ -9772,6 +9863,9 @@ func (m *SmartDnsAccountMutation) Fields() []string {
 	}
 	if m.password != nil {
 		fields = append(fields, smartdnsaccount.FieldPassword)
+	}
+	if m.is_online != nil {
+		fields = append(fields, smartdnsaccount.FieldIsOnline)
 	}
 	if m.remark != nil {
 		fields = append(fields, smartdnsaccount.FieldRemark)
@@ -9792,6 +9886,8 @@ func (m *SmartDnsAccountMutation) Field(name string) (ent.Value, bool) {
 		return m.Username()
 	case smartdnsaccount.FieldPassword:
 		return m.Password()
+	case smartdnsaccount.FieldIsOnline:
+		return m.IsOnline()
 	case smartdnsaccount.FieldRemark:
 		return m.Remark()
 	}
@@ -9811,6 +9907,8 @@ func (m *SmartDnsAccountMutation) OldField(ctx context.Context, name string) (en
 		return m.OldUsername(ctx)
 	case smartdnsaccount.FieldPassword:
 		return m.OldPassword(ctx)
+	case smartdnsaccount.FieldIsOnline:
+		return m.OldIsOnline(ctx)
 	case smartdnsaccount.FieldRemark:
 		return m.OldRemark(ctx)
 	}
@@ -9849,6 +9947,13 @@ func (m *SmartDnsAccountMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPassword(v)
+		return nil
+	case smartdnsaccount.FieldIsOnline:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOnline(v)
 		return nil
 	case smartdnsaccount.FieldRemark:
 		v, ok := value.(string)
@@ -9926,6 +10031,9 @@ func (m *SmartDnsAccountMutation) ResetField(name string) error {
 		return nil
 	case smartdnsaccount.FieldPassword:
 		m.ResetPassword()
+		return nil
+	case smartdnsaccount.FieldIsOnline:
+		m.ResetIsOnline()
 		return nil
 	case smartdnsaccount.FieldRemark:
 		m.ResetRemark()

@@ -6,6 +6,7 @@ import (
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
+	"log/slog"
 
 	"go.dtapp.net/library/utils/gotime"
 	"golang.org/x/sync/errgroup"
@@ -35,12 +36,22 @@ func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
 				account.Password,
 			)
 			if err != nil {
+				slog.ErrorContext(egCtx, "获取 SmartDNS 客户端失败",
+					slog.Any("err", err),
+				)
 				return err
 			}
 
 			// 登录
 			err = smartdnsClient.Login(egCtx)
 			if err != nil {
+				slog.ErrorContext(egCtx, "登录失败",
+					slog.Any("err", err),
+				)
+				// 更新账号状态为 不在线
+				_ = account.Update().
+					SetIsOnline(false).
+					Exec(ctx)
 				return err
 			}
 

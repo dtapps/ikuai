@@ -16,7 +16,8 @@ var (
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://ikuai.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名", Default: "admin"},
 		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
-		{Name: "remark", Type: field.TypeString, Nullable: true, Size: 512, Comment: "备注"},
+		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 	}
 	// AccountTable holds the schema information for the "account" table.
 	AccountTable = &schema.Table{
@@ -254,7 +255,8 @@ var (
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1:6080 或 https://ikuai.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名", Default: "admin"},
 		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
-		{Name: "remark", Type: field.TypeString, Nullable: true, Size: 512, Comment: "备注"},
+		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 	}
 	// SmartDNSAccountTable holds the schema information for the "smart_dns_account" table.
 	SmartDNSAccountTable = &schema.Table{

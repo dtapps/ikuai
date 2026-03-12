@@ -1,0 +1,78 @@
+{{ define "order_field_by" }}
+
+{{/* 以下行告诉IntelliJ/GoLand启用基于*gen.Graph类型的自动完成 */}}
+{{/* gotype: entgo.io/ent/entc/gen.Graph */}}
+
+{{/* 添加生成的文件的基头信息 */}}
+{{ $pkg := base $.Config.Package }}
+{{ template "header" $ }}
+
+{{ range $n := $.Nodes }}
+
+{{/* 首先处理 ID 字段 - ID 是特殊字段 */}}
+{{ $idField := $n.ID }}
+
+{{ if $idField }}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *{{ $n.Name }}Query，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//   records, err := client.{{ $n.Name }}.Query().
+//       OrderByIDDesc().
+//       Limit(10).
+//       All(ctx)
+func (q *{{ $n.Name }}Query) OrderByIDDesc() *{{ $n.Name }}Query {
+    return q.Order(Desc({{ $n.Package }}.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *{{ $n.Name }}Query，支持链式调用其他查询方法。
+// 示例：
+//   records, err := client.{{ $n.Name }}.Query().
+//       OrderByIDAsc().
+//       All(ctx)
+func (q *{{ $n.Name }}Query) OrderByIDAsc() *{{ $n.Name }}Query {
+    return q.Order(Asc({{ $n.Package }}.FieldID))
+}
+
+{{ end }}
+
+{{/* 然后处理普通字段 */}}
+{{ range $f := $n.Fields }}
+
+{{/* 跳过边字段和 ID 字段（ID 已经单独处理） */}}
+{{ if or $f.IsEdgeField (eq $f.Name "ID") }}
+    {{ continue }}
+{{ end }}
+
+{{/* 生成降序方法 */}}
+// OrderBy{{ $f.StructField }}Desc 按字段 {{ $f.Name }} 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *{{ $n.Name }}Query，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//   records, err := client.{{ $n.Name }}.Query().
+//       OrderBy{{ $f.StructField }}Desc().
+//       Limit(10).
+//       All(ctx)
+func (q *{{ $n.Name }}Query) OrderBy{{ $f.StructField }}Desc() *{{ $n.Name }}Query {
+    return q.Order(Desc({{ $n.Package }}.Field{{ $f.StructField }}))
+}
+
+// OrderBy{{ $f.StructField }}Asc 按字段 {{ $f.Name }} 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *{{ $n.Name }}Query，支持链式调用其他查询方法。
+// 示例：
+//   records, err := client.{{ $n.Name }}.Query().
+//       OrderBy{{ $f.StructField }}Asc().
+//       All(ctx)
+func (q *{{ $n.Name }}Query) OrderBy{{ $f.StructField }}Asc() *{{ $n.Name }}Query {
+    return q.Order(Asc({{ $n.Package }}.Field{{ $f.StructField }}))
+}
+
+{{ end }}
+
+{{ end }}
+
+{{ end }}

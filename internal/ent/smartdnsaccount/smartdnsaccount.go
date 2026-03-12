@@ -20,6 +20,8 @@ const (
 	FieldUsername = "username"
 	// FieldPassword holds the string denoting the password field in the database.
 	FieldPassword = "password"
+	// FieldIsOnline holds the string denoting the is_online field in the database.
+	FieldIsOnline = "is_online"
 	// FieldRemark holds the string denoting the remark field in the database.
 	FieldRemark = "remark"
 	// EdgeDNSQueries holds the string denoting the dns_queries edge name in mutations.
@@ -42,6 +44,7 @@ var Columns = []string{
 	FieldBaseURL,
 	FieldUsername,
 	FieldPassword,
+	FieldIsOnline,
 	FieldRemark,
 }
 
@@ -66,8 +69,8 @@ var (
 	UsernameValidator func(string) error
 	// PasswordValidator is a validator for the "password" field. It is called by the builders before save.
 	PasswordValidator func(string) error
-	// RemarkValidator is a validator for the "remark" field. It is called by the builders before save.
-	RemarkValidator func(string) error
+	// DefaultIsOnline holds the default value on creation for the "is_online" field.
+	DefaultIsOnline bool
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -98,6 +101,11 @@ func ByUsername(opts ...sql.OrderTermOption) OrderOption {
 // ByPassword orders the results by the password field.
 func ByPassword(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPassword, opts...).ToFunc()
+}
+
+// ByIsOnline orders the results by the is_online field.
+func ByIsOnline(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsOnline, opts...).ToFunc()
 }
 
 // ByRemark orders the results by the remark field.

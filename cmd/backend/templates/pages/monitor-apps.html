@@ -1,11 +1,13 @@
 {{ define "content" }}
 
 {{/* 初始化局部变量 */}}
-{{ $title := .Title }}
-{{ $now := .Data.Now }}
-{{ $apps := .Data.Apps }}
+{{ $title := .Title }} {{/* 页面标题 */}}
+{{ $now := .Data.Now }} {{/* 当前时间 */}}
+{{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $apps := .Data.Apps }} {{/* 应用流量列表 */}}
 
-<div class="max-w-6xl mx-auto p-8 pt-12">
+<div id="monitor-content" class="max-w-6xl mx-auto p-8 pt-12">
 
     <div class="flex justify-between items-end mb-8">
         <div>
@@ -20,8 +22,35 @@
         </div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl" hx-get="/monitor/apps"
-        hx-trigger="every 5s" hx-select="#data-content" hx-swap="outerHTML">
+    <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
+        {{/* 聚合选项 */}}
+        <button hx-get="/monitor/apps?account_id=0" hx-target="#main-content" hx-swap="innerHTML"
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID "0")}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            全部聚合
+        </button>
+
+        {{/* 分割线 */}}
+        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+
+        {{/* 循环渲染具体账号 */}}
+        {{range $accounts}}
+        <button hx-get="/monitor/apps?account_id={{.ID}}" hx-target="#main-content" hx-swap="innerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} 
+                    bg-slate-700 border-slate-600 text-white shadow-lg
+                {{else}} 
+                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
+                {{end}}">
+            <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
+                {{.Name}} - {{.Remark}}
+            </span>
+        </button>
+        {{end}}
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl"
+       id="table-container" hx-get="/monitor/apps?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 5s"
+       hx-select="#data-content" hx-swap="outerHTML">
 
         <table class="w-full text-left border-collapse" id="data-content">
             <thead class="bg-slate-800/80 border-b border-slate-700">
@@ -89,5 +118,17 @@
 
     </div>
 </div>
+
+<style>
+    /* 隐藏横向滚动条，防止干扰 UI */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
 
 {{ end }}

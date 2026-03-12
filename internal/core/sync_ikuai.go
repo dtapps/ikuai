@@ -43,12 +43,22 @@ func StartSyncOr15Minute(ctx context.Context) (err error) {
 				account.Password,
 			)
 			if err != nil {
+				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+					slog.Any("err", err),
+				)
 				return err
 			}
 
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
+				slog.ErrorContext(egCtx, "登录失败",
+					slog.Any("err", err),
+				)
+				// 更新账号状态为 不在线
+				_ = account.Update().
+					SetIsOnline(false).
+					Exec(ctx)
 				return err
 			}
 
@@ -105,12 +115,22 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 				account.Password,
 			)
 			if err != nil {
+				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+					slog.Any("err", err),
+				)
 				return err
 			}
 
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
+				slog.ErrorContext(egCtx, "登录失败",
+					slog.Any("err", err),
+				)
+				// 更新账号状态为 不在线
+				_ = account.Update().
+					SetIsOnline(false).
+					Exec(ctx)
 				return err
 			}
 
@@ -161,12 +181,22 @@ func StartSyncOr1Hour(ctx context.Context) (err error) {
 				account.Password,
 			)
 			if err != nil {
+				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+					slog.Any("err", err),
+				)
 				return err
 			}
 
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
+				slog.ErrorContext(egCtx, "登录失败",
+					slog.Any("err", err),
+				)
+				// 更新账号状态为 不在线
+				_ = account.Update().
+					SetIsOnline(false).
+					Exec(ctx)
 				return err
 			}
 
@@ -211,12 +241,22 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 				account.Password,
 			)
 			if err != nil {
+				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+					slog.Any("err", err),
+				)
 				return err
 			}
 
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
+				slog.ErrorContext(egCtx, "登录失败",
+					slog.Any("err", err),
+				)
+				// 更新账号状态为 不在线
+				_ = account.Update().
+					SetIsOnline(false).
+					Exec(ctx)
 				return err
 			}
 
