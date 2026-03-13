@@ -65,10 +65,12 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 
 			// 检查长期信任 Cookie
 			trusted, err := c.Cookie("site_trusted")
-			m.logger.DebugContext(c, "getEsaIdentity",
-				slog.String("trusted", trusted),
-				slog.Any("err", err),
-			)
+			if err != nil {
+				m.logger.ErrorContext(c, "getEsaIdentity",
+					slog.String("trusted", trusted),
+					slog.Any("err", err),
+				)
+			}
 			if err == nil && trusted == "ok" {
 				return ""
 			}
@@ -300,8 +302,13 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 			}
 			return fmt.Sprintf("%v", ttlValue)
 		},
+		// 格式化字节为人类可读格式，如 "1.23 MB"
 		"formatBytes": func(b int64) string {
 			return humanize.Bytes(uint64(b))
+		},
+		// 格式化数字为人类可读格式，如 "1,234"
+		"formatNumber": func(b int64) string {
+			return humanize.Comma(b)
 		},
 		"formatTime": func(t time.Time) string {
 			return t.Format("15:04:05")

@@ -81,16 +81,16 @@
                         {{ .Date | formatDate }}
                     </td>
                     <td class="p-4 text-right font-mono text-white text-lg font-bold">
-                        {{ .QueryCount }}
+                        {{ .QueryCount | formatNumber }}
                     </td>
                     <td class="p-4 text-right">
                         <div class="inline-block px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400">
                             {{ if gt .DailyGrowth 0 }}
-                                增长：{{ .DailyGrowth }}
+                                增长：{{ .DailyGrowth | formatNumber }}
                             {{ else if lt .DailyGrowth 0 }}
-                                减少：{{ .DailyGrowth }}
+                                减少：{{ .DailyGrowth | formatNumber }}
                             {{ else }}
-                                正常：{{ .DailyGrowth }}
+                                正常：{{ .DailyGrowth | formatNumber }}
                             {{ end }}
                         </div>
                     </td>

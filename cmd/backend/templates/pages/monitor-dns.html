@@ -124,13 +124,13 @@
                         {{ .Date | formatDate }}
                     </td>
                     <td class="p-4 text-right font-mono text-white">
-                        {{ .Request }}
+                        {{ .Request | formatNumber }}
                     </td>
                     <td class="p-4 text-right font-mono text-emerald-500">
-                        {{ .Hit }}
+                        {{ .Hit | formatNumber }}
                     </td>
                     <td class="p-4 text-right font-mono text-amber-500">
-                        {{ .Miss }}
+                        {{ .Miss | formatNumber }}
                     </td>
                 </tr>
                 {{ else }}
