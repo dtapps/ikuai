@@ -1,6 +1,7 @@
 package sys_env
 
 import (
+	"cmp"
 	"fmt"
 	"os"
 )
@@ -26,10 +27,7 @@ var GvaEnv *Env
 func init() {
 	// 内部辅助函数：查不到就返回默认值
 	getVal := func(key string, defaultVal string) string {
-		if val := os.Getenv(key); val != "" {
-			return val
-		}
-		return defaultVal
+		return cmp.Or(os.Getenv(key), defaultVal)
 	}
 
 	// 设置变量

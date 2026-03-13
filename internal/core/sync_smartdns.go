@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -111,15 +112,17 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 			if err != nil {
 				return err
 			}
-			continue
-		}
-
-		// 更新
-		err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
-			SetQueryCount(item.QueryCount).
-			Exec(ctx)
-		if err != nil {
-			return err
+		} else {
+			// 更新
+			if cmp.Compare(first.QueryCount, item.QueryCount) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
+				SetQueryCount(item.QueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 
 	}

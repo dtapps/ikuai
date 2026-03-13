@@ -1,6 +1,7 @@
 package core
 
 import (
+	"cmp"
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/dnsdnscache"
@@ -13,6 +14,8 @@ import (
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 	"log/slog"
+	"strconv"
+	"strings"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
@@ -671,15 +674,17 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			if err != nil {
 				return err
 			}
-			continue
-		}
-
-		// 更新
-		err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
-			SetConnNum(item.ConnNum).
-			Exec(ctx)
-		if err != nil {
-			return err
+		} else {
+			// 更新
+			if cmp.Compare(first.ConnNum, item.ConnNum) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
+				SetConnNum(item.ConnNum).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 	}
 
@@ -704,15 +709,17 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			if err != nil {
 				return err
 			}
-			continue
-		}
-
-		// 更新
-		err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
-			SetOnTerminal(item.OnTerminal).
-			Exec(ctx)
-		if err != nil {
-			return err
+		} else {
+			// 更新
+			if cmp.Compare(first.OnTerminal, item.OnTerminal) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
+				SetOnTerminal(item.OnTerminal).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 	}
 
@@ -721,6 +728,34 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 // 监控中心 行为洞察 协议列表
 func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+
+	var buildSig = func(
+		appname string, proto1Name string, proto2Name string,
+		connCnt int64, totalUp int64, lastRawUp int64, totalDown int64, lastRawDown int64, total int64, lastRawTotal int64,
+	) string {
+		var b strings.Builder
+		b.Grow(128) // 预分配
+		b.WriteString(appname)
+		b.WriteByte('|')
+		b.WriteString(proto1Name)
+		b.WriteByte('|')
+		b.WriteString(proto2Name)
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(connCnt, 10))
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(totalUp, 10))
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(lastRawUp, 10))
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(totalDown, 10))
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(lastRawDown, 10))
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(total, 10))
+		b.WriteByte('|')
+		b.WriteString(strconv.FormatInt(lastRawTotal, 10))
+		return b.String()
+	}
 
 	// 协议对照
 	protocolMapping, err := ikuaiClient.GetProtocolMapping(ctx)
@@ -820,6 +855,35 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 		newTotalDown := first.TotalDown + deltaDown
 		newTotal := newTotalUp + newTotalDown
 
+		if cmp.Compare(
+			buildSig(
+				first.Appname,
+				first.Proto1Name,
+				first.Proto2Name,
+				first.ConnCnt,
+				first.TotalUp,
+				first.LastRawUp,
+				first.TotalDown,
+				first.LastRawDown,
+				newTotal,
+				currRawTotal,
+			),
+			buildSig(
+				appname,
+				proto1Name,
+				proto2Name,
+				item.ConnCnt,
+				newTotalUp,
+				currRawUp,
+				newTotalDown,
+				currRawDown,
+				newTotal,
+				currRawTotal,
+			),
+		) == 0 {
+			continue
+		}
+
 		// 更新
 		err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
 			SetAppname(appname).
@@ -877,6 +941,9 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				}
 			} else {
 				// 更新
+				if cmp.Compare(first.Hit, item.Hit) == 0 && cmp.Compare(first.Miss, item.Miss) == 0 && cmp.Compare(first.Request, item.Request) == 0 {
+					continue
+				}
 				err = global.GvaEntDb.DnsDnsCacheTotal.UpdateOne(first).
 					SetHit(item.Hit).
 					SetMiss(item.Miss).
@@ -913,6 +980,9 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				}
 			} else {
 				// 更新
+				if cmp.Compare(first.Hit, item.Hit) == 0 && cmp.Compare(first.Miss, item.Miss) == 0 && cmp.Compare(first.Request, item.Request) == 0 {
+					continue
+				}
 				err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
 					SetHit(item.Hit).
 					SetMiss(item.Miss).
