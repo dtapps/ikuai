@@ -85,6 +85,11 @@
       element: '#captcha-element',
       success: async function (captchaVerifyParam) {
         console.log("success", captchaVerifyParam);
+        if (!captchaVerifyParam) {
+          console.error("captchaVerifyParam 为空");
+          return;
+        }
+        
         try {
           const response = await fetch('/captcha', {
             method: 'POST',
@@ -98,8 +103,11 @@
             credentials: 'include'
           });
 
-          const verify_code = response.headers.get('X-Captcha-Verify-Code')
-          console.log("verify_code", verify_code);
+          console.log("请求状态:", response.status);
+          console.log("所有响应头:", [...response.headers.entries()]);
+
+          const verify_code = response.headers.get('x-captcha-verify-code');
+          console.log("x-captcha-verify-code:", verify_code);
           // if (verify_code === 'T001') {
           //   alert('验证码验证通过！');
           // } else {
@@ -109,9 +117,6 @@
           if (response.ok) {
             console.log("核销成功，正在刷新页面...");
             window.location.reload();
-          } else {
-            const verifyCode = response.headers.get('X-Captcha-Verify-Code');
-            console.error("验证失败，状态码:", verifyCode);
           }
           if (captcha) {
             captcha.refresh();
