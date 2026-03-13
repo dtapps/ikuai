@@ -100,7 +100,7 @@ func main() {
 	jobOptions := []gocron.JobOption{
 		gocron.WithSingletonMode(gocron.LimitModeReschedule),
 	}
-	if !sys_env.GvaEnv.TASK_RUN_IMMEDIATELY {
+	if sys_env.GvaEnv.TASK_RUN_IMMEDIATELY {
 		jobOptions = append(
 			jobOptions,
 			gocron.WithStartAt(gocron.WithStartImmediately()),
