@@ -104,15 +104,13 @@ func (c *IKuaiClient) getCookieURL() *url.URL {
 // checkLoginStatus 轻量验证登录态
 func (c *IKuaiClient) checkLoginStatus(ctx context.Context) (bool, error) {
 
-	var result struct {
-		Code int `json:"code"`
-	}
+	var result APIResponse
 
 	// 请求
 	resp, err := c.R().
 		SetBody(CommonRequest{
 			Action:   "show",
-			FuncName: "hardwareinfo",
+			FuncName: "upgrade",
 			Param: map[string]any{
 				"TYPE": "data",
 			},
