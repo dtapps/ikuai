@@ -77,6 +77,20 @@ func (_c *SmartDnsDnsQueryCreate) SetNillableQueryCount(v *int64) *SmartDnsDnsQu
 	return _c
 }
 
+// SetDailyGrowth sets the "daily_growth" field.
+func (_c *SmartDnsDnsQueryCreate) SetDailyGrowth(v int64) *SmartDnsDnsQueryCreate {
+	_c.mutation.SetDailyGrowth(v)
+	return _c
+}
+
+// SetNillableDailyGrowth sets the "daily_growth" field if the given value is not nil.
+func (_c *SmartDnsDnsQueryCreate) SetNillableDailyGrowth(v *int64) *SmartDnsDnsQueryCreate {
+	if v != nil {
+		_c.SetDailyGrowth(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SmartDnsDnsQueryCreate) SetID(v uint64) *SmartDnsDnsQueryCreate {
 	_c.mutation.SetID(v)
@@ -134,6 +148,10 @@ func (_c *SmartDnsDnsQueryCreate) defaults() {
 	if _, ok := _c.mutation.QueryCount(); !ok {
 		v := smartdnsdnsquery.DefaultQueryCount
 		_c.mutation.SetQueryCount(v)
+	}
+	if _, ok := _c.mutation.DailyGrowth(); !ok {
+		v := smartdnsdnsquery.DefaultDailyGrowth
+		_c.mutation.SetDailyGrowth(v)
 	}
 }
 
@@ -212,6 +230,10 @@ func (_c *SmartDnsDnsQueryCreate) createSpec() (*SmartDnsDnsQuery, *sqlgraph.Cre
 	if value, ok := _c.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64, value)
 		_node.QueryCount = value
+	}
+	if value, ok := _c.mutation.DailyGrowth(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
+		_node.DailyGrowth = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -318,6 +340,30 @@ func (u *SmartDnsDnsQueryUpsert) ClearQueryCount() *SmartDnsDnsQueryUpsert {
 	return u
 }
 
+// SetDailyGrowth sets the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsert) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpsert {
+	u.Set(smartdnsdnsquery.FieldDailyGrowth, v)
+	return u
+}
+
+// UpdateDailyGrowth sets the "daily_growth" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsert) UpdateDailyGrowth() *SmartDnsDnsQueryUpsert {
+	u.SetExcluded(smartdnsdnsquery.FieldDailyGrowth)
+	return u
+}
+
+// AddDailyGrowth adds v to the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsert) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpsert {
+	u.Add(smartdnsdnsquery.FieldDailyGrowth, v)
+	return u
+}
+
+// ClearDailyGrowth clears the value of the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsert) ClearDailyGrowth() *SmartDnsDnsQueryUpsert {
+	u.SetNull(smartdnsdnsquery.FieldDailyGrowth)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -414,6 +460,34 @@ func (u *SmartDnsDnsQueryUpsertOne) UpdateQueryCount() *SmartDnsDnsQueryUpsertOn
 func (u *SmartDnsDnsQueryUpsertOne) ClearQueryCount() *SmartDnsDnsQueryUpsertOne {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.ClearQueryCount()
+	})
+}
+
+// SetDailyGrowth sets the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsertOne) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.SetDailyGrowth(v)
+	})
+}
+
+// AddDailyGrowth adds v to the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsertOne) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.AddDailyGrowth(v)
+	})
+}
+
+// UpdateDailyGrowth sets the "daily_growth" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsertOne) UpdateDailyGrowth() *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.UpdateDailyGrowth()
+	})
+}
+
+// ClearDailyGrowth clears the value of the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsertOne) ClearDailyGrowth() *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.ClearDailyGrowth()
 	})
 }
 
@@ -679,6 +753,34 @@ func (u *SmartDnsDnsQueryUpsertBulk) UpdateQueryCount() *SmartDnsDnsQueryUpsertB
 func (u *SmartDnsDnsQueryUpsertBulk) ClearQueryCount() *SmartDnsDnsQueryUpsertBulk {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.ClearQueryCount()
+	})
+}
+
+// SetDailyGrowth sets the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsertBulk) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.SetDailyGrowth(v)
+	})
+}
+
+// AddDailyGrowth adds v to the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsertBulk) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.AddDailyGrowth(v)
+	})
+}
+
+// UpdateDailyGrowth sets the "daily_growth" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsertBulk) UpdateDailyGrowth() *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.UpdateDailyGrowth()
+	})
+}
+
+// ClearDailyGrowth clears the value of the "daily_growth" field.
+func (u *SmartDnsDnsQueryUpsertBulk) ClearDailyGrowth() *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.ClearDailyGrowth()
 	})
 }
 

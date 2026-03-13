@@ -80,6 +80,11 @@ func QueryCount(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCount, v))
 }
 
+// DailyGrowth applies equality check predicate on the "daily_growth" field. It's identical to DailyGrowthEQ.
+func DailyGrowth(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldDailyGrowth, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldCreatedAt, v))
@@ -268,6 +273,56 @@ func QueryCountIsNil() predicate.SmartDnsDnsQuery {
 // QueryCountNotNil applies the NotNil predicate on the "query_count" field.
 func QueryCountNotNil() predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCount))
+}
+
+// DailyGrowthEQ applies the EQ predicate on the "daily_growth" field.
+func DailyGrowthEQ(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldDailyGrowth, v))
+}
+
+// DailyGrowthNEQ applies the NEQ predicate on the "daily_growth" field.
+func DailyGrowthNEQ(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNEQ(FieldDailyGrowth, v))
+}
+
+// DailyGrowthIn applies the In predicate on the "daily_growth" field.
+func DailyGrowthIn(vs ...int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldIn(FieldDailyGrowth, vs...))
+}
+
+// DailyGrowthNotIn applies the NotIn predicate on the "daily_growth" field.
+func DailyGrowthNotIn(vs ...int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNotIn(FieldDailyGrowth, vs...))
+}
+
+// DailyGrowthGT applies the GT predicate on the "daily_growth" field.
+func DailyGrowthGT(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldGT(FieldDailyGrowth, v))
+}
+
+// DailyGrowthGTE applies the GTE predicate on the "daily_growth" field.
+func DailyGrowthGTE(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldGTE(FieldDailyGrowth, v))
+}
+
+// DailyGrowthLT applies the LT predicate on the "daily_growth" field.
+func DailyGrowthLT(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldLT(FieldDailyGrowth, v))
+}
+
+// DailyGrowthLTE applies the LTE predicate on the "daily_growth" field.
+func DailyGrowthLTE(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldDailyGrowth, v))
+}
+
+// DailyGrowthIsNil applies the IsNil predicate on the "daily_growth" field.
+func DailyGrowthIsNil() predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldDailyGrowth))
+}
+
+// DailyGrowthNotNil applies the NotNil predicate on the "daily_growth" field.
+func DailyGrowthNotNil() predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldDailyGrowth))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

@@ -24,6 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldQueryCount holds the string denoting the query_count field in the database.
 	FieldQueryCount = "query_count"
+	// FieldDailyGrowth holds the string denoting the daily_growth field in the database.
+	FieldDailyGrowth = "daily_growth"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the smartdnsdnsquery in the database.
@@ -45,6 +47,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldQueryCount,
+	FieldDailyGrowth,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -68,6 +71,8 @@ var (
 	AccountIDValidator func(uint64) error
 	// DefaultQueryCount holds the default value on creation for the "query_count" field.
 	DefaultQueryCount int64
+	// DefaultDailyGrowth holds the default value on creation for the "daily_growth" field.
+	DefaultDailyGrowth int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -103,6 +108,11 @@ func ByDate(opts ...sql.OrderTermOption) OrderOption {
 // ByQueryCount orders the results by the query_count field.
 func ByQueryCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldQueryCount, opts...).ToFunc()
+}
+
+// ByDailyGrowth orders the results by the daily_growth field.
+func ByDailyGrowth(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDailyGrowth, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

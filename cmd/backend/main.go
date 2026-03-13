@@ -97,6 +97,16 @@ func main() {
 	// 启动 GoCron 调度器
 	initialize.StartGoCron(ctx, global.GvaGocronSlog)
 
+	jobOptions := []gocron.JobOption{
+		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+	}
+	if !sys_env.GvaEnv.TASK_RUN_IMMEDIATELY {
+		jobOptions = append(
+			jobOptions,
+			gocron.WithStartAt(gocron.WithStartImmediately()),
+		)
+	}
+
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(15*time.Minute),
 		gocron.NewTask(func() {
@@ -107,8 +117,7 @@ func main() {
 				)
 			}
 		}),
-		gocron.WithStartAt(gocron.WithStartImmediately()),
-		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+		jobOptions...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -121,8 +130,7 @@ func main() {
 				)
 			}
 		}),
-		gocron.WithStartAt(gocron.WithStartImmediately()),
-		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+		jobOptions...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -135,8 +143,7 @@ func main() {
 				)
 			}
 		}),
-		gocron.WithStartAt(gocron.WithStartImmediately()),
-		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+		jobOptions...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -149,8 +156,7 @@ func main() {
 				)
 			}
 		}),
-		gocron.WithStartAt(gocron.WithStartImmediately()),
-		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+		jobOptions...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -163,8 +169,7 @@ func main() {
 				)
 			}
 		}),
-		gocron.WithStartAt(gocron.WithStartImmediately()),
-		gocron.WithSingletonMode(gocron.LimitModeReschedule),
+		jobOptions...,
 	)
 
 	// 等待中断信号进行优雅关闭

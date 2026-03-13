@@ -272,6 +272,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期"},
 		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
+		{Name: "daily_growth", Type: field.TypeInt64, Nullable: true, Comment: "日增长量（相比前一天的 query_count 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.
@@ -283,7 +284,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_dns_query_smart_dns_account_dns_queries",
-				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[5]},
+				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[6]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

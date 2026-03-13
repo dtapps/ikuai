@@ -70,6 +70,33 @@ func (_u *SmartDnsDnsQueryUpdate) ClearQueryCount() *SmartDnsDnsQueryUpdate {
 	return _u
 }
 
+// SetDailyGrowth sets the "daily_growth" field.
+func (_u *SmartDnsDnsQueryUpdate) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpdate {
+	_u.mutation.ResetDailyGrowth()
+	_u.mutation.SetDailyGrowth(v)
+	return _u
+}
+
+// SetNillableDailyGrowth sets the "daily_growth" field if the given value is not nil.
+func (_u *SmartDnsDnsQueryUpdate) SetNillableDailyGrowth(v *int64) *SmartDnsDnsQueryUpdate {
+	if v != nil {
+		_u.SetDailyGrowth(*v)
+	}
+	return _u
+}
+
+// AddDailyGrowth adds value to the "daily_growth" field.
+func (_u *SmartDnsDnsQueryUpdate) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpdate {
+	_u.mutation.AddDailyGrowth(v)
+	return _u
+}
+
+// ClearDailyGrowth clears the value of the "daily_growth" field.
+func (_u *SmartDnsDnsQueryUpdate) ClearDailyGrowth() *SmartDnsDnsQueryUpdate {
+	_u.mutation.ClearDailyGrowth()
+	return _u
+}
+
 // Mutation returns the SmartDnsDnsQueryMutation object of the builder.
 func (_u *SmartDnsDnsQueryUpdate) Mutation() *SmartDnsDnsQueryMutation {
 	return _u.mutation
@@ -152,6 +179,15 @@ func (_u *SmartDnsDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.QueryCountCleared() {
 		_spec.ClearField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.DailyGrowth(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedDailyGrowth(); ok {
+		_spec.AddField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
+	}
+	if _u.mutation.DailyGrowthCleared() {
+		_spec.ClearField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -212,6 +248,33 @@ func (_u *SmartDnsDnsQueryUpdateOne) AddQueryCount(v int64) *SmartDnsDnsQueryUpd
 // ClearQueryCount clears the value of the "query_count" field.
 func (_u *SmartDnsDnsQueryUpdateOne) ClearQueryCount() *SmartDnsDnsQueryUpdateOne {
 	_u.mutation.ClearQueryCount()
+	return _u
+}
+
+// SetDailyGrowth sets the "daily_growth" field.
+func (_u *SmartDnsDnsQueryUpdateOne) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.ResetDailyGrowth()
+	_u.mutation.SetDailyGrowth(v)
+	return _u
+}
+
+// SetNillableDailyGrowth sets the "daily_growth" field if the given value is not nil.
+func (_u *SmartDnsDnsQueryUpdateOne) SetNillableDailyGrowth(v *int64) *SmartDnsDnsQueryUpdateOne {
+	if v != nil {
+		_u.SetDailyGrowth(*v)
+	}
+	return _u
+}
+
+// AddDailyGrowth adds value to the "daily_growth" field.
+func (_u *SmartDnsDnsQueryUpdateOne) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.AddDailyGrowth(v)
+	return _u
+}
+
+// ClearDailyGrowth clears the value of the "daily_growth" field.
+func (_u *SmartDnsDnsQueryUpdateOne) ClearDailyGrowth() *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.ClearDailyGrowth()
 	return _u
 }
 
@@ -326,6 +389,15 @@ func (_u *SmartDnsDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *SmartD
 	}
 	if _u.mutation.QueryCountCleared() {
 		_spec.ClearField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.DailyGrowth(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedDailyGrowth(); ok {
+		_spec.AddField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
+	}
+	if _u.mutation.DailyGrowthCleared() {
+		_spec.ClearField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SmartDnsDnsQuery{config: _u.config}

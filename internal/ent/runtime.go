@@ -407,6 +407,10 @@ func init() {
 	smartdnsdnsqueryDescQueryCount := smartdnsdnsqueryFields[3].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsdnsquery.DefaultQueryCount = smartdnsdnsqueryDescQueryCount.Default.(int64)
+	// smartdnsdnsqueryDescDailyGrowth is the schema descriptor for daily_growth field.
+	smartdnsdnsqueryDescDailyGrowth := smartdnsdnsqueryFields[4].Descriptor()
+	// smartdnsdnsquery.DefaultDailyGrowth holds the default value on creation for the daily_growth field.
+	smartdnsdnsquery.DefaultDailyGrowth = smartdnsdnsqueryDescDailyGrowth.Default.(int64)
 	// smartdnsdnsqueryDescID is the schema descriptor for id field.
 	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
 	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.

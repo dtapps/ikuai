@@ -84,9 +84,14 @@
                         {{ .QueryCount }}
                     </td>
                     <td class="p-4 text-right">
-                        {{/* 简单的状态点 */}}
                         <div class="inline-block px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400">
-                            Normal
+                            {{ if gt .DailyGrowth 0 }}
+                                增长：{{ .DailyGrowth }}
+                            {{ else if lt .DailyGrowth 0 }}
+                                减少：{{ .DailyGrowth }}
+                            {{ else }}
+                                正常：{{ .DailyGrowth }}
+                            {{ end }}
                         </div>
                     </td>
                 </tr>

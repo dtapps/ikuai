@@ -29,6 +29,8 @@ type SmartDnsDnsQuery struct {
 	Date time.Time `json:"date,omitempty"`
 	// 查询次数
 	QueryCount int64 `json:"query_count,omitempty"`
+	// 日增长量（相比前一天的 query_count 变化，可为负）
+	DailyGrowth int64 `json:"daily_growth,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SmartDnsDnsQueryQuery when eager-loading is set.
 	Edges        SmartDnsDnsQueryEdges `json:"edges"`
@@ -60,7 +62,7 @@ func (*SmartDnsDnsQuery) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldQueryCount:
+		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldQueryCount, smartdnsdnsquery.FieldDailyGrowth:
 			values[i] = new(sql.NullInt64)
 		case smartdnsdnsquery.FieldCreatedAt, smartdnsdnsquery.FieldUpdatedAt, smartdnsdnsquery.FieldDate:
 			values[i] = new(sql.NullTime)
@@ -114,6 +116,12 @@ func (_m *SmartDnsDnsQuery) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field query_count", values[i])
 			} else if value.Valid {
 				_m.QueryCount = value.Int64
+			}
+		case smartdnsdnsquery.FieldDailyGrowth:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field daily_growth", values[i])
+			} else if value.Valid {
+				_m.DailyGrowth = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -170,6 +178,9 @@ func (_m *SmartDnsDnsQuery) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("query_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.QueryCount))
+	builder.WriteString(", ")
+	builder.WriteString("daily_growth=")
+	builder.WriteString(fmt.Sprintf("%v", _m.DailyGrowth))
 	builder.WriteByte(')')
 	return builder.String()
 }

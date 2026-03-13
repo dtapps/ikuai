@@ -93,9 +93,23 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 	}
 	for _, item := range dailyQueryCount.DailyQueryCount {
 
+		// 日期
 		day := gotime.SetCurrentParse(item.Day).Time
 
-		// 查询
+		// 查前一天记录，计算增长
+		prevDay := day.AddDate(0, 0, -1)
+		prev, err := account.QueryDNSQueries().
+			Where(smartdnsdnsquery.DateEQ(prevDay)).
+			Select(smartdnsdnsquery.FieldQueryCount).
+			First(ctx)
+
+		var prevCount int64 = 0
+		if err == nil {
+			prevCount = prev.QueryCount
+		}
+		growth := item.QueryCount - prevCount
+
+		// 查询当天记录
 		first, err := account.QueryDNSQueries().
 			Where(smartdnsdnsquery.DateEQ(day)).
 			First(ctx)
@@ -103,22 +117,24 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 			if !ent.IsNotFound(err) {
 				return err
 			}
-			// 创建
+			// 创建当天记录
 			err = global.GvaEntDb.SmartDnsDnsQuery.Create().
 				SetAccountID(account.ID).
 				SetDate(day).
 				SetQueryCount(item.QueryCount).
+				SetDailyGrowth(growth).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
 		} else {
-			// 更新
-			if cmp.Compare(first.QueryCount, item.QueryCount) == 0 {
+			// 更新当天记录
+			if cmp.Compare(first.QueryCount, item.QueryCount) == 0 && cmp.Compare(first.DailyGrowth, growth) == 0 {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
 				SetQueryCount(item.QueryCount).
+				SetDailyGrowth(growth).
 				Exec(ctx)
 			if err != nil {
 				return err

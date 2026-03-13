@@ -54,6 +54,12 @@ func (SmartDnsDnsQuery) Fields() []ent.Field {
 			Optional().
 			Default(0).
 			Comment("查询次数"),
+
+		field.Int64("daily_growth").
+			Optional().
+			Default(0).
+			Comment("日增长量（相比前一天的 query_count 变化，可为负）").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

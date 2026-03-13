@@ -14,6 +14,9 @@ type Env struct {
 	// 服务地址
 	SERVER_ADDR string `json:"server_addr" env:"SERVER_ADDR"`
 
+	// 任务立刻执行
+	TASK_RUN_IMMEDIATELY bool `json:"task_run_immediately" env:"TASK_RUN_IMMEDIATELY"`
+
 	// ESA 身份
 	ESA_IDENTITY string `json:"esa_identity" env:"ESA_IDENTITY"`
 	// ESA 场景ID
@@ -36,8 +39,10 @@ func init() {
 
 	GvaEnv.SERVER_ADDR = getVal("SERVER_ADDR", "0.0.0.0:8080")
 
+	GvaEnv.TASK_RUN_IMMEDIATELY = getVal("TASK_RUN_IMMEDIATELY", "true") == "true"
+
 	GvaEnv.ESA_IDENTITY = getVal("ESA_IDENTITY", "")
 	GvaEnv.ESA_SCENE_ID = getVal("ESA_SCENE_ID", "")
 
-	fmt.Println("sys_env:", GvaEnv)
+	fmt.Printf("sys_env:%+v\n", GvaEnv)
 }
