@@ -31,6 +31,7 @@
     </div>
 
     {{/* 多账号切换栏 */}}
+    {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/dns?account_id=0" hx-target="#main-content" hx-select="#dns-content"
@@ -43,7 +44,6 @@
         <div class="w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
-        {{if gt (len $accounts) 1}}
         {{range $accounts}}
         <button hx-get="/monitor/dns?account_id={{.ID}}" hx-target="#dns-content" hx-select="#dns-content"
             hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
@@ -58,8 +58,8 @@
             </span>
         </button>
         {{end}}
-        {{end}}
     </div>
+    {{end}}
 
     {{/* 顶部统计卡片 */}}
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">

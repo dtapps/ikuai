@@ -24,6 +24,7 @@
     </div>
 
     {{/* 多账号切换栏 */}}
+    {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/apps?account_id=0" hx-target="#main-content" hx-select="#monitor-content"
@@ -36,7 +37,6 @@
         <div class="w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
-        {{if gt (len $accounts) 1}}
         {{range $accounts}}
         <button hx-get="/monitor/apps?account_id={{.ID}}" hx-target="#monitor-content" hx-select="#monitor-content"
             hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
@@ -51,13 +51,13 @@
             </span>
         </button>
         {{end}}
-        {{end}}
     </div>
+    {{end}}
 
     {{/* 全部应用协议表格 */}}
     <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl" id="table-container"
         hx-get="/monitor/apps?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 5s"
-        hx-target="#data-content" hx-select="#data-content" hx-swap="outerHTML">
+        hx-target="#data-content" hx-select="#data-content" hx-ext="morph" hx-swap="morph:outerHTML">
 
         <table class="w-full text-left border-collapse" id="data-content">
             <thead class="bg-slate-800/80 border-b border-slate-700">
@@ -87,32 +87,44 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{range $apps}}
-                <tr class="hover:bg-sky-500/5 transition-colors group" data-id="{{.ID}}"
-                    data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}"
-                    data-appid="{{.Appid}}" data-proto1_id="{{.Proto1ID}}" data-proto2_id="{{.Proto2ID}}">
-                    <td class="p-4 w-[280px] group">
-                        <div
-                            class="font-bold text-slate-300 group-hover:text-sky-400 transition-colors leading-none mb-1.5">
-                            {{.Proto1Name}}/{{.Proto2Name}}
-                        </div>
-
-                        <div class="flex items-center gap-2 font-mono uppercase tracking-tighter">
-                            <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
-                                {{.Appname}}
-                            </span>
-
-                            <span class="text-[10px] text-slate-500 opacity-50">•</span>
-
+                <tr class="hover:bg-sky-500/5 transition-colors group" id="row-{{.AccountID}}-{{.Appid}}"
+                    data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}"
+                    data-account_id="{{.AccountID}}" data-appid="{{.Appid}}" data-proto1_id="{{.Proto1ID}}"
+                    data-proto2_id="{{.Proto2ID}}">
+                    <td class="p-4 w-[340px] group">
+                        <div class="flex items-center gap-3">
+                            {{/* 图标容器 */}}
                             <div
-                                class="flex items-center gap-1.5 text-[10px] text-slate-700 opacity-40 group-hover:opacity-80 transition-opacity">
-                                <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
-                                    {{.CreatedAt | formatDate}}
-                                </span>
-                                <span
-                                    class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
-                                <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
-                                    {{.UpdatedAt | diffForHumans}}
-                                </span>
+                                class="flex-shrink-0 w-10 h-10 rounded-xl bg-slate-800/50 border border-slate-700/50 overflow-hidden flex items-center justify-center p-1.5 group-hover:border-sky-500/30 transition-all">
+                                <img src="/icons/{{.Appid}}.png" alt="{{.Appname}}"
+                                    class="w-full h-full object-contain" decoding="async" loading="lazy" />
+                            </div>
+
+                            {{/* 文字内容区 */}}
+                            <div class="flex-1 min-w-0">
+                                {{/* 第一行：协议名称 */}}
+                                <div
+                                    class="font-bold text-slate-300 group-hover:text-sky-400 transition-colors leading-none mb-1.5 truncate">
+                                    {{.Proto1Name}}/{{.Proto2Name}}
+                                </div>
+
+                                {{/* 第二行：应用名 + 时间信息 */}}
+                                <div class="flex items-center gap-2 font-mono tracking-tighter whitespace-nowrap">
+                                    {{/* 应用名 */}}
+                                    <span class="text-[10px] text-slate-500 truncate max-w-[80px] leading-none">
+                                        {{.Appname}}
+                                    </span>
+
+                                    <span class="text-[10px] text-slate-500 opacity-30">•</span>
+
+                                    {{/* 时间信息容器 */}}
+                                    <div
+                                        class="flex items-center gap-1.5 text-[10px] text-slate-600 opacity-60 group-hover:opacity-100 transition-opacity">
+                                        <span>{{.CreatedAt | formatDate}}</span>
+                                        <span class="opacity-30">/</span>
+                                        <span class="text-sky-500/80">{{.UpdatedAt | diffForHumans}}</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </td>

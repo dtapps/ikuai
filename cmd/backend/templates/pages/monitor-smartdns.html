@@ -30,6 +30,7 @@
     </div>
 
     {{/* 多账号切换栏 */}}
+    {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/smartdns?account_id=0" hx-target="#main-content" hx-select="#smartdns-content"
@@ -42,7 +43,6 @@
         <div class="w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
-        {{if gt (len $accounts) 1}}
         {{range $accounts}}
         <button hx-get="/monitor/smartdns?account_id={{.ID}}" hx-target="#smartdns-content"
             hx-select="#smartdns-content" hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
@@ -57,8 +57,8 @@
             </span>
         </button>
         {{end}}
-        {{end}}
     </div>
+    {{end}}
 
     {{/* 历史列表 */}}
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
