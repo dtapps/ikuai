@@ -265,6 +265,33 @@ var (
 		Columns:    SmartDNSAccountColumns,
 		PrimaryKey: []*schema.Column{SmartDNSAccountColumns[0]},
 	}
+	// SmartDNSClientTopColumns holds the columns for the "smart_dns_client_top" table.
+	SmartDNSClientTopColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
+		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
+		{Name: "last_query_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
+		{Name: "timestamp_start", Type: field.TypeTime, Nullable: true, Comment: "开始时间"},
+		{Name: "timestamp_end", Type: field.TypeTime, Nullable: true, Comment: "结束时间"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// SmartDNSClientTopTable holds the schema information for the "smart_dns_client_top" table.
+	SmartDNSClientTopTable = &schema.Table{
+		Name:       "smart_dns_client_top",
+		Comment:    "SmartDNS 客户端Top",
+		Columns:    SmartDNSClientTopColumns,
+		PrimaryKey: []*schema.Column{SmartDNSClientTopColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "smart_dns_client_top_smart_dns_account_client_tops",
+				Columns:    []*schema.Column{SmartDNSClientTopColumns[8]},
+				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// SmartDNSDNSQueryColumns holds the columns for the "smart_dns_dns_query" table.
 	SmartDNSDNSQueryColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -272,7 +299,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期"},
 		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
-		{Name: "lastquery_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
+		{Name: "last_query_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
 		{Name: "daily_growth", Type: field.TypeInt64, Nullable: true, Comment: "日增长量（相比前一天的 query_count 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -291,6 +318,33 @@ var (
 			},
 		},
 	}
+	// SmartDNSDomainTopColumns holds the columns for the "smart_dns_domain_top" table.
+	SmartDNSDomainTopColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "domain", Type: field.TypeString, Comment: "域名"},
+		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
+		{Name: "last_query_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
+		{Name: "timestamp_start", Type: field.TypeTime, Nullable: true, Comment: "开始时间"},
+		{Name: "timestamp_end", Type: field.TypeTime, Nullable: true, Comment: "结束时间"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// SmartDNSDomainTopTable holds the schema information for the "smart_dns_domain_top" table.
+	SmartDNSDomainTopTable = &schema.Table{
+		Name:       "smart_dns_domain_top",
+		Comment:    "SmartDNS 域名Top",
+		Columns:    SmartDNSDomainTopColumns,
+		PrimaryKey: []*schema.Column{SmartDNSDomainTopColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "smart_dns_domain_top_smart_dns_account_domain_tops",
+				Columns:    []*schema.Column{SmartDNSDomainTopColumns[8]},
+				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountTable,
@@ -303,7 +357,9 @@ var (
 		MonitorSystemConnNumTable,
 		MonitorSystemOnTerminalTable,
 		SmartDNSAccountTable,
+		SmartDNSClientTopTable,
 		SmartDNSDNSQueryTable,
+		SmartDNSDomainTopTable,
 	}
 )
 
@@ -346,8 +402,16 @@ func init() {
 	SmartDNSAccountTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_account",
 	}
+	SmartDNSClientTopTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
+	SmartDNSClientTopTable.Annotation = &entsql.Annotation{
+		Table: "smart_dns_client_top",
+	}
 	SmartDNSDNSQueryTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
 	SmartDNSDNSQueryTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_dns_query",
+	}
+	SmartDNSDomainTopTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
+	SmartDNSDomainTopTable.Annotation = &entsql.Annotation{
+		Table: "smart_dns_domain_top",
 	}
 }

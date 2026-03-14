@@ -39,10 +39,16 @@ type SmartDnsAccount struct {
 type SmartDnsAccountEdges struct {
 	// 关联的DNS查询
 	DNSQueries []*SmartDnsDnsQuery `json:"dns_queries,omitempty"`
+	// 关联的客户端Top
+	ClientTops []*SmartDnsClientTop `json:"client_tops,omitempty"`
+	// 关联的域名Top
+	DomainTops []*SmartDnsDomainTop `json:"domain_tops,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes     [1]bool
+	loadedTypes     [3]bool
 	namedDNSQueries map[string][]*SmartDnsDnsQuery
+	namedClientTops map[string][]*SmartDnsClientTop
+	namedDomainTops map[string][]*SmartDnsDomainTop
 }
 
 // DNSQueriesOrErr returns the DNSQueries value or an error if the edge
@@ -52,6 +58,24 @@ func (e SmartDnsAccountEdges) DNSQueriesOrErr() ([]*SmartDnsDnsQuery, error) {
 		return e.DNSQueries, nil
 	}
 	return nil, &NotLoadedError{edge: "dns_queries"}
+}
+
+// ClientTopsOrErr returns the ClientTops value or an error if the edge
+// was not loaded in eager-loading.
+func (e SmartDnsAccountEdges) ClientTopsOrErr() ([]*SmartDnsClientTop, error) {
+	if e.loadedTypes[1] {
+		return e.ClientTops, nil
+	}
+	return nil, &NotLoadedError{edge: "client_tops"}
+}
+
+// DomainTopsOrErr returns the DomainTops value or an error if the edge
+// was not loaded in eager-loading.
+func (e SmartDnsAccountEdges) DomainTopsOrErr() ([]*SmartDnsDomainTop, error) {
+	if e.loadedTypes[2] {
+		return e.DomainTops, nil
+	}
+	return nil, &NotLoadedError{edge: "domain_tops"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -140,6 +164,16 @@ func (_m *SmartDnsAccount) QueryDNSQueries() *SmartDnsDnsQueryQuery {
 	return NewSmartDnsAccountClient(_m.config).QueryDNSQueries(_m)
 }
 
+// QueryClientTops queries the "client_tops" edge of the SmartDnsAccount entity.
+func (_m *SmartDnsAccount) QueryClientTops() *SmartDnsClientTopQuery {
+	return NewSmartDnsAccountClient(_m.config).QueryClientTops(_m)
+}
+
+// QueryDomainTops queries the "domain_tops" edge of the SmartDnsAccount entity.
+func (_m *SmartDnsAccount) QueryDomainTops() *SmartDnsDomainTopQuery {
+	return NewSmartDnsAccountClient(_m.config).QueryDomainTops(_m)
+}
+
 // Update returns a builder for updating this SmartDnsAccount.
 // Note that you need to call SmartDnsAccount.Unwrap() before calling this method if this SmartDnsAccount
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -204,6 +238,54 @@ func (_m *SmartDnsAccount) appendNamedDNSQueries(name string, edges ...*SmartDns
 		_m.Edges.namedDNSQueries[name] = []*SmartDnsDnsQuery{}
 	} else {
 		_m.Edges.namedDNSQueries[name] = append(_m.Edges.namedDNSQueries[name], edges...)
+	}
+}
+
+// NamedClientTops returns the ClientTops named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *SmartDnsAccount) NamedClientTops(name string) ([]*SmartDnsClientTop, error) {
+	if _m.Edges.namedClientTops == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedClientTops[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *SmartDnsAccount) appendNamedClientTops(name string, edges ...*SmartDnsClientTop) {
+	if _m.Edges.namedClientTops == nil {
+		_m.Edges.namedClientTops = make(map[string][]*SmartDnsClientTop)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedClientTops[name] = []*SmartDnsClientTop{}
+	} else {
+		_m.Edges.namedClientTops[name] = append(_m.Edges.namedClientTops[name], edges...)
+	}
+}
+
+// NamedDomainTops returns the DomainTops named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *SmartDnsAccount) NamedDomainTops(name string) ([]*SmartDnsDomainTop, error) {
+	if _m.Edges.namedDomainTops == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedDomainTops[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *SmartDnsAccount) appendNamedDomainTops(name string, edges ...*SmartDnsDomainTop) {
+	if _m.Edges.namedDomainTops == nil {
+		_m.Edges.namedDomainTops = make(map[string][]*SmartDnsDomainTop)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedDomainTops[name] = []*SmartDnsDomainTop{}
+	} else {
+		_m.Edges.namedDomainTops[name] = append(_m.Edges.namedDomainTops[name], edges...)
 	}
 }
 

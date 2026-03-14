@@ -319,6 +319,37 @@ func (q *SmartDnsAccountQuery) WhereIfFunc(condition bool, predicateFunc func() 
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
+func (q *SmartDnsClientTopQuery) WhereIf(condition bool, p predicate.SmartDnsClientTop) *SmartDnsClientTopQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *SmartDnsClientTopQuery) WhereIfs(condition bool, p ...predicate.SmartDnsClientTop) *SmartDnsClientTopQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *SmartDnsClientTopQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.SmartDnsClientTop) *SmartDnsClientTopQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
 func (q *SmartDnsDnsQueryQuery) WhereIf(condition bool, p predicate.SmartDnsDnsQuery) *SmartDnsDnsQueryQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
@@ -341,6 +372,37 @@ func (q *SmartDnsDnsQueryQuery) WhereIfs(condition bool, p ...predicate.SmartDns
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
 func (q *SmartDnsDnsQueryQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.SmartDnsDnsQuery) *SmartDnsDnsQueryQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *SmartDnsDomainTopQuery) WhereIf(condition bool, p predicate.SmartDnsDomainTop) *SmartDnsDomainTopQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *SmartDnsDomainTopQuery) WhereIfs(condition bool, p ...predicate.SmartDnsDomainTop) *SmartDnsDomainTopQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *SmartDnsDomainTopQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.SmartDnsDomainTop) *SmartDnsDomainTopQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())

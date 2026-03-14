@@ -13,7 +13,9 @@ import (
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 	"regexp"
 	"strings"
 )
@@ -430,6 +432,38 @@ func (q *SmartDnsAccountQuery) OrderByExpr(expr string) *SmartDnsAccountQuery {
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
+func (q *SmartDnsClientTopQuery) OrderByExpr(expr string) *SmartDnsClientTopQuery {
+	q.log("OrderByExpr: expr=", expr)
+	if expr == "" {
+		return q
+	}
+
+	items, _ := parseSortExpr(expr)
+
+	for _, item := range items {
+		var fields []string
+		for _, f := range item.Fields {
+			// 校验字段是否为该实体的有效列
+			if smartdnsclienttop.ValidColumn(f) {
+				fields = append(fields, f)
+			}
+		}
+
+		if len(fields) > 0 {
+			if item.Direction == orderAsc {
+				q = q.Order(Asc(fields...))
+			} else {
+				q = q.Order(Desc(fields...))
+			}
+		}
+	}
+	return q
+}
+
+// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
+// 表达式格式： "field1,field2 ASC; field3 DESC"
+// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
+// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
 func (q *SmartDnsDnsQueryQuery) OrderByExpr(expr string) *SmartDnsDnsQueryQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
@@ -443,6 +477,38 @@ func (q *SmartDnsDnsQueryQuery) OrderByExpr(expr string) *SmartDnsDnsQueryQuery 
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
 			if smartdnsdnsquery.ValidColumn(f) {
+				fields = append(fields, f)
+			}
+		}
+
+		if len(fields) > 0 {
+			if item.Direction == orderAsc {
+				q = q.Order(Asc(fields...))
+			} else {
+				q = q.Order(Desc(fields...))
+			}
+		}
+	}
+	return q
+}
+
+// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
+// 表达式格式： "field1,field2 ASC; field3 DESC"
+// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
+// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
+func (q *SmartDnsDomainTopQuery) OrderByExpr(expr string) *SmartDnsDomainTopQuery {
+	q.log("OrderByExpr: expr=", expr)
+	if expr == "" {
+		return q
+	}
+
+	items, _ := parseSortExpr(expr)
+
+	for _, item := range items {
+		var fields []string
+		for _, f := range item.Fields {
+			// 校验字段是否为该实体的有效列
+			if smartdnsdomaintop.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}

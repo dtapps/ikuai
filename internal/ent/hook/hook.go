@@ -128,6 +128,18 @@ func (f SmartDnsAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsAccountMutation", m)
 }
 
+// The SmartDnsClientTopFunc type is an adapter to allow the use of ordinary
+// function as SmartDnsClientTop mutator.
+type SmartDnsClientTopFunc func(context.Context, *ent.SmartDnsClientTopMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SmartDnsClientTopFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SmartDnsClientTopMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsClientTopMutation", m)
+}
+
 // The SmartDnsDnsQueryFunc type is an adapter to allow the use of ordinary
 // function as SmartDnsDnsQuery mutator.
 type SmartDnsDnsQueryFunc func(context.Context, *ent.SmartDnsDnsQueryMutation) (ent.Value, error)
@@ -138,6 +150,18 @@ func (f SmartDnsDnsQueryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsDnsQueryMutation", m)
+}
+
+// The SmartDnsDomainTopFunc type is an adapter to allow the use of ordinary
+// function as SmartDnsDomainTop mutator.
+type SmartDnsDomainTopFunc func(context.Context, *ent.SmartDnsDomainTopMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SmartDnsDomainTopFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SmartDnsDomainTopMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsDomainTopMutation", m)
 }
 
 // Condition is a hook condition function.

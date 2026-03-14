@@ -13,7 +13,9 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 
 	"entgo.io/ent/dialect/sql"
 )
@@ -4100,6 +4102,339 @@ func (q *SmartDnsAccountQuery) CountOrZero(ctx context.Context) (int64, error) {
 // SumAccountIDOrZero 计算字段 account_id 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *SmartDnsClientTopQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsclienttop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxAccountIDOrZero 获取字段 account_id 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *SmartDnsClientTopQuery) MaxAccountIDOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsclienttop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinAccountIDOrZero 获取字段 account_id 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *SmartDnsClientTopQuery) MinAccountIDOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsclienttop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgAccountIDOrZero 计算字段 account_id 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *SmartDnsClientTopQuery) AvgAccountIDOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsclienttop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevAccountIDOrZero 计算字段 account_id 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *SmartDnsClientTopQuery) StddevAccountIDOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsclienttop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumQueryCountOrZero 计算字段 query_count 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *SmartDnsClientTopQuery) SumQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsclienttop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxQueryCountOrZero 获取字段 query_count 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *SmartDnsClientTopQuery) MaxQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsclienttop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinQueryCountOrZero 获取字段 query_count 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *SmartDnsClientTopQuery) MinQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsclienttop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgQueryCountOrZero 计算字段 query_count 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *SmartDnsClientTopQuery) AvgQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsclienttop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevQueryCountOrZero 计算字段 query_count 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *SmartDnsClientTopQuery) StddevQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsclienttop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumLastQueryCountOrZero 计算字段 last_query_count 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *SmartDnsClientTopQuery) SumLastQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsclienttop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxLastQueryCountOrZero 获取字段 last_query_count 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *SmartDnsClientTopQuery) MaxLastQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsclienttop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinLastQueryCountOrZero 获取字段 last_query_count 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *SmartDnsClientTopQuery) MinLastQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsclienttop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgLastQueryCountOrZero 计算字段 last_query_count 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *SmartDnsClientTopQuery) AvgLastQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsclienttop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevLastQueryCountOrZero 计算字段 last_query_count 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *SmartDnsClientTopQuery) StddevLastQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsclienttop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// CountOrZero 返回满足当前查询条件的记录总数。
+// 如果查询执行失败（如数据库连接错误），则返回 0 和原始错误。
+// 适用于希望“失败时返回 0 而非中断流程”的场景（如监控指标、非关键统计）。
+// 若需严格错误处理，请使用原生 Count 方法。
+func (q *SmartDnsClientTopQuery) CountOrZero(ctx context.Context) (int64, error) {
+	count, err := q.Count(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return int64(count), nil
+}
+
+// SumAccountIDOrZero 计算字段 account_id 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
 func (q *SmartDnsDnsQueryQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
@@ -4311,16 +4646,16 @@ func (q *SmartDnsDnsQueryQuery) StddevQueryCountOrZero(ctx context.Context) (flo
 	return results[0].Val.Float64, nil
 }
 
-// SumLastqueryCountOrZero 计算字段 lastquery_count 的总和。
+// SumLastQueryCountOrZero 计算字段 last_query_count 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *SmartDnsDnsQueryQuery) SumLastqueryCountOrZero(ctx context.Context) (int64, error) {
+func (q *SmartDnsDnsQueryQuery) SumLastQueryCountOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastqueryCount))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastQueryCount))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -4332,17 +4667,17 @@ func (q *SmartDnsDnsQueryQuery) SumLastqueryCountOrZero(ctx context.Context) (in
 	return results[0].Val.Int64, nil
 }
 
-// MaxLastqueryCountOrZero 获取字段 lastquery_count 的最大值。
+// MaxLastQueryCountOrZero 获取字段 last_query_count 的最大值。
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *SmartDnsDnsQueryQuery) MaxLastqueryCountOrZero(ctx context.Context) (int64, error) {
+func (q *SmartDnsDnsQueryQuery) MaxLastQueryCountOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastqueryCount))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastQueryCount))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -4354,17 +4689,17 @@ func (q *SmartDnsDnsQueryQuery) MaxLastqueryCountOrZero(ctx context.Context) (in
 	return results[0].Val.Int64, nil
 }
 
-// MinLastqueryCountOrZero 获取字段 lastquery_count 的最小值。
+// MinLastQueryCountOrZero 获取字段 last_query_count 的最小值。
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *SmartDnsDnsQueryQuery) MinLastqueryCountOrZero(ctx context.Context) (int64, error) {
+func (q *SmartDnsDnsQueryQuery) MinLastQueryCountOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastqueryCount))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastQueryCount))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -4376,16 +4711,16 @@ func (q *SmartDnsDnsQueryQuery) MinLastqueryCountOrZero(ctx context.Context) (in
 	return results[0].Val.Int64, nil
 }
 
-// AvgLastqueryCountOrZero 计算字段 lastquery_count 的平均值。
+// AvgLastQueryCountOrZero 计算字段 last_query_count 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *SmartDnsDnsQueryQuery) AvgLastqueryCountOrZero(ctx context.Context) (float64, error) {
+func (q *SmartDnsDnsQueryQuery) AvgLastQueryCountOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastqueryCount))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastQueryCount))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -4397,16 +4732,16 @@ func (q *SmartDnsDnsQueryQuery) AvgLastqueryCountOrZero(ctx context.Context) (fl
 	return results[0].Val.Float64, nil
 }
 
-// StddevLastqueryCountOrZero 计算字段 lastquery_count 的样本标准差（STDDEV）。
+// StddevLastQueryCountOrZero 计算字段 last_query_count 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *SmartDnsDnsQueryQuery) StddevLastqueryCountOrZero(ctx context.Context) (float64, error) {
+func (q *SmartDnsDnsQueryQuery) StddevLastQueryCountOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastqueryCount))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsdnsquery.FieldLastQueryCount))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -4530,6 +4865,339 @@ func (q *SmartDnsDnsQueryQuery) StddevDailyGrowthOrZero(ctx context.Context) (fl
 // 适用于希望“失败时返回 0 而非中断流程”的场景（如监控指标、非关键统计）。
 // 若需严格错误处理，请使用原生 Count 方法。
 func (q *SmartDnsDnsQueryQuery) CountOrZero(ctx context.Context) (int64, error) {
+	count, err := q.Count(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return int64(count), nil
+}
+
+// SumAccountIDOrZero 计算字段 account_id 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *SmartDnsDomainTopQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsdomaintop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxAccountIDOrZero 获取字段 account_id 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *SmartDnsDomainTopQuery) MaxAccountIDOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsdomaintop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinAccountIDOrZero 获取字段 account_id 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *SmartDnsDomainTopQuery) MinAccountIDOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsdomaintop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgAccountIDOrZero 计算字段 account_id 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *SmartDnsDomainTopQuery) AvgAccountIDOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsdomaintop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevAccountIDOrZero 计算字段 account_id 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *SmartDnsDomainTopQuery) StddevAccountIDOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsdomaintop.FieldAccountID))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumQueryCountOrZero 计算字段 query_count 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *SmartDnsDomainTopQuery) SumQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsdomaintop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxQueryCountOrZero 获取字段 query_count 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *SmartDnsDomainTopQuery) MaxQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsdomaintop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinQueryCountOrZero 获取字段 query_count 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *SmartDnsDomainTopQuery) MinQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsdomaintop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgQueryCountOrZero 计算字段 query_count 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *SmartDnsDomainTopQuery) AvgQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsdomaintop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevQueryCountOrZero 计算字段 query_count 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *SmartDnsDomainTopQuery) StddevQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsdomaintop.FieldQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumLastQueryCountOrZero 计算字段 last_query_count 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *SmartDnsDomainTopQuery) SumLastQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(smartdnsdomaintop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxLastQueryCountOrZero 获取字段 last_query_count 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *SmartDnsDomainTopQuery) MaxLastQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(smartdnsdomaintop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinLastQueryCountOrZero 获取字段 last_query_count 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *SmartDnsDomainTopQuery) MinLastQueryCountOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(smartdnsdomaintop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgLastQueryCountOrZero 计算字段 last_query_count 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *SmartDnsDomainTopQuery) AvgLastQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(smartdnsdomaintop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevLastQueryCountOrZero 计算字段 last_query_count 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *SmartDnsDomainTopQuery) StddevLastQueryCountOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(smartdnsdomaintop.FieldLastQueryCount))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// CountOrZero 返回满足当前查询条件的记录总数。
+// 如果查询执行失败（如数据库连接错误），则返回 0 和原始错误。
+// 适用于希望“失败时返回 0 而非中断流程”的场景（如监控指标、非关键统计）。
+// 若需严格错误处理，请使用原生 Count 方法。
+func (q *SmartDnsDomainTopQuery) CountOrZero(ctx context.Context) (int64, error) {
 	count, err := q.Count(ctx)
 	if err != nil {
 		return 0, err

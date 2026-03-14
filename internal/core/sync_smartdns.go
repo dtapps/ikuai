@@ -4,7 +4,9 @@ import (
 	"cmp"
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
 	"log/slog"
@@ -72,6 +74,18 @@ func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
 				return err
 			}
 
+			// 仪表盘 最多查询客户端
+			err = RecordSmartClientTop(egCtx, account, smartdnsClient)
+			if err != nil {
+				return err
+			}
+
+			// 仪表盘 最多查询域名
+			err = RecordSmartDomainTop(egCtx, account, smartdnsClient)
+			if err != nil {
+				return err
+			}
+
 			return nil
 		})
 	}
@@ -123,7 +137,7 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 				SetAccountID(account.ID).
 				SetDate(day).
 				SetQueryCount(currQueryCount).
-				SetLastqueryCount(currQueryCount).
+				SetLastQueryCount(currQueryCount).
 				SetDailyGrowth(growth).
 				Exec(ctx)
 			if err != nil {
@@ -133,25 +147,153 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 
 			// 计算增量
 			deltaQueryCount := int64(0)
-			if currQueryCount < first.LastqueryCount {
+			if currQueryCount < first.LastQueryCount {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
 			} else {
 				// 正常增量
-				deltaQueryCount = currQueryCount - first.LastqueryCount
+				deltaQueryCount = currQueryCount - first.LastQueryCount
 			}
 			newQueryCount := first.QueryCount + deltaQueryCount
 
 			// 更新当天记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.LastqueryCount, currQueryCount) == 0 &&
+				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 &&
 				cmp.Compare(first.DailyGrowth, growth) == 0 {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
 				SetQueryCount(newQueryCount).
-				SetLastqueryCount(currQueryCount).
+				SetLastQueryCount(currQueryCount).
 				SetDailyGrowth(growth).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+// 仪表盘 最多查询客户端
+func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+
+	// 获取最多查询客户端
+	dailyQueryCount, err := smartdnsClient.GetClientTopList(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range dailyQueryCount.ClientTopList {
+
+		// 客户端IP
+		clientIP := item.ClientIP
+		currQueryCount := item.QueryCount
+
+		// 查询客户端IP记录
+		first, err := account.QueryClientTops().
+			Where(smartdnsclienttop.ClientIPEQ(clientIP)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建客户端IP记录
+			err = global.GvaEntDb.SmartDnsClientTop.Create().
+				SetAccountID(account.ID).
+				SetClientIP(clientIP).
+				SetQueryCount(currQueryCount).
+				SetLastQueryCount(currQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 计算增量
+			deltaQueryCount := int64(0)
+			if currQueryCount < first.LastQueryCount {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaQueryCount = currQueryCount
+			} else {
+				// 正常增量
+				deltaQueryCount = currQueryCount - first.LastQueryCount
+			}
+			newQueryCount := first.QueryCount + deltaQueryCount
+
+			// 更新客户端IP记录
+			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
+				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.SmartDnsClientTop.UpdateOne(first).
+				SetQueryCount(newQueryCount).
+				SetLastQueryCount(currQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+// 仪表盘 最多查询域名
+func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+
+	// 获取最多查询域名
+	dailyQueryCount, err := smartdnsClient.GetDomainTopList(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range dailyQueryCount.DomainTopList {
+
+		// 域名
+		domain := item.Domain
+		currQueryCount := item.QueryCount
+
+		// 查询域名记录
+		first, err := account.QueryDomainTops().
+			Where(smartdnsdomaintop.DomainEQ(domain)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建域名记录
+			err = global.GvaEntDb.SmartDnsDomainTop.Create().
+				SetAccountID(account.ID).
+				SetDomain(domain).
+				SetQueryCount(currQueryCount).
+				SetLastQueryCount(currQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 计算增量
+			deltaQueryCount := int64(0)
+			if currQueryCount < first.LastQueryCount {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaQueryCount = currQueryCount
+			} else {
+				// 正常增量
+				deltaQueryCount = currQueryCount - first.LastQueryCount
+			}
+			newQueryCount := first.QueryCount + deltaQueryCount
+
+			// 更新当天记录
+			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
+				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.SmartDnsDomainTop.UpdateOne(first).
+				SetQueryCount(newQueryCount).
+				SetLastQueryCount(currQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err

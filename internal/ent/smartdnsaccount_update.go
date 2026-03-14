@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -134,6 +136,36 @@ func (_u *SmartDnsAccountUpdate) AddDNSQueries(v ...*SmartDnsDnsQuery) *SmartDns
 	return _u.AddDNSQueryIDs(ids...)
 }
 
+// AddClientTopIDs adds the "client_tops" edge to the SmartDnsClientTop entity by IDs.
+func (_u *SmartDnsAccountUpdate) AddClientTopIDs(ids ...uint64) *SmartDnsAccountUpdate {
+	_u.mutation.AddClientTopIDs(ids...)
+	return _u
+}
+
+// AddClientTops adds the "client_tops" edges to the SmartDnsClientTop entity.
+func (_u *SmartDnsAccountUpdate) AddClientTops(v ...*SmartDnsClientTop) *SmartDnsAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddClientTopIDs(ids...)
+}
+
+// AddDomainTopIDs adds the "domain_tops" edge to the SmartDnsDomainTop entity by IDs.
+func (_u *SmartDnsAccountUpdate) AddDomainTopIDs(ids ...uint64) *SmartDnsAccountUpdate {
+	_u.mutation.AddDomainTopIDs(ids...)
+	return _u
+}
+
+// AddDomainTops adds the "domain_tops" edges to the SmartDnsDomainTop entity.
+func (_u *SmartDnsAccountUpdate) AddDomainTops(v ...*SmartDnsDomainTop) *SmartDnsAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDomainTopIDs(ids...)
+}
+
 // Mutation returns the SmartDnsAccountMutation object of the builder.
 func (_u *SmartDnsAccountUpdate) Mutation() *SmartDnsAccountMutation {
 	return _u.mutation
@@ -158,6 +190,48 @@ func (_u *SmartDnsAccountUpdate) RemoveDNSQueries(v ...*SmartDnsDnsQuery) *Smart
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDNSQueryIDs(ids...)
+}
+
+// ClearClientTops clears all "client_tops" edges to the SmartDnsClientTop entity.
+func (_u *SmartDnsAccountUpdate) ClearClientTops() *SmartDnsAccountUpdate {
+	_u.mutation.ClearClientTops()
+	return _u
+}
+
+// RemoveClientTopIDs removes the "client_tops" edge to SmartDnsClientTop entities by IDs.
+func (_u *SmartDnsAccountUpdate) RemoveClientTopIDs(ids ...uint64) *SmartDnsAccountUpdate {
+	_u.mutation.RemoveClientTopIDs(ids...)
+	return _u
+}
+
+// RemoveClientTops removes "client_tops" edges to SmartDnsClientTop entities.
+func (_u *SmartDnsAccountUpdate) RemoveClientTops(v ...*SmartDnsClientTop) *SmartDnsAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveClientTopIDs(ids...)
+}
+
+// ClearDomainTops clears all "domain_tops" edges to the SmartDnsDomainTop entity.
+func (_u *SmartDnsAccountUpdate) ClearDomainTops() *SmartDnsAccountUpdate {
+	_u.mutation.ClearDomainTops()
+	return _u
+}
+
+// RemoveDomainTopIDs removes the "domain_tops" edge to SmartDnsDomainTop entities by IDs.
+func (_u *SmartDnsAccountUpdate) RemoveDomainTopIDs(ids ...uint64) *SmartDnsAccountUpdate {
+	_u.mutation.RemoveDomainTopIDs(ids...)
+	return _u
+}
+
+// RemoveDomainTops removes "domain_tops" edges to SmartDnsDomainTop entities.
+func (_u *SmartDnsAccountUpdate) RemoveDomainTops(v ...*SmartDnsDomainTop) *SmartDnsAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDomainTopIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -296,6 +370,96 @@ func (_u *SmartDnsAccountUpdate) sqlSave(ctx context.Context) (_node int, err er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ClientTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedClientTopsIDs(); len(nodes) > 0 && !_u.mutation.ClientTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ClientTopsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DomainTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDomainTopsIDs(); len(nodes) > 0 && !_u.mutation.DomainTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DomainTopsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -423,6 +587,36 @@ func (_u *SmartDnsAccountUpdateOne) AddDNSQueries(v ...*SmartDnsDnsQuery) *Smart
 	return _u.AddDNSQueryIDs(ids...)
 }
 
+// AddClientTopIDs adds the "client_tops" edge to the SmartDnsClientTop entity by IDs.
+func (_u *SmartDnsAccountUpdateOne) AddClientTopIDs(ids ...uint64) *SmartDnsAccountUpdateOne {
+	_u.mutation.AddClientTopIDs(ids...)
+	return _u
+}
+
+// AddClientTops adds the "client_tops" edges to the SmartDnsClientTop entity.
+func (_u *SmartDnsAccountUpdateOne) AddClientTops(v ...*SmartDnsClientTop) *SmartDnsAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddClientTopIDs(ids...)
+}
+
+// AddDomainTopIDs adds the "domain_tops" edge to the SmartDnsDomainTop entity by IDs.
+func (_u *SmartDnsAccountUpdateOne) AddDomainTopIDs(ids ...uint64) *SmartDnsAccountUpdateOne {
+	_u.mutation.AddDomainTopIDs(ids...)
+	return _u
+}
+
+// AddDomainTops adds the "domain_tops" edges to the SmartDnsDomainTop entity.
+func (_u *SmartDnsAccountUpdateOne) AddDomainTops(v ...*SmartDnsDomainTop) *SmartDnsAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddDomainTopIDs(ids...)
+}
+
 // Mutation returns the SmartDnsAccountMutation object of the builder.
 func (_u *SmartDnsAccountUpdateOne) Mutation() *SmartDnsAccountMutation {
 	return _u.mutation
@@ -447,6 +641,48 @@ func (_u *SmartDnsAccountUpdateOne) RemoveDNSQueries(v ...*SmartDnsDnsQuery) *Sm
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDNSQueryIDs(ids...)
+}
+
+// ClearClientTops clears all "client_tops" edges to the SmartDnsClientTop entity.
+func (_u *SmartDnsAccountUpdateOne) ClearClientTops() *SmartDnsAccountUpdateOne {
+	_u.mutation.ClearClientTops()
+	return _u
+}
+
+// RemoveClientTopIDs removes the "client_tops" edge to SmartDnsClientTop entities by IDs.
+func (_u *SmartDnsAccountUpdateOne) RemoveClientTopIDs(ids ...uint64) *SmartDnsAccountUpdateOne {
+	_u.mutation.RemoveClientTopIDs(ids...)
+	return _u
+}
+
+// RemoveClientTops removes "client_tops" edges to SmartDnsClientTop entities.
+func (_u *SmartDnsAccountUpdateOne) RemoveClientTops(v ...*SmartDnsClientTop) *SmartDnsAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveClientTopIDs(ids...)
+}
+
+// ClearDomainTops clears all "domain_tops" edges to the SmartDnsDomainTop entity.
+func (_u *SmartDnsAccountUpdateOne) ClearDomainTops() *SmartDnsAccountUpdateOne {
+	_u.mutation.ClearDomainTops()
+	return _u
+}
+
+// RemoveDomainTopIDs removes the "domain_tops" edge to SmartDnsDomainTop entities by IDs.
+func (_u *SmartDnsAccountUpdateOne) RemoveDomainTopIDs(ids ...uint64) *SmartDnsAccountUpdateOne {
+	_u.mutation.RemoveDomainTopIDs(ids...)
+	return _u
+}
+
+// RemoveDomainTops removes "domain_tops" edges to SmartDnsDomainTop entities.
+func (_u *SmartDnsAccountUpdateOne) RemoveDomainTops(v ...*SmartDnsDomainTop) *SmartDnsAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDomainTopIDs(ids...)
 }
 
 // Where appends a list predicates to the SmartDnsAccountUpdate builder.
@@ -608,6 +844,96 @@ func (_u *SmartDnsAccountUpdateOne) sqlSave(ctx context.Context) (_node *SmartDn
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(smartdnsdnsquery.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ClientTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedClientTopsIDs(); len(nodes) > 0 && !_u.mutation.ClientTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ClientTopsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DomainTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDomainTopsIDs(); len(nodes) > 0 && !_u.mutation.DomainTopsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DomainTopsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

@@ -26,6 +26,10 @@ const (
 	FieldRemark = "remark"
 	// EdgeDNSQueries holds the string denoting the dns_queries edge name in mutations.
 	EdgeDNSQueries = "dns_queries"
+	// EdgeClientTops holds the string denoting the client_tops edge name in mutations.
+	EdgeClientTops = "client_tops"
+	// EdgeDomainTops holds the string denoting the domain_tops edge name in mutations.
+	EdgeDomainTops = "domain_tops"
 	// Table holds the table name of the smartdnsaccount in the database.
 	Table = "smart_dns_account"
 	// DNSQueriesTable is the table that holds the dns_queries relation/edge.
@@ -35,6 +39,20 @@ const (
 	DNSQueriesInverseTable = "smart_dns_dns_query"
 	// DNSQueriesColumn is the table column denoting the dns_queries relation/edge.
 	DNSQueriesColumn = "account_id"
+	// ClientTopsTable is the table that holds the client_tops relation/edge.
+	ClientTopsTable = "smart_dns_client_top"
+	// ClientTopsInverseTable is the table name for the SmartDnsClientTop entity.
+	// It exists in this package in order to avoid circular dependency with the "smartdnsclienttop" package.
+	ClientTopsInverseTable = "smart_dns_client_top"
+	// ClientTopsColumn is the table column denoting the client_tops relation/edge.
+	ClientTopsColumn = "account_id"
+	// DomainTopsTable is the table that holds the domain_tops relation/edge.
+	DomainTopsTable = "smart_dns_domain_top"
+	// DomainTopsInverseTable is the table name for the SmartDnsDomainTop entity.
+	// It exists in this package in order to avoid circular dependency with the "smartdnsdomaintop" package.
+	DomainTopsInverseTable = "smart_dns_domain_top"
+	// DomainTopsColumn is the table column denoting the domain_tops relation/edge.
+	DomainTopsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for smartdnsaccount fields.
@@ -126,10 +144,52 @@ func ByDNSQueries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newDNSQueriesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByClientTopsCount orders the results by client_tops count.
+func ByClientTopsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newClientTopsStep(), opts...)
+	}
+}
+
+// ByClientTops orders the results by client_tops terms.
+func ByClientTops(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newClientTopsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByDomainTopsCount orders the results by domain_tops count.
+func ByDomainTopsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDomainTopsStep(), opts...)
+	}
+}
+
+// ByDomainTops orders the results by domain_tops terms.
+func ByDomainTops(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDomainTopsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newDNSQueriesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(DNSQueriesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, DNSQueriesTable, DNSQueriesColumn),
+	)
+}
+func newClientTopsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ClientTopsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ClientTopsTable, ClientTopsColumn),
+	)
+}
+func newDomainTopsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DomainTopsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DomainTopsTable, DomainTopsColumn),
 	)
 }

@@ -112,10 +112,32 @@ func (t *SmartDnsAccount) ToMap() map[string]any {
 	return m
 }
 
+// ToMap 将 SmartDnsClientTop 实体转换为 map[string]any。
+// 键为数据库列名（snake_case），值为字段当前值。
+// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
+func (t *SmartDnsClientTop) ToMap() map[string]any {
+	if t == nil {
+		return nil
+	}
+	m := make(map[string]any)
+	return m
+}
+
 // ToMap 将 SmartDnsDnsQuery 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
 func (t *SmartDnsDnsQuery) ToMap() map[string]any {
+	if t == nil {
+		return nil
+	}
+	m := make(map[string]any)
+	return m
+}
+
+// ToMap 将 SmartDnsDomainTop 实体转换为 map[string]any。
+// 键为数据库列名（snake_case），值为字段当前值。
+// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
+func (t *SmartDnsDomainTop) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}

@@ -452,6 +452,52 @@ func HasDNSQueriesWith(preds ...predicate.SmartDnsDnsQuery) predicate.SmartDnsAc
 	})
 }
 
+// HasClientTops applies the HasEdge predicate on the "client_tops" edge.
+func HasClientTops() predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ClientTopsTable, ClientTopsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasClientTopsWith applies the HasEdge predicate on the "client_tops" edge with a given conditions (other predicates).
+func HasClientTopsWith(preds ...predicate.SmartDnsClientTop) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := newClientTopsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasDomainTops applies the HasEdge predicate on the "domain_tops" edge.
+func HasDomainTops() predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, DomainTopsTable, DomainTopsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDomainTopsWith applies the HasEdge predicate on the "domain_tops" edge with a given conditions (other predicates).
+func HasDomainTopsWith(preds ...predicate.SmartDnsDomainTop) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := newDomainTopsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.SmartDnsAccount) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.AndPredicates(predicates...))

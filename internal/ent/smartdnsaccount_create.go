@@ -7,7 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -101,6 +103,36 @@ func (_c *SmartDnsAccountCreate) AddDNSQueries(v ...*SmartDnsDnsQuery) *SmartDns
 		ids[i] = v[i].ID
 	}
 	return _c.AddDNSQueryIDs(ids...)
+}
+
+// AddClientTopIDs adds the "client_tops" edge to the SmartDnsClientTop entity by IDs.
+func (_c *SmartDnsAccountCreate) AddClientTopIDs(ids ...uint64) *SmartDnsAccountCreate {
+	_c.mutation.AddClientTopIDs(ids...)
+	return _c
+}
+
+// AddClientTops adds the "client_tops" edges to the SmartDnsClientTop entity.
+func (_c *SmartDnsAccountCreate) AddClientTops(v ...*SmartDnsClientTop) *SmartDnsAccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddClientTopIDs(ids...)
+}
+
+// AddDomainTopIDs adds the "domain_tops" edge to the SmartDnsDomainTop entity by IDs.
+func (_c *SmartDnsAccountCreate) AddDomainTopIDs(ids ...uint64) *SmartDnsAccountCreate {
+	_c.mutation.AddDomainTopIDs(ids...)
+	return _c
+}
+
+// AddDomainTops adds the "domain_tops" edges to the SmartDnsDomainTop entity.
+func (_c *SmartDnsAccountCreate) AddDomainTops(v ...*SmartDnsDomainTop) *SmartDnsAccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDomainTopIDs(ids...)
 }
 
 // Mutation returns the SmartDnsAccountMutation object of the builder.
@@ -256,6 +288,38 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(smartdnsdnsquery.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ClientTopsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.ClientTopsTable,
+			Columns: []string{smartdnsaccount.ClientTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsclienttop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DomainTopsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DomainTopsTable,
+			Columns: []string{smartdnsaccount.DomainTopsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

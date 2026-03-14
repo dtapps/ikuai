@@ -34,8 +34,12 @@ type Tx struct {
 	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
+	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
+	SmartDnsClientTop *SmartDnsClientTopClient
 	// SmartDnsDnsQuery is the client for interacting with the SmartDnsDnsQuery builders.
 	SmartDnsDnsQuery *SmartDnsDnsQueryClient
+	// SmartDnsDomainTop is the client for interacting with the SmartDnsDomainTop builders.
+	SmartDnsDomainTop *SmartDnsDomainTopClient
 
 	// lazily loaded.
 	client     *Client
@@ -177,7 +181,9 @@ func (tx *Tx) init() {
 	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
 	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
 	tx.SmartDnsAccount = NewSmartDnsAccountClient(tx.config)
+	tx.SmartDnsClientTop = NewSmartDnsClientTopClient(tx.config)
 	tx.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(tx.config)
+	tx.SmartDnsDomainTop = NewSmartDnsDomainTopClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

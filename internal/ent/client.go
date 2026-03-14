@@ -21,7 +21,9 @@ import (
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -56,8 +58,12 @@ type Client struct {
 	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
+	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
+	SmartDnsClientTop *SmartDnsClientTopClient
 	// SmartDnsDnsQuery is the client for interacting with the SmartDnsDnsQuery builders.
 	SmartDnsDnsQuery *SmartDnsDnsQueryClient
+	// SmartDnsDomainTop is the client for interacting with the SmartDnsDomainTop builders.
+	SmartDnsDomainTop *SmartDnsDomainTopClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -79,7 +85,9 @@ func (c *Client) init() {
 	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
 	c.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(c.config)
 	c.SmartDnsAccount = NewSmartDnsAccountClient(c.config)
+	c.SmartDnsClientTop = NewSmartDnsClientTopClient(c.config)
 	c.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(c.config)
+	c.SmartDnsDomainTop = NewSmartDnsDomainTopClient(c.config)
 }
 
 type (
@@ -182,7 +190,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
 		SmartDnsAccount:          NewSmartDnsAccountClient(cfg),
+		SmartDnsClientTop:        NewSmartDnsClientTopClient(cfg),
 		SmartDnsDnsQuery:         NewSmartDnsDnsQueryClient(cfg),
+		SmartDnsDomainTop:        NewSmartDnsDomainTopClient(cfg),
 	}, nil
 }
 
@@ -212,7 +222,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
 		SmartDnsAccount:          NewSmartDnsAccountClient(cfg),
+		SmartDnsClientTop:        NewSmartDnsClientTopClient(cfg),
 		SmartDnsDnsQuery:         NewSmartDnsDnsQueryClient(cfg),
+		SmartDnsDomainTop:        NewSmartDnsDomainTopClient(cfg),
 	}, nil
 }
 
@@ -244,7 +256,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
 		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.SmartDnsAccount, c.SmartDnsDnsQuery,
+		c.MonitorSystemOnTerminal, c.SmartDnsAccount, c.SmartDnsClientTop,
+		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -256,7 +269,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
 		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.SmartDnsAccount, c.SmartDnsDnsQuery,
+		c.MonitorSystemOnTerminal, c.SmartDnsAccount, c.SmartDnsClientTop,
+		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -285,8 +299,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MonitorSystemOnTerminal.mutate(ctx, m)
 	case *SmartDnsAccountMutation:
 		return c.SmartDnsAccount.mutate(ctx, m)
+	case *SmartDnsClientTopMutation:
+		return c.SmartDnsClientTop.mutate(ctx, m)
 	case *SmartDnsDnsQueryMutation:
 		return c.SmartDnsDnsQuery.mutate(ctx, m)
+	case *SmartDnsDomainTopMutation:
+		return c.SmartDnsDomainTop.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -1869,6 +1887,38 @@ func (c *SmartDnsAccountClient) QueryDNSQueries(_m *SmartDnsAccount) *SmartDnsDn
 	return query
 }
 
+// QueryClientTops queries the client_tops edge of a SmartDnsAccount.
+func (c *SmartDnsAccountClient) QueryClientTops(_m *SmartDnsAccount) *SmartDnsClientTopQuery {
+	query := (&SmartDnsClientTopClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, id),
+			sqlgraph.To(smartdnsclienttop.Table, smartdnsclienttop.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.ClientTopsTable, smartdnsaccount.ClientTopsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDomainTops queries the domain_tops edge of a SmartDnsAccount.
+func (c *SmartDnsAccountClient) QueryDomainTops(_m *SmartDnsAccount) *SmartDnsDomainTopQuery {
+	query := (&SmartDnsDomainTopClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, id),
+			sqlgraph.To(smartdnsdomaintop.Table, smartdnsdomaintop.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.DomainTopsTable, smartdnsaccount.DomainTopsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *SmartDnsAccountClient) Hooks() []Hook {
 	return c.hooks.SmartDnsAccount
@@ -1891,6 +1941,155 @@ func (c *SmartDnsAccountClient) mutate(ctx context.Context, m *SmartDnsAccountMu
 		return (&SmartDnsAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown SmartDnsAccount mutation op: %q", m.Op())
+	}
+}
+
+// SmartDnsClientTopClient is a client for the SmartDnsClientTop schema.
+type SmartDnsClientTopClient struct {
+	config
+}
+
+// NewSmartDnsClientTopClient returns a client for the SmartDnsClientTop from the given config.
+func NewSmartDnsClientTopClient(c config) *SmartDnsClientTopClient {
+	return &SmartDnsClientTopClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `smartdnsclienttop.Hooks(f(g(h())))`.
+func (c *SmartDnsClientTopClient) Use(hooks ...Hook) {
+	c.hooks.SmartDnsClientTop = append(c.hooks.SmartDnsClientTop, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `smartdnsclienttop.Intercept(f(g(h())))`.
+func (c *SmartDnsClientTopClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SmartDnsClientTop = append(c.inters.SmartDnsClientTop, interceptors...)
+}
+
+// Create returns a builder for creating a SmartDnsClientTop entity.
+func (c *SmartDnsClientTopClient) Create() *SmartDnsClientTopCreate {
+	mutation := newSmartDnsClientTopMutation(c.config, OpCreate)
+	return &SmartDnsClientTopCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SmartDnsClientTop entities.
+func (c *SmartDnsClientTopClient) CreateBulk(builders ...*SmartDnsClientTopCreate) *SmartDnsClientTopCreateBulk {
+	return &SmartDnsClientTopCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SmartDnsClientTopClient) MapCreateBulk(slice any, setFunc func(*SmartDnsClientTopCreate, int)) *SmartDnsClientTopCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SmartDnsClientTopCreateBulk{err: fmt.Errorf("calling to SmartDnsClientTopClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SmartDnsClientTopCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SmartDnsClientTopCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SmartDnsClientTop.
+func (c *SmartDnsClientTopClient) Update() *SmartDnsClientTopUpdate {
+	mutation := newSmartDnsClientTopMutation(c.config, OpUpdate)
+	return &SmartDnsClientTopUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SmartDnsClientTopClient) UpdateOne(_m *SmartDnsClientTop) *SmartDnsClientTopUpdateOne {
+	mutation := newSmartDnsClientTopMutation(c.config, OpUpdateOne, withSmartDnsClientTop(_m))
+	return &SmartDnsClientTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SmartDnsClientTopClient) UpdateOneID(id uint64) *SmartDnsClientTopUpdateOne {
+	mutation := newSmartDnsClientTopMutation(c.config, OpUpdateOne, withSmartDnsClientTopID(id))
+	return &SmartDnsClientTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SmartDnsClientTop.
+func (c *SmartDnsClientTopClient) Delete() *SmartDnsClientTopDelete {
+	mutation := newSmartDnsClientTopMutation(c.config, OpDelete)
+	return &SmartDnsClientTopDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SmartDnsClientTopClient) DeleteOne(_m *SmartDnsClientTop) *SmartDnsClientTopDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SmartDnsClientTopClient) DeleteOneID(id uint64) *SmartDnsClientTopDeleteOne {
+	builder := c.Delete().Where(smartdnsclienttop.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SmartDnsClientTopDeleteOne{builder}
+}
+
+// Query returns a query builder for SmartDnsClientTop.
+func (c *SmartDnsClientTopClient) Query() *SmartDnsClientTopQuery {
+	return &SmartDnsClientTopQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSmartDnsClientTop},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SmartDnsClientTop entity by its id.
+func (c *SmartDnsClientTopClient) Get(ctx context.Context, id uint64) (*SmartDnsClientTop, error) {
+	return c.Query().Where(smartdnsclienttop.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SmartDnsClientTopClient) GetX(ctx context.Context, id uint64) *SmartDnsClientTop {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a SmartDnsClientTop.
+func (c *SmartDnsClientTopClient) QueryAccount(_m *SmartDnsClientTop) *SmartDnsAccountQuery {
+	query := (&SmartDnsAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsclienttop.Table, smartdnsclienttop.FieldID, id),
+			sqlgraph.To(smartdnsaccount.Table, smartdnsaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsclienttop.AccountTable, smartdnsclienttop.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SmartDnsClientTopClient) Hooks() []Hook {
+	return c.hooks.SmartDnsClientTop
+}
+
+// Interceptors returns the client interceptors.
+func (c *SmartDnsClientTopClient) Interceptors() []Interceptor {
+	return c.inters.SmartDnsClientTop
+}
+
+func (c *SmartDnsClientTopClient) mutate(ctx context.Context, m *SmartDnsClientTopMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SmartDnsClientTopCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SmartDnsClientTopUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SmartDnsClientTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SmartDnsClientTopDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SmartDnsClientTop mutation op: %q", m.Op())
 	}
 }
 
@@ -2043,17 +2242,168 @@ func (c *SmartDnsDnsQueryClient) mutate(ctx context.Context, m *SmartDnsDnsQuery
 	}
 }
 
+// SmartDnsDomainTopClient is a client for the SmartDnsDomainTop schema.
+type SmartDnsDomainTopClient struct {
+	config
+}
+
+// NewSmartDnsDomainTopClient returns a client for the SmartDnsDomainTop from the given config.
+func NewSmartDnsDomainTopClient(c config) *SmartDnsDomainTopClient {
+	return &SmartDnsDomainTopClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `smartdnsdomaintop.Hooks(f(g(h())))`.
+func (c *SmartDnsDomainTopClient) Use(hooks ...Hook) {
+	c.hooks.SmartDnsDomainTop = append(c.hooks.SmartDnsDomainTop, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `smartdnsdomaintop.Intercept(f(g(h())))`.
+func (c *SmartDnsDomainTopClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SmartDnsDomainTop = append(c.inters.SmartDnsDomainTop, interceptors...)
+}
+
+// Create returns a builder for creating a SmartDnsDomainTop entity.
+func (c *SmartDnsDomainTopClient) Create() *SmartDnsDomainTopCreate {
+	mutation := newSmartDnsDomainTopMutation(c.config, OpCreate)
+	return &SmartDnsDomainTopCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SmartDnsDomainTop entities.
+func (c *SmartDnsDomainTopClient) CreateBulk(builders ...*SmartDnsDomainTopCreate) *SmartDnsDomainTopCreateBulk {
+	return &SmartDnsDomainTopCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SmartDnsDomainTopClient) MapCreateBulk(slice any, setFunc func(*SmartDnsDomainTopCreate, int)) *SmartDnsDomainTopCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SmartDnsDomainTopCreateBulk{err: fmt.Errorf("calling to SmartDnsDomainTopClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SmartDnsDomainTopCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SmartDnsDomainTopCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SmartDnsDomainTop.
+func (c *SmartDnsDomainTopClient) Update() *SmartDnsDomainTopUpdate {
+	mutation := newSmartDnsDomainTopMutation(c.config, OpUpdate)
+	return &SmartDnsDomainTopUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SmartDnsDomainTopClient) UpdateOne(_m *SmartDnsDomainTop) *SmartDnsDomainTopUpdateOne {
+	mutation := newSmartDnsDomainTopMutation(c.config, OpUpdateOne, withSmartDnsDomainTop(_m))
+	return &SmartDnsDomainTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SmartDnsDomainTopClient) UpdateOneID(id uint64) *SmartDnsDomainTopUpdateOne {
+	mutation := newSmartDnsDomainTopMutation(c.config, OpUpdateOne, withSmartDnsDomainTopID(id))
+	return &SmartDnsDomainTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SmartDnsDomainTop.
+func (c *SmartDnsDomainTopClient) Delete() *SmartDnsDomainTopDelete {
+	mutation := newSmartDnsDomainTopMutation(c.config, OpDelete)
+	return &SmartDnsDomainTopDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SmartDnsDomainTopClient) DeleteOne(_m *SmartDnsDomainTop) *SmartDnsDomainTopDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SmartDnsDomainTopClient) DeleteOneID(id uint64) *SmartDnsDomainTopDeleteOne {
+	builder := c.Delete().Where(smartdnsdomaintop.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SmartDnsDomainTopDeleteOne{builder}
+}
+
+// Query returns a query builder for SmartDnsDomainTop.
+func (c *SmartDnsDomainTopClient) Query() *SmartDnsDomainTopQuery {
+	return &SmartDnsDomainTopQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSmartDnsDomainTop},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SmartDnsDomainTop entity by its id.
+func (c *SmartDnsDomainTopClient) Get(ctx context.Context, id uint64) (*SmartDnsDomainTop, error) {
+	return c.Query().Where(smartdnsdomaintop.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SmartDnsDomainTopClient) GetX(ctx context.Context, id uint64) *SmartDnsDomainTop {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a SmartDnsDomainTop.
+func (c *SmartDnsDomainTopClient) QueryAccount(_m *SmartDnsDomainTop) *SmartDnsAccountQuery {
+	query := (&SmartDnsAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsdomaintop.Table, smartdnsdomaintop.FieldID, id),
+			sqlgraph.To(smartdnsaccount.Table, smartdnsaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsdomaintop.AccountTable, smartdnsdomaintop.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SmartDnsDomainTopClient) Hooks() []Hook {
+	return c.hooks.SmartDnsDomainTop
+}
+
+// Interceptors returns the client interceptors.
+func (c *SmartDnsDomainTopClient) Interceptors() []Interceptor {
+	return c.inters.SmartDnsDomainTop
+}
+
+func (c *SmartDnsDomainTopClient) mutate(ctx context.Context, m *SmartDnsDomainTopMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SmartDnsDomainTopCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SmartDnsDomainTopUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SmartDnsDomainTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SmartDnsDomainTopDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SmartDnsDomainTop mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
 		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
 		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorSystemConnNum,
-		MonitorSystemOnTerminal, SmartDnsAccount, SmartDnsDnsQuery []ent.Hook
+		MonitorSystemOnTerminal, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
+		SmartDnsDomainTop []ent.Hook
 	}
 	inters struct {
 		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
 		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorSystemConnNum,
-		MonitorSystemOnTerminal, SmartDnsAccount, SmartDnsDnsQuery []ent.Interceptor
+		MonitorSystemOnTerminal, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
+		SmartDnsDomainTop []ent.Interceptor
 	}
 )
 

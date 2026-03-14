@@ -14,7 +14,9 @@ import (
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/schema"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 	"time"
 )
 
@@ -384,6 +386,41 @@ func init() {
 	smartdnsaccountDescID := smartdnsaccountFields[0].Descriptor()
 	// smartdnsaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	smartdnsaccount.IDValidator = smartdnsaccountDescID.Validators[0].(func(uint64) error)
+	smartdnsclienttopMixin := schema.SmartDnsClientTop{}.Mixin()
+	smartdnsclienttopMixinFields0 := smartdnsclienttopMixin[0].Fields()
+	_ = smartdnsclienttopMixinFields0
+	smartdnsclienttopFields := schema.SmartDnsClientTop{}.Fields()
+	_ = smartdnsclienttopFields
+	// smartdnsclienttopDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsclienttopDescCreatedAt := smartdnsclienttopMixinFields0[0].Descriptor()
+	// smartdnsclienttop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsclienttop.DefaultCreatedAt = smartdnsclienttopDescCreatedAt.Default.(func() time.Time)
+	// smartdnsclienttopDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsclienttopDescUpdatedAt := smartdnsclienttopMixinFields0[1].Descriptor()
+	// smartdnsclienttop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsclienttop.DefaultUpdatedAt = smartdnsclienttopDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsclienttop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsclienttop.UpdateDefaultUpdatedAt = smartdnsclienttopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsclienttopDescAccountID is the schema descriptor for account_id field.
+	smartdnsclienttopDescAccountID := smartdnsclienttopFields[1].Descriptor()
+	// smartdnsclienttop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsclienttop.AccountIDValidator = smartdnsclienttopDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsclienttopDescClientIP is the schema descriptor for client_ip field.
+	smartdnsclienttopDescClientIP := smartdnsclienttopFields[2].Descriptor()
+	// smartdnsclienttop.ClientIPValidator is a validator for the "client_ip" field. It is called by the builders before save.
+	smartdnsclienttop.ClientIPValidator = smartdnsclienttopDescClientIP.Validators[0].(func(string) error)
+	// smartdnsclienttopDescQueryCount is the schema descriptor for query_count field.
+	smartdnsclienttopDescQueryCount := smartdnsclienttopFields[3].Descriptor()
+	// smartdnsclienttop.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsclienttop.DefaultQueryCount = smartdnsclienttopDescQueryCount.Default.(int64)
+	// smartdnsclienttopDescLastQueryCount is the schema descriptor for last_query_count field.
+	smartdnsclienttopDescLastQueryCount := smartdnsclienttopFields[4].Descriptor()
+	// smartdnsclienttop.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
+	smartdnsclienttop.DefaultLastQueryCount = smartdnsclienttopDescLastQueryCount.Default.(int64)
+	// smartdnsclienttopDescID is the schema descriptor for id field.
+	smartdnsclienttopDescID := smartdnsclienttopFields[0].Descriptor()
+	// smartdnsclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsclienttop.IDValidator = smartdnsclienttopDescID.Validators[0].(func(uint64) error)
 	smartdnsdnsqueryMixin := schema.SmartDnsDnsQuery{}.Mixin()
 	smartdnsdnsqueryMixinFields0 := smartdnsdnsqueryMixin[0].Fields()
 	_ = smartdnsdnsqueryMixinFields0
@@ -407,10 +444,10 @@ func init() {
 	smartdnsdnsqueryDescQueryCount := smartdnsdnsqueryFields[3].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsdnsquery.DefaultQueryCount = smartdnsdnsqueryDescQueryCount.Default.(int64)
-	// smartdnsdnsqueryDescLastqueryCount is the schema descriptor for lastquery_count field.
-	smartdnsdnsqueryDescLastqueryCount := smartdnsdnsqueryFields[4].Descriptor()
-	// smartdnsdnsquery.DefaultLastqueryCount holds the default value on creation for the lastquery_count field.
-	smartdnsdnsquery.DefaultLastqueryCount = smartdnsdnsqueryDescLastqueryCount.Default.(int64)
+	// smartdnsdnsqueryDescLastQueryCount is the schema descriptor for last_query_count field.
+	smartdnsdnsqueryDescLastQueryCount := smartdnsdnsqueryFields[4].Descriptor()
+	// smartdnsdnsquery.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
+	smartdnsdnsquery.DefaultLastQueryCount = smartdnsdnsqueryDescLastQueryCount.Default.(int64)
 	// smartdnsdnsqueryDescDailyGrowth is the schema descriptor for daily_growth field.
 	smartdnsdnsqueryDescDailyGrowth := smartdnsdnsqueryFields[5].Descriptor()
 	// smartdnsdnsquery.DefaultDailyGrowth holds the default value on creation for the daily_growth field.
@@ -419,4 +456,39 @@ func init() {
 	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
 	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	smartdnsdnsquery.IDValidator = smartdnsdnsqueryDescID.Validators[0].(func(uint64) error)
+	smartdnsdomaintopMixin := schema.SmartDnsDomainTop{}.Mixin()
+	smartdnsdomaintopMixinFields0 := smartdnsdomaintopMixin[0].Fields()
+	_ = smartdnsdomaintopMixinFields0
+	smartdnsdomaintopFields := schema.SmartDnsDomainTop{}.Fields()
+	_ = smartdnsdomaintopFields
+	// smartdnsdomaintopDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsdomaintopDescCreatedAt := smartdnsdomaintopMixinFields0[0].Descriptor()
+	// smartdnsdomaintop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsdomaintop.DefaultCreatedAt = smartdnsdomaintopDescCreatedAt.Default.(func() time.Time)
+	// smartdnsdomaintopDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsdomaintopDescUpdatedAt := smartdnsdomaintopMixinFields0[1].Descriptor()
+	// smartdnsdomaintop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsdomaintop.DefaultUpdatedAt = smartdnsdomaintopDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsdomaintop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsdomaintop.UpdateDefaultUpdatedAt = smartdnsdomaintopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsdomaintopDescAccountID is the schema descriptor for account_id field.
+	smartdnsdomaintopDescAccountID := smartdnsdomaintopFields[1].Descriptor()
+	// smartdnsdomaintop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsdomaintop.AccountIDValidator = smartdnsdomaintopDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsdomaintopDescDomain is the schema descriptor for domain field.
+	smartdnsdomaintopDescDomain := smartdnsdomaintopFields[2].Descriptor()
+	// smartdnsdomaintop.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	smartdnsdomaintop.DomainValidator = smartdnsdomaintopDescDomain.Validators[0].(func(string) error)
+	// smartdnsdomaintopDescQueryCount is the schema descriptor for query_count field.
+	smartdnsdomaintopDescQueryCount := smartdnsdomaintopFields[3].Descriptor()
+	// smartdnsdomaintop.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsdomaintop.DefaultQueryCount = smartdnsdomaintopDescQueryCount.Default.(int64)
+	// smartdnsdomaintopDescLastQueryCount is the schema descriptor for last_query_count field.
+	smartdnsdomaintopDescLastQueryCount := smartdnsdomaintopFields[4].Descriptor()
+	// smartdnsdomaintop.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
+	smartdnsdomaintop.DefaultLastQueryCount = smartdnsdomaintopDescLastQueryCount.Default.(int64)
+	// smartdnsdomaintopDescID is the schema descriptor for id field.
+	smartdnsdomaintopDescID := smartdnsdomaintopFields[0].Descriptor()
+	// smartdnsdomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsdomaintop.IDValidator = smartdnsdomaintopDescID.Validators[0].(func(uint64) error)
 }

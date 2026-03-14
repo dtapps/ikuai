@@ -1,0 +1,89 @@
+package schema
+
+import (
+	"ikuai/internal/ent/schema/schemamixin"
+
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+)
+
+// SmartDnsDomainTop holds the schema definition for the SmartDnsDomainTop entity.
+type SmartDnsDomainTop struct {
+	ent.Schema
+}
+
+// Annotations of the SmartDnsDomainTop.
+func (SmartDnsDomainTop) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "smart_dns_domain_top"},
+		schema.Comment("SmartDNS 域名Top"),
+		entsql.WithComments(true),
+	}
+}
+
+// Mixin of the SmartDnsDomainTop.
+func (SmartDnsDomainTop) Mixin() []ent.Mixin {
+	return []ent.Mixin{
+		schemamixin.AtMixin{},
+	}
+}
+
+// Fields of the SmartDnsDomainTop.
+func (SmartDnsDomainTop) Fields() []ent.Field {
+	return []ent.Field{
+		field.Uint64("id").
+			StorageKey("id"). // 用 id 覆盖 框架的 id
+			Positive().       // 正数
+			Immutable().
+			Comment("序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.Uint64("account_id").
+			Positive(). // 正数
+			Immutable().
+			Comment("账号序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("domain").
+			NotEmpty().
+			Comment("域名"),
+
+		field.Int64("query_count").
+			Optional().
+			Default(0).
+			Comment("查询次数"),
+
+		field.Int64("last_query_count").
+			Optional().
+			Default(0).
+			Comment("最新查询次数"),
+
+		field.Time("timestamp_start").
+			Optional().
+			Comment("开始时间").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("timestamp_end").
+			Optional().
+			Comment("结束时间").
+			Annotations(entsql.WithComments(true)),
+	}
+}
+
+// Edges of the SmartDnsDomainTop.
+func (SmartDnsDomainTop) Edges() []ent.Edge {
+	return []ent.Edge{
+		// 一对多 Account -> SmartDnsDomainTop
+		edge.From("account", SmartDnsAccount.Type).
+			Ref("domain_tops").
+			Field("account_id").
+			Unique().
+			Required().
+			Immutable().
+			Comment("关联的账号").
+			Annotations(entsql.WithComments(true)),
+	}
+}

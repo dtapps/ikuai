@@ -83,5 +83,21 @@ func (SmartDnsAccount) Edges() []ent.Edge {
 				// 级联删除：删除 Account 时，其所有 DnsDnsQuery 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
+
+		// 一对多 SmartDnsAccount -> SmartDnsClientTop
+		edge.To("client_tops", SmartDnsClientTop.Type).
+			Comment("关联的客户端Top").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 ClientTop 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 SmartDnsAccount -> SmartDnsDomainTop
+		edge.To("domain_tops", SmartDnsDomainTop.Type).
+			Comment("关联的域名Top").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 DomainTop 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
 	}
 }

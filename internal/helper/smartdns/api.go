@@ -50,3 +50,51 @@ func (c *SmartDNSClient) GetDailyQueryCount(ctx context.Context) (result *DailyQ
 	}
 	return result, nil
 }
+
+// 最多查询客户端
+type ClientTopList struct {
+	ClientTopList []struct {
+		ClientIP       string `json:"client_ip"`
+		QueryCount     int64  `json:"query_count"`
+		TimestampStart int64  `json:"timestamp_start"`
+		TimestampEnd   int64  `json:"timestamp_end"`
+	} `json:"client_top_list"`
+}
+
+// 最多查询客户端
+// /dashboard
+func (c *SmartDNSClient) GetClientTopList(ctx context.Context) (result *ClientTopList, err error) {
+	// 发送请求
+	_, err = c.R().
+		SetResult(&result).
+		SetContext(ctx).
+		Get("api/stats/top/client")
+	if err != nil {
+		return nil, fmt.Errorf("get api failed: %v", err)
+	}
+	return result, nil
+}
+
+// 最多查询域名
+type DomainTopList struct {
+	DomainTopList []struct {
+		Domain         string `json:"domain"`
+		QueryCount     int64  `json:"query_count"`
+		TimestampStart int64  `json:"timestamp_start"`
+		TimestampEnd   int64  `json:"timestamp_end"`
+	} `json:"domain_top_list"`
+}
+
+// 最多查询域名
+// /dashboard
+func (c *SmartDNSClient) GetDomainTopList(ctx context.Context) (result *DomainTopList, err error) {
+	// 发送请求
+	_, err = c.R().
+		SetResult(&result).
+		SetContext(ctx).
+		Get("api/stats/top/domain")
+	if err != nil {
+		return nil, fmt.Errorf("get api failed: %v", err)
+	}
+	return result, nil
+}

@@ -17,7 +17,9 @@ import (
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 	"sync"
 	"time"
 
@@ -44,7 +46,9 @@ const (
 	TypeMonitorSystemConnNum     = "MonitorSystemConnNum"
 	TypeMonitorSystemOnTerminal  = "MonitorSystemOnTerminal"
 	TypeSmartDnsAccount          = "SmartDnsAccount"
+	TypeSmartDnsClientTop        = "SmartDnsClientTop"
 	TypeSmartDnsDnsQuery         = "SmartDnsDnsQuery"
+	TypeSmartDnsDomainTop        = "SmartDnsDomainTop"
 )
 
 // AccountMutation represents an operation that mutates the Account nodes in the graph.
@@ -9425,6 +9429,12 @@ type SmartDnsAccountMutation struct {
 	dns_queries        map[uint64]struct{}
 	removeddns_queries map[uint64]struct{}
 	cleareddns_queries bool
+	client_tops        map[uint64]struct{}
+	removedclient_tops map[uint64]struct{}
+	clearedclient_tops bool
+	domain_tops        map[uint64]struct{}
+	removeddomain_tops map[uint64]struct{}
+	cleareddomain_tops bool
 	done               bool
 	oldValue           func(context.Context) (*SmartDnsAccount, error)
 	predicates         []predicate.SmartDnsAccount
@@ -9817,6 +9827,114 @@ func (m *SmartDnsAccountMutation) ResetDNSQueries() {
 	m.removeddns_queries = nil
 }
 
+// AddClientTopIDs adds the "client_tops" edge to the SmartDnsClientTop entity by ids.
+func (m *SmartDnsAccountMutation) AddClientTopIDs(ids ...uint64) {
+	if m.client_tops == nil {
+		m.client_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.client_tops[ids[i]] = struct{}{}
+	}
+}
+
+// ClearClientTops clears the "client_tops" edge to the SmartDnsClientTop entity.
+func (m *SmartDnsAccountMutation) ClearClientTops() {
+	m.clearedclient_tops = true
+}
+
+// ClientTopsCleared reports if the "client_tops" edge to the SmartDnsClientTop entity was cleared.
+func (m *SmartDnsAccountMutation) ClientTopsCleared() bool {
+	return m.clearedclient_tops
+}
+
+// RemoveClientTopIDs removes the "client_tops" edge to the SmartDnsClientTop entity by IDs.
+func (m *SmartDnsAccountMutation) RemoveClientTopIDs(ids ...uint64) {
+	if m.removedclient_tops == nil {
+		m.removedclient_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.client_tops, ids[i])
+		m.removedclient_tops[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedClientTops returns the removed IDs of the "client_tops" edge to the SmartDnsClientTop entity.
+func (m *SmartDnsAccountMutation) RemovedClientTopsIDs() (ids []uint64) {
+	for id := range m.removedclient_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ClientTopsIDs returns the "client_tops" edge IDs in the mutation.
+func (m *SmartDnsAccountMutation) ClientTopsIDs() (ids []uint64) {
+	for id := range m.client_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetClientTops resets all changes to the "client_tops" edge.
+func (m *SmartDnsAccountMutation) ResetClientTops() {
+	m.client_tops = nil
+	m.clearedclient_tops = false
+	m.removedclient_tops = nil
+}
+
+// AddDomainTopIDs adds the "domain_tops" edge to the SmartDnsDomainTop entity by ids.
+func (m *SmartDnsAccountMutation) AddDomainTopIDs(ids ...uint64) {
+	if m.domain_tops == nil {
+		m.domain_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.domain_tops[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDomainTops clears the "domain_tops" edge to the SmartDnsDomainTop entity.
+func (m *SmartDnsAccountMutation) ClearDomainTops() {
+	m.cleareddomain_tops = true
+}
+
+// DomainTopsCleared reports if the "domain_tops" edge to the SmartDnsDomainTop entity was cleared.
+func (m *SmartDnsAccountMutation) DomainTopsCleared() bool {
+	return m.cleareddomain_tops
+}
+
+// RemoveDomainTopIDs removes the "domain_tops" edge to the SmartDnsDomainTop entity by IDs.
+func (m *SmartDnsAccountMutation) RemoveDomainTopIDs(ids ...uint64) {
+	if m.removeddomain_tops == nil {
+		m.removeddomain_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.domain_tops, ids[i])
+		m.removeddomain_tops[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDomainTops returns the removed IDs of the "domain_tops" edge to the SmartDnsDomainTop entity.
+func (m *SmartDnsAccountMutation) RemovedDomainTopsIDs() (ids []uint64) {
+	for id := range m.removeddomain_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DomainTopsIDs returns the "domain_tops" edge IDs in the mutation.
+func (m *SmartDnsAccountMutation) DomainTopsIDs() (ids []uint64) {
+	for id := range m.domain_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDomainTops resets all changes to the "domain_tops" edge.
+func (m *SmartDnsAccountMutation) ResetDomainTops() {
+	m.domain_tops = nil
+	m.cleareddomain_tops = false
+	m.removeddomain_tops = nil
+}
+
 // Where appends a list predicates to the SmartDnsAccountMutation builder.
 func (m *SmartDnsAccountMutation) Where(ps ...predicate.SmartDnsAccount) {
 	m.predicates = append(m.predicates, ps...)
@@ -10044,9 +10162,15 @@ func (m *SmartDnsAccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *SmartDnsAccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.dns_queries != nil {
 		edges = append(edges, smartdnsaccount.EdgeDNSQueries)
+	}
+	if m.client_tops != nil {
+		edges = append(edges, smartdnsaccount.EdgeClientTops)
+	}
+	if m.domain_tops != nil {
+		edges = append(edges, smartdnsaccount.EdgeDomainTops)
 	}
 	return edges
 }
@@ -10061,15 +10185,33 @@ func (m *SmartDnsAccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case smartdnsaccount.EdgeClientTops:
+		ids := make([]ent.Value, 0, len(m.client_tops))
+		for id := range m.client_tops {
+			ids = append(ids, id)
+		}
+		return ids
+	case smartdnsaccount.EdgeDomainTops:
+		ids := make([]ent.Value, 0, len(m.domain_tops))
+		for id := range m.domain_tops {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *SmartDnsAccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.removeddns_queries != nil {
 		edges = append(edges, smartdnsaccount.EdgeDNSQueries)
+	}
+	if m.removedclient_tops != nil {
+		edges = append(edges, smartdnsaccount.EdgeClientTops)
+	}
+	if m.removeddomain_tops != nil {
+		edges = append(edges, smartdnsaccount.EdgeDomainTops)
 	}
 	return edges
 }
@@ -10084,15 +10226,33 @@ func (m *SmartDnsAccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case smartdnsaccount.EdgeClientTops:
+		ids := make([]ent.Value, 0, len(m.removedclient_tops))
+		for id := range m.removedclient_tops {
+			ids = append(ids, id)
+		}
+		return ids
+	case smartdnsaccount.EdgeDomainTops:
+		ids := make([]ent.Value, 0, len(m.removeddomain_tops))
+		for id := range m.removeddomain_tops {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *SmartDnsAccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 3)
 	if m.cleareddns_queries {
 		edges = append(edges, smartdnsaccount.EdgeDNSQueries)
+	}
+	if m.clearedclient_tops {
+		edges = append(edges, smartdnsaccount.EdgeClientTops)
+	}
+	if m.cleareddomain_tops {
+		edges = append(edges, smartdnsaccount.EdgeDomainTops)
 	}
 	return edges
 }
@@ -10103,6 +10263,10 @@ func (m *SmartDnsAccountMutation) EdgeCleared(name string) bool {
 	switch name {
 	case smartdnsaccount.EdgeDNSQueries:
 		return m.cleareddns_queries
+	case smartdnsaccount.EdgeClientTops:
+		return m.clearedclient_tops
+	case smartdnsaccount.EdgeDomainTops:
+		return m.cleareddomain_tops
 	}
 	return false
 }
@@ -10122,31 +10286,951 @@ func (m *SmartDnsAccountMutation) ResetEdge(name string) error {
 	case smartdnsaccount.EdgeDNSQueries:
 		m.ResetDNSQueries()
 		return nil
+	case smartdnsaccount.EdgeClientTops:
+		m.ResetClientTops()
+		return nil
+	case smartdnsaccount.EdgeDomainTops:
+		m.ResetDomainTops()
+		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsAccount edge %s", name)
+}
+
+// SmartDnsClientTopMutation represents an operation that mutates the SmartDnsClientTop nodes in the graph.
+type SmartDnsClientTopMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	client_ip           *string
+	query_count         *int64
+	addquery_count      *int64
+	last_query_count    *int64
+	addlast_query_count *int64
+	timestamp_start     *time.Time
+	timestamp_end       *time.Time
+	clearedFields       map[string]struct{}
+	account             *uint64
+	clearedaccount      bool
+	done                bool
+	oldValue            func(context.Context) (*SmartDnsClientTop, error)
+	predicates          []predicate.SmartDnsClientTop
+}
+
+var _ ent.Mutation = (*SmartDnsClientTopMutation)(nil)
+
+// smartdnsclienttopOption allows management of the mutation configuration using functional options.
+type smartdnsclienttopOption func(*SmartDnsClientTopMutation)
+
+// newSmartDnsClientTopMutation creates new mutation for the SmartDnsClientTop entity.
+func newSmartDnsClientTopMutation(c config, op Op, opts ...smartdnsclienttopOption) *SmartDnsClientTopMutation {
+	m := &SmartDnsClientTopMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSmartDnsClientTop,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSmartDnsClientTopID sets the ID field of the mutation.
+func withSmartDnsClientTopID(id uint64) smartdnsclienttopOption {
+	return func(m *SmartDnsClientTopMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SmartDnsClientTop
+		)
+		m.oldValue = func(ctx context.Context) (*SmartDnsClientTop, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SmartDnsClientTop.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSmartDnsClientTop sets the old SmartDnsClientTop of the mutation.
+func withSmartDnsClientTop(node *SmartDnsClientTop) smartdnsclienttopOption {
+	return func(m *SmartDnsClientTopMutation) {
+		m.oldValue = func(context.Context) (*SmartDnsClientTop, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SmartDnsClientTopMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SmartDnsClientTopMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SmartDnsClientTop entities.
+func (m *SmartDnsClientTopMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SmartDnsClientTopMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SmartDnsClientTopMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SmartDnsClientTop.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SmartDnsClientTopMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SmartDnsClientTopMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SmartDnsClientTopMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SmartDnsClientTopMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SmartDnsClientTopMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SmartDnsClientTopMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *SmartDnsClientTopMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *SmartDnsClientTopMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *SmartDnsClientTopMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetClientIP sets the "client_ip" field.
+func (m *SmartDnsClientTopMutation) SetClientIP(s string) {
+	m.client_ip = &s
+}
+
+// ClientIP returns the value of the "client_ip" field in the mutation.
+func (m *SmartDnsClientTopMutation) ClientIP() (r string, exists bool) {
+	v := m.client_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientIP returns the old "client_ip" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldClientIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientIP: %w", err)
+	}
+	return oldValue.ClientIP, nil
+}
+
+// ResetClientIP resets all changes to the "client_ip" field.
+func (m *SmartDnsClientTopMutation) ResetClientIP() {
+	m.client_ip = nil
+}
+
+// SetQueryCount sets the "query_count" field.
+func (m *SmartDnsClientTopMutation) SetQueryCount(i int64) {
+	m.query_count = &i
+	m.addquery_count = nil
+}
+
+// QueryCount returns the value of the "query_count" field in the mutation.
+func (m *SmartDnsClientTopMutation) QueryCount() (r int64, exists bool) {
+	v := m.query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQueryCount returns the old "query_count" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueryCount: %w", err)
+	}
+	return oldValue.QueryCount, nil
+}
+
+// AddQueryCount adds i to the "query_count" field.
+func (m *SmartDnsClientTopMutation) AddQueryCount(i int64) {
+	if m.addquery_count != nil {
+		*m.addquery_count += i
+	} else {
+		m.addquery_count = &i
+	}
+}
+
+// AddedQueryCount returns the value that was added to the "query_count" field in this mutation.
+func (m *SmartDnsClientTopMutation) AddedQueryCount() (r int64, exists bool) {
+	v := m.addquery_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueryCount clears the value of the "query_count" field.
+func (m *SmartDnsClientTopMutation) ClearQueryCount() {
+	m.query_count = nil
+	m.addquery_count = nil
+	m.clearedFields[smartdnsclienttop.FieldQueryCount] = struct{}{}
+}
+
+// QueryCountCleared returns if the "query_count" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) QueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldQueryCount]
+	return ok
+}
+
+// ResetQueryCount resets all changes to the "query_count" field.
+func (m *SmartDnsClientTopMutation) ResetQueryCount() {
+	m.query_count = nil
+	m.addquery_count = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldQueryCount)
+}
+
+// SetLastQueryCount sets the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) SetLastQueryCount(i int64) {
+	m.last_query_count = &i
+	m.addlast_query_count = nil
+}
+
+// LastQueryCount returns the value of the "last_query_count" field in the mutation.
+func (m *SmartDnsClientTopMutation) LastQueryCount() (r int64, exists bool) {
+	v := m.last_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
+	}
+	return oldValue.LastQueryCount, nil
+}
+
+// AddLastQueryCount adds i to the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) AddLastQueryCount(i int64) {
+	if m.addlast_query_count != nil {
+		*m.addlast_query_count += i
+	} else {
+		m.addlast_query_count = &i
+	}
+}
+
+// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
+func (m *SmartDnsClientTopMutation) AddedLastQueryCount() (r int64, exists bool) {
+	v := m.addlast_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) ClearLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	m.clearedFields[smartdnsclienttop.FieldLastQueryCount] = struct{}{}
+}
+
+// LastQueryCountCleared returns if the "last_query_count" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) LastQueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldLastQueryCount]
+	return ok
+}
+
+// ResetLastQueryCount resets all changes to the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) ResetLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldLastQueryCount)
+}
+
+// SetTimestampStart sets the "timestamp_start" field.
+func (m *SmartDnsClientTopMutation) SetTimestampStart(t time.Time) {
+	m.timestamp_start = &t
+}
+
+// TimestampStart returns the value of the "timestamp_start" field in the mutation.
+func (m *SmartDnsClientTopMutation) TimestampStart() (r time.Time, exists bool) {
+	v := m.timestamp_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimestampStart returns the old "timestamp_start" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldTimestampStart(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimestampStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimestampStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimestampStart: %w", err)
+	}
+	return oldValue.TimestampStart, nil
+}
+
+// ClearTimestampStart clears the value of the "timestamp_start" field.
+func (m *SmartDnsClientTopMutation) ClearTimestampStart() {
+	m.timestamp_start = nil
+	m.clearedFields[smartdnsclienttop.FieldTimestampStart] = struct{}{}
+}
+
+// TimestampStartCleared returns if the "timestamp_start" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) TimestampStartCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldTimestampStart]
+	return ok
+}
+
+// ResetTimestampStart resets all changes to the "timestamp_start" field.
+func (m *SmartDnsClientTopMutation) ResetTimestampStart() {
+	m.timestamp_start = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldTimestampStart)
+}
+
+// SetTimestampEnd sets the "timestamp_end" field.
+func (m *SmartDnsClientTopMutation) SetTimestampEnd(t time.Time) {
+	m.timestamp_end = &t
+}
+
+// TimestampEnd returns the value of the "timestamp_end" field in the mutation.
+func (m *SmartDnsClientTopMutation) TimestampEnd() (r time.Time, exists bool) {
+	v := m.timestamp_end
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimestampEnd returns the old "timestamp_end" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldTimestampEnd(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimestampEnd is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimestampEnd requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimestampEnd: %w", err)
+	}
+	return oldValue.TimestampEnd, nil
+}
+
+// ClearTimestampEnd clears the value of the "timestamp_end" field.
+func (m *SmartDnsClientTopMutation) ClearTimestampEnd() {
+	m.timestamp_end = nil
+	m.clearedFields[smartdnsclienttop.FieldTimestampEnd] = struct{}{}
+}
+
+// TimestampEndCleared returns if the "timestamp_end" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) TimestampEndCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldTimestampEnd]
+	return ok
+}
+
+// ResetTimestampEnd resets all changes to the "timestamp_end" field.
+func (m *SmartDnsClientTopMutation) ResetTimestampEnd() {
+	m.timestamp_end = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldTimestampEnd)
+}
+
+// ClearAccount clears the "account" edge to the SmartDnsAccount entity.
+func (m *SmartDnsClientTopMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[smartdnsclienttop.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the SmartDnsAccount entity was cleared.
+func (m *SmartDnsClientTopMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *SmartDnsClientTopMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *SmartDnsClientTopMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the SmartDnsClientTopMutation builder.
+func (m *SmartDnsClientTopMutation) Where(ps ...predicate.SmartDnsClientTop) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SmartDnsClientTopMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SmartDnsClientTopMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SmartDnsClientTop, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SmartDnsClientTopMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SmartDnsClientTopMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SmartDnsClientTop).
+func (m *SmartDnsClientTopMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SmartDnsClientTopMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, smartdnsclienttop.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, smartdnsclienttop.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, smartdnsclienttop.FieldAccountID)
+	}
+	if m.client_ip != nil {
+		fields = append(fields, smartdnsclienttop.FieldClientIP)
+	}
+	if m.query_count != nil {
+		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	}
+	if m.last_query_count != nil {
+		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
+	}
+	if m.timestamp_start != nil {
+		fields = append(fields, smartdnsclienttop.FieldTimestampStart)
+	}
+	if m.timestamp_end != nil {
+		fields = append(fields, smartdnsclienttop.FieldTimestampEnd)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SmartDnsClientTopMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsclienttop.FieldCreatedAt:
+		return m.CreatedAt()
+	case smartdnsclienttop.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case smartdnsclienttop.FieldAccountID:
+		return m.AccountID()
+	case smartdnsclienttop.FieldClientIP:
+		return m.ClientIP()
+	case smartdnsclienttop.FieldQueryCount:
+		return m.QueryCount()
+	case smartdnsclienttop.FieldLastQueryCount:
+		return m.LastQueryCount()
+	case smartdnsclienttop.FieldTimestampStart:
+		return m.TimestampStart()
+	case smartdnsclienttop.FieldTimestampEnd:
+		return m.TimestampEnd()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SmartDnsClientTopMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case smartdnsclienttop.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case smartdnsclienttop.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case smartdnsclienttop.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case smartdnsclienttop.FieldClientIP:
+		return m.OldClientIP(ctx)
+	case smartdnsclienttop.FieldQueryCount:
+		return m.OldQueryCount(ctx)
+	case smartdnsclienttop.FieldLastQueryCount:
+		return m.OldLastQueryCount(ctx)
+	case smartdnsclienttop.FieldTimestampStart:
+		return m.OldTimestampStart(ctx)
+	case smartdnsclienttop.FieldTimestampEnd:
+		return m.OldTimestampEnd(ctx)
+	}
+	return nil, fmt.Errorf("unknown SmartDnsClientTop field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsClientTopMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsclienttop.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case smartdnsclienttop.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case smartdnsclienttop.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case smartdnsclienttop.FieldClientIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientIP(v)
+		return nil
+	case smartdnsclienttop.FieldQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueryCount(v)
+		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastQueryCount(v)
+		return nil
+	case smartdnsclienttop.FieldTimestampStart:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimestampStart(v)
+		return nil
+	case smartdnsclienttop.FieldTimestampEnd:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimestampEnd(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsClientTop field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SmartDnsClientTopMutation) AddedFields() []string {
+	var fields []string
+	if m.addquery_count != nil {
+		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	}
+	if m.addlast_query_count != nil {
+		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SmartDnsClientTopMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsclienttop.FieldQueryCount:
+		return m.AddedQueryCount()
+	case smartdnsclienttop.FieldLastQueryCount:
+		return m.AddedLastQueryCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsclienttop.FieldQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQueryCount(v)
+		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastQueryCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsClientTop numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SmartDnsClientTopMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(smartdnsclienttop.FieldQueryCount) {
+		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	}
+	if m.FieldCleared(smartdnsclienttop.FieldLastQueryCount) {
+		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
+	}
+	if m.FieldCleared(smartdnsclienttop.FieldTimestampStart) {
+		fields = append(fields, smartdnsclienttop.FieldTimestampStart)
+	}
+	if m.FieldCleared(smartdnsclienttop.FieldTimestampEnd) {
+		fields = append(fields, smartdnsclienttop.FieldTimestampEnd)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SmartDnsClientTopMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SmartDnsClientTopMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsclienttop.FieldQueryCount:
+		m.ClearQueryCount()
+		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		m.ClearLastQueryCount()
+		return nil
+	case smartdnsclienttop.FieldTimestampStart:
+		m.ClearTimestampStart()
+		return nil
+	case smartdnsclienttop.FieldTimestampEnd:
+		m.ClearTimestampEnd()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsClientTop nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SmartDnsClientTopMutation) ResetField(name string) error {
+	switch name {
+	case smartdnsclienttop.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case smartdnsclienttop.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case smartdnsclienttop.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case smartdnsclienttop.FieldClientIP:
+		m.ResetClientIP()
+		return nil
+	case smartdnsclienttop.FieldQueryCount:
+		m.ResetQueryCount()
+		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		m.ResetLastQueryCount()
+		return nil
+	case smartdnsclienttop.FieldTimestampStart:
+		m.ResetTimestampStart()
+		return nil
+	case smartdnsclienttop.FieldTimestampEnd:
+		m.ResetTimestampEnd()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsClientTop field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SmartDnsClientTopMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, smartdnsclienttop.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SmartDnsClientTopMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case smartdnsclienttop.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SmartDnsClientTopMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SmartDnsClientTopMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SmartDnsClientTopMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, smartdnsclienttop.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) EdgeCleared(name string) bool {
+	switch name {
+	case smartdnsclienttop.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SmartDnsClientTopMutation) ClearEdge(name string) error {
+	switch name {
+	case smartdnsclienttop.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsClientTop unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SmartDnsClientTopMutation) ResetEdge(name string) error {
+	switch name {
+	case smartdnsclienttop.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsClientTop edge %s", name)
 }
 
 // SmartDnsDnsQueryMutation represents an operation that mutates the SmartDnsDnsQuery nodes in the graph.
 type SmartDnsDnsQueryMutation struct {
 	config
-	op                 Op
-	typ                string
-	id                 *uint64
-	created_at         *time.Time
-	updated_at         *time.Time
-	date               *time.Time
-	query_count        *int64
-	addquery_count     *int64
-	lastquery_count    *int64
-	addlastquery_count *int64
-	daily_growth       *int64
-	adddaily_growth    *int64
-	clearedFields      map[string]struct{}
-	account            *uint64
-	clearedaccount     bool
-	done               bool
-	oldValue           func(context.Context) (*SmartDnsDnsQuery, error)
-	predicates         []predicate.SmartDnsDnsQuery
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	date                *time.Time
+	query_count         *int64
+	addquery_count      *int64
+	last_query_count    *int64
+	addlast_query_count *int64
+	daily_growth        *int64
+	adddaily_growth     *int64
+	clearedFields       map[string]struct{}
+	account             *uint64
+	clearedaccount      bool
+	done                bool
+	oldValue            func(context.Context) (*SmartDnsDnsQuery, error)
+	predicates          []predicate.SmartDnsDnsQuery
 }
 
 var _ ent.Mutation = (*SmartDnsDnsQueryMutation)(nil)
@@ -10467,74 +11551,74 @@ func (m *SmartDnsDnsQueryMutation) ResetQueryCount() {
 	delete(m.clearedFields, smartdnsdnsquery.FieldQueryCount)
 }
 
-// SetLastqueryCount sets the "lastquery_count" field.
-func (m *SmartDnsDnsQueryMutation) SetLastqueryCount(i int64) {
-	m.lastquery_count = &i
-	m.addlastquery_count = nil
+// SetLastQueryCount sets the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) SetLastQueryCount(i int64) {
+	m.last_query_count = &i
+	m.addlast_query_count = nil
 }
 
-// LastqueryCount returns the value of the "lastquery_count" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) LastqueryCount() (r int64, exists bool) {
-	v := m.lastquery_count
+// LastQueryCount returns the value of the "last_query_count" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) LastQueryCount() (r int64, exists bool) {
+	v := m.last_query_count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastqueryCount returns the old "lastquery_count" field's value of the SmartDnsDnsQuery entity.
+// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsDnsQuery entity.
 // If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldLastqueryCount(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDnsQueryMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastqueryCount is only allowed on UpdateOne operations")
+		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastqueryCount requires an ID field in the mutation")
+		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastqueryCount: %w", err)
+		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
 	}
-	return oldValue.LastqueryCount, nil
+	return oldValue.LastQueryCount, nil
 }
 
-// AddLastqueryCount adds i to the "lastquery_count" field.
-func (m *SmartDnsDnsQueryMutation) AddLastqueryCount(i int64) {
-	if m.addlastquery_count != nil {
-		*m.addlastquery_count += i
+// AddLastQueryCount adds i to the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) AddLastQueryCount(i int64) {
+	if m.addlast_query_count != nil {
+		*m.addlast_query_count += i
 	} else {
-		m.addlastquery_count = &i
+		m.addlast_query_count = &i
 	}
 }
 
-// AddedLastqueryCount returns the value that was added to the "lastquery_count" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedLastqueryCount() (r int64, exists bool) {
-	v := m.addlastquery_count
+// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedLastQueryCount() (r int64, exists bool) {
+	v := m.addlast_query_count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearLastqueryCount clears the value of the "lastquery_count" field.
-func (m *SmartDnsDnsQueryMutation) ClearLastqueryCount() {
-	m.lastquery_count = nil
-	m.addlastquery_count = nil
-	m.clearedFields[smartdnsdnsquery.FieldLastqueryCount] = struct{}{}
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) ClearLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	m.clearedFields[smartdnsdnsquery.FieldLastQueryCount] = struct{}{}
 }
 
-// LastqueryCountCleared returns if the "lastquery_count" field was cleared in this mutation.
-func (m *SmartDnsDnsQueryMutation) LastqueryCountCleared() bool {
-	_, ok := m.clearedFields[smartdnsdnsquery.FieldLastqueryCount]
+// LastQueryCountCleared returns if the "last_query_count" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) LastQueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldLastQueryCount]
 	return ok
 }
 
-// ResetLastqueryCount resets all changes to the "lastquery_count" field.
-func (m *SmartDnsDnsQueryMutation) ResetLastqueryCount() {
-	m.lastquery_count = nil
-	m.addlastquery_count = nil
-	delete(m.clearedFields, smartdnsdnsquery.FieldLastqueryCount)
+// ResetLastQueryCount resets all changes to the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) ResetLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldLastQueryCount)
 }
 
 // SetDailyGrowth sets the "daily_growth" field.
@@ -10684,8 +11768,8 @@ func (m *SmartDnsDnsQueryMutation) Fields() []string {
 	if m.query_count != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
-	if m.lastquery_count != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastqueryCount)
+	if m.last_query_count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
 	}
 	if m.daily_growth != nil {
 		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
@@ -10708,8 +11792,8 @@ func (m *SmartDnsDnsQueryMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.QueryCount()
-	case smartdnsdnsquery.FieldLastqueryCount:
-		return m.LastqueryCount()
+	case smartdnsdnsquery.FieldLastQueryCount:
+		return m.LastQueryCount()
 	case smartdnsdnsquery.FieldDailyGrowth:
 		return m.DailyGrowth()
 	}
@@ -10731,8 +11815,8 @@ func (m *SmartDnsDnsQueryMutation) OldField(ctx context.Context, name string) (e
 		return m.OldDate(ctx)
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.OldQueryCount(ctx)
-	case smartdnsdnsquery.FieldLastqueryCount:
-		return m.OldLastqueryCount(ctx)
+	case smartdnsdnsquery.FieldLastQueryCount:
+		return m.OldLastQueryCount(ctx)
 	case smartdnsdnsquery.FieldDailyGrowth:
 		return m.OldDailyGrowth(ctx)
 	}
@@ -10779,12 +11863,12 @@ func (m *SmartDnsDnsQueryMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetQueryCount(v)
 		return nil
-	case smartdnsdnsquery.FieldLastqueryCount:
+	case smartdnsdnsquery.FieldLastQueryCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastqueryCount(v)
+		m.SetLastQueryCount(v)
 		return nil
 	case smartdnsdnsquery.FieldDailyGrowth:
 		v, ok := value.(int64)
@@ -10804,8 +11888,8 @@ func (m *SmartDnsDnsQueryMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
-	if m.addlastquery_count != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastqueryCount)
+	if m.addlast_query_count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
 	}
 	if m.adddaily_growth != nil {
 		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
@@ -10820,8 +11904,8 @@ func (m *SmartDnsDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.AddedQueryCount()
-	case smartdnsdnsquery.FieldLastqueryCount:
-		return m.AddedLastqueryCount()
+	case smartdnsdnsquery.FieldLastQueryCount:
+		return m.AddedLastQueryCount()
 	case smartdnsdnsquery.FieldDailyGrowth:
 		return m.AddedDailyGrowth()
 	}
@@ -10840,12 +11924,12 @@ func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddQueryCount(v)
 		return nil
-	case smartdnsdnsquery.FieldLastqueryCount:
+	case smartdnsdnsquery.FieldLastQueryCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastqueryCount(v)
+		m.AddLastQueryCount(v)
 		return nil
 	case smartdnsdnsquery.FieldDailyGrowth:
 		v, ok := value.(int64)
@@ -10865,8 +11949,8 @@ func (m *SmartDnsDnsQueryMutation) ClearedFields() []string {
 	if m.FieldCleared(smartdnsdnsquery.FieldQueryCount) {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
-	if m.FieldCleared(smartdnsdnsquery.FieldLastqueryCount) {
-		fields = append(fields, smartdnsdnsquery.FieldLastqueryCount)
+	if m.FieldCleared(smartdnsdnsquery.FieldLastQueryCount) {
+		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
 	}
 	if m.FieldCleared(smartdnsdnsquery.FieldDailyGrowth) {
 		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
@@ -10888,8 +11972,8 @@ func (m *SmartDnsDnsQueryMutation) ClearField(name string) error {
 	case smartdnsdnsquery.FieldQueryCount:
 		m.ClearQueryCount()
 		return nil
-	case smartdnsdnsquery.FieldLastqueryCount:
-		m.ClearLastqueryCount()
+	case smartdnsdnsquery.FieldLastQueryCount:
+		m.ClearLastQueryCount()
 		return nil
 	case smartdnsdnsquery.FieldDailyGrowth:
 		m.ClearDailyGrowth()
@@ -10917,8 +12001,8 @@ func (m *SmartDnsDnsQueryMutation) ResetField(name string) error {
 	case smartdnsdnsquery.FieldQueryCount:
 		m.ResetQueryCount()
 		return nil
-	case smartdnsdnsquery.FieldLastqueryCount:
-		m.ResetLastqueryCount()
+	case smartdnsdnsquery.FieldLastQueryCount:
+		m.ResetLastQueryCount()
 		return nil
 	case smartdnsdnsquery.FieldDailyGrowth:
 		m.ResetDailyGrowth()
@@ -10999,4 +12083,918 @@ func (m *SmartDnsDnsQueryMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery edge %s", name)
+}
+
+// SmartDnsDomainTopMutation represents an operation that mutates the SmartDnsDomainTop nodes in the graph.
+type SmartDnsDomainTopMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uint64
+	created_at          *time.Time
+	updated_at          *time.Time
+	domain              *string
+	query_count         *int64
+	addquery_count      *int64
+	last_query_count    *int64
+	addlast_query_count *int64
+	timestamp_start     *time.Time
+	timestamp_end       *time.Time
+	clearedFields       map[string]struct{}
+	account             *uint64
+	clearedaccount      bool
+	done                bool
+	oldValue            func(context.Context) (*SmartDnsDomainTop, error)
+	predicates          []predicate.SmartDnsDomainTop
+}
+
+var _ ent.Mutation = (*SmartDnsDomainTopMutation)(nil)
+
+// smartdnsdomaintopOption allows management of the mutation configuration using functional options.
+type smartdnsdomaintopOption func(*SmartDnsDomainTopMutation)
+
+// newSmartDnsDomainTopMutation creates new mutation for the SmartDnsDomainTop entity.
+func newSmartDnsDomainTopMutation(c config, op Op, opts ...smartdnsdomaintopOption) *SmartDnsDomainTopMutation {
+	m := &SmartDnsDomainTopMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSmartDnsDomainTop,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSmartDnsDomainTopID sets the ID field of the mutation.
+func withSmartDnsDomainTopID(id uint64) smartdnsdomaintopOption {
+	return func(m *SmartDnsDomainTopMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SmartDnsDomainTop
+		)
+		m.oldValue = func(ctx context.Context) (*SmartDnsDomainTop, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SmartDnsDomainTop.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSmartDnsDomainTop sets the old SmartDnsDomainTop of the mutation.
+func withSmartDnsDomainTop(node *SmartDnsDomainTop) smartdnsdomaintopOption {
+	return func(m *SmartDnsDomainTopMutation) {
+		m.oldValue = func(context.Context) (*SmartDnsDomainTop, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SmartDnsDomainTopMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SmartDnsDomainTopMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SmartDnsDomainTop entities.
+func (m *SmartDnsDomainTopMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SmartDnsDomainTopMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SmartDnsDomainTopMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SmartDnsDomainTop.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SmartDnsDomainTopMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SmartDnsDomainTopMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SmartDnsDomainTopMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SmartDnsDomainTopMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SmartDnsDomainTopMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SmartDnsDomainTopMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *SmartDnsDomainTopMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *SmartDnsDomainTopMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *SmartDnsDomainTopMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDomain sets the "domain" field.
+func (m *SmartDnsDomainTopMutation) SetDomain(s string) {
+	m.domain = &s
+}
+
+// Domain returns the value of the "domain" field in the mutation.
+func (m *SmartDnsDomainTopMutation) Domain() (r string, exists bool) {
+	v := m.domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomain returns the old "domain" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomain: %w", err)
+	}
+	return oldValue.Domain, nil
+}
+
+// ResetDomain resets all changes to the "domain" field.
+func (m *SmartDnsDomainTopMutation) ResetDomain() {
+	m.domain = nil
+}
+
+// SetQueryCount sets the "query_count" field.
+func (m *SmartDnsDomainTopMutation) SetQueryCount(i int64) {
+	m.query_count = &i
+	m.addquery_count = nil
+}
+
+// QueryCount returns the value of the "query_count" field in the mutation.
+func (m *SmartDnsDomainTopMutation) QueryCount() (r int64, exists bool) {
+	v := m.query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldQueryCount returns the old "query_count" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldQueryCount: %w", err)
+	}
+	return oldValue.QueryCount, nil
+}
+
+// AddQueryCount adds i to the "query_count" field.
+func (m *SmartDnsDomainTopMutation) AddQueryCount(i int64) {
+	if m.addquery_count != nil {
+		*m.addquery_count += i
+	} else {
+		m.addquery_count = &i
+	}
+}
+
+// AddedQueryCount returns the value that was added to the "query_count" field in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedQueryCount() (r int64, exists bool) {
+	v := m.addquery_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearQueryCount clears the value of the "query_count" field.
+func (m *SmartDnsDomainTopMutation) ClearQueryCount() {
+	m.query_count = nil
+	m.addquery_count = nil
+	m.clearedFields[smartdnsdomaintop.FieldQueryCount] = struct{}{}
+}
+
+// QueryCountCleared returns if the "query_count" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) QueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldQueryCount]
+	return ok
+}
+
+// ResetQueryCount resets all changes to the "query_count" field.
+func (m *SmartDnsDomainTopMutation) ResetQueryCount() {
+	m.query_count = nil
+	m.addquery_count = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldQueryCount)
+}
+
+// SetLastQueryCount sets the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) SetLastQueryCount(i int64) {
+	m.last_query_count = &i
+	m.addlast_query_count = nil
+}
+
+// LastQueryCount returns the value of the "last_query_count" field in the mutation.
+func (m *SmartDnsDomainTopMutation) LastQueryCount() (r int64, exists bool) {
+	v := m.last_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
+	}
+	return oldValue.LastQueryCount, nil
+}
+
+// AddLastQueryCount adds i to the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) AddLastQueryCount(i int64) {
+	if m.addlast_query_count != nil {
+		*m.addlast_query_count += i
+	} else {
+		m.addlast_query_count = &i
+	}
+}
+
+// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedLastQueryCount() (r int64, exists bool) {
+	v := m.addlast_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) ClearLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	m.clearedFields[smartdnsdomaintop.FieldLastQueryCount] = struct{}{}
+}
+
+// LastQueryCountCleared returns if the "last_query_count" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) LastQueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldLastQueryCount]
+	return ok
+}
+
+// ResetLastQueryCount resets all changes to the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) ResetLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldLastQueryCount)
+}
+
+// SetTimestampStart sets the "timestamp_start" field.
+func (m *SmartDnsDomainTopMutation) SetTimestampStart(t time.Time) {
+	m.timestamp_start = &t
+}
+
+// TimestampStart returns the value of the "timestamp_start" field in the mutation.
+func (m *SmartDnsDomainTopMutation) TimestampStart() (r time.Time, exists bool) {
+	v := m.timestamp_start
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimestampStart returns the old "timestamp_start" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldTimestampStart(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimestampStart is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimestampStart requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimestampStart: %w", err)
+	}
+	return oldValue.TimestampStart, nil
+}
+
+// ClearTimestampStart clears the value of the "timestamp_start" field.
+func (m *SmartDnsDomainTopMutation) ClearTimestampStart() {
+	m.timestamp_start = nil
+	m.clearedFields[smartdnsdomaintop.FieldTimestampStart] = struct{}{}
+}
+
+// TimestampStartCleared returns if the "timestamp_start" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) TimestampStartCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldTimestampStart]
+	return ok
+}
+
+// ResetTimestampStart resets all changes to the "timestamp_start" field.
+func (m *SmartDnsDomainTopMutation) ResetTimestampStart() {
+	m.timestamp_start = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldTimestampStart)
+}
+
+// SetTimestampEnd sets the "timestamp_end" field.
+func (m *SmartDnsDomainTopMutation) SetTimestampEnd(t time.Time) {
+	m.timestamp_end = &t
+}
+
+// TimestampEnd returns the value of the "timestamp_end" field in the mutation.
+func (m *SmartDnsDomainTopMutation) TimestampEnd() (r time.Time, exists bool) {
+	v := m.timestamp_end
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTimestampEnd returns the old "timestamp_end" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldTimestampEnd(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTimestampEnd is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTimestampEnd requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTimestampEnd: %w", err)
+	}
+	return oldValue.TimestampEnd, nil
+}
+
+// ClearTimestampEnd clears the value of the "timestamp_end" field.
+func (m *SmartDnsDomainTopMutation) ClearTimestampEnd() {
+	m.timestamp_end = nil
+	m.clearedFields[smartdnsdomaintop.FieldTimestampEnd] = struct{}{}
+}
+
+// TimestampEndCleared returns if the "timestamp_end" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) TimestampEndCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldTimestampEnd]
+	return ok
+}
+
+// ResetTimestampEnd resets all changes to the "timestamp_end" field.
+func (m *SmartDnsDomainTopMutation) ResetTimestampEnd() {
+	m.timestamp_end = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldTimestampEnd)
+}
+
+// ClearAccount clears the "account" edge to the SmartDnsAccount entity.
+func (m *SmartDnsDomainTopMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[smartdnsdomaintop.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the SmartDnsAccount entity was cleared.
+func (m *SmartDnsDomainTopMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *SmartDnsDomainTopMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *SmartDnsDomainTopMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the SmartDnsDomainTopMutation builder.
+func (m *SmartDnsDomainTopMutation) Where(ps ...predicate.SmartDnsDomainTop) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SmartDnsDomainTopMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SmartDnsDomainTopMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SmartDnsDomainTop, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SmartDnsDomainTopMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SmartDnsDomainTopMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SmartDnsDomainTop).
+func (m *SmartDnsDomainTopMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SmartDnsDomainTopMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, smartdnsdomaintop.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, smartdnsdomaintop.FieldAccountID)
+	}
+	if m.domain != nil {
+		fields = append(fields, smartdnsdomaintop.FieldDomain)
+	}
+	if m.query_count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	}
+	if m.last_query_count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
+	}
+	if m.timestamp_start != nil {
+		fields = append(fields, smartdnsdomaintop.FieldTimestampStart)
+	}
+	if m.timestamp_end != nil {
+		fields = append(fields, smartdnsdomaintop.FieldTimestampEnd)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SmartDnsDomainTopMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsdomaintop.FieldCreatedAt:
+		return m.CreatedAt()
+	case smartdnsdomaintop.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case smartdnsdomaintop.FieldAccountID:
+		return m.AccountID()
+	case smartdnsdomaintop.FieldDomain:
+		return m.Domain()
+	case smartdnsdomaintop.FieldQueryCount:
+		return m.QueryCount()
+	case smartdnsdomaintop.FieldLastQueryCount:
+		return m.LastQueryCount()
+	case smartdnsdomaintop.FieldTimestampStart:
+		return m.TimestampStart()
+	case smartdnsdomaintop.FieldTimestampEnd:
+		return m.TimestampEnd()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SmartDnsDomainTopMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case smartdnsdomaintop.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case smartdnsdomaintop.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case smartdnsdomaintop.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case smartdnsdomaintop.FieldDomain:
+		return m.OldDomain(ctx)
+	case smartdnsdomaintop.FieldQueryCount:
+		return m.OldQueryCount(ctx)
+	case smartdnsdomaintop.FieldLastQueryCount:
+		return m.OldLastQueryCount(ctx)
+	case smartdnsdomaintop.FieldTimestampStart:
+		return m.OldTimestampStart(ctx)
+	case smartdnsdomaintop.FieldTimestampEnd:
+		return m.OldTimestampEnd(ctx)
+	}
+	return nil, fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsDomainTopMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsdomaintop.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case smartdnsdomaintop.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case smartdnsdomaintop.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case smartdnsdomaintop.FieldDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomain(v)
+		return nil
+	case smartdnsdomaintop.FieldQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetQueryCount(v)
+		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastQueryCount(v)
+		return nil
+	case smartdnsdomaintop.FieldTimestampStart:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimestampStart(v)
+		return nil
+	case smartdnsdomaintop.FieldTimestampEnd:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTimestampEnd(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SmartDnsDomainTopMutation) AddedFields() []string {
+	var fields []string
+	if m.addquery_count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	}
+	if m.addlast_query_count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SmartDnsDomainTopMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case smartdnsdomaintop.FieldQueryCount:
+		return m.AddedQueryCount()
+	case smartdnsdomaintop.FieldLastQueryCount:
+		return m.AddedLastQueryCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case smartdnsdomaintop.FieldQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddQueryCount(v)
+		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastQueryCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDomainTop numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SmartDnsDomainTopMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(smartdnsdomaintop.FieldQueryCount) {
+		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	}
+	if m.FieldCleared(smartdnsdomaintop.FieldLastQueryCount) {
+		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
+	}
+	if m.FieldCleared(smartdnsdomaintop.FieldTimestampStart) {
+		fields = append(fields, smartdnsdomaintop.FieldTimestampStart)
+	}
+	if m.FieldCleared(smartdnsdomaintop.FieldTimestampEnd) {
+		fields = append(fields, smartdnsdomaintop.FieldTimestampEnd)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SmartDnsDomainTopMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsdomaintop.FieldQueryCount:
+		m.ClearQueryCount()
+		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		m.ClearLastQueryCount()
+		return nil
+	case smartdnsdomaintop.FieldTimestampStart:
+		m.ClearTimestampStart()
+		return nil
+	case smartdnsdomaintop.FieldTimestampEnd:
+		m.ClearTimestampEnd()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDomainTop nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SmartDnsDomainTopMutation) ResetField(name string) error {
+	switch name {
+	case smartdnsdomaintop.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case smartdnsdomaintop.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case smartdnsdomaintop.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case smartdnsdomaintop.FieldDomain:
+		m.ResetDomain()
+		return nil
+	case smartdnsdomaintop.FieldQueryCount:
+		m.ResetQueryCount()
+		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		m.ResetLastQueryCount()
+		return nil
+	case smartdnsdomaintop.FieldTimestampStart:
+		m.ResetTimestampStart()
+		return nil
+	case smartdnsdomaintop.FieldTimestampEnd:
+		m.ResetTimestampEnd()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, smartdnsdomaintop.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case smartdnsdomaintop.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SmartDnsDomainTopMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SmartDnsDomainTopMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, smartdnsdomaintop.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) EdgeCleared(name string) bool {
+	switch name {
+	case smartdnsdomaintop.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SmartDnsDomainTopMutation) ClearEdge(name string) error {
+	switch name {
+	case smartdnsdomaintop.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDomainTop unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SmartDnsDomainTopMutation) ResetEdge(name string) error {
+	switch name {
+	case smartdnsdomaintop.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown SmartDnsDomainTop edge %s", name)
 }

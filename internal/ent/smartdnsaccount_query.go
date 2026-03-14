@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
 	"math"
 
 	"entgo.io/ent"
@@ -25,8 +27,12 @@ type SmartDnsAccountQuery struct {
 	inters              []Interceptor
 	predicates          []predicate.SmartDnsAccount
 	withDNSQueries      *SmartDnsDnsQueryQuery
+	withClientTops      *SmartDnsClientTopQuery
+	withDomainTops      *SmartDnsDomainTopQuery
 	modifiers           []func(*sql.Selector)
 	withNamedDNSQueries map[string]*SmartDnsDnsQueryQuery
+	withNamedClientTops map[string]*SmartDnsClientTopQuery
+	withNamedDomainTops map[string]*SmartDnsDomainTopQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -78,6 +84,50 @@ func (_q *SmartDnsAccountQuery) QueryDNSQueries() *SmartDnsDnsQueryQuery {
 			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, selector),
 			sqlgraph.To(smartdnsdnsquery.Table, smartdnsdnsquery.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.DNSQueriesTable, smartdnsaccount.DNSQueriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryClientTops chains the current query on the "client_tops" edge.
+func (_q *SmartDnsAccountQuery) QueryClientTops() *SmartDnsClientTopQuery {
+	query := (&SmartDnsClientTopClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, selector),
+			sqlgraph.To(smartdnsclienttop.Table, smartdnsclienttop.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.ClientTopsTable, smartdnsaccount.ClientTopsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDomainTops chains the current query on the "domain_tops" edge.
+func (_q *SmartDnsAccountQuery) QueryDomainTops() *SmartDnsDomainTopQuery {
+	query := (&SmartDnsDomainTopClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, selector),
+			sqlgraph.To(smartdnsdomaintop.Table, smartdnsdomaintop.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.DomainTopsTable, smartdnsaccount.DomainTopsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -278,6 +328,8 @@ func (_q *SmartDnsAccountQuery) Clone() *SmartDnsAccountQuery {
 		inters:         append([]Interceptor{}, _q.inters...),
 		predicates:     append([]predicate.SmartDnsAccount{}, _q.predicates...),
 		withDNSQueries: _q.withDNSQueries.Clone(),
+		withClientTops: _q.withClientTops.Clone(),
+		withDomainTops: _q.withDomainTops.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -293,6 +345,28 @@ func (_q *SmartDnsAccountQuery) WithDNSQueries(opts ...func(*SmartDnsDnsQueryQue
 		opt(query)
 	}
 	_q.withDNSQueries = query
+	return _q
+}
+
+// WithClientTops tells the query-builder to eager-load the nodes that are connected to
+// the "client_tops" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SmartDnsAccountQuery) WithClientTops(opts ...func(*SmartDnsClientTopQuery)) *SmartDnsAccountQuery {
+	query := (&SmartDnsClientTopClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withClientTops = query
+	return _q
+}
+
+// WithDomainTops tells the query-builder to eager-load the nodes that are connected to
+// the "domain_tops" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *SmartDnsAccountQuery) WithDomainTops(opts ...func(*SmartDnsDomainTopQuery)) *SmartDnsAccountQuery {
+	query := (&SmartDnsDomainTopClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDomainTops = query
 	return _q
 }
 
@@ -374,8 +448,10 @@ func (_q *SmartDnsAccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*SmartDnsAccount{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [3]bool{
 			_q.withDNSQueries != nil,
+			_q.withClientTops != nil,
+			_q.withDomainTops != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -411,11 +487,59 @@ func (_q *SmartDnsAccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 			return nil, err
 		}
 	}
+	if query := _q.withClientTops; query != nil {
+		if err := _q.loadClientTops(ctx, query, nodes,
+			func(n *SmartDnsAccount) { n.Edges.ClientTops = []*SmartDnsClientTop{} },
+			func(n *SmartDnsAccount, e *SmartDnsClientTop) {
+				n.Edges.ClientTops = append(n.Edges.ClientTops, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withDomainTops; query != nil {
+		if err := _q.loadDomainTops(ctx, query, nodes,
+			func(n *SmartDnsAccount) { n.Edges.DomainTops = []*SmartDnsDomainTop{} },
+			func(n *SmartDnsAccount, e *SmartDnsDomainTop) {
+				n.Edges.DomainTops = append(n.Edges.DomainTops, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedDNSQueries {
 		if err := _q.loadDNSQueries(ctx, query, nodes,
 			func(n *SmartDnsAccount) { n.appendNamedDNSQueries(name) },
 			func(n *SmartDnsAccount, e *SmartDnsDnsQuery) {
 				n.appendNamedDNSQueries(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedClientTops {
+		if err := _q.loadClientTops(ctx, query, nodes,
+			func(n *SmartDnsAccount) { n.appendNamedClientTops(name) },
+			func(n *SmartDnsAccount, e *SmartDnsClientTop) {
+				n.appendNamedClientTops(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedDomainTops {
+		if err := _q.loadDomainTops(ctx, query, nodes,
+			func(n *SmartDnsAccount) { n.appendNamedDomainTops(name) },
+			func(n *SmartDnsAccount, e *SmartDnsDomainTop) {
+				n.appendNamedDomainTops(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -441,6 +565,66 @@ func (_q *SmartDnsAccountQuery) loadDNSQueries(ctx context.Context, query *Smart
 	}
 	query.Where(predicate.SmartDnsDnsQuery(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(smartdnsaccount.DNSQueriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *SmartDnsAccountQuery) loadClientTops(ctx context.Context, query *SmartDnsClientTopQuery, nodes []*SmartDnsAccount, init func(*SmartDnsAccount), assign func(*SmartDnsAccount, *SmartDnsClientTop)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*SmartDnsAccount)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(smartdnsclienttop.FieldAccountID)
+	}
+	query.Where(predicate.SmartDnsClientTop(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(smartdnsaccount.ClientTopsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *SmartDnsAccountQuery) loadDomainTops(ctx context.Context, query *SmartDnsDomainTopQuery, nodes []*SmartDnsAccount, init func(*SmartDnsAccount), assign func(*SmartDnsAccount, *SmartDnsDomainTop)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*SmartDnsAccount)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(smartdnsdomaintop.FieldAccountID)
+	}
+	query.Where(predicate.SmartDnsDomainTop(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(smartdnsaccount.DomainTopsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -561,6 +745,34 @@ func (_q *SmartDnsAccountQuery) WithNamedDNSQueries(name string, opts ...func(*S
 		_q.withNamedDNSQueries = make(map[string]*SmartDnsDnsQueryQuery)
 	}
 	_q.withNamedDNSQueries[name] = query
+	return _q
+}
+
+// WithNamedClientTops tells the query-builder to eager-load the nodes that are connected to the "client_tops"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *SmartDnsAccountQuery) WithNamedClientTops(name string, opts ...func(*SmartDnsClientTopQuery)) *SmartDnsAccountQuery {
+	query := (&SmartDnsClientTopClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedClientTops == nil {
+		_q.withNamedClientTops = make(map[string]*SmartDnsClientTopQuery)
+	}
+	_q.withNamedClientTops[name] = query
+	return _q
+}
+
+// WithNamedDomainTops tells the query-builder to eager-load the nodes that are connected to the "domain_tops"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *SmartDnsAccountQuery) WithNamedDomainTops(name string, opts ...func(*SmartDnsDomainTopQuery)) *SmartDnsAccountQuery {
+	query := (&SmartDnsDomainTopClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedDomainTops == nil {
+		_q.withNamedDomainTops = make(map[string]*SmartDnsDomainTopQuery)
+	}
+	_q.withNamedDomainTops[name] = query
 	return _q
 }
 
