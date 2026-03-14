@@ -55,6 +55,11 @@ func (SmartDnsDnsQuery) Fields() []ent.Field {
 			Default(0).
 			Comment("查询次数"),
 
+		field.Int64("lastquery_count").
+			Optional().
+			Default(0).
+			Comment("最新查询次数"),
+
 		field.Int64("daily_growth").
 			Optional().
 			Default(0).

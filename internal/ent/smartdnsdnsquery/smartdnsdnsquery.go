@@ -24,6 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldQueryCount holds the string denoting the query_count field in the database.
 	FieldQueryCount = "query_count"
+	// FieldLastqueryCount holds the string denoting the lastquery_count field in the database.
+	FieldLastqueryCount = "lastquery_count"
 	// FieldDailyGrowth holds the string denoting the daily_growth field in the database.
 	FieldDailyGrowth = "daily_growth"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -47,6 +49,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldQueryCount,
+	FieldLastqueryCount,
 	FieldDailyGrowth,
 }
 
@@ -71,6 +74,8 @@ var (
 	AccountIDValidator func(uint64) error
 	// DefaultQueryCount holds the default value on creation for the "query_count" field.
 	DefaultQueryCount int64
+	// DefaultLastqueryCount holds the default value on creation for the "lastquery_count" field.
+	DefaultLastqueryCount int64
 	// DefaultDailyGrowth holds the default value on creation for the "daily_growth" field.
 	DefaultDailyGrowth int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -108,6 +113,11 @@ func ByDate(opts ...sql.OrderTermOption) OrderOption {
 // ByQueryCount orders the results by the query_count field.
 func ByQueryCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldQueryCount, opts...).ToFunc()
+}
+
+// ByLastqueryCount orders the results by the lastquery_count field.
+func ByLastqueryCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastqueryCount, opts...).ToFunc()
 }
 
 // ByDailyGrowth orders the results by the daily_growth field.
