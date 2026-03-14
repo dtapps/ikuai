@@ -82,20 +82,6 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"getEsaSceneId": func() string {
 			return sys_env.GvaEnv.ESA_SCENE_ID
 		},
-		// 格式化时间为字符串，若为空则返回 "—"
-		"formatTimeOrNil": func(t time.Time) string {
-			if t.IsZero() {
-				return "—"
-			}
-			return t.Format(time.DateTime)
-		},
-		// 格式化时间为 "X 前" 格式，如 "2 小时前"
-		"diffForHumans": func(t time.Time) string {
-			if t.IsZero() {
-				return "—"
-			}
-			return carbon.NewCarbon(t).DiffForHumans()
-		},
 		// 字符串去空格
 		"trim": strings.TrimSpace,
 		// 字符串转换为大写
@@ -310,12 +296,6 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"formatNumber": func(b int64) string {
 			return humanize.Comma(b)
 		},
-		"formatTime": func(t time.Time) string {
-			return t.Format("15:04:05")
-		},
-		"formatDate": func(t time.Time) string {
-			return t.Format("2006-01-02")
-		},
 		// 计算百分比并格式化为字符串
 		"formatPercent": func(hit, total int64) string {
 			if total <= 0 {
@@ -327,6 +307,26 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		},
 		"addAny": func(a, b any) any {
 			return a.(int64) + b.(int64)
+		},
+		"formatTime": func(t time.Time) string {
+			return t.Format("15:04:05")
+		},
+		"formatDate": func(t time.Time) string {
+			return t.Format("2006-01-02")
+		},
+		// 格式化时间为字符串，若为空则返回 "—"
+		"formatTimeOrNil": func(t time.Time) string {
+			if t.IsZero() {
+				return "—"
+			}
+			return t.Format(time.DateTime)
+		},
+		// 格式化时间为 "X 前" 格式，如 "2 小时前"
+		"diffForHumans": func(t time.Time) string {
+			if t.IsZero() {
+				return "—"
+			}
+			return carbon.NewCarbon(t).DiffForHumans()
 		},
 	}
 }

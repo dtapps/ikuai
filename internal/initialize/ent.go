@@ -72,7 +72,8 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 		global.GvaEntDb = ent.NewClient(opts...)
 
 		// 4. 自动迁移
-		if err := global.GvaEntDb.Schema.Create(ctx); err != nil {
+		err = global.GvaEntDb.Schema.Create(ctx)
+		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 业务数据库] 自动迁移失败",
 				slog.Any("err", err),
 			)
@@ -149,7 +150,8 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 		global.GvaEntLogDb = ent_log.NewClient(opts...)
 
 		// 4. 自动迁移
-		if err := global.GvaEntLogDb.Schema.Create(ctx); err != nil {
+		err = global.GvaEntLogDb.Schema.Create(ctx)
+		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 日志数据库] 自动迁移失败",
 				slog.Any("err", err),
 			)
