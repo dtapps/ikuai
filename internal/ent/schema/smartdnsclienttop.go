@@ -56,10 +56,10 @@ func (SmartDnsClientTop) Fields() []ent.Field {
 			Default(0).
 			Comment("查询次数"),
 
-		field.Int64("last_query_count").
+		field.Int64("query_count_api_value").
 			Optional().
 			Default(0).
-			Comment("最新查询次数"),
+			Comment("查询次数（API返回值）"),
 
 		field.Time("timestamp_start").
 			Optional().

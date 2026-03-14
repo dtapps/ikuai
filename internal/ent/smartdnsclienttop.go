@@ -29,8 +29,8 @@ type SmartDnsClientTop struct {
 	ClientIP string `json:"client_ip,omitempty"`
 	// 查询次数
 	QueryCount int64 `json:"query_count,omitempty"`
-	// 最新查询次数
-	LastQueryCount int64 `json:"last_query_count,omitempty"`
+	// 查询次数（API返回值）
+	QueryCountAPIValue int64 `json:"query_count_api_value,omitempty"`
 	// 开始时间
 	TimestampStart time.Time `json:"timestamp_start,omitempty"`
 	// 结束时间
@@ -66,7 +66,7 @@ func (*SmartDnsClientTop) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsclienttop.FieldID, smartdnsclienttop.FieldAccountID, smartdnsclienttop.FieldQueryCount, smartdnsclienttop.FieldLastQueryCount:
+		case smartdnsclienttop.FieldID, smartdnsclienttop.FieldAccountID, smartdnsclienttop.FieldQueryCount, smartdnsclienttop.FieldQueryCountAPIValue:
 			values[i] = new(sql.NullInt64)
 		case smartdnsclienttop.FieldClientIP:
 			values[i] = new(sql.NullString)
@@ -123,11 +123,11 @@ func (_m *SmartDnsClientTop) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.QueryCount = value.Int64
 			}
-		case smartdnsclienttop.FieldLastQueryCount:
+		case smartdnsclienttop.FieldQueryCountAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_query_count", values[i])
+				return fmt.Errorf("unexpected type %T for field query_count_api_value", values[i])
 			} else if value.Valid {
-				_m.LastQueryCount = value.Int64
+				_m.QueryCountAPIValue = value.Int64
 			}
 		case smartdnsclienttop.FieldTimestampStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -197,8 +197,8 @@ func (_m *SmartDnsClientTop) String() string {
 	builder.WriteString("query_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.QueryCount))
 	builder.WriteString(", ")
-	builder.WriteString("last_query_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastQueryCount))
+	builder.WriteString("query_count_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountAPIValue))
 	builder.WriteString(", ")
 	builder.WriteString("timestamp_start=")
 	builder.WriteString(_m.TimestampStart.Format(time.ANSIC))

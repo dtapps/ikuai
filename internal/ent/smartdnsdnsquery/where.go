@@ -80,14 +80,14 @@ func QueryCount(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCount, v))
 }
 
-// LastQueryCount applies equality check predicate on the "last_query_count" field. It's identical to LastQueryCountEQ.
-func LastQueryCount(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldLastQueryCount, v))
+// QueryCountAPIValue applies equality check predicate on the "query_count_api_value" field. It's identical to QueryCountAPIValueEQ.
+func QueryCountAPIValue(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCountAPIValue, v))
 }
 
-// DailyGrowth applies equality check predicate on the "daily_growth" field. It's identical to DailyGrowthEQ.
-func DailyGrowth(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldDailyGrowth, v))
+// QueryCountDailyDelta applies equality check predicate on the "query_count_daily_delta" field. It's identical to QueryCountDailyDeltaEQ.
+func QueryCountDailyDelta(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCountDailyDelta, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -280,104 +280,104 @@ func QueryCountNotNil() predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCount))
 }
 
-// LastQueryCountEQ applies the EQ predicate on the "last_query_count" field.
-func LastQueryCountEQ(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldLastQueryCount, v))
+// QueryCountAPIValueEQ applies the EQ predicate on the "query_count_api_value" field.
+func QueryCountAPIValueEQ(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCountAPIValue, v))
 }
 
-// LastQueryCountNEQ applies the NEQ predicate on the "last_query_count" field.
-func LastQueryCountNEQ(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNEQ(FieldLastQueryCount, v))
+// QueryCountAPIValueNEQ applies the NEQ predicate on the "query_count_api_value" field.
+func QueryCountAPIValueNEQ(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNEQ(FieldQueryCountAPIValue, v))
 }
 
-// LastQueryCountIn applies the In predicate on the "last_query_count" field.
-func LastQueryCountIn(vs ...int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIn(FieldLastQueryCount, vs...))
+// QueryCountAPIValueIn applies the In predicate on the "query_count_api_value" field.
+func QueryCountAPIValueIn(vs ...int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldIn(FieldQueryCountAPIValue, vs...))
 }
 
-// LastQueryCountNotIn applies the NotIn predicate on the "last_query_count" field.
-func LastQueryCountNotIn(vs ...int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotIn(FieldLastQueryCount, vs...))
+// QueryCountAPIValueNotIn applies the NotIn predicate on the "query_count_api_value" field.
+func QueryCountAPIValueNotIn(vs ...int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNotIn(FieldQueryCountAPIValue, vs...))
 }
 
-// LastQueryCountGT applies the GT predicate on the "last_query_count" field.
-func LastQueryCountGT(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldGT(FieldLastQueryCount, v))
+// QueryCountAPIValueGT applies the GT predicate on the "query_count_api_value" field.
+func QueryCountAPIValueGT(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldGT(FieldQueryCountAPIValue, v))
 }
 
-// LastQueryCountGTE applies the GTE predicate on the "last_query_count" field.
-func LastQueryCountGTE(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldGTE(FieldLastQueryCount, v))
+// QueryCountAPIValueGTE applies the GTE predicate on the "query_count_api_value" field.
+func QueryCountAPIValueGTE(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldGTE(FieldQueryCountAPIValue, v))
 }
 
-// LastQueryCountLT applies the LT predicate on the "last_query_count" field.
-func LastQueryCountLT(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldLT(FieldLastQueryCount, v))
+// QueryCountAPIValueLT applies the LT predicate on the "query_count_api_value" field.
+func QueryCountAPIValueLT(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldLT(FieldQueryCountAPIValue, v))
 }
 
-// LastQueryCountLTE applies the LTE predicate on the "last_query_count" field.
-func LastQueryCountLTE(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldLastQueryCount, v))
+// QueryCountAPIValueLTE applies the LTE predicate on the "query_count_api_value" field.
+func QueryCountAPIValueLTE(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldQueryCountAPIValue, v))
 }
 
-// LastQueryCountIsNil applies the IsNil predicate on the "last_query_count" field.
-func LastQueryCountIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldLastQueryCount))
+// QueryCountAPIValueIsNil applies the IsNil predicate on the "query_count_api_value" field.
+func QueryCountAPIValueIsNil() predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldQueryCountAPIValue))
 }
 
-// LastQueryCountNotNil applies the NotNil predicate on the "last_query_count" field.
-func LastQueryCountNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldLastQueryCount))
+// QueryCountAPIValueNotNil applies the NotNil predicate on the "query_count_api_value" field.
+func QueryCountAPIValueNotNil() predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCountAPIValue))
 }
 
-// DailyGrowthEQ applies the EQ predicate on the "daily_growth" field.
-func DailyGrowthEQ(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldDailyGrowth, v))
+// QueryCountDailyDeltaEQ applies the EQ predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaEQ(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCountDailyDelta, v))
 }
 
-// DailyGrowthNEQ applies the NEQ predicate on the "daily_growth" field.
-func DailyGrowthNEQ(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNEQ(FieldDailyGrowth, v))
+// QueryCountDailyDeltaNEQ applies the NEQ predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaNEQ(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNEQ(FieldQueryCountDailyDelta, v))
 }
 
-// DailyGrowthIn applies the In predicate on the "daily_growth" field.
-func DailyGrowthIn(vs ...int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIn(FieldDailyGrowth, vs...))
+// QueryCountDailyDeltaIn applies the In predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaIn(vs ...int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldIn(FieldQueryCountDailyDelta, vs...))
 }
 
-// DailyGrowthNotIn applies the NotIn predicate on the "daily_growth" field.
-func DailyGrowthNotIn(vs ...int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotIn(FieldDailyGrowth, vs...))
+// QueryCountDailyDeltaNotIn applies the NotIn predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaNotIn(vs ...int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNotIn(FieldQueryCountDailyDelta, vs...))
 }
 
-// DailyGrowthGT applies the GT predicate on the "daily_growth" field.
-func DailyGrowthGT(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldGT(FieldDailyGrowth, v))
+// QueryCountDailyDeltaGT applies the GT predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaGT(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldGT(FieldQueryCountDailyDelta, v))
 }
 
-// DailyGrowthGTE applies the GTE predicate on the "daily_growth" field.
-func DailyGrowthGTE(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldGTE(FieldDailyGrowth, v))
+// QueryCountDailyDeltaGTE applies the GTE predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaGTE(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldGTE(FieldQueryCountDailyDelta, v))
 }
 
-// DailyGrowthLT applies the LT predicate on the "daily_growth" field.
-func DailyGrowthLT(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldLT(FieldDailyGrowth, v))
+// QueryCountDailyDeltaLT applies the LT predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaLT(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldLT(FieldQueryCountDailyDelta, v))
 }
 
-// DailyGrowthLTE applies the LTE predicate on the "daily_growth" field.
-func DailyGrowthLTE(v int64) predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldDailyGrowth, v))
+// QueryCountDailyDeltaLTE applies the LTE predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaLTE(v int64) predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldQueryCountDailyDelta, v))
 }
 
-// DailyGrowthIsNil applies the IsNil predicate on the "daily_growth" field.
-func DailyGrowthIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldDailyGrowth))
+// QueryCountDailyDeltaIsNil applies the IsNil predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaIsNil() predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldQueryCountDailyDelta))
 }
 
-// DailyGrowthNotNil applies the NotNil predicate on the "daily_growth" field.
-func DailyGrowthNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldDailyGrowth))
+// QueryCountDailyDeltaNotNil applies the NotNil predicate on the "query_count_daily_delta" field.
+func QueryCountDailyDeltaNotNil() predicate.SmartDnsDnsQuery {
+	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCountDailyDelta))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

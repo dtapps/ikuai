@@ -278,7 +278,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
 		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
-		{Name: "last_query_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
+		{Name: "query_count_api_value", Type: field.TypeInt64, Nullable: true, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "timestamp_start", Type: field.TypeTime, Nullable: true, Comment: "开始时间"},
 		{Name: "timestamp_end", Type: field.TypeTime, Nullable: true, Comment: "结束时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
@@ -305,8 +305,8 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期"},
 		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
-		{Name: "last_query_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
-		{Name: "daily_growth", Type: field.TypeInt64, Nullable: true, Comment: "日增长量（相比前一天的 query_count 变化，可为负）", Default: 0},
+		{Name: "query_count_api_value", Type: field.TypeInt64, Nullable: true, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "query_count_daily_delta", Type: field.TypeInt64, Nullable: true, Comment: "查询次数（日增长量）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.
@@ -331,7 +331,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
 		{Name: "query_count", Type: field.TypeInt64, Nullable: true, Comment: "查询次数", Default: 0},
-		{Name: "last_query_count", Type: field.TypeInt64, Nullable: true, Comment: "最新查询次数", Default: 0},
+		{Name: "query_count_api_value", Type: field.TypeInt64, Nullable: true, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "timestamp_start", Type: field.TypeTime, Nullable: true, Comment: "开始时间"},
 		{Name: "timestamp_end", Type: field.TypeTime, Nullable: true, Comment: "结束时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},

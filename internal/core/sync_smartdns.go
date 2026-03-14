@@ -122,7 +122,7 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		if err == nil {
 			prevCount = prev.QueryCount
 		}
-		growth := currQueryCount - prevCount
+		growthQueryCount := currQueryCount - prevCount
 
 		// 查询当天记录
 		first, err := account.QueryDNSQueries().
@@ -137,8 +137,8 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 				SetAccountID(account.ID).
 				SetDate(day).
 				SetQueryCount(currQueryCount).
-				SetLastQueryCount(currQueryCount).
-				SetDailyGrowth(growth).
+				SetQueryCountAPIValue(currQueryCount).
+				SetQueryCountDailyDelta(growthQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -147,7 +147,7 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 
 			// 计算增量
 			deltaQueryCount := int64(0)
-			if currQueryCount < first.LastQueryCount {
+			if currQueryCount < first.QueryCountAPIValue {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
 				slog.DebugContext(ctx,
@@ -159,20 +159,20 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 				)
 			} else {
 				// 正常增量
-				deltaQueryCount = currQueryCount - first.LastQueryCount
+				deltaQueryCount = currQueryCount - first.QueryCountAPIValue
 			}
 			newQueryCount := first.QueryCount + deltaQueryCount
 
 			// 更新当天记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 &&
-				cmp.Compare(first.DailyGrowth, growth) == 0 {
+				cmp.Compare(first.QueryCountAPIValue, currQueryCount) == 0 &&
+				cmp.Compare(first.QueryCountDailyDelta, growthQueryCount) == 0 {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
 				SetQueryCount(newQueryCount).
-				SetLastQueryCount(currQueryCount).
-				SetDailyGrowth(growth).
+				SetQueryCountAPIValue(currQueryCount).
+				SetQueryCountDailyDelta(growthQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -213,7 +213,7 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 				SetAccountID(account.ID).
 				SetClientIP(clientIP).
 				SetQueryCount(currQueryCount).
-				SetLastQueryCount(currQueryCount).
+				SetQueryCountAPIValue(currQueryCount).
 				SetTimestampStart(currTimestampStart).
 				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
@@ -224,7 +224,7 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 
 			// 计算增量
 			deltaQueryCount := int64(0)
-			if currQueryCount < first.LastQueryCount {
+			if currQueryCount < first.QueryCountAPIValue {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
 				slog.DebugContext(ctx,
@@ -236,20 +236,20 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 				)
 			} else {
 				// 正常增量
-				deltaQueryCount = currQueryCount - first.LastQueryCount
+				deltaQueryCount = currQueryCount - first.QueryCountAPIValue
 			}
 			newQueryCount := first.QueryCount + deltaQueryCount
 
 			// 更新客户端IP记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 &&
+				cmp.Compare(first.QueryCountAPIValue, currQueryCount) == 0 &&
 				first.TimestampStart.Equal(currTimestampStart) &&
 				first.TimestampEnd.Equal(currTimestampEnd) {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsClientTop.UpdateOne(first).
 				SetQueryCount(newQueryCount).
-				SetLastQueryCount(currQueryCount).
+				SetQueryCountAPIValue(currQueryCount).
 				SetTimestampStart(currTimestampStart).
 				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
@@ -292,7 +292,7 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 				SetAccountID(account.ID).
 				SetDomain(domain).
 				SetQueryCount(currQueryCount).
-				SetLastQueryCount(currQueryCount).
+				SetQueryCountAPIValue(currQueryCount).
 				SetTimestampStart(currTimestampStart).
 				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
@@ -303,7 +303,7 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 
 			// 计算增量
 			deltaQueryCount := int64(0)
-			if currQueryCount < first.LastQueryCount {
+			if currQueryCount < first.QueryCountAPIValue {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
 				slog.DebugContext(ctx,
@@ -315,20 +315,20 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 				)
 			} else {
 				// 正常增量
-				deltaQueryCount = currQueryCount - first.LastQueryCount
+				deltaQueryCount = currQueryCount - first.QueryCountAPIValue
 			}
 			newQueryCount := first.QueryCount + deltaQueryCount
 
 			// 更新当天记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 &&
+				cmp.Compare(first.QueryCountAPIValue, currQueryCount) == 0 &&
 				first.TimestampStart.Equal(currTimestampStart) &&
 				first.TimestampEnd.Equal(currTimestampEnd) {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsDomainTop.UpdateOne(first).
 				SetQueryCount(newQueryCount).
-				SetLastQueryCount(currQueryCount).
+				SetQueryCountAPIValue(currQueryCount).
 				SetTimestampStart(currTimestampStart).
 				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)

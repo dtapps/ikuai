@@ -24,8 +24,8 @@ const (
 	FieldClientIP = "client_ip"
 	// FieldQueryCount holds the string denoting the query_count field in the database.
 	FieldQueryCount = "query_count"
-	// FieldLastQueryCount holds the string denoting the last_query_count field in the database.
-	FieldLastQueryCount = "last_query_count"
+	// FieldQueryCountAPIValue holds the string denoting the query_count_api_value field in the database.
+	FieldQueryCountAPIValue = "query_count_api_value"
 	// FieldTimestampStart holds the string denoting the timestamp_start field in the database.
 	FieldTimestampStart = "timestamp_start"
 	// FieldTimestampEnd holds the string denoting the timestamp_end field in the database.
@@ -51,7 +51,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldClientIP,
 	FieldQueryCount,
-	FieldLastQueryCount,
+	FieldQueryCountAPIValue,
 	FieldTimestampStart,
 	FieldTimestampEnd,
 }
@@ -79,8 +79,8 @@ var (
 	ClientIPValidator func(string) error
 	// DefaultQueryCount holds the default value on creation for the "query_count" field.
 	DefaultQueryCount int64
-	// DefaultLastQueryCount holds the default value on creation for the "last_query_count" field.
-	DefaultLastQueryCount int64
+	// DefaultQueryCountAPIValue holds the default value on creation for the "query_count_api_value" field.
+	DefaultQueryCountAPIValue int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -118,9 +118,9 @@ func ByQueryCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldQueryCount, opts...).ToFunc()
 }
 
-// ByLastQueryCount orders the results by the last_query_count field.
-func ByLastQueryCount(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastQueryCount, opts...).ToFunc()
+// ByQueryCountAPIValue orders the results by the query_count_api_value field.
+func ByQueryCountAPIValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldQueryCountAPIValue, opts...).ToFunc()
 }
 
 // ByTimestampStart orders the results by the timestamp_start field.

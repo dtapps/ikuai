@@ -437,10 +437,10 @@ func init() {
 	smartdnsclienttopDescQueryCount := smartdnsclienttopFields[3].Descriptor()
 	// smartdnsclienttop.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsclienttop.DefaultQueryCount = smartdnsclienttopDescQueryCount.Default.(int64)
-	// smartdnsclienttopDescLastQueryCount is the schema descriptor for last_query_count field.
-	smartdnsclienttopDescLastQueryCount := smartdnsclienttopFields[4].Descriptor()
-	// smartdnsclienttop.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
-	smartdnsclienttop.DefaultLastQueryCount = smartdnsclienttopDescLastQueryCount.Default.(int64)
+	// smartdnsclienttopDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
+	smartdnsclienttopDescQueryCountAPIValue := smartdnsclienttopFields[4].Descriptor()
+	// smartdnsclienttop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
+	smartdnsclienttop.DefaultQueryCountAPIValue = smartdnsclienttopDescQueryCountAPIValue.Default.(int64)
 	// smartdnsclienttopDescID is the schema descriptor for id field.
 	smartdnsclienttopDescID := smartdnsclienttopFields[0].Descriptor()
 	// smartdnsclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -468,14 +468,14 @@ func init() {
 	smartdnsdnsqueryDescQueryCount := smartdnsdnsqueryFields[3].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsdnsquery.DefaultQueryCount = smartdnsdnsqueryDescQueryCount.Default.(int64)
-	// smartdnsdnsqueryDescLastQueryCount is the schema descriptor for last_query_count field.
-	smartdnsdnsqueryDescLastQueryCount := smartdnsdnsqueryFields[4].Descriptor()
-	// smartdnsdnsquery.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
-	smartdnsdnsquery.DefaultLastQueryCount = smartdnsdnsqueryDescLastQueryCount.Default.(int64)
-	// smartdnsdnsqueryDescDailyGrowth is the schema descriptor for daily_growth field.
-	smartdnsdnsqueryDescDailyGrowth := smartdnsdnsqueryFields[5].Descriptor()
-	// smartdnsdnsquery.DefaultDailyGrowth holds the default value on creation for the daily_growth field.
-	smartdnsdnsquery.DefaultDailyGrowth = smartdnsdnsqueryDescDailyGrowth.Default.(int64)
+	// smartdnsdnsqueryDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
+	smartdnsdnsqueryDescQueryCountAPIValue := smartdnsdnsqueryFields[4].Descriptor()
+	// smartdnsdnsquery.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
+	smartdnsdnsquery.DefaultQueryCountAPIValue = smartdnsdnsqueryDescQueryCountAPIValue.Default.(int64)
+	// smartdnsdnsqueryDescQueryCountDailyDelta is the schema descriptor for query_count_daily_delta field.
+	smartdnsdnsqueryDescQueryCountDailyDelta := smartdnsdnsqueryFields[5].Descriptor()
+	// smartdnsdnsquery.DefaultQueryCountDailyDelta holds the default value on creation for the query_count_daily_delta field.
+	smartdnsdnsquery.DefaultQueryCountDailyDelta = smartdnsdnsqueryDescQueryCountDailyDelta.Default.(int64)
 	// smartdnsdnsqueryDescID is the schema descriptor for id field.
 	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
 	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -507,10 +507,10 @@ func init() {
 	smartdnsdomaintopDescQueryCount := smartdnsdomaintopFields[3].Descriptor()
 	// smartdnsdomaintop.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsdomaintop.DefaultQueryCount = smartdnsdomaintopDescQueryCount.Default.(int64)
-	// smartdnsdomaintopDescLastQueryCount is the schema descriptor for last_query_count field.
-	smartdnsdomaintopDescLastQueryCount := smartdnsdomaintopFields[4].Descriptor()
-	// smartdnsdomaintop.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
-	smartdnsdomaintop.DefaultLastQueryCount = smartdnsdomaintopDescLastQueryCount.Default.(int64)
+	// smartdnsdomaintopDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
+	smartdnsdomaintopDescQueryCountAPIValue := smartdnsdomaintopFields[4].Descriptor()
+	// smartdnsdomaintop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
+	smartdnsdomaintop.DefaultQueryCountAPIValue = smartdnsdomaintopDescQueryCountAPIValue.Default.(int64)
 	// smartdnsdomaintopDescID is the schema descriptor for id field.
 	smartdnsdomaintopDescID := smartdnsdomaintopFields[0].Descriptor()
 	// smartdnsdomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.

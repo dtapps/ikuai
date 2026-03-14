@@ -2393,29 +2393,29 @@ func (q *SmartDnsClientTopQuery) OrderByQueryCountAsc() *SmartDnsClientTopQuery 
 	return q.Order(Asc(smartdnsclienttop.FieldQueryCount))
 }
 
-// OrderByLastQueryCountDesc 按字段 last_query_count 降序排列查询结果。
+// OrderByQueryCountAPIValueDesc 按字段 query_count_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *SmartDnsClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
 //	records, err := client.SmartDnsClientTop.Query().
-//	    OrderByLastQueryCountDesc().
+//	    OrderByQueryCountAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *SmartDnsClientTopQuery) OrderByLastQueryCountDesc() *SmartDnsClientTopQuery {
-	return q.Order(Desc(smartdnsclienttop.FieldLastQueryCount))
+func (q *SmartDnsClientTopQuery) OrderByQueryCountAPIValueDesc() *SmartDnsClientTopQuery {
+	return q.Order(Desc(smartdnsclienttop.FieldQueryCountAPIValue))
 }
 
-// OrderByLastQueryCountAsc 按字段 last_query_count 升序排列查询结果。
+// OrderByQueryCountAPIValueAsc 按字段 query_count_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
 // 返回值类型为 *SmartDnsClientTopQuery，支持链式调用其他查询方法。
 // 示例：
 //
 //	records, err := client.SmartDnsClientTop.Query().
-//	    OrderByLastQueryCountAsc().
+//	    OrderByQueryCountAPIValueAsc().
 //	    All(ctx)
-func (q *SmartDnsClientTopQuery) OrderByLastQueryCountAsc() *SmartDnsClientTopQuery {
-	return q.Order(Asc(smartdnsclienttop.FieldLastQueryCount))
+func (q *SmartDnsClientTopQuery) OrderByQueryCountAPIValueAsc() *SmartDnsClientTopQuery {
+	return q.Order(Asc(smartdnsclienttop.FieldQueryCountAPIValue))
 }
 
 // OrderByTimestampStartDesc 按字段 timestamp_start 降序排列查询结果。
@@ -2593,54 +2593,54 @@ func (q *SmartDnsDnsQueryQuery) OrderByQueryCountAsc() *SmartDnsDnsQueryQuery {
 	return q.Order(Asc(smartdnsdnsquery.FieldQueryCount))
 }
 
-// OrderByLastQueryCountDesc 按字段 last_query_count 降序排列查询结果。
+// OrderByQueryCountAPIValueDesc 按字段 query_count_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
 //	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByLastQueryCountDesc().
+//	    OrderByQueryCountAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByLastQueryCountDesc() *SmartDnsDnsQueryQuery {
-	return q.Order(Desc(smartdnsdnsquery.FieldLastQueryCount))
+func (q *SmartDnsDnsQueryQuery) OrderByQueryCountAPIValueDesc() *SmartDnsDnsQueryQuery {
+	return q.Order(Desc(smartdnsdnsquery.FieldQueryCountAPIValue))
 }
 
-// OrderByLastQueryCountAsc 按字段 last_query_count 升序排列查询结果。
+// OrderByQueryCountAPIValueAsc 按字段 query_count_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
 // 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法。
 // 示例：
 //
 //	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByLastQueryCountAsc().
+//	    OrderByQueryCountAPIValueAsc().
 //	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByLastQueryCountAsc() *SmartDnsDnsQueryQuery {
-	return q.Order(Asc(smartdnsdnsquery.FieldLastQueryCount))
+func (q *SmartDnsDnsQueryQuery) OrderByQueryCountAPIValueAsc() *SmartDnsDnsQueryQuery {
+	return q.Order(Asc(smartdnsdnsquery.FieldQueryCountAPIValue))
 }
 
-// OrderByDailyGrowthDesc 按字段 daily_growth 降序排列查询结果。
+// OrderByQueryCountDailyDeltaDesc 按字段 query_count_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
 //	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByDailyGrowthDesc().
+//	    OrderByQueryCountDailyDeltaDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByDailyGrowthDesc() *SmartDnsDnsQueryQuery {
-	return q.Order(Desc(smartdnsdnsquery.FieldDailyGrowth))
+func (q *SmartDnsDnsQueryQuery) OrderByQueryCountDailyDeltaDesc() *SmartDnsDnsQueryQuery {
+	return q.Order(Desc(smartdnsdnsquery.FieldQueryCountDailyDelta))
 }
 
-// OrderByDailyGrowthAsc 按字段 daily_growth 升序排列查询结果。
+// OrderByQueryCountDailyDeltaAsc 按字段 query_count_daily_delta 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
 // 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法。
 // 示例：
 //
 //	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByDailyGrowthAsc().
+//	    OrderByQueryCountDailyDeltaAsc().
 //	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByDailyGrowthAsc() *SmartDnsDnsQueryQuery {
-	return q.Order(Asc(smartdnsdnsquery.FieldDailyGrowth))
+func (q *SmartDnsDnsQueryQuery) OrderByQueryCountDailyDeltaAsc() *SmartDnsDnsQueryQuery {
+	return q.Order(Asc(smartdnsdnsquery.FieldQueryCountDailyDelta))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -2768,29 +2768,29 @@ func (q *SmartDnsDomainTopQuery) OrderByQueryCountAsc() *SmartDnsDomainTopQuery 
 	return q.Order(Asc(smartdnsdomaintop.FieldQueryCount))
 }
 
-// OrderByLastQueryCountDesc 按字段 last_query_count 降序排列查询结果。
+// OrderByQueryCountAPIValueDesc 按字段 query_count_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *SmartDnsDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
 //	records, err := client.SmartDnsDomainTop.Query().
-//	    OrderByLastQueryCountDesc().
+//	    OrderByQueryCountAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *SmartDnsDomainTopQuery) OrderByLastQueryCountDesc() *SmartDnsDomainTopQuery {
-	return q.Order(Desc(smartdnsdomaintop.FieldLastQueryCount))
+func (q *SmartDnsDomainTopQuery) OrderByQueryCountAPIValueDesc() *SmartDnsDomainTopQuery {
+	return q.Order(Desc(smartdnsdomaintop.FieldQueryCountAPIValue))
 }
 
-// OrderByLastQueryCountAsc 按字段 last_query_count 升序排列查询结果。
+// OrderByQueryCountAPIValueAsc 按字段 query_count_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
 // 返回值类型为 *SmartDnsDomainTopQuery，支持链式调用其他查询方法。
 // 示例：
 //
 //	records, err := client.SmartDnsDomainTop.Query().
-//	    OrderByLastQueryCountAsc().
+//	    OrderByQueryCountAPIValueAsc().
 //	    All(ctx)
-func (q *SmartDnsDomainTopQuery) OrderByLastQueryCountAsc() *SmartDnsDomainTopQuery {
-	return q.Order(Asc(smartdnsdomaintop.FieldLastQueryCount))
+func (q *SmartDnsDomainTopQuery) OrderByQueryCountAPIValueAsc() *SmartDnsDomainTopQuery {
+	return q.Order(Asc(smartdnsdomaintop.FieldQueryCountAPIValue))
 }
 
 // OrderByTimestampStartDesc 按字段 timestamp_start 降序排列查询结果。

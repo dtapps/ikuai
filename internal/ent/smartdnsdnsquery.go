@@ -29,10 +29,10 @@ type SmartDnsDnsQuery struct {
 	Date time.Time `json:"date,omitempty"`
 	// 查询次数
 	QueryCount int64 `json:"query_count,omitempty"`
-	// 最新查询次数
-	LastQueryCount int64 `json:"last_query_count,omitempty"`
-	// 日增长量（相比前一天的 query_count 变化，可为负）
-	DailyGrowth int64 `json:"daily_growth,omitempty"`
+	// 查询次数（API返回值）
+	QueryCountAPIValue int64 `json:"query_count_api_value,omitempty"`
+	// 查询次数（日增长量）
+	QueryCountDailyDelta int64 `json:"query_count_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SmartDnsDnsQueryQuery when eager-loading is set.
 	Edges        SmartDnsDnsQueryEdges `json:"edges"`
@@ -64,7 +64,7 @@ func (*SmartDnsDnsQuery) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldQueryCount, smartdnsdnsquery.FieldLastQueryCount, smartdnsdnsquery.FieldDailyGrowth:
+		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldQueryCount, smartdnsdnsquery.FieldQueryCountAPIValue, smartdnsdnsquery.FieldQueryCountDailyDelta:
 			values[i] = new(sql.NullInt64)
 		case smartdnsdnsquery.FieldCreatedAt, smartdnsdnsquery.FieldUpdatedAt, smartdnsdnsquery.FieldDate:
 			values[i] = new(sql.NullTime)
@@ -119,17 +119,17 @@ func (_m *SmartDnsDnsQuery) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.QueryCount = value.Int64
 			}
-		case smartdnsdnsquery.FieldLastQueryCount:
+		case smartdnsdnsquery.FieldQueryCountAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_query_count", values[i])
+				return fmt.Errorf("unexpected type %T for field query_count_api_value", values[i])
 			} else if value.Valid {
-				_m.LastQueryCount = value.Int64
+				_m.QueryCountAPIValue = value.Int64
 			}
-		case smartdnsdnsquery.FieldDailyGrowth:
+		case smartdnsdnsquery.FieldQueryCountDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field daily_growth", values[i])
+				return fmt.Errorf("unexpected type %T for field query_count_daily_delta", values[i])
 			} else if value.Valid {
-				_m.DailyGrowth = value.Int64
+				_m.QueryCountDailyDelta = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -187,11 +187,11 @@ func (_m *SmartDnsDnsQuery) String() string {
 	builder.WriteString("query_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.QueryCount))
 	builder.WriteString(", ")
-	builder.WriteString("last_query_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastQueryCount))
+	builder.WriteString("query_count_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountAPIValue))
 	builder.WriteString(", ")
-	builder.WriteString("daily_growth=")
-	builder.WriteString(fmt.Sprintf("%v", _m.DailyGrowth))
+	builder.WriteString("query_count_daily_delta=")
+	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountDailyDelta))
 	builder.WriteByte(')')
 	return builder.String()
 }
