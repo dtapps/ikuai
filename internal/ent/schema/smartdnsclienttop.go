@@ -97,3 +97,8 @@ func (SmartDnsClientTop) Edges() []ent.Edge {
 			Annotations(entsql.WithComments(true)),
 	}
 }
+
+// Indexes of the SmartDnsClientTop.
+func (SmartDnsClientTop) Indexes() []ent.Index {
+	return []ent.Index{}
+}

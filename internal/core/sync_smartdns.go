@@ -197,8 +197,8 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 		// 客户端IP
 		clientIP := item.ClientIP
 		currQueryCount := item.QueryCount
-		currTimestampStart := gotime.SetCurrentUnix(item.TimestampStart).Time
-		currTimestampEnd := gotime.SetCurrentUnix(item.TimestampEnd).Time
+		currTimestampStart := gotime.SetCurrentMillisecondUnix(item.TimestampStart).Time
+		currTimestampEnd := gotime.SetCurrentMillisecondUnix(item.TimestampEnd).Time
 
 		// 查询客户端IP记录
 		first, err := account.QueryClientTops().
@@ -276,8 +276,8 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 		// 域名
 		domain := item.Domain
 		currQueryCount := item.QueryCount
-		currTimestampStart := gotime.SetCurrentUnix(item.TimestampStart).Time
-		currTimestampEnd := gotime.SetCurrentUnix(item.TimestampEnd).Time
+		currTimestampStart := gotime.SetCurrentMillisecondUnix(item.TimestampStart).Time
+		currTimestampEnd := gotime.SetCurrentMillisecondUnix(item.TimestampEnd).Time
 
 		// 查询域名记录
 		first, err := account.QueryDomainTops().

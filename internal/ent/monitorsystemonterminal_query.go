@@ -300,12 +300,12 @@ func (_q *MonitorSystemOnTerminalQuery) WithAccount(opts ...func(*AccountQuery))
 // Example:
 //
 //	var v []struct {
-//		SyncAt time.Time `json:"sync_at,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.MonitorSystemOnTerminal.Query().
-//		GroupBy(monitorsystemonterminal.FieldSyncAt).
+//		GroupBy(monitorsystemonterminal.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *MonitorSystemOnTerminalQuery) GroupBy(field string, fields ...string) *MonitorSystemOnTerminalGroupBy {
@@ -323,11 +323,11 @@ func (_q *MonitorSystemOnTerminalQuery) GroupBy(field string, fields ...string) 
 // Example:
 //
 //	var v []struct {
-//		SyncAt time.Time `json:"sync_at,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.MonitorSystemOnTerminal.Query().
-//		Select(monitorsystemonterminal.FieldSyncAt).
+//		Select(monitorsystemonterminal.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *MonitorSystemOnTerminalQuery) Select(fields ...string) *MonitorSystemOnTerminalSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

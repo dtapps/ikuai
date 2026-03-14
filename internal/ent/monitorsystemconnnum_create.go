@@ -23,6 +23,40 @@ type MonitorSystemConnNumCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *MonitorSystemConnNumCreate) SetCreatedAt(v time.Time) *MonitorSystemConnNumCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableCreatedAt(v *time.Time) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *MonitorSystemConnNumCreate) SetUpdatedAt(v time.Time) *MonitorSystemConnNumCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableUpdatedAt(v *time.Time) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetAccountID sets the "account_id" field.
+func (_c *MonitorSystemConnNumCreate) SetAccountID(v uint64) *MonitorSystemConnNumCreate {
+	_c.mutation.SetAccountID(v)
+	return _c
+}
+
 // SetSyncAt sets the "sync_at" field.
 func (_c *MonitorSystemConnNumCreate) SetSyncAt(v time.Time) *MonitorSystemConnNumCreate {
 	_c.mutation.SetSyncAt(v)
@@ -37,9 +71,9 @@ func (_c *MonitorSystemConnNumCreate) SetNillableSyncAt(v *time.Time) *MonitorSy
 	return _c
 }
 
-// SetAccountID sets the "account_id" field.
-func (_c *MonitorSystemConnNumCreate) SetAccountID(v uint64) *MonitorSystemConnNumCreate {
-	_c.mutation.SetAccountID(v)
+// SetDate sets the "date" field.
+func (_c *MonitorSystemConnNumCreate) SetDate(v time.Time) *MonitorSystemConnNumCreate {
+	_c.mutation.SetDate(v)
 	return _c
 }
 
@@ -75,6 +109,7 @@ func (_c *MonitorSystemConnNumCreate) Mutation() *MonitorSystemConnNumMutation {
 
 // Save creates the MonitorSystemConnNum in the database.
 func (_c *MonitorSystemConnNumCreate) Save(ctx context.Context) (*MonitorSystemConnNum, error) {
+	_c.defaults()
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -100,8 +135,26 @@ func (_c *MonitorSystemConnNumCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *MonitorSystemConnNumCreate) defaults() {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		v := monitorsystemconnnum.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		v := monitorsystemconnnum.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorSystemConnNumCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorSystemConnNum.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorSystemConnNum.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemConnNum.account_id"`)}
 	}
@@ -109,6 +162,9 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 		if err := monitorsystemconnnum.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Date(); !ok {
+		return &ValidationError{Name: "date", err: errors.New(`ent: missing required field "MonitorSystemConnNum.date"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemconnnum.IDValidator(v); err != nil {
@@ -151,9 +207,21 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
 	if value, ok := _c.mutation.SyncAt(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
 		_node.SyncAt = value
+	}
+	if value, ok := _c.mutation.Date(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldDate, field.TypeTime, value)
+		_node.Date = value
 	}
 	if value, ok := _c.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
@@ -183,7 +251,7 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 // of the `INSERT` statement. For example:
 //
 //	client.MonitorSystemConnNum.Create().
-//		SetSyncAt(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -192,7 +260,7 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorSystemConnNumUpsert) {
-//			SetSyncAt(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorSystemConnNumCreate) OnConflict(opts ...sql.ConflictOption) *MonitorSystemConnNumUpsertOne {
@@ -246,6 +314,18 @@ func (u *MonitorSystemConnNumUpsert) ClearSyncAt() *MonitorSystemConnNumUpsert {
 	return u
 }
 
+// SetDate sets the "date" field.
+func (u *MonitorSystemConnNumUpsert) SetDate(v time.Time) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldDate, v)
+	return u
+}
+
+// UpdateDate sets the "date" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsert) UpdateDate() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldDate)
+	return u
+}
+
 // SetConnNum sets the "conn_num" field.
 func (u *MonitorSystemConnNumUpsert) SetConnNum(v int64) *MonitorSystemConnNumUpsert {
 	u.Set(monitorsystemconnnum.FieldConnNum, v)
@@ -286,6 +366,12 @@ func (u *MonitorSystemConnNumUpsertOne) UpdateNewValues() *MonitorSystemConnNumU
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(monitorsystemconnnum.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(monitorsystemconnnum.FieldCreatedAt)
+		}
+		if _, exists := u.create.mutation.UpdatedAt(); exists {
+			s.SetIgnore(monitorsystemconnnum.FieldUpdatedAt)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorsystemconnnum.FieldAccountID)
@@ -339,6 +425,20 @@ func (u *MonitorSystemConnNumUpsertOne) UpdateSyncAt() *MonitorSystemConnNumUpse
 func (u *MonitorSystemConnNumUpsertOne) ClearSyncAt() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearSyncAt()
+	})
+}
+
+// SetDate sets the "date" field.
+func (u *MonitorSystemConnNumUpsertOne) SetDate(v time.Time) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetDate(v)
+	})
+}
+
+// UpdateDate sets the "date" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertOne) UpdateDate() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateDate()
 	})
 }
 
@@ -422,6 +522,7 @@ func (_c *MonitorSystemConnNumCreateBulk) Save(ctx context.Context) ([]*MonitorS
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*MonitorSystemConnNumMutation)
 				if !ok {
@@ -504,7 +605,7 @@ func (_c *MonitorSystemConnNumCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorSystemConnNumUpsert) {
-//			SetSyncAt(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorSystemConnNumCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorSystemConnNumUpsertBulk {
@@ -550,6 +651,12 @@ func (u *MonitorSystemConnNumUpsertBulk) UpdateNewValues() *MonitorSystemConnNum
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(monitorsystemconnnum.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(monitorsystemconnnum.FieldCreatedAt)
+			}
+			if _, exists := b.mutation.UpdatedAt(); exists {
+				s.SetIgnore(monitorsystemconnnum.FieldUpdatedAt)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorsystemconnnum.FieldAccountID)
@@ -604,6 +711,20 @@ func (u *MonitorSystemConnNumUpsertBulk) UpdateSyncAt() *MonitorSystemConnNumUps
 func (u *MonitorSystemConnNumUpsertBulk) ClearSyncAt() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearSyncAt()
+	})
+}
+
+// SetDate sets the "date" field.
+func (u *MonitorSystemConnNumUpsertBulk) SetDate(v time.Time) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetDate(v)
+	})
+}
+
+// UpdateDate sets the "date" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertBulk) UpdateDate() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateDate()
 	})
 }
 

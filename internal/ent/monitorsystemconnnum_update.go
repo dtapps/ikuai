@@ -49,6 +49,20 @@ func (_u *MonitorSystemConnNumUpdate) ClearSyncAt() *MonitorSystemConnNumUpdate 
 	return _u
 }
 
+// SetDate sets the "date" field.
+func (_u *MonitorSystemConnNumUpdate) SetDate(v time.Time) *MonitorSystemConnNumUpdate {
+	_u.mutation.SetDate(v)
+	return _u
+}
+
+// SetNillableDate sets the "date" field if the given value is not nil.
+func (_u *MonitorSystemConnNumUpdate) SetNillableDate(v *time.Time) *MonitorSystemConnNumUpdate {
+	if v != nil {
+		_u.SetDate(*v)
+	}
+	return _u
+}
+
 // SetConnNum sets the "conn_num" field.
 func (_u *MonitorSystemConnNumUpdate) SetConnNum(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.ResetConnNum()
@@ -83,6 +97,7 @@ func (_u *MonitorSystemConnNumUpdate) Mutation() *MonitorSystemConnNumMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *MonitorSystemConnNumUpdate) Save(ctx context.Context) (int, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -105,6 +120,14 @@ func (_u *MonitorSystemConnNumUpdate) Exec(ctx context.Context) error {
 func (_u *MonitorSystemConnNumUpdate) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *MonitorSystemConnNumUpdate) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := monitorsystemconnnum.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -134,11 +157,17 @@ func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, e
 			}
 		}
 	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldUpdatedAt, field.TypeTime, value)
+	}
 	if value, ok := _u.mutation.SyncAt(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
 	}
 	if _u.mutation.SyncAtCleared() {
 		_spec.ClearField(monitorsystemconnnum.FieldSyncAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.Date(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
@@ -191,6 +220,20 @@ func (_u *MonitorSystemConnNumUpdateOne) ClearSyncAt() *MonitorSystemConnNumUpda
 	return _u
 }
 
+// SetDate sets the "date" field.
+func (_u *MonitorSystemConnNumUpdateOne) SetDate(v time.Time) *MonitorSystemConnNumUpdateOne {
+	_u.mutation.SetDate(v)
+	return _u
+}
+
+// SetNillableDate sets the "date" field if the given value is not nil.
+func (_u *MonitorSystemConnNumUpdateOne) SetNillableDate(v *time.Time) *MonitorSystemConnNumUpdateOne {
+	if v != nil {
+		_u.SetDate(*v)
+	}
+	return _u
+}
+
 // SetConnNum sets the "conn_num" field.
 func (_u *MonitorSystemConnNumUpdateOne) SetConnNum(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.ResetConnNum()
@@ -238,6 +281,7 @@ func (_u *MonitorSystemConnNumUpdateOne) Select(field string, fields ...string) 
 
 // Save executes the query and returns the updated MonitorSystemConnNum entity.
 func (_u *MonitorSystemConnNumUpdateOne) Save(ctx context.Context) (*MonitorSystemConnNum, error) {
+	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -260,6 +304,14 @@ func (_u *MonitorSystemConnNumUpdateOne) Exec(ctx context.Context) error {
 func (_u *MonitorSystemConnNumUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
+	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *MonitorSystemConnNumUpdateOne) defaults() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		v := monitorsystemconnnum.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -306,11 +358,17 @@ func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *Mo
 			}
 		}
 	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldUpdatedAt, field.TypeTime, value)
+	}
 	if value, ok := _u.mutation.SyncAt(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
 	}
 	if _u.mutation.SyncAtCleared() {
 		_spec.ClearField(monitorsystemconnnum.FieldSyncAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.Date(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)

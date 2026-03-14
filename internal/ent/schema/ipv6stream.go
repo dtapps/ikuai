@@ -87,3 +87,8 @@ func (Ipv6Stream) Edges() []ent.Edge {
 			Annotations(entsql.WithComments(true)),
 	}
 }
+
+// Indexes of the Ipv6Stream.
+func (Ipv6Stream) Indexes() []ent.Index {
+	return []ent.Index{}
+}

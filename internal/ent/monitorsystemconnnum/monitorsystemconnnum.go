@@ -3,6 +3,8 @@
 package monitorsystemconnnum
 
 import (
+	"time"
+
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 )
@@ -12,10 +14,16 @@ const (
 	Label = "monitor_system_conn_num"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
-	// FieldSyncAt holds the string denoting the sync_at field in the database.
-	FieldSyncAt = "sync_at"
+	// FieldCreatedAt holds the string denoting the created_at field in the database.
+	FieldCreatedAt = "created_at"
+	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
+	FieldUpdatedAt = "updated_at"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
+	// FieldSyncAt holds the string denoting the sync_at field in the database.
+	FieldSyncAt = "sync_at"
+	// FieldDate holds the string denoting the date field in the database.
+	FieldDate = "date"
 	// FieldConnNum holds the string denoting the conn_num field in the database.
 	FieldConnNum = "conn_num"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -34,8 +42,10 @@ const (
 // Columns holds all SQL columns for monitorsystemconnnum fields.
 var Columns = []string{
 	FieldID,
-	FieldSyncAt,
+	FieldCreatedAt,
+	FieldUpdatedAt,
 	FieldAccountID,
+	FieldDate,
 	FieldConnNum,
 }
 
@@ -46,10 +56,21 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
+	for _, f := range [...]string{FieldSyncAt} {
+		if column == f {
+			return true
+		}
+	}
 	return false
 }
 
 var (
+	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
+	DefaultCreatedAt func() time.Time
+	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
+	DefaultUpdatedAt func() time.Time
+	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
+	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -64,14 +85,29 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
-// BySyncAt orders the results by the sync_at field.
-func BySyncAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSyncAt, opts...).ToFunc()
+// ByCreatedAt orders the results by the created_at field.
+func ByCreatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedAt, opts...).ToFunc()
+}
+
+// ByUpdatedAt orders the results by the updated_at field.
+func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
 // ByAccountID orders the results by the account_id field.
 func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAccountID, opts...).ToFunc()
+}
+
+// BySyncAt orders the results by the sync_at field.
+func BySyncAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSyncAt, opts...).ToFunc()
+}
+
+// ByDate orders the results by the date field.
+func ByDate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDate, opts...).ToFunc()
 }
 
 // ByConnNum orders the results by the conn_num field.

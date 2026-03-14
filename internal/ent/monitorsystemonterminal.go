@@ -19,10 +19,18 @@ type MonitorSystemOnTerminal struct {
 	// ID of the ent.
 	// 序号
 	ID uint64 `json:"id,omitempty"`
-	// 最近一次同步时间
-	SyncAt time.Time `json:"sync_at,omitempty"`
+	// 创建时间
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// 更新时间
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// 账号序号
 	AccountID uint64 `json:"account_id,omitempty"`
+	// 最近一次同步时间
+	//
+	// Deprecated: 已被 date 替代
+	SyncAt time.Time `json:"sync_at,omitempty"`
+	// 日期
+	Date time.Time `json:"date,omitempty"`
 	// 在线终端数
 	OnTerminal int64 `json:"on_terminal,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -58,7 +66,7 @@ func (*MonitorSystemOnTerminal) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case monitorsystemonterminal.FieldID, monitorsystemonterminal.FieldAccountID, monitorsystemonterminal.FieldOnTerminal:
 			values[i] = new(sql.NullInt64)
-		case monitorsystemonterminal.FieldSyncAt:
+		case monitorsystemonterminal.FieldCreatedAt, monitorsystemonterminal.FieldUpdatedAt, monitorsystemonterminal.FieldSyncAt, monitorsystemonterminal.FieldDate:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -81,17 +89,35 @@ func (_m *MonitorSystemOnTerminal) assignValues(columns []string, values []any) 
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case monitorsystemonterminal.FieldSyncAt:
+		case monitorsystemonterminal.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field sync_at", values[i])
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
-				_m.SyncAt = value.Time
+				_m.CreatedAt = value.Time
+			}
+		case monitorsystemonterminal.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
 			}
 		case monitorsystemonterminal.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
+			}
+		case monitorsystemonterminal.FieldSyncAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field sync_at", values[i])
+			} else if value.Valid {
+				_m.SyncAt = value.Time
+			}
+		case monitorsystemonterminal.FieldDate:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field date", values[i])
+			} else if value.Valid {
+				_m.Date = value.Time
 			}
 		case monitorsystemonterminal.FieldOnTerminal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -140,11 +166,20 @@ func (_m *MonitorSystemOnTerminal) String() string {
 	var builder strings.Builder
 	builder.WriteString("MonitorSystemOnTerminal(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("sync_at=")
-	builder.WriteString(_m.SyncAt.Format(time.ANSIC))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))
+	builder.WriteString(", ")
+	builder.WriteString("sync_at=")
+	builder.WriteString(_m.SyncAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("date=")
+	builder.WriteString(_m.Date.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("on_terminal=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OnTerminal))

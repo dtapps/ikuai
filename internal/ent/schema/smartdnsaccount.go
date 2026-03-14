@@ -101,3 +101,8 @@ func (SmartDnsAccount) Edges() []ent.Edge {
 			}, entsql.WithComments(true)),
 	}
 }
+
+// Indexes of the SmartDnsAccount.
+func (SmartDnsAccount) Indexes() []ent.Index {
+	return []ent.Index{}
+}

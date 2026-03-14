@@ -4,6 +4,7 @@ import (
 	"ikuai/internal/ent/schema/schemamixin"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
@@ -27,7 +28,7 @@ func (MonitorSystemConnNum) Annotations() []schema.Annotation {
 // Mixin of the MonitorSystemConnNum.
 func (MonitorSystemConnNum) Mixin() []ent.Mixin {
 	return []ent.Mixin{
-		schemamixin.SyncAtMixin{},
+		schemamixin.AtMixin{},
 	}
 }
 
@@ -45,6 +46,21 @@ func (MonitorSystemConnNum) Fields() []ent.Field {
 			Positive(). // 正数
 			Immutable().
 			Comment("账号序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("sync_at").
+			Optional().
+			Deprecated("已被 date 替代").
+			Comment("最近一次同步时间").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("date").
+			Comment("日期").
+			SchemaType(map[string]string{
+				dialect.MySQL:    "date",
+				dialect.Postgres: "date",
+				dialect.SQLite:   "date",
+			}).
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("conn_num").
@@ -66,4 +82,9 @@ func (MonitorSystemConnNum) Edges() []ent.Edge {
 			Comment("关联的账号").
 			Annotations(entsql.WithComments(true)),
 	}
+}
+
+// Indexes of the MonitorSystemConnNum.
+func (MonitorSystemConnNum) Indexes() []ent.Index {
+	return []ent.Index{}
 }

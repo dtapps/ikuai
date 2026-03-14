@@ -1968,6 +1968,56 @@ func (q *MonitorSystemConnNumQuery) OrderByIDAsc() *MonitorSystemConnNumQuery {
 	return q.Order(Asc(monitorsystemconnnum.FieldID))
 }
 
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByCreatedAtDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByCreatedAtAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByUpdatedAtDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByUpdatedAtAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldUpdatedAt))
+}
+
 // OrderBySyncAtDesc 按字段 sync_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1991,6 +2041,31 @@ func (q *MonitorSystemConnNumQuery) OrderBySyncAtDesc() *MonitorSystemConnNumQue
 //	    All(ctx)
 func (q *MonitorSystemConnNumQuery) OrderBySyncAtAsc() *MonitorSystemConnNumQuery {
 	return q.Order(Asc(monitorsystemconnnum.FieldSyncAt))
+}
+
+// OrderByDateDesc 按字段 date 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByDateDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByDateDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldDate))
+}
+
+// OrderByDateAsc 按字段 date 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByDateAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByDateAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldDate))
 }
 
 // OrderByConnNumDesc 按字段 conn_num 降序排列查询结果。
@@ -2043,6 +2118,56 @@ func (q *MonitorSystemOnTerminalQuery) OrderByIDAsc() *MonitorSystemOnTerminalQu
 	return q.Order(Asc(monitorsystemonterminal.FieldID))
 }
 
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByCreatedAtDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByCreatedAtAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByUpdatedAtDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByUpdatedAtAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldUpdatedAt))
+}
+
 // OrderBySyncAtDesc 按字段 sync_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2066,6 +2191,31 @@ func (q *MonitorSystemOnTerminalQuery) OrderBySyncAtDesc() *MonitorSystemOnTermi
 //	    All(ctx)
 func (q *MonitorSystemOnTerminalQuery) OrderBySyncAtAsc() *MonitorSystemOnTerminalQuery {
 	return q.Order(Asc(monitorsystemonterminal.FieldSyncAt))
+}
+
+// OrderByDateDesc 按字段 date 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByDateDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByDateDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldDate))
+}
+
+// OrderByDateAsc 按字段 date 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByDateAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByDateAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldDate))
 }
 
 // OrderByOnTerminalDesc 按字段 on_terminal 降序排列查询结果。

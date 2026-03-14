@@ -334,8 +334,21 @@ func init() {
 	monitorifaceifacestreamDescID := monitorifaceifacestreamFields[0].Descriptor()
 	// monitorifaceifacestream.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorifaceifacestream.IDValidator = monitorifaceifacestreamDescID.Validators[0].(func(uint64) error)
+	monitorsystemconnnumMixin := schema.MonitorSystemConnNum{}.Mixin()
+	monitorsystemconnnumMixinFields0 := monitorsystemconnnumMixin[0].Fields()
+	_ = monitorsystemconnnumMixinFields0
 	monitorsystemconnnumFields := schema.MonitorSystemConnNum{}.Fields()
 	_ = monitorsystemconnnumFields
+	// monitorsystemconnnumDescCreatedAt is the schema descriptor for created_at field.
+	monitorsystemconnnumDescCreatedAt := monitorsystemconnnumMixinFields0[0].Descriptor()
+	// monitorsystemconnnum.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsystemconnnum.DefaultCreatedAt = monitorsystemconnnumDescCreatedAt.Default.(func() time.Time)
+	// monitorsystemconnnumDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsystemconnnumDescUpdatedAt := monitorsystemconnnumMixinFields0[1].Descriptor()
+	// monitorsystemconnnum.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsystemconnnum.DefaultUpdatedAt = monitorsystemconnnumDescUpdatedAt.Default.(func() time.Time)
+	// monitorsystemconnnum.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsystemconnnum.UpdateDefaultUpdatedAt = monitorsystemconnnumDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// monitorsystemconnnumDescAccountID is the schema descriptor for account_id field.
 	monitorsystemconnnumDescAccountID := monitorsystemconnnumFields[1].Descriptor()
 	// monitorsystemconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
@@ -344,8 +357,21 @@ func init() {
 	monitorsystemconnnumDescID := monitorsystemconnnumFields[0].Descriptor()
 	// monitorsystemconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorsystemconnnum.IDValidator = monitorsystemconnnumDescID.Validators[0].(func(uint64) error)
+	monitorsystemonterminalMixin := schema.MonitorSystemOnTerminal{}.Mixin()
+	monitorsystemonterminalMixinFields0 := monitorsystemonterminalMixin[0].Fields()
+	_ = monitorsystemonterminalMixinFields0
 	monitorsystemonterminalFields := schema.MonitorSystemOnTerminal{}.Fields()
 	_ = monitorsystemonterminalFields
+	// monitorsystemonterminalDescCreatedAt is the schema descriptor for created_at field.
+	monitorsystemonterminalDescCreatedAt := monitorsystemonterminalMixinFields0[0].Descriptor()
+	// monitorsystemonterminal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsystemonterminal.DefaultCreatedAt = monitorsystemonterminalDescCreatedAt.Default.(func() time.Time)
+	// monitorsystemonterminalDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsystemonterminalDescUpdatedAt := monitorsystemonterminalMixinFields0[1].Descriptor()
+	// monitorsystemonterminal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsystemonterminal.DefaultUpdatedAt = monitorsystemonterminalDescUpdatedAt.Default.(func() time.Time)
+	// monitorsystemonterminal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsystemonterminal.UpdateDefaultUpdatedAt = monitorsystemonterminalDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// monitorsystemonterminalDescAccountID is the schema descriptor for account_id field.
 	monitorsystemonterminalDescAccountID := monitorsystemonterminalFields[1].Descriptor()
 	// monitorsystemonterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.

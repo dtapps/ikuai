@@ -4,6 +4,7 @@ import (
 	"ikuai/internal/ent/schema/schemamixin"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
@@ -49,6 +50,11 @@ func (SmartDnsDnsQuery) Fields() []ent.Field {
 
 		field.Time("date").
 			Comment("日期").
+			SchemaType(map[string]string{
+				dialect.MySQL:    "date",
+				dialect.Postgres: "date",
+				dialect.SQLite:   "date",
+			}).
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("query_count").
@@ -98,4 +104,9 @@ func (SmartDnsDnsQuery) Edges() []ent.Edge {
 			Comment("关联的账号").
 			Annotations(entsql.WithComments(true)),
 	}
+}
+
+// Indexes of the SmartDnsDnsQuery.
+func (SmartDnsDnsQuery) Indexes() []ent.Index {
+	return []ent.Index{}
 }

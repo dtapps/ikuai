@@ -91,3 +91,8 @@ func (MonitorIfaceIfaceStream) Edges() []ent.Edge {
 			Annotations(entsql.WithComments(true)),
 	}
 }
+
+// Indexes of the MonitorIfaceIfaceStream.
+func (MonitorIfaceIfaceStream) Indexes() []ent.Index {
+	return []ent.Index{}
+}

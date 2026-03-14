@@ -118,3 +118,8 @@ func (MonitorAppFlowProto3List) Edges() []ent.Edge {
 			Annotations(entsql.WithComments(true)),
 	}
 }
+
+// Indexes of the MonitorAppFlowProto3List.
+func (MonitorAppFlowProto3List) Indexes() []ent.Index {
+	return []ent.Index{}
+}

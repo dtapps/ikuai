@@ -8917,7 +8917,10 @@ type MonitorSystemConnNumMutation struct {
 	op             Op
 	typ            string
 	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
 	sync_at        *time.Time
+	date           *time.Time
 	conn_num       *int64
 	addconn_num    *int64
 	clearedFields  map[string]struct{}
@@ -9032,6 +9035,114 @@ func (m *MonitorSystemConnNumMutation) IDs(ctx context.Context) ([]uint64, error
 	}
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorSystemConnNumMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorSystemConnNumMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorSystemConnNumMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorSystemConnNumMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorSystemConnNumMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorSystemConnNumMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *MonitorSystemConnNumMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *MonitorSystemConnNumMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *MonitorSystemConnNumMutation) ResetAccountID() {
+	m.account = nil
+}
+
 // SetSyncAt sets the "sync_at" field.
 func (m *MonitorSystemConnNumMutation) SetSyncAt(t time.Time) {
 	m.sync_at = &t
@@ -9081,40 +9192,40 @@ func (m *MonitorSystemConnNumMutation) ResetSyncAt() {
 	delete(m.clearedFields, monitorsystemconnnum.FieldSyncAt)
 }
 
-// SetAccountID sets the "account_id" field.
-func (m *MonitorSystemConnNumMutation) SetAccountID(u uint64) {
-	m.account = &u
+// SetDate sets the "date" field.
+func (m *MonitorSystemConnNumMutation) SetDate(t time.Time) {
+	m.date = &t
 }
 
-// AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorSystemConnNumMutation) AccountID() (r uint64, exists bool) {
-	v := m.account
+// Date returns the value of the "date" field in the mutation.
+func (m *MonitorSystemConnNumMutation) Date() (r time.Time, exists bool) {
+	v := m.date
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorSystemConnNum entity.
+// OldDate returns the old "date" field's value of the MonitorSystemConnNum entity.
 // If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *MonitorSystemConnNumMutation) OldDate(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccountID requires an ID field in the mutation")
+		return v, errors.New("OldDate requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
 	}
-	return oldValue.AccountID, nil
+	return oldValue.Date, nil
 }
 
-// ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorSystemConnNumMutation) ResetAccountID() {
-	m.account = nil
+// ResetDate resets all changes to the "date" field.
+func (m *MonitorSystemConnNumMutation) ResetDate() {
+	m.date = nil
 }
 
 // SetConnNum sets the "conn_num" field.
@@ -9248,12 +9359,21 @@ func (m *MonitorSystemConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 3)
-	if m.sync_at != nil {
-		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorsystemconnnum.FieldUpdatedAt)
 	}
 	if m.account != nil {
 		fields = append(fields, monitorsystemconnnum.FieldAccountID)
+	}
+	if m.sync_at != nil {
+		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
+	}
+	if m.date != nil {
+		fields = append(fields, monitorsystemconnnum.FieldDate)
 	}
 	if m.conn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
@@ -9266,10 +9386,16 @@ func (m *MonitorSystemConnNumMutation) Fields() []string {
 // schema.
 func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorsystemconnnum.FieldSyncAt:
-		return m.SyncAt()
+	case monitorsystemconnnum.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorsystemconnnum.FieldUpdatedAt:
+		return m.UpdatedAt()
 	case monitorsystemconnnum.FieldAccountID:
 		return m.AccountID()
+	case monitorsystemconnnum.FieldSyncAt:
+		return m.SyncAt()
+	case monitorsystemconnnum.FieldDate:
+		return m.Date()
 	case monitorsystemconnnum.FieldConnNum:
 		return m.ConnNum()
 	}
@@ -9281,10 +9407,16 @@ func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorsystemconnnum.FieldSyncAt:
-		return m.OldSyncAt(ctx)
+	case monitorsystemconnnum.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorsystemconnnum.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	case monitorsystemconnnum.FieldAccountID:
 		return m.OldAccountID(ctx)
+	case monitorsystemconnnum.FieldSyncAt:
+		return m.OldSyncAt(ctx)
+	case monitorsystemconnnum.FieldDate:
+		return m.OldDate(ctx)
 	case monitorsystemconnnum.FieldConnNum:
 		return m.OldConnNum(ctx)
 	}
@@ -9296,12 +9428,19 @@ func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string
 // type.
 func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorsystemconnnum.FieldSyncAt:
+	case monitorsystemconnnum.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSyncAt(v)
+		m.SetCreatedAt(v)
+		return nil
+	case monitorsystemconnnum.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
 		return nil
 	case monitorsystemconnnum.FieldAccountID:
 		v, ok := value.(uint64)
@@ -9309,6 +9448,20 @@ func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
+		return nil
+	case monitorsystemconnnum.FieldSyncAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSyncAt(v)
+		return nil
+	case monitorsystemconnnum.FieldDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
 		return nil
 	case monitorsystemconnnum.FieldConnNum:
 		v, ok := value.(int64)
@@ -9396,11 +9549,20 @@ func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 	switch name {
-	case monitorsystemconnnum.FieldSyncAt:
-		m.ResetSyncAt()
+	case monitorsystemconnnum.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorsystemconnnum.FieldUpdatedAt:
+		m.ResetUpdatedAt()
 		return nil
 	case monitorsystemconnnum.FieldAccountID:
 		m.ResetAccountID()
+		return nil
+	case monitorsystemconnnum.FieldSyncAt:
+		m.ResetSyncAt()
+		return nil
+	case monitorsystemconnnum.FieldDate:
+		m.ResetDate()
 		return nil
 	case monitorsystemconnnum.FieldConnNum:
 		m.ResetConnNum()
@@ -9489,7 +9651,10 @@ type MonitorSystemOnTerminalMutation struct {
 	op             Op
 	typ            string
 	id             *uint64
+	created_at     *time.Time
+	updated_at     *time.Time
 	sync_at        *time.Time
+	date           *time.Time
 	on_terminal    *int64
 	addon_terminal *int64
 	clearedFields  map[string]struct{}
@@ -9604,6 +9769,114 @@ func (m *MonitorSystemOnTerminalMutation) IDs(ctx context.Context) ([]uint64, er
 	}
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorSystemOnTerminalMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorSystemOnTerminalMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorSystemOnTerminalMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorSystemOnTerminalMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *MonitorSystemOnTerminalMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *MonitorSystemOnTerminalMutation) ResetAccountID() {
+	m.account = nil
+}
+
 // SetSyncAt sets the "sync_at" field.
 func (m *MonitorSystemOnTerminalMutation) SetSyncAt(t time.Time) {
 	m.sync_at = &t
@@ -9653,40 +9926,40 @@ func (m *MonitorSystemOnTerminalMutation) ResetSyncAt() {
 	delete(m.clearedFields, monitorsystemonterminal.FieldSyncAt)
 }
 
-// SetAccountID sets the "account_id" field.
-func (m *MonitorSystemOnTerminalMutation) SetAccountID(u uint64) {
-	m.account = &u
+// SetDate sets the "date" field.
+func (m *MonitorSystemOnTerminalMutation) SetDate(t time.Time) {
+	m.date = &t
 }
 
-// AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) AccountID() (r uint64, exists bool) {
-	v := m.account
+// Date returns the value of the "date" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) Date() (r time.Time, exists bool) {
+	v := m.date
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorSystemOnTerminal entity.
+// OldDate returns the old "date" field's value of the MonitorSystemOnTerminal entity.
 // If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *MonitorSystemOnTerminalMutation) OldDate(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccountID requires an ID field in the mutation")
+		return v, errors.New("OldDate requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
 	}
-	return oldValue.AccountID, nil
+	return oldValue.Date, nil
 }
 
-// ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorSystemOnTerminalMutation) ResetAccountID() {
-	m.account = nil
+// ResetDate resets all changes to the "date" field.
+func (m *MonitorSystemOnTerminalMutation) ResetDate() {
+	m.date = nil
 }
 
 // SetOnTerminal sets the "on_terminal" field.
@@ -9820,12 +10093,21 @@ func (m *MonitorSystemOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 3)
-	if m.sync_at != nil {
-		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorsystemonterminal.FieldUpdatedAt)
 	}
 	if m.account != nil {
 		fields = append(fields, monitorsystemonterminal.FieldAccountID)
+	}
+	if m.sync_at != nil {
+		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
+	}
+	if m.date != nil {
+		fields = append(fields, monitorsystemonterminal.FieldDate)
 	}
 	if m.on_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
@@ -9838,10 +10120,16 @@ func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 // schema.
 func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorsystemonterminal.FieldSyncAt:
-		return m.SyncAt()
+	case monitorsystemonterminal.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorsystemonterminal.FieldUpdatedAt:
+		return m.UpdatedAt()
 	case monitorsystemonterminal.FieldAccountID:
 		return m.AccountID()
+	case monitorsystemonterminal.FieldSyncAt:
+		return m.SyncAt()
+	case monitorsystemonterminal.FieldDate:
+		return m.Date()
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OnTerminal()
 	}
@@ -9853,10 +10141,16 @@ func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorsystemonterminal.FieldSyncAt:
-		return m.OldSyncAt(ctx)
+	case monitorsystemonterminal.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorsystemonterminal.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
 	case monitorsystemonterminal.FieldAccountID:
 		return m.OldAccountID(ctx)
+	case monitorsystemonterminal.FieldSyncAt:
+		return m.OldSyncAt(ctx)
+	case monitorsystemonterminal.FieldDate:
+		return m.OldDate(ctx)
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OldOnTerminal(ctx)
 	}
@@ -9868,12 +10162,19 @@ func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name str
 // type.
 func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorsystemonterminal.FieldSyncAt:
+	case monitorsystemonterminal.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSyncAt(v)
+		m.SetCreatedAt(v)
+		return nil
+	case monitorsystemonterminal.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
 		return nil
 	case monitorsystemonterminal.FieldAccountID:
 		v, ok := value.(uint64)
@@ -9881,6 +10182,20 @@ func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
+		return nil
+	case monitorsystemonterminal.FieldSyncAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSyncAt(v)
+		return nil
+	case monitorsystemonterminal.FieldDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
 		return nil
 	case monitorsystemonterminal.FieldOnTerminal:
 		v, ok := value.(int64)
@@ -9968,11 +10283,20 @@ func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 	switch name {
-	case monitorsystemonterminal.FieldSyncAt:
-		m.ResetSyncAt()
+	case monitorsystemonterminal.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorsystemonterminal.FieldUpdatedAt:
+		m.ResetUpdatedAt()
 		return nil
 	case monitorsystemonterminal.FieldAccountID:
 		m.ResetAccountID()
+		return nil
+	case monitorsystemonterminal.FieldSyncAt:
+		m.ResetSyncAt()
+		return nil
+	case monitorsystemonterminal.FieldDate:
+		m.ResetDate()
 		return nil
 	case monitorsystemonterminal.FieldOnTerminal:
 		m.ResetOnTerminal()
