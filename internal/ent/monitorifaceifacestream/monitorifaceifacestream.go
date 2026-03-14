@@ -30,10 +30,14 @@ const (
 	FieldTotalUp = "total_up"
 	// FieldLastRawUp holds the string denoting the last_raw_up field in the database.
 	FieldLastRawUp = "last_raw_up"
+	// FieldTotalUpAPIValue holds the string denoting the total_up_api_value field in the database.
+	FieldTotalUpAPIValue = "total_up_api_value"
 	// FieldTotalDown holds the string denoting the total_down field in the database.
 	FieldTotalDown = "total_down"
 	// FieldLastRawDown holds the string denoting the last_raw_down field in the database.
 	FieldLastRawDown = "last_raw_down"
+	// FieldTotalDownAPIValue holds the string denoting the total_down_api_value field in the database.
+	FieldTotalDownAPIValue = "total_down_api_value"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorifaceifacestream in the database.
@@ -57,15 +61,20 @@ var Columns = []string{
 	FieldIPAddr,
 	FieldConnectNum,
 	FieldTotalUp,
-	FieldLastRawUp,
+	FieldTotalUpAPIValue,
 	FieldTotalDown,
-	FieldLastRawDown,
+	FieldTotalDownAPIValue,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldLastRawUp, FieldLastRawDown} {
+		if column == f {
 			return true
 		}
 	}
@@ -83,10 +92,20 @@ var (
 	AccountIDValidator func(uint64) error
 	// InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	InterfaceValidator func(string) error
+	// DefaultConnectNum holds the default value on creation for the "connect_num" field.
+	DefaultConnectNum int
+	// DefaultTotalUp holds the default value on creation for the "total_up" field.
+	DefaultTotalUp int64
 	// DefaultLastRawUp holds the default value on creation for the "last_raw_up" field.
 	DefaultLastRawUp int64
+	// DefaultTotalUpAPIValue holds the default value on creation for the "total_up_api_value" field.
+	DefaultTotalUpAPIValue int64
+	// DefaultTotalDown holds the default value on creation for the "total_down" field.
+	DefaultTotalDown int64
 	// DefaultLastRawDown holds the default value on creation for the "last_raw_down" field.
 	DefaultLastRawDown int64
+	// DefaultTotalDownAPIValue holds the default value on creation for the "total_down_api_value" field.
+	DefaultTotalDownAPIValue int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -139,6 +158,11 @@ func ByLastRawUp(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastRawUp, opts...).ToFunc()
 }
 
+// ByTotalUpAPIValue orders the results by the total_up_api_value field.
+func ByTotalUpAPIValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUpAPIValue, opts...).ToFunc()
+}
+
 // ByTotalDown orders the results by the total_down field.
 func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDown, opts...).ToFunc()
@@ -147,6 +171,11 @@ func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 // ByLastRawDown orders the results by the last_raw_down field.
 func ByLastRawDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastRawDown, opts...).ToFunc()
+}
+
+// ByTotalDownAPIValue orders the results by the total_down_api_value field.
+func ByTotalDownAPIValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownAPIValue, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

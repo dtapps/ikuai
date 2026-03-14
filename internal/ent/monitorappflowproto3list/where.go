@@ -115,6 +115,11 @@ func LastRawUp(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawUp, v))
 }
 
+// TotalUpAPIValue applies equality check predicate on the "total_up_api_value" field. It's identical to TotalUpAPIValueEQ.
+func TotalUpAPIValue(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpAPIValue, v))
+}
+
 // TotalDown applies equality check predicate on the "total_down" field. It's identical to TotalDownEQ.
 func TotalDown(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDown, v))
@@ -125,6 +130,11 @@ func LastRawDown(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawDown, v))
 }
 
+// TotalDownAPIValue applies equality check predicate on the "total_down_api_value" field. It's identical to TotalDownAPIValueEQ.
+func TotalDownAPIValue(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownAPIValue, v))
+}
+
 // Total applies equality check predicate on the "total" field. It's identical to TotalEQ.
 func Total(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotal, v))
@@ -133,6 +143,11 @@ func Total(v int64) predicate.MonitorAppFlowProto3List {
 // LastRawTotal applies equality check predicate on the "last_raw_total" field. It's identical to LastRawTotalEQ.
 func LastRawTotal(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldLastRawTotal, v))
+}
+
+// TotalAPIValue applies equality check predicate on the "total_api_value" field. It's identical to TotalAPIValueEQ.
+func TotalAPIValue(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalAPIValue, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -275,16 +290,6 @@ func AppidLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldAppid, v))
 }
 
-// AppidIsNil applies the IsNil predicate on the "appid" field.
-func AppidIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldAppid))
-}
-
-// AppidNotNil applies the NotNil predicate on the "appid" field.
-func AppidNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldAppid))
-}
-
 // AppnameEQ applies the EQ predicate on the "appname" field.
 func AppnameEQ(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldAppname, v))
@@ -413,16 +418,6 @@ func Proto1IDHasPrefix(v string) predicate.MonitorAppFlowProto3List {
 // Proto1IDHasSuffix applies the HasSuffix predicate on the "proto1_id" field.
 func Proto1IDHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto1ID, v))
-}
-
-// Proto1IDIsNil applies the IsNil predicate on the "proto1_id" field.
-func Proto1IDIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto1ID))
-}
-
-// Proto1IDNotNil applies the NotNil predicate on the "proto1_id" field.
-func Proto1IDNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto1ID))
 }
 
 // Proto1IDEqualFold applies the EqualFold predicate on the "proto1_id" field.
@@ -563,16 +558,6 @@ func Proto2IDHasPrefix(v string) predicate.MonitorAppFlowProto3List {
 // Proto2IDHasSuffix applies the HasSuffix predicate on the "proto2_id" field.
 func Proto2IDHasSuffix(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldHasSuffix(FieldProto2ID, v))
-}
-
-// Proto2IDIsNil applies the IsNil predicate on the "proto2_id" field.
-func Proto2IDIsNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldProto2ID))
-}
-
-// Proto2IDNotNil applies the NotNil predicate on the "proto2_id" field.
-func Proto2IDNotNil() predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldProto2ID))
 }
 
 // Proto2IDEqualFold applies the EqualFold predicate on the "proto2_id" field.
@@ -780,6 +765,46 @@ func LastRawUpLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawUp, v))
 }
 
+// TotalUpAPIValueEQ applies the EQ predicate on the "total_up_api_value" field.
+func TotalUpAPIValueEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueNEQ applies the NEQ predicate on the "total_up_api_value" field.
+func TotalUpAPIValueNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueIn applies the In predicate on the "total_up_api_value" field.
+func TotalUpAPIValueIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalUpAPIValue, vs...))
+}
+
+// TotalUpAPIValueNotIn applies the NotIn predicate on the "total_up_api_value" field.
+func TotalUpAPIValueNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalUpAPIValue, vs...))
+}
+
+// TotalUpAPIValueGT applies the GT predicate on the "total_up_api_value" field.
+func TotalUpAPIValueGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueGTE applies the GTE predicate on the "total_up_api_value" field.
+func TotalUpAPIValueGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueLT applies the LT predicate on the "total_up_api_value" field.
+func TotalUpAPIValueLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueLTE applies the LTE predicate on the "total_up_api_value" field.
+func TotalUpAPIValueLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalUpAPIValue, v))
+}
+
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDown, v))
@@ -860,6 +885,46 @@ func LastRawDownLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawDown, v))
 }
 
+// TotalDownAPIValueEQ applies the EQ predicate on the "total_down_api_value" field.
+func TotalDownAPIValueEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueNEQ applies the NEQ predicate on the "total_down_api_value" field.
+func TotalDownAPIValueNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueIn applies the In predicate on the "total_down_api_value" field.
+func TotalDownAPIValueIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalDownAPIValue, vs...))
+}
+
+// TotalDownAPIValueNotIn applies the NotIn predicate on the "total_down_api_value" field.
+func TotalDownAPIValueNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalDownAPIValue, vs...))
+}
+
+// TotalDownAPIValueGT applies the GT predicate on the "total_down_api_value" field.
+func TotalDownAPIValueGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueGTE applies the GTE predicate on the "total_down_api_value" field.
+func TotalDownAPIValueGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueLT applies the LT predicate on the "total_down_api_value" field.
+func TotalDownAPIValueLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueLTE applies the LTE predicate on the "total_down_api_value" field.
+func TotalDownAPIValueLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalDownAPIValue, v))
+}
+
 // TotalEQ applies the EQ predicate on the "total" field.
 func TotalEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotal, v))
@@ -938,6 +1003,46 @@ func LastRawTotalLT(v int64) predicate.MonitorAppFlowProto3List {
 // LastRawTotalLTE applies the LTE predicate on the "last_raw_total" field.
 func LastRawTotalLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldLastRawTotal, v))
+}
+
+// TotalAPIValueEQ applies the EQ predicate on the "total_api_value" field.
+func TotalAPIValueEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueNEQ applies the NEQ predicate on the "total_api_value" field.
+func TotalAPIValueNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueIn applies the In predicate on the "total_api_value" field.
+func TotalAPIValueIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalAPIValue, vs...))
+}
+
+// TotalAPIValueNotIn applies the NotIn predicate on the "total_api_value" field.
+func TotalAPIValueNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalAPIValue, vs...))
+}
+
+// TotalAPIValueGT applies the GT predicate on the "total_api_value" field.
+func TotalAPIValueGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueGTE applies the GTE predicate on the "total_api_value" field.
+func TotalAPIValueGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueLT applies the LT predicate on the "total_api_value" field.
+func TotalAPIValueLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueLTE applies the LTE predicate on the "total_api_value" field.
+func TotalAPIValueLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalAPIValue, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

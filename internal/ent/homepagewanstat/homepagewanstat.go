@@ -46,6 +46,8 @@ const (
 	FieldTotal = "total"
 	// FieldLastRawTotal holds the string denoting the last_raw_total field in the database.
 	FieldLastRawTotal = "last_raw_total"
+	// FieldTotalAPIValue holds the string denoting the total_api_value field in the database.
+	FieldTotalAPIValue = "total_api_value"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the homepagewanstat in the database.
@@ -77,13 +79,18 @@ var Columns = []string{
 	FieldIsp,
 	FieldRtt,
 	FieldTotal,
-	FieldLastRawTotal,
+	FieldTotalAPIValue,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldLastRawTotal} {
+		if column == f {
 			return true
 		}
 	}
@@ -107,6 +114,8 @@ var (
 	DefaultTotal int64
 	// DefaultLastRawTotal holds the default value on creation for the "last_raw_total" field.
 	DefaultLastRawTotal int64
+	// DefaultTotalAPIValue holds the default value on creation for the "total_api_value" field.
+	DefaultTotalAPIValue int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -197,6 +206,11 @@ func ByTotal(opts ...sql.OrderTermOption) OrderOption {
 // ByLastRawTotal orders the results by the last_raw_total field.
 func ByLastRawTotal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastRawTotal, opts...).ToFunc()
+}
+
+// ByTotalAPIValue orders the results by the total_api_value field.
+func ByTotalAPIValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalAPIValue, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

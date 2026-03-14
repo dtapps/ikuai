@@ -64,12 +64,6 @@ func (_u *SmartDnsDomainTopUpdate) AddQueryCount(v int64) *SmartDnsDomainTopUpda
 	return _u
 }
 
-// ClearQueryCount clears the value of the "query_count" field.
-func (_u *SmartDnsDomainTopUpdate) ClearQueryCount() *SmartDnsDomainTopUpdate {
-	_u.mutation.ClearQueryCount()
-	return _u
-}
-
 // SetLastQueryCount sets the "last_query_count" field.
 func (_u *SmartDnsDomainTopUpdate) SetLastQueryCount(v int64) *SmartDnsDomainTopUpdate {
 	_u.mutation.ResetLastQueryCount()
@@ -88,12 +82,6 @@ func (_u *SmartDnsDomainTopUpdate) SetNillableLastQueryCount(v *int64) *SmartDns
 // AddLastQueryCount adds value to the "last_query_count" field.
 func (_u *SmartDnsDomainTopUpdate) AddLastQueryCount(v int64) *SmartDnsDomainTopUpdate {
 	_u.mutation.AddLastQueryCount(v)
-	return _u
-}
-
-// ClearLastQueryCount clears the value of the "last_query_count" field.
-func (_u *SmartDnsDomainTopUpdate) ClearLastQueryCount() *SmartDnsDomainTopUpdate {
-	_u.mutation.ClearLastQueryCount()
 	return _u
 }
 
@@ -118,12 +106,6 @@ func (_u *SmartDnsDomainTopUpdate) AddQueryCountAPIValue(v int64) *SmartDnsDomai
 	return _u
 }
 
-// ClearQueryCountAPIValue clears the value of the "query_count_api_value" field.
-func (_u *SmartDnsDomainTopUpdate) ClearQueryCountAPIValue() *SmartDnsDomainTopUpdate {
-	_u.mutation.ClearQueryCountAPIValue()
-	return _u
-}
-
 // SetTimestampStart sets the "timestamp_start" field.
 func (_u *SmartDnsDomainTopUpdate) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpdate {
 	_u.mutation.SetTimestampStart(v)
@@ -138,12 +120,6 @@ func (_u *SmartDnsDomainTopUpdate) SetNillableTimestampStart(v *time.Time) *Smar
 	return _u
 }
 
-// ClearTimestampStart clears the value of the "timestamp_start" field.
-func (_u *SmartDnsDomainTopUpdate) ClearTimestampStart() *SmartDnsDomainTopUpdate {
-	_u.mutation.ClearTimestampStart()
-	return _u
-}
-
 // SetTimestampEnd sets the "timestamp_end" field.
 func (_u *SmartDnsDomainTopUpdate) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpdate {
 	_u.mutation.SetTimestampEnd(v)
@@ -155,12 +131,6 @@ func (_u *SmartDnsDomainTopUpdate) SetNillableTimestampEnd(v *time.Time) *SmartD
 	if v != nil {
 		_u.SetTimestampEnd(*v)
 	}
-	return _u
-}
-
-// ClearTimestampEnd clears the value of the "timestamp_end" field.
-func (_u *SmartDnsDomainTopUpdate) ClearTimestampEnd() *SmartDnsDomainTopUpdate {
-	_u.mutation.ClearTimestampEnd()
 	return _u
 }
 
@@ -248,17 +218,11 @@ func (_u *SmartDnsDomainTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.AddedQueryCount(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64, value)
 	}
-	if _u.mutation.QueryCountCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.LastQueryCount(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedLastQueryCount(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64, value)
-	}
-	if _u.mutation.LastQueryCountCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
@@ -266,20 +230,11 @@ func (_u *SmartDnsDomainTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
 	}
-	if _u.mutation.QueryCountAPIValueCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.TimestampStart(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
 	}
-	if _u.mutation.TimestampStartCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime)
-	}
 	if value, ok := _u.mutation.TimestampEnd(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime, value)
-	}
-	if _u.mutation.TimestampEndCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -338,12 +293,6 @@ func (_u *SmartDnsDomainTopUpdateOne) AddQueryCount(v int64) *SmartDnsDomainTopU
 	return _u
 }
 
-// ClearQueryCount clears the value of the "query_count" field.
-func (_u *SmartDnsDomainTopUpdateOne) ClearQueryCount() *SmartDnsDomainTopUpdateOne {
-	_u.mutation.ClearQueryCount()
-	return _u
-}
-
 // SetLastQueryCount sets the "last_query_count" field.
 func (_u *SmartDnsDomainTopUpdateOne) SetLastQueryCount(v int64) *SmartDnsDomainTopUpdateOne {
 	_u.mutation.ResetLastQueryCount()
@@ -362,12 +311,6 @@ func (_u *SmartDnsDomainTopUpdateOne) SetNillableLastQueryCount(v *int64) *Smart
 // AddLastQueryCount adds value to the "last_query_count" field.
 func (_u *SmartDnsDomainTopUpdateOne) AddLastQueryCount(v int64) *SmartDnsDomainTopUpdateOne {
 	_u.mutation.AddLastQueryCount(v)
-	return _u
-}
-
-// ClearLastQueryCount clears the value of the "last_query_count" field.
-func (_u *SmartDnsDomainTopUpdateOne) ClearLastQueryCount() *SmartDnsDomainTopUpdateOne {
-	_u.mutation.ClearLastQueryCount()
 	return _u
 }
 
@@ -392,12 +335,6 @@ func (_u *SmartDnsDomainTopUpdateOne) AddQueryCountAPIValue(v int64) *SmartDnsDo
 	return _u
 }
 
-// ClearQueryCountAPIValue clears the value of the "query_count_api_value" field.
-func (_u *SmartDnsDomainTopUpdateOne) ClearQueryCountAPIValue() *SmartDnsDomainTopUpdateOne {
-	_u.mutation.ClearQueryCountAPIValue()
-	return _u
-}
-
 // SetTimestampStart sets the "timestamp_start" field.
 func (_u *SmartDnsDomainTopUpdateOne) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpdateOne {
 	_u.mutation.SetTimestampStart(v)
@@ -412,12 +349,6 @@ func (_u *SmartDnsDomainTopUpdateOne) SetNillableTimestampStart(v *time.Time) *S
 	return _u
 }
 
-// ClearTimestampStart clears the value of the "timestamp_start" field.
-func (_u *SmartDnsDomainTopUpdateOne) ClearTimestampStart() *SmartDnsDomainTopUpdateOne {
-	_u.mutation.ClearTimestampStart()
-	return _u
-}
-
 // SetTimestampEnd sets the "timestamp_end" field.
 func (_u *SmartDnsDomainTopUpdateOne) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpdateOne {
 	_u.mutation.SetTimestampEnd(v)
@@ -429,12 +360,6 @@ func (_u *SmartDnsDomainTopUpdateOne) SetNillableTimestampEnd(v *time.Time) *Sma
 	if v != nil {
 		_u.SetTimestampEnd(*v)
 	}
-	return _u
-}
-
-// ClearTimestampEnd clears the value of the "timestamp_end" field.
-func (_u *SmartDnsDomainTopUpdateOne) ClearTimestampEnd() *SmartDnsDomainTopUpdateOne {
-	_u.mutation.ClearTimestampEnd()
 	return _u
 }
 
@@ -552,17 +477,11 @@ func (_u *SmartDnsDomainTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	if value, ok := _u.mutation.AddedQueryCount(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64, value)
 	}
-	if _u.mutation.QueryCountCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.LastQueryCount(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedLastQueryCount(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64, value)
-	}
-	if _u.mutation.LastQueryCountCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
@@ -570,20 +489,11 @@ func (_u *SmartDnsDomainTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
 	}
-	if _u.mutation.QueryCountAPIValueCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.TimestampStart(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
 	}
-	if _u.mutation.TimestampStartCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime)
-	}
 	if value, ok := _u.mutation.TimestampEnd(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime, value)
-	}
-	if _u.mutation.TimestampEndCleared() {
-		_spec.ClearField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SmartDnsDomainTop{config: _u.config}

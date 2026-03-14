@@ -56,24 +56,36 @@ func (MonitorIfaceIfaceStream) Fields() []ent.Field {
 			Comment("IP地址"),
 
 		field.Int("connect_num").
-			Optional().
+			Default(0).
 			Comment("连接数"),
 
 		field.Int64("total_up").
-			Optional().
+			Default(0).
 			Comment("累计上行"),
 
 		field.Int64("last_raw_up").
 			Default(0).
+			Deprecated("已被 total_up_api_value 替代").
 			Comment("最新累计上行"),
 
+		field.Int64("total_up_api_value").
+			Default(0).
+			Comment("累计上行（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("total_down").
-			Optional().
+			Default(0).
 			Comment("累计下行"),
 
 		field.Int64("last_raw_down").
 			Default(0).
+			Deprecated("已被 total_down_api_value 替代").
 			Comment("最新累计下行"),
+
+		field.Int64("total_down_api_value").
+			Default(0).
+			Comment("累计下行（API返回值）").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

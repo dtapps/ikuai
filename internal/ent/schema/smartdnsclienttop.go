@@ -53,31 +53,26 @@ func (SmartDnsClientTop) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("query_count").
-			Optional().
 			Default(0).
 			Comment("查询次数").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_query_count").
-			Optional().
 			Default(0).
 			Deprecated("已被 query_count_api_value 替代").
 			Comment("最新查询次数").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("query_count_api_value").
-			Optional().
 			Default(0).
 			Comment("查询次数（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
 		field.Time("timestamp_start").
-			Optional().
 			Comment("开始时间").
 			Annotations(entsql.WithComments(true)),
 
 		field.Time("timestamp_end").
-			Optional().
 			Comment("结束时间").
 			Annotations(entsql.WithComments(true)),
 	}

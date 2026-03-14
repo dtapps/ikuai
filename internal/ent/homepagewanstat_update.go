@@ -285,6 +285,27 @@ func (_u *HomepageWanStatUpdate) AddLastRawTotal(v int64) *HomepageWanStatUpdate
 	return _u
 }
 
+// SetTotalAPIValue sets the "total_api_value" field.
+func (_u *HomepageWanStatUpdate) SetTotalAPIValue(v int64) *HomepageWanStatUpdate {
+	_u.mutation.ResetTotalAPIValue()
+	_u.mutation.SetTotalAPIValue(v)
+	return _u
+}
+
+// SetNillableTotalAPIValue sets the "total_api_value" field if the given value is not nil.
+func (_u *HomepageWanStatUpdate) SetNillableTotalAPIValue(v *int64) *HomepageWanStatUpdate {
+	if v != nil {
+		_u.SetTotalAPIValue(*v)
+	}
+	return _u
+}
+
+// AddTotalAPIValue adds value to the "total_api_value" field.
+func (_u *HomepageWanStatUpdate) AddTotalAPIValue(v int64) *HomepageWanStatUpdate {
+	_u.mutation.AddTotalAPIValue(v)
+	return _u
+}
+
 // Mutation returns the HomepageWanStatMutation object of the builder.
 func (_u *HomepageWanStatUpdate) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
@@ -434,6 +455,12 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
 		_spec.AddField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalAPIValue(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalAPIValue(); ok {
+		_spec.AddField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -714,6 +741,27 @@ func (_u *HomepageWanStatUpdateOne) AddLastRawTotal(v int64) *HomepageWanStatUpd
 	return _u
 }
 
+// SetTotalAPIValue sets the "total_api_value" field.
+func (_u *HomepageWanStatUpdateOne) SetTotalAPIValue(v int64) *HomepageWanStatUpdateOne {
+	_u.mutation.ResetTotalAPIValue()
+	_u.mutation.SetTotalAPIValue(v)
+	return _u
+}
+
+// SetNillableTotalAPIValue sets the "total_api_value" field if the given value is not nil.
+func (_u *HomepageWanStatUpdateOne) SetNillableTotalAPIValue(v *int64) *HomepageWanStatUpdateOne {
+	if v != nil {
+		_u.SetTotalAPIValue(*v)
+	}
+	return _u
+}
+
+// AddTotalAPIValue adds value to the "total_api_value" field.
+func (_u *HomepageWanStatUpdateOne) AddTotalAPIValue(v int64) *HomepageWanStatUpdateOne {
+	_u.mutation.AddTotalAPIValue(v)
+	return _u
+}
+
 // Mutation returns the HomepageWanStatMutation object of the builder.
 func (_u *HomepageWanStatUpdateOne) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
@@ -893,6 +941,12 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 	}
 	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
 		_spec.AddField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalAPIValue(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalAPIValue(); ok {
+		_spec.AddField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &HomepageWanStat{config: _u.config}

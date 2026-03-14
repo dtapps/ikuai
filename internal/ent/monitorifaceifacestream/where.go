@@ -95,6 +95,11 @@ func LastRawUp(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawUp, v))
 }
 
+// TotalUpAPIValue applies equality check predicate on the "total_up_api_value" field. It's identical to TotalUpAPIValueEQ.
+func TotalUpAPIValue(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpAPIValue, v))
+}
+
 // TotalDown applies equality check predicate on the "total_down" field. It's identical to TotalDownEQ.
 func TotalDown(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDown, v))
@@ -103,6 +108,11 @@ func TotalDown(v int64) predicate.MonitorIfaceIfaceStream {
 // LastRawDown applies equality check predicate on the "last_raw_down" field. It's identical to LastRawDownEQ.
 func LastRawDown(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawDown, v))
+}
+
+// TotalDownAPIValue applies equality check predicate on the "total_down_api_value" field. It's identical to TotalDownAPIValueEQ.
+func TotalDownAPIValue(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownAPIValue, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -385,16 +395,6 @@ func ConnectNumLTE(v int) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldConnectNum, v))
 }
 
-// ConnectNumIsNil applies the IsNil predicate on the "connect_num" field.
-func ConnectNumIsNil() predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldIsNull(FieldConnectNum))
-}
-
-// ConnectNumNotNil applies the NotNil predicate on the "connect_num" field.
-func ConnectNumNotNil() predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldConnectNum))
-}
-
 // TotalUpEQ applies the EQ predicate on the "total_up" field.
 func TotalUpEQ(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUp, v))
@@ -433,16 +433,6 @@ func TotalUpLT(v int64) predicate.MonitorIfaceIfaceStream {
 // TotalUpLTE applies the LTE predicate on the "total_up" field.
 func TotalUpLTE(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalUp, v))
-}
-
-// TotalUpIsNil applies the IsNil predicate on the "total_up" field.
-func TotalUpIsNil() predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldIsNull(FieldTotalUp))
-}
-
-// TotalUpNotNil applies the NotNil predicate on the "total_up" field.
-func TotalUpNotNil() predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldTotalUp))
 }
 
 // LastRawUpEQ applies the EQ predicate on the "last_raw_up" field.
@@ -485,6 +475,46 @@ func LastRawUpLTE(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldLastRawUp, v))
 }
 
+// TotalUpAPIValueEQ applies the EQ predicate on the "total_up_api_value" field.
+func TotalUpAPIValueEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueNEQ applies the NEQ predicate on the "total_up_api_value" field.
+func TotalUpAPIValueNEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueIn applies the In predicate on the "total_up_api_value" field.
+func TotalUpAPIValueIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldTotalUpAPIValue, vs...))
+}
+
+// TotalUpAPIValueNotIn applies the NotIn predicate on the "total_up_api_value" field.
+func TotalUpAPIValueNotIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldTotalUpAPIValue, vs...))
+}
+
+// TotalUpAPIValueGT applies the GT predicate on the "total_up_api_value" field.
+func TotalUpAPIValueGT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueGTE applies the GTE predicate on the "total_up_api_value" field.
+func TotalUpAPIValueGTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueLT applies the LT predicate on the "total_up_api_value" field.
+func TotalUpAPIValueLT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldTotalUpAPIValue, v))
+}
+
+// TotalUpAPIValueLTE applies the LTE predicate on the "total_up_api_value" field.
+func TotalUpAPIValueLTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalUpAPIValue, v))
+}
+
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDown, v))
@@ -525,16 +555,6 @@ func TotalDownLTE(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalDown, v))
 }
 
-// TotalDownIsNil applies the IsNil predicate on the "total_down" field.
-func TotalDownIsNil() predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldIsNull(FieldTotalDown))
-}
-
-// TotalDownNotNil applies the NotNil predicate on the "total_down" field.
-func TotalDownNotNil() predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldTotalDown))
-}
-
 // LastRawDownEQ applies the EQ predicate on the "last_raw_down" field.
 func LastRawDownEQ(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldLastRawDown, v))
@@ -573,6 +593,46 @@ func LastRawDownLT(v int64) predicate.MonitorIfaceIfaceStream {
 // LastRawDownLTE applies the LTE predicate on the "last_raw_down" field.
 func LastRawDownLTE(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldLastRawDown, v))
+}
+
+// TotalDownAPIValueEQ applies the EQ predicate on the "total_down_api_value" field.
+func TotalDownAPIValueEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueNEQ applies the NEQ predicate on the "total_down_api_value" field.
+func TotalDownAPIValueNEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueIn applies the In predicate on the "total_down_api_value" field.
+func TotalDownAPIValueIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldTotalDownAPIValue, vs...))
+}
+
+// TotalDownAPIValueNotIn applies the NotIn predicate on the "total_down_api_value" field.
+func TotalDownAPIValueNotIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldTotalDownAPIValue, vs...))
+}
+
+// TotalDownAPIValueGT applies the GT predicate on the "total_down_api_value" field.
+func TotalDownAPIValueGT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueGTE applies the GTE predicate on the "total_down_api_value" field.
+func TotalDownAPIValueGTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueLT applies the LT predicate on the "total_down_api_value" field.
+func TotalDownAPIValueLT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownAPIValueLTE applies the LTE predicate on the "total_down_api_value" field.
+func TotalDownAPIValueLTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalDownAPIValue, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

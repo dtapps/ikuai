@@ -280,16 +280,6 @@ func QueryCountLTE(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldQueryCount, v))
 }
 
-// QueryCountIsNil applies the IsNil predicate on the "query_count" field.
-func QueryCountIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldQueryCount))
-}
-
-// QueryCountNotNil applies the NotNil predicate on the "query_count" field.
-func QueryCountNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCount))
-}
-
 // LastQueryCountEQ applies the EQ predicate on the "last_query_count" field.
 func LastQueryCountEQ(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldLastQueryCount, v))
@@ -328,16 +318,6 @@ func LastQueryCountLT(v int64) predicate.SmartDnsDnsQuery {
 // LastQueryCountLTE applies the LTE predicate on the "last_query_count" field.
 func LastQueryCountLTE(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldLastQueryCount, v))
-}
-
-// LastQueryCountIsNil applies the IsNil predicate on the "last_query_count" field.
-func LastQueryCountIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldLastQueryCount))
-}
-
-// LastQueryCountNotNil applies the NotNil predicate on the "last_query_count" field.
-func LastQueryCountNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldLastQueryCount))
 }
 
 // QueryCountAPIValueEQ applies the EQ predicate on the "query_count_api_value" field.
@@ -380,16 +360,6 @@ func QueryCountAPIValueLTE(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldQueryCountAPIValue, v))
 }
 
-// QueryCountAPIValueIsNil applies the IsNil predicate on the "query_count_api_value" field.
-func QueryCountAPIValueIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldQueryCountAPIValue))
-}
-
-// QueryCountAPIValueNotNil applies the NotNil predicate on the "query_count_api_value" field.
-func QueryCountAPIValueNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCountAPIValue))
-}
-
 // DailyGrowthEQ applies the EQ predicate on the "daily_growth" field.
 func DailyGrowthEQ(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldDailyGrowth, v))
@@ -430,16 +400,6 @@ func DailyGrowthLTE(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldDailyGrowth, v))
 }
 
-// DailyGrowthIsNil applies the IsNil predicate on the "daily_growth" field.
-func DailyGrowthIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldDailyGrowth))
-}
-
-// DailyGrowthNotNil applies the NotNil predicate on the "daily_growth" field.
-func DailyGrowthNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldDailyGrowth))
-}
-
 // QueryCountDailyDeltaEQ applies the EQ predicate on the "query_count_daily_delta" field.
 func QueryCountDailyDeltaEQ(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldEQ(FieldQueryCountDailyDelta, v))
@@ -478,16 +438,6 @@ func QueryCountDailyDeltaLT(v int64) predicate.SmartDnsDnsQuery {
 // QueryCountDailyDeltaLTE applies the LTE predicate on the "query_count_daily_delta" field.
 func QueryCountDailyDeltaLTE(v int64) predicate.SmartDnsDnsQuery {
 	return predicate.SmartDnsDnsQuery(sql.FieldLTE(FieldQueryCountDailyDelta, v))
-}
-
-// QueryCountDailyDeltaIsNil applies the IsNil predicate on the "query_count_daily_delta" field.
-func QueryCountDailyDeltaIsNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldIsNull(FieldQueryCountDailyDelta))
-}
-
-// QueryCountDailyDeltaNotNil applies the NotNil predicate on the "query_count_daily_delta" field.
-func QueryCountDailyDeltaNotNil() predicate.SmartDnsDnsQuery {
-	return predicate.SmartDnsDnsQuery(sql.FieldNotNull(FieldQueryCountDailyDelta))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

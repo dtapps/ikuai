@@ -111,25 +111,9 @@ func (_c *SmartDnsClientTopCreate) SetTimestampStart(v time.Time) *SmartDnsClien
 	return _c
 }
 
-// SetNillableTimestampStart sets the "timestamp_start" field if the given value is not nil.
-func (_c *SmartDnsClientTopCreate) SetNillableTimestampStart(v *time.Time) *SmartDnsClientTopCreate {
-	if v != nil {
-		_c.SetTimestampStart(*v)
-	}
-	return _c
-}
-
 // SetTimestampEnd sets the "timestamp_end" field.
 func (_c *SmartDnsClientTopCreate) SetTimestampEnd(v time.Time) *SmartDnsClientTopCreate {
 	_c.mutation.SetTimestampEnd(v)
-	return _c
-}
-
-// SetNillableTimestampEnd sets the "timestamp_end" field if the given value is not nil.
-func (_c *SmartDnsClientTopCreate) SetNillableTimestampEnd(v *time.Time) *SmartDnsClientTopCreate {
-	if v != nil {
-		_c.SetTimestampEnd(*v)
-	}
 	return _c
 }
 
@@ -224,6 +208,21 @@ func (_c *SmartDnsClientTopCreate) check() error {
 		if err := smartdnsclienttop.ClientIPValidator(v); err != nil {
 			return &ValidationError{Name: "client_ip", err: fmt.Errorf(`ent: validator failed for field "SmartDnsClientTop.client_ip": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.QueryCount(); !ok {
+		return &ValidationError{Name: "query_count", err: errors.New(`ent: missing required field "SmartDnsClientTop.query_count"`)}
+	}
+	if _, ok := _c.mutation.LastQueryCount(); !ok {
+		return &ValidationError{Name: "last_query_count", err: errors.New(`ent: missing required field "SmartDnsClientTop.last_query_count"`)}
+	}
+	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
+		return &ValidationError{Name: "query_count_api_value", err: errors.New(`ent: missing required field "SmartDnsClientTop.query_count_api_value"`)}
+	}
+	if _, ok := _c.mutation.TimestampStart(); !ok {
+		return &ValidationError{Name: "timestamp_start", err: errors.New(`ent: missing required field "SmartDnsClientTop.timestamp_start"`)}
+	}
+	if _, ok := _c.mutation.TimestampEnd(); !ok {
+		return &ValidationError{Name: "timestamp_end", err: errors.New(`ent: missing required field "SmartDnsClientTop.timestamp_end"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := smartdnsclienttop.IDValidator(v); err != nil {
@@ -397,12 +396,6 @@ func (u *SmartDnsClientTopUpsert) AddQueryCount(v int64) *SmartDnsClientTopUpser
 	return u
 }
 
-// ClearQueryCount clears the value of the "query_count" field.
-func (u *SmartDnsClientTopUpsert) ClearQueryCount() *SmartDnsClientTopUpsert {
-	u.SetNull(smartdnsclienttop.FieldQueryCount)
-	return u
-}
-
 // SetLastQueryCount sets the "last_query_count" field.
 func (u *SmartDnsClientTopUpsert) SetLastQueryCount(v int64) *SmartDnsClientTopUpsert {
 	u.Set(smartdnsclienttop.FieldLastQueryCount, v)
@@ -418,12 +411,6 @@ func (u *SmartDnsClientTopUpsert) UpdateLastQueryCount() *SmartDnsClientTopUpser
 // AddLastQueryCount adds v to the "last_query_count" field.
 func (u *SmartDnsClientTopUpsert) AddLastQueryCount(v int64) *SmartDnsClientTopUpsert {
 	u.Add(smartdnsclienttop.FieldLastQueryCount, v)
-	return u
-}
-
-// ClearLastQueryCount clears the value of the "last_query_count" field.
-func (u *SmartDnsClientTopUpsert) ClearLastQueryCount() *SmartDnsClientTopUpsert {
-	u.SetNull(smartdnsclienttop.FieldLastQueryCount)
 	return u
 }
 
@@ -445,12 +432,6 @@ func (u *SmartDnsClientTopUpsert) AddQueryCountAPIValue(v int64) *SmartDnsClient
 	return u
 }
 
-// ClearQueryCountAPIValue clears the value of the "query_count_api_value" field.
-func (u *SmartDnsClientTopUpsert) ClearQueryCountAPIValue() *SmartDnsClientTopUpsert {
-	u.SetNull(smartdnsclienttop.FieldQueryCountAPIValue)
-	return u
-}
-
 // SetTimestampStart sets the "timestamp_start" field.
 func (u *SmartDnsClientTopUpsert) SetTimestampStart(v time.Time) *SmartDnsClientTopUpsert {
 	u.Set(smartdnsclienttop.FieldTimestampStart, v)
@@ -463,12 +444,6 @@ func (u *SmartDnsClientTopUpsert) UpdateTimestampStart() *SmartDnsClientTopUpser
 	return u
 }
 
-// ClearTimestampStart clears the value of the "timestamp_start" field.
-func (u *SmartDnsClientTopUpsert) ClearTimestampStart() *SmartDnsClientTopUpsert {
-	u.SetNull(smartdnsclienttop.FieldTimestampStart)
-	return u
-}
-
 // SetTimestampEnd sets the "timestamp_end" field.
 func (u *SmartDnsClientTopUpsert) SetTimestampEnd(v time.Time) *SmartDnsClientTopUpsert {
 	u.Set(smartdnsclienttop.FieldTimestampEnd, v)
@@ -478,12 +453,6 @@ func (u *SmartDnsClientTopUpsert) SetTimestampEnd(v time.Time) *SmartDnsClientTo
 // UpdateTimestampEnd sets the "timestamp_end" field to the value that was provided on create.
 func (u *SmartDnsClientTopUpsert) UpdateTimestampEnd() *SmartDnsClientTopUpsert {
 	u.SetExcluded(smartdnsclienttop.FieldTimestampEnd)
-	return u
-}
-
-// ClearTimestampEnd clears the value of the "timestamp_end" field.
-func (u *SmartDnsClientTopUpsert) ClearTimestampEnd() *SmartDnsClientTopUpsert {
-	u.SetNull(smartdnsclienttop.FieldTimestampEnd)
 	return u
 }
 
@@ -579,13 +548,6 @@ func (u *SmartDnsClientTopUpsertOne) UpdateQueryCount() *SmartDnsClientTopUpsert
 	})
 }
 
-// ClearQueryCount clears the value of the "query_count" field.
-func (u *SmartDnsClientTopUpsertOne) ClearQueryCount() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearQueryCount()
-	})
-}
-
 // SetLastQueryCount sets the "last_query_count" field.
 func (u *SmartDnsClientTopUpsertOne) SetLastQueryCount(v int64) *SmartDnsClientTopUpsertOne {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
@@ -604,13 +566,6 @@ func (u *SmartDnsClientTopUpsertOne) AddLastQueryCount(v int64) *SmartDnsClientT
 func (u *SmartDnsClientTopUpsertOne) UpdateLastQueryCount() *SmartDnsClientTopUpsertOne {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
 		s.UpdateLastQueryCount()
-	})
-}
-
-// ClearLastQueryCount clears the value of the "last_query_count" field.
-func (u *SmartDnsClientTopUpsertOne) ClearLastQueryCount() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearLastQueryCount()
 	})
 }
 
@@ -635,13 +590,6 @@ func (u *SmartDnsClientTopUpsertOne) UpdateQueryCountAPIValue() *SmartDnsClientT
 	})
 }
 
-// ClearQueryCountAPIValue clears the value of the "query_count_api_value" field.
-func (u *SmartDnsClientTopUpsertOne) ClearQueryCountAPIValue() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearQueryCountAPIValue()
-	})
-}
-
 // SetTimestampStart sets the "timestamp_start" field.
 func (u *SmartDnsClientTopUpsertOne) SetTimestampStart(v time.Time) *SmartDnsClientTopUpsertOne {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
@@ -656,13 +604,6 @@ func (u *SmartDnsClientTopUpsertOne) UpdateTimestampStart() *SmartDnsClientTopUp
 	})
 }
 
-// ClearTimestampStart clears the value of the "timestamp_start" field.
-func (u *SmartDnsClientTopUpsertOne) ClearTimestampStart() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearTimestampStart()
-	})
-}
-
 // SetTimestampEnd sets the "timestamp_end" field.
 func (u *SmartDnsClientTopUpsertOne) SetTimestampEnd(v time.Time) *SmartDnsClientTopUpsertOne {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
@@ -674,13 +615,6 @@ func (u *SmartDnsClientTopUpsertOne) SetTimestampEnd(v time.Time) *SmartDnsClien
 func (u *SmartDnsClientTopUpsertOne) UpdateTimestampEnd() *SmartDnsClientTopUpsertOne {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
 		s.UpdateTimestampEnd()
-	})
-}
-
-// ClearTimestampEnd clears the value of the "timestamp_end" field.
-func (u *SmartDnsClientTopUpsertOne) ClearTimestampEnd() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearTimestampEnd()
 	})
 }
 
@@ -942,13 +876,6 @@ func (u *SmartDnsClientTopUpsertBulk) UpdateQueryCount() *SmartDnsClientTopUpser
 	})
 }
 
-// ClearQueryCount clears the value of the "query_count" field.
-func (u *SmartDnsClientTopUpsertBulk) ClearQueryCount() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearQueryCount()
-	})
-}
-
 // SetLastQueryCount sets the "last_query_count" field.
 func (u *SmartDnsClientTopUpsertBulk) SetLastQueryCount(v int64) *SmartDnsClientTopUpsertBulk {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
@@ -967,13 +894,6 @@ func (u *SmartDnsClientTopUpsertBulk) AddLastQueryCount(v int64) *SmartDnsClient
 func (u *SmartDnsClientTopUpsertBulk) UpdateLastQueryCount() *SmartDnsClientTopUpsertBulk {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
 		s.UpdateLastQueryCount()
-	})
-}
-
-// ClearLastQueryCount clears the value of the "last_query_count" field.
-func (u *SmartDnsClientTopUpsertBulk) ClearLastQueryCount() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearLastQueryCount()
 	})
 }
 
@@ -998,13 +918,6 @@ func (u *SmartDnsClientTopUpsertBulk) UpdateQueryCountAPIValue() *SmartDnsClient
 	})
 }
 
-// ClearQueryCountAPIValue clears the value of the "query_count_api_value" field.
-func (u *SmartDnsClientTopUpsertBulk) ClearQueryCountAPIValue() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearQueryCountAPIValue()
-	})
-}
-
 // SetTimestampStart sets the "timestamp_start" field.
 func (u *SmartDnsClientTopUpsertBulk) SetTimestampStart(v time.Time) *SmartDnsClientTopUpsertBulk {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
@@ -1019,13 +932,6 @@ func (u *SmartDnsClientTopUpsertBulk) UpdateTimestampStart() *SmartDnsClientTopU
 	})
 }
 
-// ClearTimestampStart clears the value of the "timestamp_start" field.
-func (u *SmartDnsClientTopUpsertBulk) ClearTimestampStart() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearTimestampStart()
-	})
-}
-
 // SetTimestampEnd sets the "timestamp_end" field.
 func (u *SmartDnsClientTopUpsertBulk) SetTimestampEnd(v time.Time) *SmartDnsClientTopUpsertBulk {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
@@ -1037,13 +943,6 @@ func (u *SmartDnsClientTopUpsertBulk) SetTimestampEnd(v time.Time) *SmartDnsClie
 func (u *SmartDnsClientTopUpsertBulk) UpdateTimestampEnd() *SmartDnsClientTopUpsertBulk {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
 		s.UpdateTimestampEnd()
-	})
-}
-
-// ClearTimestampEnd clears the value of the "timestamp_end" field.
-func (u *SmartDnsClientTopUpsertBulk) ClearTimestampEnd() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.ClearTimestampEnd()
 	})
 }
 

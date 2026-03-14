@@ -97,7 +97,13 @@ func (HomepageWanStat) Fields() []ent.Field {
 
 		field.Int64("last_raw_total").
 			Default(0).
+			Deprecated("已被 total_api_value 替代").
 			Comment("最新累计总流量 (bytes)"),
+
+		field.Int64("total_api_value").
+			Default(0).
+			Comment("累计总流量 (bytes)（API返回值）").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

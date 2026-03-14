@@ -48,7 +48,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("appid").
-			Optional().
 			Immutable().
 			Comment("应用ID"),
 
@@ -57,7 +56,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Comment("应用名称"),
 
 		field.String("proto1_id").
-			Optional().
 			Immutable().
 			Comment("协议1ID"),
 
@@ -66,7 +64,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Comment("协议1名称"),
 
 		field.String("proto2_id").
-			Optional().
 			Immutable().
 			Comment("协议2ID"),
 
@@ -84,7 +81,13 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 
 		field.Int64("last_raw_up").
 			Default(0).
+			Deprecated("已被 total_up_api_value 替代").
 			Comment("最新上行"),
+
+		field.Int64("total_up_api_value").
+			Default(0).
+			Comment("累计上行（API返回值）").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_down").
 			Default(0).
@@ -92,7 +95,13 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 
 		field.Int64("last_raw_down").
 			Default(0).
+			Deprecated("已被 total_down_api_value 替代").
 			Comment("最新下行"),
+
+		field.Int64("total_down_api_value").
+			Default(0).
+			Comment("累计下行（API返回值）").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total").
 			Default(0).
@@ -100,7 +109,13 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 
 		field.Int64("last_raw_total").
 			Default(0).
+			Deprecated("已被 total_api_value 替代").
 			Comment("最新累计"),
+
+		field.Int64("total_api_value").
+			Default(0).
+			Comment("累计（API返回值）").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

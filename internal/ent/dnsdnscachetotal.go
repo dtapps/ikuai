@@ -28,15 +28,27 @@ type DnsDnsCacheTotal struct {
 	// 命中缓存
 	Hit int64 `json:"hit,omitempty"`
 	// 最新命中缓存
+	//
+	// Deprecated: 已被 hit_api_value 替代
 	LastHit int64 `json:"last_hit,omitempty"`
+	// 命中缓存（API返回值）
+	HitAPIValue int64 `json:"hit_api_value,omitempty"`
 	// 未命中缓存
 	Miss int64 `json:"miss,omitempty"`
 	// 最新未命中缓存
+	//
+	// Deprecated: 已被 miss_api_value 替代
 	LastMiss int64 `json:"last_miss,omitempty"`
+	// 未命中缓存（API返回值）
+	MissAPIValue int64 `json:"miss_api_value,omitempty"`
 	// 请求次数
 	Request int64 `json:"request,omitempty"`
 	// 最新请求次数
+	//
+	// Deprecated: 已被 request_api_value 替代
 	LastRequest int64 `json:"last_request,omitempty"`
+	// 请求次数（API返回值）
+	RequestAPIValue int64 `json:"request_api_value,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the DnsDnsCacheTotalQuery when eager-loading is set.
 	Edges        DnsDnsCacheTotalEdges `json:"edges"`
@@ -68,7 +80,7 @@ func (*DnsDnsCacheTotal) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case dnsdnscachetotal.FieldID, dnsdnscachetotal.FieldAccountID, dnsdnscachetotal.FieldHit, dnsdnscachetotal.FieldLastHit, dnsdnscachetotal.FieldMiss, dnsdnscachetotal.FieldLastMiss, dnsdnscachetotal.FieldRequest, dnsdnscachetotal.FieldLastRequest:
+		case dnsdnscachetotal.FieldID, dnsdnscachetotal.FieldAccountID, dnsdnscachetotal.FieldHit, dnsdnscachetotal.FieldLastHit, dnsdnscachetotal.FieldHitAPIValue, dnsdnscachetotal.FieldMiss, dnsdnscachetotal.FieldLastMiss, dnsdnscachetotal.FieldMissAPIValue, dnsdnscachetotal.FieldRequest, dnsdnscachetotal.FieldLastRequest, dnsdnscachetotal.FieldRequestAPIValue:
 			values[i] = new(sql.NullInt64)
 		case dnsdnscachetotal.FieldCreatedAt, dnsdnscachetotal.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -123,6 +135,12 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LastHit = value.Int64
 			}
+		case dnsdnscachetotal.FieldHitAPIValue:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field hit_api_value", values[i])
+			} else if value.Valid {
+				_m.HitAPIValue = value.Int64
+			}
 		case dnsdnscachetotal.FieldMiss:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field miss", values[i])
@@ -135,6 +153,12 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LastMiss = value.Int64
 			}
+		case dnsdnscachetotal.FieldMissAPIValue:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field miss_api_value", values[i])
+			} else if value.Valid {
+				_m.MissAPIValue = value.Int64
+			}
 		case dnsdnscachetotal.FieldRequest:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field request", values[i])
@@ -146,6 +170,12 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field last_request", values[i])
 			} else if value.Valid {
 				_m.LastRequest = value.Int64
+			}
+		case dnsdnscachetotal.FieldRequestAPIValue:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field request_api_value", values[i])
+			} else if value.Valid {
+				_m.RequestAPIValue = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -203,17 +233,26 @@ func (_m *DnsDnsCacheTotal) String() string {
 	builder.WriteString("last_hit=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LastHit))
 	builder.WriteString(", ")
+	builder.WriteString("hit_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.HitAPIValue))
+	builder.WriteString(", ")
 	builder.WriteString("miss=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Miss))
 	builder.WriteString(", ")
 	builder.WriteString("last_miss=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LastMiss))
 	builder.WriteString(", ")
+	builder.WriteString("miss_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MissAPIValue))
+	builder.WriteString(", ")
 	builder.WriteString("request=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Request))
 	builder.WriteString(", ")
 	builder.WriteString("last_request=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LastRequest))
+	builder.WriteString(", ")
+	builder.WriteString("request_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RequestAPIValue))
 	builder.WriteByte(')')
 	return builder.String()
 }

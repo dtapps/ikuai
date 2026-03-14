@@ -305,16 +305,6 @@ func QueryCountLTE(v int64) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldQueryCount, v))
 }
 
-// QueryCountIsNil applies the IsNil predicate on the "query_count" field.
-func QueryCountIsNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldIsNull(FieldQueryCount))
-}
-
-// QueryCountNotNil applies the NotNil predicate on the "query_count" field.
-func QueryCountNotNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldNotNull(FieldQueryCount))
-}
-
 // LastQueryCountEQ applies the EQ predicate on the "last_query_count" field.
 func LastQueryCountEQ(v int64) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldLastQueryCount, v))
@@ -353,16 +343,6 @@ func LastQueryCountLT(v int64) predicate.SmartDnsClientTop {
 // LastQueryCountLTE applies the LTE predicate on the "last_query_count" field.
 func LastQueryCountLTE(v int64) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldLastQueryCount, v))
-}
-
-// LastQueryCountIsNil applies the IsNil predicate on the "last_query_count" field.
-func LastQueryCountIsNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldIsNull(FieldLastQueryCount))
-}
-
-// LastQueryCountNotNil applies the NotNil predicate on the "last_query_count" field.
-func LastQueryCountNotNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldNotNull(FieldLastQueryCount))
 }
 
 // QueryCountAPIValueEQ applies the EQ predicate on the "query_count_api_value" field.
@@ -405,16 +385,6 @@ func QueryCountAPIValueLTE(v int64) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldQueryCountAPIValue, v))
 }
 
-// QueryCountAPIValueIsNil applies the IsNil predicate on the "query_count_api_value" field.
-func QueryCountAPIValueIsNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldIsNull(FieldQueryCountAPIValue))
-}
-
-// QueryCountAPIValueNotNil applies the NotNil predicate on the "query_count_api_value" field.
-func QueryCountAPIValueNotNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldNotNull(FieldQueryCountAPIValue))
-}
-
 // TimestampStartEQ applies the EQ predicate on the "timestamp_start" field.
 func TimestampStartEQ(v time.Time) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldTimestampStart, v))
@@ -455,16 +425,6 @@ func TimestampStartLTE(v time.Time) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldTimestampStart, v))
 }
 
-// TimestampStartIsNil applies the IsNil predicate on the "timestamp_start" field.
-func TimestampStartIsNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldIsNull(FieldTimestampStart))
-}
-
-// TimestampStartNotNil applies the NotNil predicate on the "timestamp_start" field.
-func TimestampStartNotNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldNotNull(FieldTimestampStart))
-}
-
 // TimestampEndEQ applies the EQ predicate on the "timestamp_end" field.
 func TimestampEndEQ(v time.Time) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldTimestampEnd, v))
@@ -503,16 +463,6 @@ func TimestampEndLT(v time.Time) predicate.SmartDnsClientTop {
 // TimestampEndLTE applies the LTE predicate on the "timestamp_end" field.
 func TimestampEndLTE(v time.Time) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldTimestampEnd, v))
-}
-
-// TimestampEndIsNil applies the IsNil predicate on the "timestamp_end" field.
-func TimestampEndIsNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldIsNull(FieldTimestampEnd))
-}
-
-// TimestampEndNotNil applies the NotNil predicate on the "timestamp_end" field.
-func TimestampEndNotNil() predicate.SmartDnsClientTop {
-	return predicate.SmartDnsClientTop(sql.FieldNotNull(FieldTimestampEnd))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

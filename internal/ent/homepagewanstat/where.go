@@ -135,6 +135,11 @@ func LastRawTotal(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldLastRawTotal, v))
 }
 
+// TotalAPIValue applies equality check predicate on the "total_api_value" field. It's identical to TotalAPIValueEQ.
+func TotalAPIValue(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalAPIValue, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldCreatedAt, v))
@@ -1093,6 +1098,46 @@ func LastRawTotalLT(v int64) predicate.HomepageWanStat {
 // LastRawTotalLTE applies the LTE predicate on the "last_raw_total" field.
 func LastRawTotalLTE(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldLTE(FieldLastRawTotal, v))
+}
+
+// TotalAPIValueEQ applies the EQ predicate on the "total_api_value" field.
+func TotalAPIValueEQ(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueNEQ applies the NEQ predicate on the "total_api_value" field.
+func TotalAPIValueNEQ(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNEQ(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueIn applies the In predicate on the "total_api_value" field.
+func TotalAPIValueIn(vs ...int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldIn(FieldTotalAPIValue, vs...))
+}
+
+// TotalAPIValueNotIn applies the NotIn predicate on the "total_api_value" field.
+func TotalAPIValueNotIn(vs ...int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNotIn(FieldTotalAPIValue, vs...))
+}
+
+// TotalAPIValueGT applies the GT predicate on the "total_api_value" field.
+func TotalAPIValueGT(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldGT(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueGTE applies the GTE predicate on the "total_api_value" field.
+func TotalAPIValueGTE(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldGTE(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueLT applies the LT predicate on the "total_api_value" field.
+func TotalAPIValueLT(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldLT(FieldTotalAPIValue, v))
+}
+
+// TotalAPIValueLTE applies the LTE predicate on the "total_api_value" field.
+func TotalAPIValueLTE(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldLTE(FieldTotalAPIValue, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

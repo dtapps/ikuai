@@ -119,6 +119,20 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetNillableLastRawUp(v *int64) *Monitor
 	return _c
 }
 
+// SetTotalUpAPIValue sets the "total_up_api_value" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetTotalUpAPIValue(v)
+	return _c
+}
+
+// SetNillableTotalUpAPIValue sets the "total_up_api_value" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalUpAPIValue(v *int64) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetTotalUpAPIValue(*v)
+	}
+	return _c
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDown(v int64) *MonitorIfaceIfaceStreamCreate {
 	_c.mutation.SetTotalDown(v)
@@ -143,6 +157,20 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetLastRawDown(v int64) *MonitorIfaceIf
 func (_c *MonitorIfaceIfaceStreamCreate) SetNillableLastRawDown(v *int64) *MonitorIfaceIfaceStreamCreate {
 	if v != nil {
 		_c.SetLastRawDown(*v)
+	}
+	return _c
+}
+
+// SetTotalDownAPIValue sets the "total_down_api_value" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetTotalDownAPIValue(v)
+	return _c
+}
+
+// SetNillableTotalDownAPIValue sets the "total_down_api_value" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalDownAPIValue(v *int64) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetTotalDownAPIValue(*v)
 	}
 	return _c
 }
@@ -201,13 +229,33 @@ func (_c *MonitorIfaceIfaceStreamCreate) defaults() {
 		v := monitorifaceifacestream.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.ConnectNum(); !ok {
+		v := monitorifaceifacestream.DefaultConnectNum
+		_c.mutation.SetConnectNum(v)
+	}
+	if _, ok := _c.mutation.TotalUp(); !ok {
+		v := monitorifaceifacestream.DefaultTotalUp
+		_c.mutation.SetTotalUp(v)
+	}
 	if _, ok := _c.mutation.LastRawUp(); !ok {
 		v := monitorifaceifacestream.DefaultLastRawUp
 		_c.mutation.SetLastRawUp(v)
 	}
+	if _, ok := _c.mutation.TotalUpAPIValue(); !ok {
+		v := monitorifaceifacestream.DefaultTotalUpAPIValue
+		_c.mutation.SetTotalUpAPIValue(v)
+	}
+	if _, ok := _c.mutation.TotalDown(); !ok {
+		v := monitorifaceifacestream.DefaultTotalDown
+		_c.mutation.SetTotalDown(v)
+	}
 	if _, ok := _c.mutation.LastRawDown(); !ok {
 		v := monitorifaceifacestream.DefaultLastRawDown
 		_c.mutation.SetLastRawDown(v)
+	}
+	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
+		v := monitorifaceifacestream.DefaultTotalDownAPIValue
+		_c.mutation.SetTotalDownAPIValue(v)
 	}
 }
 
@@ -235,11 +283,26 @@ func (_c *MonitorIfaceIfaceStreamCreate) check() error {
 			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "MonitorIfaceIfaceStream.interface": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.ConnectNum(); !ok {
+		return &ValidationError{Name: "connect_num", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.connect_num"`)}
+	}
+	if _, ok := _c.mutation.TotalUp(); !ok {
+		return &ValidationError{Name: "total_up", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_up"`)}
+	}
 	if _, ok := _c.mutation.LastRawUp(); !ok {
 		return &ValidationError{Name: "last_raw_up", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.last_raw_up"`)}
 	}
+	if _, ok := _c.mutation.TotalUpAPIValue(); !ok {
+		return &ValidationError{Name: "total_up_api_value", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_up_api_value"`)}
+	}
+	if _, ok := _c.mutation.TotalDown(); !ok {
+		return &ValidationError{Name: "total_down", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_down"`)}
+	}
 	if _, ok := _c.mutation.LastRawDown(); !ok {
 		return &ValidationError{Name: "last_raw_down", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.last_raw_down"`)}
+	}
+	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
+		return &ValidationError{Name: "total_down_api_value", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_down_api_value"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorifaceifacestream.IDValidator(v); err != nil {
@@ -310,6 +373,10 @@ func (_c *MonitorIfaceIfaceStreamCreate) createSpec() (*MonitorIfaceIfaceStream,
 		_spec.SetField(monitorifaceifacestream.FieldLastRawUp, field.TypeInt64, value)
 		_node.LastRawUp = value
 	}
+	if value, ok := _c.mutation.TotalUpAPIValue(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpAPIValue, field.TypeInt64, value)
+		_node.TotalUpAPIValue = value
+	}
 	if value, ok := _c.mutation.TotalDown(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
 		_node.TotalDown = value
@@ -317,6 +384,10 @@ func (_c *MonitorIfaceIfaceStreamCreate) createSpec() (*MonitorIfaceIfaceStream,
 	if value, ok := _c.mutation.LastRawDown(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldLastRawDown, field.TypeInt64, value)
 		_node.LastRawDown = value
+	}
+	if value, ok := _c.mutation.TotalDownAPIValue(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownAPIValue, field.TypeInt64, value)
+		_node.TotalDownAPIValue = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -435,12 +506,6 @@ func (u *MonitorIfaceIfaceStreamUpsert) AddConnectNum(v int) *MonitorIfaceIfaceS
 	return u
 }
 
-// ClearConnectNum clears the value of the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsert) ClearConnectNum() *MonitorIfaceIfaceStreamUpsert {
-	u.SetNull(monitorifaceifacestream.FieldConnectNum)
-	return u
-}
-
 // SetTotalUp sets the "total_up" field.
 func (u *MonitorIfaceIfaceStreamUpsert) SetTotalUp(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Set(monitorifaceifacestream.FieldTotalUp, v)
@@ -456,12 +521,6 @@ func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalUp() *MonitorIfaceIfaceStream
 // AddTotalUp adds v to the "total_up" field.
 func (u *MonitorIfaceIfaceStreamUpsert) AddTotalUp(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Add(monitorifaceifacestream.FieldTotalUp, v)
-	return u
-}
-
-// ClearTotalUp clears the value of the "total_up" field.
-func (u *MonitorIfaceIfaceStreamUpsert) ClearTotalUp() *MonitorIfaceIfaceStreamUpsert {
-	u.SetNull(monitorifaceifacestream.FieldTotalUp)
 	return u
 }
 
@@ -483,6 +542,24 @@ func (u *MonitorIfaceIfaceStreamUpsert) AddLastRawUp(v int64) *MonitorIfaceIface
 	return u
 }
 
+// SetTotalUpAPIValue sets the "total_up_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldTotalUpAPIValue, v)
+	return u
+}
+
+// UpdateTotalUpAPIValue sets the "total_up_api_value" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalUpAPIValue() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldTotalUpAPIValue)
+	return u
+}
+
+// AddTotalUpAPIValue adds v to the "total_up_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsert) AddTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Add(monitorifaceifacestream.FieldTotalUpAPIValue, v)
+	return u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsert) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Set(monitorifaceifacestream.FieldTotalDown, v)
@@ -501,12 +578,6 @@ func (u *MonitorIfaceIfaceStreamUpsert) AddTotalDown(v int64) *MonitorIfaceIface
 	return u
 }
 
-// ClearTotalDown clears the value of the "total_down" field.
-func (u *MonitorIfaceIfaceStreamUpsert) ClearTotalDown() *MonitorIfaceIfaceStreamUpsert {
-	u.SetNull(monitorifaceifacestream.FieldTotalDown)
-	return u
-}
-
 // SetLastRawDown sets the "last_raw_down" field.
 func (u *MonitorIfaceIfaceStreamUpsert) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Set(monitorifaceifacestream.FieldLastRawDown, v)
@@ -522,6 +593,24 @@ func (u *MonitorIfaceIfaceStreamUpsert) UpdateLastRawDown() *MonitorIfaceIfaceSt
 // AddLastRawDown adds v to the "last_raw_down" field.
 func (u *MonitorIfaceIfaceStreamUpsert) AddLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Add(monitorifaceifacestream.FieldLastRawDown, v)
+	return u
+}
+
+// SetTotalDownAPIValue sets the "total_down_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldTotalDownAPIValue, v)
+	return u
+}
+
+// UpdateTotalDownAPIValue sets the "total_down_api_value" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalDownAPIValue() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldTotalDownAPIValue)
+	return u
+}
+
+// AddTotalDownAPIValue adds v to the "total_down_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsert) AddTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Add(monitorifaceifacestream.FieldTotalDownAPIValue, v)
 	return u
 }
 
@@ -638,13 +727,6 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateConnectNum() *MonitorIfaceIface
 	})
 }
 
-// ClearConnectNum clears the value of the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsertOne) ClearConnectNum() *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.ClearConnectNum()
-	})
-}
-
 // SetTotalUp sets the "total_up" field.
 func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalUp(v int64) *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -663,13 +745,6 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) AddTotalUp(v int64) *MonitorIfaceIfac
 func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalUp() *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.UpdateTotalUp()
-	})
-}
-
-// ClearTotalUp clears the value of the "total_up" field.
-func (u *MonitorIfaceIfaceStreamUpsertOne) ClearTotalUp() *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.ClearTotalUp()
 	})
 }
 
@@ -694,6 +769,27 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateLastRawUp() *MonitorIfaceIfaceS
 	})
 }
 
+// SetTotalUpAPIValue sets the "total_up_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalUpAPIValue(v)
+	})
+}
+
+// AddTotalUpAPIValue adds v to the "total_up_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) AddTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalUpAPIValue(v)
+	})
+}
+
+// UpdateTotalUpAPIValue sets the "total_up_api_value" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalUpAPIValue() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalUpAPIValue()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -715,13 +811,6 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalDown() *MonitorIfaceIfaceS
 	})
 }
 
-// ClearTotalDown clears the value of the "total_down" field.
-func (u *MonitorIfaceIfaceStreamUpsertOne) ClearTotalDown() *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.ClearTotalDown()
-	})
-}
-
 // SetLastRawDown sets the "last_raw_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertOne) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -740,6 +829,27 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) AddLastRawDown(v int64) *MonitorIface
 func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateLastRawDown() *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.UpdateLastRawDown()
+	})
+}
+
+// SetTotalDownAPIValue sets the "total_down_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalDownAPIValue(v)
+	})
+}
+
+// AddTotalDownAPIValue adds v to the "total_down_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) AddTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalDownAPIValue(v)
+	})
+}
+
+// UpdateTotalDownAPIValue sets the "total_down_api_value" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalDownAPIValue() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalDownAPIValue()
 	})
 }
 
@@ -1022,13 +1132,6 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateConnectNum() *MonitorIfaceIfac
 	})
 }
 
-// ClearConnectNum clears the value of the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearConnectNum() *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.ClearConnectNum()
-	})
-}
-
 // SetTotalUp sets the "total_up" field.
 func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalUp(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -1047,13 +1150,6 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) AddTotalUp(v int64) *MonitorIfaceIfa
 func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalUp() *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.UpdateTotalUp()
-	})
-}
-
-// ClearTotalUp clears the value of the "total_up" field.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearTotalUp() *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.ClearTotalUp()
 	})
 }
 
@@ -1078,6 +1174,27 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateLastRawUp() *MonitorIfaceIface
 	})
 }
 
+// SetTotalUpAPIValue sets the "total_up_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalUpAPIValue(v)
+	})
+}
+
+// AddTotalUpAPIValue adds v to the "total_up_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) AddTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalUpAPIValue(v)
+	})
+}
+
+// UpdateTotalUpAPIValue sets the "total_up_api_value" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalUpAPIValue() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalUpAPIValue()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -1099,13 +1216,6 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalDown() *MonitorIfaceIface
 	})
 }
 
-// ClearTotalDown clears the value of the "total_down" field.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearTotalDown() *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.ClearTotalDown()
-	})
-}
-
 // SetLastRawDown sets the "last_raw_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertBulk) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -1124,6 +1234,27 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) AddLastRawDown(v int64) *MonitorIfac
 func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateLastRawDown() *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.UpdateLastRawDown()
+	})
+}
+
+// SetTotalDownAPIValue sets the "total_down_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalDownAPIValue(v)
+	})
+}
+
+// AddTotalDownAPIValue adds v to the "total_down_api_value" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) AddTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalDownAPIValue(v)
+	})
+}
+
+// UpdateTotalDownAPIValue sets the "total_down_api_value" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalDownAPIValue() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalDownAPIValue()
 	})
 }
 

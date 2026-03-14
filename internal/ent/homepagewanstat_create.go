@@ -231,6 +231,20 @@ func (_c *HomepageWanStatCreate) SetNillableLastRawTotal(v *int64) *HomepageWanS
 	return _c
 }
 
+// SetTotalAPIValue sets the "total_api_value" field.
+func (_c *HomepageWanStatCreate) SetTotalAPIValue(v int64) *HomepageWanStatCreate {
+	_c.mutation.SetTotalAPIValue(v)
+	return _c
+}
+
+// SetNillableTotalAPIValue sets the "total_api_value" field if the given value is not nil.
+func (_c *HomepageWanStatCreate) SetNillableTotalAPIValue(v *int64) *HomepageWanStatCreate {
+	if v != nil {
+		_c.SetTotalAPIValue(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *HomepageWanStatCreate) SetID(v uint64) *HomepageWanStatCreate {
 	_c.mutation.SetID(v)
@@ -297,6 +311,10 @@ func (_c *HomepageWanStatCreate) defaults() {
 		v := homepagewanstat.DefaultLastRawTotal
 		_c.mutation.SetLastRawTotal(v)
 	}
+	if _, ok := _c.mutation.TotalAPIValue(); !ok {
+		v := homepagewanstat.DefaultTotalAPIValue
+		_c.mutation.SetTotalAPIValue(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -331,6 +349,9 @@ func (_c *HomepageWanStatCreate) check() error {
 	}
 	if _, ok := _c.mutation.LastRawTotal(); !ok {
 		return &ValidationError{Name: "last_raw_total", err: errors.New(`ent: missing required field "HomepageWanStat.last_raw_total"`)}
+	}
+	if _, ok := _c.mutation.TotalAPIValue(); !ok {
+		return &ValidationError{Name: "total_api_value", err: errors.New(`ent: missing required field "HomepageWanStat.total_api_value"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := homepagewanstat.IDValidator(v); err != nil {
@@ -432,6 +453,10 @@ func (_c *HomepageWanStatCreate) createSpec() (*HomepageWanStat, *sqlgraph.Creat
 	if value, ok := _c.mutation.LastRawTotal(); ok {
 		_spec.SetField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
 		_node.LastRawTotal = value
+	}
+	if value, ok := _c.mutation.TotalAPIValue(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
+		_node.TotalAPIValue = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -727,6 +752,24 @@ func (u *HomepageWanStatUpsert) UpdateLastRawTotal() *HomepageWanStatUpsert {
 // AddLastRawTotal adds v to the "last_raw_total" field.
 func (u *HomepageWanStatUpsert) AddLastRawTotal(v int64) *HomepageWanStatUpsert {
 	u.Add(homepagewanstat.FieldLastRawTotal, v)
+	return u
+}
+
+// SetTotalAPIValue sets the "total_api_value" field.
+func (u *HomepageWanStatUpsert) SetTotalAPIValue(v int64) *HomepageWanStatUpsert {
+	u.Set(homepagewanstat.FieldTotalAPIValue, v)
+	return u
+}
+
+// UpdateTotalAPIValue sets the "total_api_value" field to the value that was provided on create.
+func (u *HomepageWanStatUpsert) UpdateTotalAPIValue() *HomepageWanStatUpsert {
+	u.SetExcluded(homepagewanstat.FieldTotalAPIValue)
+	return u
+}
+
+// AddTotalAPIValue adds v to the "total_api_value" field.
+func (u *HomepageWanStatUpsert) AddTotalAPIValue(v int64) *HomepageWanStatUpsert {
+	u.Add(homepagewanstat.FieldTotalAPIValue, v)
 	return u
 }
 
@@ -1050,6 +1093,27 @@ func (u *HomepageWanStatUpsertOne) AddLastRawTotal(v int64) *HomepageWanStatUpse
 func (u *HomepageWanStatUpsertOne) UpdateLastRawTotal() *HomepageWanStatUpsertOne {
 	return u.Update(func(s *HomepageWanStatUpsert) {
 		s.UpdateLastRawTotal()
+	})
+}
+
+// SetTotalAPIValue sets the "total_api_value" field.
+func (u *HomepageWanStatUpsertOne) SetTotalAPIValue(v int64) *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.SetTotalAPIValue(v)
+	})
+}
+
+// AddTotalAPIValue adds v to the "total_api_value" field.
+func (u *HomepageWanStatUpsertOne) AddTotalAPIValue(v int64) *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.AddTotalAPIValue(v)
+	})
+}
+
+// UpdateTotalAPIValue sets the "total_api_value" field to the value that was provided on create.
+func (u *HomepageWanStatUpsertOne) UpdateTotalAPIValue() *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.UpdateTotalAPIValue()
 	})
 }
 
@@ -1539,6 +1603,27 @@ func (u *HomepageWanStatUpsertBulk) AddLastRawTotal(v int64) *HomepageWanStatUps
 func (u *HomepageWanStatUpsertBulk) UpdateLastRawTotal() *HomepageWanStatUpsertBulk {
 	return u.Update(func(s *HomepageWanStatUpsert) {
 		s.UpdateLastRawTotal()
+	})
+}
+
+// SetTotalAPIValue sets the "total_api_value" field.
+func (u *HomepageWanStatUpsertBulk) SetTotalAPIValue(v int64) *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.SetTotalAPIValue(v)
+	})
+}
+
+// AddTotalAPIValue adds v to the "total_api_value" field.
+func (u *HomepageWanStatUpsertBulk) AddTotalAPIValue(v int64) *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.AddTotalAPIValue(v)
+	})
+}
+
+// UpdateTotalAPIValue sets the "total_api_value" field to the value that was provided on create.
+func (u *HomepageWanStatUpsertBulk) UpdateTotalAPIValue() *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.UpdateTotalAPIValue()
 	})
 }
 

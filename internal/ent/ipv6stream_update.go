@@ -63,12 +63,6 @@ func (_u *Ipv6StreamUpdate) AddConn(v int) *Ipv6StreamUpdate {
 	return _u
 }
 
-// ClearConn clears the value of the "conn" field.
-func (_u *Ipv6StreamUpdate) ClearConn() *Ipv6StreamUpdate {
-	_u.mutation.ClearConn()
-	return _u
-}
-
 // SetTotalUpload sets the "total_upload" field.
 func (_u *Ipv6StreamUpdate) SetTotalUpload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetTotalUpload()
@@ -87,12 +81,6 @@ func (_u *Ipv6StreamUpdate) SetNillableTotalUpload(v *int64) *Ipv6StreamUpdate {
 // AddTotalUpload adds value to the "total_upload" field.
 func (_u *Ipv6StreamUpdate) AddTotalUpload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.AddTotalUpload(v)
-	return _u
-}
-
-// ClearTotalUpload clears the value of the "total_upload" field.
-func (_u *Ipv6StreamUpdate) ClearTotalUpload() *Ipv6StreamUpdate {
-	_u.mutation.ClearTotalUpload()
 	return _u
 }
 
@@ -117,6 +105,27 @@ func (_u *Ipv6StreamUpdate) AddLastRawUpload(v int64) *Ipv6StreamUpdate {
 	return _u
 }
 
+// SetTotalUploadAPIValue sets the "total_upload_api_value" field.
+func (_u *Ipv6StreamUpdate) SetTotalUploadAPIValue(v int64) *Ipv6StreamUpdate {
+	_u.mutation.ResetTotalUploadAPIValue()
+	_u.mutation.SetTotalUploadAPIValue(v)
+	return _u
+}
+
+// SetNillableTotalUploadAPIValue sets the "total_upload_api_value" field if the given value is not nil.
+func (_u *Ipv6StreamUpdate) SetNillableTotalUploadAPIValue(v *int64) *Ipv6StreamUpdate {
+	if v != nil {
+		_u.SetTotalUploadAPIValue(*v)
+	}
+	return _u
+}
+
+// AddTotalUploadAPIValue adds value to the "total_upload_api_value" field.
+func (_u *Ipv6StreamUpdate) AddTotalUploadAPIValue(v int64) *Ipv6StreamUpdate {
+	_u.mutation.AddTotalUploadAPIValue(v)
+	return _u
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (_u *Ipv6StreamUpdate) SetTotalDownload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetTotalDownload()
@@ -138,12 +147,6 @@ func (_u *Ipv6StreamUpdate) AddTotalDownload(v int64) *Ipv6StreamUpdate {
 	return _u
 }
 
-// ClearTotalDownload clears the value of the "total_download" field.
-func (_u *Ipv6StreamUpdate) ClearTotalDownload() *Ipv6StreamUpdate {
-	_u.mutation.ClearTotalDownload()
-	return _u
-}
-
 // SetLastRawDownload sets the "last_raw_download" field.
 func (_u *Ipv6StreamUpdate) SetLastRawDownload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetLastRawDownload()
@@ -162,6 +165,27 @@ func (_u *Ipv6StreamUpdate) SetNillableLastRawDownload(v *int64) *Ipv6StreamUpda
 // AddLastRawDownload adds value to the "last_raw_download" field.
 func (_u *Ipv6StreamUpdate) AddLastRawDownload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.AddLastRawDownload(v)
+	return _u
+}
+
+// SetTotalDownloadAPIValue sets the "total_download_api_value" field.
+func (_u *Ipv6StreamUpdate) SetTotalDownloadAPIValue(v int64) *Ipv6StreamUpdate {
+	_u.mutation.ResetTotalDownloadAPIValue()
+	_u.mutation.SetTotalDownloadAPIValue(v)
+	return _u
+}
+
+// SetNillableTotalDownloadAPIValue sets the "total_download_api_value" field if the given value is not nil.
+func (_u *Ipv6StreamUpdate) SetNillableTotalDownloadAPIValue(v *int64) *Ipv6StreamUpdate {
+	if v != nil {
+		_u.SetTotalDownloadAPIValue(*v)
+	}
+	return _u
+}
+
+// AddTotalDownloadAPIValue adds value to the "total_download_api_value" field.
+func (_u *Ipv6StreamUpdate) AddTotalDownloadAPIValue(v int64) *Ipv6StreamUpdate {
+	_u.mutation.AddTotalDownloadAPIValue(v)
 	return _u
 }
 
@@ -249,17 +273,11 @@ func (_u *Ipv6StreamUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.AddedConn(); ok {
 		_spec.AddField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
-	if _u.mutation.ConnCleared() {
-		_spec.ClearField(ipv6stream.FieldConn, field.TypeInt)
-	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalUpload(); ok {
 		_spec.AddField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
-	}
-	if _u.mutation.TotalUploadCleared() {
-		_spec.ClearField(ipv6stream.FieldTotalUpload, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.LastRawUpload(); ok {
 		_spec.SetField(ipv6stream.FieldLastRawUpload, field.TypeInt64, value)
@@ -267,20 +285,29 @@ func (_u *Ipv6StreamUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.AddedLastRawUpload(); ok {
 		_spec.AddField(ipv6stream.FieldLastRawUpload, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUploadAPIValue(); ok {
+		_spec.SetField(ipv6stream.FieldTotalUploadAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUploadAPIValue(); ok {
+		_spec.AddField(ipv6stream.FieldTotalUploadAPIValue, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.TotalDownload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalDownload(); ok {
 		_spec.AddField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
-	if _u.mutation.TotalDownloadCleared() {
-		_spec.ClearField(ipv6stream.FieldTotalDownload, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.LastRawDownload(); ok {
 		_spec.SetField(ipv6stream.FieldLastRawDownload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedLastRawDownload(); ok {
 		_spec.AddField(ipv6stream.FieldLastRawDownload, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownloadAPIValue(); ok {
+		_spec.SetField(ipv6stream.FieldTotalDownloadAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownloadAPIValue(); ok {
+		_spec.AddField(ipv6stream.FieldTotalDownloadAPIValue, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -339,12 +366,6 @@ func (_u *Ipv6StreamUpdateOne) AddConn(v int) *Ipv6StreamUpdateOne {
 	return _u
 }
 
-// ClearConn clears the value of the "conn" field.
-func (_u *Ipv6StreamUpdateOne) ClearConn() *Ipv6StreamUpdateOne {
-	_u.mutation.ClearConn()
-	return _u
-}
-
 // SetTotalUpload sets the "total_upload" field.
 func (_u *Ipv6StreamUpdateOne) SetTotalUpload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.ResetTotalUpload()
@@ -363,12 +384,6 @@ func (_u *Ipv6StreamUpdateOne) SetNillableTotalUpload(v *int64) *Ipv6StreamUpdat
 // AddTotalUpload adds value to the "total_upload" field.
 func (_u *Ipv6StreamUpdateOne) AddTotalUpload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.AddTotalUpload(v)
-	return _u
-}
-
-// ClearTotalUpload clears the value of the "total_upload" field.
-func (_u *Ipv6StreamUpdateOne) ClearTotalUpload() *Ipv6StreamUpdateOne {
-	_u.mutation.ClearTotalUpload()
 	return _u
 }
 
@@ -393,6 +408,27 @@ func (_u *Ipv6StreamUpdateOne) AddLastRawUpload(v int64) *Ipv6StreamUpdateOne {
 	return _u
 }
 
+// SetTotalUploadAPIValue sets the "total_upload_api_value" field.
+func (_u *Ipv6StreamUpdateOne) SetTotalUploadAPIValue(v int64) *Ipv6StreamUpdateOne {
+	_u.mutation.ResetTotalUploadAPIValue()
+	_u.mutation.SetTotalUploadAPIValue(v)
+	return _u
+}
+
+// SetNillableTotalUploadAPIValue sets the "total_upload_api_value" field if the given value is not nil.
+func (_u *Ipv6StreamUpdateOne) SetNillableTotalUploadAPIValue(v *int64) *Ipv6StreamUpdateOne {
+	if v != nil {
+		_u.SetTotalUploadAPIValue(*v)
+	}
+	return _u
+}
+
+// AddTotalUploadAPIValue adds value to the "total_upload_api_value" field.
+func (_u *Ipv6StreamUpdateOne) AddTotalUploadAPIValue(v int64) *Ipv6StreamUpdateOne {
+	_u.mutation.AddTotalUploadAPIValue(v)
+	return _u
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (_u *Ipv6StreamUpdateOne) SetTotalDownload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.ResetTotalDownload()
@@ -414,12 +450,6 @@ func (_u *Ipv6StreamUpdateOne) AddTotalDownload(v int64) *Ipv6StreamUpdateOne {
 	return _u
 }
 
-// ClearTotalDownload clears the value of the "total_download" field.
-func (_u *Ipv6StreamUpdateOne) ClearTotalDownload() *Ipv6StreamUpdateOne {
-	_u.mutation.ClearTotalDownload()
-	return _u
-}
-
 // SetLastRawDownload sets the "last_raw_download" field.
 func (_u *Ipv6StreamUpdateOne) SetLastRawDownload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.ResetLastRawDownload()
@@ -438,6 +468,27 @@ func (_u *Ipv6StreamUpdateOne) SetNillableLastRawDownload(v *int64) *Ipv6StreamU
 // AddLastRawDownload adds value to the "last_raw_download" field.
 func (_u *Ipv6StreamUpdateOne) AddLastRawDownload(v int64) *Ipv6StreamUpdateOne {
 	_u.mutation.AddLastRawDownload(v)
+	return _u
+}
+
+// SetTotalDownloadAPIValue sets the "total_download_api_value" field.
+func (_u *Ipv6StreamUpdateOne) SetTotalDownloadAPIValue(v int64) *Ipv6StreamUpdateOne {
+	_u.mutation.ResetTotalDownloadAPIValue()
+	_u.mutation.SetTotalDownloadAPIValue(v)
+	return _u
+}
+
+// SetNillableTotalDownloadAPIValue sets the "total_download_api_value" field if the given value is not nil.
+func (_u *Ipv6StreamUpdateOne) SetNillableTotalDownloadAPIValue(v *int64) *Ipv6StreamUpdateOne {
+	if v != nil {
+		_u.SetTotalDownloadAPIValue(*v)
+	}
+	return _u
+}
+
+// AddTotalDownloadAPIValue adds value to the "total_download_api_value" field.
+func (_u *Ipv6StreamUpdateOne) AddTotalDownloadAPIValue(v int64) *Ipv6StreamUpdateOne {
+	_u.mutation.AddTotalDownloadAPIValue(v)
 	return _u
 }
 
@@ -555,17 +606,11 @@ func (_u *Ipv6StreamUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Stream, 
 	if value, ok := _u.mutation.AddedConn(); ok {
 		_spec.AddField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
-	if _u.mutation.ConnCleared() {
-		_spec.ClearField(ipv6stream.FieldConn, field.TypeInt)
-	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalUpload(); ok {
 		_spec.AddField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
-	}
-	if _u.mutation.TotalUploadCleared() {
-		_spec.ClearField(ipv6stream.FieldTotalUpload, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.LastRawUpload(); ok {
 		_spec.SetField(ipv6stream.FieldLastRawUpload, field.TypeInt64, value)
@@ -573,20 +618,29 @@ func (_u *Ipv6StreamUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Stream, 
 	if value, ok := _u.mutation.AddedLastRawUpload(); ok {
 		_spec.AddField(ipv6stream.FieldLastRawUpload, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUploadAPIValue(); ok {
+		_spec.SetField(ipv6stream.FieldTotalUploadAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUploadAPIValue(); ok {
+		_spec.AddField(ipv6stream.FieldTotalUploadAPIValue, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.TotalDownload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedTotalDownload(); ok {
 		_spec.AddField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 	}
-	if _u.mutation.TotalDownloadCleared() {
-		_spec.ClearField(ipv6stream.FieldTotalDownload, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.LastRawDownload(); ok {
 		_spec.SetField(ipv6stream.FieldLastRawDownload, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedLastRawDownload(); ok {
 		_spec.AddField(ipv6stream.FieldLastRawDownload, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownloadAPIValue(); ok {
+		_spec.SetField(ipv6stream.FieldTotalDownloadAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownloadAPIValue(); ok {
+		_spec.AddField(ipv6stream.FieldTotalDownloadAPIValue, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Ipv6Stream{config: _u.config}

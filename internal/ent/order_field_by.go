@@ -343,6 +343,31 @@ func (q *DnsDnsCacheQuery) OrderByLastHitAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldLastHit))
 }
 
+// OrderByHitAPIValueDesc 按字段 hit_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByHitAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByHitAPIValueDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldHitAPIValue))
+}
+
+// OrderByHitAPIValueAsc 按字段 hit_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByHitAPIValueAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByHitAPIValueAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldHitAPIValue))
+}
+
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -393,6 +418,31 @@ func (q *DnsDnsCacheQuery) OrderByLastMissAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldLastMiss))
 }
 
+// OrderByMissAPIValueDesc 按字段 miss_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByMissAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByMissAPIValueDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldMissAPIValue))
+}
+
+// OrderByMissAPIValueAsc 按字段 miss_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByMissAPIValueAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByMissAPIValueAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldMissAPIValue))
+}
+
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -441,6 +491,31 @@ func (q *DnsDnsCacheQuery) OrderByLastRequestDesc() *DnsDnsCacheQuery {
 //	    All(ctx)
 func (q *DnsDnsCacheQuery) OrderByLastRequestAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldLastRequest))
+}
+
+// OrderByRequestAPIValueDesc 按字段 request_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByRequestAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByRequestAPIValueDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldRequestAPIValue))
+}
+
+// OrderByRequestAPIValueAsc 按字段 request_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByRequestAPIValueAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByRequestAPIValueAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldRequestAPIValue))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -568,6 +643,31 @@ func (q *DnsDnsCacheTotalQuery) OrderByLastHitAsc() *DnsDnsCacheTotalQuery {
 	return q.Order(Asc(dnsdnscachetotal.FieldLastHit))
 }
 
+// OrderByHitAPIValueDesc 按字段 hit_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByHitAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByHitAPIValueDesc() *DnsDnsCacheTotalQuery {
+	return q.Order(Desc(dnsdnscachetotal.FieldHitAPIValue))
+}
+
+// OrderByHitAPIValueAsc 按字段 hit_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByHitAPIValueAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByHitAPIValueAsc() *DnsDnsCacheTotalQuery {
+	return q.Order(Asc(dnsdnscachetotal.FieldHitAPIValue))
+}
+
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -618,6 +718,31 @@ func (q *DnsDnsCacheTotalQuery) OrderByLastMissAsc() *DnsDnsCacheTotalQuery {
 	return q.Order(Asc(dnsdnscachetotal.FieldLastMiss))
 }
 
+// OrderByMissAPIValueDesc 按字段 miss_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByMissAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByMissAPIValueDesc() *DnsDnsCacheTotalQuery {
+	return q.Order(Desc(dnsdnscachetotal.FieldMissAPIValue))
+}
+
+// OrderByMissAPIValueAsc 按字段 miss_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByMissAPIValueAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByMissAPIValueAsc() *DnsDnsCacheTotalQuery {
+	return q.Order(Asc(dnsdnscachetotal.FieldMissAPIValue))
+}
+
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -666,6 +791,31 @@ func (q *DnsDnsCacheTotalQuery) OrderByLastRequestDesc() *DnsDnsCacheTotalQuery 
 //	    All(ctx)
 func (q *DnsDnsCacheTotalQuery) OrderByLastRequestAsc() *DnsDnsCacheTotalQuery {
 	return q.Order(Asc(dnsdnscachetotal.FieldLastRequest))
+}
+
+// OrderByRequestAPIValueDesc 按字段 request_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByRequestAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByRequestAPIValueDesc() *DnsDnsCacheTotalQuery {
+	return q.Order(Desc(dnsdnscachetotal.FieldRequestAPIValue))
+}
+
+// OrderByRequestAPIValueAsc 按字段 request_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByRequestAPIValueAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByRequestAPIValueAsc() *DnsDnsCacheTotalQuery {
+	return q.Order(Asc(dnsdnscachetotal.FieldRequestAPIValue))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -1068,6 +1218,31 @@ func (q *HomepageWanStatQuery) OrderByLastRawTotalAsc() *HomepageWanStatQuery {
 	return q.Order(Asc(homepagewanstat.FieldLastRawTotal))
 }
 
+// OrderByTotalAPIValueDesc 按字段 total_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.HomepageWanStat.Query().
+//	    OrderByTotalAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *HomepageWanStatQuery) OrderByTotalAPIValueDesc() *HomepageWanStatQuery {
+	return q.Order(Desc(homepagewanstat.FieldTotalAPIValue))
+}
+
+// OrderByTotalAPIValueAsc 按字段 total_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.HomepageWanStat.Query().
+//	    OrderByTotalAPIValueAsc().
+//	    All(ctx)
+func (q *HomepageWanStatQuery) OrderByTotalAPIValueAsc() *HomepageWanStatQuery {
+	return q.Order(Asc(homepagewanstat.FieldTotalAPIValue))
+}
+
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
 // 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1243,6 +1418,31 @@ func (q *Ipv6StreamQuery) OrderByLastRawUploadAsc() *Ipv6StreamQuery {
 	return q.Order(Asc(ipv6stream.FieldLastRawUpload))
 }
 
+// OrderByTotalUploadAPIValueDesc 按字段 total_upload_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalUploadAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalUploadAPIValueDesc() *Ipv6StreamQuery {
+	return q.Order(Desc(ipv6stream.FieldTotalUploadAPIValue))
+}
+
+// OrderByTotalUploadAPIValueAsc 按字段 total_upload_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalUploadAPIValueAsc().
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalUploadAPIValueAsc() *Ipv6StreamQuery {
+	return q.Order(Asc(ipv6stream.FieldTotalUploadAPIValue))
+}
+
 // OrderByTotalDownloadDesc 按字段 total_download 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1291,6 +1491,31 @@ func (q *Ipv6StreamQuery) OrderByLastRawDownloadDesc() *Ipv6StreamQuery {
 //	    All(ctx)
 func (q *Ipv6StreamQuery) OrderByLastRawDownloadAsc() *Ipv6StreamQuery {
 	return q.Order(Asc(ipv6stream.FieldLastRawDownload))
+}
+
+// OrderByTotalDownloadAPIValueDesc 按字段 total_download_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalDownloadAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalDownloadAPIValueDesc() *Ipv6StreamQuery {
+	return q.Order(Desc(ipv6stream.FieldTotalDownloadAPIValue))
+}
+
+// OrderByTotalDownloadAPIValueAsc 按字段 total_download_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalDownloadAPIValueAsc().
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalDownloadAPIValueAsc() *Ipv6StreamQuery {
+	return q.Order(Asc(ipv6stream.FieldTotalDownloadAPIValue))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -1593,6 +1818,31 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByLastRawUpAsc() *MonitorAppFlowPro
 	return q.Order(Asc(monitorappflowproto3list.FieldLastRawUp))
 }
 
+// OrderByTotalUpAPIValueDesc 按字段 total_up_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalUpAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalUpAPIValue))
+}
+
+// OrderByTotalUpAPIValueAsc 按字段 total_up_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalUpAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpAPIValue))
+}
+
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1643,6 +1893,31 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByLastRawDownAsc() *MonitorAppFlowP
 	return q.Order(Asc(monitorappflowproto3list.FieldLastRawDown))
 }
 
+// OrderByTotalDownAPIValueDesc 按字段 total_down_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalDownAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalDownAPIValue))
+}
+
+// OrderByTotalDownAPIValueAsc 按字段 total_down_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalDownAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownAPIValue))
+}
+
 // OrderByTotalDesc 按字段 total 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1691,6 +1966,31 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByLastRawTotalDesc() *MonitorAppFlo
 //	    All(ctx)
 func (q *MonitorAppFlowProto3ListQuery) OrderByLastRawTotalAsc() *MonitorAppFlowProto3ListQuery {
 	return q.Order(Asc(monitorappflowproto3list.FieldLastRawTotal))
+}
+
+// OrderByTotalAPIValueDesc 按字段 total_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAPIValueDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalAPIValue))
+}
+
+// OrderByTotalAPIValueAsc 按字段 total_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAPIValueAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalAPIValue))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -1893,6 +2193,31 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByLastRawUpAsc() *MonitorIfaceIfaceS
 	return q.Order(Asc(monitorifaceifacestream.FieldLastRawUp))
 }
 
+// OrderByTotalUpAPIValueDesc 按字段 total_up_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalUpAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueDesc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(monitorifaceifacestream.FieldTotalUpAPIValue))
+}
+
+// OrderByTotalUpAPIValueAsc 按字段 total_up_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalUpAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueAsc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpAPIValue))
+}
+
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1941,6 +2266,31 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByLastRawDownDesc() *MonitorIfaceIfa
 //	    All(ctx)
 func (q *MonitorIfaceIfaceStreamQuery) OrderByLastRawDownAsc() *MonitorIfaceIfaceStreamQuery {
 	return q.Order(Asc(monitorifaceifacestream.FieldLastRawDown))
+}
+
+// OrderByTotalDownAPIValueDesc 按字段 total_down_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalDownAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueDesc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(monitorifaceifacestream.FieldTotalDownAPIValue))
+}
+
+// OrderByTotalDownAPIValueAsc 按字段 total_down_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalDownAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueAsc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownAPIValue))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

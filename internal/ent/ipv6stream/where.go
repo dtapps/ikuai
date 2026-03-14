@@ -90,6 +90,11 @@ func LastRawUpload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawUpload, v))
 }
 
+// TotalUploadAPIValue applies equality check predicate on the "total_upload_api_value" field. It's identical to TotalUploadAPIValueEQ.
+func TotalUploadAPIValue(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadAPIValue, v))
+}
+
 // TotalDownload applies equality check predicate on the "total_download" field. It's identical to TotalDownloadEQ.
 func TotalDownload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownload, v))
@@ -98,6 +103,11 @@ func TotalDownload(v int64) predicate.Ipv6Stream {
 // LastRawDownload applies equality check predicate on the "last_raw_download" field. It's identical to LastRawDownloadEQ.
 func LastRawDownload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawDownload, v))
+}
+
+// TotalDownloadAPIValue applies equality check predicate on the "total_download_api_value" field. It's identical to TotalDownloadAPIValueEQ.
+func TotalDownloadAPIValue(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadAPIValue, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -305,16 +315,6 @@ func ConnLTE(v int) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldConn, v))
 }
 
-// ConnIsNil applies the IsNil predicate on the "conn" field.
-func ConnIsNil() predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldIsNull(FieldConn))
-}
-
-// ConnNotNil applies the NotNil predicate on the "conn" field.
-func ConnNotNil() predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldNotNull(FieldConn))
-}
-
 // TotalUploadEQ applies the EQ predicate on the "total_upload" field.
 func TotalUploadEQ(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUpload, v))
@@ -353,16 +353,6 @@ func TotalUploadLT(v int64) predicate.Ipv6Stream {
 // TotalUploadLTE applies the LTE predicate on the "total_upload" field.
 func TotalUploadLTE(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalUpload, v))
-}
-
-// TotalUploadIsNil applies the IsNil predicate on the "total_upload" field.
-func TotalUploadIsNil() predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldIsNull(FieldTotalUpload))
-}
-
-// TotalUploadNotNil applies the NotNil predicate on the "total_upload" field.
-func TotalUploadNotNil() predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldNotNull(FieldTotalUpload))
 }
 
 // LastRawUploadEQ applies the EQ predicate on the "last_raw_upload" field.
@@ -405,6 +395,46 @@ func LastRawUploadLTE(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldLastRawUpload, v))
 }
 
+// TotalUploadAPIValueEQ applies the EQ predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadAPIValue, v))
+}
+
+// TotalUploadAPIValueNEQ applies the NEQ predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueNEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldTotalUploadAPIValue, v))
+}
+
+// TotalUploadAPIValueIn applies the In predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldTotalUploadAPIValue, vs...))
+}
+
+// TotalUploadAPIValueNotIn applies the NotIn predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueNotIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldTotalUploadAPIValue, vs...))
+}
+
+// TotalUploadAPIValueGT applies the GT predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueGT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldTotalUploadAPIValue, v))
+}
+
+// TotalUploadAPIValueGTE applies the GTE predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueGTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldTotalUploadAPIValue, v))
+}
+
+// TotalUploadAPIValueLT applies the LT predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueLT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldTotalUploadAPIValue, v))
+}
+
+// TotalUploadAPIValueLTE applies the LTE predicate on the "total_upload_api_value" field.
+func TotalUploadAPIValueLTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalUploadAPIValue, v))
+}
+
 // TotalDownloadEQ applies the EQ predicate on the "total_download" field.
 func TotalDownloadEQ(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownload, v))
@@ -445,16 +475,6 @@ func TotalDownloadLTE(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalDownload, v))
 }
 
-// TotalDownloadIsNil applies the IsNil predicate on the "total_download" field.
-func TotalDownloadIsNil() predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldIsNull(FieldTotalDownload))
-}
-
-// TotalDownloadNotNil applies the NotNil predicate on the "total_download" field.
-func TotalDownloadNotNil() predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldNotNull(FieldTotalDownload))
-}
-
 // LastRawDownloadEQ applies the EQ predicate on the "last_raw_download" field.
 func LastRawDownloadEQ(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldLastRawDownload, v))
@@ -493,6 +513,46 @@ func LastRawDownloadLT(v int64) predicate.Ipv6Stream {
 // LastRawDownloadLTE applies the LTE predicate on the "last_raw_download" field.
 func LastRawDownloadLTE(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldLastRawDownload, v))
+}
+
+// TotalDownloadAPIValueEQ applies the EQ predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadAPIValueNEQ applies the NEQ predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueNEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadAPIValueIn applies the In predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldTotalDownloadAPIValue, vs...))
+}
+
+// TotalDownloadAPIValueNotIn applies the NotIn predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueNotIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldTotalDownloadAPIValue, vs...))
+}
+
+// TotalDownloadAPIValueGT applies the GT predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueGT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadAPIValueGTE applies the GTE predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueGTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadAPIValueLT applies the LT predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueLT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadAPIValueLTE applies the LTE predicate on the "total_download_api_value" field.
+func TotalDownloadAPIValueLTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalDownloadAPIValue, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.
