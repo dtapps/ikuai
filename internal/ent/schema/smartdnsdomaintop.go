@@ -49,17 +49,27 @@ func (SmartDnsDomainTop) Fields() []ent.Field {
 
 		field.String("domain").
 			NotEmpty().
-			Comment("域名"),
+			Comment("域名").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("query_count").
 			Optional().
 			Default(0).
-			Comment("查询次数"),
+			Comment("查询次数").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("last_query_count").
+			Optional().
+			Default(0).
+			Deprecated("已被 query_count_api_value 替代").
+			Comment("最新查询次数").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("query_count_api_value").
 			Optional().
 			Default(0).
-			Comment("查询次数（API返回值）"),
+			Comment("查询次数（API返回值）").
+			Annotations(entsql.WithComments(true)),
 
 		field.Time("timestamp_start").
 			Optional().

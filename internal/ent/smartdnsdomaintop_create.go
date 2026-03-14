@@ -77,6 +77,20 @@ func (_c *SmartDnsDomainTopCreate) SetNillableQueryCount(v *int64) *SmartDnsDoma
 	return _c
 }
 
+// SetLastQueryCount sets the "last_query_count" field.
+func (_c *SmartDnsDomainTopCreate) SetLastQueryCount(v int64) *SmartDnsDomainTopCreate {
+	_c.mutation.SetLastQueryCount(v)
+	return _c
+}
+
+// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
+func (_c *SmartDnsDomainTopCreate) SetNillableLastQueryCount(v *int64) *SmartDnsDomainTopCreate {
+	if v != nil {
+		_c.SetLastQueryCount(*v)
+	}
+	return _c
+}
+
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (_c *SmartDnsDomainTopCreate) SetQueryCountAPIValue(v int64) *SmartDnsDomainTopCreate {
 	_c.mutation.SetQueryCountAPIValue(v)
@@ -177,6 +191,10 @@ func (_c *SmartDnsDomainTopCreate) defaults() {
 		v := smartdnsdomaintop.DefaultQueryCount
 		_c.mutation.SetQueryCount(v)
 	}
+	if _, ok := _c.mutation.LastQueryCount(); !ok {
+		v := smartdnsdomaintop.DefaultLastQueryCount
+		_c.mutation.SetLastQueryCount(v)
+	}
 	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
 		v := smartdnsdomaintop.DefaultQueryCountAPIValue
 		_c.mutation.SetQueryCountAPIValue(v)
@@ -263,6 +281,10 @@ func (_c *SmartDnsDomainTopCreate) createSpec() (*SmartDnsDomainTop, *sqlgraph.C
 	if value, ok := _c.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64, value)
 		_node.QueryCount = value
+	}
+	if value, ok := _c.mutation.LastQueryCount(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastQueryCount, field.TypeInt64, value)
+		_node.LastQueryCount = value
 	}
 	if value, ok := _c.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
@@ -378,6 +400,30 @@ func (u *SmartDnsDomainTopUpsert) AddQueryCount(v int64) *SmartDnsDomainTopUpser
 // ClearQueryCount clears the value of the "query_count" field.
 func (u *SmartDnsDomainTopUpsert) ClearQueryCount() *SmartDnsDomainTopUpsert {
 	u.SetNull(smartdnsdomaintop.FieldQueryCount)
+	return u
+}
+
+// SetLastQueryCount sets the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsert) SetLastQueryCount(v int64) *SmartDnsDomainTopUpsert {
+	u.Set(smartdnsdomaintop.FieldLastQueryCount, v)
+	return u
+}
+
+// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsert) UpdateLastQueryCount() *SmartDnsDomainTopUpsert {
+	u.SetExcluded(smartdnsdomaintop.FieldLastQueryCount)
+	return u
+}
+
+// AddLastQueryCount adds v to the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsert) AddLastQueryCount(v int64) *SmartDnsDomainTopUpsert {
+	u.Add(smartdnsdomaintop.FieldLastQueryCount, v)
+	return u
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsert) ClearLastQueryCount() *SmartDnsDomainTopUpsert {
+	u.SetNull(smartdnsdomaintop.FieldLastQueryCount)
 	return u
 }
 
@@ -537,6 +583,34 @@ func (u *SmartDnsDomainTopUpsertOne) UpdateQueryCount() *SmartDnsDomainTopUpsert
 func (u *SmartDnsDomainTopUpsertOne) ClearQueryCount() *SmartDnsDomainTopUpsertOne {
 	return u.Update(func(s *SmartDnsDomainTopUpsert) {
 		s.ClearQueryCount()
+	})
+}
+
+// SetLastQueryCount sets the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsertOne) SetLastQueryCount(v int64) *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.SetLastQueryCount(v)
+	})
+}
+
+// AddLastQueryCount adds v to the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsertOne) AddLastQueryCount(v int64) *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.AddLastQueryCount(v)
+	})
+}
+
+// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsertOne) UpdateLastQueryCount() *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.UpdateLastQueryCount()
+	})
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsertOne) ClearLastQueryCount() *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.ClearLastQueryCount()
 	})
 }
 
@@ -872,6 +946,34 @@ func (u *SmartDnsDomainTopUpsertBulk) UpdateQueryCount() *SmartDnsDomainTopUpser
 func (u *SmartDnsDomainTopUpsertBulk) ClearQueryCount() *SmartDnsDomainTopUpsertBulk {
 	return u.Update(func(s *SmartDnsDomainTopUpsert) {
 		s.ClearQueryCount()
+	})
+}
+
+// SetLastQueryCount sets the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsertBulk) SetLastQueryCount(v int64) *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.SetLastQueryCount(v)
+	})
+}
+
+// AddLastQueryCount adds v to the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsertBulk) AddLastQueryCount(v int64) *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.AddLastQueryCount(v)
+	})
+}
+
+// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsertBulk) UpdateLastQueryCount() *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.UpdateLastQueryCount()
+	})
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (u *SmartDnsDomainTopUpsertBulk) ClearLastQueryCount() *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.ClearLastQueryCount()
 	})
 }
 

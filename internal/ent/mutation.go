@@ -10949,6 +10949,8 @@ type SmartDnsClientTopMutation struct {
 	client_ip                *string
 	query_count              *int64
 	addquery_count           *int64
+	last_query_count         *int64
+	addlast_query_count      *int64
 	query_count_api_value    *int64
 	addquery_count_api_value *int64
 	timestamp_start          *time.Time
@@ -11279,6 +11281,76 @@ func (m *SmartDnsClientTopMutation) ResetQueryCount() {
 	delete(m.clearedFields, smartdnsclienttop.FieldQueryCount)
 }
 
+// SetLastQueryCount sets the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) SetLastQueryCount(i int64) {
+	m.last_query_count = &i
+	m.addlast_query_count = nil
+}
+
+// LastQueryCount returns the value of the "last_query_count" field in the mutation.
+func (m *SmartDnsClientTopMutation) LastQueryCount() (r int64, exists bool) {
+	v := m.last_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsClientTop entity.
+// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsClientTopMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
+	}
+	return oldValue.LastQueryCount, nil
+}
+
+// AddLastQueryCount adds i to the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) AddLastQueryCount(i int64) {
+	if m.addlast_query_count != nil {
+		*m.addlast_query_count += i
+	} else {
+		m.addlast_query_count = &i
+	}
+}
+
+// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
+func (m *SmartDnsClientTopMutation) AddedLastQueryCount() (r int64, exists bool) {
+	v := m.addlast_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) ClearLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	m.clearedFields[smartdnsclienttop.FieldLastQueryCount] = struct{}{}
+}
+
+// LastQueryCountCleared returns if the "last_query_count" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) LastQueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldLastQueryCount]
+	return ok
+}
+
+// ResetLastQueryCount resets all changes to the "last_query_count" field.
+func (m *SmartDnsClientTopMutation) ResetLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldLastQueryCount)
+}
+
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (m *SmartDnsClientTopMutation) SetQueryCountAPIValue(i int64) {
 	m.query_count_api_value = &i
@@ -11508,7 +11580,7 @@ func (m *SmartDnsClientTopMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsClientTopMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsclienttop.FieldCreatedAt)
 	}
@@ -11523,6 +11595,9 @@ func (m *SmartDnsClientTopMutation) Fields() []string {
 	}
 	if m.query_count != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	}
+	if m.last_query_count != nil {
+		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
 	}
 	if m.query_count_api_value != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
@@ -11551,6 +11626,8 @@ func (m *SmartDnsClientTopMutation) Field(name string) (ent.Value, bool) {
 		return m.ClientIP()
 	case smartdnsclienttop.FieldQueryCount:
 		return m.QueryCount()
+	case smartdnsclienttop.FieldLastQueryCount:
+		return m.LastQueryCount()
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		return m.QueryCountAPIValue()
 	case smartdnsclienttop.FieldTimestampStart:
@@ -11576,6 +11653,8 @@ func (m *SmartDnsClientTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldClientIP(ctx)
 	case smartdnsclienttop.FieldQueryCount:
 		return m.OldQueryCount(ctx)
+	case smartdnsclienttop.FieldLastQueryCount:
+		return m.OldLastQueryCount(ctx)
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		return m.OldQueryCountAPIValue(ctx)
 	case smartdnsclienttop.FieldTimestampStart:
@@ -11626,6 +11705,13 @@ func (m *SmartDnsClientTopMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetQueryCount(v)
 		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastQueryCount(v)
+		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -11658,6 +11744,9 @@ func (m *SmartDnsClientTopMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCount)
 	}
+	if m.addlast_query_count != nil {
+		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
+	}
 	if m.addquery_count_api_value != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
 	}
@@ -11671,6 +11760,8 @@ func (m *SmartDnsClientTopMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsclienttop.FieldQueryCount:
 		return m.AddedQueryCount()
+	case smartdnsclienttop.FieldLastQueryCount:
+		return m.AddedLastQueryCount()
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		return m.AddedQueryCountAPIValue()
 	}
@@ -11689,6 +11780,13 @@ func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error
 		}
 		m.AddQueryCount(v)
 		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastQueryCount(v)
+		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -11706,6 +11804,9 @@ func (m *SmartDnsClientTopMutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(smartdnsclienttop.FieldQueryCount) {
 		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	}
+	if m.FieldCleared(smartdnsclienttop.FieldLastQueryCount) {
+		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
 	}
 	if m.FieldCleared(smartdnsclienttop.FieldQueryCountAPIValue) {
 		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
@@ -11732,6 +11833,9 @@ func (m *SmartDnsClientTopMutation) ClearField(name string) error {
 	switch name {
 	case smartdnsclienttop.FieldQueryCount:
 		m.ClearQueryCount()
+		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		m.ClearLastQueryCount()
 		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		m.ClearQueryCountAPIValue()
@@ -11764,6 +11868,9 @@ func (m *SmartDnsClientTopMutation) ResetField(name string) error {
 		return nil
 	case smartdnsclienttop.FieldQueryCount:
 		m.ResetQueryCount()
+		return nil
+	case smartdnsclienttop.FieldLastQueryCount:
+		m.ResetLastQueryCount()
 		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		m.ResetQueryCountAPIValue()
@@ -11863,8 +11970,12 @@ type SmartDnsDnsQueryMutation struct {
 	date                       *time.Time
 	query_count                *int64
 	addquery_count             *int64
+	last_query_count           *int64
+	addlast_query_count        *int64
 	query_count_api_value      *int64
 	addquery_count_api_value   *int64
+	daily_growth               *int64
+	adddaily_growth            *int64
 	query_count_daily_delta    *int64
 	addquery_count_daily_delta *int64
 	clearedFields              map[string]struct{}
@@ -12193,6 +12304,76 @@ func (m *SmartDnsDnsQueryMutation) ResetQueryCount() {
 	delete(m.clearedFields, smartdnsdnsquery.FieldQueryCount)
 }
 
+// SetLastQueryCount sets the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) SetLastQueryCount(i int64) {
+	m.last_query_count = &i
+	m.addlast_query_count = nil
+}
+
+// LastQueryCount returns the value of the "last_query_count" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) LastQueryCount() (r int64, exists bool) {
+	v := m.last_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
+	}
+	return oldValue.LastQueryCount, nil
+}
+
+// AddLastQueryCount adds i to the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) AddLastQueryCount(i int64) {
+	if m.addlast_query_count != nil {
+		*m.addlast_query_count += i
+	} else {
+		m.addlast_query_count = &i
+	}
+}
+
+// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedLastQueryCount() (r int64, exists bool) {
+	v := m.addlast_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) ClearLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	m.clearedFields[smartdnsdnsquery.FieldLastQueryCount] = struct{}{}
+}
+
+// LastQueryCountCleared returns if the "last_query_count" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) LastQueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldLastQueryCount]
+	return ok
+}
+
+// ResetLastQueryCount resets all changes to the "last_query_count" field.
+func (m *SmartDnsDnsQueryMutation) ResetLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldLastQueryCount)
+}
+
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (m *SmartDnsDnsQueryMutation) SetQueryCountAPIValue(i int64) {
 	m.query_count_api_value = &i
@@ -12261,6 +12442,76 @@ func (m *SmartDnsDnsQueryMutation) ResetQueryCountAPIValue() {
 	m.query_count_api_value = nil
 	m.addquery_count_api_value = nil
 	delete(m.clearedFields, smartdnsdnsquery.FieldQueryCountAPIValue)
+}
+
+// SetDailyGrowth sets the "daily_growth" field.
+func (m *SmartDnsDnsQueryMutation) SetDailyGrowth(i int64) {
+	m.daily_growth = &i
+	m.adddaily_growth = nil
+}
+
+// DailyGrowth returns the value of the "daily_growth" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) DailyGrowth() (r int64, exists bool) {
+	v := m.daily_growth
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDailyGrowth returns the old "daily_growth" field's value of the SmartDnsDnsQuery entity.
+// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDnsQueryMutation) OldDailyGrowth(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDailyGrowth is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDailyGrowth requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDailyGrowth: %w", err)
+	}
+	return oldValue.DailyGrowth, nil
+}
+
+// AddDailyGrowth adds i to the "daily_growth" field.
+func (m *SmartDnsDnsQueryMutation) AddDailyGrowth(i int64) {
+	if m.adddaily_growth != nil {
+		*m.adddaily_growth += i
+	} else {
+		m.adddaily_growth = &i
+	}
+}
+
+// AddedDailyGrowth returns the value that was added to the "daily_growth" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedDailyGrowth() (r int64, exists bool) {
+	v := m.adddaily_growth
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearDailyGrowth clears the value of the "daily_growth" field.
+func (m *SmartDnsDnsQueryMutation) ClearDailyGrowth() {
+	m.daily_growth = nil
+	m.adddaily_growth = nil
+	m.clearedFields[smartdnsdnsquery.FieldDailyGrowth] = struct{}{}
+}
+
+// DailyGrowthCleared returns if the "daily_growth" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) DailyGrowthCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldDailyGrowth]
+	return ok
+}
+
+// ResetDailyGrowth resets all changes to the "daily_growth" field.
+func (m *SmartDnsDnsQueryMutation) ResetDailyGrowth() {
+	m.daily_growth = nil
+	m.adddaily_growth = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldDailyGrowth)
 }
 
 // SetQueryCountDailyDelta sets the "query_count_daily_delta" field.
@@ -12394,7 +12645,7 @@ func (m *SmartDnsDnsQueryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsDnsQueryMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsdnsquery.FieldCreatedAt)
 	}
@@ -12410,8 +12661,14 @@ func (m *SmartDnsDnsQueryMutation) Fields() []string {
 	if m.query_count != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
+	if m.last_query_count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
+	}
 	if m.query_count_api_value != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
+	}
+	if m.daily_growth != nil {
+		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
 	}
 	if m.query_count_daily_delta != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
@@ -12434,8 +12691,12 @@ func (m *SmartDnsDnsQueryMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.QueryCount()
+	case smartdnsdnsquery.FieldLastQueryCount:
+		return m.LastQueryCount()
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		return m.QueryCountAPIValue()
+	case smartdnsdnsquery.FieldDailyGrowth:
+		return m.DailyGrowth()
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		return m.QueryCountDailyDelta()
 	}
@@ -12457,8 +12718,12 @@ func (m *SmartDnsDnsQueryMutation) OldField(ctx context.Context, name string) (e
 		return m.OldDate(ctx)
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.OldQueryCount(ctx)
+	case smartdnsdnsquery.FieldLastQueryCount:
+		return m.OldLastQueryCount(ctx)
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		return m.OldQueryCountAPIValue(ctx)
+	case smartdnsdnsquery.FieldDailyGrowth:
+		return m.OldDailyGrowth(ctx)
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		return m.OldQueryCountDailyDelta(ctx)
 	}
@@ -12505,12 +12770,26 @@ func (m *SmartDnsDnsQueryMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetQueryCount(v)
 		return nil
+	case smartdnsdnsquery.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastQueryCount(v)
+		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetQueryCountAPIValue(v)
+		return nil
+	case smartdnsdnsquery.FieldDailyGrowth:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDailyGrowth(v)
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		v, ok := value.(int64)
@@ -12530,8 +12809,14 @@ func (m *SmartDnsDnsQueryMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
+	if m.addlast_query_count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
+	}
 	if m.addquery_count_api_value != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
+	}
+	if m.adddaily_growth != nil {
+		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
 	}
 	if m.addquery_count_daily_delta != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
@@ -12546,8 +12831,12 @@ func (m *SmartDnsDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.AddedQueryCount()
+	case smartdnsdnsquery.FieldLastQueryCount:
+		return m.AddedLastQueryCount()
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		return m.AddedQueryCountAPIValue()
+	case smartdnsdnsquery.FieldDailyGrowth:
+		return m.AddedDailyGrowth()
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		return m.AddedQueryCountDailyDelta()
 	}
@@ -12566,12 +12855,26 @@ func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddQueryCount(v)
 		return nil
+	case smartdnsdnsquery.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastQueryCount(v)
+		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddQueryCountAPIValue(v)
+		return nil
+	case smartdnsdnsquery.FieldDailyGrowth:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddDailyGrowth(v)
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		v, ok := value.(int64)
@@ -12591,8 +12894,14 @@ func (m *SmartDnsDnsQueryMutation) ClearedFields() []string {
 	if m.FieldCleared(smartdnsdnsquery.FieldQueryCount) {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
+	if m.FieldCleared(smartdnsdnsquery.FieldLastQueryCount) {
+		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
+	}
 	if m.FieldCleared(smartdnsdnsquery.FieldQueryCountAPIValue) {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
+	}
+	if m.FieldCleared(smartdnsdnsquery.FieldDailyGrowth) {
+		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
 	}
 	if m.FieldCleared(smartdnsdnsquery.FieldQueryCountDailyDelta) {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
@@ -12614,8 +12923,14 @@ func (m *SmartDnsDnsQueryMutation) ClearField(name string) error {
 	case smartdnsdnsquery.FieldQueryCount:
 		m.ClearQueryCount()
 		return nil
+	case smartdnsdnsquery.FieldLastQueryCount:
+		m.ClearLastQueryCount()
+		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		m.ClearQueryCountAPIValue()
+		return nil
+	case smartdnsdnsquery.FieldDailyGrowth:
+		m.ClearDailyGrowth()
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		m.ClearQueryCountDailyDelta()
@@ -12643,8 +12958,14 @@ func (m *SmartDnsDnsQueryMutation) ResetField(name string) error {
 	case smartdnsdnsquery.FieldQueryCount:
 		m.ResetQueryCount()
 		return nil
+	case smartdnsdnsquery.FieldLastQueryCount:
+		m.ResetLastQueryCount()
+		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		m.ResetQueryCountAPIValue()
+		return nil
+	case smartdnsdnsquery.FieldDailyGrowth:
+		m.ResetDailyGrowth()
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		m.ResetQueryCountDailyDelta()
@@ -12738,6 +13059,8 @@ type SmartDnsDomainTopMutation struct {
 	domain                   *string
 	query_count              *int64
 	addquery_count           *int64
+	last_query_count         *int64
+	addlast_query_count      *int64
 	query_count_api_value    *int64
 	addquery_count_api_value *int64
 	timestamp_start          *time.Time
@@ -13068,6 +13391,76 @@ func (m *SmartDnsDomainTopMutation) ResetQueryCount() {
 	delete(m.clearedFields, smartdnsdomaintop.FieldQueryCount)
 }
 
+// SetLastQueryCount sets the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) SetLastQueryCount(i int64) {
+	m.last_query_count = &i
+	m.addlast_query_count = nil
+}
+
+// LastQueryCount returns the value of the "last_query_count" field in the mutation.
+func (m *SmartDnsDomainTopMutation) LastQueryCount() (r int64, exists bool) {
+	v := m.last_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsDomainTop entity.
+// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SmartDnsDomainTopMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
+	}
+	return oldValue.LastQueryCount, nil
+}
+
+// AddLastQueryCount adds i to the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) AddLastQueryCount(i int64) {
+	if m.addlast_query_count != nil {
+		*m.addlast_query_count += i
+	} else {
+		m.addlast_query_count = &i
+	}
+}
+
+// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedLastQueryCount() (r int64, exists bool) {
+	v := m.addlast_query_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastQueryCount clears the value of the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) ClearLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	m.clearedFields[smartdnsdomaintop.FieldLastQueryCount] = struct{}{}
+}
+
+// LastQueryCountCleared returns if the "last_query_count" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) LastQueryCountCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldLastQueryCount]
+	return ok
+}
+
+// ResetLastQueryCount resets all changes to the "last_query_count" field.
+func (m *SmartDnsDomainTopMutation) ResetLastQueryCount() {
+	m.last_query_count = nil
+	m.addlast_query_count = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldLastQueryCount)
+}
+
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (m *SmartDnsDomainTopMutation) SetQueryCountAPIValue(i int64) {
 	m.query_count_api_value = &i
@@ -13297,7 +13690,7 @@ func (m *SmartDnsDomainTopMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsDomainTopMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsdomaintop.FieldCreatedAt)
 	}
@@ -13312,6 +13705,9 @@ func (m *SmartDnsDomainTopMutation) Fields() []string {
 	}
 	if m.query_count != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	}
+	if m.last_query_count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
 	}
 	if m.query_count_api_value != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
@@ -13340,6 +13736,8 @@ func (m *SmartDnsDomainTopMutation) Field(name string) (ent.Value, bool) {
 		return m.Domain()
 	case smartdnsdomaintop.FieldQueryCount:
 		return m.QueryCount()
+	case smartdnsdomaintop.FieldLastQueryCount:
+		return m.LastQueryCount()
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		return m.QueryCountAPIValue()
 	case smartdnsdomaintop.FieldTimestampStart:
@@ -13365,6 +13763,8 @@ func (m *SmartDnsDomainTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldDomain(ctx)
 	case smartdnsdomaintop.FieldQueryCount:
 		return m.OldQueryCount(ctx)
+	case smartdnsdomaintop.FieldLastQueryCount:
+		return m.OldLastQueryCount(ctx)
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		return m.OldQueryCountAPIValue(ctx)
 	case smartdnsdomaintop.FieldTimestampStart:
@@ -13415,6 +13815,13 @@ func (m *SmartDnsDomainTopMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetQueryCount(v)
 		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastQueryCount(v)
+		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -13447,6 +13854,9 @@ func (m *SmartDnsDomainTopMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
 	}
+	if m.addlast_query_count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
+	}
 	if m.addquery_count_api_value != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
 	}
@@ -13460,6 +13870,8 @@ func (m *SmartDnsDomainTopMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsdomaintop.FieldQueryCount:
 		return m.AddedQueryCount()
+	case smartdnsdomaintop.FieldLastQueryCount:
+		return m.AddedLastQueryCount()
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		return m.AddedQueryCountAPIValue()
 	}
@@ -13478,6 +13890,13 @@ func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error
 		}
 		m.AddQueryCount(v)
 		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastQueryCount(v)
+		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -13495,6 +13914,9 @@ func (m *SmartDnsDomainTopMutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(smartdnsdomaintop.FieldQueryCount) {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	}
+	if m.FieldCleared(smartdnsdomaintop.FieldLastQueryCount) {
+		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
 	}
 	if m.FieldCleared(smartdnsdomaintop.FieldQueryCountAPIValue) {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
@@ -13521,6 +13943,9 @@ func (m *SmartDnsDomainTopMutation) ClearField(name string) error {
 	switch name {
 	case smartdnsdomaintop.FieldQueryCount:
 		m.ClearQueryCount()
+		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		m.ClearLastQueryCount()
 		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		m.ClearQueryCountAPIValue()
@@ -13553,6 +13978,9 @@ func (m *SmartDnsDomainTopMutation) ResetField(name string) error {
 		return nil
 	case smartdnsdomaintop.FieldQueryCount:
 		m.ResetQueryCount()
+		return nil
+	case smartdnsdomaintop.FieldLastQueryCount:
+		m.ResetLastQueryCount()
 		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		m.ResetQueryCountAPIValue()
