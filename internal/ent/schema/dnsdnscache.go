@@ -55,15 +55,30 @@ func (DnsDnsCache) Fields() []ent.Field {
 			Default(0).
 			Comment("命中缓存"),
 
+		field.Int64("last_hit").
+			Optional().
+			Default(0).
+			Comment("最新命中缓存"),
+
 		field.Int64("miss").
 			Optional().
 			Default(0).
 			Comment("未命中缓存"),
 
+		field.Int64("last_miss").
+			Optional().
+			Default(0).
+			Comment("最新未命中缓存"),
+
 		field.Int64("request").
 			Optional().
 			Default(0).
 			Comment("请求次数"),
+
+		field.Int64("last_request").
+			Optional().
+			Default(0).
+			Comment("最新请求次数"),
 	}
 }
 

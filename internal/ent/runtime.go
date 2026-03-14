@@ -103,14 +103,26 @@ func init() {
 	dnsdnscacheDescHit := dnsdnscacheFields[3].Descriptor()
 	// dnsdnscache.DefaultHit holds the default value on creation for the hit field.
 	dnsdnscache.DefaultHit = dnsdnscacheDescHit.Default.(int64)
+	// dnsdnscacheDescLastHit is the schema descriptor for last_hit field.
+	dnsdnscacheDescLastHit := dnsdnscacheFields[4].Descriptor()
+	// dnsdnscache.DefaultLastHit holds the default value on creation for the last_hit field.
+	dnsdnscache.DefaultLastHit = dnsdnscacheDescLastHit.Default.(int64)
 	// dnsdnscacheDescMiss is the schema descriptor for miss field.
-	dnsdnscacheDescMiss := dnsdnscacheFields[4].Descriptor()
+	dnsdnscacheDescMiss := dnsdnscacheFields[5].Descriptor()
 	// dnsdnscache.DefaultMiss holds the default value on creation for the miss field.
 	dnsdnscache.DefaultMiss = dnsdnscacheDescMiss.Default.(int64)
+	// dnsdnscacheDescLastMiss is the schema descriptor for last_miss field.
+	dnsdnscacheDescLastMiss := dnsdnscacheFields[6].Descriptor()
+	// dnsdnscache.DefaultLastMiss holds the default value on creation for the last_miss field.
+	dnsdnscache.DefaultLastMiss = dnsdnscacheDescLastMiss.Default.(int64)
 	// dnsdnscacheDescRequest is the schema descriptor for request field.
-	dnsdnscacheDescRequest := dnsdnscacheFields[5].Descriptor()
+	dnsdnscacheDescRequest := dnsdnscacheFields[7].Descriptor()
 	// dnsdnscache.DefaultRequest holds the default value on creation for the request field.
 	dnsdnscache.DefaultRequest = dnsdnscacheDescRequest.Default.(int64)
+	// dnsdnscacheDescLastRequest is the schema descriptor for last_request field.
+	dnsdnscacheDescLastRequest := dnsdnscacheFields[8].Descriptor()
+	// dnsdnscache.DefaultLastRequest holds the default value on creation for the last_request field.
+	dnsdnscache.DefaultLastRequest = dnsdnscacheDescLastRequest.Default.(int64)
 	// dnsdnscacheDescID is the schema descriptor for id field.
 	dnsdnscacheDescID := dnsdnscacheFields[0].Descriptor()
 	// dnsdnscache.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -138,14 +150,26 @@ func init() {
 	dnsdnscachetotalDescHit := dnsdnscachetotalFields[2].Descriptor()
 	// dnsdnscachetotal.DefaultHit holds the default value on creation for the hit field.
 	dnsdnscachetotal.DefaultHit = dnsdnscachetotalDescHit.Default.(int64)
+	// dnsdnscachetotalDescLastHit is the schema descriptor for last_hit field.
+	dnsdnscachetotalDescLastHit := dnsdnscachetotalFields[3].Descriptor()
+	// dnsdnscachetotal.DefaultLastHit holds the default value on creation for the last_hit field.
+	dnsdnscachetotal.DefaultLastHit = dnsdnscachetotalDescLastHit.Default.(int64)
 	// dnsdnscachetotalDescMiss is the schema descriptor for miss field.
-	dnsdnscachetotalDescMiss := dnsdnscachetotalFields[3].Descriptor()
+	dnsdnscachetotalDescMiss := dnsdnscachetotalFields[4].Descriptor()
 	// dnsdnscachetotal.DefaultMiss holds the default value on creation for the miss field.
 	dnsdnscachetotal.DefaultMiss = dnsdnscachetotalDescMiss.Default.(int64)
+	// dnsdnscachetotalDescLastMiss is the schema descriptor for last_miss field.
+	dnsdnscachetotalDescLastMiss := dnsdnscachetotalFields[5].Descriptor()
+	// dnsdnscachetotal.DefaultLastMiss holds the default value on creation for the last_miss field.
+	dnsdnscachetotal.DefaultLastMiss = dnsdnscachetotalDescLastMiss.Default.(int64)
 	// dnsdnscachetotalDescRequest is the schema descriptor for request field.
-	dnsdnscachetotalDescRequest := dnsdnscachetotalFields[4].Descriptor()
+	dnsdnscachetotalDescRequest := dnsdnscachetotalFields[6].Descriptor()
 	// dnsdnscachetotal.DefaultRequest holds the default value on creation for the request field.
 	dnsdnscachetotal.DefaultRequest = dnsdnscachetotalDescRequest.Default.(int64)
+	// dnsdnscachetotalDescLastRequest is the schema descriptor for last_request field.
+	dnsdnscachetotalDescLastRequest := dnsdnscachetotalFields[7].Descriptor()
+	// dnsdnscachetotal.DefaultLastRequest holds the default value on creation for the last_request field.
+	dnsdnscachetotal.DefaultLastRequest = dnsdnscachetotalDescLastRequest.Default.(int64)
 	// dnsdnscachetotalDescID is the schema descriptor for id field.
 	dnsdnscachetotalDescID := dnsdnscachetotalFields[0].Descriptor()
 	// dnsdnscachetotal.IDValidator is a validator for the "id" field. It is called by the builders before save.

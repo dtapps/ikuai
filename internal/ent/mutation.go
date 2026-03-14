@@ -1352,24 +1352,30 @@ func (m *AccountMutation) ResetEdge(name string) error {
 // DnsDnsCacheMutation represents an operation that mutates the DnsDnsCache nodes in the graph.
 type DnsDnsCacheMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uint64
-	created_at     *time.Time
-	updated_at     *time.Time
-	date           *time.Time
-	hit            *int64
-	addhit         *int64
-	miss           *int64
-	addmiss        *int64
-	request        *int64
-	addrequest     *int64
-	clearedFields  map[string]struct{}
-	account        *uint64
-	clearedaccount bool
-	done           bool
-	oldValue       func(context.Context) (*DnsDnsCache, error)
-	predicates     []predicate.DnsDnsCache
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	date            *time.Time
+	hit             *int64
+	addhit          *int64
+	last_hit        *int64
+	addlast_hit     *int64
+	miss            *int64
+	addmiss         *int64
+	last_miss       *int64
+	addlast_miss    *int64
+	request         *int64
+	addrequest      *int64
+	last_request    *int64
+	addlast_request *int64
+	clearedFields   map[string]struct{}
+	account         *uint64
+	clearedaccount  bool
+	done            bool
+	oldValue        func(context.Context) (*DnsDnsCache, error)
+	predicates      []predicate.DnsDnsCache
 }
 
 var _ ent.Mutation = (*DnsDnsCacheMutation)(nil)
@@ -1690,6 +1696,76 @@ func (m *DnsDnsCacheMutation) ResetHit() {
 	delete(m.clearedFields, dnsdnscache.FieldHit)
 }
 
+// SetLastHit sets the "last_hit" field.
+func (m *DnsDnsCacheMutation) SetLastHit(i int64) {
+	m.last_hit = &i
+	m.addlast_hit = nil
+}
+
+// LastHit returns the value of the "last_hit" field in the mutation.
+func (m *DnsDnsCacheMutation) LastHit() (r int64, exists bool) {
+	v := m.last_hit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastHit returns the old "last_hit" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldLastHit(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastHit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastHit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastHit: %w", err)
+	}
+	return oldValue.LastHit, nil
+}
+
+// AddLastHit adds i to the "last_hit" field.
+func (m *DnsDnsCacheMutation) AddLastHit(i int64) {
+	if m.addlast_hit != nil {
+		*m.addlast_hit += i
+	} else {
+		m.addlast_hit = &i
+	}
+}
+
+// AddedLastHit returns the value that was added to the "last_hit" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedLastHit() (r int64, exists bool) {
+	v := m.addlast_hit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastHit clears the value of the "last_hit" field.
+func (m *DnsDnsCacheMutation) ClearLastHit() {
+	m.last_hit = nil
+	m.addlast_hit = nil
+	m.clearedFields[dnsdnscache.FieldLastHit] = struct{}{}
+}
+
+// LastHitCleared returns if the "last_hit" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) LastHitCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldLastHit]
+	return ok
+}
+
+// ResetLastHit resets all changes to the "last_hit" field.
+func (m *DnsDnsCacheMutation) ResetLastHit() {
+	m.last_hit = nil
+	m.addlast_hit = nil
+	delete(m.clearedFields, dnsdnscache.FieldLastHit)
+}
+
 // SetMiss sets the "miss" field.
 func (m *DnsDnsCacheMutation) SetMiss(i int64) {
 	m.miss = &i
@@ -1758,6 +1834,76 @@ func (m *DnsDnsCacheMutation) ResetMiss() {
 	m.miss = nil
 	m.addmiss = nil
 	delete(m.clearedFields, dnsdnscache.FieldMiss)
+}
+
+// SetLastMiss sets the "last_miss" field.
+func (m *DnsDnsCacheMutation) SetLastMiss(i int64) {
+	m.last_miss = &i
+	m.addlast_miss = nil
+}
+
+// LastMiss returns the value of the "last_miss" field in the mutation.
+func (m *DnsDnsCacheMutation) LastMiss() (r int64, exists bool) {
+	v := m.last_miss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastMiss returns the old "last_miss" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldLastMiss(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastMiss is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastMiss requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastMiss: %w", err)
+	}
+	return oldValue.LastMiss, nil
+}
+
+// AddLastMiss adds i to the "last_miss" field.
+func (m *DnsDnsCacheMutation) AddLastMiss(i int64) {
+	if m.addlast_miss != nil {
+		*m.addlast_miss += i
+	} else {
+		m.addlast_miss = &i
+	}
+}
+
+// AddedLastMiss returns the value that was added to the "last_miss" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedLastMiss() (r int64, exists bool) {
+	v := m.addlast_miss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastMiss clears the value of the "last_miss" field.
+func (m *DnsDnsCacheMutation) ClearLastMiss() {
+	m.last_miss = nil
+	m.addlast_miss = nil
+	m.clearedFields[dnsdnscache.FieldLastMiss] = struct{}{}
+}
+
+// LastMissCleared returns if the "last_miss" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) LastMissCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldLastMiss]
+	return ok
+}
+
+// ResetLastMiss resets all changes to the "last_miss" field.
+func (m *DnsDnsCacheMutation) ResetLastMiss() {
+	m.last_miss = nil
+	m.addlast_miss = nil
+	delete(m.clearedFields, dnsdnscache.FieldLastMiss)
 }
 
 // SetRequest sets the "request" field.
@@ -1830,6 +1976,76 @@ func (m *DnsDnsCacheMutation) ResetRequest() {
 	delete(m.clearedFields, dnsdnscache.FieldRequest)
 }
 
+// SetLastRequest sets the "last_request" field.
+func (m *DnsDnsCacheMutation) SetLastRequest(i int64) {
+	m.last_request = &i
+	m.addlast_request = nil
+}
+
+// LastRequest returns the value of the "last_request" field in the mutation.
+func (m *DnsDnsCacheMutation) LastRequest() (r int64, exists bool) {
+	v := m.last_request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRequest returns the old "last_request" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldLastRequest(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRequest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRequest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRequest: %w", err)
+	}
+	return oldValue.LastRequest, nil
+}
+
+// AddLastRequest adds i to the "last_request" field.
+func (m *DnsDnsCacheMutation) AddLastRequest(i int64) {
+	if m.addlast_request != nil {
+		*m.addlast_request += i
+	} else {
+		m.addlast_request = &i
+	}
+}
+
+// AddedLastRequest returns the value that was added to the "last_request" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedLastRequest() (r int64, exists bool) {
+	v := m.addlast_request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastRequest clears the value of the "last_request" field.
+func (m *DnsDnsCacheMutation) ClearLastRequest() {
+	m.last_request = nil
+	m.addlast_request = nil
+	m.clearedFields[dnsdnscache.FieldLastRequest] = struct{}{}
+}
+
+// LastRequestCleared returns if the "last_request" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) LastRequestCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldLastRequest]
+	return ok
+}
+
+// ResetLastRequest resets all changes to the "last_request" field.
+func (m *DnsDnsCacheMutation) ResetLastRequest() {
+	m.last_request = nil
+	m.addlast_request = nil
+	delete(m.clearedFields, dnsdnscache.FieldLastRequest)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *DnsDnsCacheMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -1891,7 +2107,7 @@ func (m *DnsDnsCacheMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscache.FieldCreatedAt)
 	}
@@ -1907,11 +2123,20 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	if m.hit != nil {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
+	if m.last_hit != nil {
+		fields = append(fields, dnsdnscache.FieldLastHit)
+	}
 	if m.miss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
+	if m.last_miss != nil {
+		fields = append(fields, dnsdnscache.FieldLastMiss)
+	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
+	}
+	if m.last_request != nil {
+		fields = append(fields, dnsdnscache.FieldLastRequest)
 	}
 	return fields
 }
@@ -1931,10 +2156,16 @@ func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case dnsdnscache.FieldHit:
 		return m.Hit()
+	case dnsdnscache.FieldLastHit:
+		return m.LastHit()
 	case dnsdnscache.FieldMiss:
 		return m.Miss()
+	case dnsdnscache.FieldLastMiss:
+		return m.LastMiss()
 	case dnsdnscache.FieldRequest:
 		return m.Request()
+	case dnsdnscache.FieldLastRequest:
+		return m.LastRequest()
 	}
 	return nil, false
 }
@@ -1954,10 +2185,16 @@ func (m *DnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDate(ctx)
 	case dnsdnscache.FieldHit:
 		return m.OldHit(ctx)
+	case dnsdnscache.FieldLastHit:
+		return m.OldLastHit(ctx)
 	case dnsdnscache.FieldMiss:
 		return m.OldMiss(ctx)
+	case dnsdnscache.FieldLastMiss:
+		return m.OldLastMiss(ctx)
 	case dnsdnscache.FieldRequest:
 		return m.OldRequest(ctx)
+	case dnsdnscache.FieldLastRequest:
+		return m.OldLastRequest(ctx)
 	}
 	return nil, fmt.Errorf("unknown DnsDnsCache field %s", name)
 }
@@ -2002,6 +2239,13 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHit(v)
 		return nil
+	case dnsdnscache.FieldLastHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastHit(v)
+		return nil
 	case dnsdnscache.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -2009,12 +2253,26 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMiss(v)
 		return nil
+	case dnsdnscache.FieldLastMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastMiss(v)
+		return nil
 	case dnsdnscache.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
+		return nil
+	case dnsdnscache.FieldLastRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRequest(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache field %s", name)
@@ -2027,11 +2285,20 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	if m.addhit != nil {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
+	if m.addlast_hit != nil {
+		fields = append(fields, dnsdnscache.FieldLastHit)
+	}
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
+	if m.addlast_miss != nil {
+		fields = append(fields, dnsdnscache.FieldLastMiss)
+	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
+	}
+	if m.addlast_request != nil {
+		fields = append(fields, dnsdnscache.FieldLastRequest)
 	}
 	return fields
 }
@@ -2043,10 +2310,16 @@ func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case dnsdnscache.FieldHit:
 		return m.AddedHit()
+	case dnsdnscache.FieldLastHit:
+		return m.AddedLastHit()
 	case dnsdnscache.FieldMiss:
 		return m.AddedMiss()
+	case dnsdnscache.FieldLastMiss:
+		return m.AddedLastMiss()
 	case dnsdnscache.FieldRequest:
 		return m.AddedRequest()
+	case dnsdnscache.FieldLastRequest:
+		return m.AddedLastRequest()
 	}
 	return nil, false
 }
@@ -2063,6 +2336,13 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddHit(v)
 		return nil
+	case dnsdnscache.FieldLastHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastHit(v)
+		return nil
 	case dnsdnscache.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -2070,12 +2350,26 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddMiss(v)
 		return nil
+	case dnsdnscache.FieldLastMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastMiss(v)
+		return nil
 	case dnsdnscache.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequest(v)
+		return nil
+	case dnsdnscache.FieldLastRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRequest(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache numeric field %s", name)
@@ -2088,11 +2382,20 @@ func (m *DnsDnsCacheMutation) ClearedFields() []string {
 	if m.FieldCleared(dnsdnscache.FieldHit) {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
+	if m.FieldCleared(dnsdnscache.FieldLastHit) {
+		fields = append(fields, dnsdnscache.FieldLastHit)
+	}
 	if m.FieldCleared(dnsdnscache.FieldMiss) {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
+	if m.FieldCleared(dnsdnscache.FieldLastMiss) {
+		fields = append(fields, dnsdnscache.FieldLastMiss)
+	}
 	if m.FieldCleared(dnsdnscache.FieldRequest) {
 		fields = append(fields, dnsdnscache.FieldRequest)
+	}
+	if m.FieldCleared(dnsdnscache.FieldLastRequest) {
+		fields = append(fields, dnsdnscache.FieldLastRequest)
 	}
 	return fields
 }
@@ -2111,11 +2414,20 @@ func (m *DnsDnsCacheMutation) ClearField(name string) error {
 	case dnsdnscache.FieldHit:
 		m.ClearHit()
 		return nil
+	case dnsdnscache.FieldLastHit:
+		m.ClearLastHit()
+		return nil
 	case dnsdnscache.FieldMiss:
 		m.ClearMiss()
 		return nil
+	case dnsdnscache.FieldLastMiss:
+		m.ClearLastMiss()
+		return nil
 	case dnsdnscache.FieldRequest:
 		m.ClearRequest()
+		return nil
+	case dnsdnscache.FieldLastRequest:
+		m.ClearLastRequest()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache nullable field %s", name)
@@ -2140,11 +2452,20 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 	case dnsdnscache.FieldHit:
 		m.ResetHit()
 		return nil
+	case dnsdnscache.FieldLastHit:
+		m.ResetLastHit()
+		return nil
 	case dnsdnscache.FieldMiss:
 		m.ResetMiss()
 		return nil
+	case dnsdnscache.FieldLastMiss:
+		m.ResetLastMiss()
+		return nil
 	case dnsdnscache.FieldRequest:
 		m.ResetRequest()
+		return nil
+	case dnsdnscache.FieldLastRequest:
+		m.ResetLastRequest()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache field %s", name)
@@ -2227,23 +2548,29 @@ func (m *DnsDnsCacheMutation) ResetEdge(name string) error {
 // DnsDnsCacheTotalMutation represents an operation that mutates the DnsDnsCacheTotal nodes in the graph.
 type DnsDnsCacheTotalMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uint64
-	created_at     *time.Time
-	updated_at     *time.Time
-	hit            *int64
-	addhit         *int64
-	miss           *int64
-	addmiss        *int64
-	request        *int64
-	addrequest     *int64
-	clearedFields  map[string]struct{}
-	account        *uint64
-	clearedaccount bool
-	done           bool
-	oldValue       func(context.Context) (*DnsDnsCacheTotal, error)
-	predicates     []predicate.DnsDnsCacheTotal
+	op              Op
+	typ             string
+	id              *uint64
+	created_at      *time.Time
+	updated_at      *time.Time
+	hit             *int64
+	addhit          *int64
+	last_hit        *int64
+	addlast_hit     *int64
+	miss            *int64
+	addmiss         *int64
+	last_miss       *int64
+	addlast_miss    *int64
+	request         *int64
+	addrequest      *int64
+	last_request    *int64
+	addlast_request *int64
+	clearedFields   map[string]struct{}
+	account         *uint64
+	clearedaccount  bool
+	done            bool
+	oldValue        func(context.Context) (*DnsDnsCacheTotal, error)
+	predicates      []predicate.DnsDnsCacheTotal
 }
 
 var _ ent.Mutation = (*DnsDnsCacheTotalMutation)(nil)
@@ -2528,6 +2855,76 @@ func (m *DnsDnsCacheTotalMutation) ResetHit() {
 	delete(m.clearedFields, dnsdnscachetotal.FieldHit)
 }
 
+// SetLastHit sets the "last_hit" field.
+func (m *DnsDnsCacheTotalMutation) SetLastHit(i int64) {
+	m.last_hit = &i
+	m.addlast_hit = nil
+}
+
+// LastHit returns the value of the "last_hit" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) LastHit() (r int64, exists bool) {
+	v := m.last_hit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastHit returns the old "last_hit" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldLastHit(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastHit is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastHit requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastHit: %w", err)
+	}
+	return oldValue.LastHit, nil
+}
+
+// AddLastHit adds i to the "last_hit" field.
+func (m *DnsDnsCacheTotalMutation) AddLastHit(i int64) {
+	if m.addlast_hit != nil {
+		*m.addlast_hit += i
+	} else {
+		m.addlast_hit = &i
+	}
+}
+
+// AddedLastHit returns the value that was added to the "last_hit" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedLastHit() (r int64, exists bool) {
+	v := m.addlast_hit
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastHit clears the value of the "last_hit" field.
+func (m *DnsDnsCacheTotalMutation) ClearLastHit() {
+	m.last_hit = nil
+	m.addlast_hit = nil
+	m.clearedFields[dnsdnscachetotal.FieldLastHit] = struct{}{}
+}
+
+// LastHitCleared returns if the "last_hit" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) LastHitCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldLastHit]
+	return ok
+}
+
+// ResetLastHit resets all changes to the "last_hit" field.
+func (m *DnsDnsCacheTotalMutation) ResetLastHit() {
+	m.last_hit = nil
+	m.addlast_hit = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldLastHit)
+}
+
 // SetMiss sets the "miss" field.
 func (m *DnsDnsCacheTotalMutation) SetMiss(i int64) {
 	m.miss = &i
@@ -2596,6 +2993,76 @@ func (m *DnsDnsCacheTotalMutation) ResetMiss() {
 	m.miss = nil
 	m.addmiss = nil
 	delete(m.clearedFields, dnsdnscachetotal.FieldMiss)
+}
+
+// SetLastMiss sets the "last_miss" field.
+func (m *DnsDnsCacheTotalMutation) SetLastMiss(i int64) {
+	m.last_miss = &i
+	m.addlast_miss = nil
+}
+
+// LastMiss returns the value of the "last_miss" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) LastMiss() (r int64, exists bool) {
+	v := m.last_miss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastMiss returns the old "last_miss" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldLastMiss(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastMiss is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastMiss requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastMiss: %w", err)
+	}
+	return oldValue.LastMiss, nil
+}
+
+// AddLastMiss adds i to the "last_miss" field.
+func (m *DnsDnsCacheTotalMutation) AddLastMiss(i int64) {
+	if m.addlast_miss != nil {
+		*m.addlast_miss += i
+	} else {
+		m.addlast_miss = &i
+	}
+}
+
+// AddedLastMiss returns the value that was added to the "last_miss" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedLastMiss() (r int64, exists bool) {
+	v := m.addlast_miss
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastMiss clears the value of the "last_miss" field.
+func (m *DnsDnsCacheTotalMutation) ClearLastMiss() {
+	m.last_miss = nil
+	m.addlast_miss = nil
+	m.clearedFields[dnsdnscachetotal.FieldLastMiss] = struct{}{}
+}
+
+// LastMissCleared returns if the "last_miss" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) LastMissCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldLastMiss]
+	return ok
+}
+
+// ResetLastMiss resets all changes to the "last_miss" field.
+func (m *DnsDnsCacheTotalMutation) ResetLastMiss() {
+	m.last_miss = nil
+	m.addlast_miss = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldLastMiss)
 }
 
 // SetRequest sets the "request" field.
@@ -2668,6 +3135,76 @@ func (m *DnsDnsCacheTotalMutation) ResetRequest() {
 	delete(m.clearedFields, dnsdnscachetotal.FieldRequest)
 }
 
+// SetLastRequest sets the "last_request" field.
+func (m *DnsDnsCacheTotalMutation) SetLastRequest(i int64) {
+	m.last_request = &i
+	m.addlast_request = nil
+}
+
+// LastRequest returns the value of the "last_request" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) LastRequest() (r int64, exists bool) {
+	v := m.last_request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastRequest returns the old "last_request" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldLastRequest(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastRequest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastRequest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastRequest: %w", err)
+	}
+	return oldValue.LastRequest, nil
+}
+
+// AddLastRequest adds i to the "last_request" field.
+func (m *DnsDnsCacheTotalMutation) AddLastRequest(i int64) {
+	if m.addlast_request != nil {
+		*m.addlast_request += i
+	} else {
+		m.addlast_request = &i
+	}
+}
+
+// AddedLastRequest returns the value that was added to the "last_request" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedLastRequest() (r int64, exists bool) {
+	v := m.addlast_request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLastRequest clears the value of the "last_request" field.
+func (m *DnsDnsCacheTotalMutation) ClearLastRequest() {
+	m.last_request = nil
+	m.addlast_request = nil
+	m.clearedFields[dnsdnscachetotal.FieldLastRequest] = struct{}{}
+}
+
+// LastRequestCleared returns if the "last_request" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) LastRequestCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldLastRequest]
+	return ok
+}
+
+// ResetLastRequest resets all changes to the "last_request" field.
+func (m *DnsDnsCacheTotalMutation) ResetLastRequest() {
+	m.last_request = nil
+	m.addlast_request = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldLastRequest)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *DnsDnsCacheTotalMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -2729,7 +3266,7 @@ func (m *DnsDnsCacheTotalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheTotalMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
 	}
@@ -2742,11 +3279,20 @@ func (m *DnsDnsCacheTotalMutation) Fields() []string {
 	if m.hit != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHit)
 	}
+	if m.last_hit != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastHit)
+	}
 	if m.miss != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
+	if m.last_miss != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastMiss)
+	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
+	}
+	if m.last_request != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastRequest)
 	}
 	return fields
 }
@@ -2764,10 +3310,16 @@ func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
 		return m.AccountID()
 	case dnsdnscachetotal.FieldHit:
 		return m.Hit()
+	case dnsdnscachetotal.FieldLastHit:
+		return m.LastHit()
 	case dnsdnscachetotal.FieldMiss:
 		return m.Miss()
+	case dnsdnscachetotal.FieldLastMiss:
+		return m.LastMiss()
 	case dnsdnscachetotal.FieldRequest:
 		return m.Request()
+	case dnsdnscachetotal.FieldLastRequest:
+		return m.LastRequest()
 	}
 	return nil, false
 }
@@ -2785,10 +3337,16 @@ func (m *DnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (e
 		return m.OldAccountID(ctx)
 	case dnsdnscachetotal.FieldHit:
 		return m.OldHit(ctx)
+	case dnsdnscachetotal.FieldLastHit:
+		return m.OldLastHit(ctx)
 	case dnsdnscachetotal.FieldMiss:
 		return m.OldMiss(ctx)
+	case dnsdnscachetotal.FieldLastMiss:
+		return m.OldLastMiss(ctx)
 	case dnsdnscachetotal.FieldRequest:
 		return m.OldRequest(ctx)
+	case dnsdnscachetotal.FieldLastRequest:
+		return m.OldLastRequest(ctx)
 	}
 	return nil, fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
 }
@@ -2826,6 +3384,13 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetHit(v)
 		return nil
+	case dnsdnscachetotal.FieldLastHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastHit(v)
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -2833,12 +3398,26 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetMiss(v)
 		return nil
+	case dnsdnscachetotal.FieldLastMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastMiss(v)
+		return nil
 	case dnsdnscachetotal.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
+		return nil
+	case dnsdnscachetotal.FieldLastRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastRequest(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
@@ -2851,11 +3430,20 @@ func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
 	if m.addhit != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHit)
 	}
+	if m.addlast_hit != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastHit)
+	}
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
+	if m.addlast_miss != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastMiss)
+	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
+	}
+	if m.addlast_request != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastRequest)
 	}
 	return fields
 }
@@ -2867,10 +3455,16 @@ func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case dnsdnscachetotal.FieldHit:
 		return m.AddedHit()
+	case dnsdnscachetotal.FieldLastHit:
+		return m.AddedLastHit()
 	case dnsdnscachetotal.FieldMiss:
 		return m.AddedMiss()
+	case dnsdnscachetotal.FieldLastMiss:
+		return m.AddedLastMiss()
 	case dnsdnscachetotal.FieldRequest:
 		return m.AddedRequest()
+	case dnsdnscachetotal.FieldLastRequest:
+		return m.AddedLastRequest()
 	}
 	return nil, false
 }
@@ -2887,6 +3481,13 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddHit(v)
 		return nil
+	case dnsdnscachetotal.FieldLastHit:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastHit(v)
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -2894,12 +3495,26 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddMiss(v)
 		return nil
+	case dnsdnscachetotal.FieldLastMiss:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastMiss(v)
+		return nil
 	case dnsdnscachetotal.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequest(v)
+		return nil
+	case dnsdnscachetotal.FieldLastRequest:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastRequest(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal numeric field %s", name)
@@ -2912,11 +3527,20 @@ func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
 	if m.FieldCleared(dnsdnscachetotal.FieldHit) {
 		fields = append(fields, dnsdnscachetotal.FieldHit)
 	}
+	if m.FieldCleared(dnsdnscachetotal.FieldLastHit) {
+		fields = append(fields, dnsdnscachetotal.FieldLastHit)
+	}
 	if m.FieldCleared(dnsdnscachetotal.FieldMiss) {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
+	if m.FieldCleared(dnsdnscachetotal.FieldLastMiss) {
+		fields = append(fields, dnsdnscachetotal.FieldLastMiss)
+	}
 	if m.FieldCleared(dnsdnscachetotal.FieldRequest) {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
+	}
+	if m.FieldCleared(dnsdnscachetotal.FieldLastRequest) {
+		fields = append(fields, dnsdnscachetotal.FieldLastRequest)
 	}
 	return fields
 }
@@ -2935,11 +3559,20 @@ func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
 	case dnsdnscachetotal.FieldHit:
 		m.ClearHit()
 		return nil
+	case dnsdnscachetotal.FieldLastHit:
+		m.ClearLastHit()
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		m.ClearMiss()
 		return nil
+	case dnsdnscachetotal.FieldLastMiss:
+		m.ClearLastMiss()
+		return nil
 	case dnsdnscachetotal.FieldRequest:
 		m.ClearRequest()
+		return nil
+	case dnsdnscachetotal.FieldLastRequest:
+		m.ClearLastRequest()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
@@ -2961,11 +3594,20 @@ func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
 	case dnsdnscachetotal.FieldHit:
 		m.ResetHit()
 		return nil
+	case dnsdnscachetotal.FieldLastHit:
+		m.ResetLastHit()
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		m.ResetMiss()
 		return nil
+	case dnsdnscachetotal.FieldLastMiss:
+		m.ResetLastMiss()
+		return nil
 	case dnsdnscachetotal.FieldRequest:
 		m.ResetRequest()
+		return nil
+	case dnsdnscachetotal.FieldLastRequest:
+		m.ResetLastRequest()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)

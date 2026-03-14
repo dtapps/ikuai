@@ -55,6 +55,33 @@ func (_u *DnsDnsCacheTotalUpdate) ClearHit() *DnsDnsCacheTotalUpdate {
 	return _u
 }
 
+// SetLastHit sets the "last_hit" field.
+func (_u *DnsDnsCacheTotalUpdate) SetLastHit(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.ResetLastHit()
+	_u.mutation.SetLastHit(v)
+	return _u
+}
+
+// SetNillableLastHit sets the "last_hit" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdate) SetNillableLastHit(v *int64) *DnsDnsCacheTotalUpdate {
+	if v != nil {
+		_u.SetLastHit(*v)
+	}
+	return _u
+}
+
+// AddLastHit adds value to the "last_hit" field.
+func (_u *DnsDnsCacheTotalUpdate) AddLastHit(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.AddLastHit(v)
+	return _u
+}
+
+// ClearLastHit clears the value of the "last_hit" field.
+func (_u *DnsDnsCacheTotalUpdate) ClearLastHit() *DnsDnsCacheTotalUpdate {
+	_u.mutation.ClearLastHit()
+	return _u
+}
+
 // SetMiss sets the "miss" field.
 func (_u *DnsDnsCacheTotalUpdate) SetMiss(v int64) *DnsDnsCacheTotalUpdate {
 	_u.mutation.ResetMiss()
@@ -82,6 +109,33 @@ func (_u *DnsDnsCacheTotalUpdate) ClearMiss() *DnsDnsCacheTotalUpdate {
 	return _u
 }
 
+// SetLastMiss sets the "last_miss" field.
+func (_u *DnsDnsCacheTotalUpdate) SetLastMiss(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.ResetLastMiss()
+	_u.mutation.SetLastMiss(v)
+	return _u
+}
+
+// SetNillableLastMiss sets the "last_miss" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdate) SetNillableLastMiss(v *int64) *DnsDnsCacheTotalUpdate {
+	if v != nil {
+		_u.SetLastMiss(*v)
+	}
+	return _u
+}
+
+// AddLastMiss adds value to the "last_miss" field.
+func (_u *DnsDnsCacheTotalUpdate) AddLastMiss(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.AddLastMiss(v)
+	return _u
+}
+
+// ClearLastMiss clears the value of the "last_miss" field.
+func (_u *DnsDnsCacheTotalUpdate) ClearLastMiss() *DnsDnsCacheTotalUpdate {
+	_u.mutation.ClearLastMiss()
+	return _u
+}
+
 // SetRequest sets the "request" field.
 func (_u *DnsDnsCacheTotalUpdate) SetRequest(v int64) *DnsDnsCacheTotalUpdate {
 	_u.mutation.ResetRequest()
@@ -106,6 +160,33 @@ func (_u *DnsDnsCacheTotalUpdate) AddRequest(v int64) *DnsDnsCacheTotalUpdate {
 // ClearRequest clears the value of the "request" field.
 func (_u *DnsDnsCacheTotalUpdate) ClearRequest() *DnsDnsCacheTotalUpdate {
 	_u.mutation.ClearRequest()
+	return _u
+}
+
+// SetLastRequest sets the "last_request" field.
+func (_u *DnsDnsCacheTotalUpdate) SetLastRequest(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.ResetLastRequest()
+	_u.mutation.SetLastRequest(v)
+	return _u
+}
+
+// SetNillableLastRequest sets the "last_request" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdate) SetNillableLastRequest(v *int64) *DnsDnsCacheTotalUpdate {
+	if v != nil {
+		_u.SetLastRequest(*v)
+	}
+	return _u
+}
+
+// AddLastRequest adds value to the "last_request" field.
+func (_u *DnsDnsCacheTotalUpdate) AddLastRequest(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.AddLastRequest(v)
+	return _u
+}
+
+// ClearLastRequest clears the value of the "last_request" field.
+func (_u *DnsDnsCacheTotalUpdate) ClearLastRequest() *DnsDnsCacheTotalUpdate {
+	_u.mutation.ClearLastRequest()
 	return _u
 }
 
@@ -188,6 +269,15 @@ func (_u *DnsDnsCacheTotalUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.HitCleared() {
 		_spec.ClearField(dnsdnscachetotal.FieldHit, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.LastHit(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastHit, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastHit(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastHit, field.TypeInt64, value)
+	}
+	if _u.mutation.LastHitCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastHit, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.Miss(); ok {
 		_spec.SetField(dnsdnscachetotal.FieldMiss, field.TypeInt64, value)
 	}
@@ -197,6 +287,15 @@ func (_u *DnsDnsCacheTotalUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if _u.mutation.MissCleared() {
 		_spec.ClearField(dnsdnscachetotal.FieldMiss, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.LastMiss(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastMiss, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMiss(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastMiss, field.TypeInt64, value)
+	}
+	if _u.mutation.LastMissCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastMiss, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.Request(); ok {
 		_spec.SetField(dnsdnscachetotal.FieldRequest, field.TypeInt64, value)
 	}
@@ -205,6 +304,15 @@ func (_u *DnsDnsCacheTotalUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if _u.mutation.RequestCleared() {
 		_spec.ClearField(dnsdnscachetotal.FieldRequest, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.LastRequest(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastRequest, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastRequest(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastRequest, field.TypeInt64, value)
+	}
+	if _u.mutation.LastRequestCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastRequest, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -255,6 +363,33 @@ func (_u *DnsDnsCacheTotalUpdateOne) ClearHit() *DnsDnsCacheTotalUpdateOne {
 	return _u
 }
 
+// SetLastHit sets the "last_hit" field.
+func (_u *DnsDnsCacheTotalUpdateOne) SetLastHit(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ResetLastHit()
+	_u.mutation.SetLastHit(v)
+	return _u
+}
+
+// SetNillableLastHit sets the "last_hit" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdateOne) SetNillableLastHit(v *int64) *DnsDnsCacheTotalUpdateOne {
+	if v != nil {
+		_u.SetLastHit(*v)
+	}
+	return _u
+}
+
+// AddLastHit adds value to the "last_hit" field.
+func (_u *DnsDnsCacheTotalUpdateOne) AddLastHit(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.AddLastHit(v)
+	return _u
+}
+
+// ClearLastHit clears the value of the "last_hit" field.
+func (_u *DnsDnsCacheTotalUpdateOne) ClearLastHit() *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ClearLastHit()
+	return _u
+}
+
 // SetMiss sets the "miss" field.
 func (_u *DnsDnsCacheTotalUpdateOne) SetMiss(v int64) *DnsDnsCacheTotalUpdateOne {
 	_u.mutation.ResetMiss()
@@ -282,6 +417,33 @@ func (_u *DnsDnsCacheTotalUpdateOne) ClearMiss() *DnsDnsCacheTotalUpdateOne {
 	return _u
 }
 
+// SetLastMiss sets the "last_miss" field.
+func (_u *DnsDnsCacheTotalUpdateOne) SetLastMiss(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ResetLastMiss()
+	_u.mutation.SetLastMiss(v)
+	return _u
+}
+
+// SetNillableLastMiss sets the "last_miss" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdateOne) SetNillableLastMiss(v *int64) *DnsDnsCacheTotalUpdateOne {
+	if v != nil {
+		_u.SetLastMiss(*v)
+	}
+	return _u
+}
+
+// AddLastMiss adds value to the "last_miss" field.
+func (_u *DnsDnsCacheTotalUpdateOne) AddLastMiss(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.AddLastMiss(v)
+	return _u
+}
+
+// ClearLastMiss clears the value of the "last_miss" field.
+func (_u *DnsDnsCacheTotalUpdateOne) ClearLastMiss() *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ClearLastMiss()
+	return _u
+}
+
 // SetRequest sets the "request" field.
 func (_u *DnsDnsCacheTotalUpdateOne) SetRequest(v int64) *DnsDnsCacheTotalUpdateOne {
 	_u.mutation.ResetRequest()
@@ -306,6 +468,33 @@ func (_u *DnsDnsCacheTotalUpdateOne) AddRequest(v int64) *DnsDnsCacheTotalUpdate
 // ClearRequest clears the value of the "request" field.
 func (_u *DnsDnsCacheTotalUpdateOne) ClearRequest() *DnsDnsCacheTotalUpdateOne {
 	_u.mutation.ClearRequest()
+	return _u
+}
+
+// SetLastRequest sets the "last_request" field.
+func (_u *DnsDnsCacheTotalUpdateOne) SetLastRequest(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ResetLastRequest()
+	_u.mutation.SetLastRequest(v)
+	return _u
+}
+
+// SetNillableLastRequest sets the "last_request" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdateOne) SetNillableLastRequest(v *int64) *DnsDnsCacheTotalUpdateOne {
+	if v != nil {
+		_u.SetLastRequest(*v)
+	}
+	return _u
+}
+
+// AddLastRequest adds value to the "last_request" field.
+func (_u *DnsDnsCacheTotalUpdateOne) AddLastRequest(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.AddLastRequest(v)
+	return _u
+}
+
+// ClearLastRequest clears the value of the "last_request" field.
+func (_u *DnsDnsCacheTotalUpdateOne) ClearLastRequest() *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ClearLastRequest()
 	return _u
 }
 
@@ -418,6 +607,15 @@ func (_u *DnsDnsCacheTotalUpdateOne) sqlSave(ctx context.Context) (_node *DnsDns
 	if _u.mutation.HitCleared() {
 		_spec.ClearField(dnsdnscachetotal.FieldHit, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.LastHit(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastHit, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastHit(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastHit, field.TypeInt64, value)
+	}
+	if _u.mutation.LastHitCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastHit, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.Miss(); ok {
 		_spec.SetField(dnsdnscachetotal.FieldMiss, field.TypeInt64, value)
 	}
@@ -427,6 +625,15 @@ func (_u *DnsDnsCacheTotalUpdateOne) sqlSave(ctx context.Context) (_node *DnsDns
 	if _u.mutation.MissCleared() {
 		_spec.ClearField(dnsdnscachetotal.FieldMiss, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.LastMiss(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastMiss, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMiss(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastMiss, field.TypeInt64, value)
+	}
+	if _u.mutation.LastMissCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastMiss, field.TypeInt64)
+	}
 	if value, ok := _u.mutation.Request(); ok {
 		_spec.SetField(dnsdnscachetotal.FieldRequest, field.TypeInt64, value)
 	}
@@ -435,6 +642,15 @@ func (_u *DnsDnsCacheTotalUpdateOne) sqlSave(ctx context.Context) (_node *DnsDns
 	}
 	if _u.mutation.RequestCleared() {
 		_spec.ClearField(dnsdnscachetotal.FieldRequest, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.LastRequest(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastRequest, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastRequest(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastRequest, field.TypeInt64, value)
+	}
+	if _u.mutation.LastRequestCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastRequest, field.TypeInt64)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &DnsDnsCacheTotal{config: _u.config}

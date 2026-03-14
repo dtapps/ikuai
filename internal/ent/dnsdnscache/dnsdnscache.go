@@ -24,10 +24,16 @@ const (
 	FieldDate = "date"
 	// FieldHit holds the string denoting the hit field in the database.
 	FieldHit = "hit"
+	// FieldLastHit holds the string denoting the last_hit field in the database.
+	FieldLastHit = "last_hit"
 	// FieldMiss holds the string denoting the miss field in the database.
 	FieldMiss = "miss"
+	// FieldLastMiss holds the string denoting the last_miss field in the database.
+	FieldLastMiss = "last_miss"
 	// FieldRequest holds the string denoting the request field in the database.
 	FieldRequest = "request"
+	// FieldLastRequest holds the string denoting the last_request field in the database.
+	FieldLastRequest = "last_request"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the dnsdnscache in the database.
@@ -49,8 +55,11 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldHit,
+	FieldLastHit,
 	FieldMiss,
+	FieldLastMiss,
 	FieldRequest,
+	FieldLastRequest,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -74,10 +83,16 @@ var (
 	AccountIDValidator func(uint64) error
 	// DefaultHit holds the default value on creation for the "hit" field.
 	DefaultHit int64
+	// DefaultLastHit holds the default value on creation for the "last_hit" field.
+	DefaultLastHit int64
 	// DefaultMiss holds the default value on creation for the "miss" field.
 	DefaultMiss int64
+	// DefaultLastMiss holds the default value on creation for the "last_miss" field.
+	DefaultLastMiss int64
 	// DefaultRequest holds the default value on creation for the "request" field.
 	DefaultRequest int64
+	// DefaultLastRequest holds the default value on creation for the "last_request" field.
+	DefaultLastRequest int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -115,14 +130,29 @@ func ByHit(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHit, opts...).ToFunc()
 }
 
+// ByLastHit orders the results by the last_hit field.
+func ByLastHit(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastHit, opts...).ToFunc()
+}
+
 // ByMiss orders the results by the miss field.
 func ByMiss(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMiss, opts...).ToFunc()
 }
 
+// ByLastMiss orders the results by the last_miss field.
+func ByLastMiss(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastMiss, opts...).ToFunc()
+}
+
 // ByRequest orders the results by the request field.
 func ByRequest(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequest, opts...).ToFunc()
+}
+
+// ByLastRequest orders the results by the last_request field.
+func ByLastRequest(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastRequest, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

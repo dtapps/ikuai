@@ -75,14 +75,29 @@ func Hit(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldHit, v))
 }
 
+// LastHit applies equality check predicate on the "last_hit" field. It's identical to LastHitEQ.
+func LastHit(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastHit, v))
+}
+
 // Miss applies equality check predicate on the "miss" field. It's identical to MissEQ.
 func Miss(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMiss, v))
 }
 
+// LastMiss applies equality check predicate on the "last_miss" field. It's identical to LastMissEQ.
+func LastMiss(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastMiss, v))
+}
+
 // Request applies equality check predicate on the "request" field. It's identical to RequestEQ.
 func Request(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequest, v))
+}
+
+// LastRequest applies equality check predicate on the "last_request" field. It's identical to LastRequestEQ.
+func LastRequest(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastRequest, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -235,6 +250,56 @@ func HitNotNil() predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldHit))
 }
 
+// LastHitEQ applies the EQ predicate on the "last_hit" field.
+func LastHitEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastHit, v))
+}
+
+// LastHitNEQ applies the NEQ predicate on the "last_hit" field.
+func LastHitNEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldLastHit, v))
+}
+
+// LastHitIn applies the In predicate on the "last_hit" field.
+func LastHitIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldLastHit, vs...))
+}
+
+// LastHitNotIn applies the NotIn predicate on the "last_hit" field.
+func LastHitNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldLastHit, vs...))
+}
+
+// LastHitGT applies the GT predicate on the "last_hit" field.
+func LastHitGT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldLastHit, v))
+}
+
+// LastHitGTE applies the GTE predicate on the "last_hit" field.
+func LastHitGTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldLastHit, v))
+}
+
+// LastHitLT applies the LT predicate on the "last_hit" field.
+func LastHitLT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldLastHit, v))
+}
+
+// LastHitLTE applies the LTE predicate on the "last_hit" field.
+func LastHitLTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldLastHit, v))
+}
+
+// LastHitIsNil applies the IsNil predicate on the "last_hit" field.
+func LastHitIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldLastHit))
+}
+
+// LastHitNotNil applies the NotNil predicate on the "last_hit" field.
+func LastHitNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldLastHit))
+}
+
 // MissEQ applies the EQ predicate on the "miss" field.
 func MissEQ(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMiss, v))
@@ -285,6 +350,56 @@ func MissNotNil() predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldMiss))
 }
 
+// LastMissEQ applies the EQ predicate on the "last_miss" field.
+func LastMissEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastMiss, v))
+}
+
+// LastMissNEQ applies the NEQ predicate on the "last_miss" field.
+func LastMissNEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldLastMiss, v))
+}
+
+// LastMissIn applies the In predicate on the "last_miss" field.
+func LastMissIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldLastMiss, vs...))
+}
+
+// LastMissNotIn applies the NotIn predicate on the "last_miss" field.
+func LastMissNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldLastMiss, vs...))
+}
+
+// LastMissGT applies the GT predicate on the "last_miss" field.
+func LastMissGT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldLastMiss, v))
+}
+
+// LastMissGTE applies the GTE predicate on the "last_miss" field.
+func LastMissGTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldLastMiss, v))
+}
+
+// LastMissLT applies the LT predicate on the "last_miss" field.
+func LastMissLT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldLastMiss, v))
+}
+
+// LastMissLTE applies the LTE predicate on the "last_miss" field.
+func LastMissLTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldLastMiss, v))
+}
+
+// LastMissIsNil applies the IsNil predicate on the "last_miss" field.
+func LastMissIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldLastMiss))
+}
+
+// LastMissNotNil applies the NotNil predicate on the "last_miss" field.
+func LastMissNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldLastMiss))
+}
+
 // RequestEQ applies the EQ predicate on the "request" field.
 func RequestEQ(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequest, v))
@@ -333,6 +448,56 @@ func RequestIsNil() predicate.DnsDnsCacheTotal {
 // RequestNotNil applies the NotNil predicate on the "request" field.
 func RequestNotNil() predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldRequest))
+}
+
+// LastRequestEQ applies the EQ predicate on the "last_request" field.
+func LastRequestEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastRequest, v))
+}
+
+// LastRequestNEQ applies the NEQ predicate on the "last_request" field.
+func LastRequestNEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldLastRequest, v))
+}
+
+// LastRequestIn applies the In predicate on the "last_request" field.
+func LastRequestIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldLastRequest, vs...))
+}
+
+// LastRequestNotIn applies the NotIn predicate on the "last_request" field.
+func LastRequestNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldLastRequest, vs...))
+}
+
+// LastRequestGT applies the GT predicate on the "last_request" field.
+func LastRequestGT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldLastRequest, v))
+}
+
+// LastRequestGTE applies the GTE predicate on the "last_request" field.
+func LastRequestGTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldLastRequest, v))
+}
+
+// LastRequestLT applies the LT predicate on the "last_request" field.
+func LastRequestLT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldLastRequest, v))
+}
+
+// LastRequestLTE applies the LTE predicate on the "last_request" field.
+func LastRequestLTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldLastRequest, v))
+}
+
+// LastRequestIsNil applies the IsNil predicate on the "last_request" field.
+func LastRequestIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldLastRequest))
+}
+
+// LastRequestNotNil applies the NotNil predicate on the "last_request" field.
+func LastRequestNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldLastRequest))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

@@ -922,6 +922,10 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 		if date == "" || date == "0" {
 			// 需要记录到 DnsDnsCacheTotal
 
+			currHit := item.Hit
+			currMiss := item.Miss
+			currRequest := item.Request
+
 			// 查询
 			first, err := account.QueryDNSDNSCacheTotals().
 				First(ctx)
@@ -932,22 +936,83 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				// 创建
 				err = global.GvaEntDb.DnsDnsCacheTotal.Create().
 					SetAccountID(account.ID).
-					SetHit(item.Hit).
-					SetMiss(item.Miss).
-					SetRequest(item.Request).
+					SetHit(currHit).
+					SetLastHit(currHit).
+					SetMiss(currMiss).
+					SetLastMiss(currMiss).
+					SetRequest(currRequest).
+					SetLastRequest(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
 				}
 			} else {
+
+				// 计算增量
+				deltaHit := int64(0)
+				if currHit < first.LastHit {
+					// 检测到重置（重启/内存回收/跨天）
+					deltaHit = currHit
+					slog.DebugContext(ctx,
+						"检测到统计重置",
+						slog.String("table", "RecordDNSCache"),
+						slog.Int64("currHit", currHit),
+						slog.Int64("deltaHit", deltaHit),
+					)
+				} else {
+					// 正常增量
+					deltaHit = currHit - first.LastHit
+				}
+				newHit := first.Hit + deltaHit
+
+				deltaMiss := int64(0)
+				if currMiss < first.LastMiss {
+					// 检测到重置（重启/内存回收/跨天）
+					deltaMiss = currMiss
+					slog.DebugContext(ctx,
+						"检测到统计重置",
+						slog.String("table", "RecordDNSCache"),
+						slog.Int64("currMiss", currMiss),
+						slog.Int64("deltaMiss", deltaMiss),
+					)
+				} else {
+					// 正常增量
+					deltaMiss = currMiss - first.LastMiss
+				}
+				newMiss := first.Miss + deltaMiss
+
+				deltaRequest := int64(0)
+				if currRequest < first.LastRequest {
+					// 检测到重置（重启/内存回收/跨天）
+					deltaRequest = currRequest
+					slog.DebugContext(ctx,
+						"检测到统计重置",
+						slog.String("table", "RecordDNSCache"),
+						slog.Int64("currRequest", currRequest),
+						slog.Int64("deltaRequest", deltaRequest),
+					)
+				} else {
+					// 正常增量
+					deltaRequest = currRequest - first.LastRequest
+				}
+				newRequest := first.Request + deltaRequest
+
 				// 更新
-				if cmp.Compare(first.Hit, item.Hit) == 0 && cmp.Compare(first.Miss, item.Miss) == 0 && cmp.Compare(first.Request, item.Request) == 0 {
+				if cmp.Compare(first.Hit, newHit) == 0 &&
+					cmp.Compare(first.LastHit, currHit) == 0 &&
+					cmp.Compare(first.Miss, newMiss) == 0 &&
+					cmp.Compare(first.LastMiss, currMiss) == 0 &&
+					cmp.Compare(first.Request, newRequest) == 0 &&
+					cmp.Compare(first.LastRequest, currRequest) == 0 {
 					continue
 				}
 				err = global.GvaEntDb.DnsDnsCacheTotal.UpdateOne(first).
-					SetHit(item.Hit).
-					SetMiss(item.Miss).
-					SetRequest(item.Request).
+					SetHit(newHit).
+					SetLastHit(currHit).
+					SetMiss(newMiss).
+					SetLastMiss(currMiss).
+					SetRequest(newRequest).
+					SetLastRequest(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
@@ -958,6 +1023,9 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 			// 其他的记录到 DnsDnsCache
 
 			dateTime := gotime.SetCurrentParse(date).Time
+			currHit := item.Hit
+			currMiss := item.Miss
+			currRequest := item.Request
 
 			// 查询
 			first, err := account.QueryDNSDNSCaches().
@@ -971,22 +1039,86 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				err = global.GvaEntDb.DnsDnsCache.Create().
 					SetAccountID(account.ID).
 					SetDate(dateTime).
-					SetHit(item.Hit).
-					SetMiss(item.Miss).
-					SetRequest(item.Request).
+					SetHit(currHit).
+					SetLastHit(currHit).
+					SetMiss(currMiss).
+					SetLastMiss(currMiss).
+					SetRequest(currRequest).
+					SetLastRequest(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
 				}
 			} else {
+
+				// 计算增量
+				deltaHit := int64(0)
+				if currHit < first.LastHit {
+					// 检测到重置（重启/内存回收/跨天）
+					deltaHit = currHit
+					slog.DebugContext(ctx,
+						"检测到统计重置",
+						slog.String("table", "RecordDNSCache"),
+						slog.Time("dateTime", dateTime),
+						slog.Int64("currHit", currHit),
+						slog.Int64("deltaHit", deltaHit),
+					)
+				} else {
+					// 正常增量
+					deltaHit = currHit - first.LastHit
+				}
+				newHit := first.Hit + deltaHit
+
+				deltaMiss := int64(0)
+				if currMiss < first.LastMiss {
+					// 检测到重置（重启/内存回收/跨天）
+					deltaMiss = currMiss
+					slog.DebugContext(ctx,
+						"检测到统计重置",
+						slog.String("table", "RecordDNSCache"),
+						slog.Time("dateTime", dateTime),
+						slog.Int64("currMiss", currMiss),
+						slog.Int64("deltaMiss", deltaMiss),
+					)
+				} else {
+					// 正常增量
+					deltaMiss = currMiss - first.LastMiss
+				}
+				newMiss := first.Miss + deltaMiss
+
+				deltaRequest := int64(0)
+				if currRequest < first.LastRequest {
+					// 检测到重置（重启/内存回收/跨天）
+					deltaRequest = currRequest
+					slog.DebugContext(ctx,
+						"检测到统计重置",
+						slog.String("table", "RecordDNSCache"),
+						slog.Time("dateTime", dateTime),
+						slog.Int64("currRequest", currRequest),
+						slog.Int64("deltaRequest", deltaRequest),
+					)
+				} else {
+					// 正常增量
+					deltaRequest = currRequest - first.LastRequest
+				}
+				newRequest := first.Request + deltaRequest
+
 				// 更新
-				if cmp.Compare(first.Hit, item.Hit) == 0 && cmp.Compare(first.Miss, item.Miss) == 0 && cmp.Compare(first.Request, item.Request) == 0 {
+				if cmp.Compare(first.Hit, newHit) == 0 &&
+					cmp.Compare(first.LastHit, currHit) == 0 &&
+					cmp.Compare(first.Miss, newMiss) == 0 &&
+					cmp.Compare(first.LastMiss, currMiss) == 0 &&
+					cmp.Compare(first.Request, newRequest) == 0 &&
+					cmp.Compare(first.LastRequest, currRequest) == 0 {
 					continue
 				}
 				err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
-					SetHit(item.Hit).
-					SetMiss(item.Miss).
-					SetRequest(item.Request).
+					SetHit(newHit).
+					SetLastHit(currHit).
+					SetMiss(newMiss).
+					SetLastMiss(currMiss).
+					SetRequest(newRequest).
+					SetLastRequest(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err

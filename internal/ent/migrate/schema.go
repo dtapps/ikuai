@@ -33,8 +33,11 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期"},
 		{Name: "hit", Type: field.TypeInt64, Nullable: true, Comment: "命中缓存", Default: 0},
+		{Name: "last_hit", Type: field.TypeInt64, Nullable: true, Comment: "最新命中缓存", Default: 0},
 		{Name: "miss", Type: field.TypeInt64, Nullable: true, Comment: "未命中缓存", Default: 0},
+		{Name: "last_miss", Type: field.TypeInt64, Nullable: true, Comment: "最新未命中缓存", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Nullable: true, Comment: "请求次数", Default: 0},
+		{Name: "last_request", Type: field.TypeInt64, Nullable: true, Comment: "最新请求次数", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// DNSDNSCacheTable holds the schema information for the "dns_dns_cache" table.
@@ -46,7 +49,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_account_dns_dns_caches",
-				Columns:    []*schema.Column{DNSDNSCacheColumns[7]},
+				Columns:    []*schema.Column{DNSDNSCacheColumns[10]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -58,8 +61,11 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "hit", Type: field.TypeInt64, Nullable: true, Comment: "命中缓存", Default: 0},
+		{Name: "last_hit", Type: field.TypeInt64, Nullable: true, Comment: "最新命中缓存", Default: 0},
 		{Name: "miss", Type: field.TypeInt64, Nullable: true, Comment: "未命中缓存", Default: 0},
+		{Name: "last_miss", Type: field.TypeInt64, Nullable: true, Comment: "最新未命中缓存", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Nullable: true, Comment: "请求次数", Default: 0},
+		{Name: "last_request", Type: field.TypeInt64, Nullable: true, Comment: "最新请求次数", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// DNSDNSCacheTotalTable holds the schema information for the "dns_dns_cache_total" table.
@@ -71,7 +77,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_total_account_dns_dns_cache_totals",
-				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[6]},
+				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

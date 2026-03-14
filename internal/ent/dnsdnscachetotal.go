@@ -27,10 +27,16 @@ type DnsDnsCacheTotal struct {
 	AccountID uint64 `json:"account_id,omitempty"`
 	// 命中缓存
 	Hit int64 `json:"hit,omitempty"`
+	// 最新命中缓存
+	LastHit int64 `json:"last_hit,omitempty"`
 	// 未命中缓存
 	Miss int64 `json:"miss,omitempty"`
+	// 最新未命中缓存
+	LastMiss int64 `json:"last_miss,omitempty"`
 	// 请求次数
 	Request int64 `json:"request,omitempty"`
+	// 最新请求次数
+	LastRequest int64 `json:"last_request,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the DnsDnsCacheTotalQuery when eager-loading is set.
 	Edges        DnsDnsCacheTotalEdges `json:"edges"`
@@ -62,7 +68,7 @@ func (*DnsDnsCacheTotal) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case dnsdnscachetotal.FieldID, dnsdnscachetotal.FieldAccountID, dnsdnscachetotal.FieldHit, dnsdnscachetotal.FieldMiss, dnsdnscachetotal.FieldRequest:
+		case dnsdnscachetotal.FieldID, dnsdnscachetotal.FieldAccountID, dnsdnscachetotal.FieldHit, dnsdnscachetotal.FieldLastHit, dnsdnscachetotal.FieldMiss, dnsdnscachetotal.FieldLastMiss, dnsdnscachetotal.FieldRequest, dnsdnscachetotal.FieldLastRequest:
 			values[i] = new(sql.NullInt64)
 		case dnsdnscachetotal.FieldCreatedAt, dnsdnscachetotal.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -111,17 +117,35 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Hit = value.Int64
 			}
+		case dnsdnscachetotal.FieldLastHit:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_hit", values[i])
+			} else if value.Valid {
+				_m.LastHit = value.Int64
+			}
 		case dnsdnscachetotal.FieldMiss:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field miss", values[i])
 			} else if value.Valid {
 				_m.Miss = value.Int64
 			}
+		case dnsdnscachetotal.FieldLastMiss:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_miss", values[i])
+			} else if value.Valid {
+				_m.LastMiss = value.Int64
+			}
 		case dnsdnscachetotal.FieldRequest:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field request", values[i])
 			} else if value.Valid {
 				_m.Request = value.Int64
+			}
+		case dnsdnscachetotal.FieldLastRequest:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_request", values[i])
+			} else if value.Valid {
+				_m.LastRequest = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -176,11 +200,20 @@ func (_m *DnsDnsCacheTotal) String() string {
 	builder.WriteString("hit=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Hit))
 	builder.WriteString(", ")
+	builder.WriteString("last_hit=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastHit))
+	builder.WriteString(", ")
 	builder.WriteString("miss=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Miss))
 	builder.WriteString(", ")
+	builder.WriteString("last_miss=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastMiss))
+	builder.WriteString(", ")
 	builder.WriteString("request=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Request))
+	builder.WriteString(", ")
+	builder.WriteString("last_request=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastRequest))
 	builder.WriteByte(')')
 	return builder.String()
 }

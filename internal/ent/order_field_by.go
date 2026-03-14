@@ -318,6 +318,31 @@ func (q *DnsDnsCacheQuery) OrderByHitAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldHit))
 }
 
+// OrderByLastHitDesc 按字段 last_hit 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByLastHitDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByLastHitDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldLastHit))
+}
+
+// OrderByLastHitAsc 按字段 last_hit 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByLastHitAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByLastHitAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldLastHit))
+}
+
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -343,6 +368,31 @@ func (q *DnsDnsCacheQuery) OrderByMissAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldMiss))
 }
 
+// OrderByLastMissDesc 按字段 last_miss 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByLastMissDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByLastMissDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldLastMiss))
+}
+
+// OrderByLastMissAsc 按字段 last_miss 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByLastMissAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByLastMissAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldLastMiss))
+}
+
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -366,6 +416,31 @@ func (q *DnsDnsCacheQuery) OrderByRequestDesc() *DnsDnsCacheQuery {
 //	    All(ctx)
 func (q *DnsDnsCacheQuery) OrderByRequestAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldRequest))
+}
+
+// OrderByLastRequestDesc 按字段 last_request 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByLastRequestDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByLastRequestDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldLastRequest))
+}
+
+// OrderByLastRequestAsc 按字段 last_request 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByLastRequestAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByLastRequestAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldLastRequest))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -468,6 +543,31 @@ func (q *DnsDnsCacheTotalQuery) OrderByHitAsc() *DnsDnsCacheTotalQuery {
 	return q.Order(Asc(dnsdnscachetotal.FieldHit))
 }
 
+// OrderByLastHitDesc 按字段 last_hit 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByLastHitDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByLastHitDesc() *DnsDnsCacheTotalQuery {
+	return q.Order(Desc(dnsdnscachetotal.FieldLastHit))
+}
+
+// OrderByLastHitAsc 按字段 last_hit 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByLastHitAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByLastHitAsc() *DnsDnsCacheTotalQuery {
+	return q.Order(Asc(dnsdnscachetotal.FieldLastHit))
+}
+
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -493,6 +593,31 @@ func (q *DnsDnsCacheTotalQuery) OrderByMissAsc() *DnsDnsCacheTotalQuery {
 	return q.Order(Asc(dnsdnscachetotal.FieldMiss))
 }
 
+// OrderByLastMissDesc 按字段 last_miss 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByLastMissDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByLastMissDesc() *DnsDnsCacheTotalQuery {
+	return q.Order(Desc(dnsdnscachetotal.FieldLastMiss))
+}
+
+// OrderByLastMissAsc 按字段 last_miss 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByLastMissAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByLastMissAsc() *DnsDnsCacheTotalQuery {
+	return q.Order(Asc(dnsdnscachetotal.FieldLastMiss))
+}
+
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -516,6 +641,31 @@ func (q *DnsDnsCacheTotalQuery) OrderByRequestDesc() *DnsDnsCacheTotalQuery {
 //	    All(ctx)
 func (q *DnsDnsCacheTotalQuery) OrderByRequestAsc() *DnsDnsCacheTotalQuery {
 	return q.Order(Asc(dnsdnscachetotal.FieldRequest))
+}
+
+// OrderByLastRequestDesc 按字段 last_request 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByLastRequestDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByLastRequestDesc() *DnsDnsCacheTotalQuery {
+	return q.Order(Desc(dnsdnscachetotal.FieldLastRequest))
+}
+
+// OrderByLastRequestAsc 按字段 last_request 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCacheTotal.Query().
+//	    OrderByLastRequestAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheTotalQuery) OrderByLastRequestAsc() *DnsDnsCacheTotalQuery {
+	return q.Order(Asc(dnsdnscachetotal.FieldLastRequest))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
