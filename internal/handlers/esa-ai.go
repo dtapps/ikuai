@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"ikuai/internal/helper/sys_env"
 	"ikuai/internal/types"
 	"log/slog"
@@ -19,6 +20,11 @@ func Captcha(c *gin.Context) {
 		slog.String("verifyCode", verifyCode),
 		slog.String("verifyParam", verifyParam),
 	)
+	fmt.Println("=== Captcha 请求头列表 ===")
+	for k, v := range c.Request.Header {
+		fmt.Printf("%s: %v\n", k, v)
+	}
+	fmt.Println("================")
 
 	if verifyParam != "" {
 		c.JSON(http.StatusOK, types.APIResponse{
@@ -44,6 +50,11 @@ func Verify(c *gin.Context) {
 		slog.String("verifyCode", verifyCode),
 		slog.String("verifyParam", verifyParam),
 	)
+	fmt.Println("=== Verify 请求头列表 ===")
+	for k, v := range c.Request.Header {
+		fmt.Printf("%s: %v\n", k, v)
+	}
+	fmt.Println("================")
 
 	if !sys_env.GvaEnv.DEBUG {
 		// 非调试模式，只看 T001
