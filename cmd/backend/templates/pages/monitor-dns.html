@@ -32,7 +32,7 @@
 
     {{/* 多账号切换栏 */}}
     {{if gt (len $accounts) 1}}
-    <div class="flex items-center gap-2 mb-10 overflow-x-auto pb-2 no-scrollbar">
+    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/dns?account_id=0" hx-target="#main-content" hx-select="#dns-content"
             hx-swap="innerHTML"
@@ -51,7 +51,9 @@
                     bg-slate-700 border-slate-600 text-white shadow-lg
                 {{else}} 
                     bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
-                {{end}}">
+                {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
+            data-tip="{{.Username}}">
+
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -127,17 +129,25 @@
                         <span
                             class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
                         <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
-                            {{.UpdatedAt | diffForHumans}}
+                            <span class="tooltip" data-tip="{{.UpdatedAt | formatTimeOrNil}}">
+                                {{.UpdatedAt | diffForHumans}}
+                            </span>
                         </span>
                     </td>
                     <td class="p-4 text-right font-mono text-white">
-                        {{ .Request | formatNumber }}
+                        <span class="tooltip" data-tip="{{.Request}}">
+                            {{ .Request | formatNumber }}
+                        </span>
                     </td>
                     <td class="p-4 text-right font-mono text-emerald-500">
-                        {{ .Hit | formatNumber }}
+                        <span class="tooltip" data-tip="{{.Hit}}">
+                            {{ .Hit | formatNumber }}
+                        </span>
                     </td>
                     <td class="p-4 text-right font-mono text-amber-500">
-                        {{ .Miss | formatNumber }}
+                        <span class="tooltip" data-tip="{{.Miss}}">
+                            {{ .Miss | formatNumber }}
+                        </span>
                     </td>
                 </tr>
                 {{ else }}

@@ -1,11 +1,8 @@
 /* 使用 tailwindcss 插件，版本为 4.1.18 */
 /* 使用 daisyui 插件，版本为 5.5.14 */
-/* 使用 select2 插件，版本为 4.0.13 */
-/* 使用 select2-tailwindcss-v4-theme 插件，版本为 1.2.1 */
-/* 使用 jquery 插件，版本为 3.7.1 */
 /* 使用 tailwindcss-icons 插件，版本为 1.9.0*/
-/* 使用 lucide 插件，版本为 1.2.82 */
-/* 使用 echarts 插件，版本为 6.0.0 */
+/* 使用 htmx.org 插件，版本为 2.0.8 */
+/* 使用 idiomorph 插件，版本为 0.7.4 */
 
 @import "tailwindcss";
 
@@ -23,5 +20,13 @@
 @plugin "@egoist/tailwindcss-icons";
 
 @layer components {
-  
+  .tooltip {
+    position: relative;
+    z-index: 50;
+  }
+
+  .tooltip::before,
+  .tooltip::after {
+    z-index: 9999;
+  }
 }
