@@ -99,14 +99,15 @@
             credentials: 'include'
           });
           console.log("captcha 请求状态:", captchaResponse.status);
-          console.log("captcha 所有响应头:", [...captchaResponse.headers.entries()]);
+          console.log("captcha 所有响应头:",);
+          console.log(JSON.stringify(Object.fromEntries(captchaResponse.headers.entries()), null, 2));
 
           const verifyResponse = await fetch('/captcha/verify', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'captcha-verify-param': captchaVerifyParam,
-              'captcha-verify-code': captchaResponse.headers.get('x-captcha-verify-code')??'',
+              'captcha-verify-code': captchaResponse.headers.get('x-captcha-verify-code') ?? '',
             },
             body: JSON.stringify({
               "timestamp": new Date().getTime(),
@@ -114,11 +115,12 @@
             credentials: 'include'
           });
           console.log("verify 请求状态:", verifyResponse.status);
-          console.log("verify 所有响应头:", [...verifyResponse.headers.entries()]);
-          
+          console.log("verify 所有响应头:",);
+          console.log(JSON.stringify(Object.fromEntries(captchaResponse.headers.entries()), null, 2));
+
           if (verifyResponse.ok) {
-           window.location.reload();
-              return;
+            window.location.reload();
+            return;
           }
 
           if (captcha) {

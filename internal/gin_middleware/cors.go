@@ -27,11 +27,14 @@ func CORSMiddleware(logger *slog.Logger) gin.HandlerFunc {
 			"Authorization",        // 支持 Authorization 头部
 			"Cookie",               // 支持 Cookie
 			"mcp-protocol-version", // 支持 MCP 协议版本头
+			"Captcha-Verify-Param", // ESA AI 验证码
 		},
 		ExposeHeaders: []string{
-			"X-Auth-Method",  // 暴露给客户端的头部
-			"X-RBAC-Checked", // 暴露给客户端的头部
-			"X-Request-ID",   // 暴露给客户端的头部
+			"X-Auth-Method",           // 暴露给客户端的头部
+			"X-RBAC-Checked",          // 暴露给客户端的头部
+			"X-Request-ID",            // 暴露给客户端的头部
+			"X-Captcha-Verify-Code",   // ESA AI 验证码
+			"X-Captcha-Verify-Result", // ESA AI 验证码
 		},
 		AllowCredentials: true,  // 允许发送凭据（如 Cookie 和 Authorization）
 		MaxAge:           86400, // 可选：设置预检请求的缓存时间
