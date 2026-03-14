@@ -5,6 +5,7 @@ import (
 	"ikuai/internal/core"
 	"ikuai/internal/ent_log"
 	"ikuai/internal/global"
+	"ikuai/internal/handlers"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -118,5 +119,6 @@ func InitEntHttpLog(logger *slog.Logger) {
 
 		// 注入
 		core.InjectHttpTransport(global.GvaHttpLog)
+		handlers.InjectHttpTransport(global.GvaHttpLog)
 	})
 }

@@ -8,6 +8,7 @@ import (
 	_ "ikuai/internal/ent/runtime"
 	"ikuai/internal/ent_log"
 	"ikuai/internal/global"
+	"ikuai/internal/handlers"
 	"ikuai/internal/helper/ent_slog"
 	"ikuai/internal/helper/sys_env"
 	"log/slog"
@@ -80,6 +81,7 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 
 		// 注入
 		core.InjectDb(global.GvaEntDb)
+		handlers.InjectDb(global.GvaEntDb)
 
 		logger.InfoContext(ctx, "Ent 服务启动成功")
 
@@ -156,6 +158,7 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 
 		// 注入
 		core.InjectLogDb(global.GvaEntLogDb)
+		handlers.InjectLogDb(global.GvaEntLogDb)
 
 		logger.InfoContext(ctx, "Ent Log 服务启动成功")
 
