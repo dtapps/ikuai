@@ -71,7 +71,7 @@ func (SmartDnsDnsQuery) Fields() []ent.Field {
 // Edges of the SmartDnsDnsQuery.
 func (SmartDnsDnsQuery) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> SmartDnsDnsQuery
+		// 一对多 SmartDnsAccount -> SmartDnsDnsQuery
 		edge.From("account", SmartDnsAccount.Type).
 			Ref("dns_queries").
 			Field("account_id").

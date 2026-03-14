@@ -76,7 +76,7 @@ func (SmartDnsClientTop) Fields() []ent.Field {
 // Edges of the SmartDnsClientTop.
 func (SmartDnsClientTop) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> SmartDnsClientTop
+		// 一对多 SmartDnsAccount -> SmartDnsClientTop
 		edge.From("account", SmartDnsAccount.Type).
 			Ref("client_tops").
 			Field("account_id").

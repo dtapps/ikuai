@@ -190,6 +190,8 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 		// 客户端IP
 		clientIP := item.ClientIP
 		currQueryCount := item.QueryCount
+		currTimestampStart := gotime.SetCurrentUnix(item.TimestampStart).Time
+		currTimestampEnd := gotime.SetCurrentUnix(item.TimestampEnd).Time
 
 		// 查询客户端IP记录
 		first, err := account.QueryClientTops().
@@ -205,6 +207,8 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 				SetClientIP(clientIP).
 				SetQueryCount(currQueryCount).
 				SetLastQueryCount(currQueryCount).
+				SetTimestampStart(currTimestampStart).
+				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -224,12 +228,16 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 
 			// 更新客户端IP记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 {
+				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 &&
+				first.TimestampStart.Equal(currTimestampStart) &&
+				first.TimestampEnd.Equal(currTimestampEnd) {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsClientTop.UpdateOne(first).
 				SetQueryCount(newQueryCount).
 				SetLastQueryCount(currQueryCount).
+				SetTimestampStart(currTimestampStart).
+				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -254,6 +262,8 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 		// 域名
 		domain := item.Domain
 		currQueryCount := item.QueryCount
+		currTimestampStart := gotime.SetCurrentUnix(item.TimestampStart).Time
+		currTimestampEnd := gotime.SetCurrentUnix(item.TimestampEnd).Time
 
 		// 查询域名记录
 		first, err := account.QueryDomainTops().
@@ -269,6 +279,8 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 				SetDomain(domain).
 				SetQueryCount(currQueryCount).
 				SetLastQueryCount(currQueryCount).
+				SetTimestampStart(currTimestampStart).
+				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -288,12 +300,16 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 
 			// 更新当天记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 {
+				cmp.Compare(first.LastQueryCount, currQueryCount) == 0 &&
+				first.TimestampStart.Equal(currTimestampStart) &&
+				first.TimestampEnd.Equal(currTimestampEnd) {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsDomainTop.UpdateOne(first).
 				SetQueryCount(newQueryCount).
 				SetLastQueryCount(currQueryCount).
+				SetTimestampStart(currTimestampStart).
+				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
 			if err != nil {
 				return err
