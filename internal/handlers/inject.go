@@ -10,49 +10,49 @@ import (
 )
 
 var (
-	db     *ent.Client
-	dbOnce sync.Once
+	handlerDb     *ent.Client
+	handlerDbOnce sync.Once
 )
 
 // 注入数据库客户端
 func InjectDb(db *ent.Client) {
-	dbOnce.Do(func() {
-		db = db
+	handlerDbOnce.Do(func() {
+		handlerDb = db
 	})
 }
 
 var (
-	logDb     *ent_log.Client
-	logDbOnce sync.Once
+	handlerLogDb     *ent_log.Client
+	handlerLogDbOnce sync.Once
 )
 
 // 注入日志数据库客户端
 func InjectLogDb(logDb *ent_log.Client) {
-	logDbOnce.Do(func() {
-		logDb = logDb
+	handlerLogDbOnce.Do(func() {
+		handlerLogDb = logDb
 	})
 }
 
 var (
-	logger     *slog.Logger
-	loggerOnce sync.Once
+	handlerLogger     *slog.Logger
+	handlerLoggerOnce sync.Once
 )
 
 // 注入日志客户端
 func InjectLogger(logger *slog.Logger) {
-	loggerOnce.Do(func() {
-		logger = logger
+	handlerLoggerOnce.Do(func() {
+		handlerLogger = logger
 	})
 }
 
 var (
-	httpTransport     *http_log.LoggingRoundTripper
-	httpTransportOnce sync.Once
+	handlerHttpTransport     *http_log.LoggingRoundTripper
+	handlerHttpTransportOnce sync.Once
 )
 
 // 注入HTTP传输客户端
 func InjectHttpTransport(httpTransport *http_log.LoggingRoundTripper) {
-	httpTransportOnce.Do(func() {
-		httpTransport = httpTransport
+	handlerHttpTransportOnce.Do(func() {
+		handlerHttpTransport = httpTransport
 	})
 }

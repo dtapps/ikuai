@@ -15,7 +15,7 @@ func Captcha(c *gin.Context) {
 	// 获取前端传来的验签参数
 	param := c.GetHeader("captcha-verify-param")
 
-	logger.WarnContext(c, "captcha verify failed",
+	handlerLogger.WarnContext(c, "captcha verify failed",
 		slog.String("verifyCode", verifyCode),
 		slog.String("param", param),
 	)
