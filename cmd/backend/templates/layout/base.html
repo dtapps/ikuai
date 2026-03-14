@@ -87,34 +87,38 @@
         console.log("success", captchaVerifyParam);
 
         try {
-          const response = await fetch('/captcha', {
+          const captchaResponse = await fetch('/captcha', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'captcha-verify-param': captchaVerifyParam
+              'captcha-verify-param': captchaVerifyParam,
             },
             body: JSON.stringify({
               "timestamp": new Date().getTime(),
             }),
             credentials: 'include'
           });
+          console.log("captcha 请求状态:", captchaResponse.status);
+          console.log("captcha 所有响应头:", [...captchaResponse.headers.entries()]);
 
-          console.log("请求状态:", response.status);
-          console.log("所有响应头:", [...response.headers.entries()]);
-
-          const verify_code = response.headers.get('x-captcha-verify-code');
-          if (!window.isDebug) {
-            // 非调试模式，只看 T001
-            if (verify_code === 'T001') {
-              window.location.reload();
+          const verifyResponse = await fetch('/captcha/verify', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'captcha-verify-param': captchaVerifyParam,
+              'captcha-verify-code': captchaResponse.headers.get('x-captcha-verify-code')??'',
+            },
+            body: JSON.stringify({
+              "timestamp": new Date().getTime(),
+            }),
+            credentials: 'include'
+          });
+          console.log("verify 请求状态:", verifyResponse.status);
+          console.log("verify 所有响应头:", [...verifyResponse.headers.entries()]);
+          
+          if (verifyResponse.ok) {
+           window.location.reload();
               return;
-            }
-          } else {
-            // 调试模式，看 param 是否存在
-            if (captchaVerifyParam !== '') {
-              window.location.reload();
-              return;
-            }
           }
 
           if (captcha) {

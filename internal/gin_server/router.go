@@ -15,6 +15,7 @@ func (m *GinServerManager) setupWebRouter() {
 
 	// 验证码
 	r.POST("/captcha", handlers.Captcha)
+	r.POST("/captcha/verify", handlers.Verify)
 
 	// 根路径 - 提供HTML页面并渲染数据
 	r.GET("/", handlers.MonitorApps)
