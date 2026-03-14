@@ -36,6 +36,7 @@
         <div class="w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
+        {{if gt (len $accounts) 1}}
         {{range $accounts}}
         <button hx-get="/monitor/apps?account_id={{.ID}}" hx-target="#monitor-content" hx-select="#monitor-content"
             hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
@@ -49,6 +50,7 @@
                 {{.Name}} - {{.Remark}}
             </span>
         </button>
+        {{end}}
         {{end}}
     </div>
 
@@ -106,7 +108,8 @@
                                 <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
                                     {{.CreatedAt | formatDate}}
                                 </span>
-                                <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
+                                <span
+                                    class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
                                 <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
                                     {{.UpdatedAt | diffForHumans}}
                                 </span>

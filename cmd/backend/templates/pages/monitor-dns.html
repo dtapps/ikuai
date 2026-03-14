@@ -21,7 +21,7 @@
         <div class="flex gap-2 font-mono">
             <div
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
-                Update: {{$updateTime | diffForHumans}} -  {{$updateTime | formatTime}}
+                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
             </div>
             <div
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
@@ -43,6 +43,7 @@
         <div class="w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
+        {{if gt (len $accounts) 1}}
         {{range $accounts}}
         <button hx-get="/monitor/dns?account_id={{.ID}}" hx-target="#dns-content" hx-select="#dns-content"
             hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
@@ -56,6 +57,7 @@
                 {{.Name}} - {{.Remark}}
             </span>
         </button>
+        {{end}}
         {{end}}
     </div>
 
@@ -122,6 +124,11 @@
                     data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
+                        <span
+                            class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
+                        <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
+                            {{.UpdatedAt | diffForHumans}}
+                        </span>
                     </td>
                     <td class="p-4 text-right font-mono text-white">
                         {{ .Request | formatNumber }}

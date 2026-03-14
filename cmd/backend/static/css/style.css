@@ -782,12 +782,6 @@
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
   }
-  .text-\[9\.6px\] {
-    font-size: 9.6px;
-  }
-  .text-\[9\.8px\] {
-    font-size: 9.8px;
-  }
   .text-\[10px\] {
     font-size: 10px;
   }

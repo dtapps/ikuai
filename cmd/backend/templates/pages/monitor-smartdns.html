@@ -20,7 +20,7 @@
         <div class="flex gap-2 font-mono">
             <div
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
-                Update: {{$updateTime | diffForHumans}} -  {{$updateTime | formatTime}}
+                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
             </div>
             <div
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
@@ -42,6 +42,7 @@
         <div class="w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
+        {{if gt (len $accounts) 1}}
         {{range $accounts}}
         <button hx-get="/monitor/smartdns?account_id={{.ID}}" hx-target="#smartdns-content"
             hx-select="#smartdns-content" hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
@@ -55,6 +56,7 @@
                 {{.Name}} - {{.Remark}}
             </span>
         </button>
+        {{end}}
         {{end}}
     </div>
 
@@ -79,6 +81,11 @@
                     data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
+                        <span
+                            class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
+                        <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
+                            {{.UpdatedAt | diffForHumans}}
+                        </span>
                     </td>
                     <td class="p-4 text-right font-mono text-white text-lg font-bold">
                         {{ .QueryCount | formatNumber }}
@@ -86,11 +93,11 @@
                     <td class="p-4 text-right">
                         <div class="inline-block px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400">
                             {{ if gt .DailyGrowth 0 }}
-                                增长：{{ .DailyGrowth | formatNumber }}
+                            增长：{{ .DailyGrowth | formatNumber }}
                             {{ else if lt .DailyGrowth 0 }}
-                                减少：{{ .DailyGrowth | formatNumber }}
+                            减少：{{ .DailyGrowth | formatNumber }}
                             {{ else }}
-                                正常：{{ .DailyGrowth | formatNumber }}
+                            正常：{{ .DailyGrowth | formatNumber }}
                             {{ end }}
                         </div>
                     </td>
