@@ -409,8 +409,8 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 				SetComment(wanInfo.WanStat.Comment).
 				SetIsp(wanInfo.WanStat.Isp).
 				SetRtt(currRtt).
-				SetTotal(currRawTotal).        // 记录永久累计值
-				SetLastRawTotal(currRawTotal). // 记录原始参考值
+				SetTotal(currRawTotal).         // 记录永久累计值
+				SetTotalAPIValue(currRawTotal). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -420,19 +420,19 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 
 		// 计算增量
 		var deltaTotal int64
-		if currRawTotal < first.LastRawTotal {
+		if currRawTotal < first.TotalAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaTotal = currRawTotal
 			slog.DebugContext(ctx,
 				"检测到统计重置",
 				slog.String("table", "HomepageWanStat"),
 				slog.Int64("currRawTotal", currRawTotal),
-				slog.Int64("LastRawTotal", first.LastRawTotal),
+				slog.Int64("TotalAPIValue", first.TotalAPIValue),
 				slog.Int64("deltaTotal", deltaTotal),
 			)
 		} else {
 			// 正常增量
-			deltaTotal = currRawTotal - first.LastRawTotal
+			deltaTotal = currRawTotal - first.TotalAPIValue
 		}
 
 		newTotal := first.Total + deltaTotal
@@ -449,8 +449,8 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 			SetComment(wanInfo.WanStat.Comment).
 			SetIsp(wanInfo.WanStat.Isp).
 			SetRtt(currRtt).
-			SetTotal(newTotal).            // 更新永久累计值
-			SetLastRawTotal(currRawTotal). // 更新原始参考值
+			SetTotal(newTotal).             // 更新永久累计值
+			SetTotalAPIValue(currRawTotal). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -488,10 +488,10 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 				SetInterface(item.Interface).
 				SetIPAddr(item.IpAddr).
 				SetConnectNum(currRawConnectNum).
-				SetTotalUp(currRawUp).       // 记录永久累计值
-				SetLastRawUp(currRawUp).     // 记录原始参考值
-				SetTotalDown(currRawDown).   // 记录永久累计值
-				SetLastRawDown(currRawDown). // 记录原始参考值
+				SetTotalUp(currRawUp).             // 记录永久累计值
+				SetTotalUpAPIValue(currRawUp).     // 记录原始参考值
+				SetTotalDown(currRawDown).         // 记录永久累计值
+				SetTotalDownAPIValue(currRawDown). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -501,35 +501,35 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 
 		// 计算增量
 		var deltaUp int64
-		if currRawUp < first.LastRawUp {
+		if currRawUp < first.TotalUpAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUp = currRawUp
 			slog.DebugContext(ctx,
 				"检测到统计重置",
 				slog.String("table", "MonitorIfaceIfaceStream"),
 				slog.Int64("currRawUp", currRawUp),
-				slog.Int64("LastRawUp", first.LastRawUp),
+				slog.Int64("TotalUpAPIValue", first.TotalUpAPIValue),
 				slog.Int64("deltaUp", deltaUp),
 			)
 		} else {
 			// 正常增量
-			deltaUp = currRawUp - first.LastRawUp
+			deltaUp = currRawUp - first.TotalUpAPIValue
 		}
 
 		var deltaDown int64
-		if currRawDown < first.LastRawDown {
+		if currRawDown < first.TotalDownAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaDown = currRawDown
 			slog.DebugContext(ctx,
 				"检测到统计重置",
 				slog.String("table", "MonitorIfaceIfaceStream"),
 				slog.Int64("currRawDown", currRawDown),
-				slog.Int64("LastRawDown", first.LastRawDown),
+				slog.Int64("TotalDownAPIValue", first.TotalDownAPIValue),
 				slog.Int64("deltaDown", deltaDown),
 			)
 		} else {
 			// 正常增量
-			deltaDown = currRawDown - first.LastRawDown
+			deltaDown = currRawDown - first.TotalDownAPIValue
 		}
 
 		newTotalUp := first.TotalUp + deltaUp
@@ -539,10 +539,10 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 		err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
 			SetIPAddr(item.IpAddr).
 			SetConnectNum(currRawConnectNum).
-			SetTotalUp(newTotalUp).      // 更新永久累计值
-			SetLastRawUp(currRawUp).     // 更新原始参考值
-			SetTotalDown(newTotalDown).  // 更新永久累计值
-			SetLastRawDown(currRawDown). // 更新原始参考值
+			SetTotalUp(newTotalUp).            // 更新永久累计值
+			SetTotalUpAPIValue(currRawUp).     // 更新原始参考值
+			SetTotalDown(newTotalDown).        // 更新永久累计值
+			SetTotalDownAPIValue(currRawDown). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -580,10 +580,10 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
 				SetConn(currConn).
-				SetTotalUpload(currRawUpload).       // 记录永久累计值
-				SetLastRawUpload(currRawUpload).     // 记录原始参考值
-				SetTotalDownload(currRawDownload).   // 记录永久累计值
-				SetLastRawDownload(currRawDownload). // 记录原始参考值
+				SetTotalUpload(currRawUpload).             // 记录永久累计值
+				SetTotalUploadAPIValue(currRawUpload).     // 记录原始参考值
+				SetTotalDownload(currRawDownload).         // 记录永久累计值
+				SetTotalDownloadAPIValue(currRawDownload). // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -593,35 +593,35 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 
 		// 计算增量
 		var deltaUpload int64
-		if currRawUpload < first.LastRawUpload {
+		if currRawUpload < first.TotalUploadAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUpload = currRawUpload
 			slog.DebugContext(ctx,
 				"检测到统计重置",
 				slog.String("table", "Ipv6Stream"),
 				slog.Int64("currRawUpload", currRawUpload),
-				slog.Int64("LastRawUpload", first.LastRawUpload),
+				slog.Int64("TotalUploadAPIValue", first.TotalUploadAPIValue),
 				slog.Int64("deltaUpload", deltaUpload),
 			)
 		} else {
 			// 正常增量
-			deltaUpload = currRawUpload - first.LastRawUpload
+			deltaUpload = currRawUpload - first.TotalUploadAPIValue
 		}
 
 		var deltaDownload int64
-		if currRawDownload < first.LastRawDownload {
+		if currRawDownload < first.TotalDownloadAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaDownload = currRawDownload
 			slog.DebugContext(ctx,
 				"检测到统计重置",
 				slog.String("table", "Ipv6Stream"),
 				slog.Int64("currRawDownload", currRawDownload),
-				slog.Int64("LastRawDownload", first.LastRawDownload),
+				slog.Int64("TotalDownloadAPIValue", first.TotalDownloadAPIValue),
 				slog.Int64("deltaDownload", deltaDownload),
 			)
 		} else {
 			// 正常增量
-			deltaDownload = currRawDownload - first.LastRawDownload
+			deltaDownload = currRawDownload - first.TotalDownloadAPIValue
 		}
 
 		newTotalUpload := first.TotalUpload + deltaUpload
@@ -630,10 +630,10 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 		// 更新
 		err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
 			SetConn(currConn).
-			SetTotalUpload(newTotalUpload).      // 更新永久累计值
-			SetLastRawUpload(currRawUpload).     // 更新原始参考值
-			SetTotalDownload(newTotalDownload).  // 更新永久累计值
-			SetLastRawDownload(currRawDownload). // 更新原始参考值
+			SetTotalUpload(newTotalUpload).            // 更新永久累计值
+			SetTotalUploadAPIValue(currRawUpload).     // 更新原始参考值
+			SetTotalDownload(newTotalDownload).        // 更新永久累计值
+			SetTotalDownloadAPIValue(currRawDownload). // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -655,11 +655,11 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 	for _, item := range loadMonitoring.ConnNum {
 
-		syncAt := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 
 		// 查询
 		first, err := account.QueryMonitorSystemConnNums().
-			Where(monitorsystemconnnum.SyncAtEQ(syncAt)).
+			Where(monitorsystemconnnum.DateEQ(date)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
@@ -668,7 +668,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			// 创建
 			err = global.GvaEntDb.MonitorSystemConnNum.Create().
 				SetAccountID(account.ID).
-				SetSyncAt(syncAt).
+				SetDate(date).
 				SetConnNum(item.ConnNum).
 				Exec(ctx)
 			if err != nil {
@@ -690,11 +690,11 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 	for _, item := range loadMonitoring.OnTerminal {
 
-		syncAt := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 
 		// 查询
 		first, err := account.QueryMonitorSystemOnTerminals().
-			Where(monitorsystemonterminal.SyncAtEQ(syncAt)).
+			Where(monitorsystemonterminal.DateEQ(date)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
@@ -703,7 +703,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			// 创建
 			err = global.GvaEntDb.MonitorSystemOnTerminal.Create().
 				SetAccountID(account.ID).
-				SetSyncAt(syncAt).
+				SetDate(date).
 				SetOnTerminal(item.OnTerminal).
 				Exec(ctx)
 			if err != nil {
@@ -731,7 +731,7 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 
 	var buildSig = func(
 		appname string, proto1Name string, proto2Name string,
-		connCnt int64, totalUp int64, lastRawUp int64, totalDown int64, lastRawDown int64, total int64, lastRawTotal int64,
+		connCnt int64, totalUp int64, totalUpAPIValue int64, totalDown int64, totalDownAPIValue int64, total int64, totalAPIValue int64,
 	) string {
 		var b strings.Builder
 		b.Grow(128) // 预分配
@@ -745,15 +745,15 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 		b.WriteByte('|')
 		b.WriteString(strconv.FormatInt(totalUp, 10))
 		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(lastRawUp, 10))
+		b.WriteString(strconv.FormatInt(totalUpAPIValue, 10))
 		b.WriteByte('|')
 		b.WriteString(strconv.FormatInt(totalDown, 10))
 		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(lastRawDown, 10))
+		b.WriteString(strconv.FormatInt(totalDownAPIValue, 10))
 		b.WriteByte('|')
 		b.WriteString(strconv.FormatInt(total, 10))
 		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(lastRawTotal, 10))
+		b.WriteString(strconv.FormatInt(totalAPIValue, 10))
 		return b.String()
 	}
 
@@ -799,12 +799,12 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				SetProto2ID(item.Proto2Name).
 				SetProto2Name(proto2Name).
 				SetConnCnt(item.ConnCnt).
-				SetTotalUp(currRawUp).         // 记录永久累计值
-				SetLastRawUp(currRawUp).       // 记录原始参考值
-				SetTotalDown(currRawDown).     // 记录永久累计值
-				SetLastRawDown(currRawDown).   // 记录原始参考值
-				SetTotal(currRawTotal).        // 记录永久累计值
-				SetLastRawTotal(currRawTotal). // 记录原始参考值
+				SetTotalUp(currRawUp).             // 记录永久累计值
+				SetTotalUpAPIValue(currRawUp).     // 记录原始参考值
+				SetTotalDown(currRawDown).         // 记录永久累计值
+				SetTotalDownAPIValue(currRawDown). // 记录原始参考值
+				SetTotal(currRawTotal).            // 记录永久累计值
+				SetTotalAPIValue(currRawTotal).    // 记录原始参考值
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -814,7 +814,7 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 
 		// 计算增量
 		var deltaUp int64
-		if currRawUp < first.LastRawUp {
+		if currRawUp < first.TotalUpAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaUp = currRawUp
 			slog.DebugContext(ctx,
@@ -824,16 +824,16 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				slog.String("Proto2Name", item.Proto2Name),
 				slog.String("table", "MonitorAppFlowProto3List"),
 				slog.Int64("currRawUp", currRawUp),
-				slog.Int64("LastRawUp", first.LastRawUp),
+				slog.Int64("TotalUpAPIValue", first.TotalUpAPIValue),
 				slog.Int64("deltaUp", deltaUp),
 			)
 		} else {
 			// 正常增量
-			deltaUp = currRawUp - first.LastRawUp
+			deltaUp = currRawUp - first.TotalUpAPIValue
 		}
 
 		var deltaDown int64
-		if currRawDown < first.LastRawDown {
+		if currRawDown < first.TotalDownAPIValue {
 			// 检测到重置（重启/内存回收/跨天）
 			deltaDown = currRawDown
 			slog.DebugContext(ctx,
@@ -843,12 +843,12 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				slog.String("Proto2Name", item.Proto2Name),
 				slog.String("table", "MonitorAppFlowProto3List"),
 				slog.Int64("currRawDown", currRawDown),
-				slog.Int64("LastRawDown", first.LastRawDown),
+				slog.Int64("TotalDownAPIValue", first.TotalDownAPIValue),
 				slog.Int64("deltaDown", deltaDown),
 			)
 		} else {
 			// 正常增量
-			deltaDown = currRawDown - first.LastRawDown
+			deltaDown = currRawDown - first.TotalDownAPIValue
 		}
 
 		newTotalUp := first.TotalUp + deltaUp
@@ -862,11 +862,11 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				first.Proto2Name,
 				first.ConnCnt,
 				first.TotalUp,
-				first.LastRawUp,
+				first.TotalUpAPIValue,
 				first.TotalDown,
-				first.LastRawDown,
+				first.TotalDownAPIValue,
 				newTotal,
-				currRawTotal,
+				first.TotalAPIValue,
 			),
 			buildSig(
 				appname,
@@ -890,12 +890,12 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			SetProto1Name(proto1Name).
 			SetProto2Name(proto2Name).
 			SetConnCnt(item.ConnCnt).
-			SetTotalUp(newTotalUp).        // 更新永久累计值
-			SetLastRawUp(currRawUp).       // 更新原始参考值
-			SetTotalDown(newTotalDown).    // 更新永久累计值
-			SetLastRawDown(currRawDown).   // 更新原始参考值
-			SetTotal(newTotal).            // 更新永久累计值
-			SetLastRawTotal(currRawTotal). // 更新原始参考值
+			SetTotalUp(newTotalUp).            // 更新永久累计值
+			SetTotalUpAPIValue(currRawUp).     // 更新原始参考值
+			SetTotalDown(newTotalDown).        // 更新永久累计值
+			SetTotalDownAPIValue(currRawDown). // 更新原始参考值
+			SetTotal(newTotal).                // 更新永久累计值
+			SetTotalAPIValue(currRawTotal).    // 更新原始参考值
 			Exec(ctx)
 		if err != nil {
 			return err
@@ -937,11 +937,11 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				err = global.GvaEntDb.DnsDnsCacheTotal.Create().
 					SetAccountID(account.ID).
 					SetHit(currHit).
-					SetLastHit(currHit).
+					SetHitAPIValue(currHit).
 					SetMiss(currMiss).
-					SetLastMiss(currMiss).
+					SetMissAPIValue(currMiss).
 					SetRequest(currRequest).
-					SetLastRequest(currRequest).
+					SetRequestAPIValue(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
@@ -950,7 +950,7 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 
 				// 计算增量
 				deltaHit := int64(0)
-				if currHit < first.LastHit {
+				if currHit < first.HitAPIValue {
 					// 检测到重置（重启/内存回收/跨天）
 					deltaHit = currHit
 					slog.DebugContext(ctx,
@@ -961,12 +961,12 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					)
 				} else {
 					// 正常增量
-					deltaHit = currHit - first.LastHit
+					deltaHit = currHit - first.HitAPIValue
 				}
 				newHit := first.Hit + deltaHit
 
 				deltaMiss := int64(0)
-				if currMiss < first.LastMiss {
+				if currMiss < first.MissAPIValue {
 					// 检测到重置（重启/内存回收/跨天）
 					deltaMiss = currMiss
 					slog.DebugContext(ctx,
@@ -977,12 +977,12 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					)
 				} else {
 					// 正常增量
-					deltaMiss = currMiss - first.LastMiss
+					deltaMiss = currMiss - first.MissAPIValue
 				}
 				newMiss := first.Miss + deltaMiss
 
 				deltaRequest := int64(0)
-				if currRequest < first.LastRequest {
+				if currRequest < first.RequestAPIValue {
 					// 检测到重置（重启/内存回收/跨天）
 					deltaRequest = currRequest
 					slog.DebugContext(ctx,
@@ -993,26 +993,26 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					)
 				} else {
 					// 正常增量
-					deltaRequest = currRequest - first.LastRequest
+					deltaRequest = currRequest - first.RequestAPIValue
 				}
 				newRequest := first.Request + deltaRequest
 
 				// 更新
 				if cmp.Compare(first.Hit, newHit) == 0 &&
-					cmp.Compare(first.LastHit, currHit) == 0 &&
+					cmp.Compare(first.HitAPIValue, currHit) == 0 &&
 					cmp.Compare(first.Miss, newMiss) == 0 &&
-					cmp.Compare(first.LastMiss, currMiss) == 0 &&
+					cmp.Compare(first.MissAPIValue, currMiss) == 0 &&
 					cmp.Compare(first.Request, newRequest) == 0 &&
-					cmp.Compare(first.LastRequest, currRequest) == 0 {
+					cmp.Compare(first.RequestAPIValue, currRequest) == 0 {
 					continue
 				}
 				err = global.GvaEntDb.DnsDnsCacheTotal.UpdateOne(first).
 					SetHit(newHit).
-					SetLastHit(currHit).
+					SetHitAPIValue(currHit).
 					SetMiss(newMiss).
-					SetLastMiss(currMiss).
+					SetMissAPIValue(currMiss).
 					SetRequest(newRequest).
-					SetLastRequest(currRequest).
+					SetRequestAPIValue(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
@@ -1040,11 +1040,11 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					SetAccountID(account.ID).
 					SetDate(dateTime).
 					SetHit(currHit).
-					SetLastHit(currHit).
+					SetHitAPIValue(currHit).
 					SetMiss(currMiss).
-					SetLastMiss(currMiss).
+					SetMissAPIValue(currMiss).
 					SetRequest(currRequest).
-					SetLastRequest(currRequest).
+					SetRequestAPIValue(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
@@ -1053,7 +1053,7 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 
 				// 计算增量
 				deltaHit := int64(0)
-				if currHit < first.LastHit {
+				if currHit < first.HitAPIValue {
 					// 检测到重置（重启/内存回收/跨天）
 					deltaHit = currHit
 					slog.DebugContext(ctx,
@@ -1065,12 +1065,12 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					)
 				} else {
 					// 正常增量
-					deltaHit = currHit - first.LastHit
+					deltaHit = currHit - first.HitAPIValue
 				}
 				newHit := first.Hit + deltaHit
 
 				deltaMiss := int64(0)
-				if currMiss < first.LastMiss {
+				if currMiss < first.MissAPIValue {
 					// 检测到重置（重启/内存回收/跨天）
 					deltaMiss = currMiss
 					slog.DebugContext(ctx,
@@ -1082,12 +1082,12 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					)
 				} else {
 					// 正常增量
-					deltaMiss = currMiss - first.LastMiss
+					deltaMiss = currMiss - first.MissAPIValue
 				}
 				newMiss := first.Miss + deltaMiss
 
 				deltaRequest := int64(0)
-				if currRequest < first.LastRequest {
+				if currRequest < first.RequestAPIValue {
 					// 检测到重置（重启/内存回收/跨天）
 					deltaRequest = currRequest
 					slog.DebugContext(ctx,
@@ -1099,26 +1099,26 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 					)
 				} else {
 					// 正常增量
-					deltaRequest = currRequest - first.LastRequest
+					deltaRequest = currRequest - first.RequestAPIValue
 				}
 				newRequest := first.Request + deltaRequest
 
 				// 更新
 				if cmp.Compare(first.Hit, newHit) == 0 &&
-					cmp.Compare(first.LastHit, currHit) == 0 &&
+					cmp.Compare(first.HitAPIValue, currHit) == 0 &&
 					cmp.Compare(first.Miss, newMiss) == 0 &&
-					cmp.Compare(first.LastMiss, currMiss) == 0 &&
+					cmp.Compare(first.MissAPIValue, currMiss) == 0 &&
 					cmp.Compare(first.Request, newRequest) == 0 &&
-					cmp.Compare(first.LastRequest, currRequest) == 0 {
+					cmp.Compare(first.RequestAPIValue, currRequest) == 0 {
 					continue
 				}
 				err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
 					SetHit(newHit).
-					SetLastHit(currHit).
+					SetHitAPIValue(currHit).
 					SetMiss(newMiss).
-					SetLastMiss(currMiss).
+					SetMissAPIValue(currMiss).
 					SetRequest(newRequest).
-					SetLastRequest(currRequest).
+					SetRequestAPIValue(currRequest).
 					Exec(ctx)
 				if err != nil {
 					return err
