@@ -150,13 +150,6 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 			if currQueryCount < first.QueryCountAPIValue {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
-				slog.DebugContext(ctx,
-					"检测到统计重置",
-					slog.String("table", "RecordSmartDNSDailyQueryCount"),
-					slog.Time("day", day),
-					slog.Int64("currQueryCount", currQueryCount),
-					slog.Int64("deltaQueryCount", deltaQueryCount),
-				)
 			} else {
 				// 正常增量
 				deltaQueryCount = currQueryCount - first.QueryCountAPIValue
@@ -227,13 +220,6 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 			if currQueryCount < first.QueryCountAPIValue {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
-				slog.DebugContext(ctx,
-					"检测到统计重置",
-					slog.String("table", "RecordSmartClientTop"),
-					slog.String("clientIP", clientIP),
-					slog.Int64("currQueryCount", currQueryCount),
-					slog.Int64("deltaQueryCount", deltaQueryCount),
-				)
 			} else {
 				// 正常增量
 				deltaQueryCount = currQueryCount - first.QueryCountAPIValue
@@ -306,13 +292,6 @@ func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 			if currQueryCount < first.QueryCountAPIValue {
 				// 检测到重置（重启/内存回收/跨天）
 				deltaQueryCount = currQueryCount
-				slog.DebugContext(ctx,
-					"检测到统计重置",
-					slog.String("table", "RecordSmartDomainTop"),
-					slog.String("domain", domain),
-					slog.Int64("currQueryCount", currQueryCount),
-					slog.Int64("deltaQueryCount", deltaQueryCount),
-				)
 			} else {
 				// 正常增量
 				deltaQueryCount = currQueryCount - first.QueryCountAPIValue
