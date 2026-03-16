@@ -613,9 +613,12 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 // 监控中心 负载监控
 func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
-	// 负载监控
+	// 网络连接数 / 在线终端
 	loadMonitoring, err := ikuaiClient.GetLoadMonitoring(ctx, "month")
 	if err != nil {
+		slog.ErrorContext(ctx, "获取 网络连接数 / 在线终端 失败",
+			slog.Any("err", err),
+		)
 		return err
 	}
 
@@ -623,7 +626,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 		// 日期
 		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
-		currConnNum := item.ConnNum
+		currConnNum := cast.ToInt64(item.ConnNum)
 
 		// 查询
 		first, err := account.QueryMonitorSystemConnNums().
@@ -659,7 +662,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 		// 日期
 		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
-		currConnNum := item.ConnNum
+		currConnNum := cast.ToInt64(item.ConnNum)
 
 		// 查询前一天记录，计算增长
 		prevDay := day.AddDate(0, 0, -1)
@@ -697,7 +700,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 		// 日期
 		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
-		currOnTerminal := item.OnTerminal
+		currOnTerminal := cast.ToInt64(item.OnTerminal)
 
 		// 查询
 		first, err := account.QueryMonitorSystemOnTerminals().
@@ -733,7 +736,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 		// 日期
 		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
-		currOnTerminal := item.OnTerminal
+		currOnTerminal := cast.ToInt64(item.OnTerminal)
 
 		// 查询前一天记录，计算增长
 		prevDay := day.AddDate(0, 0, -1)
@@ -770,6 +773,9 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 	// 总转发包数 / 网络负载
 	loadMonitoringRateStat, err := ikuaiClient.GetLoadMonitoringRateStat(ctx, "month")
 	if err != nil {
+		slog.ErrorContext(ctx, "获取 总转发包数 / 网络负载 失败",
+			slog.Any("err", err),
+		)
 		return err
 	}
 	for _, item := range loadMonitoringRateStat.RateStat {
