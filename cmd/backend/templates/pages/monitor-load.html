@@ -60,7 +60,7 @@
     {{end}}
 
     {{/* 核心概览卡片 */}}
-    {{if gt $currentID 0}}
+    {{if and (gt $currentID 0) (gt (len $accounts) 1)}}
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
         {{ $latestRate := index $rateStats 0 }}
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
