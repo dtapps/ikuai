@@ -2,7 +2,33 @@
 
 package runtime
 
-// The schema-stitching logic is generated in ikuai/internal/ent_log/runtime.go
+import (
+	"ikuai/internal/ent_log/httplog"
+	"ikuai/internal/ent_log/schema"
+	"time"
+)
+
+// The init function reads all schema descriptors with runtime code
+// (default values, validators, hooks and policies) and stitches it
+// to their package variables.
+func init() {
+	httplogHooks := schema.HttpLog{}.Hooks()
+	httplog.Hooks[0] = httplogHooks[0]
+	httplogFields := schema.HttpLog{}.Fields()
+	_ = httplogFields
+	// httplogDescIsError is the schema descriptor for is_error field.
+	httplogDescIsError := httplogFields[10].Descriptor()
+	// httplog.DefaultIsError holds the default value on creation for the is_error field.
+	httplog.DefaultIsError = httplogDescIsError.Default.(bool)
+	// httplogDescCreatedAt is the schema descriptor for created_at field.
+	httplogDescCreatedAt := httplogFields[11].Descriptor()
+	// httplog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	httplog.DefaultCreatedAt = httplogDescCreatedAt.Default.(func() time.Time)
+	// httplogDescID is the schema descriptor for id field.
+	httplogDescID := httplogFields[0].Descriptor()
+	// httplog.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	httplog.IDValidator = httplogDescID.Validators[0].(func(int64) error)
+}
 
 const (
 	Version = "v0.14.5"                                         // Version of ent codegen.

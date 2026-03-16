@@ -42,14 +42,6 @@ func (_c *SmartDnsAccountCreate) SetUsername(v string) *SmartDnsAccountCreate {
 	return _c
 }
 
-// SetNillableUsername sets the "username" field if the given value is not nil.
-func (_c *SmartDnsAccountCreate) SetNillableUsername(v *string) *SmartDnsAccountCreate {
-	if v != nil {
-		_c.SetUsername(*v)
-	}
-	return _c
-}
-
 // SetPassword sets the "password" field.
 func (_c *SmartDnsAccountCreate) SetPassword(v string) *SmartDnsAccountCreate {
 	_c.mutation.SetPassword(v)
@@ -170,10 +162,6 @@ func (_c *SmartDnsAccountCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *SmartDnsAccountCreate) defaults() {
-	if _, ok := _c.mutation.Username(); !ok {
-		v := smartdnsaccount.DefaultUsername
-		_c.mutation.SetUsername(v)
-	}
 	if _, ok := _c.mutation.IsOnline(); !ok {
 		v := smartdnsaccount.DefaultIsOnline
 		_c.mutation.SetIsOnline(v)

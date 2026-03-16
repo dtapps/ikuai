@@ -2,6 +2,7 @@ package schema
 
 import (
 	"encoding/json"
+	"ikuai/internal/ent_log/schema/schemahook"
 	"time"
 
 	"entgo.io/ent"
@@ -148,5 +149,7 @@ func (HttpLog) Indexes() []ent.Index {
 
 // Hooks of the HttpLog.
 func (HttpLog) Hooks() []ent.Hook {
-	return []ent.Hook{}
+	return []ent.Hook{
+		schemahook.HttpLogDataHook(),
+	}
 }

@@ -309,7 +309,8 @@ func (c *HttpLogClient) GetX(ctx context.Context, id int64) *HttpLog {
 
 // Hooks returns the client hooks.
 func (c *HttpLogClient) Hooks() []Hook {
-	return c.hooks.HttpLog
+	hooks := c.hooks.HttpLog
+	return append(hooks[:len(hooks):len(hooks)], httplog.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.

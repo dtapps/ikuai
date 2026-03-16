@@ -186,7 +186,9 @@ func (_c *HttpLogCreate) Mutation() *HttpLogMutation {
 
 // Save creates the HttpLog in the database.
 func (_c *HttpLogCreate) Save(ctx context.Context) (*HttpLog, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -213,15 +215,19 @@ func (_c *HttpLogCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *HttpLogCreate) defaults() {
+func (_c *HttpLogCreate) defaults() error {
 	if _, ok := _c.mutation.IsError(); !ok {
 		v := httplog.DefaultIsError
 		_c.mutation.SetIsError(v)
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if httplog.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent_log: uninitialized httplog.DefaultCreatedAt (forgotten import ent_log/runtime?)")
+		}
 		v := httplog.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.

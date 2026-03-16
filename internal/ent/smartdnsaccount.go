@@ -19,7 +19,7 @@ type SmartDnsAccount struct {
 	ID uint64 `json:"id,omitempty"`
 	// 设备名称/备注，如：总部-电信, 分店-联通
 	Name string `json:"name,omitempty"`
-	// 管理地址，如 http://192.168.1.1:6080 或 https://ikuai.example.com
+	// 管理地址，如 http://192.168.1.1:6080 或 https://smartdns.example.com
 	BaseURL string `json:"base_url,omitempty"`
 	// 登录用户名
 	Username string `json:"username,omitempty"`

@@ -47,14 +47,6 @@ func (_c *AccountCreate) SetUsername(v string) *AccountCreate {
 	return _c
 }
 
-// SetNillableUsername sets the "username" field if the given value is not nil.
-func (_c *AccountCreate) SetNillableUsername(v *string) *AccountCreate {
-	if v != nil {
-		_c.SetUsername(*v)
-	}
-	return _c
-}
-
 // SetPassword sets the "password" field.
 func (_c *AccountCreate) SetPassword(v string) *AccountCreate {
 	_c.mutation.SetPassword(v)
@@ -250,10 +242,6 @@ func (_c *AccountCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *AccountCreate) defaults() {
-	if _, ok := _c.mutation.Username(); !ok {
-		v := account.DefaultUsername
-		_c.mutation.SetUsername(v)
-	}
 	if _, ok := _c.mutation.IsOnline(); !ok {
 		v := account.DefaultIsOnline
 		_c.mutation.SetIsOnline(v)

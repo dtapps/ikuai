@@ -18,6 +18,7 @@ import (
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/ent/smartdnsdomaintop"
 	"ikuai/internal/ent_log"
+	_ "ikuai/internal/ent_log/runtime"
 	"ikuai/internal/global"
 	"ikuai/internal/handlers"
 	"ikuai/internal/helper/ent_slog"

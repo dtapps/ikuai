@@ -64,8 +64,6 @@ func init() {
 	}()
 	// accountDescUsername is the schema descriptor for username field.
 	accountDescUsername := accountFields[3].Descriptor()
-	// account.DefaultUsername holds the default value on creation for the username field.
-	account.DefaultUsername = accountDescUsername.Default.(string)
 	// account.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
 	account.UsernameValidator = accountDescUsername.Validators[0].(func(string) error)
 	// accountDescPassword is the schema descriptor for password field.
@@ -500,8 +498,6 @@ func init() {
 	}()
 	// smartdnsaccountDescUsername is the schema descriptor for username field.
 	smartdnsaccountDescUsername := smartdnsaccountFields[3].Descriptor()
-	// smartdnsaccount.DefaultUsername holds the default value on creation for the username field.
-	smartdnsaccount.DefaultUsername = smartdnsaccountDescUsername.Default.(string)
 	// smartdnsaccount.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
 	smartdnsaccount.UsernameValidator = smartdnsaccountDescUsername.Validators[0].(func(string) error)
 	// smartdnsaccountDescPassword is the schema descriptor for password field.
