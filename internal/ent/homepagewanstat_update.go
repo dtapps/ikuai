@@ -28,20 +28,6 @@ func (_u *HomepageWanStatUpdate) Where(ps ...predicate.HomepageWanStat) *Homepag
 	return _u
 }
 
-// SetInterface sets the "interface" field.
-func (_u *HomepageWanStatUpdate) SetInterface(v string) *HomepageWanStatUpdate {
-	_u.mutation.SetInterface(v)
-	return _u
-}
-
-// SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *HomepageWanStatUpdate) SetNillableInterface(v *string) *HomepageWanStatUpdate {
-	if v != nil {
-		_u.SetInterface(*v)
-	}
-	return _u
-}
-
 // SetParentInterface sets the "parent_interface" field.
 func (_u *HomepageWanStatUpdate) SetParentInterface(v string) *HomepageWanStatUpdate {
 	_u.mutation.SetParentInterface(v)
@@ -328,11 +314,6 @@ func (_u *HomepageWanStatUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *HomepageWanStatUpdate) check() error {
-	if v, ok := _u.mutation.Interface(); ok {
-		if err := homepagewanstat.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "HomepageWanStat.interface": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "HomepageWanStat.account"`)
 	}
@@ -359,9 +340,6 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ParentInterface(); ok {
 		_spec.SetField(homepagewanstat.FieldParentInterface, field.TypeString, value)
@@ -455,20 +433,6 @@ type HomepageWanStatUpdateOne struct {
 	hooks     []Hook
 	mutation  *HomepageWanStatMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetInterface sets the "interface" field.
-func (_u *HomepageWanStatUpdateOne) SetInterface(v string) *HomepageWanStatUpdateOne {
-	_u.mutation.SetInterface(v)
-	return _u
-}
-
-// SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *HomepageWanStatUpdateOne) SetNillableInterface(v *string) *HomepageWanStatUpdateOne {
-	if v != nil {
-		_u.SetInterface(*v)
-	}
-	return _u
 }
 
 // SetParentInterface sets the "parent_interface" field.
@@ -770,11 +734,6 @@ func (_u *HomepageWanStatUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *HomepageWanStatUpdateOne) check() error {
-	if v, ok := _u.mutation.Interface(); ok {
-		if err := homepagewanstat.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "HomepageWanStat.interface": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "HomepageWanStat.account"`)
 	}
@@ -818,9 +777,6 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ParentInterface(); ok {
 		_spec.SetField(homepagewanstat.FieldParentInterface, field.TypeString, value)

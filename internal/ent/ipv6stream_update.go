@@ -28,20 +28,6 @@ func (_u *Ipv6StreamUpdate) Where(ps ...predicate.Ipv6Stream) *Ipv6StreamUpdate 
 	return _u
 }
 
-// SetInterface sets the "interface" field.
-func (_u *Ipv6StreamUpdate) SetInterface(v string) *Ipv6StreamUpdate {
-	_u.mutation.SetInterface(v)
-	return _u
-}
-
-// SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *Ipv6StreamUpdate) SetNillableInterface(v *string) *Ipv6StreamUpdate {
-	if v != nil {
-		_u.SetInterface(*v)
-	}
-	return _u
-}
-
 // SetTotalUpload sets the "total_upload" field.
 func (_u *Ipv6StreamUpdate) SetTotalUpload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetTotalUpload()
@@ -169,11 +155,6 @@ func (_u *Ipv6StreamUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *Ipv6StreamUpdate) check() error {
-	if v, ok := _u.mutation.Interface(); ok {
-		if err := ipv6stream.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Ipv6Stream.account"`)
 	}
@@ -200,9 +181,6 @@ func (_u *Ipv6StreamUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
@@ -248,20 +226,6 @@ type Ipv6StreamUpdateOne struct {
 	hooks     []Hook
 	mutation  *Ipv6StreamMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetInterface sets the "interface" field.
-func (_u *Ipv6StreamUpdateOne) SetInterface(v string) *Ipv6StreamUpdateOne {
-	_u.mutation.SetInterface(v)
-	return _u
-}
-
-// SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *Ipv6StreamUpdateOne) SetNillableInterface(v *string) *Ipv6StreamUpdateOne {
-	if v != nil {
-		_u.SetInterface(*v)
-	}
-	return _u
 }
 
 // SetTotalUpload sets the "total_upload" field.
@@ -404,11 +368,6 @@ func (_u *Ipv6StreamUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *Ipv6StreamUpdateOne) check() error {
-	if v, ok := _u.mutation.Interface(); ok {
-		if err := ipv6stream.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Ipv6Stream.account"`)
 	}
@@ -452,9 +411,6 @@ func (_u *Ipv6StreamUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Stream, 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)

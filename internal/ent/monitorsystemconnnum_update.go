@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/predicate"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,20 +25,6 @@ type MonitorSystemConnNumUpdate struct {
 // Where appends a list predicates to the MonitorSystemConnNumUpdate builder.
 func (_u *MonitorSystemConnNumUpdate) Where(ps ...predicate.MonitorSystemConnNum) *MonitorSystemConnNumUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetDate sets the "date" field.
-func (_u *MonitorSystemConnNumUpdate) SetDate(v time.Time) *MonitorSystemConnNumUpdate {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdate) SetNillableDate(v *time.Time) *MonitorSystemConnNumUpdate {
-	if v != nil {
-		_u.SetDate(*v)
-	}
 	return _u
 }
 
@@ -155,9 +140,6 @@ func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldDate, field.TypeTime, value)
-	}
 	if value, ok := _u.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
@@ -190,20 +172,6 @@ type MonitorSystemConnNumUpdateOne struct {
 	hooks     []Hook
 	mutation  *MonitorSystemConnNumMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetDate sets the "date" field.
-func (_u *MonitorSystemConnNumUpdateOne) SetDate(v time.Time) *MonitorSystemConnNumUpdateOne {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdateOne) SetNillableDate(v *time.Time) *MonitorSystemConnNumUpdateOne {
-	if v != nil {
-		_u.SetDate(*v)
-	}
-	return _u
 }
 
 // SetConnNum sets the "conn_num" field.
@@ -347,9 +315,6 @@ func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *Mo
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)

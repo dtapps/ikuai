@@ -29,20 +29,6 @@ func (_u *SmartDnsClientTopUpdate) Where(ps ...predicate.SmartDnsClientTop) *Sma
 	return _u
 }
 
-// SetClientIP sets the "client_ip" field.
-func (_u *SmartDnsClientTopUpdate) SetClientIP(v string) *SmartDnsClientTopUpdate {
-	_u.mutation.SetClientIP(v)
-	return _u
-}
-
-// SetNillableClientIP sets the "client_ip" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdate) SetNillableClientIP(v *string) *SmartDnsClientTopUpdate {
-	if v != nil {
-		_u.SetClientIP(*v)
-	}
-	return _u
-}
-
 // SetQueryCount sets the "query_count" field.
 func (_u *SmartDnsClientTopUpdate) SetQueryCount(v int64) *SmartDnsClientTopUpdate {
 	_u.mutation.ResetQueryCount()
@@ -156,11 +142,6 @@ func (_u *SmartDnsClientTopUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SmartDnsClientTopUpdate) check() error {
-	if v, ok := _u.mutation.ClientIP(); ok {
-		if err := smartdnsclienttop.ClientIPValidator(v); err != nil {
-			return &ValidationError{Name: "client_ip", err: fmt.Errorf(`ent: validator failed for field "SmartDnsClientTop.client_ip": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SmartDnsClientTop.account"`)
 	}
@@ -187,9 +168,6 @@ func (_u *SmartDnsClientTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.ClientIP(); ok {
-		_spec.SetField(smartdnsclienttop.FieldClientIP, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
@@ -229,20 +207,6 @@ type SmartDnsClientTopUpdateOne struct {
 	hooks     []Hook
 	mutation  *SmartDnsClientTopMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetClientIP sets the "client_ip" field.
-func (_u *SmartDnsClientTopUpdateOne) SetClientIP(v string) *SmartDnsClientTopUpdateOne {
-	_u.mutation.SetClientIP(v)
-	return _u
-}
-
-// SetNillableClientIP sets the "client_ip" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdateOne) SetNillableClientIP(v *string) *SmartDnsClientTopUpdateOne {
-	if v != nil {
-		_u.SetClientIP(*v)
-	}
-	return _u
 }
 
 // SetQueryCount sets the "query_count" field.
@@ -371,11 +335,6 @@ func (_u *SmartDnsClientTopUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SmartDnsClientTopUpdateOne) check() error {
-	if v, ok := _u.mutation.ClientIP(); ok {
-		if err := smartdnsclienttop.ClientIPValidator(v); err != nil {
-			return &ValidationError{Name: "client_ip", err: fmt.Errorf(`ent: validator failed for field "SmartDnsClientTop.client_ip": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SmartDnsClientTop.account"`)
 	}
@@ -419,9 +378,6 @@ func (_u *SmartDnsClientTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.ClientIP(); ok {
-		_spec.SetField(smartdnsclienttop.FieldClientIP, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)

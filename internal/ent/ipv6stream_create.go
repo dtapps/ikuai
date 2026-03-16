@@ -365,18 +365,6 @@ type (
 	}
 )
 
-// SetInterface sets the "interface" field.
-func (u *Ipv6StreamUpsert) SetInterface(v string) *Ipv6StreamUpsert {
-	u.Set(ipv6stream.FieldInterface, v)
-	return u
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *Ipv6StreamUpsert) UpdateInterface() *Ipv6StreamUpsert {
-	u.SetExcluded(ipv6stream.FieldInterface)
-	return u
-}
-
 // SetTotalUpload sets the "total_upload" field.
 func (u *Ipv6StreamUpsert) SetTotalUpload(v int64) *Ipv6StreamUpsert {
 	u.Set(ipv6stream.FieldTotalUpload, v)
@@ -475,6 +463,9 @@ func (u *Ipv6StreamUpsertOne) UpdateNewValues() *Ipv6StreamUpsertOne {
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(ipv6stream.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Interface(); exists {
+			s.SetIgnore(ipv6stream.FieldInterface)
+		}
 	}))
 	return u
 }
@@ -504,20 +495,6 @@ func (u *Ipv6StreamUpsertOne) Update(set func(*Ipv6StreamUpsert)) *Ipv6StreamUps
 		set(&Ipv6StreamUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetInterface sets the "interface" field.
-func (u *Ipv6StreamUpsertOne) SetInterface(v string) *Ipv6StreamUpsertOne {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.SetInterface(v)
-	})
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *Ipv6StreamUpsertOne) UpdateInterface() *Ipv6StreamUpsertOne {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.UpdateInterface()
-	})
 }
 
 // SetTotalUpload sets the "total_upload" field.
@@ -795,6 +772,9 @@ func (u *Ipv6StreamUpsertBulk) UpdateNewValues() *Ipv6StreamUpsertBulk {
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(ipv6stream.FieldAccountID)
 			}
+			if _, exists := b.mutation.Interface(); exists {
+				s.SetIgnore(ipv6stream.FieldInterface)
+			}
 		}
 	}))
 	return u
@@ -825,20 +805,6 @@ func (u *Ipv6StreamUpsertBulk) Update(set func(*Ipv6StreamUpsert)) *Ipv6StreamUp
 		set(&Ipv6StreamUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetInterface sets the "interface" field.
-func (u *Ipv6StreamUpsertBulk) SetInterface(v string) *Ipv6StreamUpsertBulk {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.SetInterface(v)
-	})
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *Ipv6StreamUpsertBulk) UpdateInterface() *Ipv6StreamUpsertBulk {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.UpdateInterface()
-	})
 }
 
 // SetTotalUpload sets the "total_upload" field.

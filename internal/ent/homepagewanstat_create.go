@@ -502,18 +502,6 @@ type (
 	}
 )
 
-// SetInterface sets the "interface" field.
-func (u *HomepageWanStatUpsert) SetInterface(v string) *HomepageWanStatUpsert {
-	u.Set(homepagewanstat.FieldInterface, v)
-	return u
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *HomepageWanStatUpsert) UpdateInterface() *HomepageWanStatUpsert {
-	u.SetExcluded(homepagewanstat.FieldInterface)
-	return u
-}
-
 // SetParentInterface sets the "parent_interface" field.
 func (u *HomepageWanStatUpsert) SetParentInterface(v string) *HomepageWanStatUpsert {
 	u.Set(homepagewanstat.FieldParentInterface, v)
@@ -756,6 +744,9 @@ func (u *HomepageWanStatUpsertOne) UpdateNewValues() *HomepageWanStatUpsertOne {
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(homepagewanstat.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Interface(); exists {
+			s.SetIgnore(homepagewanstat.FieldInterface)
+		}
 	}))
 	return u
 }
@@ -785,20 +776,6 @@ func (u *HomepageWanStatUpsertOne) Update(set func(*HomepageWanStatUpsert)) *Hom
 		set(&HomepageWanStatUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetInterface sets the "interface" field.
-func (u *HomepageWanStatUpsertOne) SetInterface(v string) *HomepageWanStatUpsertOne {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.SetInterface(v)
-	})
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *HomepageWanStatUpsertOne) UpdateInterface() *HomepageWanStatUpsertOne {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.UpdateInterface()
-	})
 }
 
 // SetParentInterface sets the "parent_interface" field.
@@ -1244,6 +1221,9 @@ func (u *HomepageWanStatUpsertBulk) UpdateNewValues() *HomepageWanStatUpsertBulk
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(homepagewanstat.FieldAccountID)
 			}
+			if _, exists := b.mutation.Interface(); exists {
+				s.SetIgnore(homepagewanstat.FieldInterface)
+			}
 		}
 	}))
 	return u
@@ -1274,20 +1254,6 @@ func (u *HomepageWanStatUpsertBulk) Update(set func(*HomepageWanStatUpsert)) *Ho
 		set(&HomepageWanStatUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetInterface sets the "interface" field.
-func (u *HomepageWanStatUpsertBulk) SetInterface(v string) *HomepageWanStatUpsertBulk {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.SetInterface(v)
-	})
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *HomepageWanStatUpsertBulk) UpdateInterface() *HomepageWanStatUpsertBulk {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.UpdateInterface()
-	})
 }
 
 // SetParentInterface sets the "parent_interface" field.

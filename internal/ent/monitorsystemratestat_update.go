@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/predicate"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,20 +25,6 @@ type MonitorSystemRateStatUpdate struct {
 // Where appends a list predicates to the MonitorSystemRateStatUpdate builder.
 func (_u *MonitorSystemRateStatUpdate) Where(ps ...predicate.MonitorSystemRateStat) *MonitorSystemRateStatUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetDate sets the "date" field.
-func (_u *MonitorSystemRateStatUpdate) SetDate(v time.Time) *MonitorSystemRateStatUpdate {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *MonitorSystemRateStatUpdate) SetNillableDate(v *time.Time) *MonitorSystemRateStatUpdate {
-	if v != nil {
-		_u.SetDate(*v)
-	}
 	return _u
 }
 
@@ -239,9 +224,6 @@ func (_u *MonitorSystemRateStatUpdate) sqlSave(ctx context.Context) (_node int, 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemratestat.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(monitorsystemratestat.FieldDate, field.TypeTime, value)
-	}
 	if value, ok := _u.mutation.RxPackages(); ok {
 		_spec.SetField(monitorsystemratestat.FieldRxPackages, field.TypeInt64, value)
 	}
@@ -298,20 +280,6 @@ type MonitorSystemRateStatUpdateOne struct {
 	hooks     []Hook
 	mutation  *MonitorSystemRateStatMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetDate sets the "date" field.
-func (_u *MonitorSystemRateStatUpdateOne) SetDate(v time.Time) *MonitorSystemRateStatUpdateOne {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *MonitorSystemRateStatUpdateOne) SetNillableDate(v *time.Time) *MonitorSystemRateStatUpdateOne {
-	if v != nil {
-		_u.SetDate(*v)
-	}
-	return _u
 }
 
 // SetRxPackages sets the "rx_packages" field.
@@ -539,9 +507,6 @@ func (_u *MonitorSystemRateStatUpdateOne) sqlSave(ctx context.Context) (_node *M
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemratestat.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(monitorsystemratestat.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.RxPackages(); ok {
 		_spec.SetField(monitorsystemratestat.FieldRxPackages, field.TypeInt64, value)

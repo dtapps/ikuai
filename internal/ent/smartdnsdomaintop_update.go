@@ -29,20 +29,6 @@ func (_u *SmartDnsDomainTopUpdate) Where(ps ...predicate.SmartDnsDomainTop) *Sma
 	return _u
 }
 
-// SetDomain sets the "domain" field.
-func (_u *SmartDnsDomainTopUpdate) SetDomain(v string) *SmartDnsDomainTopUpdate {
-	_u.mutation.SetDomain(v)
-	return _u
-}
-
-// SetNillableDomain sets the "domain" field if the given value is not nil.
-func (_u *SmartDnsDomainTopUpdate) SetNillableDomain(v *string) *SmartDnsDomainTopUpdate {
-	if v != nil {
-		_u.SetDomain(*v)
-	}
-	return _u
-}
-
 // SetQueryCount sets the "query_count" field.
 func (_u *SmartDnsDomainTopUpdate) SetQueryCount(v int64) *SmartDnsDomainTopUpdate {
 	_u.mutation.ResetQueryCount()
@@ -156,11 +142,6 @@ func (_u *SmartDnsDomainTopUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SmartDnsDomainTopUpdate) check() error {
-	if v, ok := _u.mutation.Domain(); ok {
-		if err := smartdnsdomaintop.DomainValidator(v); err != nil {
-			return &ValidationError{Name: "domain", err: fmt.Errorf(`ent: validator failed for field "SmartDnsDomainTop.domain": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SmartDnsDomainTop.account"`)
 	}
@@ -187,9 +168,6 @@ func (_u *SmartDnsDomainTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Domain(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldDomain, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64, value)
@@ -229,20 +207,6 @@ type SmartDnsDomainTopUpdateOne struct {
 	hooks     []Hook
 	mutation  *SmartDnsDomainTopMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetDomain sets the "domain" field.
-func (_u *SmartDnsDomainTopUpdateOne) SetDomain(v string) *SmartDnsDomainTopUpdateOne {
-	_u.mutation.SetDomain(v)
-	return _u
-}
-
-// SetNillableDomain sets the "domain" field if the given value is not nil.
-func (_u *SmartDnsDomainTopUpdateOne) SetNillableDomain(v *string) *SmartDnsDomainTopUpdateOne {
-	if v != nil {
-		_u.SetDomain(*v)
-	}
-	return _u
 }
 
 // SetQueryCount sets the "query_count" field.
@@ -371,11 +335,6 @@ func (_u *SmartDnsDomainTopUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SmartDnsDomainTopUpdateOne) check() error {
-	if v, ok := _u.mutation.Domain(); ok {
-		if err := smartdnsdomaintop.DomainValidator(v); err != nil {
-			return &ValidationError{Name: "domain", err: fmt.Errorf(`ent: validator failed for field "SmartDnsDomainTop.domain": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "SmartDnsDomainTop.account"`)
 	}
@@ -419,9 +378,6 @@ func (_u *SmartDnsDomainTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Domain(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldDomain, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCount, field.TypeInt64, value)

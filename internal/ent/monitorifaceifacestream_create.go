@@ -383,18 +383,6 @@ type (
 	}
 )
 
-// SetInterface sets the "interface" field.
-func (u *MonitorIfaceIfaceStreamUpsert) SetInterface(v string) *MonitorIfaceIfaceStreamUpsert {
-	u.Set(monitorifaceifacestream.FieldInterface, v)
-	return u
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *MonitorIfaceIfaceStreamUpsert) UpdateInterface() *MonitorIfaceIfaceStreamUpsert {
-	u.SetExcluded(monitorifaceifacestream.FieldInterface)
-	return u
-}
-
 // SetIPAddr sets the "ip_addr" field.
 func (u *MonitorIfaceIfaceStreamUpsert) SetIPAddr(v string) *MonitorIfaceIfaceStreamUpsert {
 	u.Set(monitorifaceifacestream.FieldIPAddr, v)
@@ -511,6 +499,9 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateNewValues() *MonitorIfaceIfaceS
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorifaceifacestream.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Interface(); exists {
+			s.SetIgnore(monitorifaceifacestream.FieldInterface)
+		}
 	}))
 	return u
 }
@@ -540,20 +531,6 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) Update(set func(*MonitorIfaceIfaceStr
 		set(&MonitorIfaceIfaceStreamUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetInterface sets the "interface" field.
-func (u *MonitorIfaceIfaceStreamUpsertOne) SetInterface(v string) *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.SetInterface(v)
-	})
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateInterface() *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.UpdateInterface()
-	})
 }
 
 // SetIPAddr sets the "ip_addr" field.
@@ -852,6 +829,9 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateNewValues() *MonitorIfaceIface
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorifaceifacestream.FieldAccountID)
 			}
+			if _, exists := b.mutation.Interface(); exists {
+				s.SetIgnore(monitorifaceifacestream.FieldInterface)
+			}
 		}
 	}))
 	return u
@@ -882,20 +862,6 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) Update(set func(*MonitorIfaceIfaceSt
 		set(&MonitorIfaceIfaceStreamUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetInterface sets the "interface" field.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) SetInterface(v string) *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.SetInterface(v)
-	})
-}
-
-// UpdateInterface sets the "interface" field to the value that was provided on create.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateInterface() *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.UpdateInterface()
-	})
 }
 
 // SetIPAddr sets the "ip_addr" field.

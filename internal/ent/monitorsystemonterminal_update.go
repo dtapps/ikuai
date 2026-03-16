@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,20 +25,6 @@ type MonitorSystemOnTerminalUpdate struct {
 // Where appends a list predicates to the MonitorSystemOnTerminalUpdate builder.
 func (_u *MonitorSystemOnTerminalUpdate) Where(ps ...predicate.MonitorSystemOnTerminal) *MonitorSystemOnTerminalUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetDate sets the "date" field.
-func (_u *MonitorSystemOnTerminalUpdate) SetDate(v time.Time) *MonitorSystemOnTerminalUpdate {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *MonitorSystemOnTerminalUpdate) SetNillableDate(v *time.Time) *MonitorSystemOnTerminalUpdate {
-	if v != nil {
-		_u.SetDate(*v)
-	}
 	return _u
 }
 
@@ -155,9 +140,6 @@ func (_u *MonitorSystemOnTerminalUpdate) sqlSave(ctx context.Context) (_node int
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(monitorsystemonterminal.FieldDate, field.TypeTime, value)
-	}
 	if value, ok := _u.mutation.OnTerminal(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
 	}
@@ -190,20 +172,6 @@ type MonitorSystemOnTerminalUpdateOne struct {
 	hooks     []Hook
 	mutation  *MonitorSystemOnTerminalMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetDate sets the "date" field.
-func (_u *MonitorSystemOnTerminalUpdateOne) SetDate(v time.Time) *MonitorSystemOnTerminalUpdateOne {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableDate(v *time.Time) *MonitorSystemOnTerminalUpdateOne {
-	if v != nil {
-		_u.SetDate(*v)
-	}
-	return _u
 }
 
 // SetOnTerminal sets the "on_terminal" field.
@@ -347,9 +315,6 @@ func (_u *MonitorSystemOnTerminalUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(monitorsystemonterminal.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.OnTerminal(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)

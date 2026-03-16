@@ -347,18 +347,6 @@ type (
 	}
 )
 
-// SetDate sets the "date" field.
-func (u *SmartDnsDnsQueryUpsert) SetDate(v time.Time) *SmartDnsDnsQueryUpsert {
-	u.Set(smartdnsdnsquery.FieldDate, v)
-	return u
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsert) UpdateDate() *SmartDnsDnsQueryUpsert {
-	u.SetExcluded(smartdnsdnsquery.FieldDate)
-	return u
-}
-
 // SetQueryCount sets the "query_count" field.
 func (u *SmartDnsDnsQueryUpsert) SetQueryCount(v int64) *SmartDnsDnsQueryUpsert {
 	u.Set(smartdnsdnsquery.FieldQueryCount, v)
@@ -439,6 +427,9 @@ func (u *SmartDnsDnsQueryUpsertOne) UpdateNewValues() *SmartDnsDnsQueryUpsertOne
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(smartdnsdnsquery.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Date(); exists {
+			s.SetIgnore(smartdnsdnsquery.FieldDate)
+		}
 	}))
 	return u
 }
@@ -468,20 +459,6 @@ func (u *SmartDnsDnsQueryUpsertOne) Update(set func(*SmartDnsDnsQueryUpsert)) *S
 		set(&SmartDnsDnsQueryUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *SmartDnsDnsQueryUpsertOne) SetDate(v time.Time) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertOne) UpdateDate() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetQueryCount sets the "query_count" field.
@@ -738,6 +715,9 @@ func (u *SmartDnsDnsQueryUpsertBulk) UpdateNewValues() *SmartDnsDnsQueryUpsertBu
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(smartdnsdnsquery.FieldAccountID)
 			}
+			if _, exists := b.mutation.Date(); exists {
+				s.SetIgnore(smartdnsdnsquery.FieldDate)
+			}
 		}
 	}))
 	return u
@@ -768,20 +748,6 @@ func (u *SmartDnsDnsQueryUpsertBulk) Update(set func(*SmartDnsDnsQueryUpsert)) *
 		set(&SmartDnsDnsQueryUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *SmartDnsDnsQueryUpsertBulk) SetDate(v time.Time) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertBulk) UpdateDate() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetQueryCount sets the "query_count" field.

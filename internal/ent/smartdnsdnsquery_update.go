@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsdnsquery"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,20 +25,6 @@ type SmartDnsDnsQueryUpdate struct {
 // Where appends a list predicates to the SmartDnsDnsQueryUpdate builder.
 func (_u *SmartDnsDnsQueryUpdate) Where(ps ...predicate.SmartDnsDnsQuery) *SmartDnsDnsQueryUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetDate sets the "date" field.
-func (_u *SmartDnsDnsQueryUpdate) SetDate(v time.Time) *SmartDnsDnsQueryUpdate {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdate) SetNillableDate(v *time.Time) *SmartDnsDnsQueryUpdate {
-	if v != nil {
-		_u.SetDate(*v)
-	}
 	return _u
 }
 
@@ -176,9 +161,6 @@ func (_u *SmartDnsDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldDate, field.TypeTime, value)
-	}
 	if value, ok := _u.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64, value)
 	}
@@ -217,20 +199,6 @@ type SmartDnsDnsQueryUpdateOne struct {
 	hooks     []Hook
 	mutation  *SmartDnsDnsQueryMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetDate sets the "date" field.
-func (_u *SmartDnsDnsQueryUpdateOne) SetDate(v time.Time) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdateOne) SetNillableDate(v *time.Time) *SmartDnsDnsQueryUpdateOne {
-	if v != nil {
-		_u.SetDate(*v)
-	}
-	return _u
 }
 
 // SetQueryCount sets the "query_count" field.
@@ -395,9 +363,6 @@ func (_u *SmartDnsDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *SmartD
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64, value)

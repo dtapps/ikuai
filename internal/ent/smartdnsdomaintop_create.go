@@ -341,18 +341,6 @@ type (
 	}
 )
 
-// SetDomain sets the "domain" field.
-func (u *SmartDnsDomainTopUpsert) SetDomain(v string) *SmartDnsDomainTopUpsert {
-	u.Set(smartdnsdomaintop.FieldDomain, v)
-	return u
-}
-
-// UpdateDomain sets the "domain" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsert) UpdateDomain() *SmartDnsDomainTopUpsert {
-	u.SetExcluded(smartdnsdomaintop.FieldDomain)
-	return u
-}
-
 // SetQueryCount sets the "query_count" field.
 func (u *SmartDnsDomainTopUpsert) SetQueryCount(v int64) *SmartDnsDomainTopUpsert {
 	u.Set(smartdnsdomaintop.FieldQueryCount, v)
@@ -439,6 +427,9 @@ func (u *SmartDnsDomainTopUpsertOne) UpdateNewValues() *SmartDnsDomainTopUpsertO
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(smartdnsdomaintop.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Domain(); exists {
+			s.SetIgnore(smartdnsdomaintop.FieldDomain)
+		}
 	}))
 	return u
 }
@@ -468,20 +459,6 @@ func (u *SmartDnsDomainTopUpsertOne) Update(set func(*SmartDnsDomainTopUpsert)) 
 		set(&SmartDnsDomainTopUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDomain sets the "domain" field.
-func (u *SmartDnsDomainTopUpsertOne) SetDomain(v string) *SmartDnsDomainTopUpsertOne {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.SetDomain(v)
-	})
-}
-
-// UpdateDomain sets the "domain" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsertOne) UpdateDomain() *SmartDnsDomainTopUpsertOne {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.UpdateDomain()
-	})
 }
 
 // SetQueryCount sets the "query_count" field.
@@ -745,6 +722,9 @@ func (u *SmartDnsDomainTopUpsertBulk) UpdateNewValues() *SmartDnsDomainTopUpsert
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(smartdnsdomaintop.FieldAccountID)
 			}
+			if _, exists := b.mutation.Domain(); exists {
+				s.SetIgnore(smartdnsdomaintop.FieldDomain)
+			}
 		}
 	}))
 	return u
@@ -775,20 +755,6 @@ func (u *SmartDnsDomainTopUpsertBulk) Update(set func(*SmartDnsDomainTopUpsert))
 		set(&SmartDnsDomainTopUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDomain sets the "domain" field.
-func (u *SmartDnsDomainTopUpsertBulk) SetDomain(v string) *SmartDnsDomainTopUpsertBulk {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.SetDomain(v)
-	})
-}
-
-// UpdateDomain sets the "domain" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsertBulk) UpdateDomain() *SmartDnsDomainTopUpsertBulk {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.UpdateDomain()
-	})
 }
 
 // SetQueryCount sets the "query_count" field.

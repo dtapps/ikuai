@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/predicate"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -26,20 +25,6 @@ type DnsDnsCacheUpdate struct {
 // Where appends a list predicates to the DnsDnsCacheUpdate builder.
 func (_u *DnsDnsCacheUpdate) Where(ps ...predicate.DnsDnsCache) *DnsDnsCacheUpdate {
 	_u.mutation.Where(ps...)
-	return _u
-}
-
-// SetDate sets the "date" field.
-func (_u *DnsDnsCacheUpdate) SetDate(v time.Time) *DnsDnsCacheUpdate {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdate) SetNillableDate(v *time.Time) *DnsDnsCacheUpdate {
-	if v != nil {
-		_u.SetDate(*v)
-	}
 	return _u
 }
 
@@ -302,9 +287,6 @@ func (_u *DnsDnsCacheUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(dnsdnscache.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(dnsdnscache.FieldDate, field.TypeTime, value)
-	}
 	if value, ok := _u.mutation.Hit(); ok {
 		_spec.SetField(dnsdnscache.FieldHit, field.TypeInt64, value)
 	}
@@ -379,20 +361,6 @@ type DnsDnsCacheUpdateOne struct {
 	hooks     []Hook
 	mutation  *DnsDnsCacheMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetDate sets the "date" field.
-func (_u *DnsDnsCacheUpdateOne) SetDate(v time.Time) *DnsDnsCacheUpdateOne {
-	_u.mutation.SetDate(v)
-	return _u
-}
-
-// SetNillableDate sets the "date" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdateOne) SetNillableDate(v *time.Time) *DnsDnsCacheUpdateOne {
-	if v != nil {
-		_u.SetDate(*v)
-	}
-	return _u
 }
 
 // SetHit sets the "hit" field.
@@ -683,9 +651,6 @@ func (_u *DnsDnsCacheUpdateOne) sqlSave(ctx context.Context) (_node *DnsDnsCache
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(dnsdnscache.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Date(); ok {
-		_spec.SetField(dnsdnscache.FieldDate, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.Hit(); ok {
 		_spec.SetField(dnsdnscache.FieldHit, field.TypeInt64, value)

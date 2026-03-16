@@ -69,34 +69,6 @@ func (_u *MonitorLanipUpdate) ClearIPAddr() *MonitorLanipUpdate {
 	return _u
 }
 
-// SetIPVersion sets the "ip_version" field.
-func (_u *MonitorLanipUpdate) SetIPVersion(v monitorlanip.IPVersion) *MonitorLanipUpdate {
-	_u.mutation.SetIPVersion(v)
-	return _u
-}
-
-// SetNillableIPVersion sets the "ip_version" field if the given value is not nil.
-func (_u *MonitorLanipUpdate) SetNillableIPVersion(v *monitorlanip.IPVersion) *MonitorLanipUpdate {
-	if v != nil {
-		_u.SetIPVersion(*v)
-	}
-	return _u
-}
-
-// SetMAC sets the "mac" field.
-func (_u *MonitorLanipUpdate) SetMAC(v string) *MonitorLanipUpdate {
-	_u.mutation.SetMAC(v)
-	return _u
-}
-
-// SetNillableMAC sets the "mac" field if the given value is not nil.
-func (_u *MonitorLanipUpdate) SetNillableMAC(v *string) *MonitorLanipUpdate {
-	if v != nil {
-		_u.SetMAC(*v)
-	}
-	return _u
-}
-
 // SetInterface sets the "interface" field.
 func (_u *MonitorLanipUpdate) SetInterface(v string) *MonitorLanipUpdate {
 	_u.mutation.SetInterface(v)
@@ -433,16 +405,6 @@ func (_u *MonitorLanipUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MonitorLanipUpdate) check() error {
-	if v, ok := _u.mutation.IPVersion(); ok {
-		if err := monitorlanip.IPVersionValidator(v); err != nil {
-			return &ValidationError{Name: "ip_version", err: fmt.Errorf(`ent: validator failed for field "MonitorLanip.ip_version": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.MAC(); ok {
-		if err := monitorlanip.MACValidator(v); err != nil {
-			return &ValidationError{Name: "mac", err: fmt.Errorf(`ent: validator failed for field "MonitorLanip.mac": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "MonitorLanip.account"`)
 	}
@@ -481,12 +443,6 @@ func (_u *MonitorLanipUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.IPAddrCleared() {
 		_spec.ClearField(monitorlanip.FieldIPAddr, field.TypeString)
-	}
-	if value, ok := _u.mutation.IPVersion(); ok {
-		_spec.SetField(monitorlanip.FieldIPVersion, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.MAC(); ok {
-		_spec.SetField(monitorlanip.FieldMAC, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(monitorlanip.FieldInterface, field.TypeString, value)
@@ -634,34 +590,6 @@ func (_u *MonitorLanipUpdateOne) SetNillableIPAddr(v *string) *MonitorLanipUpdat
 // ClearIPAddr clears the value of the "ip_addr" field.
 func (_u *MonitorLanipUpdateOne) ClearIPAddr() *MonitorLanipUpdateOne {
 	_u.mutation.ClearIPAddr()
-	return _u
-}
-
-// SetIPVersion sets the "ip_version" field.
-func (_u *MonitorLanipUpdateOne) SetIPVersion(v monitorlanip.IPVersion) *MonitorLanipUpdateOne {
-	_u.mutation.SetIPVersion(v)
-	return _u
-}
-
-// SetNillableIPVersion sets the "ip_version" field if the given value is not nil.
-func (_u *MonitorLanipUpdateOne) SetNillableIPVersion(v *monitorlanip.IPVersion) *MonitorLanipUpdateOne {
-	if v != nil {
-		_u.SetIPVersion(*v)
-	}
-	return _u
-}
-
-// SetMAC sets the "mac" field.
-func (_u *MonitorLanipUpdateOne) SetMAC(v string) *MonitorLanipUpdateOne {
-	_u.mutation.SetMAC(v)
-	return _u
-}
-
-// SetNillableMAC sets the "mac" field if the given value is not nil.
-func (_u *MonitorLanipUpdateOne) SetNillableMAC(v *string) *MonitorLanipUpdateOne {
-	if v != nil {
-		_u.SetMAC(*v)
-	}
 	return _u
 }
 
@@ -1014,16 +942,6 @@ func (_u *MonitorLanipUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MonitorLanipUpdateOne) check() error {
-	if v, ok := _u.mutation.IPVersion(); ok {
-		if err := monitorlanip.IPVersionValidator(v); err != nil {
-			return &ValidationError{Name: "ip_version", err: fmt.Errorf(`ent: validator failed for field "MonitorLanip.ip_version": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.MAC(); ok {
-		if err := monitorlanip.MACValidator(v); err != nil {
-			return &ValidationError{Name: "mac", err: fmt.Errorf(`ent: validator failed for field "MonitorLanip.mac": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "MonitorLanip.account"`)
 	}
@@ -1079,12 +997,6 @@ func (_u *MonitorLanipUpdateOne) sqlSave(ctx context.Context) (_node *MonitorLan
 	}
 	if _u.mutation.IPAddrCleared() {
 		_spec.ClearField(monitorlanip.FieldIPAddr, field.TypeString)
-	}
-	if value, ok := _u.mutation.IPVersion(); ok {
-		_spec.SetField(monitorlanip.FieldIPVersion, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.MAC(); ok {
-		_spec.SetField(monitorlanip.FieldMAC, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(monitorlanip.FieldInterface, field.TypeString, value)

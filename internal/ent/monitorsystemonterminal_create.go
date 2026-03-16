@@ -322,18 +322,6 @@ type (
 	}
 )
 
-// SetDate sets the "date" field.
-func (u *MonitorSystemOnTerminalUpsert) SetDate(v time.Time) *MonitorSystemOnTerminalUpsert {
-	u.Set(monitorsystemonterminal.FieldDate, v)
-	return u
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsert) UpdateDate() *MonitorSystemOnTerminalUpsert {
-	u.SetExcluded(monitorsystemonterminal.FieldDate)
-	return u
-}
-
 // SetOnTerminal sets the "on_terminal" field.
 func (u *MonitorSystemOnTerminalUpsert) SetOnTerminal(v int64) *MonitorSystemOnTerminalUpsert {
 	u.Set(monitorsystemonterminal.FieldOnTerminal, v)
@@ -396,6 +384,9 @@ func (u *MonitorSystemOnTerminalUpsertOne) UpdateNewValues() *MonitorSystemOnTer
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorsystemonterminal.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Date(); exists {
+			s.SetIgnore(monitorsystemonterminal.FieldDate)
+		}
 	}))
 	return u
 }
@@ -425,20 +416,6 @@ func (u *MonitorSystemOnTerminalUpsertOne) Update(set func(*MonitorSystemOnTermi
 		set(&MonitorSystemOnTerminalUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *MonitorSystemOnTerminalUpsertOne) SetDate(v time.Time) *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertOne) UpdateDate() *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetOnTerminal sets the "on_terminal" field.
@@ -674,6 +651,9 @@ func (u *MonitorSystemOnTerminalUpsertBulk) UpdateNewValues() *MonitorSystemOnTe
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorsystemonterminal.FieldAccountID)
 			}
+			if _, exists := b.mutation.Date(); exists {
+				s.SetIgnore(monitorsystemonterminal.FieldDate)
+			}
 		}
 	}))
 	return u
@@ -704,20 +684,6 @@ func (u *MonitorSystemOnTerminalUpsertBulk) Update(set func(*MonitorSystemOnTerm
 		set(&MonitorSystemOnTerminalUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) SetDate(v time.Time) *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertBulk) UpdateDate() *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetOnTerminal sets the "on_terminal" field.

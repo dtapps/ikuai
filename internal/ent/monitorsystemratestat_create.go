@@ -422,18 +422,6 @@ type (
 	}
 )
 
-// SetDate sets the "date" field.
-func (u *MonitorSystemRateStatUpsert) SetDate(v time.Time) *MonitorSystemRateStatUpsert {
-	u.Set(monitorsystemratestat.FieldDate, v)
-	return u
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemRateStatUpsert) UpdateDate() *MonitorSystemRateStatUpsert {
-	u.SetExcluded(monitorsystemratestat.FieldDate)
-	return u
-}
-
 // SetRxPackages sets the "rx_packages" field.
 func (u *MonitorSystemRateStatUpsert) SetRxPackages(v int64) *MonitorSystemRateStatUpsert {
 	u.Set(monitorsystemratestat.FieldRxPackages, v)
@@ -568,6 +556,9 @@ func (u *MonitorSystemRateStatUpsertOne) UpdateNewValues() *MonitorSystemRateSta
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorsystemratestat.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Date(); exists {
+			s.SetIgnore(monitorsystemratestat.FieldDate)
+		}
 	}))
 	return u
 }
@@ -597,20 +588,6 @@ func (u *MonitorSystemRateStatUpsertOne) Update(set func(*MonitorSystemRateStatU
 		set(&MonitorSystemRateStatUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *MonitorSystemRateStatUpsertOne) SetDate(v time.Time) *MonitorSystemRateStatUpsertOne {
-	return u.Update(func(s *MonitorSystemRateStatUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemRateStatUpsertOne) UpdateDate() *MonitorSystemRateStatUpsertOne {
-	return u.Update(func(s *MonitorSystemRateStatUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetRxPackages sets the "rx_packages" field.
@@ -930,6 +907,9 @@ func (u *MonitorSystemRateStatUpsertBulk) UpdateNewValues() *MonitorSystemRateSt
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorsystemratestat.FieldAccountID)
 			}
+			if _, exists := b.mutation.Date(); exists {
+				s.SetIgnore(monitorsystemratestat.FieldDate)
+			}
 		}
 	}))
 	return u
@@ -960,20 +940,6 @@ func (u *MonitorSystemRateStatUpsertBulk) Update(set func(*MonitorSystemRateStat
 		set(&MonitorSystemRateStatUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *MonitorSystemRateStatUpsertBulk) SetDate(v time.Time) *MonitorSystemRateStatUpsertBulk {
-	return u.Update(func(s *MonitorSystemRateStatUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemRateStatUpsertBulk) UpdateDate() *MonitorSystemRateStatUpsertBulk {
-	return u.Update(func(s *MonitorSystemRateStatUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetRxPackages sets the "rx_packages" field.

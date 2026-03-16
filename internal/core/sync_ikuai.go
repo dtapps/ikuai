@@ -1384,8 +1384,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 			err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
 				SetTermname(currTtermname).
 				SetIPAddr(currIPAddr).
-				SetIPVersion(currIPVersion).
-				SetMAC(currMac).
 				SetInterface(currInterface).
 				SetTotalUp(newTotalUp).
 				SetTotalUpAPIValue(currTotalUp).
@@ -1515,8 +1513,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 			err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
 				SetTermname(currTtermname).
 				SetIPAddr(currIPAddr).
-				SetIPVersion(currIPVersion).
-				SetMAC(currMac).
 				SetInterface(currInterface).
 				SetTotalUp(newTotalUp).
 				SetTotalUpAPIValue(currTotalUp).

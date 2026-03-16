@@ -341,18 +341,6 @@ type (
 	}
 )
 
-// SetClientIP sets the "client_ip" field.
-func (u *SmartDnsClientTopUpsert) SetClientIP(v string) *SmartDnsClientTopUpsert {
-	u.Set(smartdnsclienttop.FieldClientIP, v)
-	return u
-}
-
-// UpdateClientIP sets the "client_ip" field to the value that was provided on create.
-func (u *SmartDnsClientTopUpsert) UpdateClientIP() *SmartDnsClientTopUpsert {
-	u.SetExcluded(smartdnsclienttop.FieldClientIP)
-	return u
-}
-
 // SetQueryCount sets the "query_count" field.
 func (u *SmartDnsClientTopUpsert) SetQueryCount(v int64) *SmartDnsClientTopUpsert {
 	u.Set(smartdnsclienttop.FieldQueryCount, v)
@@ -439,6 +427,9 @@ func (u *SmartDnsClientTopUpsertOne) UpdateNewValues() *SmartDnsClientTopUpsertO
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(smartdnsclienttop.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.ClientIP(); exists {
+			s.SetIgnore(smartdnsclienttop.FieldClientIP)
+		}
 	}))
 	return u
 }
@@ -468,20 +459,6 @@ func (u *SmartDnsClientTopUpsertOne) Update(set func(*SmartDnsClientTopUpsert)) 
 		set(&SmartDnsClientTopUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetClientIP sets the "client_ip" field.
-func (u *SmartDnsClientTopUpsertOne) SetClientIP(v string) *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.SetClientIP(v)
-	})
-}
-
-// UpdateClientIP sets the "client_ip" field to the value that was provided on create.
-func (u *SmartDnsClientTopUpsertOne) UpdateClientIP() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.UpdateClientIP()
-	})
 }
 
 // SetQueryCount sets the "query_count" field.
@@ -745,6 +722,9 @@ func (u *SmartDnsClientTopUpsertBulk) UpdateNewValues() *SmartDnsClientTopUpsert
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(smartdnsclienttop.FieldAccountID)
 			}
+			if _, exists := b.mutation.ClientIP(); exists {
+				s.SetIgnore(smartdnsclienttop.FieldClientIP)
+			}
 		}
 	}))
 	return u
@@ -775,20 +755,6 @@ func (u *SmartDnsClientTopUpsertBulk) Update(set func(*SmartDnsClientTopUpsert))
 		set(&SmartDnsClientTopUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetClientIP sets the "client_ip" field.
-func (u *SmartDnsClientTopUpsertBulk) SetClientIP(v string) *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.SetClientIP(v)
-	})
-}
-
-// UpdateClientIP sets the "client_ip" field to the value that was provided on create.
-func (u *SmartDnsClientTopUpsertBulk) UpdateClientIP() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.UpdateClientIP()
-	})
 }
 
 // SetQueryCount sets the "query_count" field.

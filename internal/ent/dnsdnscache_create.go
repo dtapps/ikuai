@@ -497,18 +497,6 @@ type (
 	}
 )
 
-// SetDate sets the "date" field.
-func (u *DnsDnsCacheUpsert) SetDate(v time.Time) *DnsDnsCacheUpsert {
-	u.Set(dnsdnscache.FieldDate, v)
-	return u
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsert) UpdateDate() *DnsDnsCacheUpsert {
-	u.SetExcluded(dnsdnscache.FieldDate)
-	return u
-}
-
 // SetHit sets the "hit" field.
 func (u *DnsDnsCacheUpsert) SetHit(v int64) *DnsDnsCacheUpsert {
 	u.Set(dnsdnscache.FieldHit, v)
@@ -697,6 +685,9 @@ func (u *DnsDnsCacheUpsertOne) UpdateNewValues() *DnsDnsCacheUpsertOne {
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(dnsdnscache.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Date(); exists {
+			s.SetIgnore(dnsdnscache.FieldDate)
+		}
 	}))
 	return u
 }
@@ -726,20 +717,6 @@ func (u *DnsDnsCacheUpsertOne) Update(set func(*DnsDnsCacheUpsert)) *DnsDnsCache
 		set(&DnsDnsCacheUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *DnsDnsCacheUpsertOne) SetDate(v time.Time) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertOne) UpdateDate() *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetHit sets the "hit" field.
@@ -1122,6 +1099,9 @@ func (u *DnsDnsCacheUpsertBulk) UpdateNewValues() *DnsDnsCacheUpsertBulk {
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(dnsdnscache.FieldAccountID)
 			}
+			if _, exists := b.mutation.Date(); exists {
+				s.SetIgnore(dnsdnscache.FieldDate)
+			}
 		}
 	}))
 	return u
@@ -1152,20 +1132,6 @@ func (u *DnsDnsCacheUpsertBulk) Update(set func(*DnsDnsCacheUpsert)) *DnsDnsCach
 		set(&DnsDnsCacheUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *DnsDnsCacheUpsertBulk) SetDate(v time.Time) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertBulk) UpdateDate() *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetHit sets the "hit" field.

@@ -28,20 +28,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) Where(ps ...predicate.MonitorIfaceIface
 	return _u
 }
 
-// SetInterface sets the "interface" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetInterface(v string) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.SetInterface(v)
-	return _u
-}
-
-// SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableInterface(v *string) *MonitorIfaceIfaceStreamUpdate {
-	if v != nil {
-		_u.SetInterface(*v)
-	}
-	return _u
-}
-
 // SetIPAddr sets the "ip_addr" field.
 func (_u *MonitorIfaceIfaceStreamUpdate) SetIPAddr(v string) *MonitorIfaceIfaceStreamUpdate {
 	_u.mutation.SetIPAddr(v)
@@ -189,11 +175,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MonitorIfaceIfaceStreamUpdate) check() error {
-	if v, ok := _u.mutation.Interface(); ok {
-		if err := monitorifaceifacestream.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "MonitorIfaceIfaceStream.interface": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "MonitorIfaceIfaceStream.account"`)
 	}
@@ -220,9 +201,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.IPAddr(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldIPAddr, field.TypeString, value)
@@ -274,20 +252,6 @@ type MonitorIfaceIfaceStreamUpdateOne struct {
 	hooks     []Hook
 	mutation  *MonitorIfaceIfaceStreamMutation
 	modifiers []func(*sql.UpdateBuilder)
-}
-
-// SetInterface sets the "interface" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetInterface(v string) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.SetInterface(v)
-	return _u
-}
-
-// SetNillableInterface sets the "interface" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableInterface(v *string) *MonitorIfaceIfaceStreamUpdateOne {
-	if v != nil {
-		_u.SetInterface(*v)
-	}
-	return _u
 }
 
 // SetIPAddr sets the "ip_addr" field.
@@ -450,11 +414,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) check() error {
-	if v, ok := _u.mutation.Interface(); ok {
-		if err := monitorifaceifacestream.InterfaceValidator(v); err != nil {
-			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "MonitorIfaceIfaceStream.interface": %w`, err)}
-		}
-	}
 	if _u.mutation.AccountCleared() && len(_u.mutation.AccountIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "MonitorIfaceIfaceStream.account"`)
 	}
@@ -498,9 +457,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.Interface(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldInterface, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.IPAddr(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldIPAddr, field.TypeString, value)

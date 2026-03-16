@@ -322,18 +322,6 @@ type (
 	}
 )
 
-// SetDate sets the "date" field.
-func (u *MonitorSystemConnNumUpsert) SetDate(v time.Time) *MonitorSystemConnNumUpsert {
-	u.Set(monitorsystemconnnum.FieldDate, v)
-	return u
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemConnNumUpsert) UpdateDate() *MonitorSystemConnNumUpsert {
-	u.SetExcluded(monitorsystemconnnum.FieldDate)
-	return u
-}
-
 // SetConnNum sets the "conn_num" field.
 func (u *MonitorSystemConnNumUpsert) SetConnNum(v int64) *MonitorSystemConnNumUpsert {
 	u.Set(monitorsystemconnnum.FieldConnNum, v)
@@ -396,6 +384,9 @@ func (u *MonitorSystemConnNumUpsertOne) UpdateNewValues() *MonitorSystemConnNumU
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorsystemconnnum.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.Date(); exists {
+			s.SetIgnore(monitorsystemconnnum.FieldDate)
+		}
 	}))
 	return u
 }
@@ -425,20 +416,6 @@ func (u *MonitorSystemConnNumUpsertOne) Update(set func(*MonitorSystemConnNumUps
 		set(&MonitorSystemConnNumUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *MonitorSystemConnNumUpsertOne) SetDate(v time.Time) *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemConnNumUpsertOne) UpdateDate() *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetConnNum sets the "conn_num" field.
@@ -674,6 +651,9 @@ func (u *MonitorSystemConnNumUpsertBulk) UpdateNewValues() *MonitorSystemConnNum
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorsystemconnnum.FieldAccountID)
 			}
+			if _, exists := b.mutation.Date(); exists {
+				s.SetIgnore(monitorsystemconnnum.FieldDate)
+			}
 		}
 	}))
 	return u
@@ -704,20 +684,6 @@ func (u *MonitorSystemConnNumUpsertBulk) Update(set func(*MonitorSystemConnNumUp
 		set(&MonitorSystemConnNumUpsert{UpdateSet: update})
 	}))
 	return u
-}
-
-// SetDate sets the "date" field.
-func (u *MonitorSystemConnNumUpsertBulk) SetDate(v time.Time) *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.SetDate(v)
-	})
-}
-
-// UpdateDate sets the "date" field to the value that was provided on create.
-func (u *MonitorSystemConnNumUpsertBulk) UpdateDate() *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.UpdateDate()
-	})
 }
 
 // SetConnNum sets the "conn_num" field.

@@ -661,30 +661,6 @@ func (u *MonitorLanipUpsert) ClearIPAddr() *MonitorLanipUpsert {
 	return u
 }
 
-// SetIPVersion sets the "ip_version" field.
-func (u *MonitorLanipUpsert) SetIPVersion(v monitorlanip.IPVersion) *MonitorLanipUpsert {
-	u.Set(monitorlanip.FieldIPVersion, v)
-	return u
-}
-
-// UpdateIPVersion sets the "ip_version" field to the value that was provided on create.
-func (u *MonitorLanipUpsert) UpdateIPVersion() *MonitorLanipUpsert {
-	u.SetExcluded(monitorlanip.FieldIPVersion)
-	return u
-}
-
-// SetMAC sets the "mac" field.
-func (u *MonitorLanipUpsert) SetMAC(v string) *MonitorLanipUpsert {
-	u.Set(monitorlanip.FieldMAC, v)
-	return u
-}
-
-// UpdateMAC sets the "mac" field to the value that was provided on create.
-func (u *MonitorLanipUpsert) UpdateMAC() *MonitorLanipUpsert {
-	u.SetExcluded(monitorlanip.FieldMAC)
-	return u
-}
-
 // SetInterface sets the "interface" field.
 func (u *MonitorLanipUpsert) SetInterface(v string) *MonitorLanipUpsert {
 	u.Set(monitorlanip.FieldInterface, v)
@@ -969,6 +945,12 @@ func (u *MonitorLanipUpsertOne) UpdateNewValues() *MonitorLanipUpsertOne {
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitorlanip.FieldAccountID)
 		}
+		if _, exists := u.create.mutation.IPVersion(); exists {
+			s.SetIgnore(monitorlanip.FieldIPVersion)
+		}
+		if _, exists := u.create.mutation.MAC(); exists {
+			s.SetIgnore(monitorlanip.FieldMAC)
+		}
 	}))
 	return u
 }
@@ -1039,34 +1021,6 @@ func (u *MonitorLanipUpsertOne) UpdateIPAddr() *MonitorLanipUpsertOne {
 func (u *MonitorLanipUpsertOne) ClearIPAddr() *MonitorLanipUpsertOne {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.ClearIPAddr()
-	})
-}
-
-// SetIPVersion sets the "ip_version" field.
-func (u *MonitorLanipUpsertOne) SetIPVersion(v monitorlanip.IPVersion) *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.SetIPVersion(v)
-	})
-}
-
-// UpdateIPVersion sets the "ip_version" field to the value that was provided on create.
-func (u *MonitorLanipUpsertOne) UpdateIPVersion() *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.UpdateIPVersion()
-	})
-}
-
-// SetMAC sets the "mac" field.
-func (u *MonitorLanipUpsertOne) SetMAC(v string) *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.SetMAC(v)
-	})
-}
-
-// UpdateMAC sets the "mac" field to the value that was provided on create.
-func (u *MonitorLanipUpsertOne) UpdateMAC() *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.UpdateMAC()
 	})
 }
 
@@ -1562,6 +1516,12 @@ func (u *MonitorLanipUpsertBulk) UpdateNewValues() *MonitorLanipUpsertBulk {
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitorlanip.FieldAccountID)
 			}
+			if _, exists := b.mutation.IPVersion(); exists {
+				s.SetIgnore(monitorlanip.FieldIPVersion)
+			}
+			if _, exists := b.mutation.MAC(); exists {
+				s.SetIgnore(monitorlanip.FieldMAC)
+			}
 		}
 	}))
 	return u
@@ -1633,34 +1593,6 @@ func (u *MonitorLanipUpsertBulk) UpdateIPAddr() *MonitorLanipUpsertBulk {
 func (u *MonitorLanipUpsertBulk) ClearIPAddr() *MonitorLanipUpsertBulk {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.ClearIPAddr()
-	})
-}
-
-// SetIPVersion sets the "ip_version" field.
-func (u *MonitorLanipUpsertBulk) SetIPVersion(v monitorlanip.IPVersion) *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.SetIPVersion(v)
-	})
-}
-
-// UpdateIPVersion sets the "ip_version" field to the value that was provided on create.
-func (u *MonitorLanipUpsertBulk) UpdateIPVersion() *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.UpdateIPVersion()
-	})
-}
-
-// SetMAC sets the "mac" field.
-func (u *MonitorLanipUpsertBulk) SetMAC(v string) *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.SetMAC(v)
-	})
-}
-
-// UpdateMAC sets the "mac" field to the value that was provided on create.
-func (u *MonitorLanipUpsertBulk) UpdateMAC() *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.UpdateMAC()
 	})
 }
 

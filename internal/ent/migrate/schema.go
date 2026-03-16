@@ -165,6 +165,22 @@ var (
 					Desc: true,
 				},
 			},
+			{
+				Name:    "homepagewanstat_interface",
+				Unique:  false,
+				Columns: []*schema.Column{HomepageWanStatColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "homepagewanstat_account_id_interface",
+				Unique:  false,
+				Columns: []*schema.Column{HomepageWanStatColumns[16], HomepageWanStatColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
 		},
 	}
 	// Ipv6StreamColumns holds the columns for the "ipv6_stream" table.
@@ -198,6 +214,22 @@ var (
 				Name:    "ipv6stream_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{Ipv6StreamColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "ipv6stream_interface",
+				Unique:  false,
+				Columns: []*schema.Column{Ipv6StreamColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "ipv6stream_account_id_interface",
+				Unique:  false,
+				Columns: []*schema.Column{Ipv6StreamColumns[8], Ipv6StreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -296,6 +328,22 @@ var (
 				Name:    "monitorifaceifacestream_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorifaceifacestream_interface",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorifaceifacestream_account_id_interface",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[9], MonitorIfaceIfaceStreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
