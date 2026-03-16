@@ -180,6 +180,43 @@ func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (*
 	return result, nil
 }
 
+type GetLoadMonitoringRateStat struct {
+	RateStat []struct {
+		Timestamp   int64 `json:"timestamp"`
+		MaxUpload   int64 `json:"max_upload"`
+		MaxDownload int64 `json:"max_download"`
+		RxPackages  int64 `json:"rx_packages"`
+		TxPackages  int64 `json:"tx_packages"`
+	} `json:"rate_stat"`
+}
+
+// 监控中心 负载监控
+// /login#/monitoringCenter/loadMonitoring
+func (c *IKuaiClient) GetLoadMonitoringRateStat(ctx context.Context, datetype string) (*GetLoadMonitoringRateStat, error) {
+	resp, err := c.ActionCall(
+		ctx,
+		"show",
+		"monitor_system",
+		map[string]any{
+			"TYPE":       "rate_stat",
+			"datetype":   datetype,
+			"end_time":   "",
+			"math":       "max",
+			"start_time": "",
+			"time_range": "",
+		},
+	)
+	if err != nil {
+		return nil, err
+	}
+	result := &GetLoadMonitoringRateStat{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
+}
+
 // 监控中心 终端监控 IPv4
 // /login#/monitoringCenter/terminalMonitoring
 func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (result *APIResponse, err error) {

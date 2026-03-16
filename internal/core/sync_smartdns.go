@@ -168,7 +168,9 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		var prevQueryCount int64 = 0
 		prev, err := account.QueryDNSQueries().
 			Where(smartdnsdnsquery.DateEQ(prevDay)).
-			Select(smartdnsdnsquery.FieldQueryCount).
+			Select(
+				smartdnsdnsquery.FieldQueryCount,
+			).
 			First(ctx)
 		if err == nil {
 			prevQueryCount = prev.QueryCount

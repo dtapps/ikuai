@@ -11,6 +11,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 	"log/slog"
@@ -665,7 +666,9 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 		var prevConnNum int64 = 0
 		prev, err := account.QueryMonitorSystemConnNums().
 			Where(monitorsystemconnnum.DateEQ(prevDay)).
-			Select(monitorsystemconnnum.FieldConnNum).
+			Select(
+				monitorsystemconnnum.FieldConnNum,
+			).
 			First(ctx)
 		if err == nil {
 			prevConnNum = prev.ConnNum
@@ -737,7 +740,9 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 		var prevOnTerminal int64 = 0
 		prev, err := account.QueryMonitorSystemOnTerminals().
 			Where(monitorsystemonterminal.DateEQ(prevDay)).
-			Select(monitorsystemonterminal.FieldOnTerminal).
+			Select(
+				monitorsystemonterminal.FieldOnTerminal,
+			).
 			First(ctx)
 		if err == nil {
 			prevOnTerminal = prev.OnTerminal
@@ -755,6 +760,99 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			}
 			err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
 				SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	// 总转发包数 / 网络负载
+	loadMonitoringRateStat, err := ikuaiClient.GetLoadMonitoringRateStat(ctx, "month")
+	if err != nil {
+		return err
+	}
+	for _, item := range loadMonitoringRateStat.RateStat {
+
+		// 日期
+		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		currMaxUpload := item.MaxUpload
+		currMaxDownload := item.MaxDownload
+		currRxPackages := item.RxPackages
+		currTxPackages := item.TxPackages
+
+		// 查询记录
+		first, err := account.QueryMonitorSystemRateStats().
+			Where(monitorsystemratestat.DateEQ(day)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建记录
+			err = global.GvaEntDb.MonitorSystemRateStat.Create().
+				SetAccountID(account.ID).
+				SetDate(day).
+				SetMaxUpload(currMaxUpload).
+				SetMaxDownload(currMaxDownload).
+				SetRxPackages(currRxPackages).
+				SetTxPackages(currTxPackages).
+				SetTotalPackages(currRxPackages + currTxPackages).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+			// 更新记录
+			if cmp.Compare(first.MaxUpload, currMaxUpload) == 0 &&
+				cmp.Compare(first.MaxDownload, currMaxDownload) == 0 &&
+				cmp.Compare(first.RxPackages, currRxPackages) == 0 &&
+				cmp.Compare(first.TxPackages, currTxPackages) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorSystemRateStat.UpdateOne(first).
+				SetMaxUpload(currMaxUpload).
+				SetMaxDownload(currMaxDownload).
+				SetRxPackages(currRxPackages).
+				SetTxPackages(currTxPackages).
+				SetTotalPackages(currRxPackages + currTxPackages).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	for _, item := range loadMonitoringRateStat.RateStat {
+
+		// 日期
+		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		currTotalPackages := item.RxPackages + item.TxPackages
+
+		// 查询前一天记录，计算增长
+		prevDay := day.AddDate(0, 0, -1)
+		var prevTotalPackages int64 = 0
+		prev, err := account.QueryMonitorSystemRateStats().
+			Where(monitorsystemratestat.DateEQ(prevDay)).
+			Select(
+				monitorsystemratestat.FieldTotalPackages,
+			).
+			First(ctx)
+		if err == nil {
+			prevTotalPackages = prev.TotalPackages
+		}
+		dailyDeltaTotalPackages := currTotalPackages - prevTotalPackages
+
+		// 查询记录
+		first, err := account.QueryMonitorSystemRateStats().
+			Where(monitorsystemratestat.DateEQ(day)).
+			First(ctx)
+		if err == nil {
+			// 更新记录
+			if cmp.Compare(first.TotalPackagesDailyDelta, dailyDeltaTotalPackages) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorSystemRateStat.UpdateOne(first).
+				SetTotalPackagesDailyDelta(dailyDeltaTotalPackages).
 				Exec(ctx)
 			if err != nil {
 				return err
