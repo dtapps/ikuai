@@ -13,6 +13,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -192,6 +193,26 @@ func (q *MonitorSystemOnTerminalQuery) OrderIf(condition bool, o monitorsystemon
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
 func (q *MonitorSystemOnTerminalQuery) OrderIfs(condition bool, o ...monitorsystemonterminal.OrderOption) *MonitorSystemOnTerminalQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *MonitorSystemRateStatQuery) OrderIf(condition bool, o monitorsystemratestat.OrderOption) *MonitorSystemRateStatQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *MonitorSystemRateStatQuery) OrderIfs(condition bool, o ...monitorsystemratestat.OrderOption) *MonitorSystemRateStatQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)

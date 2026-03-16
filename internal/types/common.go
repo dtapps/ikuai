@@ -52,7 +52,7 @@ func (b *BasePageData[T]) SetCurrentPathWithQuery(pathWithQuery string) {
 // 公共 页面分页 请求结构
 type CommonPageRequest struct {
 	Page     int `form:"page" default:"1"`       // 当前页码
-	PageSize int `form:"page_size" default:"10"` // 每页数量
+	PageSize int `form:"page_size" default:"50"` // 每页数量
 }
 
 // 公共 页面分页 响应结构

@@ -288,6 +288,37 @@ func (q *MonitorSystemOnTerminalQuery) WhereIfFunc(condition bool, predicateFunc
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
+func (q *MonitorSystemRateStatQuery) WhereIf(condition bool, p predicate.MonitorSystemRateStat) *MonitorSystemRateStatQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *MonitorSystemRateStatQuery) WhereIfs(condition bool, p ...predicate.MonitorSystemRateStat) *MonitorSystemRateStatQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *MonitorSystemRateStatQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorSystemRateStat) *MonitorSystemRateStatQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
 func (q *SmartDnsAccountQuery) WhereIf(condition bool, p predicate.SmartDnsAccount) *SmartDnsAccountQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {

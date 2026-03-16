@@ -65,7 +65,7 @@ func (MonitorSystemOnTerminal) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("on_terminal").
-			Optional().
+			Default(0).
 			Comment("在线终端数"),
 
 		field.Int64("on_terminal_daily_delta").

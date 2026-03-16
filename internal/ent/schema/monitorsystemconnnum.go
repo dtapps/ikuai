@@ -65,7 +65,7 @@ func (MonitorSystemConnNum) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("conn_num").
-			Optional().
+			Default(0).
 			Comment("连接数"),
 
 		field.Int64("conn_num_daily_delta").

@@ -350,16 +350,6 @@ func ConnNumLTE(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldConnNum, v))
 }
 
-// ConnNumIsNil applies the IsNil predicate on the "conn_num" field.
-func ConnNumIsNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldConnNum))
-}
-
-// ConnNumNotNil applies the NotNil predicate on the "conn_num" field.
-func ConnNumNotNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldConnNum))
-}
-
 // ConnNumDailyDeltaEQ applies the EQ predicate on the "conn_num_daily_delta" field.
 func ConnNumDailyDeltaEQ(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumDailyDelta, v))

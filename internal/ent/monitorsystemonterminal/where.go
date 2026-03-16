@@ -350,16 +350,6 @@ func OnTerminalLTE(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminal, v))
 }
 
-// OnTerminalIsNil applies the IsNil predicate on the "on_terminal" field.
-func OnTerminalIsNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldOnTerminal))
-}
-
-// OnTerminalNotNil applies the NotNil predicate on the "on_terminal" field.
-func OnTerminalNotNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldOnTerminal))
-}
-
 // OnTerminalDailyDeltaEQ applies the EQ predicate on the "on_terminal_daily_delta" field.
 func OnTerminalDailyDeltaEQ(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalDailyDelta, v))

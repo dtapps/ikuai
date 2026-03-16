@@ -53,9 +53,11 @@ type AccountEdges struct {
 	DNSDNSCaches []*DnsDnsCache `json:"dns_dns_caches,omitempty"`
 	// 关联的DNS缓存统计
 	DNSDNSCacheTotals []*DnsDnsCacheTotal `json:"dns_dns_cache_totals,omitempty"`
+	// 关联的负载监控
+	MonitorSystemRateStats []*MonitorSystemRateStat `json:"monitor_system_rate_stats,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes                    [8]bool
+	loadedTypes                    [9]bool
 	namedHomepageWanStats          map[string][]*HomepageWanStat
 	namedMonitorIfaceIfaceStreams  map[string][]*MonitorIfaceIfaceStream
 	namedIpv6Streams               map[string][]*Ipv6Stream
@@ -64,6 +66,7 @@ type AccountEdges struct {
 	namedMonitorAppFlowProto3Lists map[string][]*MonitorAppFlowProto3List
 	namedDNSDNSCaches              map[string][]*DnsDnsCache
 	namedDNSDNSCacheTotals         map[string][]*DnsDnsCacheTotal
+	namedMonitorSystemRateStats    map[string][]*MonitorSystemRateStat
 }
 
 // HomepageWanStatsOrErr returns the HomepageWanStats value or an error if the edge
@@ -136,6 +139,15 @@ func (e AccountEdges) DNSDNSCacheTotalsOrErr() ([]*DnsDnsCacheTotal, error) {
 		return e.DNSDNSCacheTotals, nil
 	}
 	return nil, &NotLoadedError{edge: "dns_dns_cache_totals"}
+}
+
+// MonitorSystemRateStatsOrErr returns the MonitorSystemRateStats value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) MonitorSystemRateStatsOrErr() ([]*MonitorSystemRateStat, error) {
+	if e.loadedTypes[8] {
+		return e.MonitorSystemRateStats, nil
+	}
+	return nil, &NotLoadedError{edge: "monitor_system_rate_stats"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -257,6 +269,11 @@ func (_m *Account) QueryDNSDNSCaches() *DnsDnsCacheQuery {
 // QueryDNSDNSCacheTotals queries the "dns_dns_cache_totals" edge of the Account entity.
 func (_m *Account) QueryDNSDNSCacheTotals() *DnsDnsCacheTotalQuery {
 	return NewAccountClient(_m.config).QueryDNSDNSCacheTotals(_m)
+}
+
+// QueryMonitorSystemRateStats queries the "monitor_system_rate_stats" edge of the Account entity.
+func (_m *Account) QueryMonitorSystemRateStats() *MonitorSystemRateStatQuery {
+	return NewAccountClient(_m.config).QueryMonitorSystemRateStats(_m)
 }
 
 // Update returns a builder for updating this Account.
@@ -491,6 +508,30 @@ func (_m *Account) appendNamedDNSDNSCacheTotals(name string, edges ...*DnsDnsCac
 		_m.Edges.namedDNSDNSCacheTotals[name] = []*DnsDnsCacheTotal{}
 	} else {
 		_m.Edges.namedDNSDNSCacheTotals[name] = append(_m.Edges.namedDNSDNSCacheTotals[name], edges...)
+	}
+}
+
+// NamedMonitorSystemRateStats returns the MonitorSystemRateStats named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedMonitorSystemRateStats(name string) ([]*MonitorSystemRateStat, error) {
+	if _m.Edges.namedMonitorSystemRateStats == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedMonitorSystemRateStats[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedMonitorSystemRateStats(name string, edges ...*MonitorSystemRateStat) {
+	if _m.Edges.namedMonitorSystemRateStats == nil {
+		_m.Edges.namedMonitorSystemRateStats = make(map[string][]*MonitorSystemRateStat)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedMonitorSystemRateStats[name] = []*MonitorSystemRateStat{}
+	} else {
+		_m.Edges.namedMonitorSystemRateStats[name] = append(_m.Edges.namedMonitorSystemRateStats[name], edges...)
 	}
 }
 

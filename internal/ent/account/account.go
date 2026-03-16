@@ -40,6 +40,8 @@ const (
 	EdgeDNSDNSCaches = "dns_dns_caches"
 	// EdgeDNSDNSCacheTotals holds the string denoting the dns_dns_cache_totals edge name in mutations.
 	EdgeDNSDNSCacheTotals = "dns_dns_cache_totals"
+	// EdgeMonitorSystemRateStats holds the string denoting the monitor_system_rate_stats edge name in mutations.
+	EdgeMonitorSystemRateStats = "monitor_system_rate_stats"
 	// Table holds the table name of the account in the database.
 	Table = "account"
 	// HomepageWanStatsTable is the table that holds the homepage_wan_stats relation/edge.
@@ -98,6 +100,13 @@ const (
 	DNSDNSCacheTotalsInverseTable = "dns_dns_cache_total"
 	// DNSDNSCacheTotalsColumn is the table column denoting the dns_dns_cache_totals relation/edge.
 	DNSDNSCacheTotalsColumn = "account_id"
+	// MonitorSystemRateStatsTable is the table that holds the monitor_system_rate_stats relation/edge.
+	MonitorSystemRateStatsTable = "monitor_system_rate_stat"
+	// MonitorSystemRateStatsInverseTable is the table name for the MonitorSystemRateStat entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorsystemratestat" package.
+	MonitorSystemRateStatsInverseTable = "monitor_system_rate_stat"
+	// MonitorSystemRateStatsColumn is the table column denoting the monitor_system_rate_stats relation/edge.
+	MonitorSystemRateStatsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -285,6 +294,20 @@ func ByDNSDNSCacheTotals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption
 		sqlgraph.OrderByNeighborTerms(s, newDNSDNSCacheTotalsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByMonitorSystemRateStatsCount orders the results by monitor_system_rate_stats count.
+func ByMonitorSystemRateStatsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemRateStatsStep(), opts...)
+	}
+}
+
+// ByMonitorSystemRateStats orders the results by monitor_system_rate_stats terms.
+func ByMonitorSystemRateStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemRateStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newHomepageWanStatsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -339,5 +362,12 @@ func newDNSDNSCacheTotalsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(DNSDNSCacheTotalsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, DNSDNSCacheTotalsTable, DNSDNSCacheTotalsColumn),
+	)
+}
+func newMonitorSystemRateStatsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MonitorSystemRateStatsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemRateStatsTable, MonitorSystemRateStatsColumn),
 	)
 }

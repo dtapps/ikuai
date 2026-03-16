@@ -167,6 +167,10 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 		v := monitorsystemconnnum.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.ConnNum(); !ok {
+		v := monitorsystemconnnum.DefaultConnNum
+		_c.mutation.SetConnNum(v)
+	}
 	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
 		v := monitorsystemconnnum.DefaultConnNumDailyDelta
 		_c.mutation.SetConnNumDailyDelta(v)
@@ -182,6 +186,9 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 		if err := monitorsystemconnnum.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ConnNum(); !ok {
+		return &ValidationError{Name: "conn_num", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num"`)}
 	}
 	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
 		return &ValidationError{Name: "conn_num_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num_daily_delta"`)}
@@ -374,12 +381,6 @@ func (u *MonitorSystemConnNumUpsert) AddConnNum(v int64) *MonitorSystemConnNumUp
 	return u
 }
 
-// ClearConnNum clears the value of the "conn_num" field.
-func (u *MonitorSystemConnNumUpsert) ClearConnNum() *MonitorSystemConnNumUpsert {
-	u.SetNull(monitorsystemconnnum.FieldConnNum)
-	return u
-}
-
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (u *MonitorSystemConnNumUpsert) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsert {
 	u.Set(monitorsystemconnnum.FieldConnNumDailyDelta, v)
@@ -515,13 +516,6 @@ func (u *MonitorSystemConnNumUpsertOne) AddConnNum(v int64) *MonitorSystemConnNu
 func (u *MonitorSystemConnNumUpsertOne) UpdateConnNum() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNum()
-	})
-}
-
-// ClearConnNum clears the value of the "conn_num" field.
-func (u *MonitorSystemConnNumUpsertOne) ClearConnNum() *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.ClearConnNum()
 	})
 }
 
@@ -829,13 +823,6 @@ func (u *MonitorSystemConnNumUpsertBulk) AddConnNum(v int64) *MonitorSystemConnN
 func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNum() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNum()
-	})
-}
-
-// ClearConnNum clears the value of the "conn_num" field.
-func (u *MonitorSystemConnNumUpsertBulk) ClearConnNum() *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.ClearConnNum()
 	})
 }
 

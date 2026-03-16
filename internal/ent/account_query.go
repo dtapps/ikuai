@@ -15,6 +15,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/predicate"
 	"math"
 
@@ -39,6 +40,7 @@ type AccountQuery struct {
 	withMonitorAppFlowProto3Lists      *MonitorAppFlowProto3ListQuery
 	withDNSDNSCaches                   *DnsDnsCacheQuery
 	withDNSDNSCacheTotals              *DnsDnsCacheTotalQuery
+	withMonitorSystemRateStats         *MonitorSystemRateStatQuery
 	modifiers                          []func(*sql.Selector)
 	withNamedHomepageWanStats          map[string]*HomepageWanStatQuery
 	withNamedMonitorIfaceIfaceStreams  map[string]*MonitorIfaceIfaceStreamQuery
@@ -48,6 +50,7 @@ type AccountQuery struct {
 	withNamedMonitorAppFlowProto3Lists map[string]*MonitorAppFlowProto3ListQuery
 	withNamedDNSDNSCaches              map[string]*DnsDnsCacheQuery
 	withNamedDNSDNSCacheTotals         map[string]*DnsDnsCacheTotalQuery
+	withNamedMonitorSystemRateStats    map[string]*MonitorSystemRateStatQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -260,6 +263,28 @@ func (_q *AccountQuery) QueryDNSDNSCacheTotals() *DnsDnsCacheTotalQuery {
 	return query
 }
 
+// QueryMonitorSystemRateStats chains the current query on the "monitor_system_rate_stats" edge.
+func (_q *AccountQuery) QueryMonitorSystemRateStats() *MonitorSystemRateStatQuery {
+	query := (&MonitorSystemRateStatClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(monitorsystemratestat.Table, monitorsystemratestat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemRateStatsTable, account.MonitorSystemRateStatsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Account entity from the query.
 // Returns a *NotFoundError when no Account was found.
 func (_q *AccountQuery) First(ctx context.Context) (*Account, error) {
@@ -460,6 +485,7 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withMonitorAppFlowProto3Lists: _q.withMonitorAppFlowProto3Lists.Clone(),
 		withDNSDNSCaches:              _q.withDNSDNSCaches.Clone(),
 		withDNSDNSCacheTotals:         _q.withDNSDNSCacheTotals.Clone(),
+		withMonitorSystemRateStats:    _q.withMonitorSystemRateStats.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -555,6 +581,17 @@ func (_q *AccountQuery) WithDNSDNSCacheTotals(opts ...func(*DnsDnsCacheTotalQuer
 	return _q
 }
 
+// WithMonitorSystemRateStats tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_system_rate_stats" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorSystemRateStats(opts ...func(*MonitorSystemRateStatQuery)) *AccountQuery {
+	query := (&MonitorSystemRateStatClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMonitorSystemRateStats = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -633,7 +670,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [8]bool{
+		loadedTypes = [9]bool{
 			_q.withHomepageWanStats != nil,
 			_q.withMonitorIfaceIfaceStreams != nil,
 			_q.withIpv6Streams != nil,
@@ -642,6 +679,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			_q.withMonitorAppFlowProto3Lists != nil,
 			_q.withDNSDNSCaches != nil,
 			_q.withDNSDNSCacheTotals != nil,
+			_q.withMonitorSystemRateStats != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -761,6 +799,18 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
+	if query := _q.withMonitorSystemRateStats; query != nil {
+		if err := _q.loadMonitorSystemRateStats(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorSystemRateStats = []*MonitorSystemRateStat{} },
+			func(n *Account, e *MonitorSystemRateStat) {
+				n.Edges.MonitorSystemRateStats = append(n.Edges.MonitorSystemRateStats, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedHomepageWanStats {
 		if err := _q.loadHomepageWanStats(ctx, query, nodes,
 			func(n *Account) { n.appendNamedHomepageWanStats(name) },
@@ -850,6 +900,18 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			func(n *Account) { n.appendNamedDNSDNSCacheTotals(name) },
 			func(n *Account, e *DnsDnsCacheTotal) {
 				n.appendNamedDNSDNSCacheTotals(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedMonitorSystemRateStats {
+		if err := _q.loadMonitorSystemRateStats(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorSystemRateStats(name) },
+			func(n *Account, e *MonitorSystemRateStat) {
+				n.appendNamedMonitorSystemRateStats(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -1100,6 +1162,36 @@ func (_q *AccountQuery) loadDNSDNSCacheTotals(ctx context.Context, query *DnsDns
 	}
 	return nil
 }
+func (_q *AccountQuery) loadMonitorSystemRateStats(ctx context.Context, query *MonitorSystemRateStatQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorSystemRateStat)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(monitorsystemratestat.FieldAccountID)
+	}
+	query.Where(predicate.MonitorSystemRateStat(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorSystemRateStatsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *AccountQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -1303,6 +1395,20 @@ func (_q *AccountQuery) WithNamedDNSDNSCacheTotals(name string, opts ...func(*Dn
 		_q.withNamedDNSDNSCacheTotals = make(map[string]*DnsDnsCacheTotalQuery)
 	}
 	_q.withNamedDNSDNSCacheTotals[name] = query
+	return _q
+}
+
+// WithNamedMonitorSystemRateStats tells the query-builder to eager-load the nodes that are connected to the "monitor_system_rate_stats"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedMonitorSystemRateStats(name string, opts ...func(*MonitorSystemRateStatQuery)) *AccountQuery {
+	query := (&MonitorSystemRateStatClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedMonitorSystemRateStats == nil {
+		_q.withNamedMonitorSystemRateStats = make(map[string]*MonitorSystemRateStatQuery)
+	}
+	_q.withNamedMonitorSystemRateStats[name] = query
 	return _q
 }
 

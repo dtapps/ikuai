@@ -33,6 +33,9 @@ type MonitorSystemConnNum func(*sql.Selector)
 // MonitorSystemOnTerminal is the predicate function for monitorsystemonterminal builders.
 type MonitorSystemOnTerminal func(*sql.Selector)
 
+// MonitorSystemRateStat is the predicate function for monitorsystemratestat builders.
+type MonitorSystemRateStat func(*sql.Selector)
+
 // SmartDnsAccount is the predicate function for smartdnsaccount builders.
 type SmartDnsAccount func(*sql.Selector)
 

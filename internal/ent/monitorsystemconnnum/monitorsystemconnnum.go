@@ -76,6 +76,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultConnNum holds the default value on creation for the "conn_num" field.
+	DefaultConnNum int64
 	// DefaultConnNumDailyDelta holds the default value on creation for the "conn_num_daily_delta" field.
 	DefaultConnNumDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.

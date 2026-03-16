@@ -12,6 +12,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/schema"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
@@ -443,6 +444,10 @@ func init() {
 	monitorsystemconnnumDescAccountID := monitorsystemconnnumFields[1].Descriptor()
 	// monitorsystemconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemconnnum.AccountIDValidator = monitorsystemconnnumDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemconnnumDescConnNum is the schema descriptor for conn_num field.
+	monitorsystemconnnumDescConnNum := monitorsystemconnnumFields[4].Descriptor()
+	// monitorsystemconnnum.DefaultConnNum holds the default value on creation for the conn_num field.
+	monitorsystemconnnum.DefaultConnNum = monitorsystemconnnumDescConnNum.Default.(int64)
 	// monitorsystemconnnumDescConnNumDailyDelta is the schema descriptor for conn_num_daily_delta field.
 	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[5].Descriptor()
 	// monitorsystemconnnum.DefaultConnNumDailyDelta holds the default value on creation for the conn_num_daily_delta field.
@@ -470,6 +475,10 @@ func init() {
 	monitorsystemonterminalDescAccountID := monitorsystemonterminalFields[1].Descriptor()
 	// monitorsystemonterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemonterminal.AccountIDValidator = monitorsystemonterminalDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemonterminalDescOnTerminal is the schema descriptor for on_terminal field.
+	monitorsystemonterminalDescOnTerminal := monitorsystemonterminalFields[4].Descriptor()
+	// monitorsystemonterminal.DefaultOnTerminal holds the default value on creation for the on_terminal field.
+	monitorsystemonterminal.DefaultOnTerminal = monitorsystemonterminalDescOnTerminal.Default.(int64)
 	// monitorsystemonterminalDescOnTerminalDailyDelta is the schema descriptor for on_terminal_daily_delta field.
 	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[5].Descriptor()
 	// monitorsystemonterminal.DefaultOnTerminalDailyDelta holds the default value on creation for the on_terminal_daily_delta field.
@@ -478,6 +487,53 @@ func init() {
 	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
 	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorsystemonterminal.IDValidator = monitorsystemonterminalDescID.Validators[0].(func(uint64) error)
+	monitorsystemratestatMixin := schema.MonitorSystemRateStat{}.Mixin()
+	monitorsystemratestatMixinFields0 := monitorsystemratestatMixin[0].Fields()
+	_ = monitorsystemratestatMixinFields0
+	monitorsystemratestatFields := schema.MonitorSystemRateStat{}.Fields()
+	_ = monitorsystemratestatFields
+	// monitorsystemratestatDescCreatedAt is the schema descriptor for created_at field.
+	monitorsystemratestatDescCreatedAt := monitorsystemratestatMixinFields0[0].Descriptor()
+	// monitorsystemratestat.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsystemratestat.DefaultCreatedAt = monitorsystemratestatDescCreatedAt.Default.(func() time.Time)
+	// monitorsystemratestatDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsystemratestatDescUpdatedAt := monitorsystemratestatMixinFields0[1].Descriptor()
+	// monitorsystemratestat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsystemratestat.DefaultUpdatedAt = monitorsystemratestatDescUpdatedAt.Default.(func() time.Time)
+	// monitorsystemratestat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsystemratestat.UpdateDefaultUpdatedAt = monitorsystemratestatDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorsystemratestatDescAccountID is the schema descriptor for account_id field.
+	monitorsystemratestatDescAccountID := monitorsystemratestatFields[1].Descriptor()
+	// monitorsystemratestat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorsystemratestat.AccountIDValidator = monitorsystemratestatDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemratestatDescRxPackages is the schema descriptor for rx_packages field.
+	monitorsystemratestatDescRxPackages := monitorsystemratestatFields[3].Descriptor()
+	// monitorsystemratestat.DefaultRxPackages holds the default value on creation for the rx_packages field.
+	monitorsystemratestat.DefaultRxPackages = monitorsystemratestatDescRxPackages.Default.(int64)
+	// monitorsystemratestatDescTxPackages is the schema descriptor for tx_packages field.
+	monitorsystemratestatDescTxPackages := monitorsystemratestatFields[4].Descriptor()
+	// monitorsystemratestat.DefaultTxPackages holds the default value on creation for the tx_packages field.
+	monitorsystemratestat.DefaultTxPackages = monitorsystemratestatDescTxPackages.Default.(int64)
+	// monitorsystemratestatDescTotalPackages is the schema descriptor for total_packages field.
+	monitorsystemratestatDescTotalPackages := monitorsystemratestatFields[5].Descriptor()
+	// monitorsystemratestat.DefaultTotalPackages holds the default value on creation for the total_packages field.
+	monitorsystemratestat.DefaultTotalPackages = monitorsystemratestatDescTotalPackages.Default.(int64)
+	// monitorsystemratestatDescTotalPackagesDailyDelta is the schema descriptor for total_packages_daily_delta field.
+	monitorsystemratestatDescTotalPackagesDailyDelta := monitorsystemratestatFields[6].Descriptor()
+	// monitorsystemratestat.DefaultTotalPackagesDailyDelta holds the default value on creation for the total_packages_daily_delta field.
+	monitorsystemratestat.DefaultTotalPackagesDailyDelta = monitorsystemratestatDescTotalPackagesDailyDelta.Default.(int64)
+	// monitorsystemratestatDescMaxUpload is the schema descriptor for max_upload field.
+	monitorsystemratestatDescMaxUpload := monitorsystemratestatFields[7].Descriptor()
+	// monitorsystemratestat.DefaultMaxUpload holds the default value on creation for the max_upload field.
+	monitorsystemratestat.DefaultMaxUpload = monitorsystemratestatDescMaxUpload.Default.(int64)
+	// monitorsystemratestatDescMaxDownload is the schema descriptor for max_download field.
+	monitorsystemratestatDescMaxDownload := monitorsystemratestatFields[8].Descriptor()
+	// monitorsystemratestat.DefaultMaxDownload holds the default value on creation for the max_download field.
+	monitorsystemratestat.DefaultMaxDownload = monitorsystemratestatDescMaxDownload.Default.(int64)
+	// monitorsystemratestatDescID is the schema descriptor for id field.
+	monitorsystemratestatDescID := monitorsystemratestatFields[0].Descriptor()
+	// monitorsystemratestat.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsystemratestat.IDValidator = monitorsystemratestatDescID.Validators[0].(func(uint64) error)
 	smartdnsaccountFields := schema.SmartDnsAccount{}.Fields()
 	_ = smartdnsaccountFields
 	// smartdnsaccountDescName is the schema descriptor for name field.

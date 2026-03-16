@@ -12,6 +12,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -2716,6 +2717,256 @@ func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDailyDeltaDesc() *Monito
 //	    All(ctx)
 func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDailyDeltaAsc() *MonitorSystemOnTerminalQuery {
 	return q.Order(Asc(monitorsystemonterminal.FieldOnTerminalDailyDelta))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByIDDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByIDAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldID))
+}
+
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByCreatedAtDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByCreatedAtAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByUpdatedAtDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByUpdatedAtAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldUpdatedAt))
+}
+
+// OrderByDateDesc 按字段 date 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByDateDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByDateDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldDate))
+}
+
+// OrderByDateAsc 按字段 date 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByDateAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByDateAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldDate))
+}
+
+// OrderByRxPackagesDesc 按字段 rx_packages 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByRxPackagesDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByRxPackagesDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldRxPackages))
+}
+
+// OrderByRxPackagesAsc 按字段 rx_packages 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByRxPackagesAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByRxPackagesAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldRxPackages))
+}
+
+// OrderByTxPackagesDesc 按字段 tx_packages 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByTxPackagesDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByTxPackagesDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldTxPackages))
+}
+
+// OrderByTxPackagesAsc 按字段 tx_packages 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByTxPackagesAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByTxPackagesAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldTxPackages))
+}
+
+// OrderByTotalPackagesDesc 按字段 total_packages 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByTotalPackagesDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByTotalPackagesDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldTotalPackages))
+}
+
+// OrderByTotalPackagesAsc 按字段 total_packages 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByTotalPackagesAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByTotalPackagesAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldTotalPackages))
+}
+
+// OrderByTotalPackagesDailyDeltaDesc 按字段 total_packages_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByTotalPackagesDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByTotalPackagesDailyDeltaDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+}
+
+// OrderByTotalPackagesDailyDeltaAsc 按字段 total_packages_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByTotalPackagesDailyDeltaAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByTotalPackagesDailyDeltaAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+}
+
+// OrderByMaxUploadDesc 按字段 max_upload 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByMaxUploadDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByMaxUploadDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldMaxUpload))
+}
+
+// OrderByMaxUploadAsc 按字段 max_upload 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByMaxUploadAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByMaxUploadAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldMaxUpload))
+}
+
+// OrderByMaxDownloadDesc 按字段 max_download 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByMaxDownloadDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByMaxDownloadDesc() *MonitorSystemRateStatQuery {
+	return q.Order(Desc(monitorsystemratestat.FieldMaxDownload))
+}
+
+// OrderByMaxDownloadAsc 按字段 max_download 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemRateStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemRateStat.Query().
+//	    OrderByMaxDownloadAsc().
+//	    All(ctx)
+func (q *MonitorSystemRateStatQuery) OrderByMaxDownloadAsc() *MonitorSystemRateStatQuery {
+	return q.Order(Asc(monitorsystemratestat.FieldMaxDownload))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

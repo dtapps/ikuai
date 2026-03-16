@@ -90,12 +90,6 @@ func (_u *MonitorSystemConnNumUpdate) AddConnNum(v int64) *MonitorSystemConnNumU
 	return _u
 }
 
-// ClearConnNum clears the value of the "conn_num" field.
-func (_u *MonitorSystemConnNumUpdate) ClearConnNum() *MonitorSystemConnNumUpdate {
-	_u.mutation.ClearConnNum()
-	return _u
-}
-
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (_u *MonitorSystemConnNumUpdate) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.ResetConnNumDailyDelta()
@@ -211,9 +205,6 @@ func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.AddedConnNum(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
-	if _u.mutation.ConnNumCleared() {
-		_spec.ClearField(monitorsystemconnnum.FieldConnNum, field.TypeInt64)
-	}
 	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
 	}
@@ -300,12 +291,6 @@ func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNum(v *int64) *MonitorSy
 // AddConnNum adds value to the "conn_num" field.
 func (_u *MonitorSystemConnNumUpdateOne) AddConnNum(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.AddConnNum(v)
-	return _u
-}
-
-// ClearConnNum clears the value of the "conn_num" field.
-func (_u *MonitorSystemConnNumUpdateOne) ClearConnNum() *MonitorSystemConnNumUpdateOne {
-	_u.mutation.ClearConnNum()
 	return _u
 }
 
@@ -453,9 +438,6 @@ func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *Mo
 	}
 	if value, ok := _u.mutation.AddedConnNum(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
-	}
-	if _u.mutation.ConnNumCleared() {
-		_spec.ClearField(monitorsystemconnnum.FieldConnNum, field.TypeInt64)
 	}
 	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)

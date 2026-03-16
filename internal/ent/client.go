@@ -20,6 +20,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -56,6 +57,8 @@ type Client struct {
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
 	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
+	// MonitorSystemRateStat is the client for interacting with the MonitorSystemRateStat builders.
+	MonitorSystemRateStat *MonitorSystemRateStatClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
@@ -84,6 +87,7 @@ func (c *Client) init() {
 	c.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(c.config)
 	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
 	c.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(c.config)
+	c.MonitorSystemRateStat = NewMonitorSystemRateStatClient(c.config)
 	c.SmartDnsAccount = NewSmartDnsAccountClient(c.config)
 	c.SmartDnsClientTop = NewSmartDnsClientTopClient(c.config)
 	c.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(c.config)
@@ -189,6 +193,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
+		MonitorSystemRateStat:    NewMonitorSystemRateStatClient(cfg),
 		SmartDnsAccount:          NewSmartDnsAccountClient(cfg),
 		SmartDnsClientTop:        NewSmartDnsClientTopClient(cfg),
 		SmartDnsDnsQuery:         NewSmartDnsDnsQueryClient(cfg),
@@ -221,6 +226,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
+		MonitorSystemRateStat:    NewMonitorSystemRateStatClient(cfg),
 		SmartDnsAccount:          NewSmartDnsAccountClient(cfg),
 		SmartDnsClientTop:        NewSmartDnsClientTopClient(cfg),
 		SmartDnsDnsQuery:         NewSmartDnsDnsQueryClient(cfg),
@@ -256,8 +262,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
 		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.SmartDnsAccount, c.SmartDnsClientTop,
-		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
+		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -269,8 +275,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
 		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.SmartDnsAccount, c.SmartDnsClientTop,
-		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
+		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -297,6 +303,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MonitorSystemConnNum.mutate(ctx, m)
 	case *MonitorSystemOnTerminalMutation:
 		return c.MonitorSystemOnTerminal.mutate(ctx, m)
+	case *MonitorSystemRateStatMutation:
+		return c.MonitorSystemRateStat.mutate(ctx, m)
 	case *SmartDnsAccountMutation:
 		return c.SmartDnsAccount.mutate(ctx, m)
 	case *SmartDnsClientTopMutation:
@@ -539,6 +547,22 @@ func (c *AccountClient) QueryDNSDNSCacheTotals(_m *Account) *DnsDnsCacheTotalQue
 			sqlgraph.From(account.Table, account.FieldID, id),
 			sqlgraph.To(dnsdnscachetotal.Table, dnsdnscachetotal.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, account.DNSDNSCacheTotalsTable, account.DNSDNSCacheTotalsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorSystemRateStats queries the monitor_system_rate_stats edge of a Account.
+func (c *AccountClient) QueryMonitorSystemRateStats(_m *Account) *MonitorSystemRateStatQuery {
+	query := (&MonitorSystemRateStatClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(monitorsystemratestat.Table, monitorsystemratestat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemRateStatsTable, account.MonitorSystemRateStatsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1763,6 +1787,155 @@ func (c *MonitorSystemOnTerminalClient) mutate(ctx context.Context, m *MonitorSy
 	}
 }
 
+// MonitorSystemRateStatClient is a client for the MonitorSystemRateStat schema.
+type MonitorSystemRateStatClient struct {
+	config
+}
+
+// NewMonitorSystemRateStatClient returns a client for the MonitorSystemRateStat from the given config.
+func NewMonitorSystemRateStatClient(c config) *MonitorSystemRateStatClient {
+	return &MonitorSystemRateStatClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitorsystemratestat.Hooks(f(g(h())))`.
+func (c *MonitorSystemRateStatClient) Use(hooks ...Hook) {
+	c.hooks.MonitorSystemRateStat = append(c.hooks.MonitorSystemRateStat, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitorsystemratestat.Intercept(f(g(h())))`.
+func (c *MonitorSystemRateStatClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorSystemRateStat = append(c.inters.MonitorSystemRateStat, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorSystemRateStat entity.
+func (c *MonitorSystemRateStatClient) Create() *MonitorSystemRateStatCreate {
+	mutation := newMonitorSystemRateStatMutation(c.config, OpCreate)
+	return &MonitorSystemRateStatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorSystemRateStat entities.
+func (c *MonitorSystemRateStatClient) CreateBulk(builders ...*MonitorSystemRateStatCreate) *MonitorSystemRateStatCreateBulk {
+	return &MonitorSystemRateStatCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorSystemRateStatClient) MapCreateBulk(slice any, setFunc func(*MonitorSystemRateStatCreate, int)) *MonitorSystemRateStatCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorSystemRateStatCreateBulk{err: fmt.Errorf("calling to MonitorSystemRateStatClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorSystemRateStatCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorSystemRateStatCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorSystemRateStat.
+func (c *MonitorSystemRateStatClient) Update() *MonitorSystemRateStatUpdate {
+	mutation := newMonitorSystemRateStatMutation(c.config, OpUpdate)
+	return &MonitorSystemRateStatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorSystemRateStatClient) UpdateOne(_m *MonitorSystemRateStat) *MonitorSystemRateStatUpdateOne {
+	mutation := newMonitorSystemRateStatMutation(c.config, OpUpdateOne, withMonitorSystemRateStat(_m))
+	return &MonitorSystemRateStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorSystemRateStatClient) UpdateOneID(id uint64) *MonitorSystemRateStatUpdateOne {
+	mutation := newMonitorSystemRateStatMutation(c.config, OpUpdateOne, withMonitorSystemRateStatID(id))
+	return &MonitorSystemRateStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorSystemRateStat.
+func (c *MonitorSystemRateStatClient) Delete() *MonitorSystemRateStatDelete {
+	mutation := newMonitorSystemRateStatMutation(c.config, OpDelete)
+	return &MonitorSystemRateStatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorSystemRateStatClient) DeleteOne(_m *MonitorSystemRateStat) *MonitorSystemRateStatDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorSystemRateStatClient) DeleteOneID(id uint64) *MonitorSystemRateStatDeleteOne {
+	builder := c.Delete().Where(monitorsystemratestat.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorSystemRateStatDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorSystemRateStat.
+func (c *MonitorSystemRateStatClient) Query() *MonitorSystemRateStatQuery {
+	return &MonitorSystemRateStatQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorSystemRateStat},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorSystemRateStat entity by its id.
+func (c *MonitorSystemRateStatClient) Get(ctx context.Context, id uint64) (*MonitorSystemRateStat, error) {
+	return c.Query().Where(monitorsystemratestat.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorSystemRateStatClient) GetX(ctx context.Context, id uint64) *MonitorSystemRateStat {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a MonitorSystemRateStat.
+func (c *MonitorSystemRateStatClient) QueryAccount(_m *MonitorSystemRateStat) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(monitorsystemratestat.Table, monitorsystemratestat.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorsystemratestat.AccountTable, monitorsystemratestat.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorSystemRateStatClient) Hooks() []Hook {
+	return c.hooks.MonitorSystemRateStat
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorSystemRateStatClient) Interceptors() []Interceptor {
+	return c.inters.MonitorSystemRateStat
+}
+
+func (c *MonitorSystemRateStatClient) mutate(ctx context.Context, m *MonitorSystemRateStatMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorSystemRateStatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorSystemRateStatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorSystemRateStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorSystemRateStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorSystemRateStat mutation op: %q", m.Op())
+	}
+}
+
 // SmartDnsAccountClient is a client for the SmartDnsAccount schema.
 type SmartDnsAccountClient struct {
 	config
@@ -2396,14 +2569,14 @@ type (
 	hooks struct {
 		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
 		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorSystemConnNum,
-		MonitorSystemOnTerminal, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
-		SmartDnsDomainTop []ent.Hook
+		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
+		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Hook
 	}
 	inters struct {
 		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
 		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorSystemConnNum,
-		MonitorSystemOnTerminal, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
-		SmartDnsDomainTop []ent.Interceptor
+		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
+		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Interceptor
 	}
 )
 

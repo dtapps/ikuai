@@ -138,6 +138,14 @@ func (Account) Edges() []ent.Edge {
 				// 级联删除：删除 Account 时，其所有 DnsDnsCacheTotal 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> MonitorSystemRateStat
+		edge.To("monitor_system_rate_stats", MonitorSystemRateStat.Type).
+			Comment("关联的负载监控").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 MonitorSystemRateStat 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
 	}
 }
 

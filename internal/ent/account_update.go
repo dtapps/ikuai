@@ -15,6 +15,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
@@ -246,6 +247,21 @@ func (_u *AccountUpdate) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountUp
 	return _u.AddDNSDNSCacheTotalIDs(ids...)
 }
 
+// AddMonitorSystemRateStatIDs adds the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by IDs.
+func (_u *AccountUpdate) AddMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddMonitorSystemRateStatIDs(ids...)
+	return _u
+}
+
+// AddMonitorSystemRateStats adds the "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
+func (_u *AccountUpdate) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorSystemRateStatIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdate) Mutation() *AccountMutation {
 	return _u.mutation
@@ -417,6 +433,27 @@ func (_u *AccountUpdate) RemoveDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDNSDNSCacheTotalIDs(ids...)
+}
+
+// ClearMonitorSystemRateStats clears all "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
+func (_u *AccountUpdate) ClearMonitorSystemRateStats() *AccountUpdate {
+	_u.mutation.ClearMonitorSystemRateStats()
+	return _u
+}
+
+// RemoveMonitorSystemRateStatIDs removes the "monitor_system_rate_stats" edge to MonitorSystemRateStat entities by IDs.
+func (_u *AccountUpdate) RemoveMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveMonitorSystemRateStatIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorSystemRateStats removes "monitor_system_rate_stats" edges to MonitorSystemRateStat entities.
+func (_u *AccountUpdate) RemoveMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorSystemRateStatIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -870,6 +907,51 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.MonitorSystemRateStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorSystemRateStatsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemRateStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorSystemRateStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1102,6 +1184,21 @@ func (_u *AccountUpdateOne) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *Accoun
 	return _u.AddDNSDNSCacheTotalIDs(ids...)
 }
 
+// AddMonitorSystemRateStatIDs adds the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by IDs.
+func (_u *AccountUpdateOne) AddMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddMonitorSystemRateStatIDs(ids...)
+	return _u
+}
+
+// AddMonitorSystemRateStats adds the "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
+func (_u *AccountUpdateOne) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorSystemRateStatIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdateOne) Mutation() *AccountMutation {
 	return _u.mutation
@@ -1273,6 +1370,27 @@ func (_u *AccountUpdateOne) RemoveDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *Acc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDNSDNSCacheTotalIDs(ids...)
+}
+
+// ClearMonitorSystemRateStats clears all "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
+func (_u *AccountUpdateOne) ClearMonitorSystemRateStats() *AccountUpdateOne {
+	_u.mutation.ClearMonitorSystemRateStats()
+	return _u
+}
+
+// RemoveMonitorSystemRateStatIDs removes the "monitor_system_rate_stats" edge to MonitorSystemRateStat entities by IDs.
+func (_u *AccountUpdateOne) RemoveMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveMonitorSystemRateStatIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorSystemRateStats removes "monitor_system_rate_stats" edges to MonitorSystemRateStat entities.
+func (_u *AccountUpdateOne) RemoveMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorSystemRateStatIDs(ids...)
 }
 
 // Where appends a list predicates to the AccountUpdate builder.
@@ -1749,6 +1867,51 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MonitorSystemRateStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorSystemRateStatsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemRateStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorSystemRateStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

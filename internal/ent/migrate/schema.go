@@ -234,7 +234,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
+		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
 		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -260,7 +260,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "on_terminal", Type: field.TypeInt64, Nullable: true, Comment: "在线终端数"},
+		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
 		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -274,6 +274,35 @@ var (
 			{
 				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
 				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[7]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
+	// MonitorSystemRateStatColumns holds the columns for the "monitor_system_rate_stat" table.
+	MonitorSystemRateStatColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "rx_packages", Type: field.TypeInt64, Comment: "接收包数", Default: 0},
+		{Name: "tx_packages", Type: field.TypeInt64, Comment: "发送包数", Default: 0},
+		{Name: "total_packages", Type: field.TypeInt64, Comment: "总转发包数", Default: 0},
+		{Name: "total_packages_daily_delta", Type: field.TypeInt64, Comment: "总转发包数（日增长量；相比前一天的 total_packages 变化，可为负）", Default: 0},
+		{Name: "max_upload", Type: field.TypeInt64, Comment: "最大上传速度（字节/秒）", Default: 0},
+		{Name: "max_download", Type: field.TypeInt64, Comment: "最大下载速度（字节/秒）", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// MonitorSystemRateStatTable holds the schema information for the "monitor_system_rate_stat" table.
+	MonitorSystemRateStatTable = &schema.Table{
+		Name:       "monitor_system_rate_stat",
+		Comment:    "监控中心 负载监控 总转发包数/网络负载",
+		Columns:    MonitorSystemRateStatColumns,
+		PrimaryKey: []*schema.Column{MonitorSystemRateStatColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "monitor_system_rate_stat_account_monitor_system_rate_stats",
+				Columns:    []*schema.Column{MonitorSystemRateStatColumns[10]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -391,6 +420,7 @@ var (
 		MonitorIfaceIfaceStreamTable,
 		MonitorSystemConnNumTable,
 		MonitorSystemOnTerminalTable,
+		MonitorSystemRateStatTable,
 		SmartDNSAccountTable,
 		SmartDNSClientTopTable,
 		SmartDNSDNSQueryTable,
@@ -433,6 +463,10 @@ func init() {
 	MonitorSystemOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorSystemOnTerminalTable.Annotation = &entsql.Annotation{
 		Table: "monitor_system_on_terminal",
+	}
+	MonitorSystemRateStatTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorSystemRateStatTable.Annotation = &entsql.Annotation{
+		Table: "monitor_system_rate_stat",
 	}
 	SmartDNSAccountTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_account",

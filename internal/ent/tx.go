@@ -32,6 +32,8 @@ type Tx struct {
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
 	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
+	// MonitorSystemRateStat is the client for interacting with the MonitorSystemRateStat builders.
+	MonitorSystemRateStat *MonitorSystemRateStatClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
@@ -180,6 +182,7 @@ func (tx *Tx) init() {
 	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
 	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
 	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
+	tx.MonitorSystemRateStat = NewMonitorSystemRateStatClient(tx.config)
 	tx.SmartDnsAccount = NewSmartDnsAccountClient(tx.config)
 	tx.SmartDnsClientTop = NewSmartDnsClientTopClient(tx.config)
 	tx.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(tx.config)

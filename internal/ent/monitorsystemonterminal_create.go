@@ -167,6 +167,10 @@ func (_c *MonitorSystemOnTerminalCreate) defaults() {
 		v := monitorsystemonterminal.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.OnTerminal(); !ok {
+		v := monitorsystemonterminal.DefaultOnTerminal
+		_c.mutation.SetOnTerminal(v)
+	}
 	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
 		v := monitorsystemonterminal.DefaultOnTerminalDailyDelta
 		_c.mutation.SetOnTerminalDailyDelta(v)
@@ -182,6 +186,9 @@ func (_c *MonitorSystemOnTerminalCreate) check() error {
 		if err := monitorsystemonterminal.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemOnTerminal.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.OnTerminal(); !ok {
+		return &ValidationError{Name: "on_terminal", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal"`)}
 	}
 	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
 		return &ValidationError{Name: "on_terminal_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal_daily_delta"`)}
@@ -374,12 +381,6 @@ func (u *MonitorSystemOnTerminalUpsert) AddOnTerminal(v int64) *MonitorSystemOnT
 	return u
 }
 
-// ClearOnTerminal clears the value of the "on_terminal" field.
-func (u *MonitorSystemOnTerminalUpsert) ClearOnTerminal() *MonitorSystemOnTerminalUpsert {
-	u.SetNull(monitorsystemonterminal.FieldOnTerminal)
-	return u
-}
-
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (u *MonitorSystemOnTerminalUpsert) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsert {
 	u.Set(monitorsystemonterminal.FieldOnTerminalDailyDelta, v)
@@ -515,13 +516,6 @@ func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminal(v int64) *MonitorSystem
 func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminal() *MonitorSystemOnTerminalUpsertOne {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminal()
-	})
-}
-
-// ClearOnTerminal clears the value of the "on_terminal" field.
-func (u *MonitorSystemOnTerminalUpsertOne) ClearOnTerminal() *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.ClearOnTerminal()
 	})
 }
 
@@ -829,13 +823,6 @@ func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminal(v int64) *MonitorSyste
 func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminal() *MonitorSystemOnTerminalUpsertBulk {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminal()
-	})
-}
-
-// ClearOnTerminal clears the value of the "on_terminal" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) ClearOnTerminal() *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.ClearOnTerminal()
 	})
 }
 

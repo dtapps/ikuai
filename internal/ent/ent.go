@@ -15,6 +15,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -94,6 +95,7 @@ func checkColumn(t, c string) error {
 			monitorifaceifacestream.Table:  monitorifaceifacestream.ValidColumn,
 			monitorsystemconnnum.Table:     monitorsystemconnnum.ValidColumn,
 			monitorsystemonterminal.Table:  monitorsystemonterminal.ValidColumn,
+			monitorsystemratestat.Table:    monitorsystemratestat.ValidColumn,
 			smartdnsaccount.Table:          smartdnsaccount.ValidColumn,
 			smartdnsclienttop.Table:        smartdnsclienttop.ValidColumn,
 			smartdnsdnsquery.Table:         smartdnsdnsquery.ValidColumn,

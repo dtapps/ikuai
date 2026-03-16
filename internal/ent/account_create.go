@@ -15,6 +15,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -205,6 +206,21 @@ func (_c *AccountCreate) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountCr
 		ids[i] = v[i].ID
 	}
 	return _c.AddDNSDNSCacheTotalIDs(ids...)
+}
+
+// AddMonitorSystemRateStatIDs adds the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by IDs.
+func (_c *AccountCreate) AddMonitorSystemRateStatIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddMonitorSystemRateStatIDs(ids...)
+	return _c
+}
+
+// AddMonitorSystemRateStats adds the "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
+func (_c *AccountCreate) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMonitorSystemRateStatIDs(ids...)
 }
 
 // Mutation returns the AccountMutation object of the builder.
@@ -468,6 +484,22 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MonitorSystemRateStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorSystemRateStatsTable,
+			Columns: []string{account.MonitorSystemRateStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

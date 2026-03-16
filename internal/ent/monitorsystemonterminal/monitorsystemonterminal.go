@@ -76,6 +76,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultOnTerminal holds the default value on creation for the "on_terminal" field.
+	DefaultOnTerminal int64
 	// DefaultOnTerminalDailyDelta holds the default value on creation for the "on_terminal_daily_delta" field.
 	DefaultOnTerminalDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.

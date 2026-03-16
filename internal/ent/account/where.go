@@ -613,6 +613,29 @@ func HasDNSDNSCacheTotalsWith(preds ...predicate.DnsDnsCacheTotal) predicate.Acc
 	})
 }
 
+// HasMonitorSystemRateStats applies the HasEdge predicate on the "monitor_system_rate_stats" edge.
+func HasMonitorSystemRateStats() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemRateStatsTable, MonitorSystemRateStatsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMonitorSystemRateStatsWith applies the HasEdge predicate on the "monitor_system_rate_stats" edge with a given conditions (other predicates).
+func HasMonitorSystemRateStatsWith(preds ...predicate.MonitorSystemRateStat) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newMonitorSystemRateStatsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Account) predicate.Account {
 	return predicate.Account(sql.AndPredicates(predicates...))
