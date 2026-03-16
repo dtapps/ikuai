@@ -1,0 +1,161 @@
+package schema
+
+import (
+	"ikuai/internal/ent/schema/schemamixin"
+
+	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+)
+
+// MonitorLanip holds the schema definition for the MonitorLanip entity.
+type MonitorLanip struct {
+	ent.Schema
+}
+
+// Annotations of the MonitorLanip.
+func (MonitorLanip) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "monitor_lanip"},
+		schema.Comment("监控中心 终端监控"),
+		entsql.WithComments(true),
+	}
+}
+
+// Mixin of the MonitorLanip.
+func (MonitorLanip) Mixin() []ent.Mixin {
+	return []ent.Mixin{
+		schemamixin.AtMixin{},
+	}
+}
+
+// Fields of the MonitorLanip.
+func (MonitorLanip) Fields() []ent.Field {
+	return []ent.Field{
+		field.Uint64("id").
+			StorageKey("id"). // 用 id 覆盖 框架的 id
+			Positive().       // 正数
+			Immutable().
+			Comment("序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.Uint64("account_id").
+			Positive(). // 正数
+			Immutable().
+			Comment("账号序号").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("termname").
+			Optional().
+			Comment("名称").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("ip_addr").
+			Optional().
+			Comment("IP").
+			Annotations(entsql.WithComments(true)),
+
+		field.Enum("ip_version").
+			Values("4", "6").
+			Default("4").
+			Comment("IP版本").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("mac").
+			NotEmpty().
+			Comment("MAC").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("interface").
+			Optional().
+			Comment("连接方式").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("total_up").
+			Default(0).
+			Comment("累计上行").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("total_up_api_value").
+			Default(0).
+			Comment("累计上行（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("total_down").
+			Default(0).
+			Comment("累计下行").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("total_down_api_value").
+			Default(0).
+			Comment("累计下行（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("today_total").
+			Default(0).
+			Comment("今日累计").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("today_total_api_value").
+			Default(0).
+			Comment("今日累计（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("uptime").
+			Optional().
+			Comment("连接时间").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("logout_time").
+			Optional().
+			Comment("退出时间").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("ppptype").
+			Optional().
+			Comment("上网方式").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("client_type").
+			Optional().
+			Comment("客户端类型").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("client_typeid").
+			Optional().
+			Comment("客户端类型id").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("client_vendor").
+			Optional().
+			Comment("客户端厂商").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("client_model").
+			Optional().
+			Comment("客户端型号").
+			Annotations(entsql.WithComments(true)),
+	}
+}
+
+// Edges of the MonitorLanip.
+func (MonitorLanip) Edges() []ent.Edge {
+	return []ent.Edge{
+		// 一对多 Account -> MonitorLanip
+		edge.From("account", Account.Type).
+			Ref("monitor_lanips").
+			Field("account_id").
+			Unique().
+			Required().
+			Immutable().
+			Comment("关联的账号").
+			Annotations(entsql.WithComments(true)),
+	}
+}
+
+// Indexes of the MonitorLanip.
+func (MonitorLanip) Indexes() []ent.Index {
+	return []ent.Index{}
+}

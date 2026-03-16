@@ -18,6 +18,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -53,6 +54,8 @@ type Client struct {
 	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
 	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
 	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
+	// MonitorLanip is the client for interacting with the MonitorLanip builders.
+	MonitorLanip *MonitorLanipClient
 	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
@@ -85,6 +88,7 @@ func (c *Client) init() {
 	c.Ipv6Stream = NewIpv6StreamClient(c.config)
 	c.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(c.config)
 	c.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(c.config)
+	c.MonitorLanip = NewMonitorLanipClient(c.config)
 	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
 	c.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(c.config)
 	c.MonitorSystemRateStat = NewMonitorSystemRateStatClient(c.config)
@@ -191,6 +195,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Ipv6Stream:               NewIpv6StreamClient(cfg),
 		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
+		MonitorLanip:             NewMonitorLanipClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
 		MonitorSystemRateStat:    NewMonitorSystemRateStatClient(cfg),
@@ -224,6 +229,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Ipv6Stream:               NewIpv6StreamClient(cfg),
 		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
+		MonitorLanip:             NewMonitorLanipClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
 		MonitorSystemRateStat:    NewMonitorSystemRateStatClient(cfg),
@@ -261,9 +267,10 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
-		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
-		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorLanip,
+		c.MonitorSystemConnNum, c.MonitorSystemOnTerminal, c.MonitorSystemRateStat,
+		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
+		c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -274,9 +281,10 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
-		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
-		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorLanip,
+		c.MonitorSystemConnNum, c.MonitorSystemOnTerminal, c.MonitorSystemRateStat,
+		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
+		c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -299,6 +307,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MonitorAppFlowProto3List.mutate(ctx, m)
 	case *MonitorIfaceIfaceStreamMutation:
 		return c.MonitorIfaceIfaceStream.mutate(ctx, m)
+	case *MonitorLanipMutation:
+		return c.MonitorLanip.mutate(ctx, m)
 	case *MonitorSystemConnNumMutation:
 		return c.MonitorSystemConnNum.mutate(ctx, m)
 	case *MonitorSystemOnTerminalMutation:
@@ -563,6 +573,22 @@ func (c *AccountClient) QueryMonitorSystemRateStats(_m *Account) *MonitorSystemR
 			sqlgraph.From(account.Table, account.FieldID, id),
 			sqlgraph.To(monitorsystemratestat.Table, monitorsystemratestat.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemRateStatsTable, account.MonitorSystemRateStatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorLanips queries the monitor_lanips edge of a Account.
+func (c *AccountClient) QueryMonitorLanips(_m *Account) *MonitorLanipQuery {
+	query := (&MonitorLanipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, id),
+			sqlgraph.To(monitorlanip.Table, monitorlanip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorLanipsTable, account.MonitorLanipsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1486,6 +1512,155 @@ func (c *MonitorIfaceIfaceStreamClient) mutate(ctx context.Context, m *MonitorIf
 		return (&MonitorIfaceIfaceStreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown MonitorIfaceIfaceStream mutation op: %q", m.Op())
+	}
+}
+
+// MonitorLanipClient is a client for the MonitorLanip schema.
+type MonitorLanipClient struct {
+	config
+}
+
+// NewMonitorLanipClient returns a client for the MonitorLanip from the given config.
+func NewMonitorLanipClient(c config) *MonitorLanipClient {
+	return &MonitorLanipClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitorlanip.Hooks(f(g(h())))`.
+func (c *MonitorLanipClient) Use(hooks ...Hook) {
+	c.hooks.MonitorLanip = append(c.hooks.MonitorLanip, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitorlanip.Intercept(f(g(h())))`.
+func (c *MonitorLanipClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorLanip = append(c.inters.MonitorLanip, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorLanip entity.
+func (c *MonitorLanipClient) Create() *MonitorLanipCreate {
+	mutation := newMonitorLanipMutation(c.config, OpCreate)
+	return &MonitorLanipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorLanip entities.
+func (c *MonitorLanipClient) CreateBulk(builders ...*MonitorLanipCreate) *MonitorLanipCreateBulk {
+	return &MonitorLanipCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorLanipClient) MapCreateBulk(slice any, setFunc func(*MonitorLanipCreate, int)) *MonitorLanipCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorLanipCreateBulk{err: fmt.Errorf("calling to MonitorLanipClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorLanipCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorLanipCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorLanip.
+func (c *MonitorLanipClient) Update() *MonitorLanipUpdate {
+	mutation := newMonitorLanipMutation(c.config, OpUpdate)
+	return &MonitorLanipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorLanipClient) UpdateOne(_m *MonitorLanip) *MonitorLanipUpdateOne {
+	mutation := newMonitorLanipMutation(c.config, OpUpdateOne, withMonitorLanip(_m))
+	return &MonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorLanipClient) UpdateOneID(id uint64) *MonitorLanipUpdateOne {
+	mutation := newMonitorLanipMutation(c.config, OpUpdateOne, withMonitorLanipID(id))
+	return &MonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorLanip.
+func (c *MonitorLanipClient) Delete() *MonitorLanipDelete {
+	mutation := newMonitorLanipMutation(c.config, OpDelete)
+	return &MonitorLanipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorLanipClient) DeleteOne(_m *MonitorLanip) *MonitorLanipDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorLanipClient) DeleteOneID(id uint64) *MonitorLanipDeleteOne {
+	builder := c.Delete().Where(monitorlanip.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorLanipDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorLanip.
+func (c *MonitorLanipClient) Query() *MonitorLanipQuery {
+	return &MonitorLanipQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorLanip},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorLanip entity by its id.
+func (c *MonitorLanipClient) Get(ctx context.Context, id uint64) (*MonitorLanip, error) {
+	return c.Query().Where(monitorlanip.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorLanipClient) GetX(ctx context.Context, id uint64) *MonitorLanip {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a MonitorLanip.
+func (c *MonitorLanipClient) QueryAccount(_m *MonitorLanip) *AccountQuery {
+	query := (&AccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(monitorlanip.Table, monitorlanip.FieldID, id),
+			sqlgraph.To(account.Table, account.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorlanip.AccountTable, monitorlanip.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorLanipClient) Hooks() []Hook {
+	return c.hooks.MonitorLanip
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorLanipClient) Interceptors() []Interceptor {
+	return c.inters.MonitorLanip
+}
+
+func (c *MonitorLanipClient) mutate(ctx context.Context, m *MonitorLanipMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorLanipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorLanipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorLanipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorLanip mutation op: %q", m.Op())
 	}
 }
 
@@ -2568,15 +2743,17 @@ func (c *SmartDnsDomainTopClient) mutate(ctx context.Context, m *SmartDnsDomainT
 type (
 	hooks struct {
 		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
-		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorSystemConnNum,
-		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
-		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Hook
+		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
+		MonitorSystemConnNum, MonitorSystemOnTerminal, MonitorSystemRateStat,
+		SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
+		SmartDnsDomainTop []ent.Hook
 	}
 	inters struct {
 		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
-		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorSystemConnNum,
-		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
-		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Interceptor
+		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
+		MonitorSystemConnNum, MonitorSystemOnTerminal, MonitorSystemRateStat,
+		SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
+		SmartDnsDomainTop []ent.Interceptor
 	}
 )
 

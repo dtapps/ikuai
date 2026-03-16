@@ -10,6 +10,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -361,6 +362,57 @@ func init() {
 	monitorifaceifacestreamDescID := monitorifaceifacestreamFields[0].Descriptor()
 	// monitorifaceifacestream.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorifaceifacestream.IDValidator = monitorifaceifacestreamDescID.Validators[0].(func(uint64) error)
+	monitorlanipMixin := schema.MonitorLanip{}.Mixin()
+	monitorlanipMixinFields0 := monitorlanipMixin[0].Fields()
+	_ = monitorlanipMixinFields0
+	monitorlanipFields := schema.MonitorLanip{}.Fields()
+	_ = monitorlanipFields
+	// monitorlanipDescCreatedAt is the schema descriptor for created_at field.
+	monitorlanipDescCreatedAt := monitorlanipMixinFields0[0].Descriptor()
+	// monitorlanip.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorlanip.DefaultCreatedAt = monitorlanipDescCreatedAt.Default.(func() time.Time)
+	// monitorlanipDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorlanipDescUpdatedAt := monitorlanipMixinFields0[1].Descriptor()
+	// monitorlanip.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorlanip.DefaultUpdatedAt = monitorlanipDescUpdatedAt.Default.(func() time.Time)
+	// monitorlanip.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorlanip.UpdateDefaultUpdatedAt = monitorlanipDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorlanipDescAccountID is the schema descriptor for account_id field.
+	monitorlanipDescAccountID := monitorlanipFields[1].Descriptor()
+	// monitorlanip.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorlanip.AccountIDValidator = monitorlanipDescAccountID.Validators[0].(func(uint64) error)
+	// monitorlanipDescMAC is the schema descriptor for mac field.
+	monitorlanipDescMAC := monitorlanipFields[5].Descriptor()
+	// monitorlanip.MACValidator is a validator for the "mac" field. It is called by the builders before save.
+	monitorlanip.MACValidator = monitorlanipDescMAC.Validators[0].(func(string) error)
+	// monitorlanipDescTotalUp is the schema descriptor for total_up field.
+	monitorlanipDescTotalUp := monitorlanipFields[7].Descriptor()
+	// monitorlanip.DefaultTotalUp holds the default value on creation for the total_up field.
+	monitorlanip.DefaultTotalUp = monitorlanipDescTotalUp.Default.(int64)
+	// monitorlanipDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
+	monitorlanipDescTotalUpAPIValue := monitorlanipFields[8].Descriptor()
+	// monitorlanip.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
+	monitorlanip.DefaultTotalUpAPIValue = monitorlanipDescTotalUpAPIValue.Default.(int64)
+	// monitorlanipDescTotalDown is the schema descriptor for total_down field.
+	monitorlanipDescTotalDown := monitorlanipFields[9].Descriptor()
+	// monitorlanip.DefaultTotalDown holds the default value on creation for the total_down field.
+	monitorlanip.DefaultTotalDown = monitorlanipDescTotalDown.Default.(int64)
+	// monitorlanipDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
+	monitorlanipDescTotalDownAPIValue := monitorlanipFields[10].Descriptor()
+	// monitorlanip.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
+	monitorlanip.DefaultTotalDownAPIValue = monitorlanipDescTotalDownAPIValue.Default.(int64)
+	// monitorlanipDescTodayTotal is the schema descriptor for today_total field.
+	monitorlanipDescTodayTotal := monitorlanipFields[11].Descriptor()
+	// monitorlanip.DefaultTodayTotal holds the default value on creation for the today_total field.
+	monitorlanip.DefaultTodayTotal = monitorlanipDescTodayTotal.Default.(int64)
+	// monitorlanipDescTodayTotalAPIValue is the schema descriptor for today_total_api_value field.
+	monitorlanipDescTodayTotalAPIValue := monitorlanipFields[12].Descriptor()
+	// monitorlanip.DefaultTodayTotalAPIValue holds the default value on creation for the today_total_api_value field.
+	monitorlanip.DefaultTodayTotalAPIValue = monitorlanipDescTodayTotalAPIValue.Default.(int64)
+	// monitorlanipDescID is the schema descriptor for id field.
+	monitorlanipDescID := monitorlanipFields[0].Descriptor()
+	// monitorlanip.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorlanip.IDValidator = monitorlanipDescID.Validators[0].(func(uint64) error)
 	monitorsystemconnnumMixin := schema.MonitorSystemConnNum{}.Mixin()
 	monitorsystemconnnumMixinFields0 := monitorsystemconnnumMixin[0].Fields()
 	_ = monitorsystemconnnumMixinFields0

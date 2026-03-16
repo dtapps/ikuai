@@ -10,6 +10,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -1942,6 +1943,531 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueDesc() *MonitorIf
 //	    All(ctx)
 func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueAsc() *MonitorIfaceIfaceStreamQuery {
 	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownAPIValue))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByIDDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByIDAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldID))
+}
+
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByCreatedAtDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByCreatedAtAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByUpdatedAtDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByUpdatedAtAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldUpdatedAt))
+}
+
+// OrderByTermnameDesc 按字段 termname 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTermnameDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTermnameDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTermname))
+}
+
+// OrderByTermnameAsc 按字段 termname 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTermnameAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTermnameAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTermname))
+}
+
+// OrderByIPAddrDesc 按字段 ip_addr 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByIPAddrDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByIPAddrDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldIPAddr))
+}
+
+// OrderByIPAddrAsc 按字段 ip_addr 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByIPAddrAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByIPAddrAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldIPAddr))
+}
+
+// OrderByIPVersionDesc 按字段 ip_version 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByIPVersionDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByIPVersionDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldIPVersion))
+}
+
+// OrderByIPVersionAsc 按字段 ip_version 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByIPVersionAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByIPVersionAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldIPVersion))
+}
+
+// OrderByMACDesc 按字段 mac 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByMACDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByMACDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldMAC))
+}
+
+// OrderByMACAsc 按字段 mac 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByMACAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByMACAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldMAC))
+}
+
+// OrderByInterfaceDesc 按字段 interface 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByInterfaceDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByInterfaceDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldInterface))
+}
+
+// OrderByInterfaceAsc 按字段 interface 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByInterfaceAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByInterfaceAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldInterface))
+}
+
+// OrderByTotalUpDesc 按字段 total_up 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalUp))
+}
+
+// OrderByTotalUpAsc 按字段 total_up 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalUp))
+}
+
+// OrderByTotalUpAPIValueDesc 按字段 total_up_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpAPIValueDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalUpAPIValue))
+}
+
+// OrderByTotalUpAPIValueAsc 按字段 total_up_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpAPIValueAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalUpAPIValue))
+}
+
+// OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalDown))
+}
+
+// OrderByTotalDownAsc 按字段 total_down 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalDown))
+}
+
+// OrderByTotalDownAPIValueDesc 按字段 total_down_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownAPIValueDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalDownAPIValue))
+}
+
+// OrderByTotalDownAPIValueAsc 按字段 total_down_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownAPIValueAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalDownAPIValue))
+}
+
+// OrderByTodayTotalDesc 按字段 today_total 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTodayTotal))
+}
+
+// OrderByTodayTotalAsc 按字段 today_total 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTodayTotal))
+}
+
+// OrderByTodayTotalAPIValueDesc 按字段 today_total_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalAPIValueDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTodayTotalAPIValue))
+}
+
+// OrderByTodayTotalAPIValueAsc 按字段 today_total_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalAPIValueAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTodayTotalAPIValue))
+}
+
+// OrderByUptimeDesc 按字段 uptime 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByUptimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByUptimeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldUptime))
+}
+
+// OrderByUptimeAsc 按字段 uptime 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByUptimeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByUptimeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldUptime))
+}
+
+// OrderByLogoutTimeDesc 按字段 logout_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByLogoutTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByLogoutTimeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldLogoutTime))
+}
+
+// OrderByLogoutTimeAsc 按字段 logout_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByLogoutTimeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByLogoutTimeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldLogoutTime))
+}
+
+// OrderByPpptypeDesc 按字段 ppptype 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByPpptypeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByPpptypeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldPpptype))
+}
+
+// OrderByPpptypeAsc 按字段 ppptype 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByPpptypeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByPpptypeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldPpptype))
+}
+
+// OrderByClientTypeDesc 按字段 client_type 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientTypeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientTypeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldClientType))
+}
+
+// OrderByClientTypeAsc 按字段 client_type 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientTypeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientTypeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldClientType))
+}
+
+// OrderByClientTypeidDesc 按字段 client_typeid 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientTypeidDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientTypeidDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldClientTypeid))
+}
+
+// OrderByClientTypeidAsc 按字段 client_typeid 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientTypeidAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientTypeidAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldClientTypeid))
+}
+
+// OrderByClientVendorDesc 按字段 client_vendor 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientVendorDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientVendorDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldClientVendor))
+}
+
+// OrderByClientVendorAsc 按字段 client_vendor 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientVendorAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientVendorAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldClientVendor))
+}
+
+// OrderByClientModelDesc 按字段 client_model 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientModelDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientModelDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldClientModel))
+}
+
+// OrderByClientModelAsc 按字段 client_model 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByClientModelAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByClientModelAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldClientModel))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

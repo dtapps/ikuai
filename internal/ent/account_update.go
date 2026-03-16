@@ -13,6 +13,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -262,6 +263,21 @@ func (_u *AccountUpdate) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) 
 	return _u.AddMonitorSystemRateStatIDs(ids...)
 }
 
+// AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by IDs.
+func (_u *AccountUpdate) AddMonitorLanipIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddMonitorLanipIDs(ids...)
+	return _u
+}
+
+// AddMonitorLanips adds the "monitor_lanips" edges to the MonitorLanip entity.
+func (_u *AccountUpdate) AddMonitorLanips(v ...*MonitorLanip) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorLanipIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdate) Mutation() *AccountMutation {
 	return _u.mutation
@@ -454,6 +470,27 @@ func (_u *AccountUpdate) RemoveMonitorSystemRateStats(v ...*MonitorSystemRateSta
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveMonitorSystemRateStatIDs(ids...)
+}
+
+// ClearMonitorLanips clears all "monitor_lanips" edges to the MonitorLanip entity.
+func (_u *AccountUpdate) ClearMonitorLanips() *AccountUpdate {
+	_u.mutation.ClearMonitorLanips()
+	return _u
+}
+
+// RemoveMonitorLanipIDs removes the "monitor_lanips" edge to MonitorLanip entities by IDs.
+func (_u *AccountUpdate) RemoveMonitorLanipIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveMonitorLanipIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorLanips removes "monitor_lanips" edges to MonitorLanip entities.
+func (_u *AccountUpdate) RemoveMonitorLanips(v ...*MonitorLanip) *AccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorLanipIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -952,6 +989,51 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.MonitorLanipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorLanipsIDs(); len(nodes) > 0 && !_u.mutation.MonitorLanipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorLanipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1199,6 +1281,21 @@ func (_u *AccountUpdateOne) AddMonitorSystemRateStats(v ...*MonitorSystemRateSta
 	return _u.AddMonitorSystemRateStatIDs(ids...)
 }
 
+// AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by IDs.
+func (_u *AccountUpdateOne) AddMonitorLanipIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddMonitorLanipIDs(ids...)
+	return _u
+}
+
+// AddMonitorLanips adds the "monitor_lanips" edges to the MonitorLanip entity.
+func (_u *AccountUpdateOne) AddMonitorLanips(v ...*MonitorLanip) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddMonitorLanipIDs(ids...)
+}
+
 // Mutation returns the AccountMutation object of the builder.
 func (_u *AccountUpdateOne) Mutation() *AccountMutation {
 	return _u.mutation
@@ -1391,6 +1488,27 @@ func (_u *AccountUpdateOne) RemoveMonitorSystemRateStats(v ...*MonitorSystemRate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveMonitorSystemRateStatIDs(ids...)
+}
+
+// ClearMonitorLanips clears all "monitor_lanips" edges to the MonitorLanip entity.
+func (_u *AccountUpdateOne) ClearMonitorLanips() *AccountUpdateOne {
+	_u.mutation.ClearMonitorLanips()
+	return _u
+}
+
+// RemoveMonitorLanipIDs removes the "monitor_lanips" edge to MonitorLanip entities by IDs.
+func (_u *AccountUpdateOne) RemoveMonitorLanipIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveMonitorLanipIDs(ids...)
+	return _u
+}
+
+// RemoveMonitorLanips removes "monitor_lanips" edges to MonitorLanip entities.
+func (_u *AccountUpdateOne) RemoveMonitorLanips(v ...*MonitorLanip) *AccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveMonitorLanipIDs(ids...)
 }
 
 // Where appends a list predicates to the AccountUpdate builder.
@@ -1912,6 +2030,51 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.MonitorLanipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedMonitorLanipsIDs(); len(nodes) > 0 && !_u.mutation.MonitorLanipsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.MonitorLanipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

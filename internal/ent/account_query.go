@@ -13,6 +13,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -41,6 +42,7 @@ type AccountQuery struct {
 	withDNSDNSCaches                   *DnsDnsCacheQuery
 	withDNSDNSCacheTotals              *DnsDnsCacheTotalQuery
 	withMonitorSystemRateStats         *MonitorSystemRateStatQuery
+	withMonitorLanips                  *MonitorLanipQuery
 	modifiers                          []func(*sql.Selector)
 	withNamedHomepageWanStats          map[string]*HomepageWanStatQuery
 	withNamedMonitorIfaceIfaceStreams  map[string]*MonitorIfaceIfaceStreamQuery
@@ -51,6 +53,7 @@ type AccountQuery struct {
 	withNamedDNSDNSCaches              map[string]*DnsDnsCacheQuery
 	withNamedDNSDNSCacheTotals         map[string]*DnsDnsCacheTotalQuery
 	withNamedMonitorSystemRateStats    map[string]*MonitorSystemRateStatQuery
+	withNamedMonitorLanips             map[string]*MonitorLanipQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -285,6 +288,28 @@ func (_q *AccountQuery) QueryMonitorSystemRateStats() *MonitorSystemRateStatQuer
 	return query
 }
 
+// QueryMonitorLanips chains the current query on the "monitor_lanips" edge.
+func (_q *AccountQuery) QueryMonitorLanips() *MonitorLanipQuery {
+	query := (&MonitorLanipClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(account.Table, account.FieldID, selector),
+			sqlgraph.To(monitorlanip.Table, monitorlanip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorLanipsTable, account.MonitorLanipsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Account entity from the query.
 // Returns a *NotFoundError when no Account was found.
 func (_q *AccountQuery) First(ctx context.Context) (*Account, error) {
@@ -486,6 +511,7 @@ func (_q *AccountQuery) Clone() *AccountQuery {
 		withDNSDNSCaches:              _q.withDNSDNSCaches.Clone(),
 		withDNSDNSCacheTotals:         _q.withDNSDNSCacheTotals.Clone(),
 		withMonitorSystemRateStats:    _q.withMonitorSystemRateStats.Clone(),
+		withMonitorLanips:             _q.withMonitorLanips.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -592,6 +618,17 @@ func (_q *AccountQuery) WithMonitorSystemRateStats(opts ...func(*MonitorSystemRa
 	return _q
 }
 
+// WithMonitorLanips tells the query-builder to eager-load the nodes that are connected to
+// the "monitor_lanips" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithMonitorLanips(opts ...func(*MonitorLanipQuery)) *AccountQuery {
+	query := (&MonitorLanipClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withMonitorLanips = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -670,7 +707,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 	var (
 		nodes       = []*Account{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withHomepageWanStats != nil,
 			_q.withMonitorIfaceIfaceStreams != nil,
 			_q.withIpv6Streams != nil,
@@ -680,6 +717,7 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			_q.withDNSDNSCaches != nil,
 			_q.withDNSDNSCacheTotals != nil,
 			_q.withMonitorSystemRateStats != nil,
+			_q.withMonitorLanips != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -811,6 +849,18 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			return nil, err
 		}
 	}
+	if query := _q.withMonitorLanips; query != nil {
+		if err := _q.loadMonitorLanips(ctx, query, nodes,
+			func(n *Account) { n.Edges.MonitorLanips = []*MonitorLanip{} },
+			func(n *Account, e *MonitorLanip) {
+				n.Edges.MonitorLanips = append(n.Edges.MonitorLanips, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedHomepageWanStats {
 		if err := _q.loadHomepageWanStats(ctx, query, nodes,
 			func(n *Account) { n.appendNamedHomepageWanStats(name) },
@@ -912,6 +962,18 @@ func (_q *AccountQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Acco
 			func(n *Account) { n.appendNamedMonitorSystemRateStats(name) },
 			func(n *Account, e *MonitorSystemRateStat) {
 				n.appendNamedMonitorSystemRateStats(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedMonitorLanips {
+		if err := _q.loadMonitorLanips(ctx, query, nodes,
+			func(n *Account) { n.appendNamedMonitorLanips(name) },
+			func(n *Account, e *MonitorLanip) {
+				n.appendNamedMonitorLanips(name, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -1192,6 +1254,36 @@ func (_q *AccountQuery) loadMonitorSystemRateStats(ctx context.Context, query *M
 	}
 	return nil
 }
+func (_q *AccountQuery) loadMonitorLanips(ctx context.Context, query *MonitorLanipQuery, nodes []*Account, init func(*Account), assign func(*Account, *MonitorLanip)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*Account)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(monitorlanip.FieldAccountID)
+	}
+	query.Where(predicate.MonitorLanip(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(account.MonitorLanipsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *AccountQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -1409,6 +1501,20 @@ func (_q *AccountQuery) WithNamedMonitorSystemRateStats(name string, opts ...fun
 		_q.withNamedMonitorSystemRateStats = make(map[string]*MonitorSystemRateStatQuery)
 	}
 	_q.withNamedMonitorSystemRateStats[name] = query
+	return _q
+}
+
+// WithNamedMonitorLanips tells the query-builder to eager-load the nodes that are connected to the "monitor_lanips"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccountQuery) WithNamedMonitorLanips(name string, opts ...func(*MonitorLanipQuery)) *AccountQuery {
+	query := (&MonitorLanipClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedMonitorLanips == nil {
+		_q.withNamedMonitorLanips = make(map[string]*MonitorLanipQuery)
+	}
+	_q.withNamedMonitorLanips[name] = query
 	return _q
 }
 

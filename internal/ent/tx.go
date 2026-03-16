@@ -28,6 +28,8 @@ type Tx struct {
 	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
 	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
 	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
+	// MonitorLanip is the client for interacting with the MonitorLanip builders.
+	MonitorLanip *MonitorLanipClient
 	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
@@ -180,6 +182,7 @@ func (tx *Tx) init() {
 	tx.Ipv6Stream = NewIpv6StreamClient(tx.config)
 	tx.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(tx.config)
 	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
+	tx.MonitorLanip = NewMonitorLanipClient(tx.config)
 	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
 	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
 	tx.MonitorSystemRateStat = NewMonitorSystemRateStatClient(tx.config)

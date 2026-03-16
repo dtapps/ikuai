@@ -92,6 +92,18 @@ func (f MonitorIfaceIfaceStreamFunc) Mutate(ctx context.Context, m ent.Mutation)
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorIfaceIfaceStreamMutation", m)
 }
 
+// The MonitorLanipFunc type is an adapter to allow the use of ordinary
+// function as MonitorLanip mutator.
+type MonitorLanipFunc func(context.Context, *ent.MonitorLanipMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorLanipFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorLanipMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorLanipMutation", m)
+}
+
 // The MonitorSystemConnNumFunc type is an adapter to allow the use of ordinary
 // function as MonitorSystemConnNum mutator.
 type MonitorSystemConnNumFunc func(context.Context, *ent.MonitorSystemConnNumMutation) (ent.Value, error)

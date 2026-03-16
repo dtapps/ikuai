@@ -13,6 +13,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -221,6 +222,21 @@ func (_c *AccountCreate) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) 
 		ids[i] = v[i].ID
 	}
 	return _c.AddMonitorSystemRateStatIDs(ids...)
+}
+
+// AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by IDs.
+func (_c *AccountCreate) AddMonitorLanipIDs(ids ...uint64) *AccountCreate {
+	_c.mutation.AddMonitorLanipIDs(ids...)
+	return _c
+}
+
+// AddMonitorLanips adds the "monitor_lanips" edges to the MonitorLanip entity.
+func (_c *AccountCreate) AddMonitorLanips(v ...*MonitorLanip) *AccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddMonitorLanipIDs(ids...)
 }
 
 // Mutation returns the AccountMutation object of the builder.
@@ -500,6 +516,22 @@ func (_c *AccountCreate) createSpec() (*Account, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.MonitorLanipsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   account.MonitorLanipsTable,
+			Columns: []string{account.MonitorLanipsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(monitorlanip.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

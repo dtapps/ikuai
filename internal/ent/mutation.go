@@ -13,6 +13,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -44,6 +45,7 @@ const (
 	TypeIpv6Stream               = "Ipv6Stream"
 	TypeMonitorAppFlowProto3List = "MonitorAppFlowProto3List"
 	TypeMonitorIfaceIfaceStream  = "MonitorIfaceIfaceStream"
+	TypeMonitorLanip             = "MonitorLanip"
 	TypeMonitorSystemConnNum     = "MonitorSystemConnNum"
 	TypeMonitorSystemOnTerminal  = "MonitorSystemOnTerminal"
 	TypeMonitorSystemRateStat    = "MonitorSystemRateStat"
@@ -93,6 +95,9 @@ type AccountMutation struct {
 	monitor_system_rate_stats            map[uint64]struct{}
 	removedmonitor_system_rate_stats     map[uint64]struct{}
 	clearedmonitor_system_rate_stats     bool
+	monitor_lanips                       map[uint64]struct{}
+	removedmonitor_lanips                map[uint64]struct{}
+	clearedmonitor_lanips                bool
 	done                                 bool
 	oldValue                             func(context.Context) (*Account, error)
 	predicates                           []predicate.Account
@@ -917,6 +922,60 @@ func (m *AccountMutation) ResetMonitorSystemRateStats() {
 	m.removedmonitor_system_rate_stats = nil
 }
 
+// AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by ids.
+func (m *AccountMutation) AddMonitorLanipIDs(ids ...uint64) {
+	if m.monitor_lanips == nil {
+		m.monitor_lanips = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.monitor_lanips[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMonitorLanips clears the "monitor_lanips" edge to the MonitorLanip entity.
+func (m *AccountMutation) ClearMonitorLanips() {
+	m.clearedmonitor_lanips = true
+}
+
+// MonitorLanipsCleared reports if the "monitor_lanips" edge to the MonitorLanip entity was cleared.
+func (m *AccountMutation) MonitorLanipsCleared() bool {
+	return m.clearedmonitor_lanips
+}
+
+// RemoveMonitorLanipIDs removes the "monitor_lanips" edge to the MonitorLanip entity by IDs.
+func (m *AccountMutation) RemoveMonitorLanipIDs(ids ...uint64) {
+	if m.removedmonitor_lanips == nil {
+		m.removedmonitor_lanips = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.monitor_lanips, ids[i])
+		m.removedmonitor_lanips[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMonitorLanips returns the removed IDs of the "monitor_lanips" edge to the MonitorLanip entity.
+func (m *AccountMutation) RemovedMonitorLanipsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_lanips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MonitorLanipsIDs returns the "monitor_lanips" edge IDs in the mutation.
+func (m *AccountMutation) MonitorLanipsIDs() (ids []uint64) {
+	for id := range m.monitor_lanips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMonitorLanips resets all changes to the "monitor_lanips" edge.
+func (m *AccountMutation) ResetMonitorLanips() {
+	m.monitor_lanips = nil
+	m.clearedmonitor_lanips = false
+	m.removedmonitor_lanips = nil
+}
+
 // Where appends a list predicates to the AccountMutation builder.
 func (m *AccountMutation) Where(ps ...predicate.Account) {
 	m.predicates = append(m.predicates, ps...)
@@ -1144,7 +1203,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.homepage_wan_stats != nil {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1171,6 +1230,9 @@ func (m *AccountMutation) AddedEdges() []string {
 	}
 	if m.monitor_system_rate_stats != nil {
 		edges = append(edges, account.EdgeMonitorSystemRateStats)
+	}
+	if m.monitor_lanips != nil {
+		edges = append(edges, account.EdgeMonitorLanips)
 	}
 	return edges
 }
@@ -1233,13 +1295,19 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeMonitorLanips:
+		ids := make([]ent.Value, 0, len(m.monitor_lanips))
+		for id := range m.monitor_lanips {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedhomepage_wan_stats != nil {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1266,6 +1334,9 @@ func (m *AccountMutation) RemovedEdges() []string {
 	}
 	if m.removedmonitor_system_rate_stats != nil {
 		edges = append(edges, account.EdgeMonitorSystemRateStats)
+	}
+	if m.removedmonitor_lanips != nil {
+		edges = append(edges, account.EdgeMonitorLanips)
 	}
 	return edges
 }
@@ -1328,13 +1399,19 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case account.EdgeMonitorLanips:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_lanips))
+		for id := range m.removedmonitor_lanips {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedhomepage_wan_stats {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1362,6 +1439,9 @@ func (m *AccountMutation) ClearedEdges() []string {
 	if m.clearedmonitor_system_rate_stats {
 		edges = append(edges, account.EdgeMonitorSystemRateStats)
 	}
+	if m.clearedmonitor_lanips {
+		edges = append(edges, account.EdgeMonitorLanips)
+	}
 	return edges
 }
 
@@ -1387,6 +1467,8 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.cleareddns_dns_cache_totals
 	case account.EdgeMonitorSystemRateStats:
 		return m.clearedmonitor_system_rate_stats
+	case account.EdgeMonitorLanips:
+		return m.clearedmonitor_lanips
 	}
 	return false
 }
@@ -1429,6 +1511,9 @@ func (m *AccountMutation) ResetEdge(name string) error {
 		return nil
 	case account.EdgeMonitorSystemRateStats:
 		m.ResetMonitorSystemRateStats()
+		return nil
+	case account.EdgeMonitorLanips:
+		m.ResetMonitorLanips()
 		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)
@@ -8567,6 +8652,1900 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream edge %s", name)
+}
+
+// MonitorLanipMutation represents an operation that mutates the MonitorLanip nodes in the graph.
+type MonitorLanipMutation struct {
+	config
+	op                       Op
+	typ                      string
+	id                       *uint64
+	created_at               *time.Time
+	updated_at               *time.Time
+	termname                 *string
+	ip_addr                  *string
+	ip_version               *monitorlanip.IPVersion
+	mac                      *string
+	_interface               *string
+	total_up                 *int64
+	addtotal_up              *int64
+	total_up_api_value       *int64
+	addtotal_up_api_value    *int64
+	total_down               *int64
+	addtotal_down            *int64
+	total_down_api_value     *int64
+	addtotal_down_api_value  *int64
+	today_total              *int64
+	addtoday_total           *int64
+	today_total_api_value    *int64
+	addtoday_total_api_value *int64
+	uptime                   *time.Time
+	logout_time              *time.Time
+	ppptype                  *string
+	client_type              *string
+	client_typeid            *int64
+	addclient_typeid         *int64
+	client_vendor            *string
+	client_model             *string
+	clearedFields            map[string]struct{}
+	account                  *uint64
+	clearedaccount           bool
+	done                     bool
+	oldValue                 func(context.Context) (*MonitorLanip, error)
+	predicates               []predicate.MonitorLanip
+}
+
+var _ ent.Mutation = (*MonitorLanipMutation)(nil)
+
+// monitorlanipOption allows management of the mutation configuration using functional options.
+type monitorlanipOption func(*MonitorLanipMutation)
+
+// newMonitorLanipMutation creates new mutation for the MonitorLanip entity.
+func newMonitorLanipMutation(c config, op Op, opts ...monitorlanipOption) *MonitorLanipMutation {
+	m := &MonitorLanipMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMonitorLanip,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMonitorLanipID sets the ID field of the mutation.
+func withMonitorLanipID(id uint64) monitorlanipOption {
+	return func(m *MonitorLanipMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MonitorLanip
+		)
+		m.oldValue = func(ctx context.Context) (*MonitorLanip, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MonitorLanip.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMonitorLanip sets the old MonitorLanip of the mutation.
+func withMonitorLanip(node *MonitorLanip) monitorlanipOption {
+	return func(m *MonitorLanipMutation) {
+		m.oldValue = func(context.Context) (*MonitorLanip, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MonitorLanipMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MonitorLanipMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MonitorLanip entities.
+func (m *MonitorLanipMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MonitorLanipMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MonitorLanipMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MonitorLanip.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorLanipMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorLanipMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorLanipMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *MonitorLanipMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *MonitorLanipMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *MonitorLanipMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *MonitorLanipMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *MonitorLanipMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *MonitorLanipMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetTermname sets the "termname" field.
+func (m *MonitorLanipMutation) SetTermname(s string) {
+	m.termname = &s
+}
+
+// Termname returns the value of the "termname" field in the mutation.
+func (m *MonitorLanipMutation) Termname() (r string, exists bool) {
+	v := m.termname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTermname returns the old "termname" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTermname(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTermname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTermname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTermname: %w", err)
+	}
+	return oldValue.Termname, nil
+}
+
+// ClearTermname clears the value of the "termname" field.
+func (m *MonitorLanipMutation) ClearTermname() {
+	m.termname = nil
+	m.clearedFields[monitorlanip.FieldTermname] = struct{}{}
+}
+
+// TermnameCleared returns if the "termname" field was cleared in this mutation.
+func (m *MonitorLanipMutation) TermnameCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldTermname]
+	return ok
+}
+
+// ResetTermname resets all changes to the "termname" field.
+func (m *MonitorLanipMutation) ResetTermname() {
+	m.termname = nil
+	delete(m.clearedFields, monitorlanip.FieldTermname)
+}
+
+// SetIPAddr sets the "ip_addr" field.
+func (m *MonitorLanipMutation) SetIPAddr(s string) {
+	m.ip_addr = &s
+}
+
+// IPAddr returns the value of the "ip_addr" field in the mutation.
+func (m *MonitorLanipMutation) IPAddr() (r string, exists bool) {
+	v := m.ip_addr
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIPAddr returns the old "ip_addr" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldIPAddr(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIPAddr requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIPAddr: %w", err)
+	}
+	return oldValue.IPAddr, nil
+}
+
+// ClearIPAddr clears the value of the "ip_addr" field.
+func (m *MonitorLanipMutation) ClearIPAddr() {
+	m.ip_addr = nil
+	m.clearedFields[monitorlanip.FieldIPAddr] = struct{}{}
+}
+
+// IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
+func (m *MonitorLanipMutation) IPAddrCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldIPAddr]
+	return ok
+}
+
+// ResetIPAddr resets all changes to the "ip_addr" field.
+func (m *MonitorLanipMutation) ResetIPAddr() {
+	m.ip_addr = nil
+	delete(m.clearedFields, monitorlanip.FieldIPAddr)
+}
+
+// SetIPVersion sets the "ip_version" field.
+func (m *MonitorLanipMutation) SetIPVersion(mv monitorlanip.IPVersion) {
+	m.ip_version = &mv
+}
+
+// IPVersion returns the value of the "ip_version" field in the mutation.
+func (m *MonitorLanipMutation) IPVersion() (r monitorlanip.IPVersion, exists bool) {
+	v := m.ip_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIPVersion returns the old "ip_version" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldIPVersion(ctx context.Context) (v monitorlanip.IPVersion, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIPVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIPVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIPVersion: %w", err)
+	}
+	return oldValue.IPVersion, nil
+}
+
+// ResetIPVersion resets all changes to the "ip_version" field.
+func (m *MonitorLanipMutation) ResetIPVersion() {
+	m.ip_version = nil
+}
+
+// SetMAC sets the "mac" field.
+func (m *MonitorLanipMutation) SetMAC(s string) {
+	m.mac = &s
+}
+
+// MAC returns the value of the "mac" field in the mutation.
+func (m *MonitorLanipMutation) MAC() (r string, exists bool) {
+	v := m.mac
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMAC returns the old "mac" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldMAC(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMAC is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMAC requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMAC: %w", err)
+	}
+	return oldValue.MAC, nil
+}
+
+// ResetMAC resets all changes to the "mac" field.
+func (m *MonitorLanipMutation) ResetMAC() {
+	m.mac = nil
+}
+
+// SetInterface sets the "interface" field.
+func (m *MonitorLanipMutation) SetInterface(s string) {
+	m._interface = &s
+}
+
+// Interface returns the value of the "interface" field in the mutation.
+func (m *MonitorLanipMutation) Interface() (r string, exists bool) {
+	v := m._interface
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInterface returns the old "interface" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldInterface(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInterface requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInterface: %w", err)
+	}
+	return oldValue.Interface, nil
+}
+
+// ClearInterface clears the value of the "interface" field.
+func (m *MonitorLanipMutation) ClearInterface() {
+	m._interface = nil
+	m.clearedFields[monitorlanip.FieldInterface] = struct{}{}
+}
+
+// InterfaceCleared returns if the "interface" field was cleared in this mutation.
+func (m *MonitorLanipMutation) InterfaceCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldInterface]
+	return ok
+}
+
+// ResetInterface resets all changes to the "interface" field.
+func (m *MonitorLanipMutation) ResetInterface() {
+	m._interface = nil
+	delete(m.clearedFields, monitorlanip.FieldInterface)
+}
+
+// SetTotalUp sets the "total_up" field.
+func (m *MonitorLanipMutation) SetTotalUp(i int64) {
+	m.total_up = &i
+	m.addtotal_up = nil
+}
+
+// TotalUp returns the value of the "total_up" field in the mutation.
+func (m *MonitorLanipMutation) TotalUp() (r int64, exists bool) {
+	v := m.total_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUp returns the old "total_up" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUp is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUp requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUp: %w", err)
+	}
+	return oldValue.TotalUp, nil
+}
+
+// AddTotalUp adds i to the "total_up" field.
+func (m *MonitorLanipMutation) AddTotalUp(i int64) {
+	if m.addtotal_up != nil {
+		*m.addtotal_up += i
+	} else {
+		m.addtotal_up = &i
+	}
+}
+
+// AddedTotalUp returns the value that was added to the "total_up" field in this mutation.
+func (m *MonitorLanipMutation) AddedTotalUp() (r int64, exists bool) {
+	v := m.addtotal_up
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalUp resets all changes to the "total_up" field.
+func (m *MonitorLanipMutation) ResetTotalUp() {
+	m.total_up = nil
+	m.addtotal_up = nil
+}
+
+// SetTotalUpAPIValue sets the "total_up_api_value" field.
+func (m *MonitorLanipMutation) SetTotalUpAPIValue(i int64) {
+	m.total_up_api_value = &i
+	m.addtotal_up_api_value = nil
+}
+
+// TotalUpAPIValue returns the value of the "total_up_api_value" field in the mutation.
+func (m *MonitorLanipMutation) TotalUpAPIValue() (r int64, exists bool) {
+	v := m.total_up_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpAPIValue: %w", err)
+	}
+	return oldValue.TotalUpAPIValue, nil
+}
+
+// AddTotalUpAPIValue adds i to the "total_up_api_value" field.
+func (m *MonitorLanipMutation) AddTotalUpAPIValue(i int64) {
+	if m.addtotal_up_api_value != nil {
+		*m.addtotal_up_api_value += i
+	} else {
+		m.addtotal_up_api_value = &i
+	}
+}
+
+// AddedTotalUpAPIValue returns the value that was added to the "total_up_api_value" field in this mutation.
+func (m *MonitorLanipMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
+	v := m.addtotal_up_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalUpAPIValue resets all changes to the "total_up_api_value" field.
+func (m *MonitorLanipMutation) ResetTotalUpAPIValue() {
+	m.total_up_api_value = nil
+	m.addtotal_up_api_value = nil
+}
+
+// SetTotalDown sets the "total_down" field.
+func (m *MonitorLanipMutation) SetTotalDown(i int64) {
+	m.total_down = &i
+	m.addtotal_down = nil
+}
+
+// TotalDown returns the value of the "total_down" field in the mutation.
+func (m *MonitorLanipMutation) TotalDown() (r int64, exists bool) {
+	v := m.total_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDown returns the old "total_down" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDown is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDown requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDown: %w", err)
+	}
+	return oldValue.TotalDown, nil
+}
+
+// AddTotalDown adds i to the "total_down" field.
+func (m *MonitorLanipMutation) AddTotalDown(i int64) {
+	if m.addtotal_down != nil {
+		*m.addtotal_down += i
+	} else {
+		m.addtotal_down = &i
+	}
+}
+
+// AddedTotalDown returns the value that was added to the "total_down" field in this mutation.
+func (m *MonitorLanipMutation) AddedTotalDown() (r int64, exists bool) {
+	v := m.addtotal_down
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalDown resets all changes to the "total_down" field.
+func (m *MonitorLanipMutation) ResetTotalDown() {
+	m.total_down = nil
+	m.addtotal_down = nil
+}
+
+// SetTotalDownAPIValue sets the "total_down_api_value" field.
+func (m *MonitorLanipMutation) SetTotalDownAPIValue(i int64) {
+	m.total_down_api_value = &i
+	m.addtotal_down_api_value = nil
+}
+
+// TotalDownAPIValue returns the value of the "total_down_api_value" field in the mutation.
+func (m *MonitorLanipMutation) TotalDownAPIValue() (r int64, exists bool) {
+	v := m.total_down_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownAPIValue: %w", err)
+	}
+	return oldValue.TotalDownAPIValue, nil
+}
+
+// AddTotalDownAPIValue adds i to the "total_down_api_value" field.
+func (m *MonitorLanipMutation) AddTotalDownAPIValue(i int64) {
+	if m.addtotal_down_api_value != nil {
+		*m.addtotal_down_api_value += i
+	} else {
+		m.addtotal_down_api_value = &i
+	}
+}
+
+// AddedTotalDownAPIValue returns the value that was added to the "total_down_api_value" field in this mutation.
+func (m *MonitorLanipMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
+	v := m.addtotal_down_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalDownAPIValue resets all changes to the "total_down_api_value" field.
+func (m *MonitorLanipMutation) ResetTotalDownAPIValue() {
+	m.total_down_api_value = nil
+	m.addtotal_down_api_value = nil
+}
+
+// SetTodayTotal sets the "today_total" field.
+func (m *MonitorLanipMutation) SetTodayTotal(i int64) {
+	m.today_total = &i
+	m.addtoday_total = nil
+}
+
+// TodayTotal returns the value of the "today_total" field in the mutation.
+func (m *MonitorLanipMutation) TodayTotal() (r int64, exists bool) {
+	v := m.today_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTodayTotal returns the old "today_total" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTodayTotal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTodayTotal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTodayTotal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTodayTotal: %w", err)
+	}
+	return oldValue.TodayTotal, nil
+}
+
+// AddTodayTotal adds i to the "today_total" field.
+func (m *MonitorLanipMutation) AddTodayTotal(i int64) {
+	if m.addtoday_total != nil {
+		*m.addtoday_total += i
+	} else {
+		m.addtoday_total = &i
+	}
+}
+
+// AddedTodayTotal returns the value that was added to the "today_total" field in this mutation.
+func (m *MonitorLanipMutation) AddedTodayTotal() (r int64, exists bool) {
+	v := m.addtoday_total
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTodayTotal resets all changes to the "today_total" field.
+func (m *MonitorLanipMutation) ResetTodayTotal() {
+	m.today_total = nil
+	m.addtoday_total = nil
+}
+
+// SetTodayTotalAPIValue sets the "today_total_api_value" field.
+func (m *MonitorLanipMutation) SetTodayTotalAPIValue(i int64) {
+	m.today_total_api_value = &i
+	m.addtoday_total_api_value = nil
+}
+
+// TodayTotalAPIValue returns the value of the "today_total_api_value" field in the mutation.
+func (m *MonitorLanipMutation) TodayTotalAPIValue() (r int64, exists bool) {
+	v := m.today_total_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTodayTotalAPIValue returns the old "today_total_api_value" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTodayTotalAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTodayTotalAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTodayTotalAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTodayTotalAPIValue: %w", err)
+	}
+	return oldValue.TodayTotalAPIValue, nil
+}
+
+// AddTodayTotalAPIValue adds i to the "today_total_api_value" field.
+func (m *MonitorLanipMutation) AddTodayTotalAPIValue(i int64) {
+	if m.addtoday_total_api_value != nil {
+		*m.addtoday_total_api_value += i
+	} else {
+		m.addtoday_total_api_value = &i
+	}
+}
+
+// AddedTodayTotalAPIValue returns the value that was added to the "today_total_api_value" field in this mutation.
+func (m *MonitorLanipMutation) AddedTodayTotalAPIValue() (r int64, exists bool) {
+	v := m.addtoday_total_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTodayTotalAPIValue resets all changes to the "today_total_api_value" field.
+func (m *MonitorLanipMutation) ResetTodayTotalAPIValue() {
+	m.today_total_api_value = nil
+	m.addtoday_total_api_value = nil
+}
+
+// SetUptime sets the "uptime" field.
+func (m *MonitorLanipMutation) SetUptime(t time.Time) {
+	m.uptime = &t
+}
+
+// Uptime returns the value of the "uptime" field in the mutation.
+func (m *MonitorLanipMutation) Uptime() (r time.Time, exists bool) {
+	v := m.uptime
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUptime returns the old "uptime" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldUptime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUptime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUptime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUptime: %w", err)
+	}
+	return oldValue.Uptime, nil
+}
+
+// ClearUptime clears the value of the "uptime" field.
+func (m *MonitorLanipMutation) ClearUptime() {
+	m.uptime = nil
+	m.clearedFields[monitorlanip.FieldUptime] = struct{}{}
+}
+
+// UptimeCleared returns if the "uptime" field was cleared in this mutation.
+func (m *MonitorLanipMutation) UptimeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldUptime]
+	return ok
+}
+
+// ResetUptime resets all changes to the "uptime" field.
+func (m *MonitorLanipMutation) ResetUptime() {
+	m.uptime = nil
+	delete(m.clearedFields, monitorlanip.FieldUptime)
+}
+
+// SetLogoutTime sets the "logout_time" field.
+func (m *MonitorLanipMutation) SetLogoutTime(t time.Time) {
+	m.logout_time = &t
+}
+
+// LogoutTime returns the value of the "logout_time" field in the mutation.
+func (m *MonitorLanipMutation) LogoutTime() (r time.Time, exists bool) {
+	v := m.logout_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLogoutTime returns the old "logout_time" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldLogoutTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLogoutTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLogoutTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLogoutTime: %w", err)
+	}
+	return oldValue.LogoutTime, nil
+}
+
+// ClearLogoutTime clears the value of the "logout_time" field.
+func (m *MonitorLanipMutation) ClearLogoutTime() {
+	m.logout_time = nil
+	m.clearedFields[monitorlanip.FieldLogoutTime] = struct{}{}
+}
+
+// LogoutTimeCleared returns if the "logout_time" field was cleared in this mutation.
+func (m *MonitorLanipMutation) LogoutTimeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldLogoutTime]
+	return ok
+}
+
+// ResetLogoutTime resets all changes to the "logout_time" field.
+func (m *MonitorLanipMutation) ResetLogoutTime() {
+	m.logout_time = nil
+	delete(m.clearedFields, monitorlanip.FieldLogoutTime)
+}
+
+// SetPpptype sets the "ppptype" field.
+func (m *MonitorLanipMutation) SetPpptype(s string) {
+	m.ppptype = &s
+}
+
+// Ppptype returns the value of the "ppptype" field in the mutation.
+func (m *MonitorLanipMutation) Ppptype() (r string, exists bool) {
+	v := m.ppptype
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPpptype returns the old "ppptype" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldPpptype(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPpptype is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPpptype requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPpptype: %w", err)
+	}
+	return oldValue.Ppptype, nil
+}
+
+// ClearPpptype clears the value of the "ppptype" field.
+func (m *MonitorLanipMutation) ClearPpptype() {
+	m.ppptype = nil
+	m.clearedFields[monitorlanip.FieldPpptype] = struct{}{}
+}
+
+// PpptypeCleared returns if the "ppptype" field was cleared in this mutation.
+func (m *MonitorLanipMutation) PpptypeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldPpptype]
+	return ok
+}
+
+// ResetPpptype resets all changes to the "ppptype" field.
+func (m *MonitorLanipMutation) ResetPpptype() {
+	m.ppptype = nil
+	delete(m.clearedFields, monitorlanip.FieldPpptype)
+}
+
+// SetClientType sets the "client_type" field.
+func (m *MonitorLanipMutation) SetClientType(s string) {
+	m.client_type = &s
+}
+
+// ClientType returns the value of the "client_type" field in the mutation.
+func (m *MonitorLanipMutation) ClientType() (r string, exists bool) {
+	v := m.client_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientType returns the old "client_type" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldClientType(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientType: %w", err)
+	}
+	return oldValue.ClientType, nil
+}
+
+// ClearClientType clears the value of the "client_type" field.
+func (m *MonitorLanipMutation) ClearClientType() {
+	m.client_type = nil
+	m.clearedFields[monitorlanip.FieldClientType] = struct{}{}
+}
+
+// ClientTypeCleared returns if the "client_type" field was cleared in this mutation.
+func (m *MonitorLanipMutation) ClientTypeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldClientType]
+	return ok
+}
+
+// ResetClientType resets all changes to the "client_type" field.
+func (m *MonitorLanipMutation) ResetClientType() {
+	m.client_type = nil
+	delete(m.clearedFields, monitorlanip.FieldClientType)
+}
+
+// SetClientTypeid sets the "client_typeid" field.
+func (m *MonitorLanipMutation) SetClientTypeid(i int64) {
+	m.client_typeid = &i
+	m.addclient_typeid = nil
+}
+
+// ClientTypeid returns the value of the "client_typeid" field in the mutation.
+func (m *MonitorLanipMutation) ClientTypeid() (r int64, exists bool) {
+	v := m.client_typeid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientTypeid returns the old "client_typeid" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldClientTypeid(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientTypeid is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientTypeid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientTypeid: %w", err)
+	}
+	return oldValue.ClientTypeid, nil
+}
+
+// AddClientTypeid adds i to the "client_typeid" field.
+func (m *MonitorLanipMutation) AddClientTypeid(i int64) {
+	if m.addclient_typeid != nil {
+		*m.addclient_typeid += i
+	} else {
+		m.addclient_typeid = &i
+	}
+}
+
+// AddedClientTypeid returns the value that was added to the "client_typeid" field in this mutation.
+func (m *MonitorLanipMutation) AddedClientTypeid() (r int64, exists bool) {
+	v := m.addclient_typeid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearClientTypeid clears the value of the "client_typeid" field.
+func (m *MonitorLanipMutation) ClearClientTypeid() {
+	m.client_typeid = nil
+	m.addclient_typeid = nil
+	m.clearedFields[monitorlanip.FieldClientTypeid] = struct{}{}
+}
+
+// ClientTypeidCleared returns if the "client_typeid" field was cleared in this mutation.
+func (m *MonitorLanipMutation) ClientTypeidCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldClientTypeid]
+	return ok
+}
+
+// ResetClientTypeid resets all changes to the "client_typeid" field.
+func (m *MonitorLanipMutation) ResetClientTypeid() {
+	m.client_typeid = nil
+	m.addclient_typeid = nil
+	delete(m.clearedFields, monitorlanip.FieldClientTypeid)
+}
+
+// SetClientVendor sets the "client_vendor" field.
+func (m *MonitorLanipMutation) SetClientVendor(s string) {
+	m.client_vendor = &s
+}
+
+// ClientVendor returns the value of the "client_vendor" field in the mutation.
+func (m *MonitorLanipMutation) ClientVendor() (r string, exists bool) {
+	v := m.client_vendor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientVendor returns the old "client_vendor" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldClientVendor(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientVendor is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientVendor requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientVendor: %w", err)
+	}
+	return oldValue.ClientVendor, nil
+}
+
+// ClearClientVendor clears the value of the "client_vendor" field.
+func (m *MonitorLanipMutation) ClearClientVendor() {
+	m.client_vendor = nil
+	m.clearedFields[monitorlanip.FieldClientVendor] = struct{}{}
+}
+
+// ClientVendorCleared returns if the "client_vendor" field was cleared in this mutation.
+func (m *MonitorLanipMutation) ClientVendorCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldClientVendor]
+	return ok
+}
+
+// ResetClientVendor resets all changes to the "client_vendor" field.
+func (m *MonitorLanipMutation) ResetClientVendor() {
+	m.client_vendor = nil
+	delete(m.clearedFields, monitorlanip.FieldClientVendor)
+}
+
+// SetClientModel sets the "client_model" field.
+func (m *MonitorLanipMutation) SetClientModel(s string) {
+	m.client_model = &s
+}
+
+// ClientModel returns the value of the "client_model" field in the mutation.
+func (m *MonitorLanipMutation) ClientModel() (r string, exists bool) {
+	v := m.client_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientModel returns the old "client_model" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldClientModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientModel: %w", err)
+	}
+	return oldValue.ClientModel, nil
+}
+
+// ClearClientModel clears the value of the "client_model" field.
+func (m *MonitorLanipMutation) ClearClientModel() {
+	m.client_model = nil
+	m.clearedFields[monitorlanip.FieldClientModel] = struct{}{}
+}
+
+// ClientModelCleared returns if the "client_model" field was cleared in this mutation.
+func (m *MonitorLanipMutation) ClientModelCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldClientModel]
+	return ok
+}
+
+// ResetClientModel resets all changes to the "client_model" field.
+func (m *MonitorLanipMutation) ResetClientModel() {
+	m.client_model = nil
+	delete(m.clearedFields, monitorlanip.FieldClientModel)
+}
+
+// ClearAccount clears the "account" edge to the Account entity.
+func (m *MonitorLanipMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[monitorlanip.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the Account entity was cleared.
+func (m *MonitorLanipMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *MonitorLanipMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *MonitorLanipMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the MonitorLanipMutation builder.
+func (m *MonitorLanipMutation) Where(ps ...predicate.MonitorLanip) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MonitorLanipMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MonitorLanipMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorLanip, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MonitorLanipMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MonitorLanipMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MonitorLanip).
+func (m *MonitorLanipMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MonitorLanipMutation) Fields() []string {
+	fields := make([]string, 0, 21)
+	if m.created_at != nil {
+		fields = append(fields, monitorlanip.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, monitorlanip.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, monitorlanip.FieldAccountID)
+	}
+	if m.termname != nil {
+		fields = append(fields, monitorlanip.FieldTermname)
+	}
+	if m.ip_addr != nil {
+		fields = append(fields, monitorlanip.FieldIPAddr)
+	}
+	if m.ip_version != nil {
+		fields = append(fields, monitorlanip.FieldIPVersion)
+	}
+	if m.mac != nil {
+		fields = append(fields, monitorlanip.FieldMAC)
+	}
+	if m._interface != nil {
+		fields = append(fields, monitorlanip.FieldInterface)
+	}
+	if m.total_up != nil {
+		fields = append(fields, monitorlanip.FieldTotalUp)
+	}
+	if m.total_up_api_value != nil {
+		fields = append(fields, monitorlanip.FieldTotalUpAPIValue)
+	}
+	if m.total_down != nil {
+		fields = append(fields, monitorlanip.FieldTotalDown)
+	}
+	if m.total_down_api_value != nil {
+		fields = append(fields, monitorlanip.FieldTotalDownAPIValue)
+	}
+	if m.today_total != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotal)
+	}
+	if m.today_total_api_value != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotalAPIValue)
+	}
+	if m.uptime != nil {
+		fields = append(fields, monitorlanip.FieldUptime)
+	}
+	if m.logout_time != nil {
+		fields = append(fields, monitorlanip.FieldLogoutTime)
+	}
+	if m.ppptype != nil {
+		fields = append(fields, monitorlanip.FieldPpptype)
+	}
+	if m.client_type != nil {
+		fields = append(fields, monitorlanip.FieldClientType)
+	}
+	if m.client_typeid != nil {
+		fields = append(fields, monitorlanip.FieldClientTypeid)
+	}
+	if m.client_vendor != nil {
+		fields = append(fields, monitorlanip.FieldClientVendor)
+	}
+	if m.client_model != nil {
+		fields = append(fields, monitorlanip.FieldClientModel)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MonitorLanipMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case monitorlanip.FieldCreatedAt:
+		return m.CreatedAt()
+	case monitorlanip.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case monitorlanip.FieldAccountID:
+		return m.AccountID()
+	case monitorlanip.FieldTermname:
+		return m.Termname()
+	case monitorlanip.FieldIPAddr:
+		return m.IPAddr()
+	case monitorlanip.FieldIPVersion:
+		return m.IPVersion()
+	case monitorlanip.FieldMAC:
+		return m.MAC()
+	case monitorlanip.FieldInterface:
+		return m.Interface()
+	case monitorlanip.FieldTotalUp:
+		return m.TotalUp()
+	case monitorlanip.FieldTotalUpAPIValue:
+		return m.TotalUpAPIValue()
+	case monitorlanip.FieldTotalDown:
+		return m.TotalDown()
+	case monitorlanip.FieldTotalDownAPIValue:
+		return m.TotalDownAPIValue()
+	case monitorlanip.FieldTodayTotal:
+		return m.TodayTotal()
+	case monitorlanip.FieldTodayTotalAPIValue:
+		return m.TodayTotalAPIValue()
+	case monitorlanip.FieldUptime:
+		return m.Uptime()
+	case monitorlanip.FieldLogoutTime:
+		return m.LogoutTime()
+	case monitorlanip.FieldPpptype:
+		return m.Ppptype()
+	case monitorlanip.FieldClientType:
+		return m.ClientType()
+	case monitorlanip.FieldClientTypeid:
+		return m.ClientTypeid()
+	case monitorlanip.FieldClientVendor:
+		return m.ClientVendor()
+	case monitorlanip.FieldClientModel:
+		return m.ClientModel()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MonitorLanipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case monitorlanip.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case monitorlanip.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case monitorlanip.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case monitorlanip.FieldTermname:
+		return m.OldTermname(ctx)
+	case monitorlanip.FieldIPAddr:
+		return m.OldIPAddr(ctx)
+	case monitorlanip.FieldIPVersion:
+		return m.OldIPVersion(ctx)
+	case monitorlanip.FieldMAC:
+		return m.OldMAC(ctx)
+	case monitorlanip.FieldInterface:
+		return m.OldInterface(ctx)
+	case monitorlanip.FieldTotalUp:
+		return m.OldTotalUp(ctx)
+	case monitorlanip.FieldTotalUpAPIValue:
+		return m.OldTotalUpAPIValue(ctx)
+	case monitorlanip.FieldTotalDown:
+		return m.OldTotalDown(ctx)
+	case monitorlanip.FieldTotalDownAPIValue:
+		return m.OldTotalDownAPIValue(ctx)
+	case monitorlanip.FieldTodayTotal:
+		return m.OldTodayTotal(ctx)
+	case monitorlanip.FieldTodayTotalAPIValue:
+		return m.OldTodayTotalAPIValue(ctx)
+	case monitorlanip.FieldUptime:
+		return m.OldUptime(ctx)
+	case monitorlanip.FieldLogoutTime:
+		return m.OldLogoutTime(ctx)
+	case monitorlanip.FieldPpptype:
+		return m.OldPpptype(ctx)
+	case monitorlanip.FieldClientType:
+		return m.OldClientType(ctx)
+	case monitorlanip.FieldClientTypeid:
+		return m.OldClientTypeid(ctx)
+	case monitorlanip.FieldClientVendor:
+		return m.OldClientVendor(ctx)
+	case monitorlanip.FieldClientModel:
+		return m.OldClientModel(ctx)
+	}
+	return nil, fmt.Errorf("unknown MonitorLanip field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case monitorlanip.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case monitorlanip.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case monitorlanip.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case monitorlanip.FieldTermname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTermname(v)
+		return nil
+	case monitorlanip.FieldIPAddr:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIPAddr(v)
+		return nil
+	case monitorlanip.FieldIPVersion:
+		v, ok := value.(monitorlanip.IPVersion)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIPVersion(v)
+		return nil
+	case monitorlanip.FieldMAC:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMAC(v)
+		return nil
+	case monitorlanip.FieldInterface:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInterface(v)
+		return nil
+	case monitorlanip.FieldTotalUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUp(v)
+		return nil
+	case monitorlanip.FieldTotalUpAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpAPIValue(v)
+		return nil
+	case monitorlanip.FieldTotalDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDown(v)
+		return nil
+	case monitorlanip.FieldTotalDownAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownAPIValue(v)
+		return nil
+	case monitorlanip.FieldTodayTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTodayTotal(v)
+		return nil
+	case monitorlanip.FieldTodayTotalAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTodayTotalAPIValue(v)
+		return nil
+	case monitorlanip.FieldUptime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUptime(v)
+		return nil
+	case monitorlanip.FieldLogoutTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLogoutTime(v)
+		return nil
+	case monitorlanip.FieldPpptype:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPpptype(v)
+		return nil
+	case monitorlanip.FieldClientType:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientType(v)
+		return nil
+	case monitorlanip.FieldClientTypeid:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientTypeid(v)
+		return nil
+	case monitorlanip.FieldClientVendor:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientVendor(v)
+		return nil
+	case monitorlanip.FieldClientModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientModel(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorLanip field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MonitorLanipMutation) AddedFields() []string {
+	var fields []string
+	if m.addtotal_up != nil {
+		fields = append(fields, monitorlanip.FieldTotalUp)
+	}
+	if m.addtotal_up_api_value != nil {
+		fields = append(fields, monitorlanip.FieldTotalUpAPIValue)
+	}
+	if m.addtotal_down != nil {
+		fields = append(fields, monitorlanip.FieldTotalDown)
+	}
+	if m.addtotal_down_api_value != nil {
+		fields = append(fields, monitorlanip.FieldTotalDownAPIValue)
+	}
+	if m.addtoday_total != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotal)
+	}
+	if m.addtoday_total_api_value != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotalAPIValue)
+	}
+	if m.addclient_typeid != nil {
+		fields = append(fields, monitorlanip.FieldClientTypeid)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MonitorLanipMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case monitorlanip.FieldTotalUp:
+		return m.AddedTotalUp()
+	case monitorlanip.FieldTotalUpAPIValue:
+		return m.AddedTotalUpAPIValue()
+	case monitorlanip.FieldTotalDown:
+		return m.AddedTotalDown()
+	case monitorlanip.FieldTotalDownAPIValue:
+		return m.AddedTotalDownAPIValue()
+	case monitorlanip.FieldTodayTotal:
+		return m.AddedTodayTotal()
+	case monitorlanip.FieldTodayTotalAPIValue:
+		return m.AddedTodayTotalAPIValue()
+	case monitorlanip.FieldClientTypeid:
+		return m.AddedClientTypeid()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MonitorLanipMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case monitorlanip.FieldTotalUp:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUp(v)
+		return nil
+	case monitorlanip.FieldTotalUpAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUpAPIValue(v)
+		return nil
+	case monitorlanip.FieldTotalDown:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDown(v)
+		return nil
+	case monitorlanip.FieldTotalDownAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDownAPIValue(v)
+		return nil
+	case monitorlanip.FieldTodayTotal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTodayTotal(v)
+		return nil
+	case monitorlanip.FieldTodayTotalAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTodayTotalAPIValue(v)
+		return nil
+	case monitorlanip.FieldClientTypeid:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddClientTypeid(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorLanip numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MonitorLanipMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(monitorlanip.FieldTermname) {
+		fields = append(fields, monitorlanip.FieldTermname)
+	}
+	if m.FieldCleared(monitorlanip.FieldIPAddr) {
+		fields = append(fields, monitorlanip.FieldIPAddr)
+	}
+	if m.FieldCleared(monitorlanip.FieldInterface) {
+		fields = append(fields, monitorlanip.FieldInterface)
+	}
+	if m.FieldCleared(monitorlanip.FieldUptime) {
+		fields = append(fields, monitorlanip.FieldUptime)
+	}
+	if m.FieldCleared(monitorlanip.FieldLogoutTime) {
+		fields = append(fields, monitorlanip.FieldLogoutTime)
+	}
+	if m.FieldCleared(monitorlanip.FieldPpptype) {
+		fields = append(fields, monitorlanip.FieldPpptype)
+	}
+	if m.FieldCleared(monitorlanip.FieldClientType) {
+		fields = append(fields, monitorlanip.FieldClientType)
+	}
+	if m.FieldCleared(monitorlanip.FieldClientTypeid) {
+		fields = append(fields, monitorlanip.FieldClientTypeid)
+	}
+	if m.FieldCleared(monitorlanip.FieldClientVendor) {
+		fields = append(fields, monitorlanip.FieldClientVendor)
+	}
+	if m.FieldCleared(monitorlanip.FieldClientModel) {
+		fields = append(fields, monitorlanip.FieldClientModel)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MonitorLanipMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MonitorLanipMutation) ClearField(name string) error {
+	switch name {
+	case monitorlanip.FieldTermname:
+		m.ClearTermname()
+		return nil
+	case monitorlanip.FieldIPAddr:
+		m.ClearIPAddr()
+		return nil
+	case monitorlanip.FieldInterface:
+		m.ClearInterface()
+		return nil
+	case monitorlanip.FieldUptime:
+		m.ClearUptime()
+		return nil
+	case monitorlanip.FieldLogoutTime:
+		m.ClearLogoutTime()
+		return nil
+	case monitorlanip.FieldPpptype:
+		m.ClearPpptype()
+		return nil
+	case monitorlanip.FieldClientType:
+		m.ClearClientType()
+		return nil
+	case monitorlanip.FieldClientTypeid:
+		m.ClearClientTypeid()
+		return nil
+	case monitorlanip.FieldClientVendor:
+		m.ClearClientVendor()
+		return nil
+	case monitorlanip.FieldClientModel:
+		m.ClearClientModel()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorLanip nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MonitorLanipMutation) ResetField(name string) error {
+	switch name {
+	case monitorlanip.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case monitorlanip.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case monitorlanip.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case monitorlanip.FieldTermname:
+		m.ResetTermname()
+		return nil
+	case monitorlanip.FieldIPAddr:
+		m.ResetIPAddr()
+		return nil
+	case monitorlanip.FieldIPVersion:
+		m.ResetIPVersion()
+		return nil
+	case monitorlanip.FieldMAC:
+		m.ResetMAC()
+		return nil
+	case monitorlanip.FieldInterface:
+		m.ResetInterface()
+		return nil
+	case monitorlanip.FieldTotalUp:
+		m.ResetTotalUp()
+		return nil
+	case monitorlanip.FieldTotalUpAPIValue:
+		m.ResetTotalUpAPIValue()
+		return nil
+	case monitorlanip.FieldTotalDown:
+		m.ResetTotalDown()
+		return nil
+	case monitorlanip.FieldTotalDownAPIValue:
+		m.ResetTotalDownAPIValue()
+		return nil
+	case monitorlanip.FieldTodayTotal:
+		m.ResetTodayTotal()
+		return nil
+	case monitorlanip.FieldTodayTotalAPIValue:
+		m.ResetTodayTotalAPIValue()
+		return nil
+	case monitorlanip.FieldUptime:
+		m.ResetUptime()
+		return nil
+	case monitorlanip.FieldLogoutTime:
+		m.ResetLogoutTime()
+		return nil
+	case monitorlanip.FieldPpptype:
+		m.ResetPpptype()
+		return nil
+	case monitorlanip.FieldClientType:
+		m.ResetClientType()
+		return nil
+	case monitorlanip.FieldClientTypeid:
+		m.ResetClientTypeid()
+		return nil
+	case monitorlanip.FieldClientVendor:
+		m.ResetClientVendor()
+		return nil
+	case monitorlanip.FieldClientModel:
+		m.ResetClientModel()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorLanip field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MonitorLanipMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, monitorlanip.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MonitorLanipMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case monitorlanip.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MonitorLanipMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MonitorLanipMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MonitorLanipMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, monitorlanip.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MonitorLanipMutation) EdgeCleared(name string) bool {
+	switch name {
+	case monitorlanip.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MonitorLanipMutation) ClearEdge(name string) error {
+	switch name {
+	case monitorlanip.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorLanip unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MonitorLanipMutation) ResetEdge(name string) error {
+	switch name {
+	case monitorlanip.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown MonitorLanip edge %s", name)
 }
 
 // MonitorSystemConnNumMutation represents an operation that mutates the MonitorSystemConnNum nodes in the graph.

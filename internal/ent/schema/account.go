@@ -146,6 +146,14 @@ func (Account) Edges() []ent.Edge {
 				// 级联删除：删除 Account 时，其所有 MonitorSystemRateStat 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
+
+		// 一对多 Account -> MonitorLanip
+		edge.To("monitor_lanips", MonitorLanip.Type).
+			Comment("关联的终端监控").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 MonitorLanip 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
 	}
 }
 

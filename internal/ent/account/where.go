@@ -636,6 +636,29 @@ func HasMonitorSystemRateStatsWith(preds ...predicate.MonitorSystemRateStat) pre
 	})
 }
 
+// HasMonitorLanips applies the HasEdge predicate on the "monitor_lanips" edge.
+func HasMonitorLanips() predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, MonitorLanipsTable, MonitorLanipsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasMonitorLanipsWith applies the HasEdge predicate on the "monitor_lanips" edge with a given conditions (other predicates).
+func HasMonitorLanipsWith(preds ...predicate.MonitorLanip) predicate.Account {
+	return predicate.Account(func(s *sql.Selector) {
+		step := newMonitorLanipsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Account) predicate.Account {
 	return predicate.Account(sql.AndPredicates(predicates...))

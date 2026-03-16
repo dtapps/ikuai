@@ -27,6 +27,9 @@ type MonitorAppFlowProto3List func(*sql.Selector)
 // MonitorIfaceIfaceStream is the predicate function for monitorifaceifacestream builders.
 type MonitorIfaceIfaceStream func(*sql.Selector)
 
+// MonitorLanip is the predicate function for monitorlanip builders.
+type MonitorLanip func(*sql.Selector)
+
 // MonitorSystemConnNum is the predicate function for monitorsystemconnnum builders.
 type MonitorSystemConnNum func(*sql.Selector)
 

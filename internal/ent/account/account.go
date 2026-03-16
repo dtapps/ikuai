@@ -42,6 +42,8 @@ const (
 	EdgeDNSDNSCacheTotals = "dns_dns_cache_totals"
 	// EdgeMonitorSystemRateStats holds the string denoting the monitor_system_rate_stats edge name in mutations.
 	EdgeMonitorSystemRateStats = "monitor_system_rate_stats"
+	// EdgeMonitorLanips holds the string denoting the monitor_lanips edge name in mutations.
+	EdgeMonitorLanips = "monitor_lanips"
 	// Table holds the table name of the account in the database.
 	Table = "account"
 	// HomepageWanStatsTable is the table that holds the homepage_wan_stats relation/edge.
@@ -107,6 +109,13 @@ const (
 	MonitorSystemRateStatsInverseTable = "monitor_system_rate_stat"
 	// MonitorSystemRateStatsColumn is the table column denoting the monitor_system_rate_stats relation/edge.
 	MonitorSystemRateStatsColumn = "account_id"
+	// MonitorLanipsTable is the table that holds the monitor_lanips relation/edge.
+	MonitorLanipsTable = "monitor_lanip"
+	// MonitorLanipsInverseTable is the table name for the MonitorLanip entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorlanip" package.
+	MonitorLanipsInverseTable = "monitor_lanip"
+	// MonitorLanipsColumn is the table column denoting the monitor_lanips relation/edge.
+	MonitorLanipsColumn = "account_id"
 )
 
 // Columns holds all SQL columns for account fields.
@@ -308,6 +317,20 @@ func ByMonitorSystemRateStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderO
 		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemRateStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByMonitorLanipsCount orders the results by monitor_lanips count.
+func ByMonitorLanipsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newMonitorLanipsStep(), opts...)
+	}
+}
+
+// ByMonitorLanips orders the results by monitor_lanips terms.
+func ByMonitorLanips(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newMonitorLanipsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newHomepageWanStatsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -369,5 +392,12 @@ func newMonitorSystemRateStatsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(MonitorSystemRateStatsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemRateStatsTable, MonitorSystemRateStatsColumn),
+	)
+}
+func newMonitorLanipsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(MonitorLanipsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorLanipsTable, MonitorLanipsColumn),
 	)
 }

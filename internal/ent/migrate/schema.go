@@ -210,6 +210,46 @@ var (
 			},
 		},
 	}
+	// MonitorLanipColumns holds the columns for the "monitor_lanip" table.
+	MonitorLanipColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "termname", Type: field.TypeString, Nullable: true, Comment: "名称"},
+		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP"},
+		{Name: "ip_version", Type: field.TypeEnum, Comment: "IP版本", Enums: []string{"4", "6"}, Default: "4"},
+		{Name: "mac", Type: field.TypeString, Comment: "MAC"},
+		{Name: "interface", Type: field.TypeString, Nullable: true, Comment: "连接方式"},
+		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
+		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
+		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
+		{Name: "total_down_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
+		{Name: "today_total", Type: field.TypeInt64, Comment: "今日累计", Default: 0},
+		{Name: "today_total_api_value", Type: field.TypeInt64, Comment: "今日累计（API返回值）", Default: 0},
+		{Name: "uptime", Type: field.TypeTime, Nullable: true, Comment: "连接时间"},
+		{Name: "logout_time", Type: field.TypeTime, Nullable: true, Comment: "退出时间"},
+		{Name: "ppptype", Type: field.TypeString, Nullable: true, Comment: "上网方式"},
+		{Name: "client_type", Type: field.TypeString, Nullable: true, Comment: "客户端类型"},
+		{Name: "client_typeid", Type: field.TypeInt64, Nullable: true, Comment: "客户端类型id"},
+		{Name: "client_vendor", Type: field.TypeString, Nullable: true, Comment: "客户端厂商"},
+		{Name: "client_model", Type: field.TypeString, Nullable: true, Comment: "客户端型号"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// MonitorLanipTable holds the schema information for the "monitor_lanip" table.
+	MonitorLanipTable = &schema.Table{
+		Name:       "monitor_lanip",
+		Comment:    "监控中心 终端监控",
+		Columns:    MonitorLanipColumns,
+		PrimaryKey: []*schema.Column{MonitorLanipColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "monitor_lanip_account_monitor_lanips",
+				Columns:    []*schema.Column{MonitorLanipColumns[21]},
+				RefColumns: []*schema.Column{AccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// MonitorSystemConnNumColumns holds the columns for the "monitor_system_conn_num" table.
 	MonitorSystemConnNumColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -395,6 +435,7 @@ var (
 		Ipv6StreamTable,
 		MonitorAppFlowProto3ListTable,
 		MonitorIfaceIfaceStreamTable,
+		MonitorLanipTable,
 		MonitorSystemConnNumTable,
 		MonitorSystemOnTerminalTable,
 		MonitorSystemRateStatTable,
@@ -432,6 +473,10 @@ func init() {
 	MonitorIfaceIfaceStreamTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorIfaceIfaceStreamTable.Annotation = &entsql.Annotation{
 		Table: "monitor_iface_iface_stream",
+	}
+	MonitorLanipTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorLanipTable.Annotation = &entsql.Annotation{
+		Table: "monitor_lanip",
 	}
 	MonitorSystemConnNumTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorSystemConnNumTable.Annotation = &entsql.Annotation{

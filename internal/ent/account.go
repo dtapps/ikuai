@@ -55,9 +55,11 @@ type AccountEdges struct {
 	DNSDNSCacheTotals []*DnsDnsCacheTotal `json:"dns_dns_cache_totals,omitempty"`
 	// 关联的负载监控
 	MonitorSystemRateStats []*MonitorSystemRateStat `json:"monitor_system_rate_stats,omitempty"`
+	// 关联的终端监控
+	MonitorLanips []*MonitorLanip `json:"monitor_lanips,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes                    [9]bool
+	loadedTypes                    [10]bool
 	namedHomepageWanStats          map[string][]*HomepageWanStat
 	namedMonitorIfaceIfaceStreams  map[string][]*MonitorIfaceIfaceStream
 	namedIpv6Streams               map[string][]*Ipv6Stream
@@ -67,6 +69,7 @@ type AccountEdges struct {
 	namedDNSDNSCaches              map[string][]*DnsDnsCache
 	namedDNSDNSCacheTotals         map[string][]*DnsDnsCacheTotal
 	namedMonitorSystemRateStats    map[string][]*MonitorSystemRateStat
+	namedMonitorLanips             map[string][]*MonitorLanip
 }
 
 // HomepageWanStatsOrErr returns the HomepageWanStats value or an error if the edge
@@ -148,6 +151,15 @@ func (e AccountEdges) MonitorSystemRateStatsOrErr() ([]*MonitorSystemRateStat, e
 		return e.MonitorSystemRateStats, nil
 	}
 	return nil, &NotLoadedError{edge: "monitor_system_rate_stats"}
+}
+
+// MonitorLanipsOrErr returns the MonitorLanips value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccountEdges) MonitorLanipsOrErr() ([]*MonitorLanip, error) {
+	if e.loadedTypes[9] {
+		return e.MonitorLanips, nil
+	}
+	return nil, &NotLoadedError{edge: "monitor_lanips"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -274,6 +286,11 @@ func (_m *Account) QueryDNSDNSCacheTotals() *DnsDnsCacheTotalQuery {
 // QueryMonitorSystemRateStats queries the "monitor_system_rate_stats" edge of the Account entity.
 func (_m *Account) QueryMonitorSystemRateStats() *MonitorSystemRateStatQuery {
 	return NewAccountClient(_m.config).QueryMonitorSystemRateStats(_m)
+}
+
+// QueryMonitorLanips queries the "monitor_lanips" edge of the Account entity.
+func (_m *Account) QueryMonitorLanips() *MonitorLanipQuery {
+	return NewAccountClient(_m.config).QueryMonitorLanips(_m)
 }
 
 // Update returns a builder for updating this Account.
@@ -532,6 +549,30 @@ func (_m *Account) appendNamedMonitorSystemRateStats(name string, edges ...*Moni
 		_m.Edges.namedMonitorSystemRateStats[name] = []*MonitorSystemRateStat{}
 	} else {
 		_m.Edges.namedMonitorSystemRateStats[name] = append(_m.Edges.namedMonitorSystemRateStats[name], edges...)
+	}
+}
+
+// NamedMonitorLanips returns the MonitorLanips named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Account) NamedMonitorLanips(name string) ([]*MonitorLanip, error) {
+	if _m.Edges.namedMonitorLanips == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedMonitorLanips[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Account) appendNamedMonitorLanips(name string, edges ...*MonitorLanip) {
+	if _m.Edges.namedMonitorLanips == nil {
+		_m.Edges.namedMonitorLanips = make(map[string][]*MonitorLanip)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedMonitorLanips[name] = []*MonitorLanip{}
+	} else {
+		_m.Edges.namedMonitorLanips[name] = append(_m.Edges.namedMonitorLanips[name], edges...)
 	}
 }
 

@@ -11,6 +11,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -152,6 +153,25 @@ func (q *MonitorIfaceIfaceStreamQuery) Last(ctx context.Context) (*MonitorIfaceI
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
 func (q *MonitorIfaceIfaceStreamQuery) Find(ctx context.Context) ([]*MonitorIfaceIfaceStream, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *MonitorLanipQuery) Take(ctx context.Context) (*MonitorLanip, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *MonitorLanipQuery) Last(ctx context.Context) (*MonitorLanip, error) {
+	return q.Order(monitorlanip.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *MonitorLanipQuery) Find(ctx context.Context) ([]*MonitorLanip, error) {
 	return q.All(ctx)
 }
 
