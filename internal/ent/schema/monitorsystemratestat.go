@@ -52,12 +52,13 @@ func (MonitorSystemRateStat) Fields() []ent.Field {
 
 		field.Time("date").
 			Default(time.Now).
+			Immutable().
+			Comment("日期").
 			SchemaType(map[string]string{
 				dialect.MySQL:    "date",
 				dialect.Postgres: "date",
 				dialect.SQLite:   "date",
 			}).
-			Comment("日期").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("rx_packages").

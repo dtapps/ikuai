@@ -230,6 +230,7 @@ type TerminalMonitoring struct {
 		ClientTypeID int64  `json:"client_typeid"`
 		ClientVendor string `json:"client_vendor"`
 		Comment      string `json:"comment"`
+		Termname     string `json:"termname"`
 		ConnectNum   int64  `json:"connect_num"`
 		DeviceIcon   string `json:"device_icon"`
 		DeviceType   string `json:"device_type"`

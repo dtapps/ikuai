@@ -50,6 +50,7 @@ func (SmartDnsClientTop) Fields() []ent.Field {
 
 		field.String("client_ip").
 			NotEmpty().
+			Immutable().
 			Comment("客户端IP").
 			Annotations(entsql.WithComments(true)),
 

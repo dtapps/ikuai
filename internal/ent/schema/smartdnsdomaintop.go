@@ -50,6 +50,7 @@ func (SmartDnsDomainTop) Fields() []ent.Field {
 
 		field.String("domain").
 			NotEmpty().
+			Immutable().
 			Comment("域名").
 			Annotations(entsql.WithComments(true)),
 

@@ -61,11 +61,13 @@ func (MonitorLanip) Fields() []ent.Field {
 		field.Enum("ip_version").
 			Values("4", "6").
 			Default("4").
+			Immutable().
 			Comment("IP版本").
 			Annotations(entsql.WithComments(true)),
 
 		field.String("mac").
 			NotEmpty().
+			Immutable().
 			Comment("MAC").
 			Annotations(entsql.WithComments(true)),
 

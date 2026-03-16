@@ -9,6 +9,7 @@ import (
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -159,13 +160,19 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 			}
 
 			// 监控中心 行为洞察 协议列表
-			err = RecordMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
+			err = RecordIkuaiMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
 
 			// 网络配置 DNS服务
-			err = RecordDNSCache(egCtx, account, ikuaiClient)
+			err = RecordIkuaiDNSCache(egCtx, account, ikuaiClient)
+			if err != nil {
+				return err
+			}
+
+			// 监控中心 终端监控
+			err = RecordIkuaiMonitorLanip(egCtx, account, ikuaiClient)
 			if err != nil {
 				return err
 			}
@@ -865,7 +872,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 }
 
 // 监控中心 行为洞察 协议列表
-func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+func RecordIkuaiMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	var buildSig = func(
 		appname string, proto1Name string, proto2Name string,
@@ -1019,7 +1026,7 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 }
 
 // 网络配置 DNS服务
-func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+func RecordIkuaiDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
 	// DNS缓存状态
 	dNSCache, err := ikuaiClient.GetDNSCache(ctx)
@@ -1255,6 +1262,274 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				SetHitDailyDelta(dailyDeltaHit).
 				SetMissDailyDelta(dailyDeltaMiss).
 				SetRequestDailyDelta(dailyDeltaRequest).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+
+	}
+
+	return nil
+}
+
+// 监控中心 终端监控
+func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
+
+	// 监控中心 终端监控 IPv4
+	terminalMonitoringIpv4, err := ikuaiClient.GetTerminalMonitoringIpv4(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range terminalMonitoringIpv4.Data {
+
+		currTtermname := item.Termname
+		currIPAddr := item.IPAddr
+		currIPVersion := monitorlanip.IPVersion4
+		currMac := item.Mac
+		currInterface := item.Interface
+		currTotalUp := item.TotalUp
+		currTotalDown := item.TotalDown
+		currTodayTotal := item.TodayTotal
+		currUptime := gotime.SetCurrentParse(item.Uptime).Time
+		currPppType := item.PppType
+		currClientType := item.ClientType
+		currClientTypeID := item.ClientTypeID
+		currClientVendor := item.ClientVendor
+		currClientModel := item.ClientModel
+
+		// 查询记录
+		first, err := account.QueryMonitorLanips().
+			Where(monitorlanip.MACEQ(currMac)).
+			Where(monitorlanip.IPVersionEQ(currIPVersion)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建
+			err = global.GvaEntDb.MonitorLanip.Create().
+				SetAccountID(account.ID).
+				SetTermname(currTtermname).
+				SetIPAddr(currIPAddr).
+				SetIPVersion(currIPVersion).
+				SetMAC(currMac).
+				SetInterface(currInterface).
+				SetTotalUp(currTotalUp).
+				SetTotalUpAPIValue(currTotalUp).
+				SetTotalDown(currTotalDown).
+				SetTotalDownAPIValue(currTotalDown).
+				SetTodayTotal(currTodayTotal).
+				SetTodayTotalAPIValue(currTodayTotal).
+				SetUptime(currUptime).
+				SetPpptype(currPppType).
+				SetClientType(currClientType).
+				SetClientTypeid(currClientTypeID).
+				SetClientVendor(currClientVendor).
+				SetClientModel(currClientModel).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 计算增量
+			deltaTotalUp := int64(0)
+			if currTotalUp < first.TotalUpAPIValue {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaTotalUp = currTotalUp
+			} else {
+				// 正常增量
+				deltaTotalUp = currTotalUp - first.TotalUpAPIValue
+			}
+			newTotalUp := first.TotalUp + deltaTotalUp
+
+			deltaTotalDown := int64(0)
+			if currTotalDown < first.TotalDownAPIValue {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaTotalDown = currTotalDown
+			} else {
+				// 正常增量
+				deltaTotalDown = currTotalDown - first.TotalDownAPIValue
+			}
+			newTotalDown := first.TotalDown + deltaTotalDown
+
+			deltaTodayTotal := int64(0)
+			if currTodayTotal < first.TodayTotalAPIValue {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaTodayTotal = currTodayTotal
+			} else {
+				// 正常增量
+				deltaTodayTotal = currTodayTotal - first.TodayTotalAPIValue
+			}
+			newTodayTotal := first.TodayTotal + deltaTodayTotal
+
+			// 更新
+			if cmp.Compare(first.Termname, currTtermname) == 0 &&
+				cmp.Compare(first.IPAddr, currIPAddr) == 0 &&
+				cmp.Compare(first.TotalUp, newTotalUp) == 0 &&
+				cmp.Compare(first.TotalUpAPIValue, currTotalUp) == 0 &&
+				cmp.Compare(first.TotalDown, newTotalDown) == 0 &&
+				cmp.Compare(first.TotalDownAPIValue, currTotalDown) == 0 &&
+				cmp.Compare(first.TodayTotal, newTodayTotal) == 0 &&
+				cmp.Compare(first.TodayTotalAPIValue, currTodayTotal) == 0 &&
+				first.Uptime.Equal(currUptime) &&
+				cmp.Compare(first.Ppptype, currPppType) == 0 &&
+				cmp.Compare(first.ClientType, currClientType) == 0 &&
+				cmp.Compare(first.ClientTypeid, currClientTypeID) == 0 &&
+				cmp.Compare(first.ClientVendor, currClientVendor) == 0 &&
+				cmp.Compare(first.ClientModel, currClientModel) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
+				SetTermname(currTtermname).
+				SetIPAddr(currIPAddr).
+				SetIPVersion(currIPVersion).
+				SetMAC(currMac).
+				SetInterface(currInterface).
+				SetTotalUp(newTotalUp).
+				SetTotalUpAPIValue(currTotalUp).
+				SetTotalDown(newTotalDown).
+				SetTotalDownAPIValue(currTotalDown).
+				SetTodayTotal(newTodayTotal).
+				SetTodayTotalAPIValue(currTodayTotal).
+				SetUptime(currUptime).
+				SetPpptype(currPppType).
+				SetClientType(currClientType).
+				SetClientTypeid(currClientTypeID).
+				SetClientVendor(currClientVendor).
+				SetClientModel(currClientModel).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+
+	}
+
+	// 监控中心 终端监控 IPv6
+	terminalMonitoringIpv6, err := ikuaiClient.GetTerminalMonitoringIPv6(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range terminalMonitoringIpv6.Data {
+
+		currTtermname := item.Termname
+		currIPAddr := item.IPAddr
+		currIPVersion := monitorlanip.IPVersion6
+		currMac := item.Mac
+		currInterface := item.Interface
+		currTotalUp := item.TotalUp
+		currTotalDown := item.TotalDown
+		currTodayTotal := item.TodayTotal
+		currUptime := gotime.SetCurrentParse(item.Uptime).Time
+		currPppType := item.PppType
+		currClientType := item.ClientType
+		currClientTypeID := item.ClientTypeID
+		currClientVendor := item.ClientVendor
+		currClientModel := item.ClientModel
+
+		// 查询记录
+		first, err := account.QueryMonitorLanips().
+			Where(monitorlanip.MACEQ(currMac)).
+			Where(monitorlanip.IPVersionEQ(currIPVersion)).
+			First(ctx)
+		if err != nil {
+			if !ent.IsNotFound(err) {
+				return err
+			}
+			// 创建
+			err = global.GvaEntDb.MonitorLanip.Create().
+				SetAccountID(account.ID).
+				SetTermname(currTtermname).
+				SetIPAddr(currIPAddr).
+				SetIPVersion(currIPVersion).
+				SetMAC(currMac).
+				SetInterface(currInterface).
+				SetTotalUp(currTotalUp).
+				SetTotalUpAPIValue(currTotalUp).
+				SetTotalDown(currTotalDown).
+				SetTotalDownAPIValue(currTotalDown).
+				SetTodayTotal(currTodayTotal).
+				SetTodayTotalAPIValue(currTodayTotal).
+				SetUptime(currUptime).
+				SetPpptype(currPppType).
+				SetClientType(currClientType).
+				SetClientTypeid(currClientTypeID).
+				SetClientVendor(currClientVendor).
+				SetClientModel(currClientModel).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		} else {
+
+			// 计算增量
+			deltaTotalUp := int64(0)
+			if currTotalUp < first.TotalUpAPIValue {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaTotalUp = currTotalUp
+			} else {
+				// 正常增量
+				deltaTotalUp = currTotalUp - first.TotalUpAPIValue
+			}
+			newTotalUp := first.TotalUp + deltaTotalUp
+
+			deltaTotalDown := int64(0)
+			if currTotalDown < first.TotalDownAPIValue {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaTotalDown = currTotalDown
+			} else {
+				// 正常增量
+				deltaTotalDown = currTotalDown - first.TotalDownAPIValue
+			}
+			newTotalDown := first.TotalDown + deltaTotalDown
+
+			deltaTodayTotal := int64(0)
+			if currTodayTotal < first.TodayTotalAPIValue {
+				// 检测到重置（重启/内存回收/跨天）
+				deltaTodayTotal = currTodayTotal
+			} else {
+				// 正常增量
+				deltaTodayTotal = currTodayTotal - first.TodayTotalAPIValue
+			}
+			newTodayTotal := first.TodayTotal + deltaTodayTotal
+
+			// 更新
+			if cmp.Compare(first.Termname, currTtermname) == 0 &&
+				cmp.Compare(first.IPAddr, currIPAddr) == 0 &&
+				cmp.Compare(first.TotalUp, newTotalUp) == 0 &&
+				cmp.Compare(first.TotalUpAPIValue, currTotalUp) == 0 &&
+				cmp.Compare(first.TotalDown, newTotalDown) == 0 &&
+				cmp.Compare(first.TotalDownAPIValue, currTotalDown) == 0 &&
+				cmp.Compare(first.TodayTotal, newTodayTotal) == 0 &&
+				cmp.Compare(first.TodayTotalAPIValue, currTodayTotal) == 0 &&
+				first.Uptime.Equal(currUptime) &&
+				cmp.Compare(first.Ppptype, currPppType) == 0 &&
+				cmp.Compare(first.ClientType, currClientType) == 0 &&
+				cmp.Compare(first.ClientTypeid, currClientTypeID) == 0 &&
+				cmp.Compare(first.ClientVendor, currClientVendor) == 0 &&
+				cmp.Compare(first.ClientModel, currClientModel) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
+				SetTermname(currTtermname).
+				SetIPAddr(currIPAddr).
+				SetIPVersion(currIPVersion).
+				SetMAC(currMac).
+				SetInterface(currInterface).
+				SetTotalUp(newTotalUp).
+				SetTotalUpAPIValue(currTotalUp).
+				SetTotalDown(newTotalDown).
+				SetTotalDownAPIValue(currTotalDown).
+				SetTodayTotal(newTodayTotal).
+				SetTodayTotalAPIValue(currTodayTotal).
+				SetUptime(currUptime).
+				SetPpptype(currPppType).
+				SetClientType(currClientType).
+				SetClientTypeid(currClientTypeID).
+				SetClientVendor(currClientVendor).
+				SetClientModel(currClientModel).
 				Exec(ctx)
 			if err != nil {
 				return err

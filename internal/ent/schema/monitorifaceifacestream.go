@@ -50,6 +50,7 @@ func (MonitorIfaceIfaceStream) Fields() []ent.Field {
 
 		field.String("interface").
 			NotEmpty().
+			Immutable().
 			Comment("线路").
 			Annotations(entsql.WithComments(true)),
 
@@ -100,6 +101,14 @@ func (MonitorIfaceIfaceStream) Indexes() []ent.Index {
 	return []ent.Index{
 		// 按创建时间排序
 		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按接口排序
+		index.Fields("interface").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号+接口排序
+		index.Fields("account_id", "interface").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 	}
 }

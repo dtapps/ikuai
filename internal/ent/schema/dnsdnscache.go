@@ -52,6 +52,7 @@ func (DnsDnsCache) Fields() []ent.Field {
 
 		field.Time("date").
 			Default(time.Now).
+			Immutable().
 			Comment("日期").
 			SchemaType(map[string]string{
 				dialect.MySQL:    "date",
