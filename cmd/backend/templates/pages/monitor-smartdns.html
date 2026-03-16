@@ -72,7 +72,7 @@
                     <th class="p-4">
                         查询日期
                     </th>
-                    <th class="p-4">
+                    <th class="p-4 text-right">
                         查询次数
                     </th>
                 </tr>
@@ -83,38 +83,19 @@
                     data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
-                        <span
-                            class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
-                        <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
-                            <span class="tooltip" data-tip="{{.UpdatedAt | formatTimeOrNil}}">
-                                {{.UpdatedAt | diffForHumans}}
-                            </span>
+                        <span class="text-[10px] text-slate-500 tooltip" data-tip="{{ .UpdatedAt | formatTimeOrNil}}">
+                            &nbsp;/&nbsp;{{ .UpdatedAt | diffForHumans}}
                         </span>
                     </td>
-                    <td class="p-4 font-mono">
-                        <div class="flex items-center gap-2">
 
-                            <span class="text-white text-lg font-bold">
-                                {{ .QueryCount | formatNumber }}
-                            </span>
-
-                            {{ if gt .QueryCountDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                                data-tip="日增长">
-                                +{{ .QueryCountDailyDelta | formatNumber }}
-                            </span>
-                            {{ else if lt .QueryCountDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip"
-                                data-tip="日增长">
-                                {{ .QueryCountDailyDelta | formatNumber }}
-                            </span>
-                            {{ else }}
-                            <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
-                                data-tip="日增长">
-                                0
-                            </span> -->
-                            {{ end }}
-
+                    {{/* 查询次数 */}}
+                    <td class="p-4 text-right font-mono">
+                        <span class="text-white text-lg font-bold">
+                            {{ .QueryCount | formatNumber }}
+                        </span>
+                        <div
+                            class="text-[10px] {{if lt .QueryCountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            {{if gt .QueryCountDailyDelta 0}}+{{end}}{{ .QueryCountDailyDelta }}
                         </div>
                     </td>
                 </tr>

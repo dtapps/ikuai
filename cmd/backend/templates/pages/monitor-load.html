@@ -133,8 +133,8 @@
                     <tr class="hover:bg-white/5 transition-colors group">
                         <td class="p-4 font-mono text-sm text-slate-300">
                             {{ $rate.Date | formatDate }}
-                            <span class="text-[10px] text-slate-500">
-                               / {{ $rate.UpdatedAt | diffForHumans}}
+                            <span class="text-[10px] text-slate-500 tooltip" data-tip="{{ $rate.UpdatedAt | formatTimeOrNil}}">
+                              &nbsp;/&nbsp;{{ $rate.UpdatedAt | diffForHumans}}
                             </span>
                         </td>
 
