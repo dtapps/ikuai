@@ -136,9 +136,9 @@ func main() {
 	)
 
 	global.GvaGoCron.NewJob(
-		gocron.DurationJob(1*time.Hour),
+		gocron.DurationJob(30*time.Minute),
 		gocron.NewTask(func() {
-			err := core.StartSyncOr1Hour(ctx)
+			err := core.StartSyncOr30Minute(ctx)
 			if err != nil {
 				slog.ErrorContext(ctx, "执行错误",
 					slog.Any("err", err),

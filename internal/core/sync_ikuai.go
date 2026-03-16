@@ -181,7 +181,7 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 	return nil
 }
 
-func StartSyncOr1Hour(ctx context.Context) (err error) {
+func StartSyncOr30Minute(ctx context.Context) (err error) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
