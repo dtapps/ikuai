@@ -63,7 +63,9 @@
     {{end}}
 
     {{/* 历史列表 */}}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl" id="table-container"
+        hx-get="/monitor/smartdns?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 15s"
+        hx-target="#data-content" hx-select="#data-content" hx-ext="morph" hx-swap="morph:outerHTML">
         <table class="w-full text-left">
             <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
                 <tr>
@@ -75,7 +77,7 @@
                     </th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-slate-800/50">
+            <tbody class="divide-y divide-slate-800/50" id="data-content">
                 {{ range $queries }}
                 <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}"
                     data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">

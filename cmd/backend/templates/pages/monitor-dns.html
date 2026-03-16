@@ -92,7 +92,9 @@
     </div>
 
     {{/* 每日历史趋势表格 */}}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl" id="table-container"
+        hx-get="/monitor/dns?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 15s"
+        hx-target="#data-content" hx-select="#data-content" hx-ext="morph" hx-swap="morph:outerHTML">
         <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/30">
             <h2 class="text-lg font-bold text-white">
                 DNS 审计记录 (Daily)
@@ -103,7 +105,7 @@
                 同步最新数据
             </button>
         </div>
-        <table class="w-full text-left">
+        <table class="w-full text-left" id="data-content">
             <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
                 <tr>
                     <th class="p-4">
@@ -135,27 +137,26 @@
                         </span>
                     </td>
                     <td class="p-4 text-right font-mono text-white">
-                      
+
                         <span>
                             {{ .Request | formatNumber }}
                         </span>
 
-                            {{ if gt .RequestDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                                data-tip="日增长">
-                                +{{ .RequestDailyDelta | formatNumber }}
-                            </span>
-                            {{ else if lt .RequestDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip"
-                                data-tip="日增长">
-                                {{ .RequestDailyDelta | formatNumber }}
-                            </span>
-                            {{ else }}
-                            <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
+                        {{ if gt .RequestDailyDelta 0 }}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
+                            data-tip="日增长">
+                            +{{ .RequestDailyDelta | formatNumber }}
+                        </span>
+                        {{ else if lt .RequestDailyDelta 0 }}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip" data-tip="日增长">
+                            {{ .RequestDailyDelta | formatNumber }}
+                        </span>
+                        {{ else }}
+                        <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
                                 data-tip="日增长">
                                 0
                             </span> -->
-                            {{ end }}
+                        {{ end }}
 
                     </td>
                     <td class="p-4 text-right font-mono text-emerald-500">
@@ -164,22 +165,21 @@
                             {{ .Hit | formatNumber }}
                         </span>
 
-                            {{ if gt .HitDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                                data-tip="日增长">
-                                +{{ .HitDailyDelta | formatNumber }}
-                            </span>
-                            {{ else if lt .HitDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip"
-                                data-tip="日增长">
-                                {{ .HitDailyDelta | formatNumber }}
-                            </span>
-                            {{ else }}
-                            <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
+                        {{ if gt .HitDailyDelta 0 }}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
+                            data-tip="日增长">
+                            +{{ .HitDailyDelta | formatNumber }}
+                        </span>
+                        {{ else if lt .HitDailyDelta 0 }}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip" data-tip="日增长">
+                            {{ .HitDailyDelta | formatNumber }}
+                        </span>
+                        {{ else }}
+                        <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
                                 data-tip="日增长">
                                 0
                             </span> -->
-                            {{ end }}
+                        {{ end }}
 
                     </td>
                     <td class="p-4 text-right font-mono text-amber-500">
@@ -188,22 +188,21 @@
                             {{ .Miss | formatNumber }}
                         </span>
 
-                            {{ if gt .MissDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                                data-tip="日增长">
-                                +{{ .MissDailyDelta | formatNumber }}
-                            </span>
-                            {{ else if lt .MissDailyDelta 0 }}
-                            <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip"
-                                data-tip="日增长">
-                                {{ .MissDailyDelta | formatNumber }}
-                            </span>
-                            {{ else }}
-                            <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
+                        {{ if gt .MissDailyDelta 0 }}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
+                            data-tip="日增长">
+                            +{{ .MissDailyDelta | formatNumber }}
+                        </span>
+                        {{ else if lt .MissDailyDelta 0 }}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip" data-tip="日增长">
+                            {{ .MissDailyDelta | formatNumber }}
+                        </span>
+                        {{ else }}
+                        <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
                                 data-tip="日增长">
                                 0
                             </span> -->
-                            {{ end }}
+                        {{ end }}
 
                     </td>
                 </tr>
