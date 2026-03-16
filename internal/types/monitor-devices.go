@@ -1,0 +1,20 @@
+package types
+
+import (
+	"ikuai/internal/ent"
+	"time"
+)
+
+// MonitorDevicesRequest 终端监控页面 请求结构
+type MonitorDevicesRequest struct {
+	CommonPageRequest
+	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty"` // 当前选中的账号ID
+}
+
+// MonitorDevicesResponse 终端监控页面 响应结构
+type MonitorDevicesResponse struct {
+	UpdateTime       time.Time           // 更新时间
+	Accounts         []*ent.Account      // 账号列表
+	CurrentAccountID uint64              // 当前选中的账号ID
+	Devices          []*ent.MonitorLanip // 监控中心 终端监控
+}

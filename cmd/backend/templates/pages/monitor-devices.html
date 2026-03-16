@@ -1,0 +1,193 @@
+{{ define "content" }}
+
+{{/* 初始化局部变量 */}}
+{{ $title := .Title }} {{/* 页面标题 */}}
+{{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
+{{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $devices := .Data.Devices }} {{/* 监控中心 终端监控 */}}
+
+<div id="device-content" class="max-w-6xl mx-auto p-8 pt-12">
+
+    {{/* 顶部标题栏 */}}
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight text-white">
+                <span class="text-emerald-500">Terminal</span> Devices
+            </h1>
+            <p class="text-slate-500 text-sm mt-1">内网终端连接及流量审计</p>
+        </div>
+        <div class="flex flex-col items-end gap-2 font-mono">
+            <div class="text-[10px] text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+                Total Devices: {{ len $devices }}
+            </div>
+            <div class="text-[10px] text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+                Update: {{$updateTime | diffForHumans}}
+            </div>
+        </div>
+    </div>
+
+    {{/* 多账号切换栏 */}}
+    {{if gt (len $accounts) 1}}
+    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
+        {{/* 聚合选项 */}}
+        <button hx-get="/monitor/devices?account_id=0" hx-target="#main-content" hx-select="#device-content"
+            hx-swap="outerHTML"
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-emerald-500 border-emerald-400 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            全部聚合
+        </button>
+
+        {{/* 分割线 */}}
+        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+
+        {{/* 循环渲染账号 */}}
+        {{range $accounts}}
+        <button hx-get="/monitor/devices?account_id={{.ID}}" hx-target="#device-content" hx-select="#device-content"
+            hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} 
+                    bg-slate-700 border-slate-600 text-white shadow-lg
+                {{else}} 
+                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
+                 {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
+            data-tip="{{.Username}}">
+
+            <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
+                {{.Name}} - {{.Remark}}
+            </span>
+        </button>
+        {{end}}
+    </div>
+    {{end}}
+
+    {{/* 终端数据表格 */}}
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"id="table-container"
+        hx-get="/monitor/devices?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 15s"
+        hx-target="#data-content" hx-select="#data-content" hx-ext="morph" hx-swap="morph:outerHTML">
+
+        <table class="w-full text-left border-separate border-spacing-0" id="data-content">
+            <thead class="bg-slate-800/80 border-b border-slate-700">
+                <tr>
+                    <th class="p-4 font-bold text-slate-400 text-[10px] uppercase tracking-widest">
+                        设备信息
+                    </th>
+                    <th class="p-4 font-bold text-slate-400 text-[10px] uppercase tracking-widest">
+                        连接与地址
+                    </th>
+                    <th class="p-4 font-bold text-slate-400 text-[10px] uppercase tracking-widest text-right">
+                        今日累计</th>
+                    <th class="p-4 font-bold text-slate-400 text-[10px] uppercase tracking-widest text-right">
+                        总上行 / 下行
+                    </th>
+                    <th class="p-4 font-bold text-slate-400 text-[10px] uppercase tracking-widest text-right">
+                        连接时长
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/50">
+                {{range $devices}}
+                <tr class="hover:bg-emerald-500/5 transition-colors group">
+                    {{/* 设备名 & 厂商 */}}
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center border border-slate-700 group-hover:border-emerald-500/30 transition-all">
+                                {{/* 这里可以根据 client_typeid 或 client_type 显示不同图标 */}}
+                                <i
+                                    class="text-xl text-slate-500 group-hover:text-emerald-500 i-heroicons-computer-desktop"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-200 group-hover:text-white truncate max-w-[180px]">
+                                    {{if .Termname}}
+                                    {{.Termname}}
+                                    {{else}}
+                                    未知设备
+                                    {{end}}
+                                </div>
+                                <div class="text-[10px] text-slate-500 font-medium flex items-center gap-1">
+                                    <span class="truncate max-w-[120px]">
+                                        {{.ClientVendor}}
+                                    </span>
+                                    {{if .ClientModel}} 
+                                    <span class="opacity-30">•</span> <span>
+                                        {{.ClientModel}}
+                                    </span>
+                                    {{end}}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    {{/* 网络地址 */}}
+                    <td class="p-4 font-mono">
+                        <div class="text-xs text-slate-300 flex items-center gap-1.5">
+                            <span
+                                class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-500 uppercase">
+                                {{.Interface}}
+                            </span>
+                            {{.IPAddr}}
+                        </div>
+                        <div class="text-[10px] text-slate-600 mt-0.5 uppercase">
+                            MAC: {{.MAC}}
+                        </div>
+                    </td>
+
+                    {{/* 今日流量 (强调) */}}
+                    <td class="p-4 text-right">
+                        <div class="text-sm font-black text-emerald-400 font-mono">
+                            {{.TodayTotal | formatBytes}}
+                        </div>
+                        <div class="text-[9px] text-slate-600 uppercase font-bold tracking-tighter">
+                            Today Total
+                        </div>
+                    </td>
+
+                    {{/* 累计流量 */}}
+                    <td class="p-4 text-right font-mono">
+                        <div class="text-xs text-amber-500">
+                            ↑ {{.TotalUp | formatBytes}}
+                        </div>
+                        <div class="text-xs text-sky-400">
+                            ↓ {{.TotalDown | formatBytes}}
+                        </div>
+                    </td>
+
+                    {{/* 连接时间 */}}
+                    <td class="p-4 text-right">
+                        <div class="text-xs text-slate-400 font-mono">
+                            {{if .Uptime}}
+                            {{.Uptime | diffForHumans}}
+                            {{else}}
+                            <span class="text-slate-600">---</span>
+                            {{end}}
+                        </div>
+                        <div class="text-[10px] text-slate-600 uppercase">
+                            Online Time
+                        </div>
+                    </td>
+                </tr>
+                {{ else }}
+                <tr>
+                    <td colspan="5" class="p-12 text-center text-slate-600 italic">
+                        未发现活跃终端设备
+                    </td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    /* 隐藏横向滚动条，防止干扰 UI */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+{{ end }}
