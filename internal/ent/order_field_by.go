@@ -1594,31 +1594,6 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByProto2NameAsc() *MonitorAppFlowPr
 	return q.Order(Asc(monitorappflowproto3list.FieldProto2Name))
 }
 
-// OrderByConnCntDesc 按字段 conn_cnt 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorAppFlowProto3List.Query().
-//	    OrderByConnCntDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByConnCntDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldConnCnt))
-}
-
-// OrderByConnCntAsc 按字段 conn_cnt 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorAppFlowProto3List.Query().
-//	    OrderByConnCntAsc().
-//	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByConnCntAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldConnCnt))
-}
-
 // OrderByTotalUpDesc 按字段 total_up 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。

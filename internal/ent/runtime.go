@@ -294,32 +294,28 @@ func init() {
 	monitorappflowproto3listDescAccountID := monitorappflowproto3listFields[1].Descriptor()
 	// monitorappflowproto3list.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorappflowproto3list.AccountIDValidator = monitorappflowproto3listDescAccountID.Validators[0].(func(uint64) error)
-	// monitorappflowproto3listDescConnCnt is the schema descriptor for conn_cnt field.
-	monitorappflowproto3listDescConnCnt := monitorappflowproto3listFields[8].Descriptor()
-	// monitorappflowproto3list.DefaultConnCnt holds the default value on creation for the conn_cnt field.
-	monitorappflowproto3list.DefaultConnCnt = monitorappflowproto3listDescConnCnt.Default.(int64)
 	// monitorappflowproto3listDescTotalUp is the schema descriptor for total_up field.
-	monitorappflowproto3listDescTotalUp := monitorappflowproto3listFields[9].Descriptor()
+	monitorappflowproto3listDescTotalUp := monitorappflowproto3listFields[8].Descriptor()
 	// monitorappflowproto3list.DefaultTotalUp holds the default value on creation for the total_up field.
 	monitorappflowproto3list.DefaultTotalUp = monitorappflowproto3listDescTotalUp.Default.(int64)
 	// monitorappflowproto3listDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
-	monitorappflowproto3listDescTotalUpAPIValue := monitorappflowproto3listFields[10].Descriptor()
+	monitorappflowproto3listDescTotalUpAPIValue := monitorappflowproto3listFields[9].Descriptor()
 	// monitorappflowproto3list.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
 	monitorappflowproto3list.DefaultTotalUpAPIValue = monitorappflowproto3listDescTotalUpAPIValue.Default.(int64)
 	// monitorappflowproto3listDescTotalDown is the schema descriptor for total_down field.
-	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[11].Descriptor()
+	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[10].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorappflowproto3list.DefaultTotalDown = monitorappflowproto3listDescTotalDown.Default.(int64)
 	// monitorappflowproto3listDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
-	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[12].Descriptor()
+	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[11].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
 	monitorappflowproto3list.DefaultTotalDownAPIValue = monitorappflowproto3listDescTotalDownAPIValue.Default.(int64)
 	// monitorappflowproto3listDescTotal is the schema descriptor for total field.
-	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[13].Descriptor()
+	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[12].Descriptor()
 	// monitorappflowproto3list.DefaultTotal holds the default value on creation for the total field.
 	monitorappflowproto3list.DefaultTotal = monitorappflowproto3listDescTotal.Default.(int64)
 	// monitorappflowproto3listDescTotalAPIValue is the schema descriptor for total_api_value field.
-	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[14].Descriptor()
+	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[13].Descriptor()
 	// monitorappflowproto3list.DefaultTotalAPIValue holds the default value on creation for the total_api_value field.
 	monitorappflowproto3list.DefaultTotalAPIValue = monitorappflowproto3listDescTotalAPIValue.Default.(int64)
 	// monitorappflowproto3listDescID is the schema descriptor for id field.

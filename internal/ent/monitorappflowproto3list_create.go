@@ -117,20 +117,6 @@ func (_c *MonitorAppFlowProto3ListCreate) SetNillableProto2Name(v *string) *Moni
 	return _c
 }
 
-// SetConnCnt sets the "conn_cnt" field.
-func (_c *MonitorAppFlowProto3ListCreate) SetConnCnt(v int64) *MonitorAppFlowProto3ListCreate {
-	_c.mutation.SetConnCnt(v)
-	return _c
-}
-
-// SetNillableConnCnt sets the "conn_cnt" field if the given value is not nil.
-func (_c *MonitorAppFlowProto3ListCreate) SetNillableConnCnt(v *int64) *MonitorAppFlowProto3ListCreate {
-	if v != nil {
-		_c.SetConnCnt(*v)
-	}
-	return _c
-}
-
 // SetTotalUp sets the "total_up" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetTotalUp(v int64) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetTotalUp(v)
@@ -269,10 +255,6 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 		v := monitorappflowproto3list.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.ConnCnt(); !ok {
-		v := monitorappflowproto3list.DefaultConnCnt
-		_c.mutation.SetConnCnt(v)
-	}
 	if _, ok := _c.mutation.TotalUp(); !ok {
 		v := monitorappflowproto3list.DefaultTotalUp
 		_c.mutation.SetTotalUp(v)
@@ -323,9 +305,6 @@ func (_c *MonitorAppFlowProto3ListCreate) check() error {
 	}
 	if _, ok := _c.mutation.Proto2ID(); !ok {
 		return &ValidationError{Name: "proto2_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.proto2_id"`)}
-	}
-	if _, ok := _c.mutation.ConnCnt(); !ok {
-		return &ValidationError{Name: "conn_cnt", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.conn_cnt"`)}
 	}
 	if _, ok := _c.mutation.TotalUp(); !ok {
 		return &ValidationError{Name: "total_up", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total_up"`)}
@@ -417,10 +396,6 @@ func (_c *MonitorAppFlowProto3ListCreate) createSpec() (*MonitorAppFlowProto3Lis
 	if value, ok := _c.mutation.Proto2Name(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldProto2Name, field.TypeString, value)
 		_node.Proto2Name = value
-	}
-	if value, ok := _c.mutation.ConnCnt(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)
-		_node.ConnCnt = value
 	}
 	if value, ok := _c.mutation.TotalUp(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalUp, field.TypeInt64, value)
@@ -566,24 +541,6 @@ func (u *MonitorAppFlowProto3ListUpsert) UpdateProto2Name() *MonitorAppFlowProto
 // ClearProto2Name clears the value of the "proto2_name" field.
 func (u *MonitorAppFlowProto3ListUpsert) ClearProto2Name() *MonitorAppFlowProto3ListUpsert {
 	u.SetNull(monitorappflowproto3list.FieldProto2Name)
-	return u
-}
-
-// SetConnCnt sets the "conn_cnt" field.
-func (u *MonitorAppFlowProto3ListUpsert) SetConnCnt(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Set(monitorappflowproto3list.FieldConnCnt, v)
-	return u
-}
-
-// UpdateConnCnt sets the "conn_cnt" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsert) UpdateConnCnt() *MonitorAppFlowProto3ListUpsert {
-	u.SetExcluded(monitorappflowproto3list.FieldConnCnt)
-	return u
-}
-
-// AddConnCnt adds v to the "conn_cnt" field.
-func (u *MonitorAppFlowProto3ListUpsert) AddConnCnt(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Add(monitorappflowproto3list.FieldConnCnt, v)
 	return u
 }
 
@@ -821,27 +778,6 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateProto2Name() *MonitorAppFlowPr
 func (u *MonitorAppFlowProto3ListUpsertOne) ClearProto2Name() *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.ClearProto2Name()
-	})
-}
-
-// SetConnCnt sets the "conn_cnt" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) SetConnCnt(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetConnCnt(v)
-	})
-}
-
-// AddConnCnt adds v to the "conn_cnt" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) AddConnCnt(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddConnCnt(v)
-	})
-}
-
-// UpdateConnCnt sets the "conn_cnt" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertOne) UpdateConnCnt() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateConnCnt()
 	})
 }
 
@@ -1263,27 +1199,6 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateProto2Name() *MonitorAppFlowP
 func (u *MonitorAppFlowProto3ListUpsertBulk) ClearProto2Name() *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.ClearProto2Name()
-	})
-}
-
-// SetConnCnt sets the "conn_cnt" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) SetConnCnt(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetConnCnt(v)
-	})
-}
-
-// AddConnCnt adds v to the "conn_cnt" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) AddConnCnt(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddConnCnt(v)
-	})
-}
-
-// UpdateConnCnt sets the "conn_cnt" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateConnCnt() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateConnCnt()
 	})
 }
 

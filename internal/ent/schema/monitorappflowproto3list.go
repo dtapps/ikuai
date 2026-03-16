@@ -77,11 +77,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Comment("协议2名称").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("conn_cnt").
-			Default(0).
-			Comment("连接数").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("total_up").
 			Default(0).
 			Comment("累计上行").

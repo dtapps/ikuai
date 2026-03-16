@@ -160,7 +160,6 @@ var (
 		{Name: "proto1_name", Type: field.TypeString, Nullable: true, Comment: "协议1名称"},
 		{Name: "proto2_id", Type: field.TypeString, Comment: "协议2ID"},
 		{Name: "proto2_name", Type: field.TypeString, Nullable: true, Comment: "协议2名称"},
-		{Name: "conn_cnt", Type: field.TypeInt64, Comment: "连接数", Default: 0},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
@@ -178,7 +177,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
-				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[16]},
+				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[15]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

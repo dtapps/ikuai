@@ -44,6 +44,12 @@
         class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-devices"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
         <span class="text-sm font-bold">终端设备列表</span>
       </a>
+
+      {{/* 爱快：系统负载监控 */}}
+      <a href="/monitor/load"
+        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-load"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+        <span class="text-sm font-bold">系统负载监控</span>
+      </a>
     </nav>
 
     <div class="p-4 border-t border-slate-800/50">

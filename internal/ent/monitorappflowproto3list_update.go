@@ -88,27 +88,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) ClearProto2Name() *MonitorAppFlowProto
 	return _u
 }
 
-// SetConnCnt sets the "conn_cnt" field.
-func (_u *MonitorAppFlowProto3ListUpdate) SetConnCnt(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.ResetConnCnt()
-	_u.mutation.SetConnCnt(v)
-	return _u
-}
-
-// SetNillableConnCnt sets the "conn_cnt" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdate) SetNillableConnCnt(v *int64) *MonitorAppFlowProto3ListUpdate {
-	if v != nil {
-		_u.SetConnCnt(*v)
-	}
-	return _u
-}
-
-// AddConnCnt adds value to the "conn_cnt" field.
-func (_u *MonitorAppFlowProto3ListUpdate) AddConnCnt(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.AddConnCnt(v)
-	return _u
-}
-
 // SetTotalUp sets the "total_up" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetTotalUp(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.ResetTotalUp()
@@ -323,12 +302,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	if _u.mutation.Proto2NameCleared() {
 		_spec.ClearField(monitorappflowproto3list.FieldProto2Name, field.TypeString)
 	}
-	if value, ok := _u.mutation.ConnCnt(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedConnCnt(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalUp(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalUp, field.TypeInt64, value)
 	}
@@ -444,27 +417,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableProto2Name(v *string) *M
 // ClearProto2Name clears the value of the "proto2_name" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) ClearProto2Name() *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.ClearProto2Name()
-	return _u
-}
-
-// SetConnCnt sets the "conn_cnt" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetConnCnt(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.ResetConnCnt()
-	_u.mutation.SetConnCnt(v)
-	return _u
-}
-
-// SetNillableConnCnt sets the "conn_cnt" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableConnCnt(v *int64) *MonitorAppFlowProto3ListUpdateOne {
-	if v != nil {
-		_u.SetConnCnt(*v)
-	}
-	return _u
-}
-
-// AddConnCnt adds value to the "conn_cnt" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) AddConnCnt(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.AddConnCnt(v)
 	return _u
 }
 
@@ -711,12 +663,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.Proto2NameCleared() {
 		_spec.ClearField(monitorappflowproto3list.FieldProto2Name, field.TypeString)
-	}
-	if value, ok := _u.mutation.ConnCnt(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedConnCnt(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldConnCnt, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalUp(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalUp, field.TypeInt64, value)

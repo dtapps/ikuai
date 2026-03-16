@@ -874,7 +874,7 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 
 	var buildSig = func(
 		appname string, proto1Name string, proto2Name string,
-		connCnt int64, totalUp int64, totalUpAPIValue int64, totalDown int64, totalDownAPIValue int64, total int64, totalAPIValue int64,
+		totalUp int64, totalUpAPIValue int64, totalDown int64, totalDownAPIValue int64, total int64, totalAPIValue int64,
 	) string {
 		var b strings.Builder
 		b.Grow(128) // 预分配
@@ -883,8 +883,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 		b.WriteString(proto1Name)
 		b.WriteByte('|')
 		b.WriteString(proto2Name)
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(connCnt, 10))
 		b.WriteByte('|')
 		b.WriteString(strconv.FormatInt(totalUp, 10))
 		b.WriteByte('|')
@@ -941,7 +939,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				SetProto1Name(proto1Name).
 				SetProto2ID(item.Proto2Name).
 				SetProto2Name(proto2Name).
-				SetConnCnt(item.ConnCnt).
 				SetTotalUp(currTotalUp).             // 记录永久累计值
 				SetTotalUpAPIValue(currTotalUp).     // 记录原始参考值
 				SetTotalDown(currTotalDown).         // 记录永久累计值
@@ -983,7 +980,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				first.Appname,
 				first.Proto1Name,
 				first.Proto2Name,
-				first.ConnCnt,
 				first.TotalUp,
 				first.TotalUpAPIValue,
 				first.TotalDown,
@@ -995,7 +991,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 				appname,
 				proto1Name,
 				proto2Name,
-				item.ConnCnt,
 				newTotalUp,
 				currTotalUp,
 				newTotalDown,
@@ -1012,7 +1007,6 @@ func RecordMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, i
 			SetAppname(appname).
 			SetProto1Name(proto1Name).
 			SetProto2Name(proto2Name).
-			SetConnCnt(item.ConnCnt).
 			SetTotalUp(newTotalUp).              // 更新永久累计值
 			SetTotalUpAPIValue(currTotalUp).     // 更新原始参考值
 			SetTotalDown(newTotalDown).          // 更新永久累计值

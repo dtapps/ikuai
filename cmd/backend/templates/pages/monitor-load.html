@@ -1,0 +1,207 @@
+{{ define "content" }}
+
+{{/* 初始化局部变量 */}}
+{{ $title := .Title }} {{/* 页面标题 */}}
+{{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
+{{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $connStats := .Data.ConnStats }} {{/* 监控中心 负载监控 网络连接数 */}}
+{{ $terminalStats := .Data.TerminalStats }} {{/* 监控中心 负载监控 在线终端 */}}
+{{ $rateStats := .Data.RateStats }} {{/* 监控中心 负载监控 总转发包数/网络负载 */}}
+
+<div id="system-content" class="max-w-6xl mx-auto p-8 pt-12">
+
+    {{/* 顶部标题栏 */}}
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight text-white">
+                <span class="text-sky-500">System</span> {{ $title }}
+            </h1>
+            <p class="text-slate-500 text-sm mt-1">爱快 系统负载与网络流量审计</p>
+        </div>
+        <div class="flex gap-2 font-mono">
+            <div class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
+            </div>
+        </div>
+    </div>
+
+    {{/* 多账号切换栏 */}}
+    {{if gt (len $accounts) 1}}
+    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
+        {{/* 聚合选项 */}}
+        <button hx-get="/monitor/load?account_id=0" hx-target="#main-content" hx-select="#system-content"
+            hx-swap="innerHTML"
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white {{else}} bg-slate-900 border-slate-800 text-slate-500 {{end}}'>
+            全部聚合
+        </button>
+
+        {{/* 分割线 */}}
+        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+
+        {{/* 循环渲染账号 */}}
+        {{range $accounts}}
+        <button hx-get="/monitor/load?account_id={{.ID}}" hx-target="#system-content" hx-select="#system-content"
+            hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} 
+                    bg-slate-700 border-slate-600 text-white shadow-lg
+                {{else}} 
+                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
+               {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
+            data-tip="{{.Username}}">
+
+            <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
+                {{.Name}} - {{.Remark}}
+            </span>
+        </button>
+        {{end}}
+    </div>
+    {{end}}
+
+    {{/* 核心概览卡片 */}}
+    {{if gt $currentID 0}}
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
+        {{ $latestRate := index $rateStats 0 }}
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+            <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1">
+                当前活跃连接
+            </div>
+            <div class="text-2xl font-black text-white font-mono">
+                {{ (index $connStats 0).ConnNum | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+            <div class="text-sky-500 text-[10px] font-bold uppercase tracking-wider mb-1">
+                在线终端数
+            </div>
+            <div class="text-2xl font-black text-white font-mono">
+                {{ (index $terminalStats 0).OnTerminal | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+            <div class="text-emerald-500 text-[10px] font-bold uppercase tracking-wider mb-1">
+                峰值下载
+            </div>
+            <div class="text-2xl font-black text-white font-mono">
+                {{ $latestRate.MaxDownload | formatBytes }}/s
+            </div>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+            <div class="text-amber-500 text-[10px] font-bold uppercase tracking-wider mb-1">
+                总转发包数
+            </div>
+            <div class="text-2xl font-black text-white font-mono">
+                {{ $latestRate.TotalPackages | formatNumber }}
+            </div>
+        </div>
+    </div>
+    {{end}}
+
+    {{/* 综合审计表格 */}}
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+        <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/30">
+            <h2 class="text-lg font-bold text-white">
+                系统负载历史记录 (Daily)
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
+                    <tr>
+                        <th class="p-4">
+                            日期
+                        </th>
+                        <th class="p-4 text-right">
+                            网络连接数
+                        </th>
+                        <th class="p-4 text-right">
+                            在线终端
+                        </th>
+                        <th class="p-4 text-right">
+                            转发包总数
+                        </th>
+                        <th class="p-4 text-right">
+                            峰值带宽 (Up/Down)
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/50">
+                    {{ range $i, $rate := $rateStats }}
+                    {{ $conn := index $connStats $i }}
+                    {{ $term := index $terminalStats $i }}
+                    <tr class="hover:bg-white/5 transition-colors group">
+                        <td class="p-4 font-mono text-sm text-slate-300">
+                            {{ $rate.Date | formatDate }}
+                            <span class="text-[10px] text-slate-500">
+                               / {{ $rate.UpdatedAt | diffForHumans}}
+                            </span>
+                        </td>
+
+                        {{/* 连接数列 */}}
+                        <td class="p-4 text-right font-mono">
+                            <span class="text-white">
+                                {{ $conn.ConnNum | formatNumber }}
+                            </span>
+                            <div
+                                class="text-[10px] {{if lt $conn.ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                                {{if gt $conn.ConnNumDailyDelta 0}}+{{end}}{{ $conn.ConnNumDailyDelta }}
+                            </div>
+                        </td>
+
+                        {{/* 终端数列 */}}
+                        <td class="p-4 text-right font-mono">
+                            <span class="text-white">
+                                {{ $term.OnTerminal | formatNumber }}
+                            </span>
+                            <div
+                                class="text-[10px] {{if lt $term.OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                                {{if gt $term.OnTerminalDailyDelta 0}}+{{end}}{{ $term.OnTerminalDailyDelta }}
+                            </div>
+                        </td>
+
+                        {{/* 转发包数列 */}}
+                        <td class="p-4 text-right font-mono">
+                            <span class="text-white">
+                                {{ $rate.TotalPackages | formatNumber }}
+                            </span>
+                            <div class="text-[10px] text-sky-400">
+                                Δ {{ $rate.TotalPackagesDailyDelta | formatNumber }}
+                            </div>
+                        </td>
+
+                        {{/* 峰值带宽列 */}}
+                        <td class="p-4 text-right font-mono">
+                            <div class="text-xs text-amber-400">
+                                ↑ {{ $rate.MaxUpload | formatBytes }}/s
+                            </div>
+                            <div class="text-xs text-emerald-400">
+                                ↓ {{ $rate.MaxDownload | formatBytes }}/s
+                            </div>
+                        </td>
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="5" class="p-12 text-center text-slate-600 italic">暂无审计数据</td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    /* 隐藏横向滚动条，防止干扰 UI */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+{{ end }}

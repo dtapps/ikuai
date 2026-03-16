@@ -6260,8 +6260,6 @@ type MonitorAppFlowProto3ListMutation struct {
 	proto1_name             *string
 	proto2_id               *string
 	proto2_name             *string
-	conn_cnt                *int64
-	addconn_cnt             *int64
 	total_up                *int64
 	addtotal_up             *int64
 	total_up_api_value      *int64
@@ -6769,62 +6767,6 @@ func (m *MonitorAppFlowProto3ListMutation) ResetProto2Name() {
 	delete(m.clearedFields, monitorappflowproto3list.FieldProto2Name)
 }
 
-// SetConnCnt sets the "conn_cnt" field.
-func (m *MonitorAppFlowProto3ListMutation) SetConnCnt(i int64) {
-	m.conn_cnt = &i
-	m.addconn_cnt = nil
-}
-
-// ConnCnt returns the value of the "conn_cnt" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) ConnCnt() (r int64, exists bool) {
-	v := m.conn_cnt
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnCnt returns the old "conn_cnt" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldConnCnt(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnCnt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnCnt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnCnt: %w", err)
-	}
-	return oldValue.ConnCnt, nil
-}
-
-// AddConnCnt adds i to the "conn_cnt" field.
-func (m *MonitorAppFlowProto3ListMutation) AddConnCnt(i int64) {
-	if m.addconn_cnt != nil {
-		*m.addconn_cnt += i
-	} else {
-		m.addconn_cnt = &i
-	}
-}
-
-// AddedConnCnt returns the value that was added to the "conn_cnt" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedConnCnt() (r int64, exists bool) {
-	v := m.addconn_cnt
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnCnt resets all changes to the "conn_cnt" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetConnCnt() {
-	m.conn_cnt = nil
-	m.addconn_cnt = nil
-}
-
 // SetTotalUp sets the "total_up" field.
 func (m *MonitorAppFlowProto3ListMutation) SetTotalUp(i int64) {
 	m.total_up = &i
@@ -7222,7 +7164,7 @@ func (m *MonitorAppFlowProto3ListMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
 	}
@@ -7249,9 +7191,6 @@ func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
 	}
 	if m.proto2_name != nil {
 		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
-	}
-	if m.conn_cnt != nil {
-		fields = append(fields, monitorappflowproto3list.FieldConnCnt)
 	}
 	if m.total_up != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
@@ -7297,8 +7236,6 @@ func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) 
 		return m.Proto2ID()
 	case monitorappflowproto3list.FieldProto2Name:
 		return m.Proto2Name()
-	case monitorappflowproto3list.FieldConnCnt:
-		return m.ConnCnt()
 	case monitorappflowproto3list.FieldTotalUp:
 		return m.TotalUp()
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
@@ -7338,8 +7275,6 @@ func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name st
 		return m.OldProto2ID(ctx)
 	case monitorappflowproto3list.FieldProto2Name:
 		return m.OldProto2Name(ctx)
-	case monitorappflowproto3list.FieldConnCnt:
-		return m.OldConnCnt(ctx)
 	case monitorappflowproto3list.FieldTotalUp:
 		return m.OldTotalUp(ctx)
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
@@ -7424,13 +7359,6 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetProto2Name(v)
 		return nil
-	case monitorappflowproto3list.FieldConnCnt:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnCnt(v)
-		return nil
 	case monitorappflowproto3list.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
@@ -7484,9 +7412,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
 	if m.addappid != nil {
 		fields = append(fields, monitorappflowproto3list.FieldAppid)
 	}
-	if m.addconn_cnt != nil {
-		fields = append(fields, monitorappflowproto3list.FieldConnCnt)
-	}
 	if m.addtotal_up != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
 	}
@@ -7515,8 +7440,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, b
 	switch name {
 	case monitorappflowproto3list.FieldAppid:
 		return m.AddedAppid()
-	case monitorappflowproto3list.FieldConnCnt:
-		return m.AddedConnCnt()
 	case monitorappflowproto3list.FieldTotalUp:
 		return m.AddedTotalUp()
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
@@ -7544,13 +7467,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddAppid(v)
-		return nil
-	case monitorappflowproto3list.FieldConnCnt:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnCnt(v)
 		return nil
 	case monitorappflowproto3list.FieldTotalUp:
 		v, ok := value.(int64)
@@ -7668,9 +7584,6 @@ func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
 		return nil
 	case monitorappflowproto3list.FieldProto2Name:
 		m.ResetProto2Name()
-		return nil
-	case monitorappflowproto3list.FieldConnCnt:
-		m.ResetConnCnt()
 		return nil
 	case monitorappflowproto3list.FieldTotalUp:
 		m.ResetTotalUp()

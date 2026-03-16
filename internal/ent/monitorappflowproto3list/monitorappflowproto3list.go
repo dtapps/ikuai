@@ -32,8 +32,6 @@ const (
 	FieldProto2ID = "proto2_id"
 	// FieldProto2Name holds the string denoting the proto2_name field in the database.
 	FieldProto2Name = "proto2_name"
-	// FieldConnCnt holds the string denoting the conn_cnt field in the database.
-	FieldConnCnt = "conn_cnt"
 	// FieldTotalUp holds the string denoting the total_up field in the database.
 	FieldTotalUp = "total_up"
 	// FieldTotalUpAPIValue holds the string denoting the total_up_api_value field in the database.
@@ -71,7 +69,6 @@ var Columns = []string{
 	FieldProto1Name,
 	FieldProto2ID,
 	FieldProto2Name,
-	FieldConnCnt,
 	FieldTotalUp,
 	FieldTotalUpAPIValue,
 	FieldTotalDown,
@@ -99,8 +96,6 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
-	// DefaultConnCnt holds the default value on creation for the "conn_cnt" field.
-	DefaultConnCnt int64
 	// DefaultTotalUp holds the default value on creation for the "total_up" field.
 	DefaultTotalUp int64
 	// DefaultTotalUpAPIValue holds the default value on creation for the "total_up_api_value" field.
@@ -168,11 +163,6 @@ func ByProto2ID(opts ...sql.OrderTermOption) OrderOption {
 // ByProto2Name orders the results by the proto2_name field.
 func ByProto2Name(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProto2Name, opts...).ToFunc()
-}
-
-// ByConnCnt orders the results by the conn_cnt field.
-func ByConnCnt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConnCnt, opts...).ToFunc()
 }
 
 // ByTotalUp orders the results by the total_up field.

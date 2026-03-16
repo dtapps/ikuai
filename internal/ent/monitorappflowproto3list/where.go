@@ -100,11 +100,6 @@ func Proto2Name(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldProto2Name, v))
 }
 
-// ConnCnt applies equality check predicate on the "conn_cnt" field. It's identical to ConnCntEQ.
-func ConnCnt(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldConnCnt, v))
-}
-
 // TotalUp applies equality check predicate on the "total_up" field. It's identical to TotalUpEQ.
 func TotalUp(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUp, v))
@@ -628,46 +623,6 @@ func Proto2NameEqualFold(v string) predicate.MonitorAppFlowProto3List {
 // Proto2NameContainsFold applies the ContainsFold predicate on the "proto2_name" field.
 func Proto2NameContainsFold(v string) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldContainsFold(FieldProto2Name, v))
-}
-
-// ConnCntEQ applies the EQ predicate on the "conn_cnt" field.
-func ConnCntEQ(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldConnCnt, v))
-}
-
-// ConnCntNEQ applies the NEQ predicate on the "conn_cnt" field.
-func ConnCntNEQ(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldConnCnt, v))
-}
-
-// ConnCntIn applies the In predicate on the "conn_cnt" field.
-func ConnCntIn(vs ...int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldConnCnt, vs...))
-}
-
-// ConnCntNotIn applies the NotIn predicate on the "conn_cnt" field.
-func ConnCntNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldConnCnt, vs...))
-}
-
-// ConnCntGT applies the GT predicate on the "conn_cnt" field.
-func ConnCntGT(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldConnCnt, v))
-}
-
-// ConnCntGTE applies the GTE predicate on the "conn_cnt" field.
-func ConnCntGTE(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldConnCnt, v))
-}
-
-// ConnCntLT applies the LT predicate on the "conn_cnt" field.
-func ConnCntLT(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldConnCnt, v))
-}
-
-// ConnCntLTE applies the LTE predicate on the "conn_cnt" field.
-func ConnCntLTE(v int64) predicate.MonitorAppFlowProto3List {
-	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldConnCnt, v))
 }
 
 // TotalUpEQ applies the EQ predicate on the "total_up" field.
