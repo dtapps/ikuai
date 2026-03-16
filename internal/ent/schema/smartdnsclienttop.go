@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // SmartDnsClientTop holds the schema definition for the SmartDnsClientTop entity.
@@ -89,5 +90,17 @@ func (SmartDnsClientTop) Edges() []ent.Edge {
 
 // Indexes of the SmartDnsClientTop.
 func (SmartDnsClientTop) Indexes() []ent.Index {
-	return []ent.Index{}
+	return []ent.Index{
+		// 按创建时间排序
+		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按客户端IP排序
+		index.Fields("client_ip").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号+客户端IP排序
+		index.Fields("account_id", "client_ip").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	}
 }

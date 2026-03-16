@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // DnsDnsCache holds the schema definition for the DnsDnsCache entity.
@@ -123,5 +124,17 @@ func (DnsDnsCache) Edges() []ent.Edge {
 
 // Indexes of the DnsDnsCache.
 func (DnsDnsCache) Indexes() []ent.Index {
-	return []ent.Index{}
+	return []ent.Index{
+		// 按创建时间排序
+		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按日期排序
+		index.Fields("date").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号+日期排序
+		index.Fields("account_id", "date").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	}
 }

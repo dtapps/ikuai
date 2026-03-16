@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // SmartDnsDomainTop holds the schema definition for the SmartDnsDomainTop entity.
@@ -89,5 +90,17 @@ func (SmartDnsDomainTop) Edges() []ent.Edge {
 
 // Indexes of the SmartDnsDomainTop.
 func (SmartDnsDomainTop) Indexes() []ent.Index {
-	return []ent.Index{}
+	return []ent.Index{
+		// 按创建时间排序
+		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按域名排序
+		index.Fields("domain").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号+域名排序
+		index.Fields("account_id", "domain").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	}
 }

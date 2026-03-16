@@ -57,6 +57,32 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dnsdnscache_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{DNSDNSCacheColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "dnsdnscache_date",
+				Unique:  false,
+				Columns: []*schema.Column{DNSDNSCacheColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "dnsdnscache_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{DNSDNSCacheColumns[13], DNSDNSCacheColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
 	}
 	// DNSDNSCacheTotalColumns holds the columns for the "dns_dns_cache_total" table.
 	DNSDNSCacheTotalColumns = []*schema.Column{
@@ -83,6 +109,16 @@ var (
 				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "dnsdnscachetotal_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{DNSDNSCacheTotalColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}
@@ -120,6 +156,16 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "homepagewanstat_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{HomepageWanStatColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
 	}
 	// Ipv6StreamColumns holds the columns for the "ipv6_stream" table.
 	Ipv6StreamColumns = []*schema.Column{
@@ -145,6 +191,16 @@ var (
 				Columns:    []*schema.Column{Ipv6StreamColumns[8]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "ipv6stream_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{Ipv6StreamColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}
@@ -181,6 +237,32 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorappflowproto3list_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorappflowproto3list_appid_proto1_id_proto2_id",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[3], MonitorAppFlowProto3ListColumns[5], MonitorAppFlowProto3ListColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorappflowproto3list_account_id_appid_proto1_id_proto2_id",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[15], MonitorAppFlowProto3ListColumns[3], MonitorAppFlowProto3ListColumns[5], MonitorAppFlowProto3ListColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
 	}
 	// MonitorIfaceIfaceStreamColumns holds the columns for the "monitor_iface_iface_stream" table.
 	MonitorIfaceIfaceStreamColumns = []*schema.Column{
@@ -207,6 +289,16 @@ var (
 				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorifaceifacestream_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}
@@ -249,6 +341,32 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorlanip_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorLanipColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorlanip_mac_ip_version",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorLanipColumns[6], MonitorLanipColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorlanip_account_id_mac_ip_version",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorLanipColumns[21], MonitorLanipColumns[6], MonitorLanipColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
 	}
 	// MonitorSystemConnNumColumns holds the columns for the "monitor_system_conn_num" table.
 	MonitorSystemConnNumColumns = []*schema.Column{
@@ -274,6 +392,32 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorsystemconnnum_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemConnNumColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorsystemconnnum_date",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemConnNumColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorsystemconnnum_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemConnNumColumns[6], MonitorSystemConnNumColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
 	}
 	// MonitorSystemOnTerminalColumns holds the columns for the "monitor_system_on_terminal" table.
 	MonitorSystemOnTerminalColumns = []*schema.Column{
@@ -297,6 +441,32 @@ var (
 				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[6]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorsystemonterminal_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorsystemonterminal_date",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorsystemonterminal_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[6], MonitorSystemOnTerminalColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}
@@ -326,6 +496,32 @@ var (
 				Columns:    []*schema.Column{MonitorSystemRateStatColumns[10]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorsystemratestat_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemRateStatColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorsystemratestat_date",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemRateStatColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "monitorsystemratestat_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorSystemRateStatColumns[10], MonitorSystemRateStatColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}
@@ -372,6 +568,32 @@ var (
 				OnDelete:   schema.Cascade,
 			},
 		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "smartdnsclienttop_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSClientTopColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsclienttop_client_ip",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSClientTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsclienttop_account_id_client_ip",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSClientTopColumns[8], SmartDNSClientTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
 	}
 	// SmartDNSDNSQueryColumns holds the columns for the "smart_dns_dns_query" table.
 	SmartDNSDNSQueryColumns = []*schema.Column{
@@ -396,6 +618,32 @@ var (
 				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[7]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "smartdnsdnsquery_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDNSQueryColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsdnsquery_date",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDNSQueryColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsdnsquery_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDNSQueryColumns[7], SmartDNSDNSQueryColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}
@@ -423,6 +671,32 @@ var (
 				Columns:    []*schema.Column{SmartDNSDomainTopColumns[8]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "smartdnsdomaintop_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDomainTopColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsdomaintop_domain",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDomainTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsdomaintop_account_id_domain",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDomainTopColumns[8], SmartDNSDomainTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
 			},
 		},
 	}

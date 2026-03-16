@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // MonitorAppFlowProto3List holds the schema definition for the MonitorAppFlowProto3List entity.
@@ -126,5 +127,17 @@ func (MonitorAppFlowProto3List) Edges() []ent.Edge {
 
 // Indexes of the MonitorAppFlowProto3List.
 func (MonitorAppFlowProto3List) Indexes() []ent.Index {
-	return []ent.Index{}
+	return []ent.Index{
+		// 按创建时间排序
+		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	
+		// 按应用ID+协议1ID+协议2ID排序
+		index.Fields("appid", "proto1_id", "proto2_id").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号+应用ID+协议1ID+协议2ID排序
+		index.Fields("account_id", "appid", "proto1_id", "proto2_id").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	}
 }

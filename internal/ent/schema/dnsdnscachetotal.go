@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 )
 
 // DnsDnsCacheTotal holds the schema definition for the DnsDnsCacheTotal entity.
@@ -96,5 +97,9 @@ func (DnsDnsCacheTotal) Edges() []ent.Edge {
 
 // Indexes of the DnsDnsCacheTotal.
 func (DnsDnsCacheTotal) Indexes() []ent.Index {
-	return []ent.Index{}
+	return []ent.Index{
+		// 按创建时间排序
+		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	}
 }
