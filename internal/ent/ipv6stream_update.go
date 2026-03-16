@@ -224,7 +224,7 @@ func (_u *Ipv6StreamUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *Ipv6StreamUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := ipv6stream.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -261,8 +261,14 @@ func (_u *Ipv6StreamUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(ipv6stream.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(ipv6stream.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
@@ -540,7 +546,7 @@ func (_u *Ipv6StreamUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *Ipv6StreamUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := ipv6stream.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -594,8 +600,14 @@ func (_u *Ipv6StreamUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Stream, 
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(ipv6stream.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(ipv6stream.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(ipv6stream.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)

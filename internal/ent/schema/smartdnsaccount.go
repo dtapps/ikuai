@@ -46,12 +46,11 @@ func (SmartDnsAccount) Fields() []ent.Field {
 		field.String("base_url").
 			NotEmpty().
 			MaxLen(256).
-			Comment("管理地址，如 http://192.168.1.1:6080 或 https://ikuai.example.com").
+			Comment("管理地址，如 http://192.168.1.1:6080 或 https://smartdns.example.com").
 			Annotations(entsql.WithComments(true)),
 
 		field.String("username").
 			NotEmpty().
-			Default("admin").
 			Comment("登录用户名").
 			Annotations(entsql.WithComments(true)),
 

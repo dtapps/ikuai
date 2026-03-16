@@ -49,56 +49,69 @@ func (HomepageWanStat) Fields() []ent.Field {
 
 		field.String("interface").
 			NotEmpty().
-			Comment("接口名称"),
+			Comment("接口名称").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("parent_interface").
 			Optional().
-			Comment("父接口"),
+			Comment("父接口").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("ip_addr").
 			Optional().
-			Comment("IP 地址"),
+			Comment("IP 地址").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("gateway").
 			Optional().
-			Comment("网关"),
+			Comment("网关").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("internet").
 			Optional().
-			Comment("接入方式"),
+			Comment("接入方式").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("auto_switch").
 			Optional().
-			Comment("自动切换"),
+			Comment("自动切换").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("result").
 			Optional().
-			Comment("检测结果"),
+			Comment("检测结果").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("errmsg").
 			Optional().
-			Comment("错误信息"),
+			Comment("错误信息").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("comment").
 			Optional().
-			Comment("备注"),
+			Comment("备注").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("isp").
 			Optional().
-			Comment("运营商"),
+			Comment("运营商").
+			Annotations(entsql.WithComments(true)),
 
 		field.Float("rtt").
 			Default(0).
-			Comment("延迟 (ms)"),
+			Comment("延迟 (ms)").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total").
 			Default(0).
-			Comment("累计总流量 (bytes)"),
+			Comment("累计总流量 (bytes)").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_raw_total").
 			Default(0).
 			Deprecated("已被 total_api_value 替代").
-			Comment("最新累计总流量 (bytes)"),
+			Comment("最新累计总流量 (bytes)").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_api_value").
 			Default(0).

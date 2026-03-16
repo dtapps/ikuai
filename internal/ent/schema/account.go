@@ -51,7 +51,6 @@ func (Account) Fields() []ent.Field {
 
 		field.String("username").
 			NotEmpty().
-			Default("admin").
 			Comment("登录用户名").
 			Annotations(entsql.WithComments(true)),
 

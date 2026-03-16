@@ -267,7 +267,7 @@ func (_u *DnsDnsCacheUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *DnsDnsCacheUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := dnsdnscache.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -299,8 +299,14 @@ func (_u *DnsDnsCacheUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(dnsdnscache.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(dnsdnscache.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(dnsdnscache.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(dnsdnscache.FieldDate, field.TypeTime, value)
@@ -632,7 +638,7 @@ func (_u *DnsDnsCacheUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *DnsDnsCacheUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := dnsdnscache.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -681,8 +687,14 @@ func (_u *DnsDnsCacheUpdateOne) sqlSave(ctx context.Context) (_node *DnsDnsCache
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(dnsdnscache.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(dnsdnscache.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(dnsdnscache.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(dnsdnscache.FieldDate, field.TypeTime, value)

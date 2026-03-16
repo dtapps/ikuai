@@ -333,7 +333,7 @@ func (_u *MonitorAppFlowProto3ListUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorAppFlowProto3ListUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := monitorappflowproto3list.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -365,8 +365,14 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Appname(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)
@@ -786,7 +792,7 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorAppFlowProto3ListUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := monitorappflowproto3list.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -835,8 +841,14 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Appname(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)

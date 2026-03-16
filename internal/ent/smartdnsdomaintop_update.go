@@ -169,7 +169,7 @@ func (_u *SmartDnsDomainTopUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *SmartDnsDomainTopUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := smartdnsdomaintop.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -206,8 +206,14 @@ func (_u *SmartDnsDomainTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(smartdnsdomaintop.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(smartdnsdomaintop.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Domain(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldDomain, field.TypeString, value)
@@ -411,7 +417,7 @@ func (_u *SmartDnsDomainTopUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *SmartDnsDomainTopUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := smartdnsdomaintop.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -465,8 +471,14 @@ func (_u *SmartDnsDomainTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(smartdnsdomaintop.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(smartdnsdomaintop.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Domain(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldDomain, field.TypeString, value)

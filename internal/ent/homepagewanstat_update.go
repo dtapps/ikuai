@@ -341,7 +341,7 @@ func (_u *HomepageWanStatUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *HomepageWanStatUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := homepagewanstat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -378,8 +378,14 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(homepagewanstat.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(homepagewanstat.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
@@ -810,7 +816,7 @@ func (_u *HomepageWanStatUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *HomepageWanStatUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := homepagewanstat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -864,8 +870,14 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(homepagewanstat.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(homepagewanstat.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)

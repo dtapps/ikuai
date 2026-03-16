@@ -247,12 +247,6 @@ func (_c *Ipv6StreamCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *Ipv6StreamCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Ipv6Stream.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Ipv6Stream.updated_at"`)}
-	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "Ipv6Stream.account_id"`)}
 	}

@@ -77,6 +77,14 @@ func (_c *MonitorSystemOnTerminalCreate) SetDate(v time.Time) *MonitorSystemOnTe
 	return _c
 }
 
+// SetNillableDate sets the "date" field if the given value is not nil.
+func (_c *MonitorSystemOnTerminalCreate) SetNillableDate(v *time.Time) *MonitorSystemOnTerminalCreate {
+	if v != nil {
+		_c.SetDate(*v)
+	}
+	return _c
+}
+
 // SetOnTerminal sets the "on_terminal" field.
 func (_c *MonitorSystemOnTerminalCreate) SetOnTerminal(v int64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetOnTerminal(v)
@@ -149,12 +157,6 @@ func (_c *MonitorSystemOnTerminalCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorSystemOnTerminalCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.updated_at"`)}
-	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.account_id"`)}
 	}
@@ -162,9 +164,6 @@ func (_c *MonitorSystemOnTerminalCreate) check() error {
 		if err := monitorsystemonterminal.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemOnTerminal.account_id": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.Date(); !ok {
-		return &ValidationError{Name: "date", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.date"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemonterminal.IDValidator(v); err != nil {
@@ -326,6 +325,12 @@ func (u *MonitorSystemOnTerminalUpsert) UpdateDate() *MonitorSystemOnTerminalUps
 	return u
 }
 
+// ClearDate clears the value of the "date" field.
+func (u *MonitorSystemOnTerminalUpsert) ClearDate() *MonitorSystemOnTerminalUpsert {
+	u.SetNull(monitorsystemonterminal.FieldDate)
+	return u
+}
+
 // SetOnTerminal sets the "on_terminal" field.
 func (u *MonitorSystemOnTerminalUpsert) SetOnTerminal(v int64) *MonitorSystemOnTerminalUpsert {
 	u.Set(monitorsystemonterminal.FieldOnTerminal, v)
@@ -439,6 +444,13 @@ func (u *MonitorSystemOnTerminalUpsertOne) SetDate(v time.Time) *MonitorSystemOn
 func (u *MonitorSystemOnTerminalUpsertOne) UpdateDate() *MonitorSystemOnTerminalUpsertOne {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateDate()
+	})
+}
+
+// ClearDate clears the value of the "date" field.
+func (u *MonitorSystemOnTerminalUpsertOne) ClearDate() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.ClearDate()
 	})
 }
 
@@ -725,6 +737,13 @@ func (u *MonitorSystemOnTerminalUpsertBulk) SetDate(v time.Time) *MonitorSystemO
 func (u *MonitorSystemOnTerminalUpsertBulk) UpdateDate() *MonitorSystemOnTerminalUpsertBulk {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateDate()
+	})
+}
+
+// ClearDate clears the value of the "date" field.
+func (u *MonitorSystemOnTerminalUpsertBulk) ClearDate() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.ClearDate()
 	})
 }
 

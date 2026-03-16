@@ -125,6 +125,16 @@ func CreatedAtLTE(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldCreatedAt, v))
 }
 
+// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
+func CreatedAtIsNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldCreatedAt))
+}
+
+// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
+func CreatedAtNotNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldCreatedAt))
+}
+
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldUpdatedAt, v))
@@ -163,6 +173,16 @@ func UpdatedAtLT(v time.Time) predicate.MonitorSystemConnNum {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
+func UpdatedAtIsNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldUpdatedAt))
+}
+
+// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
+func UpdatedAtNotNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
@@ -273,6 +293,16 @@ func DateLT(v time.Time) predicate.MonitorSystemConnNum {
 // DateLTE applies the LTE predicate on the "date" field.
 func DateLTE(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldDate, v))
+}
+
+// DateIsNil applies the IsNil predicate on the "date" field.
+func DateIsNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldDate))
+}
+
+// DateNotNil applies the NotNil predicate on the "date" field.
+func DateNotNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldDate))
 }
 
 // ConnNumEQ applies the EQ predicate on the "conn_num" field.

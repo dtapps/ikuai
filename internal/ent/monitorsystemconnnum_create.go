@@ -77,6 +77,14 @@ func (_c *MonitorSystemConnNumCreate) SetDate(v time.Time) *MonitorSystemConnNum
 	return _c
 }
 
+// SetNillableDate sets the "date" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableDate(v *time.Time) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetDate(*v)
+	}
+	return _c
+}
+
 // SetConnNum sets the "conn_num" field.
 func (_c *MonitorSystemConnNumCreate) SetConnNum(v int64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetConnNum(v)
@@ -149,12 +157,6 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorSystemConnNumCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorSystemConnNum.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorSystemConnNum.updated_at"`)}
-	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemConnNum.account_id"`)}
 	}
@@ -162,9 +164,6 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 		if err := monitorsystemconnnum.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.account_id": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.Date(); !ok {
-		return &ValidationError{Name: "date", err: errors.New(`ent: missing required field "MonitorSystemConnNum.date"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemconnnum.IDValidator(v); err != nil {
@@ -326,6 +325,12 @@ func (u *MonitorSystemConnNumUpsert) UpdateDate() *MonitorSystemConnNumUpsert {
 	return u
 }
 
+// ClearDate clears the value of the "date" field.
+func (u *MonitorSystemConnNumUpsert) ClearDate() *MonitorSystemConnNumUpsert {
+	u.SetNull(monitorsystemconnnum.FieldDate)
+	return u
+}
+
 // SetConnNum sets the "conn_num" field.
 func (u *MonitorSystemConnNumUpsert) SetConnNum(v int64) *MonitorSystemConnNumUpsert {
 	u.Set(monitorsystemconnnum.FieldConnNum, v)
@@ -439,6 +444,13 @@ func (u *MonitorSystemConnNumUpsertOne) SetDate(v time.Time) *MonitorSystemConnN
 func (u *MonitorSystemConnNumUpsertOne) UpdateDate() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateDate()
+	})
+}
+
+// ClearDate clears the value of the "date" field.
+func (u *MonitorSystemConnNumUpsertOne) ClearDate() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.ClearDate()
 	})
 }
 
@@ -725,6 +737,13 @@ func (u *MonitorSystemConnNumUpsertBulk) SetDate(v time.Time) *MonitorSystemConn
 func (u *MonitorSystemConnNumUpsertBulk) UpdateDate() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateDate()
+	})
+}
+
+// ClearDate clears the value of the "date" field.
+func (u *MonitorSystemConnNumUpsertBulk) ClearDate() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.ClearDate()
 	})
 }
 

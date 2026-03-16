@@ -155,6 +155,16 @@ func CreatedAtLTE(v time.Time) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldCreatedAt, v))
 }
 
+// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
+func CreatedAtIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldCreatedAt))
+}
+
+// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
+func CreatedAtNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldCreatedAt))
+}
+
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldUpdatedAt, v))
@@ -193,6 +203,16 @@ func UpdatedAtLT(v time.Time) predicate.DnsDnsCacheTotal {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
+func UpdatedAtIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldUpdatedAt))
+}
+
+// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
+func UpdatedAtNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.

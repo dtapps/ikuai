@@ -49,40 +49,49 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 
 		field.Int64("appid").
 			Immutable().
-			Comment("应用ID"),
+			Comment("应用ID").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("appname").
 			Optional().
-			Comment("应用名称"),
+			Comment("应用名称").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("proto1_id").
 			Immutable().
-			Comment("协议1ID"),
+			Comment("协议1ID").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("proto1_name").
 			Optional().
-			Comment("协议1名称"),
+			Comment("协议1名称").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("proto2_id").
 			Immutable().
-			Comment("协议2ID"),
+			Comment("协议2ID").
+			Annotations(entsql.WithComments(true)),
 
 		field.String("proto2_name").
 			Optional().
-			Comment("协议2名称"),
+			Comment("协议2名称").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("conn_cnt").
 			Default(0).
-			Comment("连接数"),
+			Comment("连接数").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_up").
 			Default(0).
-			Comment("累计上行"),
+			Comment("累计上行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_raw_up").
 			Default(0).
 			Deprecated("已被 total_up_api_value 替代").
-			Comment("最新上行"),
+			Comment("最新上行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_up_api_value").
 			Default(0).
@@ -91,12 +100,14 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 
 		field.Int64("total_down").
 			Default(0).
-			Comment("累计下行"),
+			Comment("累计下行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_raw_down").
 			Default(0).
 			Deprecated("已被 total_down_api_value 替代").
-			Comment("最新下行"),
+			Comment("最新下行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_down_api_value").
 			Default(0).
@@ -105,12 +116,14 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 
 		field.Int64("total").
 			Default(0).
-			Comment("累计"),
+			Comment("累计").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_raw_total").
 			Default(0).
 			Deprecated("已被 total_api_value 替代").
-			Comment("最新累计"),
+			Comment("最新累计").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_api_value").
 			Default(0).

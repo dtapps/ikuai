@@ -1519,9 +1519,22 @@ func (m *DnsDnsCacheMutation) OldCreatedAt(ctx context.Context) (v time.Time, er
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *DnsDnsCacheMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[dnsdnscache.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *DnsDnsCacheMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, dnsdnscache.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -1555,9 +1568,22 @@ func (m *DnsDnsCacheMutation) OldUpdatedAt(ctx context.Context) (v time.Time, er
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *DnsDnsCacheMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[dnsdnscache.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *DnsDnsCacheMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[dnsdnscache.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *DnsDnsCacheMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, dnsdnscache.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -2546,7 +2572,14 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *DnsDnsCacheMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(dnsdnscache.FieldCreatedAt) {
+		fields = append(fields, dnsdnscache.FieldCreatedAt)
+	}
+	if m.FieldCleared(dnsdnscache.FieldUpdatedAt) {
+		fields = append(fields, dnsdnscache.FieldUpdatedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -2559,6 +2592,14 @@ func (m *DnsDnsCacheMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *DnsDnsCacheMutation) ClearField(name string) error {
+	switch name {
+	case dnsdnscache.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case dnsdnscache.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown DnsDnsCache nullable field %s", name)
 }
 
@@ -2852,9 +2893,22 @@ func (m *DnsDnsCacheTotalMutation) OldCreatedAt(ctx context.Context) (v time.Tim
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *DnsDnsCacheTotalMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[dnsdnscachetotal.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *DnsDnsCacheTotalMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -2888,9 +2942,22 @@ func (m *DnsDnsCacheTotalMutation) OldUpdatedAt(ctx context.Context) (v time.Tim
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *DnsDnsCacheTotalMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[dnsdnscachetotal.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *DnsDnsCacheTotalMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -3829,7 +3896,14 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(dnsdnscachetotal.FieldCreatedAt) {
+		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
+	}
+	if m.FieldCleared(dnsdnscachetotal.FieldUpdatedAt) {
+		fields = append(fields, dnsdnscachetotal.FieldUpdatedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -3842,6 +3916,14 @@ func (m *DnsDnsCacheTotalMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
+	switch name {
+	case dnsdnscachetotal.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case dnsdnscachetotal.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
 }
 
@@ -4132,9 +4214,22 @@ func (m *HomepageWanStatMutation) OldCreatedAt(ctx context.Context) (v time.Time
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *HomepageWanStatMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[homepagewanstat.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *HomepageWanStatMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, homepagewanstat.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -4168,9 +4263,22 @@ func (m *HomepageWanStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *HomepageWanStatMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[homepagewanstat.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *HomepageWanStatMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, homepagewanstat.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -5317,6 +5425,12 @@ func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *HomepageWanStatMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(homepagewanstat.FieldCreatedAt) {
+		fields = append(fields, homepagewanstat.FieldCreatedAt)
+	}
+	if m.FieldCleared(homepagewanstat.FieldUpdatedAt) {
+		fields = append(fields, homepagewanstat.FieldUpdatedAt)
+	}
 	if m.FieldCleared(homepagewanstat.FieldParentInterface) {
 		fields = append(fields, homepagewanstat.FieldParentInterface)
 	}
@@ -5358,6 +5472,12 @@ func (m *HomepageWanStatMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *HomepageWanStatMutation) ClearField(name string) error {
 	switch name {
+	case homepagewanstat.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case homepagewanstat.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
 	case homepagewanstat.FieldParentInterface:
 		m.ClearParentInterface()
 		return nil
@@ -5688,9 +5808,22 @@ func (m *Ipv6StreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *Ipv6StreamMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[ipv6stream.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *Ipv6StreamMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[ipv6stream.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *Ipv6StreamMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, ipv6stream.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -5724,9 +5857,22 @@ func (m *Ipv6StreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *Ipv6StreamMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[ipv6stream.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *Ipv6StreamMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[ipv6stream.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *Ipv6StreamMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, ipv6stream.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -6551,7 +6697,14 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Ipv6StreamMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(ipv6stream.FieldCreatedAt) {
+		fields = append(fields, ipv6stream.FieldCreatedAt)
+	}
+	if m.FieldCleared(ipv6stream.FieldUpdatedAt) {
+		fields = append(fields, ipv6stream.FieldUpdatedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -6564,6 +6717,14 @@ func (m *Ipv6StreamMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Ipv6StreamMutation) ClearField(name string) error {
+	switch name {
+	case ipv6stream.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case ipv6stream.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown Ipv6Stream nullable field %s", name)
 }
 
@@ -6860,9 +7021,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldCreatedAt(ctx context.Context) (v 
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[monitorappflowproto3list.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -6896,9 +7070,22 @@ func (m *MonitorAppFlowProto3ListMutation) OldUpdatedAt(ctx context.Context) (v 
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[monitorappflowproto3list.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -8291,6 +8478,12 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 // mutation.
 func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(monitorappflowproto3list.FieldCreatedAt) {
+		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldUpdatedAt) {
+		fields = append(fields, monitorappflowproto3list.FieldUpdatedAt)
+	}
 	if m.FieldCleared(monitorappflowproto3list.FieldAppname) {
 		fields = append(fields, monitorappflowproto3list.FieldAppname)
 	}
@@ -8314,6 +8507,12 @@ func (m *MonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
 	switch name {
+	case monitorappflowproto3list.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case monitorappflowproto3list.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
 	case monitorappflowproto3list.FieldAppname:
 		m.ClearAppname()
 		return nil
@@ -8633,9 +8832,22 @@ func (m *MonitorIfaceIfaceStreamMutation) OldCreatedAt(ctx context.Context) (v t
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *MonitorIfaceIfaceStreamMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[monitorifaceifacestream.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorifaceifacestream.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorIfaceIfaceStreamMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, monitorifaceifacestream.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -8669,9 +8881,22 @@ func (m *MonitorIfaceIfaceStreamMutation) OldUpdatedAt(ctx context.Context) (v t
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *MonitorIfaceIfaceStreamMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[monitorifaceifacestream.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorifaceifacestream.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorIfaceIfaceStreamMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, monitorifaceifacestream.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -9560,6 +9785,12 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 // mutation.
 func (m *MonitorIfaceIfaceStreamMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(monitorifaceifacestream.FieldCreatedAt) {
+		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
+	}
+	if m.FieldCleared(monitorifaceifacestream.FieldUpdatedAt) {
+		fields = append(fields, monitorifaceifacestream.FieldUpdatedAt)
+	}
 	if m.FieldCleared(monitorifaceifacestream.FieldIPAddr) {
 		fields = append(fields, monitorifaceifacestream.FieldIPAddr)
 	}
@@ -9577,6 +9808,12 @@ func (m *MonitorIfaceIfaceStreamMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorIfaceIfaceStreamMutation) ClearField(name string) error {
 	switch name {
+	case monitorifaceifacestream.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case monitorifaceifacestream.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
 	case monitorifaceifacestream.FieldIPAddr:
 		m.ClearIPAddr()
 		return nil
@@ -9857,9 +10094,22 @@ func (m *MonitorSystemConnNumMutation) OldCreatedAt(ctx context.Context) (v time
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *MonitorSystemConnNumMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[monitorsystemconnnum.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *MonitorSystemConnNumMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorsystemconnnum.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorSystemConnNumMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, monitorsystemconnnum.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -9893,9 +10143,22 @@ func (m *MonitorSystemConnNumMutation) OldUpdatedAt(ctx context.Context) (v time
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *MonitorSystemConnNumMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[monitorsystemconnnum.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *MonitorSystemConnNumMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorsystemconnnum.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorSystemConnNumMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, monitorsystemconnnum.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -10014,9 +10277,22 @@ func (m *MonitorSystemConnNumMutation) OldDate(ctx context.Context) (v time.Time
 	return oldValue.Date, nil
 }
 
+// ClearDate clears the value of the "date" field.
+func (m *MonitorSystemConnNumMutation) ClearDate() {
+	m.date = nil
+	m.clearedFields[monitorsystemconnnum.FieldDate] = struct{}{}
+}
+
+// DateCleared returns if the "date" field was cleared in this mutation.
+func (m *MonitorSystemConnNumMutation) DateCleared() bool {
+	_, ok := m.clearedFields[monitorsystemconnnum.FieldDate]
+	return ok
+}
+
 // ResetDate resets all changes to the "date" field.
 func (m *MonitorSystemConnNumMutation) ResetDate() {
 	m.date = nil
+	delete(m.clearedFields, monitorsystemconnnum.FieldDate)
 }
 
 // SetConnNum sets the "conn_num" field.
@@ -10306,8 +10582,17 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 // mutation.
 func (m *MonitorSystemConnNumMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(monitorsystemconnnum.FieldCreatedAt) {
+		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
+	}
+	if m.FieldCleared(monitorsystemconnnum.FieldUpdatedAt) {
+		fields = append(fields, monitorsystemconnnum.FieldUpdatedAt)
+	}
 	if m.FieldCleared(monitorsystemconnnum.FieldSyncAt) {
 		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
+	}
+	if m.FieldCleared(monitorsystemconnnum.FieldDate) {
+		fields = append(fields, monitorsystemconnnum.FieldDate)
 	}
 	if m.FieldCleared(monitorsystemconnnum.FieldConnNum) {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
@@ -10326,8 +10611,17 @@ func (m *MonitorSystemConnNumMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
 	switch name {
+	case monitorsystemconnnum.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case monitorsystemconnnum.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
 	case monitorsystemconnnum.FieldSyncAt:
 		m.ClearSyncAt()
+		return nil
+	case monitorsystemconnnum.FieldDate:
+		m.ClearDate()
 		return nil
 	case monitorsystemconnnum.FieldConnNum:
 		m.ClearConnNum()
@@ -10591,9 +10885,22 @@ func (m *MonitorSystemOnTerminalMutation) OldCreatedAt(ctx context.Context) (v t
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *MonitorSystemOnTerminalMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[monitorsystemonterminal.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *MonitorSystemOnTerminalMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorsystemonterminal.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorSystemOnTerminalMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, monitorsystemonterminal.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -10627,9 +10934,22 @@ func (m *MonitorSystemOnTerminalMutation) OldUpdatedAt(ctx context.Context) (v t
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *MonitorSystemOnTerminalMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[monitorsystemonterminal.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *MonitorSystemOnTerminalMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[monitorsystemonterminal.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorSystemOnTerminalMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, monitorsystemonterminal.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -10748,9 +11068,22 @@ func (m *MonitorSystemOnTerminalMutation) OldDate(ctx context.Context) (v time.T
 	return oldValue.Date, nil
 }
 
+// ClearDate clears the value of the "date" field.
+func (m *MonitorSystemOnTerminalMutation) ClearDate() {
+	m.date = nil
+	m.clearedFields[monitorsystemonterminal.FieldDate] = struct{}{}
+}
+
+// DateCleared returns if the "date" field was cleared in this mutation.
+func (m *MonitorSystemOnTerminalMutation) DateCleared() bool {
+	_, ok := m.clearedFields[monitorsystemonterminal.FieldDate]
+	return ok
+}
+
 // ResetDate resets all changes to the "date" field.
 func (m *MonitorSystemOnTerminalMutation) ResetDate() {
 	m.date = nil
+	delete(m.clearedFields, monitorsystemonterminal.FieldDate)
 }
 
 // SetOnTerminal sets the "on_terminal" field.
@@ -11040,8 +11373,17 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 // mutation.
 func (m *MonitorSystemOnTerminalMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(monitorsystemonterminal.FieldCreatedAt) {
+		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
+	}
+	if m.FieldCleared(monitorsystemonterminal.FieldUpdatedAt) {
+		fields = append(fields, monitorsystemonterminal.FieldUpdatedAt)
+	}
 	if m.FieldCleared(monitorsystemonterminal.FieldSyncAt) {
 		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
+	}
+	if m.FieldCleared(monitorsystemonterminal.FieldDate) {
+		fields = append(fields, monitorsystemonterminal.FieldDate)
 	}
 	if m.FieldCleared(monitorsystemonterminal.FieldOnTerminal) {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
@@ -11060,8 +11402,17 @@ func (m *MonitorSystemOnTerminalMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
 	switch name {
+	case monitorsystemonterminal.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case monitorsystemonterminal.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
 	case monitorsystemonterminal.FieldSyncAt:
 		m.ClearSyncAt()
+		return nil
+	case monitorsystemonterminal.FieldDate:
+		m.ClearDate()
 		return nil
 	case monitorsystemonterminal.FieldOnTerminal:
 		m.ClearOnTerminal()
@@ -12213,9 +12564,22 @@ func (m *SmartDnsClientTopMutation) OldCreatedAt(ctx context.Context) (v time.Ti
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *SmartDnsClientTopMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[smartdnsclienttop.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SmartDnsClientTopMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -12249,9 +12613,22 @@ func (m *SmartDnsClientTopMutation) OldUpdatedAt(ctx context.Context) (v time.Ti
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *SmartDnsClientTopMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[smartdnsclienttop.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *SmartDnsClientTopMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -12848,7 +13225,14 @@ func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SmartDnsClientTopMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(smartdnsclienttop.FieldCreatedAt) {
+		fields = append(fields, smartdnsclienttop.FieldCreatedAt)
+	}
+	if m.FieldCleared(smartdnsclienttop.FieldUpdatedAt) {
+		fields = append(fields, smartdnsclienttop.FieldUpdatedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -12861,6 +13245,14 @@ func (m *SmartDnsClientTopMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SmartDnsClientTopMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsclienttop.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case smartdnsclienttop.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown SmartDnsClientTop nullable field %s", name)
 }
 
@@ -13135,9 +13527,22 @@ func (m *SmartDnsDnsQueryMutation) OldCreatedAt(ctx context.Context) (v time.Tim
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *SmartDnsDnsQueryMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[smartdnsdnsquery.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SmartDnsDnsQueryMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -13171,9 +13576,22 @@ func (m *SmartDnsDnsQueryMutation) OldUpdatedAt(ctx context.Context) (v time.Tim
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *SmartDnsDnsQueryMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[smartdnsdnsquery.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *SmartDnsDnsQueryMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -13834,7 +14252,14 @@ func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SmartDnsDnsQueryMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(smartdnsdnsquery.FieldCreatedAt) {
+		fields = append(fields, smartdnsdnsquery.FieldCreatedAt)
+	}
+	if m.FieldCleared(smartdnsdnsquery.FieldUpdatedAt) {
+		fields = append(fields, smartdnsdnsquery.FieldUpdatedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -13847,6 +14272,14 @@ func (m *SmartDnsDnsQueryMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SmartDnsDnsQueryMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsdnsquery.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case smartdnsdnsquery.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery nullable field %s", name)
 }
 
@@ -14119,9 +14552,22 @@ func (m *SmartDnsDomainTopMutation) OldCreatedAt(ctx context.Context) (v time.Ti
 	return oldValue.CreatedAt, nil
 }
 
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *SmartDnsDomainTopMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[smartdnsdomaintop.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldCreatedAt]
+	return ok
+}
+
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SmartDnsDomainTopMutation) ResetCreatedAt() {
 	m.created_at = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -14155,9 +14601,22 @@ func (m *SmartDnsDomainTopMutation) OldUpdatedAt(ctx context.Context) (v time.Ti
 	return oldValue.UpdatedAt, nil
 }
 
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *SmartDnsDomainTopMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[smartdnsdomaintop.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldUpdatedAt]
+	return ok
+}
+
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *SmartDnsDomainTopMutation) ResetUpdatedAt() {
 	m.updated_at = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -14754,7 +15213,14 @@ func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SmartDnsDomainTopMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(smartdnsdomaintop.FieldCreatedAt) {
+		fields = append(fields, smartdnsdomaintop.FieldCreatedAt)
+	}
+	if m.FieldCleared(smartdnsdomaintop.FieldUpdatedAt) {
+		fields = append(fields, smartdnsdomaintop.FieldUpdatedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -14767,6 +15233,14 @@ func (m *SmartDnsDomainTopMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SmartDnsDomainTopMutation) ClearField(name string) error {
+	switch name {
+	case smartdnsdomaintop.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case smartdnsdomaintop.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown SmartDnsDomainTop nullable field %s", name)
 }
 

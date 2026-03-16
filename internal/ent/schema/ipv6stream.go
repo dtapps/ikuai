@@ -49,20 +49,24 @@ func (Ipv6Stream) Fields() []ent.Field {
 
 		field.String("interface").
 			NotEmpty().
-			Comment("线路"),
+			Comment("线路").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int("conn").
 			Default(0).
-			Comment("连接数"),
+			Comment("连接数").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_upload").
 			Default(0).
-			Comment("累计上行"),
+			Comment("累计上行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_raw_upload").
 			Default(0).
 			Deprecated("已被 total_upload_api_value 替代").
-			Comment("最新累计上行"),
+			Comment("最新累计上行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_upload_api_value").
 			Default(0).
@@ -71,12 +75,14 @@ func (Ipv6Stream) Fields() []ent.Field {
 
 		field.Int64("total_download").
 			Default(0).
-			Comment("累计下行"),
+			Comment("累计下行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("last_raw_download").
 			Default(0).
 			Deprecated("已被 total_download_api_value 替代").
-			Comment("最新累计下行"),
+			Comment("最新累计下行").
+			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_download_api_value").
 			Default(0).

@@ -355,12 +355,6 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorAppFlowProto3ListCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.updated_at"`)}
-	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.account_id"`)}
 	}

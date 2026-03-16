@@ -125,6 +125,16 @@ func CreatedAtLTE(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldCreatedAt, v))
 }
 
+// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
+func CreatedAtIsNil() predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldCreatedAt))
+}
+
+// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
+func CreatedAtNotNil() predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldCreatedAt))
+}
+
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldUpdatedAt, v))
@@ -163,6 +173,16 @@ func UpdatedAtLT(v time.Time) predicate.MonitorSystemOnTerminal {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
+func UpdatedAtIsNil() predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldUpdatedAt))
+}
+
+// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
+func UpdatedAtNotNil() predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
@@ -273,6 +293,16 @@ func DateLT(v time.Time) predicate.MonitorSystemOnTerminal {
 // DateLTE applies the LTE predicate on the "date" field.
 func DateLTE(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldDate, v))
+}
+
+// DateIsNil applies the IsNil predicate on the "date" field.
+func DateIsNil() predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldDate))
+}
+
+// DateNotNil applies the NotNil predicate on the "date" field.
+func DateNotNil() predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldDate))
 }
 
 // OnTerminalEQ applies the EQ predicate on the "on_terminal" field.

@@ -55,12 +55,13 @@ func (MonitorSystemConnNum) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Time("date").
-			Comment("日期").
+			Optional().
 			SchemaType(map[string]string{
 				dialect.MySQL:    "date",
 				dialect.Postgres: "date",
 				dialect.SQLite:   "date",
 			}).
+			Comment("日期").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("conn_num").

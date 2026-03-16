@@ -29,8 +29,8 @@ var (
 	// DNSDNSCacheColumns holds the columns for the "dns_dns_cache" table.
 	DNSDNSCacheColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期"},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
 		{Name: "last_hit", Type: field.TypeInt64, Comment: "最新命中缓存", Default: 0},
@@ -61,8 +61,8 @@ var (
 	// DNSDNSCacheTotalColumns holds the columns for the "dns_dns_cache_total" table.
 	DNSDNSCacheTotalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
 		{Name: "last_hit", Type: field.TypeInt64, Comment: "最新命中缓存", Default: 0},
 		{Name: "hit_api_value", Type: field.TypeInt64, Comment: "命中缓存（API返回值）", Default: 0},
@@ -92,8 +92,8 @@ var (
 	// HomepageWanStatColumns holds the columns for the "homepage_wan_stat" table.
 	HomepageWanStatColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "接口名称"},
 		{Name: "parent_interface", Type: field.TypeString, Nullable: true, Comment: "父接口"},
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP 地址"},
@@ -128,8 +128,8 @@ var (
 	// Ipv6StreamColumns holds the columns for the "ipv6_stream" table.
 	Ipv6StreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "conn", Type: field.TypeInt, Comment: "连接数", Default: 0},
 		{Name: "total_upload", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
@@ -158,8 +158,8 @@ var (
 	// MonitorAppFlowProto3ListColumns holds the columns for the "monitor_app_flow_proto3_list" table.
 	MonitorAppFlowProto3ListColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "appid", Type: field.TypeInt64, Comment: "应用ID"},
 		{Name: "appname", Type: field.TypeString, Nullable: true, Comment: "应用名称"},
 		{Name: "proto1_id", Type: field.TypeString, Comment: "协议1ID"},
@@ -196,8 +196,8 @@ var (
 	// MonitorIfaceIfaceStreamColumns holds the columns for the "monitor_iface_iface_stream" table.
 	MonitorIfaceIfaceStreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
 		{Name: "connect_num", Type: field.TypeInt, Comment: "连接数", Default: 0},
@@ -227,10 +227,10 @@ var (
 	// MonitorSystemConnNumColumns holds the columns for the "monitor_system_conn_num" table.
 	MonitorSystemConnNumColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
-		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -252,10 +252,10 @@ var (
 	// MonitorSystemOnTerminalColumns holds the columns for the "monitor_system_on_terminal" table.
 	MonitorSystemOnTerminalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
-		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "on_terminal", Type: field.TypeInt64, Nullable: true, Comment: "在线终端数"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -294,8 +294,8 @@ var (
 	// SmartDNSClientTopColumns holds the columns for the "smart_dns_client_top" table.
 	SmartDNSClientTopColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
 		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
 		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},
@@ -322,8 +322,8 @@ var (
 	// SmartDNSDNSQueryColumns holds the columns for the "smart_dns_dns_query" table.
 	SmartDNSDNSQueryColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
 		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},
@@ -350,8 +350,8 @@ var (
 	// SmartDNSDomainTopColumns holds the columns for the "smart_dns_domain_top" table.
 	SmartDNSDomainTopColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
 		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
 		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},

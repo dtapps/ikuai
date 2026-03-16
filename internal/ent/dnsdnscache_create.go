@@ -283,12 +283,6 @@ func (_c *DnsDnsCacheCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *DnsDnsCacheCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "DnsDnsCache.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "DnsDnsCache.updated_at"`)}
-	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "DnsDnsCache.account_id"`)}
 	}

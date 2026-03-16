@@ -140,6 +140,16 @@ func CreatedAtLTE(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldCreatedAt, v))
 }
 
+// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
+func CreatedAtIsNil() predicate.SmartDnsDomainTop {
+	return predicate.SmartDnsDomainTop(sql.FieldIsNull(FieldCreatedAt))
+}
+
+// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
+func CreatedAtNotNil() predicate.SmartDnsDomainTop {
+	return predicate.SmartDnsDomainTop(sql.FieldNotNull(FieldCreatedAt))
+}
+
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldUpdatedAt, v))
@@ -178,6 +188,16 @@ func UpdatedAtLT(v time.Time) predicate.SmartDnsDomainTop {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldUpdatedAt, v))
+}
+
+// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
+func UpdatedAtIsNil() predicate.SmartDnsDomainTop {
+	return predicate.SmartDnsDomainTop(sql.FieldIsNull(FieldUpdatedAt))
+}
+
+// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
+func UpdatedAtNotNil() predicate.SmartDnsDomainTop {
+	return predicate.SmartDnsDomainTop(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.

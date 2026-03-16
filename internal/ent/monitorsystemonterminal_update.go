@@ -63,6 +63,12 @@ func (_u *MonitorSystemOnTerminalUpdate) SetNillableDate(v *time.Time) *MonitorS
 	return _u
 }
 
+// ClearDate clears the value of the "date" field.
+func (_u *MonitorSystemOnTerminalUpdate) ClearDate() *MonitorSystemOnTerminalUpdate {
+	_u.mutation.ClearDate()
+	return _u
+}
+
 // SetOnTerminal sets the "on_terminal" field.
 func (_u *MonitorSystemOnTerminalUpdate) SetOnTerminal(v int64) *MonitorSystemOnTerminalUpdate {
 	_u.mutation.ResetOnTerminal()
@@ -125,7 +131,7 @@ func (_u *MonitorSystemOnTerminalUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorSystemOnTerminalUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := monitorsystemonterminal.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -157,8 +163,14 @@ func (_u *MonitorSystemOnTerminalUpdate) sqlSave(ctx context.Context) (_node int
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SyncAt(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldSyncAt, field.TypeTime, value)
@@ -168,6 +180,9 @@ func (_u *MonitorSystemOnTerminalUpdate) sqlSave(ctx context.Context) (_node int
 	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldDate, field.TypeTime, value)
+	}
+	if _u.mutation.DateCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldDate, field.TypeTime)
 	}
 	if value, ok := _u.mutation.OnTerminal(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
@@ -231,6 +246,12 @@ func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableDate(v *time.Time) *Monit
 	if v != nil {
 		_u.SetDate(*v)
 	}
+	return _u
+}
+
+// ClearDate clears the value of the "date" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) ClearDate() *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.ClearDate()
 	return _u
 }
 
@@ -309,7 +330,7 @@ func (_u *MonitorSystemOnTerminalUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorSystemOnTerminalUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
+	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
 		v := monitorsystemonterminal.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -358,8 +379,14 @@ func (_u *MonitorSystemOnTerminalUpdateOne) sqlSave(ctx context.Context) (_node 
 			}
 		}
 	}
+	if _u.mutation.CreatedAtCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldCreatedAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if _u.mutation.UpdatedAtCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.SyncAt(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldSyncAt, field.TypeTime, value)
@@ -369,6 +396,9 @@ func (_u *MonitorSystemOnTerminalUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldDate, field.TypeTime, value)
+	}
+	if _u.mutation.DateCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldDate, field.TypeTime)
 	}
 	if value, ok := _u.mutation.OnTerminal(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)

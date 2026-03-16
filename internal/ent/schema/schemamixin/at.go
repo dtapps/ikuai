@@ -18,6 +18,7 @@ func (AtMixin) Fields() []ent.Field {
 		field.Time("created_at").
 			Default(time.Now).
 			Immutable().
+			Optional().
 			Comment("创建时间").
 			Annotations(entsql.WithComments(true)),
 
@@ -25,6 +26,7 @@ func (AtMixin) Fields() []ent.Field {
 			Default(time.Now).
 			UpdateDefault(time.Now).
 			Immutable().
+			Optional().
 			Comment("更新时间").
 			Annotations(entsql.WithComments(true)),
 	}
@@ -39,6 +41,7 @@ func (AtLogMixin) Fields() []ent.Field {
 		field.Time("created_at").
 			Default(time.Now).
 			Immutable().
+			Optional().
 			Comment("创建时间").
 			Annotations(entsql.WithComments(true)),
 	}
