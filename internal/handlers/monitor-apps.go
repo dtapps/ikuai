@@ -45,7 +45,7 @@ func MonitorApps(c *gin.Context) {
 	// 查询应用流量列表，按 当前总计 倒序
 	pageData.Apps, err = global.GvaEntDb.MonitorAppFlowProto3List.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorappflowproto3list.FieldLastRawTotal)).
+		Order(ent.Desc(monitorappflowproto3list.FieldTotalAPIValue)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())

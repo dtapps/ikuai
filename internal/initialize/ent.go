@@ -5,18 +5,7 @@ import (
 	"database/sql"
 	"ikuai/internal/core"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorsystemconnnum"
-	"ikuai/internal/ent/monitorsystemonterminal"
 	_ "ikuai/internal/ent/runtime"
-	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
-	"ikuai/internal/ent/smartdnsdomaintop"
 	"ikuai/internal/ent_log"
 	_ "ikuai/internal/ent_log/runtime"
 	"ikuai/internal/global"
@@ -192,334 +181,334 @@ func CloseEntLogDb(ctx context.Context, logger *slog.Logger) {
 }
 
 // 迁移旧数据
-func MigrateOldData(ctx context.Context, logger *slog.Logger) {
+// func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 
-	allDnsDnsCache := global.GvaEntDb.DnsDnsCache.Query().
-		Select(
-			dnsdnscache.FieldID,
-			dnsdnscache.FieldHitAPIValue,
-			dnsdnscache.FieldLastHit,
-			dnsdnscache.FieldMissAPIValue,
-			dnsdnscache.FieldLastMiss,
-			dnsdnscache.FieldRequestAPIValue,
-			dnsdnscache.FieldLastRequest,
-		).
-		AllX(ctx)
-	for _, dnsDnsCache := range allDnsDnsCache {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCache",
-			slog.Any("dnsDnsCache", dnsDnsCache),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.DnsDnsCache.UpdateOne(dnsDnsCache)
-		if dnsDnsCache.HitAPIValue == 0 && dnsDnsCache.LastHit != 0 {
-			update.SetHitAPIValue(dnsDnsCache.LastHit)
-			isUpdate = true
-		}
-		if dnsDnsCache.MissAPIValue == 0 && dnsDnsCache.LastMiss != 0 {
-			update.SetMissAPIValue(dnsDnsCache.LastMiss)
-			isUpdate = true
-		}
-		if dnsDnsCache.RequestAPIValue == 0 && dnsDnsCache.LastRequest != 0 {
-			update.SetRequestAPIValue(dnsDnsCache.LastRequest)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCache 成功",
-				slog.Any("dnsDnsCache", dnsDnsCache),
-			)
-		}
-	}
+// 	allDnsDnsCache := global.GvaEntDb.DnsDnsCache.Query().
+// 		Select(
+// 			dnsdnscache.FieldID,
+// 			dnsdnscache.FieldHitAPIValue,
+// 			dnsdnscache.FieldLastHit,
+// 			dnsdnscache.FieldMissAPIValue,
+// 			dnsdnscache.FieldLastMiss,
+// 			dnsdnscache.FieldRequestAPIValue,
+// 			dnsdnscache.FieldLastRequest,
+// 		).
+// 		AllX(ctx)
+// 	for _, dnsDnsCache := range allDnsDnsCache {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCache",
+// 			slog.Any("dnsDnsCache", dnsDnsCache),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.DnsDnsCache.UpdateOne(dnsDnsCache)
+// 		if dnsDnsCache.HitAPIValue == 0 && dnsDnsCache.LastHit != 0 {
+// 			update.SetHitAPIValue(dnsDnsCache.LastHit)
+// 			isUpdate = true
+// 		}
+// 		if dnsDnsCache.MissAPIValue == 0 && dnsDnsCache.LastMiss != 0 {
+// 			update.SetMissAPIValue(dnsDnsCache.LastMiss)
+// 			isUpdate = true
+// 		}
+// 		if dnsDnsCache.RequestAPIValue == 0 && dnsDnsCache.LastRequest != 0 {
+// 			update.SetRequestAPIValue(dnsDnsCache.LastRequest)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCache 成功",
+// 				slog.Any("dnsDnsCache", dnsDnsCache),
+// 			)
+// 		}
+// 	}
 
-	allDnsDnsCacheTotal := global.GvaEntDb.DnsDnsCacheTotal.Query().
-		Select(
-			dnsdnscachetotal.FieldID,
-			dnsdnscachetotal.FieldHitAPIValue,
-			dnsdnscachetotal.FieldLastHit,
-			dnsdnscachetotal.FieldMissAPIValue,
-			dnsdnscachetotal.FieldLastMiss,
-			dnsdnscachetotal.FieldRequestAPIValue,
-			dnsdnscachetotal.FieldLastRequest,
-		).
-		AllX(ctx)
-	for _, dnsDnsCacheTotal := range allDnsDnsCacheTotal {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCacheTotal",
-			slog.Any("dnsDnsCacheTotal", dnsDnsCacheTotal),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.DnsDnsCacheTotal.UpdateOne(dnsDnsCacheTotal)
-		if dnsDnsCacheTotal.HitAPIValue == 0 && dnsDnsCacheTotal.LastHit != 0 {
-			update.SetHitAPIValue(dnsDnsCacheTotal.LastHit)
-			isUpdate = true
-		}
-		if dnsDnsCacheTotal.MissAPIValue == 0 && dnsDnsCacheTotal.LastMiss != 0 {
-			update.SetMissAPIValue(dnsDnsCacheTotal.LastMiss)
-			isUpdate = true
-		}
-		if dnsDnsCacheTotal.RequestAPIValue == 0 && dnsDnsCacheTotal.LastRequest != 0 {
-			update.SetRequestAPIValue(dnsDnsCacheTotal.LastRequest)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCacheTotal 成功",
-				slog.Any("dnsDnsCacheTotal", dnsDnsCacheTotal),
-			)
-		}
-	}
+// 	allDnsDnsCacheTotal := global.GvaEntDb.DnsDnsCacheTotal.Query().
+// 		Select(
+// 			dnsdnscachetotal.FieldID,
+// 			dnsdnscachetotal.FieldHitAPIValue,
+// 			dnsdnscachetotal.FieldLastHit,
+// 			dnsdnscachetotal.FieldMissAPIValue,
+// 			dnsdnscachetotal.FieldLastMiss,
+// 			dnsdnscachetotal.FieldRequestAPIValue,
+// 			dnsdnscachetotal.FieldLastRequest,
+// 		).
+// 		AllX(ctx)
+// 	for _, dnsDnsCacheTotal := range allDnsDnsCacheTotal {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCacheTotal",
+// 			slog.Any("dnsDnsCacheTotal", dnsDnsCacheTotal),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.DnsDnsCacheTotal.UpdateOne(dnsDnsCacheTotal)
+// 		if dnsDnsCacheTotal.HitAPIValue == 0 && dnsDnsCacheTotal.LastHit != 0 {
+// 			update.SetHitAPIValue(dnsDnsCacheTotal.LastHit)
+// 			isUpdate = true
+// 		}
+// 		if dnsDnsCacheTotal.MissAPIValue == 0 && dnsDnsCacheTotal.LastMiss != 0 {
+// 			update.SetMissAPIValue(dnsDnsCacheTotal.LastMiss)
+// 			isUpdate = true
+// 		}
+// 		if dnsDnsCacheTotal.RequestAPIValue == 0 && dnsDnsCacheTotal.LastRequest != 0 {
+// 			update.SetRequestAPIValue(dnsDnsCacheTotal.LastRequest)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCacheTotal 成功",
+// 				slog.Any("dnsDnsCacheTotal", dnsDnsCacheTotal),
+// 			)
+// 		}
+// 	}
 
-	allHomepageWanStat := global.GvaEntDb.HomepageWanStat.Query().
-		Select(
-			homepagewanstat.FieldID,
-			homepagewanstat.FieldTotalAPIValue,
-			homepagewanstat.FieldLastRawTotal,
-		).
-		AllX(ctx)
-	for _, homepageWanStat := range allHomepageWanStat {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 HomepageWanStat",
-			slog.Any("homepageWanStat", homepageWanStat),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.HomepageWanStat.UpdateOne(homepageWanStat)
-		if homepageWanStat.TotalAPIValue == 0 && homepageWanStat.LastRawTotal != 0 {
-			update.SetTotalAPIValue(homepageWanStat.LastRawTotal)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 HomepageWanStat 成功",
-				slog.Any("homepageWanStat", homepageWanStat),
-			)
-		}
-	}
+// 	allHomepageWanStat := global.GvaEntDb.HomepageWanStat.Query().
+// 		Select(
+// 			homepagewanstat.FieldID,
+// 			homepagewanstat.FieldTotalAPIValue,
+// 			homepagewanstat.FieldLastRawTotal,
+// 		).
+// 		AllX(ctx)
+// 	for _, homepageWanStat := range allHomepageWanStat {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 HomepageWanStat",
+// 			slog.Any("homepageWanStat", homepageWanStat),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.HomepageWanStat.UpdateOne(homepageWanStat)
+// 		if homepageWanStat.TotalAPIValue == 0 && homepageWanStat.LastRawTotal != 0 {
+// 			update.SetTotalAPIValue(homepageWanStat.LastRawTotal)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 HomepageWanStat 成功",
+// 				slog.Any("homepageWanStat", homepageWanStat),
+// 			)
+// 		}
+// 	}
 
-	allIpv6Stream := global.GvaEntDb.Ipv6Stream.Query().
-		Select(
-			ipv6stream.FieldID,
-			ipv6stream.FieldTotalUploadAPIValue,
-			ipv6stream.FieldLastRawUpload,
-			ipv6stream.FieldTotalDownloadAPIValue,
-			ipv6stream.FieldLastRawDownload,
-		).
-		AllX(ctx)
-	for _, ipv6Stream := range allIpv6Stream {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 Ipv6Stream",
-			slog.Any("ipv6Stream", ipv6Stream),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.Ipv6Stream.UpdateOne(ipv6Stream)
-		if ipv6Stream.TotalUploadAPIValue == 0 && ipv6Stream.LastRawUpload != 0 {
-			update.SetTotalUploadAPIValue(ipv6Stream.LastRawUpload)
-			isUpdate = true
-		}
-		if ipv6Stream.TotalDownloadAPIValue == 0 && ipv6Stream.LastRawDownload != 0 {
-			update.SetTotalDownloadAPIValue(ipv6Stream.LastRawDownload)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 Ipv6Stream 成功",
-				slog.Any("ipv6Stream", ipv6Stream),
-			)
-		}
-	}
+// 	allIpv6Stream := global.GvaEntDb.Ipv6Stream.Query().
+// 		Select(
+// 			ipv6stream.FieldID,
+// 			ipv6stream.FieldTotalUploadAPIValue,
+// 			ipv6stream.FieldLastRawUpload,
+// 			ipv6stream.FieldTotalDownloadAPIValue,
+// 			ipv6stream.FieldLastRawDownload,
+// 		).
+// 		AllX(ctx)
+// 	for _, ipv6Stream := range allIpv6Stream {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 Ipv6Stream",
+// 			slog.Any("ipv6Stream", ipv6Stream),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.Ipv6Stream.UpdateOne(ipv6Stream)
+// 		if ipv6Stream.TotalUploadAPIValue == 0 && ipv6Stream.LastRawUpload != 0 {
+// 			update.SetTotalUploadAPIValue(ipv6Stream.LastRawUpload)
+// 			isUpdate = true
+// 		}
+// 		if ipv6Stream.TotalDownloadAPIValue == 0 && ipv6Stream.LastRawDownload != 0 {
+// 			update.SetTotalDownloadAPIValue(ipv6Stream.LastRawDownload)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 Ipv6Stream 成功",
+// 				slog.Any("ipv6Stream", ipv6Stream),
+// 			)
+// 		}
+// 	}
 
-	allMonitorAppFlowProto3List := global.GvaEntDb.MonitorAppFlowProto3List.Query().
-		Select(
-			monitorappflowproto3list.FieldID,
-			monitorappflowproto3list.FieldTotalUpAPIValue,
-			monitorappflowproto3list.FieldLastRawUp,
-			monitorappflowproto3list.FieldTotalDownAPIValue,
-			monitorappflowproto3list.FieldLastRawDown,
-			monitorappflowproto3list.FieldTotalAPIValue,
-			monitorappflowproto3list.FieldLastRawTotal,
-		).
-		AllX(ctx)
-	for _, monitorAppFlowProto3List := range allMonitorAppFlowProto3List {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorAppFlowProto3List",
-			slog.Any("monitorAppFlowProto3List", monitorAppFlowProto3List),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(monitorAppFlowProto3List)
-		if monitorAppFlowProto3List.TotalUpAPIValue == 0 && monitorAppFlowProto3List.LastRawUp != 0 {
-			update.SetTotalUpAPIValue(monitorAppFlowProto3List.LastRawUp)
-			isUpdate = true
-		}
-		if monitorAppFlowProto3List.TotalDownAPIValue == 0 && monitorAppFlowProto3List.LastRawDown != 0 {
-			update.SetTotalDownAPIValue(monitorAppFlowProto3List.LastRawDown)
-			isUpdate = true
-		}
-		if monitorAppFlowProto3List.TotalAPIValue == 0 && monitorAppFlowProto3List.LastRawTotal != 0 {
-			update.SetTotalAPIValue(monitorAppFlowProto3List.LastRawTotal)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorAppFlowProto3List 成功",
-				slog.Any("monitorAppFlowProto3List", monitorAppFlowProto3List),
-			)
-		}
-	}
+// 	allMonitorAppFlowProto3List := global.GvaEntDb.MonitorAppFlowProto3List.Query().
+// 		Select(
+// 			monitorappflowproto3list.FieldID,
+// 			monitorappflowproto3list.FieldTotalUpAPIValue,
+// 			monitorappflowproto3list.FieldLastRawUp,
+// 			monitorappflowproto3list.FieldTotalDownAPIValue,
+// 			monitorappflowproto3list.FieldLastRawDown,
+// 			monitorappflowproto3list.FieldTotalAPIValue,
+// 			monitorappflowproto3list.FieldLastRawTotal,
+// 		).
+// 		AllX(ctx)
+// 	for _, monitorAppFlowProto3List := range allMonitorAppFlowProto3List {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorAppFlowProto3List",
+// 			slog.Any("monitorAppFlowProto3List", monitorAppFlowProto3List),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(monitorAppFlowProto3List)
+// 		if monitorAppFlowProto3List.TotalUpAPIValue == 0 && monitorAppFlowProto3List.LastRawUp != 0 {
+// 			update.SetTotalUpAPIValue(monitorAppFlowProto3List.LastRawUp)
+// 			isUpdate = true
+// 		}
+// 		if monitorAppFlowProto3List.TotalDownAPIValue == 0 && monitorAppFlowProto3List.LastRawDown != 0 {
+// 			update.SetTotalDownAPIValue(monitorAppFlowProto3List.LastRawDown)
+// 			isUpdate = true
+// 		}
+// 		if monitorAppFlowProto3List.TotalAPIValue == 0 && monitorAppFlowProto3List.LastRawTotal != 0 {
+// 			update.SetTotalAPIValue(monitorAppFlowProto3List.LastRawTotal)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorAppFlowProto3List 成功",
+// 				slog.Any("monitorAppFlowProto3List", monitorAppFlowProto3List),
+// 			)
+// 		}
+// 	}
 
-	allMonitorIfaceIfaceStream := global.GvaEntDb.MonitorIfaceIfaceStream.Query().
-		Select(
-			monitorifaceifacestream.FieldID,
-			monitorifaceifacestream.FieldTotalUpAPIValue,
-			monitorifaceifacestream.FieldLastRawUp,
-			monitorifaceifacestream.FieldTotalDownAPIValue,
-			monitorifaceifacestream.FieldLastRawDown,
-		).
-		AllX(ctx)
-	for _, monitorIfaceIfaceStream := range allMonitorIfaceIfaceStream {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorIfaceIfaceStream",
-			slog.Any("monitorIfaceIfaceStream", monitorIfaceIfaceStream),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(monitorIfaceIfaceStream)
-		if monitorIfaceIfaceStream.TotalUpAPIValue == 0 && monitorIfaceIfaceStream.LastRawUp != 0 {
-			update.SetTotalUpAPIValue(monitorIfaceIfaceStream.LastRawUp)
-			isUpdate = true
-		}
-		if monitorIfaceIfaceStream.TotalDownAPIValue == 0 && monitorIfaceIfaceStream.LastRawDown != 0 {
-			update.SetTotalDownAPIValue(monitorIfaceIfaceStream.LastRawDown)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorIfaceIfaceStream 成功",
-				slog.Any("monitorIfaceIfaceStream", monitorIfaceIfaceStream),
-			)
-		}
-	}
+// 	allMonitorIfaceIfaceStream := global.GvaEntDb.MonitorIfaceIfaceStream.Query().
+// 		Select(
+// 			monitorifaceifacestream.FieldID,
+// 			monitorifaceifacestream.FieldTotalUpAPIValue,
+// 			monitorifaceifacestream.FieldLastRawUp,
+// 			monitorifaceifacestream.FieldTotalDownAPIValue,
+// 			monitorifaceifacestream.FieldLastRawDown,
+// 		).
+// 		AllX(ctx)
+// 	for _, monitorIfaceIfaceStream := range allMonitorIfaceIfaceStream {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorIfaceIfaceStream",
+// 			slog.Any("monitorIfaceIfaceStream", monitorIfaceIfaceStream),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(monitorIfaceIfaceStream)
+// 		if monitorIfaceIfaceStream.TotalUpAPIValue == 0 && monitorIfaceIfaceStream.LastRawUp != 0 {
+// 			update.SetTotalUpAPIValue(monitorIfaceIfaceStream.LastRawUp)
+// 			isUpdate = true
+// 		}
+// 		if monitorIfaceIfaceStream.TotalDownAPIValue == 0 && monitorIfaceIfaceStream.LastRawDown != 0 {
+// 			update.SetTotalDownAPIValue(monitorIfaceIfaceStream.LastRawDown)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorIfaceIfaceStream 成功",
+// 				slog.Any("monitorIfaceIfaceStream", monitorIfaceIfaceStream),
+// 			)
+// 		}
+// 	}
 
-	allMonitorSystemConnNum := global.GvaEntDb.MonitorSystemConnNum.Query().
-		Select(
-			monitorsystemconnnum.FieldID,
-			monitorsystemconnnum.FieldDate,
-			monitorsystemconnnum.FieldSyncAt,
-		).
-		AllX(ctx)
-	for _, monitorSystemConnNum := range allMonitorSystemConnNum {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemConnNum",
-			slog.Any("monitorSystemConnNum", monitorSystemConnNum),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.MonitorSystemConnNum.UpdateOne(monitorSystemConnNum)
-		if monitorSystemConnNum.Date.IsZero() && !monitorSystemConnNum.SyncAt.IsZero() {
-			update.SetDate(monitorSystemConnNum.SyncAt)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemConnNum 成功",
-				slog.Any("monitorSystemConnNum", monitorSystemConnNum),
-			)
-		}
-	}
+// 	allMonitorSystemConnNum := global.GvaEntDb.MonitorSystemConnNum.Query().
+// 		Select(
+// 			monitorsystemconnnum.FieldID,
+// 			monitorsystemconnnum.FieldDate,
+// 			monitorsystemconnnum.FieldSyncAt,
+// 		).
+// 		AllX(ctx)
+// 	for _, monitorSystemConnNum := range allMonitorSystemConnNum {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemConnNum",
+// 			slog.Any("monitorSystemConnNum", monitorSystemConnNum),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.MonitorSystemConnNum.UpdateOne(monitorSystemConnNum)
+// 		if monitorSystemConnNum.Date.IsZero() && !monitorSystemConnNum.SyncAt.IsZero() {
+// 			update.SetDate(monitorSystemConnNum.SyncAt)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemConnNum 成功",
+// 				slog.Any("monitorSystemConnNum", monitorSystemConnNum),
+// 			)
+// 		}
+// 	}
 
-	allMonitorSystemOnTerminal := global.GvaEntDb.MonitorSystemOnTerminal.Query().
-		Select(
-			monitorsystemonterminal.FieldID,
-			monitorsystemonterminal.FieldDate,
-			monitorsystemonterminal.FieldSyncAt,
-		).
-		AllX(ctx)
-	for _, monitorSystemOnTerminal := range allMonitorSystemOnTerminal {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemOnTerminal",
-			slog.Any("monitorSystemOnTerminal", monitorSystemOnTerminal),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(monitorSystemOnTerminal)
-		if monitorSystemOnTerminal.Date.IsZero() && !monitorSystemOnTerminal.SyncAt.IsZero() {
-			update.SetDate(monitorSystemOnTerminal.SyncAt)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemOnTerminal 成功",
-				slog.Any("monitorSystemOnTerminal", monitorSystemOnTerminal),
-			)
-		}
-	}
+// 	allMonitorSystemOnTerminal := global.GvaEntDb.MonitorSystemOnTerminal.Query().
+// 		Select(
+// 			monitorsystemonterminal.FieldID,
+// 			monitorsystemonterminal.FieldDate,
+// 			monitorsystemonterminal.FieldSyncAt,
+// 		).
+// 		AllX(ctx)
+// 	for _, monitorSystemOnTerminal := range allMonitorSystemOnTerminal {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemOnTerminal",
+// 			slog.Any("monitorSystemOnTerminal", monitorSystemOnTerminal),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(monitorSystemOnTerminal)
+// 		if monitorSystemOnTerminal.Date.IsZero() && !monitorSystemOnTerminal.SyncAt.IsZero() {
+// 			update.SetDate(monitorSystemOnTerminal.SyncAt)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemOnTerminal 成功",
+// 				slog.Any("monitorSystemOnTerminal", monitorSystemOnTerminal),
+// 			)
+// 		}
+// 	}
 
-	allSmartDnsClientTop := global.GvaEntDb.SmartDnsClientTop.Query().
-		Select(
-			smartdnsclienttop.FieldID,
-			smartdnsclienttop.FieldQueryCountAPIValue,
-			smartdnsclienttop.FieldLastQueryCount,
-		).
-		AllX(ctx)
-	for _, smartDnsClientTop := range allSmartDnsClientTop {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsClientTop",
-			slog.Any("smartDnsClientTop", smartDnsClientTop),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.SmartDnsClientTop.UpdateOne(smartDnsClientTop)
-		if smartDnsClientTop.QueryCountAPIValue == 0 && smartDnsClientTop.LastQueryCount != 0 {
-			update.SetQueryCountAPIValue(smartDnsClientTop.LastQueryCount)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsClientTop 成功",
-				slog.Any("smartDnsClientTop", smartDnsClientTop),
-			)
-		}
-	}
+// 	allSmartDnsClientTop := global.GvaEntDb.SmartDnsClientTop.Query().
+// 		Select(
+// 			smartdnsclienttop.FieldID,
+// 			smartdnsclienttop.FieldQueryCountAPIValue,
+// 			smartdnsclienttop.FieldLastQueryCount,
+// 		).
+// 		AllX(ctx)
+// 	for _, smartDnsClientTop := range allSmartDnsClientTop {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsClientTop",
+// 			slog.Any("smartDnsClientTop", smartDnsClientTop),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.SmartDnsClientTop.UpdateOne(smartDnsClientTop)
+// 		if smartDnsClientTop.QueryCountAPIValue == 0 && smartDnsClientTop.LastQueryCount != 0 {
+// 			update.SetQueryCountAPIValue(smartDnsClientTop.LastQueryCount)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsClientTop 成功",
+// 				slog.Any("smartDnsClientTop", smartDnsClientTop),
+// 			)
+// 		}
+// 	}
 
-	allSmartDnsDnsQuery := global.GvaEntDb.SmartDnsDnsQuery.Query().
-		Select(
-			smartdnsdnsquery.FieldID,
-			smartdnsdnsquery.FieldQueryCountAPIValue,
-			smartdnsdnsquery.FieldLastQueryCount,
-			smartdnsdnsquery.FieldQueryCountDailyDelta,
-			smartdnsdnsquery.FieldDailyGrowth,
-		).
-		AllX(ctx)
-	for _, smartDnsDnsQuery := range allSmartDnsDnsQuery {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDnsQuery",
-			slog.Any("smartDnsDnsQuery", smartDnsDnsQuery),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(smartDnsDnsQuery)
-		if smartDnsDnsQuery.QueryCountAPIValue == 0 && smartDnsDnsQuery.LastQueryCount != 0 {
-			update.SetQueryCountAPIValue(smartDnsDnsQuery.LastQueryCount)
-			isUpdate = true
-		}
-		if smartDnsDnsQuery.QueryCountDailyDelta == 0 && smartDnsDnsQuery.DailyGrowth != 0 {
-			update.SetQueryCountDailyDelta(smartDnsDnsQuery.DailyGrowth)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDnsQuery 成功",
-				slog.Any("smartDnsDnsQuery", smartDnsDnsQuery),
-			)
-		}
-	}
+// 	allSmartDnsDnsQuery := global.GvaEntDb.SmartDnsDnsQuery.Query().
+// 		Select(
+// 			smartdnsdnsquery.FieldID,
+// 			smartdnsdnsquery.FieldQueryCountAPIValue,
+// 			smartdnsdnsquery.FieldLastQueryCount,
+// 			smartdnsdnsquery.FieldQueryCountDailyDelta,
+// 			smartdnsdnsquery.FieldDailyGrowth,
+// 		).
+// 		AllX(ctx)
+// 	for _, smartDnsDnsQuery := range allSmartDnsDnsQuery {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDnsQuery",
+// 			slog.Any("smartDnsDnsQuery", smartDnsDnsQuery),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(smartDnsDnsQuery)
+// 		if smartDnsDnsQuery.QueryCountAPIValue == 0 && smartDnsDnsQuery.LastQueryCount != 0 {
+// 			update.SetQueryCountAPIValue(smartDnsDnsQuery.LastQueryCount)
+// 			isUpdate = true
+// 		}
+// 		if smartDnsDnsQuery.QueryCountDailyDelta == 0 && smartDnsDnsQuery.DailyGrowth != 0 {
+// 			update.SetQueryCountDailyDelta(smartDnsDnsQuery.DailyGrowth)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDnsQuery 成功",
+// 				slog.Any("smartDnsDnsQuery", smartDnsDnsQuery),
+// 			)
+// 		}
+// 	}
 
-	allSmartDnsDomainTop := global.GvaEntDb.SmartDnsDomainTop.Query().
-		Select(
-			smartdnsdomaintop.FieldID,
-			smartdnsdomaintop.FieldQueryCountAPIValue,
-			smartdnsdomaintop.FieldLastQueryCount,
-		).
-		AllX(ctx)
-	for _, smartDnsDomainTop := range allSmartDnsDomainTop {
-		logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDomainTop",
-			slog.Any("smartDnsDomainTop", smartDnsDomainTop),
-		)
-		isUpdate := false
-		update := global.GvaEntDb.SmartDnsDomainTop.UpdateOne(smartDnsDomainTop)
-		if smartDnsDomainTop.QueryCountAPIValue == 0 && smartDnsDomainTop.LastQueryCount != 0 {
-			update.SetQueryCountAPIValue(smartDnsDomainTop.LastQueryCount)
-			isUpdate = true
-		}
-		if isUpdate {
-			update.ExecX(ctx)
-			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDomainTop 成功",
-				slog.Any("smartDnsDomainTop", smartDnsDomainTop),
-			)
-		}
-	}
-}
+// 	allSmartDnsDomainTop := global.GvaEntDb.SmartDnsDomainTop.Query().
+// 		Select(
+// 			smartdnsdomaintop.FieldID,
+// 			smartdnsdomaintop.FieldQueryCountAPIValue,
+// 			smartdnsdomaintop.FieldLastQueryCount,
+// 		).
+// 		AllX(ctx)
+// 	for _, smartDnsDomainTop := range allSmartDnsDomainTop {
+// 		logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDomainTop",
+// 			slog.Any("smartDnsDomainTop", smartDnsDomainTop),
+// 		)
+// 		isUpdate := false
+// 		update := global.GvaEntDb.SmartDnsDomainTop.UpdateOne(smartDnsDomainTop)
+// 		if smartDnsDomainTop.QueryCountAPIValue == 0 && smartDnsDomainTop.LastQueryCount != 0 {
+// 			update.SetQueryCountAPIValue(smartDnsDomainTop.LastQueryCount)
+// 			isUpdate = true
+// 		}
+// 		if isUpdate {
+// 			update.ExecX(ctx)
+// 			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDomainTop 成功",
+// 				slog.Any("smartDnsDomainTop", smartDnsDomainTop),
+// 			)
+// 		}
+// 	}
+// }

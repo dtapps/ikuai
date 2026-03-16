@@ -66,7 +66,7 @@ func main() {
 
 	initialize.InitGoCron(ctx, global.GvaGocronSlog) // 初始化 GoCron 调度器
 
-	initialize.MigrateOldData(ctx, global.GvaEntSlog) // 迁移旧数据
+	// initialize.MigrateOldData(ctx, global.GvaEntSlog) // 迁移旧数据
 
 	// 打印
 	slog.InfoContext(ctx, "服务启动",
