@@ -67,6 +67,11 @@ func (MonitorSystemOnTerminal) Fields() []ent.Field {
 		field.Int64("on_terminal").
 			Optional().
 			Comment("在线终端数"),
+
+		field.Int64("on_terminal_daily_delta").
+			Default(0).
+			Comment("在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

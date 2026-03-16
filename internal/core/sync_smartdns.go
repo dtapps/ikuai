@@ -157,24 +157,23 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		}
 
 	}
-
 	for _, item := range dailyQueryCount.DailyQueryCount {
 
 		// 日期
 		day := gotime.SetCurrentParse(item.Day).Time
 		currQueryCount := item.QueryCount
 
-		// 查前一天记录，计算增长
+		// 查询前一天记录，计算增长
 		prevDay := day.AddDate(0, 0, -1)
-		var prevCount int64 = 0
+		var prevQueryCount int64 = 0
 		prev, err := account.QueryDNSQueries().
 			Where(smartdnsdnsquery.DateEQ(prevDay)).
 			Select(smartdnsdnsquery.FieldQueryCount).
 			First(ctx)
 		if err == nil {
-			prevCount = prev.QueryCount
+			prevQueryCount = prev.QueryCount
 		}
-		dailyDeltaQueryCount := currQueryCount - prevCount
+		dailyDeltaQueryCount := currQueryCount - prevQueryCount
 
 		// 查询记录
 		first, err := account.QueryDNSQueries().

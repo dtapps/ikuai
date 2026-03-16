@@ -85,6 +85,11 @@ func ConnNum(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNum, v))
 }
 
+// ConnNumDailyDelta applies equality check predicate on the "conn_num_daily_delta" field. It's identical to ConnNumDailyDeltaEQ.
+func ConnNumDailyDelta(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumDailyDelta, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldCreatedAt, v))
@@ -353,6 +358,46 @@ func ConnNumIsNil() predicate.MonitorSystemConnNum {
 // ConnNumNotNil applies the NotNil predicate on the "conn_num" field.
 func ConnNumNotNil() predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldConnNum))
+}
+
+// ConnNumDailyDeltaEQ applies the EQ predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaEQ(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumDailyDelta, v))
+}
+
+// ConnNumDailyDeltaNEQ applies the NEQ predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaNEQ(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNEQ(FieldConnNumDailyDelta, v))
+}
+
+// ConnNumDailyDeltaIn applies the In predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaIn(vs ...int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIn(FieldConnNumDailyDelta, vs...))
+}
+
+// ConnNumDailyDeltaNotIn applies the NotIn predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaNotIn(vs ...int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotIn(FieldConnNumDailyDelta, vs...))
+}
+
+// ConnNumDailyDeltaGT applies the GT predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaGT(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGT(FieldConnNumDailyDelta, v))
+}
+
+// ConnNumDailyDeltaGTE applies the GTE predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaGTE(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGTE(FieldConnNumDailyDelta, v))
+}
+
+// ConnNumDailyDeltaLT applies the LT predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaLT(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLT(FieldConnNumDailyDelta, v))
+}
+
+// ConnNumDailyDeltaLTE applies the LTE predicate on the "conn_num_daily_delta" field.
+func ConnNumDailyDeltaLTE(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldConnNumDailyDelta, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

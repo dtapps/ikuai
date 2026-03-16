@@ -85,6 +85,11 @@ func OnTerminal(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminal, v))
 }
 
+// OnTerminalDailyDelta applies equality check predicate on the "on_terminal_daily_delta" field. It's identical to OnTerminalDailyDeltaEQ.
+func OnTerminalDailyDelta(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalDailyDelta, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldCreatedAt, v))
@@ -353,6 +358,46 @@ func OnTerminalIsNil() predicate.MonitorSystemOnTerminal {
 // OnTerminalNotNil applies the NotNil predicate on the "on_terminal" field.
 func OnTerminalNotNil() predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldOnTerminal))
+}
+
+// OnTerminalDailyDeltaEQ applies the EQ predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaEQ(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalDailyDelta, v))
+}
+
+// OnTerminalDailyDeltaNEQ applies the NEQ predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaNEQ(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNEQ(FieldOnTerminalDailyDelta, v))
+}
+
+// OnTerminalDailyDeltaIn applies the In predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaIn(vs ...int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldIn(FieldOnTerminalDailyDelta, vs...))
+}
+
+// OnTerminalDailyDeltaNotIn applies the NotIn predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaNotIn(vs ...int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldOnTerminalDailyDelta, vs...))
+}
+
+// OnTerminalDailyDeltaGT applies the GT predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaGT(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldGT(FieldOnTerminalDailyDelta, v))
+}
+
+// OnTerminalDailyDeltaGTE applies the GTE predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaGTE(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldGTE(FieldOnTerminalDailyDelta, v))
+}
+
+// OnTerminalDailyDeltaLT applies the LT predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaLT(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldLT(FieldOnTerminalDailyDelta, v))
+}
+
+// OnTerminalDailyDeltaLTE applies the LTE predicate on the "on_terminal_daily_delta" field.
+func OnTerminalDailyDeltaLTE(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminalDailyDelta, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

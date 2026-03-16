@@ -26,6 +26,8 @@ const (
 	FieldDate = "date"
 	// FieldOnTerminal holds the string denoting the on_terminal field in the database.
 	FieldOnTerminal = "on_terminal"
+	// FieldOnTerminalDailyDelta holds the string denoting the on_terminal_daily_delta field in the database.
+	FieldOnTerminalDailyDelta = "on_terminal_daily_delta"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorsystemonterminal in the database.
@@ -47,6 +49,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldOnTerminal,
+	FieldOnTerminalDailyDelta,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -73,6 +76,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultOnTerminalDailyDelta holds the default value on creation for the "on_terminal_daily_delta" field.
+	DefaultOnTerminalDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -113,6 +118,11 @@ func ByDate(opts ...sql.OrderTermOption) OrderOption {
 // ByOnTerminal orders the results by the on_terminal field.
 func ByOnTerminal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOnTerminal, opts...).ToFunc()
+}
+
+// ByOnTerminalDailyDelta orders the results by the on_terminal_daily_delta field.
+func ByOnTerminalDailyDelta(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOnTerminalDailyDelta, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

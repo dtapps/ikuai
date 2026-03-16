@@ -33,6 +33,8 @@ type MonitorSystemOnTerminal struct {
 	Date time.Time `json:"date,omitempty"`
 	// 在线终端数
 	OnTerminal int64 `json:"on_terminal,omitempty"`
+	// 在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）
+	OnTerminalDailyDelta int64 `json:"on_terminal_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the MonitorSystemOnTerminalQuery when eager-loading is set.
 	Edges        MonitorSystemOnTerminalEdges `json:"edges"`
@@ -64,7 +66,7 @@ func (*MonitorSystemOnTerminal) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorsystemonterminal.FieldID, monitorsystemonterminal.FieldAccountID, monitorsystemonterminal.FieldOnTerminal:
+		case monitorsystemonterminal.FieldID, monitorsystemonterminal.FieldAccountID, monitorsystemonterminal.FieldOnTerminal, monitorsystemonterminal.FieldOnTerminalDailyDelta:
 			values[i] = new(sql.NullInt64)
 		case monitorsystemonterminal.FieldCreatedAt, monitorsystemonterminal.FieldUpdatedAt, monitorsystemonterminal.FieldSyncAt, monitorsystemonterminal.FieldDate:
 			values[i] = new(sql.NullTime)
@@ -125,6 +127,12 @@ func (_m *MonitorSystemOnTerminal) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.OnTerminal = value.Int64
 			}
+		case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field on_terminal_daily_delta", values[i])
+			} else if value.Valid {
+				_m.OnTerminalDailyDelta = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -183,6 +191,9 @@ func (_m *MonitorSystemOnTerminal) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("on_terminal=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OnTerminal))
+	builder.WriteString(", ")
+	builder.WriteString("on_terminal_daily_delta=")
+	builder.WriteString(fmt.Sprintf("%v", _m.OnTerminalDailyDelta))
 	builder.WriteByte(')')
 	return builder.String()
 }

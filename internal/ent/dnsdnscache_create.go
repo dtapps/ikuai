@@ -105,6 +105,20 @@ func (_c *DnsDnsCacheCreate) SetNillableHitAPIValue(v *int64) *DnsDnsCacheCreate
 	return _c
 }
 
+// SetHitDailyDelta sets the "hit_daily_delta" field.
+func (_c *DnsDnsCacheCreate) SetHitDailyDelta(v int64) *DnsDnsCacheCreate {
+	_c.mutation.SetHitDailyDelta(v)
+	return _c
+}
+
+// SetNillableHitDailyDelta sets the "hit_daily_delta" field if the given value is not nil.
+func (_c *DnsDnsCacheCreate) SetNillableHitDailyDelta(v *int64) *DnsDnsCacheCreate {
+	if v != nil {
+		_c.SetHitDailyDelta(*v)
+	}
+	return _c
+}
+
 // SetMiss sets the "miss" field.
 func (_c *DnsDnsCacheCreate) SetMiss(v int64) *DnsDnsCacheCreate {
 	_c.mutation.SetMiss(v)
@@ -147,6 +161,20 @@ func (_c *DnsDnsCacheCreate) SetNillableMissAPIValue(v *int64) *DnsDnsCacheCreat
 	return _c
 }
 
+// SetMissDailyDelta sets the "miss_daily_delta" field.
+func (_c *DnsDnsCacheCreate) SetMissDailyDelta(v int64) *DnsDnsCacheCreate {
+	_c.mutation.SetMissDailyDelta(v)
+	return _c
+}
+
+// SetNillableMissDailyDelta sets the "miss_daily_delta" field if the given value is not nil.
+func (_c *DnsDnsCacheCreate) SetNillableMissDailyDelta(v *int64) *DnsDnsCacheCreate {
+	if v != nil {
+		_c.SetMissDailyDelta(*v)
+	}
+	return _c
+}
+
 // SetRequest sets the "request" field.
 func (_c *DnsDnsCacheCreate) SetRequest(v int64) *DnsDnsCacheCreate {
 	_c.mutation.SetRequest(v)
@@ -185,6 +213,20 @@ func (_c *DnsDnsCacheCreate) SetRequestAPIValue(v int64) *DnsDnsCacheCreate {
 func (_c *DnsDnsCacheCreate) SetNillableRequestAPIValue(v *int64) *DnsDnsCacheCreate {
 	if v != nil {
 		_c.SetRequestAPIValue(*v)
+	}
+	return _c
+}
+
+// SetRequestDailyDelta sets the "request_daily_delta" field.
+func (_c *DnsDnsCacheCreate) SetRequestDailyDelta(v int64) *DnsDnsCacheCreate {
+	_c.mutation.SetRequestDailyDelta(v)
+	return _c
+}
+
+// SetNillableRequestDailyDelta sets the "request_daily_delta" field if the given value is not nil.
+func (_c *DnsDnsCacheCreate) SetNillableRequestDailyDelta(v *int64) *DnsDnsCacheCreate {
+	if v != nil {
+		_c.SetRequestDailyDelta(*v)
 	}
 	return _c
 }
@@ -255,6 +297,10 @@ func (_c *DnsDnsCacheCreate) defaults() {
 		v := dnsdnscache.DefaultHitAPIValue
 		_c.mutation.SetHitAPIValue(v)
 	}
+	if _, ok := _c.mutation.HitDailyDelta(); !ok {
+		v := dnsdnscache.DefaultHitDailyDelta
+		_c.mutation.SetHitDailyDelta(v)
+	}
 	if _, ok := _c.mutation.Miss(); !ok {
 		v := dnsdnscache.DefaultMiss
 		_c.mutation.SetMiss(v)
@@ -267,6 +313,10 @@ func (_c *DnsDnsCacheCreate) defaults() {
 		v := dnsdnscache.DefaultMissAPIValue
 		_c.mutation.SetMissAPIValue(v)
 	}
+	if _, ok := _c.mutation.MissDailyDelta(); !ok {
+		v := dnsdnscache.DefaultMissDailyDelta
+		_c.mutation.SetMissDailyDelta(v)
+	}
 	if _, ok := _c.mutation.Request(); !ok {
 		v := dnsdnscache.DefaultRequest
 		_c.mutation.SetRequest(v)
@@ -278,6 +328,10 @@ func (_c *DnsDnsCacheCreate) defaults() {
 	if _, ok := _c.mutation.RequestAPIValue(); !ok {
 		v := dnsdnscache.DefaultRequestAPIValue
 		_c.mutation.SetRequestAPIValue(v)
+	}
+	if _, ok := _c.mutation.RequestDailyDelta(); !ok {
+		v := dnsdnscache.DefaultRequestDailyDelta
+		_c.mutation.SetRequestDailyDelta(v)
 	}
 }
 
@@ -303,6 +357,9 @@ func (_c *DnsDnsCacheCreate) check() error {
 	if _, ok := _c.mutation.HitAPIValue(); !ok {
 		return &ValidationError{Name: "hit_api_value", err: errors.New(`ent: missing required field "DnsDnsCache.hit_api_value"`)}
 	}
+	if _, ok := _c.mutation.HitDailyDelta(); !ok {
+		return &ValidationError{Name: "hit_daily_delta", err: errors.New(`ent: missing required field "DnsDnsCache.hit_daily_delta"`)}
+	}
 	if _, ok := _c.mutation.Miss(); !ok {
 		return &ValidationError{Name: "miss", err: errors.New(`ent: missing required field "DnsDnsCache.miss"`)}
 	}
@@ -312,6 +369,9 @@ func (_c *DnsDnsCacheCreate) check() error {
 	if _, ok := _c.mutation.MissAPIValue(); !ok {
 		return &ValidationError{Name: "miss_api_value", err: errors.New(`ent: missing required field "DnsDnsCache.miss_api_value"`)}
 	}
+	if _, ok := _c.mutation.MissDailyDelta(); !ok {
+		return &ValidationError{Name: "miss_daily_delta", err: errors.New(`ent: missing required field "DnsDnsCache.miss_daily_delta"`)}
+	}
 	if _, ok := _c.mutation.Request(); !ok {
 		return &ValidationError{Name: "request", err: errors.New(`ent: missing required field "DnsDnsCache.request"`)}
 	}
@@ -320,6 +380,9 @@ func (_c *DnsDnsCacheCreate) check() error {
 	}
 	if _, ok := _c.mutation.RequestAPIValue(); !ok {
 		return &ValidationError{Name: "request_api_value", err: errors.New(`ent: missing required field "DnsDnsCache.request_api_value"`)}
+	}
+	if _, ok := _c.mutation.RequestDailyDelta(); !ok {
+		return &ValidationError{Name: "request_daily_delta", err: errors.New(`ent: missing required field "DnsDnsCache.request_daily_delta"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := dnsdnscache.IDValidator(v); err != nil {
@@ -386,6 +449,10 @@ func (_c *DnsDnsCacheCreate) createSpec() (*DnsDnsCache, *sqlgraph.CreateSpec) {
 		_spec.SetField(dnsdnscache.FieldHitAPIValue, field.TypeInt64, value)
 		_node.HitAPIValue = value
 	}
+	if value, ok := _c.mutation.HitDailyDelta(); ok {
+		_spec.SetField(dnsdnscache.FieldHitDailyDelta, field.TypeInt64, value)
+		_node.HitDailyDelta = value
+	}
 	if value, ok := _c.mutation.Miss(); ok {
 		_spec.SetField(dnsdnscache.FieldMiss, field.TypeInt64, value)
 		_node.Miss = value
@@ -398,6 +465,10 @@ func (_c *DnsDnsCacheCreate) createSpec() (*DnsDnsCache, *sqlgraph.CreateSpec) {
 		_spec.SetField(dnsdnscache.FieldMissAPIValue, field.TypeInt64, value)
 		_node.MissAPIValue = value
 	}
+	if value, ok := _c.mutation.MissDailyDelta(); ok {
+		_spec.SetField(dnsdnscache.FieldMissDailyDelta, field.TypeInt64, value)
+		_node.MissDailyDelta = value
+	}
 	if value, ok := _c.mutation.Request(); ok {
 		_spec.SetField(dnsdnscache.FieldRequest, field.TypeInt64, value)
 		_node.Request = value
@@ -409,6 +480,10 @@ func (_c *DnsDnsCacheCreate) createSpec() (*DnsDnsCache, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RequestAPIValue(); ok {
 		_spec.SetField(dnsdnscache.FieldRequestAPIValue, field.TypeInt64, value)
 		_node.RequestAPIValue = value
+	}
+	if value, ok := _c.mutation.RequestDailyDelta(); ok {
+		_spec.SetField(dnsdnscache.FieldRequestDailyDelta, field.TypeInt64, value)
+		_node.RequestDailyDelta = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -545,6 +620,24 @@ func (u *DnsDnsCacheUpsert) AddHitAPIValue(v int64) *DnsDnsCacheUpsert {
 	return u
 }
 
+// SetHitDailyDelta sets the "hit_daily_delta" field.
+func (u *DnsDnsCacheUpsert) SetHitDailyDelta(v int64) *DnsDnsCacheUpsert {
+	u.Set(dnsdnscache.FieldHitDailyDelta, v)
+	return u
+}
+
+// UpdateHitDailyDelta sets the "hit_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsert) UpdateHitDailyDelta() *DnsDnsCacheUpsert {
+	u.SetExcluded(dnsdnscache.FieldHitDailyDelta)
+	return u
+}
+
+// AddHitDailyDelta adds v to the "hit_daily_delta" field.
+func (u *DnsDnsCacheUpsert) AddHitDailyDelta(v int64) *DnsDnsCacheUpsert {
+	u.Add(dnsdnscache.FieldHitDailyDelta, v)
+	return u
+}
+
 // SetMiss sets the "miss" field.
 func (u *DnsDnsCacheUpsert) SetMiss(v int64) *DnsDnsCacheUpsert {
 	u.Set(dnsdnscache.FieldMiss, v)
@@ -599,6 +692,24 @@ func (u *DnsDnsCacheUpsert) AddMissAPIValue(v int64) *DnsDnsCacheUpsert {
 	return u
 }
 
+// SetMissDailyDelta sets the "miss_daily_delta" field.
+func (u *DnsDnsCacheUpsert) SetMissDailyDelta(v int64) *DnsDnsCacheUpsert {
+	u.Set(dnsdnscache.FieldMissDailyDelta, v)
+	return u
+}
+
+// UpdateMissDailyDelta sets the "miss_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsert) UpdateMissDailyDelta() *DnsDnsCacheUpsert {
+	u.SetExcluded(dnsdnscache.FieldMissDailyDelta)
+	return u
+}
+
+// AddMissDailyDelta adds v to the "miss_daily_delta" field.
+func (u *DnsDnsCacheUpsert) AddMissDailyDelta(v int64) *DnsDnsCacheUpsert {
+	u.Add(dnsdnscache.FieldMissDailyDelta, v)
+	return u
+}
+
 // SetRequest sets the "request" field.
 func (u *DnsDnsCacheUpsert) SetRequest(v int64) *DnsDnsCacheUpsert {
 	u.Set(dnsdnscache.FieldRequest, v)
@@ -650,6 +761,24 @@ func (u *DnsDnsCacheUpsert) UpdateRequestAPIValue() *DnsDnsCacheUpsert {
 // AddRequestAPIValue adds v to the "request_api_value" field.
 func (u *DnsDnsCacheUpsert) AddRequestAPIValue(v int64) *DnsDnsCacheUpsert {
 	u.Add(dnsdnscache.FieldRequestAPIValue, v)
+	return u
+}
+
+// SetRequestDailyDelta sets the "request_daily_delta" field.
+func (u *DnsDnsCacheUpsert) SetRequestDailyDelta(v int64) *DnsDnsCacheUpsert {
+	u.Set(dnsdnscache.FieldRequestDailyDelta, v)
+	return u
+}
+
+// UpdateRequestDailyDelta sets the "request_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsert) UpdateRequestDailyDelta() *DnsDnsCacheUpsert {
+	u.SetExcluded(dnsdnscache.FieldRequestDailyDelta)
+	return u
+}
+
+// AddRequestDailyDelta adds v to the "request_daily_delta" field.
+func (u *DnsDnsCacheUpsert) AddRequestDailyDelta(v int64) *DnsDnsCacheUpsert {
+	u.Add(dnsdnscache.FieldRequestDailyDelta, v)
 	return u
 }
 
@@ -787,6 +916,27 @@ func (u *DnsDnsCacheUpsertOne) UpdateHitAPIValue() *DnsDnsCacheUpsertOne {
 	})
 }
 
+// SetHitDailyDelta sets the "hit_daily_delta" field.
+func (u *DnsDnsCacheUpsertOne) SetHitDailyDelta(v int64) *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.SetHitDailyDelta(v)
+	})
+}
+
+// AddHitDailyDelta adds v to the "hit_daily_delta" field.
+func (u *DnsDnsCacheUpsertOne) AddHitDailyDelta(v int64) *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.AddHitDailyDelta(v)
+	})
+}
+
+// UpdateHitDailyDelta sets the "hit_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsertOne) UpdateHitDailyDelta() *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.UpdateHitDailyDelta()
+	})
+}
+
 // SetMiss sets the "miss" field.
 func (u *DnsDnsCacheUpsertOne) SetMiss(v int64) *DnsDnsCacheUpsertOne {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -850,6 +1000,27 @@ func (u *DnsDnsCacheUpsertOne) UpdateMissAPIValue() *DnsDnsCacheUpsertOne {
 	})
 }
 
+// SetMissDailyDelta sets the "miss_daily_delta" field.
+func (u *DnsDnsCacheUpsertOne) SetMissDailyDelta(v int64) *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.SetMissDailyDelta(v)
+	})
+}
+
+// AddMissDailyDelta adds v to the "miss_daily_delta" field.
+func (u *DnsDnsCacheUpsertOne) AddMissDailyDelta(v int64) *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.AddMissDailyDelta(v)
+	})
+}
+
+// UpdateMissDailyDelta sets the "miss_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsertOne) UpdateMissDailyDelta() *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.UpdateMissDailyDelta()
+	})
+}
+
 // SetRequest sets the "request" field.
 func (u *DnsDnsCacheUpsertOne) SetRequest(v int64) *DnsDnsCacheUpsertOne {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -910,6 +1081,27 @@ func (u *DnsDnsCacheUpsertOne) AddRequestAPIValue(v int64) *DnsDnsCacheUpsertOne
 func (u *DnsDnsCacheUpsertOne) UpdateRequestAPIValue() *DnsDnsCacheUpsertOne {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
 		s.UpdateRequestAPIValue()
+	})
+}
+
+// SetRequestDailyDelta sets the "request_daily_delta" field.
+func (u *DnsDnsCacheUpsertOne) SetRequestDailyDelta(v int64) *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.SetRequestDailyDelta(v)
+	})
+}
+
+// AddRequestDailyDelta adds v to the "request_daily_delta" field.
+func (u *DnsDnsCacheUpsertOne) AddRequestDailyDelta(v int64) *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.AddRequestDailyDelta(v)
+	})
+}
+
+// UpdateRequestDailyDelta sets the "request_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsertOne) UpdateRequestDailyDelta() *DnsDnsCacheUpsertOne {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.UpdateRequestDailyDelta()
 	})
 }
 
@@ -1213,6 +1405,27 @@ func (u *DnsDnsCacheUpsertBulk) UpdateHitAPIValue() *DnsDnsCacheUpsertBulk {
 	})
 }
 
+// SetHitDailyDelta sets the "hit_daily_delta" field.
+func (u *DnsDnsCacheUpsertBulk) SetHitDailyDelta(v int64) *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.SetHitDailyDelta(v)
+	})
+}
+
+// AddHitDailyDelta adds v to the "hit_daily_delta" field.
+func (u *DnsDnsCacheUpsertBulk) AddHitDailyDelta(v int64) *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.AddHitDailyDelta(v)
+	})
+}
+
+// UpdateHitDailyDelta sets the "hit_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsertBulk) UpdateHitDailyDelta() *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.UpdateHitDailyDelta()
+	})
+}
+
 // SetMiss sets the "miss" field.
 func (u *DnsDnsCacheUpsertBulk) SetMiss(v int64) *DnsDnsCacheUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -1276,6 +1489,27 @@ func (u *DnsDnsCacheUpsertBulk) UpdateMissAPIValue() *DnsDnsCacheUpsertBulk {
 	})
 }
 
+// SetMissDailyDelta sets the "miss_daily_delta" field.
+func (u *DnsDnsCacheUpsertBulk) SetMissDailyDelta(v int64) *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.SetMissDailyDelta(v)
+	})
+}
+
+// AddMissDailyDelta adds v to the "miss_daily_delta" field.
+func (u *DnsDnsCacheUpsertBulk) AddMissDailyDelta(v int64) *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.AddMissDailyDelta(v)
+	})
+}
+
+// UpdateMissDailyDelta sets the "miss_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsertBulk) UpdateMissDailyDelta() *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.UpdateMissDailyDelta()
+	})
+}
+
 // SetRequest sets the "request" field.
 func (u *DnsDnsCacheUpsertBulk) SetRequest(v int64) *DnsDnsCacheUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -1336,6 +1570,27 @@ func (u *DnsDnsCacheUpsertBulk) AddRequestAPIValue(v int64) *DnsDnsCacheUpsertBu
 func (u *DnsDnsCacheUpsertBulk) UpdateRequestAPIValue() *DnsDnsCacheUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
 		s.UpdateRequestAPIValue()
+	})
+}
+
+// SetRequestDailyDelta sets the "request_daily_delta" field.
+func (u *DnsDnsCacheUpsertBulk) SetRequestDailyDelta(v int64) *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.SetRequestDailyDelta(v)
+	})
+}
+
+// AddRequestDailyDelta adds v to the "request_daily_delta" field.
+func (u *DnsDnsCacheUpsertBulk) AddRequestDailyDelta(v int64) *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.AddRequestDailyDelta(v)
+	})
+}
+
+// UpdateRequestDailyDelta sets the "request_daily_delta" field to the value that was provided on create.
+func (u *DnsDnsCacheUpsertBulk) UpdateRequestDailyDelta() *DnsDnsCacheUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheUpsert) {
+		s.UpdateRequestDailyDelta()
 	})
 }
 

@@ -1352,36 +1352,42 @@ func (m *AccountMutation) ResetEdge(name string) error {
 // DnsDnsCacheMutation represents an operation that mutates the DnsDnsCache nodes in the graph.
 type DnsDnsCacheMutation struct {
 	config
-	op                   Op
-	typ                  string
-	id                   *uint64
-	created_at           *time.Time
-	updated_at           *time.Time
-	date                 *time.Time
-	hit                  *int64
-	addhit               *int64
-	last_hit             *int64
-	addlast_hit          *int64
-	hit_api_value        *int64
-	addhit_api_value     *int64
-	miss                 *int64
-	addmiss              *int64
-	last_miss            *int64
-	addlast_miss         *int64
-	miss_api_value       *int64
-	addmiss_api_value    *int64
-	request              *int64
-	addrequest           *int64
-	last_request         *int64
-	addlast_request      *int64
-	request_api_value    *int64
-	addrequest_api_value *int64
-	clearedFields        map[string]struct{}
-	account              *uint64
-	clearedaccount       bool
-	done                 bool
-	oldValue             func(context.Context) (*DnsDnsCache, error)
-	predicates           []predicate.DnsDnsCache
+	op                     Op
+	typ                    string
+	id                     *uint64
+	created_at             *time.Time
+	updated_at             *time.Time
+	date                   *time.Time
+	hit                    *int64
+	addhit                 *int64
+	last_hit               *int64
+	addlast_hit            *int64
+	hit_api_value          *int64
+	addhit_api_value       *int64
+	hit_daily_delta        *int64
+	addhit_daily_delta     *int64
+	miss                   *int64
+	addmiss                *int64
+	last_miss              *int64
+	addlast_miss           *int64
+	miss_api_value         *int64
+	addmiss_api_value      *int64
+	miss_daily_delta       *int64
+	addmiss_daily_delta    *int64
+	request                *int64
+	addrequest             *int64
+	last_request           *int64
+	addlast_request        *int64
+	request_api_value      *int64
+	addrequest_api_value   *int64
+	request_daily_delta    *int64
+	addrequest_daily_delta *int64
+	clearedFields          map[string]struct{}
+	account                *uint64
+	clearedaccount         bool
+	done                   bool
+	oldValue               func(context.Context) (*DnsDnsCache, error)
+	predicates             []predicate.DnsDnsCache
 }
 
 var _ ent.Mutation = (*DnsDnsCacheMutation)(nil)
@@ -1826,6 +1832,62 @@ func (m *DnsDnsCacheMutation) ResetHitAPIValue() {
 	m.addhit_api_value = nil
 }
 
+// SetHitDailyDelta sets the "hit_daily_delta" field.
+func (m *DnsDnsCacheMutation) SetHitDailyDelta(i int64) {
+	m.hit_daily_delta = &i
+	m.addhit_daily_delta = nil
+}
+
+// HitDailyDelta returns the value of the "hit_daily_delta" field in the mutation.
+func (m *DnsDnsCacheMutation) HitDailyDelta() (r int64, exists bool) {
+	v := m.hit_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHitDailyDelta returns the old "hit_daily_delta" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldHitDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHitDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHitDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHitDailyDelta: %w", err)
+	}
+	return oldValue.HitDailyDelta, nil
+}
+
+// AddHitDailyDelta adds i to the "hit_daily_delta" field.
+func (m *DnsDnsCacheMutation) AddHitDailyDelta(i int64) {
+	if m.addhit_daily_delta != nil {
+		*m.addhit_daily_delta += i
+	} else {
+		m.addhit_daily_delta = &i
+	}
+}
+
+// AddedHitDailyDelta returns the value that was added to the "hit_daily_delta" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedHitDailyDelta() (r int64, exists bool) {
+	v := m.addhit_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetHitDailyDelta resets all changes to the "hit_daily_delta" field.
+func (m *DnsDnsCacheMutation) ResetHitDailyDelta() {
+	m.hit_daily_delta = nil
+	m.addhit_daily_delta = nil
+}
+
 // SetMiss sets the "miss" field.
 func (m *DnsDnsCacheMutation) SetMiss(i int64) {
 	m.miss = &i
@@ -1992,6 +2054,62 @@ func (m *DnsDnsCacheMutation) AddedMissAPIValue() (r int64, exists bool) {
 func (m *DnsDnsCacheMutation) ResetMissAPIValue() {
 	m.miss_api_value = nil
 	m.addmiss_api_value = nil
+}
+
+// SetMissDailyDelta sets the "miss_daily_delta" field.
+func (m *DnsDnsCacheMutation) SetMissDailyDelta(i int64) {
+	m.miss_daily_delta = &i
+	m.addmiss_daily_delta = nil
+}
+
+// MissDailyDelta returns the value of the "miss_daily_delta" field in the mutation.
+func (m *DnsDnsCacheMutation) MissDailyDelta() (r int64, exists bool) {
+	v := m.miss_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMissDailyDelta returns the old "miss_daily_delta" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldMissDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMissDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMissDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMissDailyDelta: %w", err)
+	}
+	return oldValue.MissDailyDelta, nil
+}
+
+// AddMissDailyDelta adds i to the "miss_daily_delta" field.
+func (m *DnsDnsCacheMutation) AddMissDailyDelta(i int64) {
+	if m.addmiss_daily_delta != nil {
+		*m.addmiss_daily_delta += i
+	} else {
+		m.addmiss_daily_delta = &i
+	}
+}
+
+// AddedMissDailyDelta returns the value that was added to the "miss_daily_delta" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedMissDailyDelta() (r int64, exists bool) {
+	v := m.addmiss_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMissDailyDelta resets all changes to the "miss_daily_delta" field.
+func (m *DnsDnsCacheMutation) ResetMissDailyDelta() {
+	m.miss_daily_delta = nil
+	m.addmiss_daily_delta = nil
 }
 
 // SetRequest sets the "request" field.
@@ -2162,6 +2280,62 @@ func (m *DnsDnsCacheMutation) ResetRequestAPIValue() {
 	m.addrequest_api_value = nil
 }
 
+// SetRequestDailyDelta sets the "request_daily_delta" field.
+func (m *DnsDnsCacheMutation) SetRequestDailyDelta(i int64) {
+	m.request_daily_delta = &i
+	m.addrequest_daily_delta = nil
+}
+
+// RequestDailyDelta returns the value of the "request_daily_delta" field in the mutation.
+func (m *DnsDnsCacheMutation) RequestDailyDelta() (r int64, exists bool) {
+	v := m.request_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRequestDailyDelta returns the old "request_daily_delta" field's value of the DnsDnsCache entity.
+// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheMutation) OldRequestDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRequestDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRequestDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequestDailyDelta: %w", err)
+	}
+	return oldValue.RequestDailyDelta, nil
+}
+
+// AddRequestDailyDelta adds i to the "request_daily_delta" field.
+func (m *DnsDnsCacheMutation) AddRequestDailyDelta(i int64) {
+	if m.addrequest_daily_delta != nil {
+		*m.addrequest_daily_delta += i
+	} else {
+		m.addrequest_daily_delta = &i
+	}
+}
+
+// AddedRequestDailyDelta returns the value that was added to the "request_daily_delta" field in this mutation.
+func (m *DnsDnsCacheMutation) AddedRequestDailyDelta() (r int64, exists bool) {
+	v := m.addrequest_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRequestDailyDelta resets all changes to the "request_daily_delta" field.
+func (m *DnsDnsCacheMutation) ResetRequestDailyDelta() {
+	m.request_daily_delta = nil
+	m.addrequest_daily_delta = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *DnsDnsCacheMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -2223,7 +2397,7 @@ func (m *DnsDnsCacheMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscache.FieldCreatedAt)
 	}
@@ -2245,6 +2419,9 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	if m.hit_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldHitAPIValue)
 	}
+	if m.hit_daily_delta != nil {
+		fields = append(fields, dnsdnscache.FieldHitDailyDelta)
+	}
 	if m.miss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
@@ -2254,6 +2431,9 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	if m.miss_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldMissAPIValue)
 	}
+	if m.miss_daily_delta != nil {
+		fields = append(fields, dnsdnscache.FieldMissDailyDelta)
+	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
 	}
@@ -2262,6 +2442,9 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	}
 	if m.request_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldRequestAPIValue)
+	}
+	if m.request_daily_delta != nil {
+		fields = append(fields, dnsdnscache.FieldRequestDailyDelta)
 	}
 	return fields
 }
@@ -2285,18 +2468,24 @@ func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
 		return m.LastHit()
 	case dnsdnscache.FieldHitAPIValue:
 		return m.HitAPIValue()
+	case dnsdnscache.FieldHitDailyDelta:
+		return m.HitDailyDelta()
 	case dnsdnscache.FieldMiss:
 		return m.Miss()
 	case dnsdnscache.FieldLastMiss:
 		return m.LastMiss()
 	case dnsdnscache.FieldMissAPIValue:
 		return m.MissAPIValue()
+	case dnsdnscache.FieldMissDailyDelta:
+		return m.MissDailyDelta()
 	case dnsdnscache.FieldRequest:
 		return m.Request()
 	case dnsdnscache.FieldLastRequest:
 		return m.LastRequest()
 	case dnsdnscache.FieldRequestAPIValue:
 		return m.RequestAPIValue()
+	case dnsdnscache.FieldRequestDailyDelta:
+		return m.RequestDailyDelta()
 	}
 	return nil, false
 }
@@ -2320,18 +2509,24 @@ func (m *DnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldLastHit(ctx)
 	case dnsdnscache.FieldHitAPIValue:
 		return m.OldHitAPIValue(ctx)
+	case dnsdnscache.FieldHitDailyDelta:
+		return m.OldHitDailyDelta(ctx)
 	case dnsdnscache.FieldMiss:
 		return m.OldMiss(ctx)
 	case dnsdnscache.FieldLastMiss:
 		return m.OldLastMiss(ctx)
 	case dnsdnscache.FieldMissAPIValue:
 		return m.OldMissAPIValue(ctx)
+	case dnsdnscache.FieldMissDailyDelta:
+		return m.OldMissDailyDelta(ctx)
 	case dnsdnscache.FieldRequest:
 		return m.OldRequest(ctx)
 	case dnsdnscache.FieldLastRequest:
 		return m.OldLastRequest(ctx)
 	case dnsdnscache.FieldRequestAPIValue:
 		return m.OldRequestAPIValue(ctx)
+	case dnsdnscache.FieldRequestDailyDelta:
+		return m.OldRequestDailyDelta(ctx)
 	}
 	return nil, fmt.Errorf("unknown DnsDnsCache field %s", name)
 }
@@ -2390,6 +2585,13 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHitAPIValue(v)
 		return nil
+	case dnsdnscache.FieldHitDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHitDailyDelta(v)
+		return nil
 	case dnsdnscache.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -2410,6 +2612,13 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMissAPIValue(v)
+		return nil
+	case dnsdnscache.FieldMissDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMissDailyDelta(v)
 		return nil
 	case dnsdnscache.FieldRequest:
 		v, ok := value.(int64)
@@ -2432,6 +2641,13 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRequestAPIValue(v)
 		return nil
+	case dnsdnscache.FieldRequestDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRequestDailyDelta(v)
+		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache field %s", name)
 }
@@ -2449,6 +2665,9 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	if m.addhit_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldHitAPIValue)
 	}
+	if m.addhit_daily_delta != nil {
+		fields = append(fields, dnsdnscache.FieldHitDailyDelta)
+	}
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
@@ -2458,6 +2677,9 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	if m.addmiss_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldMissAPIValue)
 	}
+	if m.addmiss_daily_delta != nil {
+		fields = append(fields, dnsdnscache.FieldMissDailyDelta)
+	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
 	}
@@ -2466,6 +2688,9 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	}
 	if m.addrequest_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldRequestAPIValue)
+	}
+	if m.addrequest_daily_delta != nil {
+		fields = append(fields, dnsdnscache.FieldRequestDailyDelta)
 	}
 	return fields
 }
@@ -2481,18 +2706,24 @@ func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedLastHit()
 	case dnsdnscache.FieldHitAPIValue:
 		return m.AddedHitAPIValue()
+	case dnsdnscache.FieldHitDailyDelta:
+		return m.AddedHitDailyDelta()
 	case dnsdnscache.FieldMiss:
 		return m.AddedMiss()
 	case dnsdnscache.FieldLastMiss:
 		return m.AddedLastMiss()
 	case dnsdnscache.FieldMissAPIValue:
 		return m.AddedMissAPIValue()
+	case dnsdnscache.FieldMissDailyDelta:
+		return m.AddedMissDailyDelta()
 	case dnsdnscache.FieldRequest:
 		return m.AddedRequest()
 	case dnsdnscache.FieldLastRequest:
 		return m.AddedLastRequest()
 	case dnsdnscache.FieldRequestAPIValue:
 		return m.AddedRequestAPIValue()
+	case dnsdnscache.FieldRequestDailyDelta:
+		return m.AddedRequestDailyDelta()
 	}
 	return nil, false
 }
@@ -2523,6 +2754,13 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddHitAPIValue(v)
 		return nil
+	case dnsdnscache.FieldHitDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHitDailyDelta(v)
+		return nil
 	case dnsdnscache.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -2544,6 +2782,13 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddMissAPIValue(v)
 		return nil
+	case dnsdnscache.FieldMissDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMissDailyDelta(v)
+		return nil
 	case dnsdnscache.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
@@ -2564,6 +2809,13 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequestAPIValue(v)
+		return nil
+	case dnsdnscache.FieldRequestDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRequestDailyDelta(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache numeric field %s", name)
@@ -2628,6 +2880,9 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 	case dnsdnscache.FieldHitAPIValue:
 		m.ResetHitAPIValue()
 		return nil
+	case dnsdnscache.FieldHitDailyDelta:
+		m.ResetHitDailyDelta()
+		return nil
 	case dnsdnscache.FieldMiss:
 		m.ResetMiss()
 		return nil
@@ -2637,6 +2892,9 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 	case dnsdnscache.FieldMissAPIValue:
 		m.ResetMissAPIValue()
 		return nil
+	case dnsdnscache.FieldMissDailyDelta:
+		m.ResetMissDailyDelta()
+		return nil
 	case dnsdnscache.FieldRequest:
 		m.ResetRequest()
 		return nil
@@ -2645,6 +2903,9 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 		return nil
 	case dnsdnscache.FieldRequestAPIValue:
 		m.ResetRequestAPIValue()
+		return nil
+	case dnsdnscache.FieldRequestDailyDelta:
+		m.ResetRequestDailyDelta()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCache field %s", name)
@@ -9942,21 +10203,23 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetEdge(name string) error {
 // MonitorSystemConnNumMutation represents an operation that mutates the MonitorSystemConnNum nodes in the graph.
 type MonitorSystemConnNumMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uint64
-	created_at     *time.Time
-	updated_at     *time.Time
-	sync_at        *time.Time
-	date           *time.Time
-	conn_num       *int64
-	addconn_num    *int64
-	clearedFields  map[string]struct{}
-	account        *uint64
-	clearedaccount bool
-	done           bool
-	oldValue       func(context.Context) (*MonitorSystemConnNum, error)
-	predicates     []predicate.MonitorSystemConnNum
+	op                      Op
+	typ                     string
+	id                      *uint64
+	created_at              *time.Time
+	updated_at              *time.Time
+	sync_at                 *time.Time
+	date                    *time.Time
+	conn_num                *int64
+	addconn_num             *int64
+	conn_num_daily_delta    *int64
+	addconn_num_daily_delta *int64
+	clearedFields           map[string]struct{}
+	account                 *uint64
+	clearedaccount          bool
+	done                    bool
+	oldValue                func(context.Context) (*MonitorSystemConnNum, error)
+	predicates              []predicate.MonitorSystemConnNum
 }
 
 var _ ent.Mutation = (*MonitorSystemConnNumMutation)(nil)
@@ -10365,6 +10628,62 @@ func (m *MonitorSystemConnNumMutation) ResetConnNum() {
 	delete(m.clearedFields, monitorsystemconnnum.FieldConnNum)
 }
 
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (m *MonitorSystemConnNumMutation) SetConnNumDailyDelta(i int64) {
+	m.conn_num_daily_delta = &i
+	m.addconn_num_daily_delta = nil
+}
+
+// ConnNumDailyDelta returns the value of the "conn_num_daily_delta" field in the mutation.
+func (m *MonitorSystemConnNumMutation) ConnNumDailyDelta() (r int64, exists bool) {
+	v := m.conn_num_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnNumDailyDelta returns the old "conn_num_daily_delta" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldConnNumDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnNumDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnNumDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnNumDailyDelta: %w", err)
+	}
+	return oldValue.ConnNumDailyDelta, nil
+}
+
+// AddConnNumDailyDelta adds i to the "conn_num_daily_delta" field.
+func (m *MonitorSystemConnNumMutation) AddConnNumDailyDelta(i int64) {
+	if m.addconn_num_daily_delta != nil {
+		*m.addconn_num_daily_delta += i
+	} else {
+		m.addconn_num_daily_delta = &i
+	}
+}
+
+// AddedConnNumDailyDelta returns the value that was added to the "conn_num_daily_delta" field in this mutation.
+func (m *MonitorSystemConnNumMutation) AddedConnNumDailyDelta() (r int64, exists bool) {
+	v := m.addconn_num_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnNumDailyDelta resets all changes to the "conn_num_daily_delta" field.
+func (m *MonitorSystemConnNumMutation) ResetConnNumDailyDelta() {
+	m.conn_num_daily_delta = nil
+	m.addconn_num_daily_delta = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorSystemConnNumMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -10426,7 +10745,7 @@ func (m *MonitorSystemConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
 	}
@@ -10444,6 +10763,9 @@ func (m *MonitorSystemConnNumMutation) Fields() []string {
 	}
 	if m.conn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
+	}
+	if m.conn_num_daily_delta != nil {
+		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
 	}
 	return fields
 }
@@ -10465,6 +10787,8 @@ func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case monitorsystemconnnum.FieldConnNum:
 		return m.ConnNum()
+	case monitorsystemconnnum.FieldConnNumDailyDelta:
+		return m.ConnNumDailyDelta()
 	}
 	return nil, false
 }
@@ -10486,6 +10810,8 @@ func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string
 		return m.OldDate(ctx)
 	case monitorsystemconnnum.FieldConnNum:
 		return m.OldConnNum(ctx)
+	case monitorsystemconnnum.FieldConnNumDailyDelta:
+		return m.OldConnNumDailyDelta(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
@@ -10537,6 +10863,13 @@ func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetConnNum(v)
 		return nil
+	case monitorsystemconnnum.FieldConnNumDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnNumDailyDelta(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
@@ -10548,6 +10881,9 @@ func (m *MonitorSystemConnNumMutation) AddedFields() []string {
 	if m.addconn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
+	if m.addconn_num_daily_delta != nil {
+		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
+	}
 	return fields
 }
 
@@ -10558,6 +10894,8 @@ func (m *MonitorSystemConnNumMutation) AddedField(name string) (ent.Value, bool)
 	switch name {
 	case monitorsystemconnnum.FieldConnNum:
 		return m.AddedConnNum()
+	case monitorsystemconnnum.FieldConnNumDailyDelta:
+		return m.AddedConnNumDailyDelta()
 	}
 	return nil, false
 }
@@ -10573,6 +10911,13 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddConnNum(v)
+		return nil
+	case monitorsystemconnnum.FieldConnNumDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnNumDailyDelta(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum numeric field %s", name)
@@ -10651,6 +10996,9 @@ func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemconnnum.FieldConnNum:
 		m.ResetConnNum()
+		return nil
+	case monitorsystemconnnum.FieldConnNumDailyDelta:
+		m.ResetConnNumDailyDelta()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
@@ -10733,21 +11081,23 @@ func (m *MonitorSystemConnNumMutation) ResetEdge(name string) error {
 // MonitorSystemOnTerminalMutation represents an operation that mutates the MonitorSystemOnTerminal nodes in the graph.
 type MonitorSystemOnTerminalMutation struct {
 	config
-	op             Op
-	typ            string
-	id             *uint64
-	created_at     *time.Time
-	updated_at     *time.Time
-	sync_at        *time.Time
-	date           *time.Time
-	on_terminal    *int64
-	addon_terminal *int64
-	clearedFields  map[string]struct{}
-	account        *uint64
-	clearedaccount bool
-	done           bool
-	oldValue       func(context.Context) (*MonitorSystemOnTerminal, error)
-	predicates     []predicate.MonitorSystemOnTerminal
+	op                         Op
+	typ                        string
+	id                         *uint64
+	created_at                 *time.Time
+	updated_at                 *time.Time
+	sync_at                    *time.Time
+	date                       *time.Time
+	on_terminal                *int64
+	addon_terminal             *int64
+	on_terminal_daily_delta    *int64
+	addon_terminal_daily_delta *int64
+	clearedFields              map[string]struct{}
+	account                    *uint64
+	clearedaccount             bool
+	done                       bool
+	oldValue                   func(context.Context) (*MonitorSystemOnTerminal, error)
+	predicates                 []predicate.MonitorSystemOnTerminal
 }
 
 var _ ent.Mutation = (*MonitorSystemOnTerminalMutation)(nil)
@@ -11156,6 +11506,62 @@ func (m *MonitorSystemOnTerminalMutation) ResetOnTerminal() {
 	delete(m.clearedFields, monitorsystemonterminal.FieldOnTerminal)
 }
 
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (m *MonitorSystemOnTerminalMutation) SetOnTerminalDailyDelta(i int64) {
+	m.on_terminal_daily_delta = &i
+	m.addon_terminal_daily_delta = nil
+}
+
+// OnTerminalDailyDelta returns the value of the "on_terminal_daily_delta" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) OnTerminalDailyDelta() (r int64, exists bool) {
+	v := m.on_terminal_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOnTerminalDailyDelta returns the old "on_terminal_daily_delta" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldOnTerminalDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOnTerminalDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOnTerminalDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnTerminalDailyDelta: %w", err)
+	}
+	return oldValue.OnTerminalDailyDelta, nil
+}
+
+// AddOnTerminalDailyDelta adds i to the "on_terminal_daily_delta" field.
+func (m *MonitorSystemOnTerminalMutation) AddOnTerminalDailyDelta(i int64) {
+	if m.addon_terminal_daily_delta != nil {
+		*m.addon_terminal_daily_delta += i
+	} else {
+		m.addon_terminal_daily_delta = &i
+	}
+}
+
+// AddedOnTerminalDailyDelta returns the value that was added to the "on_terminal_daily_delta" field in this mutation.
+func (m *MonitorSystemOnTerminalMutation) AddedOnTerminalDailyDelta() (r int64, exists bool) {
+	v := m.addon_terminal_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOnTerminalDailyDelta resets all changes to the "on_terminal_daily_delta" field.
+func (m *MonitorSystemOnTerminalMutation) ResetOnTerminalDailyDelta() {
+	m.on_terminal_daily_delta = nil
+	m.addon_terminal_daily_delta = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorSystemOnTerminalMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -11217,7 +11623,7 @@ func (m *MonitorSystemOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
 	}
@@ -11235,6 +11641,9 @@ func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 	}
 	if m.on_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
+	}
+	if m.on_terminal_daily_delta != nil {
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
 	}
 	return fields
 }
@@ -11256,6 +11665,8 @@ func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OnTerminal()
+	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+		return m.OnTerminalDailyDelta()
 	}
 	return nil, false
 }
@@ -11277,6 +11688,8 @@ func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name str
 		return m.OldDate(ctx)
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OldOnTerminal(ctx)
+	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+		return m.OldOnTerminalDailyDelta(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
@@ -11328,6 +11741,13 @@ func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value)
 		}
 		m.SetOnTerminal(v)
 		return nil
+	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOnTerminalDailyDelta(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
@@ -11339,6 +11759,9 @@ func (m *MonitorSystemOnTerminalMutation) AddedFields() []string {
 	if m.addon_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
+	if m.addon_terminal_daily_delta != nil {
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
+	}
 	return fields
 }
 
@@ -11349,6 +11772,8 @@ func (m *MonitorSystemOnTerminalMutation) AddedField(name string) (ent.Value, bo
 	switch name {
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.AddedOnTerminal()
+	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+		return m.AddedOnTerminalDailyDelta()
 	}
 	return nil, false
 }
@@ -11364,6 +11789,13 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddOnTerminal(v)
+		return nil
+	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOnTerminalDailyDelta(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal numeric field %s", name)
@@ -11442,6 +11874,9 @@ func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemonterminal.FieldOnTerminal:
 		m.ResetOnTerminal()
+		return nil
+	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
+		m.ResetOnTerminalDailyDelta()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)

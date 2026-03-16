@@ -620,11 +620,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 	for _, item := range loadMonitoring.ConnNum {
 
-		date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		// 日期
+		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		currConnNum := item.ConnNum
 
 		// 查询
 		first, err := account.QueryMonitorSystemConnNums().
-			Where(monitorsystemconnnum.DateEQ(date)).
+			Where(monitorsystemconnnum.DateEQ(day)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
@@ -633,19 +635,54 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			// 创建
 			err = global.GvaEntDb.MonitorSystemConnNum.Create().
 				SetAccountID(account.ID).
-				SetDate(date).
-				SetConnNum(item.ConnNum).
+				SetDate(day).
+				SetConnNum(currConnNum).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
 		} else {
 			// 更新
-			if cmp.Compare(first.ConnNum, item.ConnNum) == 0 {
+			if cmp.Compare(first.ConnNum, currConnNum) == 0 {
 				continue
 			}
 			err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
-				SetConnNum(item.ConnNum).
+				SetConnNum(currConnNum).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	for _, item := range loadMonitoring.ConnNum {
+
+		// 日期
+		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		currConnNum := item.ConnNum
+
+		// 查询前一天记录，计算增长
+		prevDay := day.AddDate(0, 0, -1)
+		var prevConnNum int64 = 0
+		prev, err := account.QueryMonitorSystemConnNums().
+			Where(monitorsystemconnnum.DateEQ(prevDay)).
+			Select(monitorsystemconnnum.FieldConnNum).
+			First(ctx)
+		if err == nil {
+			prevConnNum = prev.ConnNum
+		}
+		dailyDeltaConnNum := currConnNum - prevConnNum
+
+		// 查询记录
+		first, err := account.QueryMonitorSystemConnNums().
+			Where(monitorsystemconnnum.DateEQ(day)).
+			First(ctx)
+		if err == nil {
+			// 更新记录
+			if cmp.Compare(first.ConnNumDailyDelta, dailyDeltaConnNum) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
+				SetConnNumDailyDelta(dailyDeltaConnNum).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -655,11 +692,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 
 	for _, item := range loadMonitoring.OnTerminal {
 
-		date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		// 日期
+		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		currOnTerminal := item.OnTerminal
 
 		// 查询
 		first, err := account.QueryMonitorSystemOnTerminals().
-			Where(monitorsystemonterminal.DateEQ(date)).
+			Where(monitorsystemonterminal.DateEQ(day)).
 			First(ctx)
 		if err != nil {
 			if !ent.IsNotFound(err) {
@@ -668,19 +707,54 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			// 创建
 			err = global.GvaEntDb.MonitorSystemOnTerminal.Create().
 				SetAccountID(account.ID).
-				SetDate(date).
-				SetOnTerminal(item.OnTerminal).
+				SetDate(day).
+				SetOnTerminal(currOnTerminal).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
 		} else {
 			// 更新
-			if cmp.Compare(first.OnTerminal, item.OnTerminal) == 0 {
+			if cmp.Compare(first.OnTerminal, currOnTerminal) == 0 {
 				continue
 			}
 			err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
-				SetOnTerminal(item.OnTerminal).
+				SetOnTerminal(currOnTerminal).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+	for _, item := range loadMonitoring.OnTerminal {
+
+		// 日期
+		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
+		currOnTerminal := item.OnTerminal
+
+		// 查询前一天记录，计算增长
+		prevDay := day.AddDate(0, 0, -1)
+		var prevOnTerminal int64 = 0
+		prev, err := account.QueryMonitorSystemOnTerminals().
+			Where(monitorsystemonterminal.DateEQ(prevDay)).
+			Select(monitorsystemonterminal.FieldOnTerminal).
+			First(ctx)
+		if err == nil {
+			prevOnTerminal = prev.OnTerminal
+		}
+		dailyDeltaOnTerminal := currOnTerminal - prevOnTerminal
+
+		// 查询记录
+		first, err := account.QueryMonitorSystemOnTerminals().
+			Where(monitorsystemonterminal.DateEQ(day)).
+			First(ctx)
+		if err == nil {
+			// 更新记录
+			if cmp.Compare(first.OnTerminalDailyDelta, dailyDeltaOnTerminal) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
+				SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -862,9 +936,9 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 	for _, item := range dNSCache.Data {
 
 		// 日期
-		date := cast.ToString(item.Date)
+		day := cast.ToString(item.Date)
 
-		if date == "" || date == "0" {
+		if day == "" || day == "0" {
 			// 需要记录到 DnsDnsCacheTotal
 
 			currHit := item.Hit
@@ -949,7 +1023,7 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 		} else {
 			// 其他的记录到 DnsDnsCache
 
-			dateTime := gotime.SetCurrentParse(date).Time
+			dateTime := gotime.SetCurrentParse(day).Time
 			currHit := item.Hit
 			currMiss := item.Miss
 			currRequest := item.Request
@@ -1031,6 +1105,67 @@ func RecordDNSCache(ctx context.Context, account *ent.Account, ikuaiClient *ikua
 				}
 			}
 
+		}
+
+	}
+	for _, item := range dNSCache.Data {
+
+		date := cast.ToString(item.Date)
+		if date == "" || date == "0" {
+			continue
+		}
+
+		// 日期
+		day := gotime.SetCurrentParse(date).Time
+		currHit := item.Hit
+		currMiss := item.Miss
+		currRequest := item.Request
+
+		// 查询前一天记录，计算增长
+		prevDay := day.AddDate(0, 0, -1)
+		var prevHit int64 = 0
+		var prevMiss int64 = 0
+		var prevRequest int64 = 0
+		prev, err := account.QueryDNSDNSCaches().
+			Where(dnsdnscache.DateEQ(prevDay)).
+			Select(
+				dnsdnscache.FieldHit,
+				dnsdnscache.FieldMiss,
+				dnsdnscache.FieldRequest,
+			).
+			First(ctx)
+		if err == nil {
+			prevHit = prev.Hit
+			prevMiss = prev.Miss
+			prevRequest = prev.Request
+		}
+		dailyDeltaHit := currHit - prevHit
+		dailyDeltaMiss := currMiss - prevMiss
+		dailyDeltaRequest := currRequest - prevRequest
+
+		// 查询记录
+		first, err := account.QueryDNSDNSCaches().
+			Where(dnsdnscache.DateEQ(day)).
+			First(ctx)
+		if err == nil {
+
+			// 更新记录
+			if cmp.Compare(first.HitDailyDelta, dailyDeltaHit) == 0 &&
+				cmp.Compare(first.HitAPIValue, currHit) == 0 &&
+				cmp.Compare(first.MissDailyDelta, dailyDeltaMiss) == 0 &&
+				cmp.Compare(first.MissAPIValue, currMiss) == 0 &&
+				cmp.Compare(first.RequestDailyDelta, dailyDeltaRequest) == 0 &&
+				cmp.Compare(first.RequestAPIValue, currRequest) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
+				SetHitDailyDelta(dailyDeltaHit).
+				SetMissDailyDelta(dailyDeltaMiss).
+				SetRequestDailyDelta(dailyDeltaRequest).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 
 	}

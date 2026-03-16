@@ -96,6 +96,27 @@ func (_u *MonitorSystemOnTerminalUpdate) ClearOnTerminal() *MonitorSystemOnTermi
 	return _u
 }
 
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (_u *MonitorSystemOnTerminalUpdate) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.ResetOnTerminalDailyDelta()
+	_u.mutation.SetOnTerminalDailyDelta(v)
+	return _u
+}
+
+// SetNillableOnTerminalDailyDelta sets the "on_terminal_daily_delta" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdate) SetNillableOnTerminalDailyDelta(v *int64) *MonitorSystemOnTerminalUpdate {
+	if v != nil {
+		_u.SetOnTerminalDailyDelta(*v)
+	}
+	return _u
+}
+
+// AddOnTerminalDailyDelta adds value to the "on_terminal_daily_delta" field.
+func (_u *MonitorSystemOnTerminalUpdate) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.AddOnTerminalDailyDelta(v)
+	return _u
+}
+
 // Mutation returns the MonitorSystemOnTerminalMutation object of the builder.
 func (_u *MonitorSystemOnTerminalUpdate) Mutation() *MonitorSystemOnTerminalMutation {
 	return _u.mutation
@@ -193,6 +214,12 @@ func (_u *MonitorSystemOnTerminalUpdate) sqlSave(ctx context.Context) (_node int
 	if _u.mutation.OnTerminalCleared() {
 		_spec.ClearField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.OnTerminalDailyDelta(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedOnTerminalDailyDelta(); ok {
+		_spec.AddField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -279,6 +306,27 @@ func (_u *MonitorSystemOnTerminalUpdateOne) AddOnTerminal(v int64) *MonitorSyste
 // ClearOnTerminal clears the value of the "on_terminal" field.
 func (_u *MonitorSystemOnTerminalUpdateOne) ClearOnTerminal() *MonitorSystemOnTerminalUpdateOne {
 	_u.mutation.ClearOnTerminal()
+	return _u
+}
+
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.ResetOnTerminalDailyDelta()
+	_u.mutation.SetOnTerminalDailyDelta(v)
+	return _u
+}
+
+// SetNillableOnTerminalDailyDelta sets the "on_terminal_daily_delta" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableOnTerminalDailyDelta(v *int64) *MonitorSystemOnTerminalUpdateOne {
+	if v != nil {
+		_u.SetOnTerminalDailyDelta(*v)
+	}
+	return _u
+}
+
+// AddOnTerminalDailyDelta adds value to the "on_terminal_daily_delta" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.AddOnTerminalDailyDelta(v)
 	return _u
 }
 
@@ -408,6 +456,12 @@ func (_u *MonitorSystemOnTerminalUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if _u.mutation.OnTerminalCleared() {
 		_spec.ClearField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.OnTerminalDailyDelta(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedOnTerminalDailyDelta(); ok {
+		_spec.AddField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorSystemOnTerminal{config: _u.config}

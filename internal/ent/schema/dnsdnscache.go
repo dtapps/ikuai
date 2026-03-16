@@ -4,6 +4,7 @@ import (
 	"ikuai/internal/ent/schema/schemamixin"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
@@ -49,6 +50,11 @@ func (DnsDnsCache) Fields() []ent.Field {
 
 		field.Time("date").
 			Comment("日期").
+			SchemaType(map[string]string{
+				dialect.MySQL:    "date",
+				dialect.Postgres: "date",
+				dialect.SQLite:   "date",
+			}).
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("hit").
@@ -67,6 +73,11 @@ func (DnsDnsCache) Fields() []ent.Field {
 			Comment("命中缓存（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
+		field.Int64("hit_daily_delta").
+			Default(0).
+			Comment("命中缓存（日增长量；相比前一天的 hit 变化，可为负）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("miss").
 			Default(0).
 			Comment("未命中缓存").
@@ -83,6 +94,11 @@ func (DnsDnsCache) Fields() []ent.Field {
 			Comment("未命中缓存（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
+		field.Int64("miss_daily_delta").
+			Default(0).
+			Comment("未命中缓存（日增长量；相比前一天的 miss 变化，可为负）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("request").
 			Default(0).
 			Comment("请求次数").
@@ -97,6 +113,11 @@ func (DnsDnsCache) Fields() []ent.Field {
 		field.Int64("request_api_value").
 			Default(0).
 			Comment("请求次数（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("request_daily_delta").
+			Default(0).
+			Comment("请求次数（日增长量；相比前一天的 request 变化，可为负）").
 			Annotations(entsql.WithComments(true)),
 	}
 }

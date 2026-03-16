@@ -39,7 +39,7 @@ type SmartDnsDnsQuery struct {
 	//
 	// Deprecated: 已被 query_count_daily_delta 替代
 	DailyGrowth int64 `json:"daily_growth,omitempty"`
-	// 查询次数（日增长量）
+	// 查询次数（日增长量；相比前一天的 query_count 变化，可为负）
 	QueryCountDailyDelta int64 `json:"query_count_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SmartDnsDnsQueryQuery when eager-loading is set.

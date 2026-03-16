@@ -99,6 +99,20 @@ func (_c *MonitorSystemConnNumCreate) SetNillableConnNum(v *int64) *MonitorSyste
 	return _c
 }
 
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (_c *MonitorSystemConnNumCreate) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumCreate {
+	_c.mutation.SetConnNumDailyDelta(v)
+	return _c
+}
+
+// SetNillableConnNumDailyDelta sets the "conn_num_daily_delta" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableConnNumDailyDelta(v *int64) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetConnNumDailyDelta(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *MonitorSystemConnNumCreate) SetID(v uint64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetID(v)
@@ -153,6 +167,10 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 		v := monitorsystemconnnum.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
+		v := monitorsystemconnnum.DefaultConnNumDailyDelta
+		_c.mutation.SetConnNumDailyDelta(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -164,6 +182,9 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 		if err := monitorsystemconnnum.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
+		return &ValidationError{Name: "conn_num_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num_daily_delta"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemconnnum.IDValidator(v); err != nil {
@@ -225,6 +246,10 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 	if value, ok := _c.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 		_node.ConnNum = value
+	}
+	if value, ok := _c.mutation.ConnNumDailyDelta(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
+		_node.ConnNumDailyDelta = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -355,6 +380,24 @@ func (u *MonitorSystemConnNumUpsert) ClearConnNum() *MonitorSystemConnNumUpsert 
 	return u
 }
 
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (u *MonitorSystemConnNumUpsert) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldConnNumDailyDelta, v)
+	return u
+}
+
+// UpdateConnNumDailyDelta sets the "conn_num_daily_delta" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsert) UpdateConnNumDailyDelta() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldConnNumDailyDelta)
+	return u
+}
+
+// AddConnNumDailyDelta adds v to the "conn_num_daily_delta" field.
+func (u *MonitorSystemConnNumUpsert) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsert {
+	u.Add(monitorsystemconnnum.FieldConnNumDailyDelta, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -479,6 +522,27 @@ func (u *MonitorSystemConnNumUpsertOne) UpdateConnNum() *MonitorSystemConnNumUps
 func (u *MonitorSystemConnNumUpsertOne) ClearConnNum() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearConnNum()
+	})
+}
+
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (u *MonitorSystemConnNumUpsertOne) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetConnNumDailyDelta(v)
+	})
+}
+
+// AddConnNumDailyDelta adds v to the "conn_num_daily_delta" field.
+func (u *MonitorSystemConnNumUpsertOne) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.AddConnNumDailyDelta(v)
+	})
+}
+
+// UpdateConnNumDailyDelta sets the "conn_num_daily_delta" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertOne) UpdateConnNumDailyDelta() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateConnNumDailyDelta()
 	})
 }
 
@@ -772,6 +836,27 @@ func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNum() *MonitorSystemConnNumUp
 func (u *MonitorSystemConnNumUpsertBulk) ClearConnNum() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.ClearConnNum()
+	})
+}
+
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (u *MonitorSystemConnNumUpsertBulk) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetConnNumDailyDelta(v)
+	})
+}
+
+// AddConnNumDailyDelta adds v to the "conn_num_daily_delta" field.
+func (u *MonitorSystemConnNumUpsertBulk) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.AddConnNumDailyDelta(v)
+	})
+}
+
+// UpdateConnNumDailyDelta sets the "conn_num_daily_delta" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNumDailyDelta() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateConnNumDailyDelta()
 	})
 }
 

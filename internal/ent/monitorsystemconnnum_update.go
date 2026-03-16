@@ -96,6 +96,27 @@ func (_u *MonitorSystemConnNumUpdate) ClearConnNum() *MonitorSystemConnNumUpdate
 	return _u
 }
 
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (_u *MonitorSystemConnNumUpdate) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdate {
+	_u.mutation.ResetConnNumDailyDelta()
+	_u.mutation.SetConnNumDailyDelta(v)
+	return _u
+}
+
+// SetNillableConnNumDailyDelta sets the "conn_num_daily_delta" field if the given value is not nil.
+func (_u *MonitorSystemConnNumUpdate) SetNillableConnNumDailyDelta(v *int64) *MonitorSystemConnNumUpdate {
+	if v != nil {
+		_u.SetConnNumDailyDelta(*v)
+	}
+	return _u
+}
+
+// AddConnNumDailyDelta adds value to the "conn_num_daily_delta" field.
+func (_u *MonitorSystemConnNumUpdate) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdate {
+	_u.mutation.AddConnNumDailyDelta(v)
+	return _u
+}
+
 // Mutation returns the MonitorSystemConnNumMutation object of the builder.
 func (_u *MonitorSystemConnNumUpdate) Mutation() *MonitorSystemConnNumMutation {
 	return _u.mutation
@@ -193,6 +214,12 @@ func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, e
 	if _u.mutation.ConnNumCleared() {
 		_spec.ClearField(monitorsystemconnnum.FieldConnNum, field.TypeInt64)
 	}
+	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedConnNumDailyDelta(); ok {
+		_spec.AddField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -279,6 +306,27 @@ func (_u *MonitorSystemConnNumUpdateOne) AddConnNum(v int64) *MonitorSystemConnN
 // ClearConnNum clears the value of the "conn_num" field.
 func (_u *MonitorSystemConnNumUpdateOne) ClearConnNum() *MonitorSystemConnNumUpdateOne {
 	_u.mutation.ClearConnNum()
+	return _u
+}
+
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (_u *MonitorSystemConnNumUpdateOne) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdateOne {
+	_u.mutation.ResetConnNumDailyDelta()
+	_u.mutation.SetConnNumDailyDelta(v)
+	return _u
+}
+
+// SetNillableConnNumDailyDelta sets the "conn_num_daily_delta" field if the given value is not nil.
+func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNumDailyDelta(v *int64) *MonitorSystemConnNumUpdateOne {
+	if v != nil {
+		_u.SetConnNumDailyDelta(*v)
+	}
+	return _u
+}
+
+// AddConnNumDailyDelta adds value to the "conn_num_daily_delta" field.
+func (_u *MonitorSystemConnNumUpdateOne) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdateOne {
+	_u.mutation.AddConnNumDailyDelta(v)
 	return _u
 }
 
@@ -408,6 +456,12 @@ func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *Mo
 	}
 	if _u.mutation.ConnNumCleared() {
 		_spec.ClearField(monitorsystemconnnum.FieldConnNum, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedConnNumDailyDelta(); ok {
+		_spec.AddField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorSystemConnNum{config: _u.config}

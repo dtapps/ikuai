@@ -109,30 +109,42 @@ func init() {
 	dnsdnscacheDescHitAPIValue := dnsdnscacheFields[5].Descriptor()
 	// dnsdnscache.DefaultHitAPIValue holds the default value on creation for the hit_api_value field.
 	dnsdnscache.DefaultHitAPIValue = dnsdnscacheDescHitAPIValue.Default.(int64)
+	// dnsdnscacheDescHitDailyDelta is the schema descriptor for hit_daily_delta field.
+	dnsdnscacheDescHitDailyDelta := dnsdnscacheFields[6].Descriptor()
+	// dnsdnscache.DefaultHitDailyDelta holds the default value on creation for the hit_daily_delta field.
+	dnsdnscache.DefaultHitDailyDelta = dnsdnscacheDescHitDailyDelta.Default.(int64)
 	// dnsdnscacheDescMiss is the schema descriptor for miss field.
-	dnsdnscacheDescMiss := dnsdnscacheFields[6].Descriptor()
+	dnsdnscacheDescMiss := dnsdnscacheFields[7].Descriptor()
 	// dnsdnscache.DefaultMiss holds the default value on creation for the miss field.
 	dnsdnscache.DefaultMiss = dnsdnscacheDescMiss.Default.(int64)
 	// dnsdnscacheDescLastMiss is the schema descriptor for last_miss field.
-	dnsdnscacheDescLastMiss := dnsdnscacheFields[7].Descriptor()
+	dnsdnscacheDescLastMiss := dnsdnscacheFields[8].Descriptor()
 	// dnsdnscache.DefaultLastMiss holds the default value on creation for the last_miss field.
 	dnsdnscache.DefaultLastMiss = dnsdnscacheDescLastMiss.Default.(int64)
 	// dnsdnscacheDescMissAPIValue is the schema descriptor for miss_api_value field.
-	dnsdnscacheDescMissAPIValue := dnsdnscacheFields[8].Descriptor()
+	dnsdnscacheDescMissAPIValue := dnsdnscacheFields[9].Descriptor()
 	// dnsdnscache.DefaultMissAPIValue holds the default value on creation for the miss_api_value field.
 	dnsdnscache.DefaultMissAPIValue = dnsdnscacheDescMissAPIValue.Default.(int64)
+	// dnsdnscacheDescMissDailyDelta is the schema descriptor for miss_daily_delta field.
+	dnsdnscacheDescMissDailyDelta := dnsdnscacheFields[10].Descriptor()
+	// dnsdnscache.DefaultMissDailyDelta holds the default value on creation for the miss_daily_delta field.
+	dnsdnscache.DefaultMissDailyDelta = dnsdnscacheDescMissDailyDelta.Default.(int64)
 	// dnsdnscacheDescRequest is the schema descriptor for request field.
-	dnsdnscacheDescRequest := dnsdnscacheFields[9].Descriptor()
+	dnsdnscacheDescRequest := dnsdnscacheFields[11].Descriptor()
 	// dnsdnscache.DefaultRequest holds the default value on creation for the request field.
 	dnsdnscache.DefaultRequest = dnsdnscacheDescRequest.Default.(int64)
 	// dnsdnscacheDescLastRequest is the schema descriptor for last_request field.
-	dnsdnscacheDescLastRequest := dnsdnscacheFields[10].Descriptor()
+	dnsdnscacheDescLastRequest := dnsdnscacheFields[12].Descriptor()
 	// dnsdnscache.DefaultLastRequest holds the default value on creation for the last_request field.
 	dnsdnscache.DefaultLastRequest = dnsdnscacheDescLastRequest.Default.(int64)
 	// dnsdnscacheDescRequestAPIValue is the schema descriptor for request_api_value field.
-	dnsdnscacheDescRequestAPIValue := dnsdnscacheFields[11].Descriptor()
+	dnsdnscacheDescRequestAPIValue := dnsdnscacheFields[13].Descriptor()
 	// dnsdnscache.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
 	dnsdnscache.DefaultRequestAPIValue = dnsdnscacheDescRequestAPIValue.Default.(int64)
+	// dnsdnscacheDescRequestDailyDelta is the schema descriptor for request_daily_delta field.
+	dnsdnscacheDescRequestDailyDelta := dnsdnscacheFields[14].Descriptor()
+	// dnsdnscache.DefaultRequestDailyDelta holds the default value on creation for the request_daily_delta field.
+	dnsdnscache.DefaultRequestDailyDelta = dnsdnscacheDescRequestDailyDelta.Default.(int64)
 	// dnsdnscacheDescID is the schema descriptor for id field.
 	dnsdnscacheDescID := dnsdnscacheFields[0].Descriptor()
 	// dnsdnscache.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -431,6 +443,10 @@ func init() {
 	monitorsystemconnnumDescAccountID := monitorsystemconnnumFields[1].Descriptor()
 	// monitorsystemconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemconnnum.AccountIDValidator = monitorsystemconnnumDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemconnnumDescConnNumDailyDelta is the schema descriptor for conn_num_daily_delta field.
+	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[5].Descriptor()
+	// monitorsystemconnnum.DefaultConnNumDailyDelta holds the default value on creation for the conn_num_daily_delta field.
+	monitorsystemconnnum.DefaultConnNumDailyDelta = monitorsystemconnnumDescConnNumDailyDelta.Default.(int64)
 	// monitorsystemconnnumDescID is the schema descriptor for id field.
 	monitorsystemconnnumDescID := monitorsystemconnnumFields[0].Descriptor()
 	// monitorsystemconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -454,6 +470,10 @@ func init() {
 	monitorsystemonterminalDescAccountID := monitorsystemonterminalFields[1].Descriptor()
 	// monitorsystemonterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemonterminal.AccountIDValidator = monitorsystemonterminalDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemonterminalDescOnTerminalDailyDelta is the schema descriptor for on_terminal_daily_delta field.
+	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[5].Descriptor()
+	// monitorsystemonterminal.DefaultOnTerminalDailyDelta holds the default value on creation for the on_terminal_daily_delta field.
+	monitorsystemonterminal.DefaultOnTerminalDailyDelta = monitorsystemonterminalDescOnTerminalDailyDelta.Default.(int64)
 	// monitorsystemonterminalDescID is the schema descriptor for id field.
 	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
 	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.

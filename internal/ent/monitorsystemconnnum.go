@@ -33,6 +33,8 @@ type MonitorSystemConnNum struct {
 	Date time.Time `json:"date,omitempty"`
 	// 连接数
 	ConnNum int64 `json:"conn_num,omitempty"`
+	// 连接数（日增长量；相比前一天的 conn_num 变化，可为负）
+	ConnNumDailyDelta int64 `json:"conn_num_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the MonitorSystemConnNumQuery when eager-loading is set.
 	Edges        MonitorSystemConnNumEdges `json:"edges"`
@@ -64,7 +66,7 @@ func (*MonitorSystemConnNum) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum:
+		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum, monitorsystemconnnum.FieldConnNumDailyDelta:
 			values[i] = new(sql.NullInt64)
 		case monitorsystemconnnum.FieldCreatedAt, monitorsystemconnnum.FieldUpdatedAt, monitorsystemconnnum.FieldSyncAt, monitorsystemconnnum.FieldDate:
 			values[i] = new(sql.NullTime)
@@ -125,6 +127,12 @@ func (_m *MonitorSystemConnNum) assignValues(columns []string, values []any) err
 			} else if value.Valid {
 				_m.ConnNum = value.Int64
 			}
+		case monitorsystemconnnum.FieldConnNumDailyDelta:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field conn_num_daily_delta", values[i])
+			} else if value.Valid {
+				_m.ConnNumDailyDelta = value.Int64
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -183,6 +191,9 @@ func (_m *MonitorSystemConnNum) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("conn_num=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ConnNum))
+	builder.WriteString(", ")
+	builder.WriteString("conn_num_daily_delta=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnNumDailyDelta))
 	builder.WriteByte(')')
 	return builder.String()
 }

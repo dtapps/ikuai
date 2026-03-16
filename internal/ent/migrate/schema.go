@@ -31,16 +31,19 @@ var (
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "date", Type: field.TypeTime, Comment: "日期"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
 		{Name: "last_hit", Type: field.TypeInt64, Comment: "最新命中缓存", Default: 0},
 		{Name: "hit_api_value", Type: field.TypeInt64, Comment: "命中缓存（API返回值）", Default: 0},
+		{Name: "hit_daily_delta", Type: field.TypeInt64, Comment: "命中缓存（日增长量；相比前一天的 hit 变化，可为负）", Default: 0},
 		{Name: "miss", Type: field.TypeInt64, Comment: "未命中缓存", Default: 0},
 		{Name: "last_miss", Type: field.TypeInt64, Comment: "最新未命中缓存", Default: 0},
 		{Name: "miss_api_value", Type: field.TypeInt64, Comment: "未命中缓存（API返回值）", Default: 0},
+		{Name: "miss_daily_delta", Type: field.TypeInt64, Comment: "未命中缓存（日增长量；相比前一天的 miss 变化，可为负）", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Comment: "请求次数", Default: 0},
 		{Name: "last_request", Type: field.TypeInt64, Comment: "最新请求次数", Default: 0},
 		{Name: "request_api_value", Type: field.TypeInt64, Comment: "请求次数（API返回值）", Default: 0},
+		{Name: "request_daily_delta", Type: field.TypeInt64, Comment: "请求次数（日增长量；相比前一天的 request 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// DNSDNSCacheTable holds the schema information for the "dns_dns_cache" table.
@@ -52,7 +55,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_account_dns_dns_caches",
-				Columns:    []*schema.Column{DNSDNSCacheColumns[13]},
+				Columns:    []*schema.Column{DNSDNSCacheColumns[16]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -232,6 +235,7 @@ var (
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "conn_num", Type: field.TypeInt64, Nullable: true, Comment: "连接数"},
+		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorSystemConnNumTable holds the schema information for the "monitor_system_conn_num" table.
@@ -243,7 +247,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
-				Columns:    []*schema.Column{MonitorSystemConnNumColumns[6]},
+				Columns:    []*schema.Column{MonitorSystemConnNumColumns[7]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -257,6 +261,7 @@ var (
 		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
 		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "on_terminal", Type: field.TypeInt64, Nullable: true, Comment: "在线终端数"},
+		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorSystemOnTerminalTable holds the schema information for the "monitor_system_on_terminal" table.
@@ -268,7 +273,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
-				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[6]},
+				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[7]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -329,7 +334,7 @@ var (
 		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},
 		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "daily_growth", Type: field.TypeInt64, Comment: "日增长量（相比前一天的 query_count 变化，可为负）", Default: 0},
-		{Name: "query_count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量）", Default: 0},
+		{Name: "query_count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 query_count 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.

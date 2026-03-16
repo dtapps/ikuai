@@ -99,6 +99,20 @@ func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminal(v *int64) *Monito
 	return _c
 }
 
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (_c *MonitorSystemOnTerminalCreate) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalCreate {
+	_c.mutation.SetOnTerminalDailyDelta(v)
+	return _c
+}
+
+// SetNillableOnTerminalDailyDelta sets the "on_terminal_daily_delta" field if the given value is not nil.
+func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminalDailyDelta(v *int64) *MonitorSystemOnTerminalCreate {
+	if v != nil {
+		_c.SetOnTerminalDailyDelta(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *MonitorSystemOnTerminalCreate) SetID(v uint64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetID(v)
@@ -153,6 +167,10 @@ func (_c *MonitorSystemOnTerminalCreate) defaults() {
 		v := monitorsystemonterminal.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
+		v := monitorsystemonterminal.DefaultOnTerminalDailyDelta
+		_c.mutation.SetOnTerminalDailyDelta(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -164,6 +182,9 @@ func (_c *MonitorSystemOnTerminalCreate) check() error {
 		if err := monitorsystemonterminal.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemOnTerminal.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
+		return &ValidationError{Name: "on_terminal_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal_daily_delta"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemonterminal.IDValidator(v); err != nil {
@@ -225,6 +246,10 @@ func (_c *MonitorSystemOnTerminalCreate) createSpec() (*MonitorSystemOnTerminal,
 	if value, ok := _c.mutation.OnTerminal(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
 		_node.OnTerminal = value
+	}
+	if value, ok := _c.mutation.OnTerminalDailyDelta(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
+		_node.OnTerminalDailyDelta = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -355,6 +380,24 @@ func (u *MonitorSystemOnTerminalUpsert) ClearOnTerminal() *MonitorSystemOnTermin
 	return u
 }
 
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (u *MonitorSystemOnTerminalUpsert) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsert {
+	u.Set(monitorsystemonterminal.FieldOnTerminalDailyDelta, v)
+	return u
+}
+
+// UpdateOnTerminalDailyDelta sets the "on_terminal_daily_delta" field to the value that was provided on create.
+func (u *MonitorSystemOnTerminalUpsert) UpdateOnTerminalDailyDelta() *MonitorSystemOnTerminalUpsert {
+	u.SetExcluded(monitorsystemonterminal.FieldOnTerminalDailyDelta)
+	return u
+}
+
+// AddOnTerminalDailyDelta adds v to the "on_terminal_daily_delta" field.
+func (u *MonitorSystemOnTerminalUpsert) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsert {
+	u.Add(monitorsystemonterminal.FieldOnTerminalDailyDelta, v)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -479,6 +522,27 @@ func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminal() *MonitorSystemOnTe
 func (u *MonitorSystemOnTerminalUpsertOne) ClearOnTerminal() *MonitorSystemOnTerminalUpsertOne {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.ClearOnTerminal()
+	})
+}
+
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (u *MonitorSystemOnTerminalUpsertOne) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.SetOnTerminalDailyDelta(v)
+	})
+}
+
+// AddOnTerminalDailyDelta adds v to the "on_terminal_daily_delta" field.
+func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.AddOnTerminalDailyDelta(v)
+	})
+}
+
+// UpdateOnTerminalDailyDelta sets the "on_terminal_daily_delta" field to the value that was provided on create.
+func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminalDailyDelta() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.UpdateOnTerminalDailyDelta()
 	})
 }
 
@@ -772,6 +836,27 @@ func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminal() *MonitorSystemOnT
 func (u *MonitorSystemOnTerminalUpsertBulk) ClearOnTerminal() *MonitorSystemOnTerminalUpsertBulk {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.ClearOnTerminal()
+	})
+}
+
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (u *MonitorSystemOnTerminalUpsertBulk) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.SetOnTerminalDailyDelta(v)
+	})
+}
+
+// AddOnTerminalDailyDelta adds v to the "on_terminal_daily_delta" field.
+func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.AddOnTerminalDailyDelta(v)
+	})
+}
+
+// UpdateOnTerminalDailyDelta sets the "on_terminal_daily_delta" field to the value that was provided on create.
+func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminalDailyDelta() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.UpdateOnTerminalDailyDelta()
 	})
 }
 

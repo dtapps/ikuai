@@ -368,6 +368,31 @@ func (q *DnsDnsCacheQuery) OrderByHitAPIValueAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldHitAPIValue))
 }
 
+// OrderByHitDailyDeltaDesc 按字段 hit_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByHitDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByHitDailyDeltaDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldHitDailyDelta))
+}
+
+// OrderByHitDailyDeltaAsc 按字段 hit_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByHitDailyDeltaAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByHitDailyDeltaAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldHitDailyDelta))
+}
+
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -443,6 +468,31 @@ func (q *DnsDnsCacheQuery) OrderByMissAPIValueAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldMissAPIValue))
 }
 
+// OrderByMissDailyDeltaDesc 按字段 miss_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByMissDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByMissDailyDeltaDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldMissDailyDelta))
+}
+
+// OrderByMissDailyDeltaAsc 按字段 miss_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByMissDailyDeltaAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByMissDailyDeltaAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldMissDailyDelta))
+}
+
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -516,6 +566,31 @@ func (q *DnsDnsCacheQuery) OrderByRequestAPIValueDesc() *DnsDnsCacheQuery {
 //	    All(ctx)
 func (q *DnsDnsCacheQuery) OrderByRequestAPIValueAsc() *DnsDnsCacheQuery {
 	return q.Order(Asc(dnsdnscache.FieldRequestAPIValue))
+}
+
+// OrderByRequestDailyDeltaDesc 按字段 request_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByRequestDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByRequestDailyDeltaDesc() *DnsDnsCacheQuery {
+	return q.Order(Desc(dnsdnscache.FieldRequestDailyDelta))
+}
+
+// OrderByRequestDailyDeltaAsc 按字段 request_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.DnsDnsCache.Query().
+//	    OrderByRequestDailyDeltaAsc().
+//	    All(ctx)
+func (q *DnsDnsCacheQuery) OrderByRequestDailyDeltaAsc() *DnsDnsCacheQuery {
+	return q.Order(Asc(dnsdnscache.FieldRequestDailyDelta))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -2443,6 +2518,31 @@ func (q *MonitorSystemConnNumQuery) OrderByConnNumAsc() *MonitorSystemConnNumQue
 	return q.Order(Asc(monitorsystemconnnum.FieldConnNum))
 }
 
+// OrderByConnNumDailyDeltaDesc 按字段 conn_num_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByConnNumDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByConnNumDailyDeltaDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldConnNumDailyDelta))
+}
+
+// OrderByConnNumDailyDeltaAsc 按字段 conn_num_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByConnNumDailyDeltaAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByConnNumDailyDeltaAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldConnNumDailyDelta))
+}
+
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
 // 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2591,6 +2691,31 @@ func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDesc() *MonitorSystemOnT
 //	    All(ctx)
 func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalAsc() *MonitorSystemOnTerminalQuery {
 	return q.Order(Asc(monitorsystemonterminal.FieldOnTerminal))
+}
+
+// OrderByOnTerminalDailyDeltaDesc 按字段 on_terminal_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByOnTerminalDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDailyDeltaDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldOnTerminalDailyDelta))
+}
+
+// OrderByOnTerminalDailyDeltaAsc 按字段 on_terminal_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByOnTerminalDailyDeltaAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDailyDeltaAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldOnTerminalDailyDelta))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
