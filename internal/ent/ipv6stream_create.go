@@ -63,20 +63,6 @@ func (_c *Ipv6StreamCreate) SetInterface(v string) *Ipv6StreamCreate {
 	return _c
 }
 
-// SetConn sets the "conn" field.
-func (_c *Ipv6StreamCreate) SetConn(v int) *Ipv6StreamCreate {
-	_c.mutation.SetConn(v)
-	return _c
-}
-
-// SetNillableConn sets the "conn" field if the given value is not nil.
-func (_c *Ipv6StreamCreate) SetNillableConn(v *int) *Ipv6StreamCreate {
-	if v != nil {
-		_c.SetConn(*v)
-	}
-	return _c
-}
-
 // SetTotalUpload sets the "total_upload" field.
 func (_c *Ipv6StreamCreate) SetTotalUpload(v int64) *Ipv6StreamCreate {
 	_c.mutation.SetTotalUpload(v)
@@ -187,10 +173,6 @@ func (_c *Ipv6StreamCreate) defaults() {
 		v := ipv6stream.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.Conn(); !ok {
-		v := ipv6stream.DefaultConn
-		_c.mutation.SetConn(v)
-	}
 	if _, ok := _c.mutation.TotalUpload(); !ok {
 		v := ipv6stream.DefaultTotalUpload
 		_c.mutation.SetTotalUpload(v)
@@ -232,9 +214,6 @@ func (_c *Ipv6StreamCreate) check() error {
 		if err := ipv6stream.InterfaceValidator(v); err != nil {
 			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "Ipv6Stream.interface": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.Conn(); !ok {
-		return &ValidationError{Name: "conn", err: errors.New(`ent: missing required field "Ipv6Stream.conn"`)}
 	}
 	if _, ok := _c.mutation.TotalUpload(); !ok {
 		return &ValidationError{Name: "total_upload", err: errors.New(`ent: missing required field "Ipv6Stream.total_upload"`)}
@@ -300,10 +279,6 @@ func (_c *Ipv6StreamCreate) createSpec() (*Ipv6Stream, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Interface(); ok {
 		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 		_node.Interface = value
-	}
-	if value, ok := _c.mutation.Conn(); ok {
-		_spec.SetField(ipv6stream.FieldConn, field.TypeInt, value)
-		_node.Conn = value
 	}
 	if value, ok := _c.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
@@ -399,24 +374,6 @@ func (u *Ipv6StreamUpsert) SetInterface(v string) *Ipv6StreamUpsert {
 // UpdateInterface sets the "interface" field to the value that was provided on create.
 func (u *Ipv6StreamUpsert) UpdateInterface() *Ipv6StreamUpsert {
 	u.SetExcluded(ipv6stream.FieldInterface)
-	return u
-}
-
-// SetConn sets the "conn" field.
-func (u *Ipv6StreamUpsert) SetConn(v int) *Ipv6StreamUpsert {
-	u.Set(ipv6stream.FieldConn, v)
-	return u
-}
-
-// UpdateConn sets the "conn" field to the value that was provided on create.
-func (u *Ipv6StreamUpsert) UpdateConn() *Ipv6StreamUpsert {
-	u.SetExcluded(ipv6stream.FieldConn)
-	return u
-}
-
-// AddConn adds v to the "conn" field.
-func (u *Ipv6StreamUpsert) AddConn(v int) *Ipv6StreamUpsert {
-	u.Add(ipv6stream.FieldConn, v)
 	return u
 }
 
@@ -560,27 +517,6 @@ func (u *Ipv6StreamUpsertOne) SetInterface(v string) *Ipv6StreamUpsertOne {
 func (u *Ipv6StreamUpsertOne) UpdateInterface() *Ipv6StreamUpsertOne {
 	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateInterface()
-	})
-}
-
-// SetConn sets the "conn" field.
-func (u *Ipv6StreamUpsertOne) SetConn(v int) *Ipv6StreamUpsertOne {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.SetConn(v)
-	})
-}
-
-// AddConn adds v to the "conn" field.
-func (u *Ipv6StreamUpsertOne) AddConn(v int) *Ipv6StreamUpsertOne {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.AddConn(v)
-	})
-}
-
-// UpdateConn sets the "conn" field to the value that was provided on create.
-func (u *Ipv6StreamUpsertOne) UpdateConn() *Ipv6StreamUpsertOne {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.UpdateConn()
 	})
 }
 
@@ -902,27 +838,6 @@ func (u *Ipv6StreamUpsertBulk) SetInterface(v string) *Ipv6StreamUpsertBulk {
 func (u *Ipv6StreamUpsertBulk) UpdateInterface() *Ipv6StreamUpsertBulk {
 	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateInterface()
-	})
-}
-
-// SetConn sets the "conn" field.
-func (u *Ipv6StreamUpsertBulk) SetConn(v int) *Ipv6StreamUpsertBulk {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.SetConn(v)
-	})
-}
-
-// AddConn adds v to the "conn" field.
-func (u *Ipv6StreamUpsertBulk) AddConn(v int) *Ipv6StreamUpsertBulk {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.AddConn(v)
-	})
-}
-
-// UpdateConn sets the "conn" field to the value that was provided on create.
-func (u *Ipv6StreamUpsertBulk) UpdateConn() *Ipv6StreamUpsertBulk {
-	return u.Update(func(s *Ipv6StreamUpsert) {
-		s.UpdateConn()
 	})
 }
 

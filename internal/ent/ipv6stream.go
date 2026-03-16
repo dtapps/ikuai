@@ -27,8 +27,6 @@ type Ipv6Stream struct {
 	AccountID uint64 `json:"account_id,omitempty"`
 	// 线路
 	Interface string `json:"interface,omitempty"`
-	// 连接数
-	Conn int `json:"conn,omitempty"`
 	// 累计上行
 	TotalUpload int64 `json:"total_upload,omitempty"`
 	// 累计上行（API返回值）
@@ -68,7 +66,7 @@ func (*Ipv6Stream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldConn, ipv6stream.FieldTotalUpload, ipv6stream.FieldTotalUploadAPIValue, ipv6stream.FieldTotalDownload, ipv6stream.FieldTotalDownloadAPIValue:
+		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldTotalUpload, ipv6stream.FieldTotalUploadAPIValue, ipv6stream.FieldTotalDownload, ipv6stream.FieldTotalDownloadAPIValue:
 			values[i] = new(sql.NullInt64)
 		case ipv6stream.FieldInterface:
 			values[i] = new(sql.NullString)
@@ -118,12 +116,6 @@ func (_m *Ipv6Stream) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field interface", values[i])
 			} else if value.Valid {
 				_m.Interface = value.String
-			}
-		case ipv6stream.FieldConn:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field conn", values[i])
-			} else if value.Valid {
-				_m.Conn = int(value.Int64)
 			}
 		case ipv6stream.FieldTotalUpload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -201,9 +193,6 @@ func (_m *Ipv6Stream) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("interface=")
 	builder.WriteString(_m.Interface)
-	builder.WriteString(", ")
-	builder.WriteString("conn=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Conn))
 	builder.WriteString(", ")
 	builder.WriteString("total_upload=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpload))

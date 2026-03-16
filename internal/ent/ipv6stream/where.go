@@ -75,11 +75,6 @@ func Interface(v string) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldInterface, v))
 }
 
-// Conn applies equality check predicate on the "conn" field. It's identical to ConnEQ.
-func Conn(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldEQ(FieldConn, v))
-}
-
 // TotalUpload applies equality check predicate on the "total_upload" field. It's identical to TotalUploadEQ.
 func TotalUpload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUpload, v))
@@ -263,46 +258,6 @@ func InterfaceEqualFold(v string) predicate.Ipv6Stream {
 // InterfaceContainsFold applies the ContainsFold predicate on the "interface" field.
 func InterfaceContainsFold(v string) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldContainsFold(FieldInterface, v))
-}
-
-// ConnEQ applies the EQ predicate on the "conn" field.
-func ConnEQ(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldEQ(FieldConn, v))
-}
-
-// ConnNEQ applies the NEQ predicate on the "conn" field.
-func ConnNEQ(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldNEQ(FieldConn, v))
-}
-
-// ConnIn applies the In predicate on the "conn" field.
-func ConnIn(vs ...int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldIn(FieldConn, vs...))
-}
-
-// ConnNotIn applies the NotIn predicate on the "conn" field.
-func ConnNotIn(vs ...int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldNotIn(FieldConn, vs...))
-}
-
-// ConnGT applies the GT predicate on the "conn" field.
-func ConnGT(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldGT(FieldConn, v))
-}
-
-// ConnGTE applies the GTE predicate on the "conn" field.
-func ConnGTE(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldGTE(FieldConn, v))
-}
-
-// ConnLT applies the LT predicate on the "conn" field.
-func ConnLT(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldLT(FieldConn, v))
-}
-
-// ConnLTE applies the LTE predicate on the "conn" field.
-func ConnLTE(v int) predicate.Ipv6Stream {
-	return predicate.Ipv6Stream(sql.FieldLTE(FieldConn, v))
 }
 
 // TotalUploadEQ applies the EQ predicate on the "total_upload" field.

@@ -29,8 +29,6 @@ type MonitorIfaceIfaceStream struct {
 	Interface string `json:"interface,omitempty"`
 	// IP地址
 	IPAddr string `json:"ip_addr,omitempty"`
-	// 连接数
-	ConnectNum int `json:"connect_num,omitempty"`
 	// 累计上行
 	TotalUp int64 `json:"total_up,omitempty"`
 	// 累计上行（API返回值）
@@ -70,7 +68,7 @@ func (*MonitorIfaceIfaceStream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldConnectNum, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldTotalUpAPIValue, monitorifaceifacestream.FieldTotalDown, monitorifaceifacestream.FieldTotalDownAPIValue:
+		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldTotalUpAPIValue, monitorifaceifacestream.FieldTotalDown, monitorifaceifacestream.FieldTotalDownAPIValue:
 			values[i] = new(sql.NullInt64)
 		case monitorifaceifacestream.FieldInterface, monitorifaceifacestream.FieldIPAddr:
 			values[i] = new(sql.NullString)
@@ -126,12 +124,6 @@ func (_m *MonitorIfaceIfaceStream) assignValues(columns []string, values []any) 
 				return fmt.Errorf("unexpected type %T for field ip_addr", values[i])
 			} else if value.Valid {
 				_m.IPAddr = value.String
-			}
-		case monitorifaceifacestream.FieldConnectNum:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field connect_num", values[i])
-			} else if value.Valid {
-				_m.ConnectNum = int(value.Int64)
 			}
 		case monitorifaceifacestream.FieldTotalUp:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -212,9 +204,6 @@ func (_m *MonitorIfaceIfaceStream) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("ip_addr=")
 	builder.WriteString(_m.IPAddr)
-	builder.WriteString(", ")
-	builder.WriteString("connect_num=")
-	builder.WriteString(fmt.Sprintf("%v", _m.ConnectNum))
 	builder.WriteString(", ")
 	builder.WriteString("total_up=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))

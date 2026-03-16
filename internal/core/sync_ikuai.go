@@ -464,7 +464,7 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 		return err
 	}
 	for _, item := range lineMonitoring.IfaceStream {
-		currConnectNum := cast.ToInt(item.ConnectNum)
+
 		currTotalUp := cast.ToInt64(item.TotalUp)
 		currTotalDown := cast.ToInt64(item.TotalDown)
 
@@ -481,7 +481,6 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
 				SetIPAddr(item.IpAddr).
-				SetConnectNum(currConnectNum).
 				SetTotalUp(currTotalUp).             // 记录永久累计值
 				SetTotalUpAPIValue(currTotalUp).     // 记录原始参考值
 				SetTotalDown(currTotalDown).         // 记录永久累计值
@@ -518,7 +517,6 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 		// 更新
 		err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
 			SetIPAddr(item.IpAddr).
-			SetConnectNum(currConnectNum).
 			SetTotalUp(newTotalUp).              // 更新永久累计值
 			SetTotalUpAPIValue(currTotalUp).     // 更新原始参考值
 			SetTotalDown(newTotalDown).          // 更新永久累计值
@@ -543,7 +541,6 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 	}
 	for _, item := range ipv6LineMonitoring.Data {
 
-		currConn := cast.ToInt(item.Conn)
 		currTotalUpload := cast.ToInt64(item.TotalUpload)
 		currTotalDownload := cast.ToInt64(item.TotalDownload)
 
@@ -559,7 +556,6 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 			err = global.GvaEntDb.Ipv6Stream.Create().
 				SetAccountID(account.ID).
 				SetInterface(item.Interface).
-				SetConn(currConn).
 				SetTotalUpload(currTotalUpload).             // 记录永久累计值
 				SetTotalUploadAPIValue(currTotalUpload).     // 记录原始参考值
 				SetTotalDownload(currTotalDownload).         // 记录永久累计值
@@ -595,7 +591,6 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 
 		// 更新
 		err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
-			SetConn(currConn).
 			SetTotalUpload(newTotalUpload).              // 更新永久累计值
 			SetTotalUploadAPIValue(currTotalUpload).     // 更新原始参考值
 			SetTotalDownload(newTotalDownload).          // 更新永久累计值

@@ -52,11 +52,6 @@ func (Ipv6Stream) Fields() []ent.Field {
 			Comment("线路").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int("conn").
-			Default(0).
-			Comment("连接数").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("total_upload").
 			Default(0).
 			Comment("累计上行").

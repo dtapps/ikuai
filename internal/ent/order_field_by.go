@@ -1244,31 +1244,6 @@ func (q *Ipv6StreamQuery) OrderByInterfaceAsc() *Ipv6StreamQuery {
 	return q.Order(Asc(ipv6stream.FieldInterface))
 }
 
-// OrderByConnDesc 按字段 conn 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Ipv6Stream.Query().
-//	    OrderByConnDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByConnDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldConn))
-}
-
-// OrderByConnAsc 按字段 conn 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Ipv6Stream.Query().
-//	    OrderByConnAsc().
-//	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByConnAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldConn))
-}
-
 // OrderByTotalUploadDesc 按字段 total_upload 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -1867,31 +1842,6 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByIPAddrDesc() *MonitorIfaceIfaceStr
 //	    All(ctx)
 func (q *MonitorIfaceIfaceStreamQuery) OrderByIPAddrAsc() *MonitorIfaceIfaceStreamQuery {
 	return q.Order(Asc(monitorifaceifacestream.FieldIPAddr))
-}
-
-// OrderByConnectNumDesc 按字段 connect_num 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorIfaceIfaceStream.Query().
-//	    OrderByConnectNumDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByConnectNumDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldConnectNum))
-}
-
-// OrderByConnectNumAsc 按字段 connect_num 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorIfaceIfaceStream.Query().
-//	    OrderByConnectNumAsc().
-//	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByConnectNumAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldConnectNum))
 }
 
 // OrderByTotalUpDesc 按字段 total_up 降序排列查询结果。

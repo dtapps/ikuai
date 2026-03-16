@@ -251,24 +251,20 @@ func init() {
 	ipv6streamDescInterface := ipv6streamFields[2].Descriptor()
 	// ipv6stream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	ipv6stream.InterfaceValidator = ipv6streamDescInterface.Validators[0].(func(string) error)
-	// ipv6streamDescConn is the schema descriptor for conn field.
-	ipv6streamDescConn := ipv6streamFields[3].Descriptor()
-	// ipv6stream.DefaultConn holds the default value on creation for the conn field.
-	ipv6stream.DefaultConn = ipv6streamDescConn.Default.(int)
 	// ipv6streamDescTotalUpload is the schema descriptor for total_upload field.
-	ipv6streamDescTotalUpload := ipv6streamFields[4].Descriptor()
+	ipv6streamDescTotalUpload := ipv6streamFields[3].Descriptor()
 	// ipv6stream.DefaultTotalUpload holds the default value on creation for the total_upload field.
 	ipv6stream.DefaultTotalUpload = ipv6streamDescTotalUpload.Default.(int64)
 	// ipv6streamDescTotalUploadAPIValue is the schema descriptor for total_upload_api_value field.
-	ipv6streamDescTotalUploadAPIValue := ipv6streamFields[5].Descriptor()
+	ipv6streamDescTotalUploadAPIValue := ipv6streamFields[4].Descriptor()
 	// ipv6stream.DefaultTotalUploadAPIValue holds the default value on creation for the total_upload_api_value field.
 	ipv6stream.DefaultTotalUploadAPIValue = ipv6streamDescTotalUploadAPIValue.Default.(int64)
 	// ipv6streamDescTotalDownload is the schema descriptor for total_download field.
-	ipv6streamDescTotalDownload := ipv6streamFields[6].Descriptor()
+	ipv6streamDescTotalDownload := ipv6streamFields[5].Descriptor()
 	// ipv6stream.DefaultTotalDownload holds the default value on creation for the total_download field.
 	ipv6stream.DefaultTotalDownload = ipv6streamDescTotalDownload.Default.(int64)
 	// ipv6streamDescTotalDownloadAPIValue is the schema descriptor for total_download_api_value field.
-	ipv6streamDescTotalDownloadAPIValue := ipv6streamFields[7].Descriptor()
+	ipv6streamDescTotalDownloadAPIValue := ipv6streamFields[6].Descriptor()
 	// ipv6stream.DefaultTotalDownloadAPIValue holds the default value on creation for the total_download_api_value field.
 	ipv6stream.DefaultTotalDownloadAPIValue = ipv6streamDescTotalDownloadAPIValue.Default.(int64)
 	// ipv6streamDescID is the schema descriptor for id field.
@@ -345,24 +341,20 @@ func init() {
 	monitorifaceifacestreamDescInterface := monitorifaceifacestreamFields[2].Descriptor()
 	// monitorifaceifacestream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	monitorifaceifacestream.InterfaceValidator = monitorifaceifacestreamDescInterface.Validators[0].(func(string) error)
-	// monitorifaceifacestreamDescConnectNum is the schema descriptor for connect_num field.
-	monitorifaceifacestreamDescConnectNum := monitorifaceifacestreamFields[4].Descriptor()
-	// monitorifaceifacestream.DefaultConnectNum holds the default value on creation for the connect_num field.
-	monitorifaceifacestream.DefaultConnectNum = monitorifaceifacestreamDescConnectNum.Default.(int)
 	// monitorifaceifacestreamDescTotalUp is the schema descriptor for total_up field.
-	monitorifaceifacestreamDescTotalUp := monitorifaceifacestreamFields[5].Descriptor()
+	monitorifaceifacestreamDescTotalUp := monitorifaceifacestreamFields[4].Descriptor()
 	// monitorifaceifacestream.DefaultTotalUp holds the default value on creation for the total_up field.
 	monitorifaceifacestream.DefaultTotalUp = monitorifaceifacestreamDescTotalUp.Default.(int64)
 	// monitorifaceifacestreamDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
-	monitorifaceifacestreamDescTotalUpAPIValue := monitorifaceifacestreamFields[6].Descriptor()
+	monitorifaceifacestreamDescTotalUpAPIValue := monitorifaceifacestreamFields[5].Descriptor()
 	// monitorifaceifacestream.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
 	monitorifaceifacestream.DefaultTotalUpAPIValue = monitorifaceifacestreamDescTotalUpAPIValue.Default.(int64)
 	// monitorifaceifacestreamDescTotalDown is the schema descriptor for total_down field.
-	monitorifaceifacestreamDescTotalDown := monitorifaceifacestreamFields[7].Descriptor()
+	monitorifaceifacestreamDescTotalDown := monitorifaceifacestreamFields[6].Descriptor()
 	// monitorifaceifacestream.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorifaceifacestream.DefaultTotalDown = monitorifaceifacestreamDescTotalDown.Default.(int64)
 	// monitorifaceifacestreamDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
-	monitorifaceifacestreamDescTotalDownAPIValue := monitorifaceifacestreamFields[8].Descriptor()
+	monitorifaceifacestreamDescTotalDownAPIValue := monitorifaceifacestreamFields[7].Descriptor()
 	// monitorifaceifacestream.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
 	monitorifaceifacestream.DefaultTotalDownAPIValue = monitorifaceifacestreamDescTotalDownAPIValue.Default.(int64)
 	// monitorifaceifacestreamDescID is the schema descriptor for id field.

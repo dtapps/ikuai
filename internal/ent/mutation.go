@@ -5268,8 +5268,6 @@ type Ipv6StreamMutation struct {
 	created_at                  *time.Time
 	updated_at                  *time.Time
 	_interface                  *string
-	conn                        *int
-	addconn                     *int
 	total_upload                *int64
 	addtotal_upload             *int64
 	total_upload_api_value      *int64
@@ -5532,62 +5530,6 @@ func (m *Ipv6StreamMutation) OldInterface(ctx context.Context) (v string, err er
 // ResetInterface resets all changes to the "interface" field.
 func (m *Ipv6StreamMutation) ResetInterface() {
 	m._interface = nil
-}
-
-// SetConn sets the "conn" field.
-func (m *Ipv6StreamMutation) SetConn(i int) {
-	m.conn = &i
-	m.addconn = nil
-}
-
-// Conn returns the value of the "conn" field in the mutation.
-func (m *Ipv6StreamMutation) Conn() (r int, exists bool) {
-	v := m.conn
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConn returns the old "conn" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldConn(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConn is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConn requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConn: %w", err)
-	}
-	return oldValue.Conn, nil
-}
-
-// AddConn adds i to the "conn" field.
-func (m *Ipv6StreamMutation) AddConn(i int) {
-	if m.addconn != nil {
-		*m.addconn += i
-	} else {
-		m.addconn = &i
-	}
-}
-
-// AddedConn returns the value that was added to the "conn" field in this mutation.
-func (m *Ipv6StreamMutation) AddedConn() (r int, exists bool) {
-	v := m.addconn
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConn resets all changes to the "conn" field.
-func (m *Ipv6StreamMutation) ResetConn() {
-	m.conn = nil
-	m.addconn = nil
 }
 
 // SetTotalUpload sets the "total_upload" field.
@@ -5875,7 +5817,7 @@ func (m *Ipv6StreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Ipv6StreamMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, ipv6stream.FieldCreatedAt)
 	}
@@ -5887,9 +5829,6 @@ func (m *Ipv6StreamMutation) Fields() []string {
 	}
 	if m._interface != nil {
 		fields = append(fields, ipv6stream.FieldInterface)
-	}
-	if m.conn != nil {
-		fields = append(fields, ipv6stream.FieldConn)
 	}
 	if m.total_upload != nil {
 		fields = append(fields, ipv6stream.FieldTotalUpload)
@@ -5919,8 +5858,6 @@ func (m *Ipv6StreamMutation) Field(name string) (ent.Value, bool) {
 		return m.AccountID()
 	case ipv6stream.FieldInterface:
 		return m.Interface()
-	case ipv6stream.FieldConn:
-		return m.Conn()
 	case ipv6stream.FieldTotalUpload:
 		return m.TotalUpload()
 	case ipv6stream.FieldTotalUploadAPIValue:
@@ -5946,8 +5883,6 @@ func (m *Ipv6StreamMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldAccountID(ctx)
 	case ipv6stream.FieldInterface:
 		return m.OldInterface(ctx)
-	case ipv6stream.FieldConn:
-		return m.OldConn(ctx)
 	case ipv6stream.FieldTotalUpload:
 		return m.OldTotalUpload(ctx)
 	case ipv6stream.FieldTotalUploadAPIValue:
@@ -5993,13 +5928,6 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetInterface(v)
 		return nil
-	case ipv6stream.FieldConn:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConn(v)
-		return nil
 	case ipv6stream.FieldTotalUpload:
 		v, ok := value.(int64)
 		if !ok {
@@ -6036,9 +5964,6 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Ipv6StreamMutation) AddedFields() []string {
 	var fields []string
-	if m.addconn != nil {
-		fields = append(fields, ipv6stream.FieldConn)
-	}
 	if m.addtotal_upload != nil {
 		fields = append(fields, ipv6stream.FieldTotalUpload)
 	}
@@ -6059,8 +5984,6 @@ func (m *Ipv6StreamMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case ipv6stream.FieldConn:
-		return m.AddedConn()
 	case ipv6stream.FieldTotalUpload:
 		return m.AddedTotalUpload()
 	case ipv6stream.FieldTotalUploadAPIValue:
@@ -6078,13 +6001,6 @@ func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case ipv6stream.FieldConn:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConn(v)
-		return nil
 	case ipv6stream.FieldTotalUpload:
 		v, ok := value.(int64)
 		if !ok {
@@ -6151,9 +6067,6 @@ func (m *Ipv6StreamMutation) ResetField(name string) error {
 		return nil
 	case ipv6stream.FieldInterface:
 		m.ResetInterface()
-		return nil
-	case ipv6stream.FieldConn:
-		m.ResetConn()
 		return nil
 	case ipv6stream.FieldTotalUpload:
 		m.ResetTotalUpload()
@@ -7691,8 +7604,6 @@ type MonitorIfaceIfaceStreamMutation struct {
 	updated_at              *time.Time
 	_interface              *string
 	ip_addr                 *string
-	connect_num             *int
-	addconnect_num          *int
 	total_up                *int64
 	addtotal_up             *int64
 	total_up_api_value      *int64
@@ -8006,62 +7917,6 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetIPAddr() {
 	delete(m.clearedFields, monitorifaceifacestream.FieldIPAddr)
 }
 
-// SetConnectNum sets the "connect_num" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetConnectNum(i int) {
-	m.connect_num = &i
-	m.addconnect_num = nil
-}
-
-// ConnectNum returns the value of the "connect_num" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) ConnectNum() (r int, exists bool) {
-	v := m.connect_num
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnectNum returns the old "connect_num" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldConnectNum(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnectNum is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnectNum requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnectNum: %w", err)
-	}
-	return oldValue.ConnectNum, nil
-}
-
-// AddConnectNum adds i to the "connect_num" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddConnectNum(i int) {
-	if m.addconnect_num != nil {
-		*m.addconnect_num += i
-	} else {
-		m.addconnect_num = &i
-	}
-}
-
-// AddedConnectNum returns the value that was added to the "connect_num" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedConnectNum() (r int, exists bool) {
-	v := m.addconnect_num
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnectNum resets all changes to the "connect_num" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetConnectNum() {
-	m.connect_num = nil
-	m.addconnect_num = nil
-}
-
 // SetTotalUp sets the "total_up" field.
 func (m *MonitorIfaceIfaceStreamMutation) SetTotalUp(i int64) {
 	m.total_up = &i
@@ -8347,7 +8202,7 @@ func (m *MonitorIfaceIfaceStreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
 	}
@@ -8362,9 +8217,6 @@ func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
 	}
 	if m.ip_addr != nil {
 		fields = append(fields, monitorifaceifacestream.FieldIPAddr)
-	}
-	if m.connect_num != nil {
-		fields = append(fields, monitorifaceifacestream.FieldConnectNum)
 	}
 	if m.total_up != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
@@ -8396,8 +8248,6 @@ func (m *MonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
 		return m.Interface()
 	case monitorifaceifacestream.FieldIPAddr:
 		return m.IPAddr()
-	case monitorifaceifacestream.FieldConnectNum:
-		return m.ConnectNum()
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.TotalUp()
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
@@ -8425,8 +8275,6 @@ func (m *MonitorIfaceIfaceStreamMutation) OldField(ctx context.Context, name str
 		return m.OldInterface(ctx)
 	case monitorifaceifacestream.FieldIPAddr:
 		return m.OldIPAddr(ctx)
-	case monitorifaceifacestream.FieldConnectNum:
-		return m.OldConnectNum(ctx)
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.OldTotalUp(ctx)
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
@@ -8479,13 +8327,6 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 		}
 		m.SetIPAddr(v)
 		return nil
-	case monitorifaceifacestream.FieldConnectNum:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnectNum(v)
-		return nil
 	case monitorifaceifacestream.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
@@ -8522,9 +8363,6 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 // this mutation.
 func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
 	var fields []string
-	if m.addconnect_num != nil {
-		fields = append(fields, monitorifaceifacestream.FieldConnectNum)
-	}
 	if m.addtotal_up != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
 	}
@@ -8545,8 +8383,6 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitorifaceifacestream.FieldConnectNum:
-		return m.AddedConnectNum()
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.AddedTotalUp()
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
@@ -8564,13 +8400,6 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bo
 // type.
 func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitorifaceifacestream.FieldConnectNum:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnectNum(v)
-		return nil
 	case monitorifaceifacestream.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
@@ -8649,9 +8478,6 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetField(name string) error {
 		return nil
 	case monitorifaceifacestream.FieldIPAddr:
 		m.ResetIPAddr()
-		return nil
-	case monitorifaceifacestream.FieldConnectNum:
-		m.ResetConnectNum()
 		return nil
 	case monitorifaceifacestream.FieldTotalUp:
 		m.ResetTotalUp()

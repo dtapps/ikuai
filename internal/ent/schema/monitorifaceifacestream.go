@@ -57,11 +57,6 @@ func (MonitorIfaceIfaceStream) Fields() []ent.Field {
 			Comment("IP地址").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int("connect_num").
-			Default(0).
-			Comment("连接数").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("total_up").
 			Default(0).
 			Comment("累计上行").

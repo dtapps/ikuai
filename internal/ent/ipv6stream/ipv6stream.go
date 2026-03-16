@@ -22,8 +22,6 @@ const (
 	FieldAccountID = "account_id"
 	// FieldInterface holds the string denoting the interface field in the database.
 	FieldInterface = "interface"
-	// FieldConn holds the string denoting the conn field in the database.
-	FieldConn = "conn"
 	// FieldTotalUpload holds the string denoting the total_upload field in the database.
 	FieldTotalUpload = "total_upload"
 	// FieldTotalUploadAPIValue holds the string denoting the total_upload_api_value field in the database.
@@ -52,7 +50,6 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldAccountID,
 	FieldInterface,
-	FieldConn,
 	FieldTotalUpload,
 	FieldTotalUploadAPIValue,
 	FieldTotalDownload,
@@ -80,8 +77,6 @@ var (
 	AccountIDValidator func(uint64) error
 	// InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	InterfaceValidator func(string) error
-	// DefaultConn holds the default value on creation for the "conn" field.
-	DefaultConn int
 	// DefaultTotalUpload holds the default value on creation for the "total_upload" field.
 	DefaultTotalUpload int64
 	// DefaultTotalUploadAPIValue holds the default value on creation for the "total_upload_api_value" field.
@@ -120,11 +115,6 @@ func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
 // ByInterface orders the results by the interface field.
 func ByInterface(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInterface, opts...).ToFunc()
-}
-
-// ByConn orders the results by the conn field.
-func ByConn(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConn, opts...).ToFunc()
 }
 
 // ByTotalUpload orders the results by the total_upload field.

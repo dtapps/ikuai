@@ -80,11 +80,6 @@ func IPAddr(v string) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldIPAddr, v))
 }
 
-// ConnectNum applies equality check predicate on the "connect_num" field. It's identical to ConnectNumEQ.
-func ConnectNum(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldConnectNum, v))
-}
-
 // TotalUp applies equality check predicate on the "total_up" field. It's identical to TotalUpEQ.
 func TotalUp(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUp, v))
@@ -343,46 +338,6 @@ func IPAddrEqualFold(v string) predicate.MonitorIfaceIfaceStream {
 // IPAddrContainsFold applies the ContainsFold predicate on the "ip_addr" field.
 func IPAddrContainsFold(v string) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldContainsFold(FieldIPAddr, v))
-}
-
-// ConnectNumEQ applies the EQ predicate on the "connect_num" field.
-func ConnectNumEQ(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldConnectNum, v))
-}
-
-// ConnectNumNEQ applies the NEQ predicate on the "connect_num" field.
-func ConnectNumNEQ(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldConnectNum, v))
-}
-
-// ConnectNumIn applies the In predicate on the "connect_num" field.
-func ConnectNumIn(vs ...int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldConnectNum, vs...))
-}
-
-// ConnectNumNotIn applies the NotIn predicate on the "connect_num" field.
-func ConnectNumNotIn(vs ...int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldConnectNum, vs...))
-}
-
-// ConnectNumGT applies the GT predicate on the "connect_num" field.
-func ConnectNumGT(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldConnectNum, v))
-}
-
-// ConnectNumGTE applies the GTE predicate on the "connect_num" field.
-func ConnectNumGTE(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldConnectNum, v))
-}
-
-// ConnectNumLT applies the LT predicate on the "connect_num" field.
-func ConnectNumLT(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldConnectNum, v))
-}
-
-// ConnectNumLTE applies the LTE predicate on the "connect_num" field.
-func ConnectNumLTE(v int) predicate.MonitorIfaceIfaceStream {
-	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldConnectNum, v))
 }
 
 // TotalUpEQ applies the EQ predicate on the "total_up" field.

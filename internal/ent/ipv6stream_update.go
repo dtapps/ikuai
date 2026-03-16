@@ -42,27 +42,6 @@ func (_u *Ipv6StreamUpdate) SetNillableInterface(v *string) *Ipv6StreamUpdate {
 	return _u
 }
 
-// SetConn sets the "conn" field.
-func (_u *Ipv6StreamUpdate) SetConn(v int) *Ipv6StreamUpdate {
-	_u.mutation.ResetConn()
-	_u.mutation.SetConn(v)
-	return _u
-}
-
-// SetNillableConn sets the "conn" field if the given value is not nil.
-func (_u *Ipv6StreamUpdate) SetNillableConn(v *int) *Ipv6StreamUpdate {
-	if v != nil {
-		_u.SetConn(*v)
-	}
-	return _u
-}
-
-// AddConn adds value to the "conn" field.
-func (_u *Ipv6StreamUpdate) AddConn(v int) *Ipv6StreamUpdate {
-	_u.mutation.AddConn(v)
-	return _u
-}
-
 // SetTotalUpload sets the "total_upload" field.
 func (_u *Ipv6StreamUpdate) SetTotalUpload(v int64) *Ipv6StreamUpdate {
 	_u.mutation.ResetTotalUpload()
@@ -225,12 +204,6 @@ func (_u *Ipv6StreamUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Conn(); ok {
-		_spec.SetField(ipv6stream.FieldConn, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedConn(); ok {
-		_spec.AddField(ipv6stream.FieldConn, field.TypeInt, value)
-	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)
 	}
@@ -288,27 +261,6 @@ func (_u *Ipv6StreamUpdateOne) SetNillableInterface(v *string) *Ipv6StreamUpdate
 	if v != nil {
 		_u.SetInterface(*v)
 	}
-	return _u
-}
-
-// SetConn sets the "conn" field.
-func (_u *Ipv6StreamUpdateOne) SetConn(v int) *Ipv6StreamUpdateOne {
-	_u.mutation.ResetConn()
-	_u.mutation.SetConn(v)
-	return _u
-}
-
-// SetNillableConn sets the "conn" field if the given value is not nil.
-func (_u *Ipv6StreamUpdateOne) SetNillableConn(v *int) *Ipv6StreamUpdateOne {
-	if v != nil {
-		_u.SetConn(*v)
-	}
-	return _u
-}
-
-// AddConn adds value to the "conn" field.
-func (_u *Ipv6StreamUpdateOne) AddConn(v int) *Ipv6StreamUpdateOne {
-	_u.mutation.AddConn(v)
 	return _u
 }
 
@@ -503,12 +455,6 @@ func (_u *Ipv6StreamUpdateOne) sqlSave(ctx context.Context) (_node *Ipv6Stream, 
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(ipv6stream.FieldInterface, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Conn(); ok {
-		_spec.SetField(ipv6stream.FieldConn, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedConn(); ok {
-		_spec.AddField(ipv6stream.FieldConn, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TotalUpload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalUpload, field.TypeInt64, value)

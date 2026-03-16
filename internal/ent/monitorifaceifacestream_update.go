@@ -62,27 +62,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) ClearIPAddr() *MonitorIfaceIfaceStreamU
 	return _u
 }
 
-// SetConnectNum sets the "connect_num" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetConnectNum(v int) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.ResetConnectNum()
-	_u.mutation.SetConnectNum(v)
-	return _u
-}
-
-// SetNillableConnectNum sets the "connect_num" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableConnectNum(v *int) *MonitorIfaceIfaceStreamUpdate {
-	if v != nil {
-		_u.SetConnectNum(*v)
-	}
-	return _u
-}
-
-// AddConnectNum adds value to the "connect_num" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) AddConnectNum(v int) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.AddConnectNum(v)
-	return _u
-}
-
 // SetTotalUp sets the "total_up" field.
 func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalUp(v int64) *MonitorIfaceIfaceStreamUpdate {
 	_u.mutation.ResetTotalUp()
@@ -251,12 +230,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 	if _u.mutation.IPAddrCleared() {
 		_spec.ClearField(monitorifaceifacestream.FieldIPAddr, field.TypeString)
 	}
-	if value, ok := _u.mutation.ConnectNum(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldConnectNum, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedConnectNum(); ok {
-		_spec.AddField(monitorifaceifacestream.FieldConnectNum, field.TypeInt, value)
-	}
 	if value, ok := _u.mutation.TotalUp(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalUp, field.TypeInt64, value)
 	}
@@ -334,27 +307,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableIPAddr(v *string) *Monito
 // ClearIPAddr clears the value of the "ip_addr" field.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) ClearIPAddr() *MonitorIfaceIfaceStreamUpdateOne {
 	_u.mutation.ClearIPAddr()
-	return _u
-}
-
-// SetConnectNum sets the "connect_num" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetConnectNum(v int) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.ResetConnectNum()
-	_u.mutation.SetConnectNum(v)
-	return _u
-}
-
-// SetNillableConnectNum sets the "connect_num" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableConnectNum(v *int) *MonitorIfaceIfaceStreamUpdateOne {
-	if v != nil {
-		_u.SetConnectNum(*v)
-	}
-	return _u
-}
-
-// AddConnectNum adds value to the "connect_num" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) AddConnectNum(v int) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.AddConnectNum(v)
 	return _u
 }
 
@@ -555,12 +507,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if _u.mutation.IPAddrCleared() {
 		_spec.ClearField(monitorifaceifacestream.FieldIPAddr, field.TypeString)
-	}
-	if value, ok := _u.mutation.ConnectNum(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldConnectNum, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedConnectNum(); ok {
-		_spec.AddField(monitorifaceifacestream.FieldConnectNum, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.TotalUp(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalUp, field.TypeInt64, value)

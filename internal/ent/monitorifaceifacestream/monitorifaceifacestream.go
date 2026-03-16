@@ -24,8 +24,6 @@ const (
 	FieldInterface = "interface"
 	// FieldIPAddr holds the string denoting the ip_addr field in the database.
 	FieldIPAddr = "ip_addr"
-	// FieldConnectNum holds the string denoting the connect_num field in the database.
-	FieldConnectNum = "connect_num"
 	// FieldTotalUp holds the string denoting the total_up field in the database.
 	FieldTotalUp = "total_up"
 	// FieldTotalUpAPIValue holds the string denoting the total_up_api_value field in the database.
@@ -55,7 +53,6 @@ var Columns = []string{
 	FieldAccountID,
 	FieldInterface,
 	FieldIPAddr,
-	FieldConnectNum,
 	FieldTotalUp,
 	FieldTotalUpAPIValue,
 	FieldTotalDown,
@@ -83,8 +80,6 @@ var (
 	AccountIDValidator func(uint64) error
 	// InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
 	InterfaceValidator func(string) error
-	// DefaultConnectNum holds the default value on creation for the "connect_num" field.
-	DefaultConnectNum int
 	// DefaultTotalUp holds the default value on creation for the "total_up" field.
 	DefaultTotalUp int64
 	// DefaultTotalUpAPIValue holds the default value on creation for the "total_up_api_value" field.
@@ -128,11 +123,6 @@ func ByInterface(opts ...sql.OrderTermOption) OrderOption {
 // ByIPAddr orders the results by the ip_addr field.
 func ByIPAddr(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIPAddr, opts...).ToFunc()
-}
-
-// ByConnectNum orders the results by the connect_num field.
-func ByConnectNum(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldConnectNum, opts...).ToFunc()
 }
 
 // ByTotalUp orders the results by the total_up field.

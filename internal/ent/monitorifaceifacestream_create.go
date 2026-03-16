@@ -77,20 +77,6 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetNillableIPAddr(v *string) *MonitorIf
 	return _c
 }
 
-// SetConnectNum sets the "connect_num" field.
-func (_c *MonitorIfaceIfaceStreamCreate) SetConnectNum(v int) *MonitorIfaceIfaceStreamCreate {
-	_c.mutation.SetConnectNum(v)
-	return _c
-}
-
-// SetNillableConnectNum sets the "connect_num" field if the given value is not nil.
-func (_c *MonitorIfaceIfaceStreamCreate) SetNillableConnectNum(v *int) *MonitorIfaceIfaceStreamCreate {
-	if v != nil {
-		_c.SetConnectNum(*v)
-	}
-	return _c
-}
-
 // SetTotalUp sets the "total_up" field.
 func (_c *MonitorIfaceIfaceStreamCreate) SetTotalUp(v int64) *MonitorIfaceIfaceStreamCreate {
 	_c.mutation.SetTotalUp(v)
@@ -201,10 +187,6 @@ func (_c *MonitorIfaceIfaceStreamCreate) defaults() {
 		v := monitorifaceifacestream.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
-	if _, ok := _c.mutation.ConnectNum(); !ok {
-		v := monitorifaceifacestream.DefaultConnectNum
-		_c.mutation.SetConnectNum(v)
-	}
 	if _, ok := _c.mutation.TotalUp(); !ok {
 		v := monitorifaceifacestream.DefaultTotalUp
 		_c.mutation.SetTotalUp(v)
@@ -246,9 +228,6 @@ func (_c *MonitorIfaceIfaceStreamCreate) check() error {
 		if err := monitorifaceifacestream.InterfaceValidator(v); err != nil {
 			return &ValidationError{Name: "interface", err: fmt.Errorf(`ent: validator failed for field "MonitorIfaceIfaceStream.interface": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.ConnectNum(); !ok {
-		return &ValidationError{Name: "connect_num", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.connect_num"`)}
 	}
 	if _, ok := _c.mutation.TotalUp(); !ok {
 		return &ValidationError{Name: "total_up", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_up"`)}
@@ -318,10 +297,6 @@ func (_c *MonitorIfaceIfaceStreamCreate) createSpec() (*MonitorIfaceIfaceStream,
 	if value, ok := _c.mutation.IPAddr(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldIPAddr, field.TypeString, value)
 		_node.IPAddr = value
-	}
-	if value, ok := _c.mutation.ConnectNum(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldConnectNum, field.TypeInt, value)
-		_node.ConnectNum = value
 	}
 	if value, ok := _c.mutation.TotalUp(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalUp, field.TypeInt64, value)
@@ -435,24 +410,6 @@ func (u *MonitorIfaceIfaceStreamUpsert) UpdateIPAddr() *MonitorIfaceIfaceStreamU
 // ClearIPAddr clears the value of the "ip_addr" field.
 func (u *MonitorIfaceIfaceStreamUpsert) ClearIPAddr() *MonitorIfaceIfaceStreamUpsert {
 	u.SetNull(monitorifaceifacestream.FieldIPAddr)
-	return u
-}
-
-// SetConnectNum sets the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsert) SetConnectNum(v int) *MonitorIfaceIfaceStreamUpsert {
-	u.Set(monitorifaceifacestream.FieldConnectNum, v)
-	return u
-}
-
-// UpdateConnectNum sets the "connect_num" field to the value that was provided on create.
-func (u *MonitorIfaceIfaceStreamUpsert) UpdateConnectNum() *MonitorIfaceIfaceStreamUpsert {
-	u.SetExcluded(monitorifaceifacestream.FieldConnectNum)
-	return u
-}
-
-// AddConnectNum adds v to the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsert) AddConnectNum(v int) *MonitorIfaceIfaceStreamUpsert {
-	u.Add(monitorifaceifacestream.FieldConnectNum, v)
 	return u
 }
 
@@ -617,27 +574,6 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateIPAddr() *MonitorIfaceIfaceStre
 func (u *MonitorIfaceIfaceStreamUpsertOne) ClearIPAddr() *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.ClearIPAddr()
-	})
-}
-
-// SetConnectNum sets the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsertOne) SetConnectNum(v int) *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.SetConnectNum(v)
-	})
-}
-
-// AddConnectNum adds v to the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsertOne) AddConnectNum(v int) *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.AddConnectNum(v)
-	})
-}
-
-// UpdateConnectNum sets the "connect_num" field to the value that was provided on create.
-func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateConnectNum() *MonitorIfaceIfaceStreamUpsertOne {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.UpdateConnectNum()
 	})
 }
 
@@ -980,27 +916,6 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateIPAddr() *MonitorIfaceIfaceStr
 func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearIPAddr() *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.ClearIPAddr()
-	})
-}
-
-// SetConnectNum sets the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) SetConnectNum(v int) *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.SetConnectNum(v)
-	})
-}
-
-// AddConnectNum adds v to the "connect_num" field.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) AddConnectNum(v int) *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.AddConnectNum(v)
-	})
-}
-
-// UpdateConnectNum sets the "connect_num" field to the value that was provided on create.
-func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateConnectNum() *MonitorIfaceIfaceStreamUpsertBulk {
-	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
-		s.UpdateConnectNum()
 	})
 }
 

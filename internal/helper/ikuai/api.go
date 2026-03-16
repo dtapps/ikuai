@@ -92,7 +92,7 @@ func (c *IKuaiClient) GetURLBrowseRecord(ctx context.Context) (result *APIRespon
 		"audit_url_log",
 		map[string]any{
 			"TYPE":  "data",
-			"limit": "0,500",
+			"limit": "0,1000",
 		},
 	)
 	if err != nil {
@@ -112,7 +112,7 @@ func (c *IKuaiClient) GetIMRecord(ctx context.Context) (result *APIResponse, err
 			"ORDER":    "desc",
 			"ORDER_BY": "date_time",
 			"TYPE":     "total,data",
-			"limit":    "0,500",
+			"limit":    "0,1000",
 		},
 	)
 	if err != nil {
@@ -132,7 +132,7 @@ func (c *IKuaiClient) GetTerminalOnlineRecord(ctx context.Context) (result *APIR
 			"ORDER":    "desc",
 			"ORDER_BY": "timestamp",
 			"TYPE":     "total,data",
-			"limit":    "0,500",
+			"limit":    "0,1000",
 		},
 	)
 	if err != nil {
@@ -217,9 +217,62 @@ func (c *IKuaiClient) GetLoadMonitoringRateStat(ctx context.Context, datetype st
 	return result, nil
 }
 
+type TerminalMonitoring struct {
+	Data []struct {
+		AcGid        int64  `json:"ac_gid"`
+		Apmac        string `json:"apmac"`
+		Apname       string `json:"apname"`
+		AuthType     int64  `json:"auth_type"`
+		Bssid        string `json:"bssid"`
+		Channel      string `json:"channel"`
+		ClientModel  string `json:"client_model"`
+		ClientType   string `json:"client_type"`
+		ClientTypeID int64  `json:"client_typeid"`
+		ClientVendor string `json:"client_vendor"`
+		Comment      string `json:"comment"`
+		ConnectNum   int64  `json:"connect_num"`
+		DeviceIcon   string `json:"device_icon"`
+		DeviceType   string `json:"device_type"`
+		Download     int64  `json:"download"`
+		Downrate     string `json:"downrate"`
+		DtalkName    string `json:"dtalk_name"`
+		Enc          string `json:"enc"`
+		Frequencies  string `json:"frequencies"`
+		Hostname     string `json:"hostname"`
+		ID           int64  `json:"id"`
+		Interface    string `json:"interface"`
+		IPAddr       string `json:"ip_addr"`
+		IPAddrInt    int64  `json:"ip_addr_int"`
+		IPv4GNames   string `json:"ipv4_gnames"`
+		IPv6GNames   string `json:"ipv6_gnames"`
+		LinkAddr     string `json:"link_addr"`
+		Mac          string `json:"mac"`
+		MacGNames    string `json:"mac_gnames"`
+		PppType      string `json:"ppp_type"`
+		Reject       int64  `json:"reject"`
+		Signal       int64  `json:"signal"`
+		Ssid         string `json:"ssid"`
+		StaticStatus int64  `json:"static_status"`
+		Timestamp    int64  `json:"timestamp"`
+		TodayTotal   int64  `json:"today_total"`
+		TotalDown    int64  `json:"total_down"`
+		TotalUp      int64  `json:"total_up"`
+		UplinkAddr   string `json:"uplink_addr"`
+		UplinkDev    string `json:"uplink_dev"`
+		Upload       int64  `json:"upload"`
+		Uprate       string `json:"uprate"`
+		Uptime       string `json:"uptime"`
+		Username     string `json:"username"`
+		VendorIcon   string `json:"vendor_icon"`
+		VlanID       int64  `json:"vlan_id"`
+		WebID        int64  `json:"webid"`
+	} `json:"data"`
+	Total int64 `json:"total"`
+}
+
 // 监控中心 终端监控 IPv4
 // /login#/monitoringCenter/terminalMonitoring
-func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (*TerminalMonitoring, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
@@ -229,18 +282,23 @@ func (c *IKuaiClient) GetTerminalMonitoringIpv4(ctx context.Context) (result *AP
 			"ORDER":    "desc",
 			"ORDER_BY": "today_total",
 			"TYPE":     "data,total",
-			"limit":    "0,500",
+			"limit":    "0,1000",
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &TerminalMonitoring{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 // 监控中心 终端监控 IPv6
 // /login#/monitoringCenter/terminalMonitoring
-func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (result *APIResponse, err error) {
+func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (*TerminalMonitoring, error) {
 	resp, err := c.ActionCall(
 		ctx,
 		"show",
@@ -249,13 +307,18 @@ func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (result *AP
 			"ORDER":    "desc",
 			"ORDER_BY": "today_total",
 			"TYPE":     "data,total",
-			"limit":    "0,500",
+			"limit":    "0,1000",
 		},
 	)
 	if err != nil {
 		return nil, err
 	}
-	return resp, nil
+	result := &TerminalMonitoring{}
+	err = resp.UnmarshalResults(result)
+	if err != nil {
+		return nil, err
+	}
+	return result, nil
 }
 
 type IPv6LineMonitoring struct {

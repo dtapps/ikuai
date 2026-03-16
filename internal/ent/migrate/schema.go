@@ -127,7 +127,6 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
-		{Name: "conn", Type: field.TypeInt, Comment: "连接数", Default: 0},
 		{Name: "total_upload", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_upload_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
 		{Name: "total_download", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
@@ -143,7 +142,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ipv6_stream_account_ipv6_streams",
-				Columns:    []*schema.Column{Ipv6StreamColumns[9]},
+				Columns:    []*schema.Column{Ipv6StreamColumns[8]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -190,7 +189,6 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
-		{Name: "connect_num", Type: field.TypeInt, Comment: "连接数", Default: 0},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
@@ -206,7 +204,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_iface_iface_stream_account_monitor_iface_iface_streams",
-				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[10]},
+				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
