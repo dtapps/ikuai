@@ -225,6 +225,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCache 成功",
+				slog.Any("dnsDnsCache", dnsDnsCache),
+			)
 		}
 	}
 
@@ -259,6 +262,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 DnsDnsCacheTotal 成功",
+				slog.Any("dnsDnsCacheTotal", dnsDnsCacheTotal),
+			)
 		}
 	}
 
@@ -281,6 +287,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 HomepageWanStat 成功",
+				slog.Any("homepageWanStat", homepageWanStat),
+			)
 		}
 	}
 
@@ -309,6 +318,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 Ipv6Stream 成功",
+				slog.Any("ipv6Stream", ipv6Stream),
+			)
 		}
 	}
 
@@ -343,6 +355,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorAppFlowProto3List 成功",
+				slog.Any("monitorAppFlowProto3List", monitorAppFlowProto3List),
+			)
 		}
 	}
 
@@ -371,6 +386,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorIfaceIfaceStream 成功",
+				slog.Any("monitorIfaceIfaceStream", monitorIfaceIfaceStream),
+			)
 		}
 	}
 
@@ -393,6 +411,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemConnNum 成功",
+				slog.Any("monitorSystemConnNum", monitorSystemConnNum),
+			)
 		}
 	}
 
@@ -415,6 +436,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 MonitorSystemOnTerminal 成功",
+				slog.Any("monitorSystemOnTerminal", monitorSystemOnTerminal),
+			)
 		}
 	}
 
@@ -437,6 +461,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsClientTop 成功",
+				slog.Any("smartDnsClientTop", smartDnsClientTop),
+			)
 		}
 	}
 
@@ -465,6 +492,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDnsQuery 成功",
+				slog.Any("smartDnsDnsQuery", smartDnsDnsQuery),
+			)
 		}
 	}
 
@@ -487,6 +517,9 @@ func MigrateOldData(ctx context.Context, logger *slog.Logger) {
 		}
 		if isUpdate {
 			update.ExecX(ctx)
+			logger.InfoContext(ctx, "[迁移旧数据] 迁移 SmartDnsDomainTop 成功",
+				slog.Any("smartDnsDomainTop", smartDnsDomainTop),
+			)
 		}
 	}
 }
