@@ -63,6 +63,14 @@ func (_c *SmartDnsDnsQueryCreate) SetDate(v time.Time) *SmartDnsDnsQueryCreate {
 	return _c
 }
 
+// SetNillableDate sets the "date" field if the given value is not nil.
+func (_c *SmartDnsDnsQueryCreate) SetNillableDate(v *time.Time) *SmartDnsDnsQueryCreate {
+	if v != nil {
+		_c.SetDate(*v)
+	}
+	return _c
+}
+
 // SetQueryCount sets the "query_count" field.
 func (_c *SmartDnsDnsQueryCreate) SetQueryCount(v int64) *SmartDnsDnsQueryCreate {
 	_c.mutation.SetQueryCount(v)
@@ -77,20 +85,6 @@ func (_c *SmartDnsDnsQueryCreate) SetNillableQueryCount(v *int64) *SmartDnsDnsQu
 	return _c
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (_c *SmartDnsDnsQueryCreate) SetLastQueryCount(v int64) *SmartDnsDnsQueryCreate {
-	_c.mutation.SetLastQueryCount(v)
-	return _c
-}
-
-// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
-func (_c *SmartDnsDnsQueryCreate) SetNillableLastQueryCount(v *int64) *SmartDnsDnsQueryCreate {
-	if v != nil {
-		_c.SetLastQueryCount(*v)
-	}
-	return _c
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (_c *SmartDnsDnsQueryCreate) SetQueryCountAPIValue(v int64) *SmartDnsDnsQueryCreate {
 	_c.mutation.SetQueryCountAPIValue(v)
@@ -101,20 +95,6 @@ func (_c *SmartDnsDnsQueryCreate) SetQueryCountAPIValue(v int64) *SmartDnsDnsQue
 func (_c *SmartDnsDnsQueryCreate) SetNillableQueryCountAPIValue(v *int64) *SmartDnsDnsQueryCreate {
 	if v != nil {
 		_c.SetQueryCountAPIValue(*v)
-	}
-	return _c
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (_c *SmartDnsDnsQueryCreate) SetDailyGrowth(v int64) *SmartDnsDnsQueryCreate {
-	_c.mutation.SetDailyGrowth(v)
-	return _c
-}
-
-// SetNillableDailyGrowth sets the "daily_growth" field if the given value is not nil.
-func (_c *SmartDnsDnsQueryCreate) SetNillableDailyGrowth(v *int64) *SmartDnsDnsQueryCreate {
-	if v != nil {
-		_c.SetDailyGrowth(*v)
 	}
 	return _c
 }
@@ -187,21 +167,17 @@ func (_c *SmartDnsDnsQueryCreate) defaults() {
 		v := smartdnsdnsquery.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Date(); !ok {
+		v := smartdnsdnsquery.DefaultDate()
+		_c.mutation.SetDate(v)
+	}
 	if _, ok := _c.mutation.QueryCount(); !ok {
 		v := smartdnsdnsquery.DefaultQueryCount
 		_c.mutation.SetQueryCount(v)
 	}
-	if _, ok := _c.mutation.LastQueryCount(); !ok {
-		v := smartdnsdnsquery.DefaultLastQueryCount
-		_c.mutation.SetLastQueryCount(v)
-	}
 	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
 		v := smartdnsdnsquery.DefaultQueryCountAPIValue
 		_c.mutation.SetQueryCountAPIValue(v)
-	}
-	if _, ok := _c.mutation.DailyGrowth(); !ok {
-		v := smartdnsdnsquery.DefaultDailyGrowth
-		_c.mutation.SetDailyGrowth(v)
 	}
 	if _, ok := _c.mutation.QueryCountDailyDelta(); !ok {
 		v := smartdnsdnsquery.DefaultQueryCountDailyDelta
@@ -211,6 +187,12 @@ func (_c *SmartDnsDnsQueryCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *SmartDnsDnsQueryCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.account_id"`)}
 	}
@@ -225,14 +207,8 @@ func (_c *SmartDnsDnsQueryCreate) check() error {
 	if _, ok := _c.mutation.QueryCount(); !ok {
 		return &ValidationError{Name: "query_count", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.query_count"`)}
 	}
-	if _, ok := _c.mutation.LastQueryCount(); !ok {
-		return &ValidationError{Name: "last_query_count", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.last_query_count"`)}
-	}
 	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
 		return &ValidationError{Name: "query_count_api_value", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.query_count_api_value"`)}
-	}
-	if _, ok := _c.mutation.DailyGrowth(); !ok {
-		return &ValidationError{Name: "daily_growth", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.daily_growth"`)}
 	}
 	if _, ok := _c.mutation.QueryCountDailyDelta(); !ok {
 		return &ValidationError{Name: "query_count_daily_delta", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.query_count_daily_delta"`)}
@@ -294,17 +270,9 @@ func (_c *SmartDnsDnsQueryCreate) createSpec() (*SmartDnsDnsQuery, *sqlgraph.Cre
 		_spec.SetField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64, value)
 		_node.QueryCount = value
 	}
-	if value, ok := _c.mutation.LastQueryCount(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldLastQueryCount, field.TypeInt64, value)
-		_node.LastQueryCount = value
-	}
 	if value, ok := _c.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountAPIValue, field.TypeInt64, value)
 		_node.QueryCountAPIValue = value
-	}
-	if value, ok := _c.mutation.DailyGrowth(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
-		_node.DailyGrowth = value
 	}
 	if value, ok := _c.mutation.QueryCountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountDailyDelta, field.TypeInt64, value)
@@ -409,24 +377,6 @@ func (u *SmartDnsDnsQueryUpsert) AddQueryCount(v int64) *SmartDnsDnsQueryUpsert 
 	return u
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (u *SmartDnsDnsQueryUpsert) SetLastQueryCount(v int64) *SmartDnsDnsQueryUpsert {
-	u.Set(smartdnsdnsquery.FieldLastQueryCount, v)
-	return u
-}
-
-// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsert) UpdateLastQueryCount() *SmartDnsDnsQueryUpsert {
-	u.SetExcluded(smartdnsdnsquery.FieldLastQueryCount)
-	return u
-}
-
-// AddLastQueryCount adds v to the "last_query_count" field.
-func (u *SmartDnsDnsQueryUpsert) AddLastQueryCount(v int64) *SmartDnsDnsQueryUpsert {
-	u.Add(smartdnsdnsquery.FieldLastQueryCount, v)
-	return u
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (u *SmartDnsDnsQueryUpsert) SetQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpsert {
 	u.Set(smartdnsdnsquery.FieldQueryCountAPIValue, v)
@@ -442,24 +392,6 @@ func (u *SmartDnsDnsQueryUpsert) UpdateQueryCountAPIValue() *SmartDnsDnsQueryUps
 // AddQueryCountAPIValue adds v to the "query_count_api_value" field.
 func (u *SmartDnsDnsQueryUpsert) AddQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpsert {
 	u.Add(smartdnsdnsquery.FieldQueryCountAPIValue, v)
-	return u
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (u *SmartDnsDnsQueryUpsert) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpsert {
-	u.Set(smartdnsdnsquery.FieldDailyGrowth, v)
-	return u
-}
-
-// UpdateDailyGrowth sets the "daily_growth" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsert) UpdateDailyGrowth() *SmartDnsDnsQueryUpsert {
-	u.SetExcluded(smartdnsdnsquery.FieldDailyGrowth)
-	return u
-}
-
-// AddDailyGrowth adds v to the "daily_growth" field.
-func (u *SmartDnsDnsQueryUpsert) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpsert {
-	u.Add(smartdnsdnsquery.FieldDailyGrowth, v)
 	return u
 }
 
@@ -573,27 +505,6 @@ func (u *SmartDnsDnsQueryUpsertOne) UpdateQueryCount() *SmartDnsDnsQueryUpsertOn
 	})
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (u *SmartDnsDnsQueryUpsertOne) SetLastQueryCount(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetLastQueryCount(v)
-	})
-}
-
-// AddLastQueryCount adds v to the "last_query_count" field.
-func (u *SmartDnsDnsQueryUpsertOne) AddLastQueryCount(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddLastQueryCount(v)
-	})
-}
-
-// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertOne) UpdateLastQueryCount() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateLastQueryCount()
-	})
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (u *SmartDnsDnsQueryUpsertOne) SetQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpsertOne {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
@@ -612,27 +523,6 @@ func (u *SmartDnsDnsQueryUpsertOne) AddQueryCountAPIValue(v int64) *SmartDnsDnsQ
 func (u *SmartDnsDnsQueryUpsertOne) UpdateQueryCountAPIValue() *SmartDnsDnsQueryUpsertOne {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.UpdateQueryCountAPIValue()
-	})
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (u *SmartDnsDnsQueryUpsertOne) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetDailyGrowth(v)
-	})
-}
-
-// AddDailyGrowth adds v to the "daily_growth" field.
-func (u *SmartDnsDnsQueryUpsertOne) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddDailyGrowth(v)
-	})
-}
-
-// UpdateDailyGrowth sets the "daily_growth" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertOne) UpdateDailyGrowth() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateDailyGrowth()
 	})
 }
 
@@ -915,27 +805,6 @@ func (u *SmartDnsDnsQueryUpsertBulk) UpdateQueryCount() *SmartDnsDnsQueryUpsertB
 	})
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (u *SmartDnsDnsQueryUpsertBulk) SetLastQueryCount(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetLastQueryCount(v)
-	})
-}
-
-// AddLastQueryCount adds v to the "last_query_count" field.
-func (u *SmartDnsDnsQueryUpsertBulk) AddLastQueryCount(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddLastQueryCount(v)
-	})
-}
-
-// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertBulk) UpdateLastQueryCount() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateLastQueryCount()
-	})
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (u *SmartDnsDnsQueryUpsertBulk) SetQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpsertBulk {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
@@ -954,27 +823,6 @@ func (u *SmartDnsDnsQueryUpsertBulk) AddQueryCountAPIValue(v int64) *SmartDnsDns
 func (u *SmartDnsDnsQueryUpsertBulk) UpdateQueryCountAPIValue() *SmartDnsDnsQueryUpsertBulk {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.UpdateQueryCountAPIValue()
-	})
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (u *SmartDnsDnsQueryUpsertBulk) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetDailyGrowth(v)
-	})
-}
-
-// AddDailyGrowth adds v to the "daily_growth" field.
-func (u *SmartDnsDnsQueryUpsertBulk) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddDailyGrowth(v)
-	})
-}
-
-// UpdateDailyGrowth sets the "daily_growth" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertBulk) UpdateDailyGrowth() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateDailyGrowth()
 	})
 }
 

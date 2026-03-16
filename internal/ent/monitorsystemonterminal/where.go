@@ -70,11 +70,6 @@ func AccountID(v uint64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldAccountID, v))
 }
 
-// SyncAt applies equality check predicate on the "sync_at" field. It's identical to SyncAtEQ.
-func SyncAt(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldSyncAt, v))
-}
-
 // Date applies equality check predicate on the "date" field. It's identical to DateEQ.
 func Date(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldDate, v))
@@ -130,16 +125,6 @@ func CreatedAtLTE(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
-func CreatedAtIsNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldCreatedAt))
-}
-
-// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
-func CreatedAtNotNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldCreatedAt))
-}
-
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldUpdatedAt, v))
@@ -180,16 +165,6 @@ func UpdatedAtLTE(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
-func UpdatedAtIsNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldUpdatedAt))
-}
-
-// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
-func UpdatedAtNotNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldUpdatedAt))
-}
-
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
 func AccountIDEQ(v uint64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldAccountID, v))
@@ -208,56 +183,6 @@ func AccountIDIn(vs ...uint64) predicate.MonitorSystemOnTerminal {
 // AccountIDNotIn applies the NotIn predicate on the "account_id" field.
 func AccountIDNotIn(vs ...uint64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldAccountID, vs...))
-}
-
-// SyncAtEQ applies the EQ predicate on the "sync_at" field.
-func SyncAtEQ(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldSyncAt, v))
-}
-
-// SyncAtNEQ applies the NEQ predicate on the "sync_at" field.
-func SyncAtNEQ(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNEQ(FieldSyncAt, v))
-}
-
-// SyncAtIn applies the In predicate on the "sync_at" field.
-func SyncAtIn(vs ...time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIn(FieldSyncAt, vs...))
-}
-
-// SyncAtNotIn applies the NotIn predicate on the "sync_at" field.
-func SyncAtNotIn(vs ...time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldSyncAt, vs...))
-}
-
-// SyncAtGT applies the GT predicate on the "sync_at" field.
-func SyncAtGT(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGT(FieldSyncAt, v))
-}
-
-// SyncAtGTE applies the GTE predicate on the "sync_at" field.
-func SyncAtGTE(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGTE(FieldSyncAt, v))
-}
-
-// SyncAtLT applies the LT predicate on the "sync_at" field.
-func SyncAtLT(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLT(FieldSyncAt, v))
-}
-
-// SyncAtLTE applies the LTE predicate on the "sync_at" field.
-func SyncAtLTE(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldSyncAt, v))
-}
-
-// SyncAtIsNil applies the IsNil predicate on the "sync_at" field.
-func SyncAtIsNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldSyncAt))
-}
-
-// SyncAtNotNil applies the NotNil predicate on the "sync_at" field.
-func SyncAtNotNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldSyncAt))
 }
 
 // DateEQ applies the EQ predicate on the "date" field.
@@ -298,16 +223,6 @@ func DateLT(v time.Time) predicate.MonitorSystemOnTerminal {
 // DateLTE applies the LTE predicate on the "date" field.
 func DateLTE(v time.Time) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldDate, v))
-}
-
-// DateIsNil applies the IsNil predicate on the "date" field.
-func DateIsNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldDate))
-}
-
-// DateNotNil applies the NotNil predicate on the "date" field.
-func DateNotNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldDate))
 }
 
 // OnTerminalEQ applies the EQ predicate on the "on_terminal" field.

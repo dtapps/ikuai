@@ -24,12 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldQueryCount holds the string denoting the query_count field in the database.
 	FieldQueryCount = "query_count"
-	// FieldLastQueryCount holds the string denoting the last_query_count field in the database.
-	FieldLastQueryCount = "last_query_count"
 	// FieldQueryCountAPIValue holds the string denoting the query_count_api_value field in the database.
 	FieldQueryCountAPIValue = "query_count_api_value"
-	// FieldDailyGrowth holds the string denoting the daily_growth field in the database.
-	FieldDailyGrowth = "daily_growth"
 	// FieldQueryCountDailyDelta holds the string denoting the query_count_daily_delta field in the database.
 	FieldQueryCountDailyDelta = "query_count_daily_delta"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -64,11 +60,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldLastQueryCount, FieldDailyGrowth} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -81,14 +72,12 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultDate holds the default value on creation for the "date" field.
+	DefaultDate func() time.Time
 	// DefaultQueryCount holds the default value on creation for the "query_count" field.
 	DefaultQueryCount int64
-	// DefaultLastQueryCount holds the default value on creation for the "last_query_count" field.
-	DefaultLastQueryCount int64
 	// DefaultQueryCountAPIValue holds the default value on creation for the "query_count_api_value" field.
 	DefaultQueryCountAPIValue int64
-	// DefaultDailyGrowth holds the default value on creation for the "daily_growth" field.
-	DefaultDailyGrowth int64
 	// DefaultQueryCountDailyDelta holds the default value on creation for the "query_count_daily_delta" field.
 	DefaultQueryCountDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -128,19 +117,9 @@ func ByQueryCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldQueryCount, opts...).ToFunc()
 }
 
-// ByLastQueryCount orders the results by the last_query_count field.
-func ByLastQueryCount(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastQueryCount, opts...).ToFunc()
-}
-
 // ByQueryCountAPIValue orders the results by the query_count_api_value field.
 func ByQueryCountAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldQueryCountAPIValue, opts...).ToFunc()
-}
-
-// ByDailyGrowth orders the results by the daily_growth field.
-func ByDailyGrowth(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDailyGrowth, opts...).ToFunc()
 }
 
 // ByQueryCountDailyDelta orders the results by the query_count_daily_delta field.

@@ -64,27 +64,6 @@ func (_u *SmartDnsDnsQueryUpdate) AddQueryCount(v int64) *SmartDnsDnsQueryUpdate
 	return _u
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (_u *SmartDnsDnsQueryUpdate) SetLastQueryCount(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.ResetLastQueryCount()
-	_u.mutation.SetLastQueryCount(v)
-	return _u
-}
-
-// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdate) SetNillableLastQueryCount(v *int64) *SmartDnsDnsQueryUpdate {
-	if v != nil {
-		_u.SetLastQueryCount(*v)
-	}
-	return _u
-}
-
-// AddLastQueryCount adds value to the "last_query_count" field.
-func (_u *SmartDnsDnsQueryUpdate) AddLastQueryCount(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.AddLastQueryCount(v)
-	return _u
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (_u *SmartDnsDnsQueryUpdate) SetQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpdate {
 	_u.mutation.ResetQueryCountAPIValue()
@@ -103,27 +82,6 @@ func (_u *SmartDnsDnsQueryUpdate) SetNillableQueryCountAPIValue(v *int64) *Smart
 // AddQueryCountAPIValue adds value to the "query_count_api_value" field.
 func (_u *SmartDnsDnsQueryUpdate) AddQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpdate {
 	_u.mutation.AddQueryCountAPIValue(v)
-	return _u
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (_u *SmartDnsDnsQueryUpdate) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.ResetDailyGrowth()
-	_u.mutation.SetDailyGrowth(v)
-	return _u
-}
-
-// SetNillableDailyGrowth sets the "daily_growth" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdate) SetNillableDailyGrowth(v *int64) *SmartDnsDnsQueryUpdate {
-	if v != nil {
-		_u.SetDailyGrowth(*v)
-	}
-	return _u
-}
-
-// AddDailyGrowth adds value to the "daily_growth" field.
-func (_u *SmartDnsDnsQueryUpdate) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.AddDailyGrowth(v)
 	return _u
 }
 
@@ -183,7 +141,7 @@ func (_u *SmartDnsDnsQueryUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *SmartDnsDnsQueryUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := smartdnsdnsquery.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -215,14 +173,8 @@ func (_u *SmartDnsDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, err e
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(smartdnsdnsquery.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(smartdnsdnsquery.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldDate, field.TypeTime, value)
@@ -233,23 +185,11 @@ func (_u *SmartDnsDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.AddedQueryCount(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastQueryCount(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldLastQueryCount, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastQueryCount(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldLastQueryCount, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountAPIValue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldQueryCountAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.DailyGrowth(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedDailyGrowth(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.QueryCountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountDailyDelta, field.TypeInt64, value)
@@ -314,27 +254,6 @@ func (_u *SmartDnsDnsQueryUpdateOne) AddQueryCount(v int64) *SmartDnsDnsQueryUpd
 	return _u
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (_u *SmartDnsDnsQueryUpdateOne) SetLastQueryCount(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.ResetLastQueryCount()
-	_u.mutation.SetLastQueryCount(v)
-	return _u
-}
-
-// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdateOne) SetNillableLastQueryCount(v *int64) *SmartDnsDnsQueryUpdateOne {
-	if v != nil {
-		_u.SetLastQueryCount(*v)
-	}
-	return _u
-}
-
-// AddLastQueryCount adds value to the "last_query_count" field.
-func (_u *SmartDnsDnsQueryUpdateOne) AddLastQueryCount(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.AddLastQueryCount(v)
-	return _u
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (_u *SmartDnsDnsQueryUpdateOne) SetQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpdateOne {
 	_u.mutation.ResetQueryCountAPIValue()
@@ -353,27 +272,6 @@ func (_u *SmartDnsDnsQueryUpdateOne) SetNillableQueryCountAPIValue(v *int64) *Sm
 // AddQueryCountAPIValue adds value to the "query_count_api_value" field.
 func (_u *SmartDnsDnsQueryUpdateOne) AddQueryCountAPIValue(v int64) *SmartDnsDnsQueryUpdateOne {
 	_u.mutation.AddQueryCountAPIValue(v)
-	return _u
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (_u *SmartDnsDnsQueryUpdateOne) SetDailyGrowth(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.ResetDailyGrowth()
-	_u.mutation.SetDailyGrowth(v)
-	return _u
-}
-
-// SetNillableDailyGrowth sets the "daily_growth" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdateOne) SetNillableDailyGrowth(v *int64) *SmartDnsDnsQueryUpdateOne {
-	if v != nil {
-		_u.SetDailyGrowth(*v)
-	}
-	return _u
-}
-
-// AddDailyGrowth adds value to the "daily_growth" field.
-func (_u *SmartDnsDnsQueryUpdateOne) AddDailyGrowth(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.AddDailyGrowth(v)
 	return _u
 }
 
@@ -446,7 +344,7 @@ func (_u *SmartDnsDnsQueryUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *SmartDnsDnsQueryUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := smartdnsdnsquery.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -495,14 +393,8 @@ func (_u *SmartDnsDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *SmartD
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(smartdnsdnsquery.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(smartdnsdnsquery.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldDate, field.TypeTime, value)
@@ -513,23 +405,11 @@ func (_u *SmartDnsDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *SmartD
 	if value, ok := _u.mutation.AddedQueryCount(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldQueryCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastQueryCount(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldLastQueryCount, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastQueryCount(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldLastQueryCount, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountAPIValue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldQueryCountAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.DailyGrowth(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedDailyGrowth(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldDailyGrowth, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.QueryCountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountDailyDelta, field.TypeInt64, value)

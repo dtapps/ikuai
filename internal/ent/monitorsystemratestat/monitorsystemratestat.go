@@ -81,6 +81,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultDate holds the default value on creation for the "date" field.
+	DefaultDate func() time.Time
 	// DefaultRxPackages holds the default value on creation for the "rx_packages" field.
 	DefaultRxPackages int64
 	// DefaultTxPackages holds the default value on creation for the "tx_packages" field.

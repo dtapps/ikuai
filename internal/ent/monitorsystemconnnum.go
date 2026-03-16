@@ -25,10 +25,6 @@ type MonitorSystemConnNum struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// 账号序号
 	AccountID uint64 `json:"account_id,omitempty"`
-	// 最近一次同步时间
-	//
-	// Deprecated: 已被 date 替代
-	SyncAt time.Time `json:"sync_at,omitempty"`
 	// 日期
 	Date time.Time `json:"date,omitempty"`
 	// 连接数
@@ -68,7 +64,7 @@ func (*MonitorSystemConnNum) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum, monitorsystemconnnum.FieldConnNumDailyDelta:
 			values[i] = new(sql.NullInt64)
-		case monitorsystemconnnum.FieldCreatedAt, monitorsystemconnnum.FieldUpdatedAt, monitorsystemconnnum.FieldSyncAt, monitorsystemconnnum.FieldDate:
+		case monitorsystemconnnum.FieldCreatedAt, monitorsystemconnnum.FieldUpdatedAt, monitorsystemconnnum.FieldDate:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -108,12 +104,6 @@ func (_m *MonitorSystemConnNum) assignValues(columns []string, values []any) err
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
-			}
-		case monitorsystemconnnum.FieldSyncAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field sync_at", values[i])
-			} else if value.Valid {
-				_m.SyncAt = value.Time
 			}
 		case monitorsystemconnnum.FieldDate:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -182,9 +172,6 @@ func (_m *MonitorSystemConnNum) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))
-	builder.WriteString(", ")
-	builder.WriteString("sync_at=")
-	builder.WriteString(_m.SyncAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("date=")
 	builder.WriteString(_m.Date.Format(time.ANSIC))

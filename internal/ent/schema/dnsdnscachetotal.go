@@ -52,12 +52,6 @@ func (DnsDnsCacheTotal) Fields() []ent.Field {
 			Comment("命中缓存").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_hit").
-			Default(0).
-			Deprecated("已被 hit_api_value 替代").
-			Comment("最新命中缓存").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("hit_api_value").
 			Default(0).
 			Comment("命中缓存（API返回值）").
@@ -68,12 +62,6 @@ func (DnsDnsCacheTotal) Fields() []ent.Field {
 			Comment("未命中缓存").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_miss").
-			Default(0).
-			Deprecated("已被 miss_api_value 替代").
-			Comment("最新未命中缓存").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("miss_api_value").
 			Default(0).
 			Comment("未命中缓存（API返回值）").
@@ -82,12 +70,6 @@ func (DnsDnsCacheTotal) Fields() []ent.Field {
 		field.Int64("request").
 			Default(0).
 			Comment("请求次数").
-			Annotations(entsql.WithComments(true)),
-
-		field.Int64("last_request").
-			Default(0).
-			Deprecated("已被 request_api_value 替代").
-			Comment("最新请求次数").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("request_api_value").

@@ -104,27 +104,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) AddTotalUp(v int64) *MonitorIfaceIfaceS
 	return _u
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetLastRawUp(v int64) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.ResetLastRawUp()
-	_u.mutation.SetLastRawUp(v)
-	return _u
-}
-
-// SetNillableLastRawUp sets the "last_raw_up" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableLastRawUp(v *int64) *MonitorIfaceIfaceStreamUpdate {
-	if v != nil {
-		_u.SetLastRawUp(*v)
-	}
-	return _u
-}
-
-// AddLastRawUp adds value to the "last_raw_up" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) AddLastRawUp(v int64) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.AddLastRawUp(v)
-	return _u
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpdate {
 	_u.mutation.ResetTotalUpAPIValue()
@@ -164,27 +143,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableTotalDown(v *int64) *Monitor
 // AddTotalDown adds value to the "total_down" field.
 func (_u *MonitorIfaceIfaceStreamUpdate) AddTotalDown(v int64) *MonitorIfaceIfaceStreamUpdate {
 	_u.mutation.AddTotalDown(v)
-	return _u
-}
-
-// SetLastRawDown sets the "last_raw_down" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.ResetLastRawDown()
-	_u.mutation.SetLastRawDown(v)
-	return _u
-}
-
-// SetNillableLastRawDown sets the "last_raw_down" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableLastRawDown(v *int64) *MonitorIfaceIfaceStreamUpdate {
-	if v != nil {
-		_u.SetLastRawDown(*v)
-	}
-	return _u
-}
-
-// AddLastRawDown adds value to the "last_raw_down" field.
-func (_u *MonitorIfaceIfaceStreamUpdate) AddLastRawDown(v int64) *MonitorIfaceIfaceStreamUpdate {
-	_u.mutation.AddLastRawDown(v)
 	return _u
 }
 
@@ -244,7 +202,7 @@ func (_u *MonitorIfaceIfaceStreamUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorIfaceIfaceStreamUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := monitorifaceifacestream.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -281,14 +239,8 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(monitorifaceifacestream.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(monitorifaceifacestream.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldInterface, field.TypeString, value)
@@ -311,12 +263,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 	if value, ok := _u.mutation.AddedTotalUp(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalUp, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastRawUp(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldLastRawUp, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawUp(); ok {
-		_spec.AddField(monitorifaceifacestream.FieldLastRawUp, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalUpAPIValue(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
@@ -328,12 +274,6 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 	}
 	if value, ok := _u.mutation.AddedTotalDown(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastRawDown(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldLastRawDown, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawDown(); ok {
-		_spec.AddField(monitorifaceifacestream.FieldLastRawDown, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalDownAPIValue(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDownAPIValue, field.TypeInt64, value)
@@ -439,27 +379,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) AddTotalUp(v int64) *MonitorIfaceIfa
 	return _u
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetLastRawUp(v int64) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.ResetLastRawUp()
-	_u.mutation.SetLastRawUp(v)
-	return _u
-}
-
-// SetNillableLastRawUp sets the "last_raw_up" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableLastRawUp(v *int64) *MonitorIfaceIfaceStreamUpdateOne {
-	if v != nil {
-		_u.SetLastRawUp(*v)
-	}
-	return _u
-}
-
-// AddLastRawUp adds value to the "last_raw_up" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) AddLastRawUp(v int64) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.AddLastRawUp(v)
-	return _u
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) SetTotalUpAPIValue(v int64) *MonitorIfaceIfaceStreamUpdateOne {
 	_u.mutation.ResetTotalUpAPIValue()
@@ -499,27 +418,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableTotalDown(v *int64) *Moni
 // AddTotalDown adds value to the "total_down" field.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) AddTotalDown(v int64) *MonitorIfaceIfaceStreamUpdateOne {
 	_u.mutation.AddTotalDown(v)
-	return _u
-}
-
-// SetLastRawDown sets the "last_raw_down" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetLastRawDown(v int64) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.ResetLastRawDown()
-	_u.mutation.SetLastRawDown(v)
-	return _u
-}
-
-// SetNillableLastRawDown sets the "last_raw_down" field if the given value is not nil.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableLastRawDown(v *int64) *MonitorIfaceIfaceStreamUpdateOne {
-	if v != nil {
-		_u.SetLastRawDown(*v)
-	}
-	return _u
-}
-
-// AddLastRawDown adds value to the "last_raw_down" field.
-func (_u *MonitorIfaceIfaceStreamUpdateOne) AddLastRawDown(v int64) *MonitorIfaceIfaceStreamUpdateOne {
-	_u.mutation.AddLastRawDown(v)
 	return _u
 }
 
@@ -592,7 +490,7 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := monitorifaceifacestream.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -646,14 +544,8 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(monitorifaceifacestream.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(monitorifaceifacestream.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldInterface, field.TypeString, value)
@@ -676,12 +568,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 	if value, ok := _u.mutation.AddedTotalUp(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalUp, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastRawUp(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldLastRawUp, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawUp(); ok {
-		_spec.AddField(monitorifaceifacestream.FieldLastRawUp, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalUpAPIValue(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
@@ -693,12 +579,6 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.AddedTotalDown(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastRawDown(); ok {
-		_spec.SetField(monitorifaceifacestream.FieldLastRawDown, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawDown(); ok {
-		_spec.AddField(monitorifaceifacestream.FieldLastRawDown, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalDownAPIValue(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDownAPIValue, field.TypeInt64, value)

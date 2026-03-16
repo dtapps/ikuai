@@ -264,27 +264,6 @@ func (_u *HomepageWanStatUpdate) AddTotal(v int64) *HomepageWanStatUpdate {
 	return _u
 }
 
-// SetLastRawTotal sets the "last_raw_total" field.
-func (_u *HomepageWanStatUpdate) SetLastRawTotal(v int64) *HomepageWanStatUpdate {
-	_u.mutation.ResetLastRawTotal()
-	_u.mutation.SetLastRawTotal(v)
-	return _u
-}
-
-// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
-func (_u *HomepageWanStatUpdate) SetNillableLastRawTotal(v *int64) *HomepageWanStatUpdate {
-	if v != nil {
-		_u.SetLastRawTotal(*v)
-	}
-	return _u
-}
-
-// AddLastRawTotal adds value to the "last_raw_total" field.
-func (_u *HomepageWanStatUpdate) AddLastRawTotal(v int64) *HomepageWanStatUpdate {
-	_u.mutation.AddLastRawTotal(v)
-	return _u
-}
-
 // SetTotalAPIValue sets the "total_api_value" field.
 func (_u *HomepageWanStatUpdate) SetTotalAPIValue(v int64) *HomepageWanStatUpdate {
 	_u.mutation.ResetTotalAPIValue()
@@ -341,7 +320,7 @@ func (_u *HomepageWanStatUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *HomepageWanStatUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := homepagewanstat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -378,14 +357,8 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(homepagewanstat.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(homepagewanstat.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
@@ -455,12 +428,6 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
 		_spec.AddField(homepagewanstat.FieldTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastRawTotal(); ok {
-		_spec.SetField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
-		_spec.AddField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalAPIValue(); ok {
 		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
@@ -726,27 +693,6 @@ func (_u *HomepageWanStatUpdateOne) AddTotal(v int64) *HomepageWanStatUpdateOne 
 	return _u
 }
 
-// SetLastRawTotal sets the "last_raw_total" field.
-func (_u *HomepageWanStatUpdateOne) SetLastRawTotal(v int64) *HomepageWanStatUpdateOne {
-	_u.mutation.ResetLastRawTotal()
-	_u.mutation.SetLastRawTotal(v)
-	return _u
-}
-
-// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
-func (_u *HomepageWanStatUpdateOne) SetNillableLastRawTotal(v *int64) *HomepageWanStatUpdateOne {
-	if v != nil {
-		_u.SetLastRawTotal(*v)
-	}
-	return _u
-}
-
-// AddLastRawTotal adds value to the "last_raw_total" field.
-func (_u *HomepageWanStatUpdateOne) AddLastRawTotal(v int64) *HomepageWanStatUpdateOne {
-	_u.mutation.AddLastRawTotal(v)
-	return _u
-}
-
 // SetTotalAPIValue sets the "total_api_value" field.
 func (_u *HomepageWanStatUpdateOne) SetTotalAPIValue(v int64) *HomepageWanStatUpdateOne {
 	_u.mutation.ResetTotalAPIValue()
@@ -816,7 +762,7 @@ func (_u *HomepageWanStatUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *HomepageWanStatUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := homepagewanstat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -870,14 +816,8 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(homepagewanstat.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(homepagewanstat.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(homepagewanstat.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(homepagewanstat.FieldInterface, field.TypeString, value)
@@ -947,12 +887,6 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
 		_spec.AddField(homepagewanstat.FieldTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastRawTotal(); ok {
-		_spec.SetField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
-		_spec.AddField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalAPIValue(); ok {
 		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)

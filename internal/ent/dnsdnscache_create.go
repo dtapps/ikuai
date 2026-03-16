@@ -63,6 +63,14 @@ func (_c *DnsDnsCacheCreate) SetDate(v time.Time) *DnsDnsCacheCreate {
 	return _c
 }
 
+// SetNillableDate sets the "date" field if the given value is not nil.
+func (_c *DnsDnsCacheCreate) SetNillableDate(v *time.Time) *DnsDnsCacheCreate {
+	if v != nil {
+		_c.SetDate(*v)
+	}
+	return _c
+}
+
 // SetHit sets the "hit" field.
 func (_c *DnsDnsCacheCreate) SetHit(v int64) *DnsDnsCacheCreate {
 	_c.mutation.SetHit(v)
@@ -73,20 +81,6 @@ func (_c *DnsDnsCacheCreate) SetHit(v int64) *DnsDnsCacheCreate {
 func (_c *DnsDnsCacheCreate) SetNillableHit(v *int64) *DnsDnsCacheCreate {
 	if v != nil {
 		_c.SetHit(*v)
-	}
-	return _c
-}
-
-// SetLastHit sets the "last_hit" field.
-func (_c *DnsDnsCacheCreate) SetLastHit(v int64) *DnsDnsCacheCreate {
-	_c.mutation.SetLastHit(v)
-	return _c
-}
-
-// SetNillableLastHit sets the "last_hit" field if the given value is not nil.
-func (_c *DnsDnsCacheCreate) SetNillableLastHit(v *int64) *DnsDnsCacheCreate {
-	if v != nil {
-		_c.SetLastHit(*v)
 	}
 	return _c
 }
@@ -133,20 +127,6 @@ func (_c *DnsDnsCacheCreate) SetNillableMiss(v *int64) *DnsDnsCacheCreate {
 	return _c
 }
 
-// SetLastMiss sets the "last_miss" field.
-func (_c *DnsDnsCacheCreate) SetLastMiss(v int64) *DnsDnsCacheCreate {
-	_c.mutation.SetLastMiss(v)
-	return _c
-}
-
-// SetNillableLastMiss sets the "last_miss" field if the given value is not nil.
-func (_c *DnsDnsCacheCreate) SetNillableLastMiss(v *int64) *DnsDnsCacheCreate {
-	if v != nil {
-		_c.SetLastMiss(*v)
-	}
-	return _c
-}
-
 // SetMissAPIValue sets the "miss_api_value" field.
 func (_c *DnsDnsCacheCreate) SetMissAPIValue(v int64) *DnsDnsCacheCreate {
 	_c.mutation.SetMissAPIValue(v)
@@ -185,20 +165,6 @@ func (_c *DnsDnsCacheCreate) SetRequest(v int64) *DnsDnsCacheCreate {
 func (_c *DnsDnsCacheCreate) SetNillableRequest(v *int64) *DnsDnsCacheCreate {
 	if v != nil {
 		_c.SetRequest(*v)
-	}
-	return _c
-}
-
-// SetLastRequest sets the "last_request" field.
-func (_c *DnsDnsCacheCreate) SetLastRequest(v int64) *DnsDnsCacheCreate {
-	_c.mutation.SetLastRequest(v)
-	return _c
-}
-
-// SetNillableLastRequest sets the "last_request" field if the given value is not nil.
-func (_c *DnsDnsCacheCreate) SetNillableLastRequest(v *int64) *DnsDnsCacheCreate {
-	if v != nil {
-		_c.SetLastRequest(*v)
 	}
 	return _c
 }
@@ -285,13 +251,13 @@ func (_c *DnsDnsCacheCreate) defaults() {
 		v := dnsdnscache.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Date(); !ok {
+		v := dnsdnscache.DefaultDate()
+		_c.mutation.SetDate(v)
+	}
 	if _, ok := _c.mutation.Hit(); !ok {
 		v := dnsdnscache.DefaultHit
 		_c.mutation.SetHit(v)
-	}
-	if _, ok := _c.mutation.LastHit(); !ok {
-		v := dnsdnscache.DefaultLastHit
-		_c.mutation.SetLastHit(v)
 	}
 	if _, ok := _c.mutation.HitAPIValue(); !ok {
 		v := dnsdnscache.DefaultHitAPIValue
@@ -305,10 +271,6 @@ func (_c *DnsDnsCacheCreate) defaults() {
 		v := dnsdnscache.DefaultMiss
 		_c.mutation.SetMiss(v)
 	}
-	if _, ok := _c.mutation.LastMiss(); !ok {
-		v := dnsdnscache.DefaultLastMiss
-		_c.mutation.SetLastMiss(v)
-	}
 	if _, ok := _c.mutation.MissAPIValue(); !ok {
 		v := dnsdnscache.DefaultMissAPIValue
 		_c.mutation.SetMissAPIValue(v)
@@ -320,10 +282,6 @@ func (_c *DnsDnsCacheCreate) defaults() {
 	if _, ok := _c.mutation.Request(); !ok {
 		v := dnsdnscache.DefaultRequest
 		_c.mutation.SetRequest(v)
-	}
-	if _, ok := _c.mutation.LastRequest(); !ok {
-		v := dnsdnscache.DefaultLastRequest
-		_c.mutation.SetLastRequest(v)
 	}
 	if _, ok := _c.mutation.RequestAPIValue(); !ok {
 		v := dnsdnscache.DefaultRequestAPIValue
@@ -337,6 +295,12 @@ func (_c *DnsDnsCacheCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *DnsDnsCacheCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "DnsDnsCache.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "DnsDnsCache.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "DnsDnsCache.account_id"`)}
 	}
@@ -351,9 +315,6 @@ func (_c *DnsDnsCacheCreate) check() error {
 	if _, ok := _c.mutation.Hit(); !ok {
 		return &ValidationError{Name: "hit", err: errors.New(`ent: missing required field "DnsDnsCache.hit"`)}
 	}
-	if _, ok := _c.mutation.LastHit(); !ok {
-		return &ValidationError{Name: "last_hit", err: errors.New(`ent: missing required field "DnsDnsCache.last_hit"`)}
-	}
 	if _, ok := _c.mutation.HitAPIValue(); !ok {
 		return &ValidationError{Name: "hit_api_value", err: errors.New(`ent: missing required field "DnsDnsCache.hit_api_value"`)}
 	}
@@ -363,9 +324,6 @@ func (_c *DnsDnsCacheCreate) check() error {
 	if _, ok := _c.mutation.Miss(); !ok {
 		return &ValidationError{Name: "miss", err: errors.New(`ent: missing required field "DnsDnsCache.miss"`)}
 	}
-	if _, ok := _c.mutation.LastMiss(); !ok {
-		return &ValidationError{Name: "last_miss", err: errors.New(`ent: missing required field "DnsDnsCache.last_miss"`)}
-	}
 	if _, ok := _c.mutation.MissAPIValue(); !ok {
 		return &ValidationError{Name: "miss_api_value", err: errors.New(`ent: missing required field "DnsDnsCache.miss_api_value"`)}
 	}
@@ -374,9 +332,6 @@ func (_c *DnsDnsCacheCreate) check() error {
 	}
 	if _, ok := _c.mutation.Request(); !ok {
 		return &ValidationError{Name: "request", err: errors.New(`ent: missing required field "DnsDnsCache.request"`)}
-	}
-	if _, ok := _c.mutation.LastRequest(); !ok {
-		return &ValidationError{Name: "last_request", err: errors.New(`ent: missing required field "DnsDnsCache.last_request"`)}
 	}
 	if _, ok := _c.mutation.RequestAPIValue(); !ok {
 		return &ValidationError{Name: "request_api_value", err: errors.New(`ent: missing required field "DnsDnsCache.request_api_value"`)}
@@ -441,10 +396,6 @@ func (_c *DnsDnsCacheCreate) createSpec() (*DnsDnsCache, *sqlgraph.CreateSpec) {
 		_spec.SetField(dnsdnscache.FieldHit, field.TypeInt64, value)
 		_node.Hit = value
 	}
-	if value, ok := _c.mutation.LastHit(); ok {
-		_spec.SetField(dnsdnscache.FieldLastHit, field.TypeInt64, value)
-		_node.LastHit = value
-	}
 	if value, ok := _c.mutation.HitAPIValue(); ok {
 		_spec.SetField(dnsdnscache.FieldHitAPIValue, field.TypeInt64, value)
 		_node.HitAPIValue = value
@@ -457,10 +408,6 @@ func (_c *DnsDnsCacheCreate) createSpec() (*DnsDnsCache, *sqlgraph.CreateSpec) {
 		_spec.SetField(dnsdnscache.FieldMiss, field.TypeInt64, value)
 		_node.Miss = value
 	}
-	if value, ok := _c.mutation.LastMiss(); ok {
-		_spec.SetField(dnsdnscache.FieldLastMiss, field.TypeInt64, value)
-		_node.LastMiss = value
-	}
 	if value, ok := _c.mutation.MissAPIValue(); ok {
 		_spec.SetField(dnsdnscache.FieldMissAPIValue, field.TypeInt64, value)
 		_node.MissAPIValue = value
@@ -472,10 +419,6 @@ func (_c *DnsDnsCacheCreate) createSpec() (*DnsDnsCache, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Request(); ok {
 		_spec.SetField(dnsdnscache.FieldRequest, field.TypeInt64, value)
 		_node.Request = value
-	}
-	if value, ok := _c.mutation.LastRequest(); ok {
-		_spec.SetField(dnsdnscache.FieldLastRequest, field.TypeInt64, value)
-		_node.LastRequest = value
 	}
 	if value, ok := _c.mutation.RequestAPIValue(); ok {
 		_spec.SetField(dnsdnscache.FieldRequestAPIValue, field.TypeInt64, value)
@@ -584,24 +527,6 @@ func (u *DnsDnsCacheUpsert) AddHit(v int64) *DnsDnsCacheUpsert {
 	return u
 }
 
-// SetLastHit sets the "last_hit" field.
-func (u *DnsDnsCacheUpsert) SetLastHit(v int64) *DnsDnsCacheUpsert {
-	u.Set(dnsdnscache.FieldLastHit, v)
-	return u
-}
-
-// UpdateLastHit sets the "last_hit" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsert) UpdateLastHit() *DnsDnsCacheUpsert {
-	u.SetExcluded(dnsdnscache.FieldLastHit)
-	return u
-}
-
-// AddLastHit adds v to the "last_hit" field.
-func (u *DnsDnsCacheUpsert) AddLastHit(v int64) *DnsDnsCacheUpsert {
-	u.Add(dnsdnscache.FieldLastHit, v)
-	return u
-}
-
 // SetHitAPIValue sets the "hit_api_value" field.
 func (u *DnsDnsCacheUpsert) SetHitAPIValue(v int64) *DnsDnsCacheUpsert {
 	u.Set(dnsdnscache.FieldHitAPIValue, v)
@@ -656,24 +581,6 @@ func (u *DnsDnsCacheUpsert) AddMiss(v int64) *DnsDnsCacheUpsert {
 	return u
 }
 
-// SetLastMiss sets the "last_miss" field.
-func (u *DnsDnsCacheUpsert) SetLastMiss(v int64) *DnsDnsCacheUpsert {
-	u.Set(dnsdnscache.FieldLastMiss, v)
-	return u
-}
-
-// UpdateLastMiss sets the "last_miss" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsert) UpdateLastMiss() *DnsDnsCacheUpsert {
-	u.SetExcluded(dnsdnscache.FieldLastMiss)
-	return u
-}
-
-// AddLastMiss adds v to the "last_miss" field.
-func (u *DnsDnsCacheUpsert) AddLastMiss(v int64) *DnsDnsCacheUpsert {
-	u.Add(dnsdnscache.FieldLastMiss, v)
-	return u
-}
-
 // SetMissAPIValue sets the "miss_api_value" field.
 func (u *DnsDnsCacheUpsert) SetMissAPIValue(v int64) *DnsDnsCacheUpsert {
 	u.Set(dnsdnscache.FieldMissAPIValue, v)
@@ -725,24 +632,6 @@ func (u *DnsDnsCacheUpsert) UpdateRequest() *DnsDnsCacheUpsert {
 // AddRequest adds v to the "request" field.
 func (u *DnsDnsCacheUpsert) AddRequest(v int64) *DnsDnsCacheUpsert {
 	u.Add(dnsdnscache.FieldRequest, v)
-	return u
-}
-
-// SetLastRequest sets the "last_request" field.
-func (u *DnsDnsCacheUpsert) SetLastRequest(v int64) *DnsDnsCacheUpsert {
-	u.Set(dnsdnscache.FieldLastRequest, v)
-	return u
-}
-
-// UpdateLastRequest sets the "last_request" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsert) UpdateLastRequest() *DnsDnsCacheUpsert {
-	u.SetExcluded(dnsdnscache.FieldLastRequest)
-	return u
-}
-
-// AddLastRequest adds v to the "last_request" field.
-func (u *DnsDnsCacheUpsert) AddLastRequest(v int64) *DnsDnsCacheUpsert {
-	u.Add(dnsdnscache.FieldLastRequest, v)
 	return u
 }
 
@@ -874,27 +763,6 @@ func (u *DnsDnsCacheUpsertOne) UpdateHit() *DnsDnsCacheUpsertOne {
 	})
 }
 
-// SetLastHit sets the "last_hit" field.
-func (u *DnsDnsCacheUpsertOne) SetLastHit(v int64) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetLastHit(v)
-	})
-}
-
-// AddLastHit adds v to the "last_hit" field.
-func (u *DnsDnsCacheUpsertOne) AddLastHit(v int64) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.AddLastHit(v)
-	})
-}
-
-// UpdateLastHit sets the "last_hit" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertOne) UpdateLastHit() *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateLastHit()
-	})
-}
-
 // SetHitAPIValue sets the "hit_api_value" field.
 func (u *DnsDnsCacheUpsertOne) SetHitAPIValue(v int64) *DnsDnsCacheUpsertOne {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -958,27 +826,6 @@ func (u *DnsDnsCacheUpsertOne) UpdateMiss() *DnsDnsCacheUpsertOne {
 	})
 }
 
-// SetLastMiss sets the "last_miss" field.
-func (u *DnsDnsCacheUpsertOne) SetLastMiss(v int64) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetLastMiss(v)
-	})
-}
-
-// AddLastMiss adds v to the "last_miss" field.
-func (u *DnsDnsCacheUpsertOne) AddLastMiss(v int64) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.AddLastMiss(v)
-	})
-}
-
-// UpdateLastMiss sets the "last_miss" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertOne) UpdateLastMiss() *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateLastMiss()
-	})
-}
-
 // SetMissAPIValue sets the "miss_api_value" field.
 func (u *DnsDnsCacheUpsertOne) SetMissAPIValue(v int64) *DnsDnsCacheUpsertOne {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -1039,27 +886,6 @@ func (u *DnsDnsCacheUpsertOne) AddRequest(v int64) *DnsDnsCacheUpsertOne {
 func (u *DnsDnsCacheUpsertOne) UpdateRequest() *DnsDnsCacheUpsertOne {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
 		s.UpdateRequest()
-	})
-}
-
-// SetLastRequest sets the "last_request" field.
-func (u *DnsDnsCacheUpsertOne) SetLastRequest(v int64) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetLastRequest(v)
-	})
-}
-
-// AddLastRequest adds v to the "last_request" field.
-func (u *DnsDnsCacheUpsertOne) AddLastRequest(v int64) *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.AddLastRequest(v)
-	})
-}
-
-// UpdateLastRequest sets the "last_request" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertOne) UpdateLastRequest() *DnsDnsCacheUpsertOne {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateLastRequest()
 	})
 }
 
@@ -1363,27 +1189,6 @@ func (u *DnsDnsCacheUpsertBulk) UpdateHit() *DnsDnsCacheUpsertBulk {
 	})
 }
 
-// SetLastHit sets the "last_hit" field.
-func (u *DnsDnsCacheUpsertBulk) SetLastHit(v int64) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetLastHit(v)
-	})
-}
-
-// AddLastHit adds v to the "last_hit" field.
-func (u *DnsDnsCacheUpsertBulk) AddLastHit(v int64) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.AddLastHit(v)
-	})
-}
-
-// UpdateLastHit sets the "last_hit" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertBulk) UpdateLastHit() *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateLastHit()
-	})
-}
-
 // SetHitAPIValue sets the "hit_api_value" field.
 func (u *DnsDnsCacheUpsertBulk) SetHitAPIValue(v int64) *DnsDnsCacheUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -1447,27 +1252,6 @@ func (u *DnsDnsCacheUpsertBulk) UpdateMiss() *DnsDnsCacheUpsertBulk {
 	})
 }
 
-// SetLastMiss sets the "last_miss" field.
-func (u *DnsDnsCacheUpsertBulk) SetLastMiss(v int64) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetLastMiss(v)
-	})
-}
-
-// AddLastMiss adds v to the "last_miss" field.
-func (u *DnsDnsCacheUpsertBulk) AddLastMiss(v int64) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.AddLastMiss(v)
-	})
-}
-
-// UpdateLastMiss sets the "last_miss" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertBulk) UpdateLastMiss() *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateLastMiss()
-	})
-}
-
 // SetMissAPIValue sets the "miss_api_value" field.
 func (u *DnsDnsCacheUpsertBulk) SetMissAPIValue(v int64) *DnsDnsCacheUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
@@ -1528,27 +1312,6 @@ func (u *DnsDnsCacheUpsertBulk) AddRequest(v int64) *DnsDnsCacheUpsertBulk {
 func (u *DnsDnsCacheUpsertBulk) UpdateRequest() *DnsDnsCacheUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheUpsert) {
 		s.UpdateRequest()
-	})
-}
-
-// SetLastRequest sets the "last_request" field.
-func (u *DnsDnsCacheUpsertBulk) SetLastRequest(v int64) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.SetLastRequest(v)
-	})
-}
-
-// AddLastRequest adds v to the "last_request" field.
-func (u *DnsDnsCacheUpsertBulk) AddLastRequest(v int64) *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.AddLastRequest(v)
-	})
-}
-
-// UpdateLastRequest sets the "last_request" field to the value that was provided on create.
-func (u *DnsDnsCacheUpsertBulk) UpdateLastRequest() *DnsDnsCacheUpsertBulk {
-	return u.Update(func(s *DnsDnsCacheUpsert) {
-		s.UpdateLastRequest()
 	})
 }
 

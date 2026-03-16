@@ -2,6 +2,7 @@ package schema
 
 import (
 	"ikuai/internal/ent/schema/schemamixin"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -49,7 +50,7 @@ func (MonitorSystemRateStat) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.Time("date").
-			Optional().
+			Default(time.Now).
 			SchemaType(map[string]string{
 				dialect.MySQL:    "date",
 				dialect.Postgres: "date",

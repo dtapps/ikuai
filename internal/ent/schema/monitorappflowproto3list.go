@@ -87,12 +87,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Comment("累计上行").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_raw_up").
-			Default(0).
-			Deprecated("已被 total_up_api_value 替代").
-			Comment("最新上行").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("total_up_api_value").
 			Default(0).
 			Comment("累计上行（API返回值）").
@@ -103,12 +97,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 			Comment("累计下行").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_raw_down").
-			Default(0).
-			Deprecated("已被 total_down_api_value 替代").
-			Comment("最新下行").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("total_down_api_value").
 			Default(0).
 			Comment("累计下行（API返回值）").
@@ -117,12 +105,6 @@ func (MonitorAppFlowProto3List) Fields() []ent.Field {
 		field.Int64("total").
 			Default(0).
 			Comment("累计").
-			Annotations(entsql.WithComments(true)),
-
-		field.Int64("last_raw_total").
-			Default(0).
-			Deprecated("已被 total_api_value 替代").
-			Comment("最新累计").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_api_value").

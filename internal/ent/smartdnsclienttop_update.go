@@ -64,27 +64,6 @@ func (_u *SmartDnsClientTopUpdate) AddQueryCount(v int64) *SmartDnsClientTopUpda
 	return _u
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (_u *SmartDnsClientTopUpdate) SetLastQueryCount(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.ResetLastQueryCount()
-	_u.mutation.SetLastQueryCount(v)
-	return _u
-}
-
-// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdate) SetNillableLastQueryCount(v *int64) *SmartDnsClientTopUpdate {
-	if v != nil {
-		_u.SetLastQueryCount(*v)
-	}
-	return _u
-}
-
-// AddLastQueryCount adds value to the "last_query_count" field.
-func (_u *SmartDnsClientTopUpdate) AddLastQueryCount(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.AddLastQueryCount(v)
-	return _u
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (_u *SmartDnsClientTopUpdate) SetQueryCountAPIValue(v int64) *SmartDnsClientTopUpdate {
 	_u.mutation.ResetQueryCountAPIValue()
@@ -169,7 +148,7 @@ func (_u *SmartDnsClientTopUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *SmartDnsClientTopUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := smartdnsclienttop.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -206,14 +185,8 @@ func (_u *SmartDnsClientTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(smartdnsclienttop.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ClientIP(); ok {
 		_spec.SetField(smartdnsclienttop.FieldClientIP, field.TypeString, value)
@@ -223,12 +196,6 @@ func (_u *SmartDnsClientTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.AddedQueryCount(); ok {
 		_spec.AddField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastQueryCount(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastQueryCount, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastQueryCount(); ok {
-		_spec.AddField(smartdnsclienttop.FieldLastQueryCount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)
@@ -296,27 +263,6 @@ func (_u *SmartDnsClientTopUpdateOne) SetNillableQueryCount(v *int64) *SmartDnsC
 // AddQueryCount adds value to the "query_count" field.
 func (_u *SmartDnsClientTopUpdateOne) AddQueryCount(v int64) *SmartDnsClientTopUpdateOne {
 	_u.mutation.AddQueryCount(v)
-	return _u
-}
-
-// SetLastQueryCount sets the "last_query_count" field.
-func (_u *SmartDnsClientTopUpdateOne) SetLastQueryCount(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.ResetLastQueryCount()
-	_u.mutation.SetLastQueryCount(v)
-	return _u
-}
-
-// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdateOne) SetNillableLastQueryCount(v *int64) *SmartDnsClientTopUpdateOne {
-	if v != nil {
-		_u.SetLastQueryCount(*v)
-	}
-	return _u
-}
-
-// AddLastQueryCount adds value to the "last_query_count" field.
-func (_u *SmartDnsClientTopUpdateOne) AddLastQueryCount(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.AddLastQueryCount(v)
 	return _u
 }
 
@@ -417,7 +363,7 @@ func (_u *SmartDnsClientTopUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *SmartDnsClientTopUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := smartdnsclienttop.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -471,14 +417,8 @@ func (_u *SmartDnsClientTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(smartdnsclienttop.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.ClientIP(); ok {
 		_spec.SetField(smartdnsclienttop.FieldClientIP, field.TypeString, value)
@@ -488,12 +428,6 @@ func (_u *SmartDnsClientTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	}
 	if value, ok := _u.mutation.AddedQueryCount(); ok {
 		_spec.AddField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastQueryCount(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastQueryCount, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastQueryCount(); ok {
-		_spec.AddField(smartdnsclienttop.FieldLastQueryCount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)

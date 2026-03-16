@@ -130,27 +130,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) AddTotalUp(v int64) *MonitorAppFlowPro
 	return _u
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (_u *MonitorAppFlowProto3ListUpdate) SetLastRawUp(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.ResetLastRawUp()
-	_u.mutation.SetLastRawUp(v)
-	return _u
-}
-
-// SetNillableLastRawUp sets the "last_raw_up" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdate) SetNillableLastRawUp(v *int64) *MonitorAppFlowProto3ListUpdate {
-	if v != nil {
-		_u.SetLastRawUp(*v)
-	}
-	return _u
-}
-
-// AddLastRawUp adds value to the "last_raw_up" field.
-func (_u *MonitorAppFlowProto3ListUpdate) AddLastRawUp(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.AddLastRawUp(v)
-	return _u
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetTotalUpAPIValue(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.ResetTotalUpAPIValue()
@@ -193,27 +172,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) AddTotalDown(v int64) *MonitorAppFlowP
 	return _u
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (_u *MonitorAppFlowProto3ListUpdate) SetLastRawDown(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.ResetLastRawDown()
-	_u.mutation.SetLastRawDown(v)
-	return _u
-}
-
-// SetNillableLastRawDown sets the "last_raw_down" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdate) SetNillableLastRawDown(v *int64) *MonitorAppFlowProto3ListUpdate {
-	if v != nil {
-		_u.SetLastRawDown(*v)
-	}
-	return _u
-}
-
-// AddLastRawDown adds value to the "last_raw_down" field.
-func (_u *MonitorAppFlowProto3ListUpdate) AddLastRawDown(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.AddLastRawDown(v)
-	return _u
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetTotalDownAPIValue(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.ResetTotalDownAPIValue()
@@ -253,27 +211,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotal(v *int64) *MonitorApp
 // AddTotal adds value to the "total" field.
 func (_u *MonitorAppFlowProto3ListUpdate) AddTotal(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.AddTotal(v)
-	return _u
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (_u *MonitorAppFlowProto3ListUpdate) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.ResetLastRawTotal()
-	_u.mutation.SetLastRawTotal(v)
-	return _u
-}
-
-// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdate) SetNillableLastRawTotal(v *int64) *MonitorAppFlowProto3ListUpdate {
-	if v != nil {
-		_u.SetLastRawTotal(*v)
-	}
-	return _u
-}
-
-// AddLastRawTotal adds value to the "last_raw_total" field.
-func (_u *MonitorAppFlowProto3ListUpdate) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpdate {
-	_u.mutation.AddLastRawTotal(v)
 	return _u
 }
 
@@ -333,7 +270,7 @@ func (_u *MonitorAppFlowProto3ListUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorAppFlowProto3ListUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := monitorappflowproto3list.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -365,14 +302,8 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(monitorappflowproto3list.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Appname(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)
@@ -404,12 +335,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.AddedTotalUp(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalUp, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastRawUp(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawUp, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawUp(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldLastRawUp, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalUpAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
@@ -422,12 +347,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.AddedTotalDown(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalDown, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastRawDown(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawDown, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawDown(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldLastRawDown, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalDownAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalDownAPIValue, field.TypeInt64, value)
 	}
@@ -439,12 +358,6 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastRawTotal(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldLastRawTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalAPIValue, field.TypeInt64, value)
@@ -576,27 +489,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalUp(v int64) *MonitorAppFlow
 	return _u
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetLastRawUp(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.ResetLastRawUp()
-	_u.mutation.SetLastRawUp(v)
-	return _u
-}
-
-// SetNillableLastRawUp sets the "last_raw_up" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableLastRawUp(v *int64) *MonitorAppFlowProto3ListUpdateOne {
-	if v != nil {
-		_u.SetLastRawUp(*v)
-	}
-	return _u
-}
-
-// AddLastRawUp adds value to the "last_raw_up" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) AddLastRawUp(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.AddLastRawUp(v)
-	return _u
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalUpAPIValue(v int64) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.ResetTotalUpAPIValue()
@@ -639,27 +531,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalDown(v int64) *MonitorAppFl
 	return _u
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetLastRawDown(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.ResetLastRawDown()
-	_u.mutation.SetLastRawDown(v)
-	return _u
-}
-
-// SetNillableLastRawDown sets the "last_raw_down" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableLastRawDown(v *int64) *MonitorAppFlowProto3ListUpdateOne {
-	if v != nil {
-		_u.SetLastRawDown(*v)
-	}
-	return _u
-}
-
-// AddLastRawDown adds value to the "last_raw_down" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) AddLastRawDown(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.AddLastRawDown(v)
-	return _u
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalDownAPIValue(v int64) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.ResetTotalDownAPIValue()
@@ -699,27 +570,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotal(v *int64) *Monitor
 // AddTotal adds value to the "total" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotal(v int64) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.AddTotal(v)
-	return _u
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.ResetLastRawTotal()
-	_u.mutation.SetLastRawTotal(v)
-	return _u
-}
-
-// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
-func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableLastRawTotal(v *int64) *MonitorAppFlowProto3ListUpdateOne {
-	if v != nil {
-		_u.SetLastRawTotal(*v)
-	}
-	return _u
-}
-
-// AddLastRawTotal adds value to the "last_raw_total" field.
-func (_u *MonitorAppFlowProto3ListUpdateOne) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpdateOne {
-	_u.mutation.AddLastRawTotal(v)
 	return _u
 }
 
@@ -792,7 +642,7 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorAppFlowProto3ListUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := monitorappflowproto3list.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -841,14 +691,8 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(monitorappflowproto3list.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime, value)
-	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(monitorappflowproto3list.FieldUpdatedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Appname(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldAppname, field.TypeString, value)
@@ -880,12 +724,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	if value, ok := _u.mutation.AddedTotalUp(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalUp, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastRawUp(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawUp, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawUp(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldLastRawUp, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalUpAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
@@ -898,12 +736,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	if value, ok := _u.mutation.AddedTotalDown(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalDown, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastRawDown(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawDown, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawDown(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldLastRawDown, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.TotalDownAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalDownAPIValue, field.TypeInt64, value)
 	}
@@ -915,12 +747,6 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if value, ok := _u.mutation.AddedTotal(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastRawTotal(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawTotal, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastRawTotal(); ok {
-		_spec.AddField(monitorappflowproto3list.FieldLastRawTotal, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.TotalAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalAPIValue, field.TypeInt64, value)

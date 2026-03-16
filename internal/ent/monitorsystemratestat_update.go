@@ -43,12 +43,6 @@ func (_u *MonitorSystemRateStatUpdate) SetNillableDate(v *time.Time) *MonitorSys
 	return _u
 }
 
-// ClearDate clears the value of the "date" field.
-func (_u *MonitorSystemRateStatUpdate) ClearDate() *MonitorSystemRateStatUpdate {
-	_u.mutation.ClearDate()
-	return _u
-}
-
 // SetRxPackages sets the "rx_packages" field.
 func (_u *MonitorSystemRateStatUpdate) SetRxPackages(v int64) *MonitorSystemRateStatUpdate {
 	_u.mutation.ResetRxPackages()
@@ -210,7 +204,7 @@ func (_u *MonitorSystemRateStatUpdate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorSystemRateStatUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := monitorsystemratestat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -242,20 +236,11 @@ func (_u *MonitorSystemRateStatUpdate) sqlSave(ctx context.Context) (_node int, 
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(monitorsystemratestat.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemratestat.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(monitorsystemratestat.FieldUpdatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(monitorsystemratestat.FieldDate, field.TypeTime, value)
-	}
-	if _u.mutation.DateCleared() {
-		_spec.ClearField(monitorsystemratestat.FieldDate, field.TypeTime)
 	}
 	if value, ok := _u.mutation.RxPackages(); ok {
 		_spec.SetField(monitorsystemratestat.FieldRxPackages, field.TypeInt64, value)
@@ -326,12 +311,6 @@ func (_u *MonitorSystemRateStatUpdateOne) SetNillableDate(v *time.Time) *Monitor
 	if v != nil {
 		_u.SetDate(*v)
 	}
-	return _u
-}
-
-// ClearDate clears the value of the "date" field.
-func (_u *MonitorSystemRateStatUpdateOne) ClearDate() *MonitorSystemRateStatUpdateOne {
-	_u.mutation.ClearDate()
 	return _u
 }
 
@@ -509,7 +488,7 @@ func (_u *MonitorSystemRateStatUpdateOne) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_u *MonitorSystemRateStatUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok && !_u.mutation.UpdatedAtCleared() {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
 		v := monitorsystemratestat.UpdateDefaultUpdatedAt()
 		_u.mutation.SetUpdatedAt(v)
 	}
@@ -558,20 +537,11 @@ func (_u *MonitorSystemRateStatUpdateOne) sqlSave(ctx context.Context) (_node *M
 			}
 		}
 	}
-	if _u.mutation.CreatedAtCleared() {
-		_spec.ClearField(monitorsystemratestat.FieldCreatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemratestat.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if _u.mutation.UpdatedAtCleared() {
-		_spec.ClearField(monitorsystemratestat.FieldUpdatedAt, field.TypeTime)
-	}
 	if value, ok := _u.mutation.Date(); ok {
 		_spec.SetField(monitorsystemratestat.FieldDate, field.TypeTime, value)
-	}
-	if _u.mutation.DateCleared() {
-		_spec.ClearField(monitorsystemratestat.FieldDate, field.TypeTime)
 	}
 	if value, ok := _u.mutation.RxPackages(); ok {
 		_spec.SetField(monitorsystemratestat.FieldRxPackages, field.TypeInt64, value)

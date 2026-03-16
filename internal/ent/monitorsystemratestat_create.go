@@ -209,6 +209,10 @@ func (_c *MonitorSystemRateStatCreate) defaults() {
 		v := monitorsystemratestat.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Date(); !ok {
+		v := monitorsystemratestat.DefaultDate()
+		_c.mutation.SetDate(v)
+	}
 	if _, ok := _c.mutation.RxPackages(); !ok {
 		v := monitorsystemratestat.DefaultRxPackages
 		_c.mutation.SetRxPackages(v)
@@ -237,6 +241,12 @@ func (_c *MonitorSystemRateStatCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorSystemRateStatCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorSystemRateStat.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorSystemRateStat.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemRateStat.account_id"`)}
 	}
@@ -244,6 +254,9 @@ func (_c *MonitorSystemRateStatCreate) check() error {
 		if err := monitorsystemratestat.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemRateStat.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Date(); !ok {
+		return &ValidationError{Name: "date", err: errors.New(`ent: missing required field "MonitorSystemRateStat.date"`)}
 	}
 	if _, ok := _c.mutation.RxPackages(); !ok {
 		return &ValidationError{Name: "rx_packages", err: errors.New(`ent: missing required field "MonitorSystemRateStat.rx_packages"`)}
@@ -418,12 +431,6 @@ func (u *MonitorSystemRateStatUpsert) SetDate(v time.Time) *MonitorSystemRateSta
 // UpdateDate sets the "date" field to the value that was provided on create.
 func (u *MonitorSystemRateStatUpsert) UpdateDate() *MonitorSystemRateStatUpsert {
 	u.SetExcluded(monitorsystemratestat.FieldDate)
-	return u
-}
-
-// ClearDate clears the value of the "date" field.
-func (u *MonitorSystemRateStatUpsert) ClearDate() *MonitorSystemRateStatUpsert {
-	u.SetNull(monitorsystemratestat.FieldDate)
 	return u
 }
 
@@ -603,13 +610,6 @@ func (u *MonitorSystemRateStatUpsertOne) SetDate(v time.Time) *MonitorSystemRate
 func (u *MonitorSystemRateStatUpsertOne) UpdateDate() *MonitorSystemRateStatUpsertOne {
 	return u.Update(func(s *MonitorSystemRateStatUpsert) {
 		s.UpdateDate()
-	})
-}
-
-// ClearDate clears the value of the "date" field.
-func (u *MonitorSystemRateStatUpsertOne) ClearDate() *MonitorSystemRateStatUpsertOne {
-	return u.Update(func(s *MonitorSystemRateStatUpsert) {
-		s.ClearDate()
 	})
 }
 
@@ -973,13 +973,6 @@ func (u *MonitorSystemRateStatUpsertBulk) SetDate(v time.Time) *MonitorSystemRat
 func (u *MonitorSystemRateStatUpsertBulk) UpdateDate() *MonitorSystemRateStatUpsertBulk {
 	return u.Update(func(s *MonitorSystemRateStatUpsert) {
 		s.UpdateDate()
-	})
-}
-
-// ClearDate clears the value of the "date" field.
-func (u *MonitorSystemRateStatUpsertBulk) ClearDate() *MonitorSystemRateStatUpsertBulk {
-	return u.Update(func(s *MonitorSystemRateStatUpsert) {
-		s.ClearDate()
 	})
 }
 

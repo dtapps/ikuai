@@ -57,20 +57,6 @@ func (_c *MonitorSystemConnNumCreate) SetAccountID(v uint64) *MonitorSystemConnN
 	return _c
 }
 
-// SetSyncAt sets the "sync_at" field.
-func (_c *MonitorSystemConnNumCreate) SetSyncAt(v time.Time) *MonitorSystemConnNumCreate {
-	_c.mutation.SetSyncAt(v)
-	return _c
-}
-
-// SetNillableSyncAt sets the "sync_at" field if the given value is not nil.
-func (_c *MonitorSystemConnNumCreate) SetNillableSyncAt(v *time.Time) *MonitorSystemConnNumCreate {
-	if v != nil {
-		_c.SetSyncAt(*v)
-	}
-	return _c
-}
-
 // SetDate sets the "date" field.
 func (_c *MonitorSystemConnNumCreate) SetDate(v time.Time) *MonitorSystemConnNumCreate {
 	_c.mutation.SetDate(v)
@@ -167,6 +153,10 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 		v := monitorsystemconnnum.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Date(); !ok {
+		v := monitorsystemconnnum.DefaultDate()
+		_c.mutation.SetDate(v)
+	}
 	if _, ok := _c.mutation.ConnNum(); !ok {
 		v := monitorsystemconnnum.DefaultConnNum
 		_c.mutation.SetConnNum(v)
@@ -179,6 +169,12 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorSystemConnNumCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorSystemConnNum.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorSystemConnNum.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorSystemConnNum.account_id"`)}
 	}
@@ -186,6 +182,9 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 		if err := monitorsystemconnnum.AccountIDValidator(v); err != nil {
 			return &ValidationError{Name: "account_id", err: fmt.Errorf(`ent: validator failed for field "MonitorSystemConnNum.account_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Date(); !ok {
+		return &ValidationError{Name: "date", err: errors.New(`ent: missing required field "MonitorSystemConnNum.date"`)}
 	}
 	if _, ok := _c.mutation.ConnNum(); !ok {
 		return &ValidationError{Name: "conn_num", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num"`)}
@@ -241,10 +240,6 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
-	}
-	if value, ok := _c.mutation.SyncAt(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldSyncAt, field.TypeTime, value)
-		_node.SyncAt = value
 	}
 	if value, ok := _c.mutation.Date(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldDate, field.TypeTime, value)
@@ -327,24 +322,6 @@ type (
 	}
 )
 
-// SetSyncAt sets the "sync_at" field.
-func (u *MonitorSystemConnNumUpsert) SetSyncAt(v time.Time) *MonitorSystemConnNumUpsert {
-	u.Set(monitorsystemconnnum.FieldSyncAt, v)
-	return u
-}
-
-// UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorSystemConnNumUpsert) UpdateSyncAt() *MonitorSystemConnNumUpsert {
-	u.SetExcluded(monitorsystemconnnum.FieldSyncAt)
-	return u
-}
-
-// ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorSystemConnNumUpsert) ClearSyncAt() *MonitorSystemConnNumUpsert {
-	u.SetNull(monitorsystemconnnum.FieldSyncAt)
-	return u
-}
-
 // SetDate sets the "date" field.
 func (u *MonitorSystemConnNumUpsert) SetDate(v time.Time) *MonitorSystemConnNumUpsert {
 	u.Set(monitorsystemconnnum.FieldDate, v)
@@ -354,12 +331,6 @@ func (u *MonitorSystemConnNumUpsert) SetDate(v time.Time) *MonitorSystemConnNumU
 // UpdateDate sets the "date" field to the value that was provided on create.
 func (u *MonitorSystemConnNumUpsert) UpdateDate() *MonitorSystemConnNumUpsert {
 	u.SetExcluded(monitorsystemconnnum.FieldDate)
-	return u
-}
-
-// ClearDate clears the value of the "date" field.
-func (u *MonitorSystemConnNumUpsert) ClearDate() *MonitorSystemConnNumUpsert {
-	u.SetNull(monitorsystemconnnum.FieldDate)
 	return u
 }
 
@@ -456,27 +427,6 @@ func (u *MonitorSystemConnNumUpsertOne) Update(set func(*MonitorSystemConnNumUps
 	return u
 }
 
-// SetSyncAt sets the "sync_at" field.
-func (u *MonitorSystemConnNumUpsertOne) SetSyncAt(v time.Time) *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.SetSyncAt(v)
-	})
-}
-
-// UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorSystemConnNumUpsertOne) UpdateSyncAt() *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.UpdateSyncAt()
-	})
-}
-
-// ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorSystemConnNumUpsertOne) ClearSyncAt() *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.ClearSyncAt()
-	})
-}
-
 // SetDate sets the "date" field.
 func (u *MonitorSystemConnNumUpsertOne) SetDate(v time.Time) *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
@@ -488,13 +438,6 @@ func (u *MonitorSystemConnNumUpsertOne) SetDate(v time.Time) *MonitorSystemConnN
 func (u *MonitorSystemConnNumUpsertOne) UpdateDate() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateDate()
-	})
-}
-
-// ClearDate clears the value of the "date" field.
-func (u *MonitorSystemConnNumUpsertOne) ClearDate() *MonitorSystemConnNumUpsertOne {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.ClearDate()
 	})
 }
 
@@ -763,27 +706,6 @@ func (u *MonitorSystemConnNumUpsertBulk) Update(set func(*MonitorSystemConnNumUp
 	return u
 }
 
-// SetSyncAt sets the "sync_at" field.
-func (u *MonitorSystemConnNumUpsertBulk) SetSyncAt(v time.Time) *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.SetSyncAt(v)
-	})
-}
-
-// UpdateSyncAt sets the "sync_at" field to the value that was provided on create.
-func (u *MonitorSystemConnNumUpsertBulk) UpdateSyncAt() *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.UpdateSyncAt()
-	})
-}
-
-// ClearSyncAt clears the value of the "sync_at" field.
-func (u *MonitorSystemConnNumUpsertBulk) ClearSyncAt() *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.ClearSyncAt()
-	})
-}
-
 // SetDate sets the "date" field.
 func (u *MonitorSystemConnNumUpsertBulk) SetDate(v time.Time) *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
@@ -795,13 +717,6 @@ func (u *MonitorSystemConnNumUpsertBulk) SetDate(v time.Time) *MonitorSystemConn
 func (u *MonitorSystemConnNumUpsertBulk) UpdateDate() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateDate()
-	})
-}
-
-// ClearDate clears the value of the "date" field.
-func (u *MonitorSystemConnNumUpsertBulk) ClearDate() *MonitorSystemConnNumUpsertBulk {
-	return u.Update(func(s *MonitorSystemConnNumUpsert) {
-		s.ClearDate()
 	})
 }
 

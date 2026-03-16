@@ -217,20 +217,6 @@ func (_c *HomepageWanStatCreate) SetNillableTotal(v *int64) *HomepageWanStatCrea
 	return _c
 }
 
-// SetLastRawTotal sets the "last_raw_total" field.
-func (_c *HomepageWanStatCreate) SetLastRawTotal(v int64) *HomepageWanStatCreate {
-	_c.mutation.SetLastRawTotal(v)
-	return _c
-}
-
-// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
-func (_c *HomepageWanStatCreate) SetNillableLastRawTotal(v *int64) *HomepageWanStatCreate {
-	if v != nil {
-		_c.SetLastRawTotal(*v)
-	}
-	return _c
-}
-
 // SetTotalAPIValue sets the "total_api_value" field.
 func (_c *HomepageWanStatCreate) SetTotalAPIValue(v int64) *HomepageWanStatCreate {
 	_c.mutation.SetTotalAPIValue(v)
@@ -307,10 +293,6 @@ func (_c *HomepageWanStatCreate) defaults() {
 		v := homepagewanstat.DefaultTotal
 		_c.mutation.SetTotal(v)
 	}
-	if _, ok := _c.mutation.LastRawTotal(); !ok {
-		v := homepagewanstat.DefaultLastRawTotal
-		_c.mutation.SetLastRawTotal(v)
-	}
 	if _, ok := _c.mutation.TotalAPIValue(); !ok {
 		v := homepagewanstat.DefaultTotalAPIValue
 		_c.mutation.SetTotalAPIValue(v)
@@ -319,6 +301,12 @@ func (_c *HomepageWanStatCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *HomepageWanStatCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "HomepageWanStat.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "HomepageWanStat.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "HomepageWanStat.account_id"`)}
 	}
@@ -340,9 +328,6 @@ func (_c *HomepageWanStatCreate) check() error {
 	}
 	if _, ok := _c.mutation.Total(); !ok {
 		return &ValidationError{Name: "total", err: errors.New(`ent: missing required field "HomepageWanStat.total"`)}
-	}
-	if _, ok := _c.mutation.LastRawTotal(); !ok {
-		return &ValidationError{Name: "last_raw_total", err: errors.New(`ent: missing required field "HomepageWanStat.last_raw_total"`)}
 	}
 	if _, ok := _c.mutation.TotalAPIValue(); !ok {
 		return &ValidationError{Name: "total_api_value", err: errors.New(`ent: missing required field "HomepageWanStat.total_api_value"`)}
@@ -443,10 +428,6 @@ func (_c *HomepageWanStatCreate) createSpec() (*HomepageWanStat, *sqlgraph.Creat
 	if value, ok := _c.mutation.Total(); ok {
 		_spec.SetField(homepagewanstat.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
-	}
-	if value, ok := _c.mutation.LastRawTotal(); ok {
-		_spec.SetField(homepagewanstat.FieldLastRawTotal, field.TypeInt64, value)
-		_node.LastRawTotal = value
 	}
 	if value, ok := _c.mutation.TotalAPIValue(); ok {
 		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
@@ -728,24 +709,6 @@ func (u *HomepageWanStatUpsert) UpdateTotal() *HomepageWanStatUpsert {
 // AddTotal adds v to the "total" field.
 func (u *HomepageWanStatUpsert) AddTotal(v int64) *HomepageWanStatUpsert {
 	u.Add(homepagewanstat.FieldTotal, v)
-	return u
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (u *HomepageWanStatUpsert) SetLastRawTotal(v int64) *HomepageWanStatUpsert {
-	u.Set(homepagewanstat.FieldLastRawTotal, v)
-	return u
-}
-
-// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
-func (u *HomepageWanStatUpsert) UpdateLastRawTotal() *HomepageWanStatUpsert {
-	u.SetExcluded(homepagewanstat.FieldLastRawTotal)
-	return u
-}
-
-// AddLastRawTotal adds v to the "last_raw_total" field.
-func (u *HomepageWanStatUpsert) AddLastRawTotal(v int64) *HomepageWanStatUpsert {
-	u.Add(homepagewanstat.FieldLastRawTotal, v)
 	return u
 }
 
@@ -1066,27 +1029,6 @@ func (u *HomepageWanStatUpsertOne) AddTotal(v int64) *HomepageWanStatUpsertOne {
 func (u *HomepageWanStatUpsertOne) UpdateTotal() *HomepageWanStatUpsertOne {
 	return u.Update(func(s *HomepageWanStatUpsert) {
 		s.UpdateTotal()
-	})
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (u *HomepageWanStatUpsertOne) SetLastRawTotal(v int64) *HomepageWanStatUpsertOne {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.SetLastRawTotal(v)
-	})
-}
-
-// AddLastRawTotal adds v to the "last_raw_total" field.
-func (u *HomepageWanStatUpsertOne) AddLastRawTotal(v int64) *HomepageWanStatUpsertOne {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.AddLastRawTotal(v)
-	})
-}
-
-// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
-func (u *HomepageWanStatUpsertOne) UpdateLastRawTotal() *HomepageWanStatUpsertOne {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.UpdateLastRawTotal()
 	})
 }
 
@@ -1576,27 +1518,6 @@ func (u *HomepageWanStatUpsertBulk) AddTotal(v int64) *HomepageWanStatUpsertBulk
 func (u *HomepageWanStatUpsertBulk) UpdateTotal() *HomepageWanStatUpsertBulk {
 	return u.Update(func(s *HomepageWanStatUpsert) {
 		s.UpdateTotal()
-	})
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (u *HomepageWanStatUpsertBulk) SetLastRawTotal(v int64) *HomepageWanStatUpsertBulk {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.SetLastRawTotal(v)
-	})
-}
-
-// AddLastRawTotal adds v to the "last_raw_total" field.
-func (u *HomepageWanStatUpsertBulk) AddLastRawTotal(v int64) *HomepageWanStatUpsertBulk {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.AddLastRawTotal(v)
-	})
-}
-
-// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
-func (u *HomepageWanStatUpsertBulk) UpdateLastRawTotal() *HomepageWanStatUpsertBulk {
-	return u.Update(func(s *HomepageWanStatUpsert) {
-		s.UpdateLastRawTotal()
 	})
 }
 

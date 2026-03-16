@@ -145,16 +145,6 @@ func CreatedAtLTE(v time.Time) predicate.MonitorSystemRateStat {
 	return predicate.MonitorSystemRateStat(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
-func CreatedAtIsNil() predicate.MonitorSystemRateStat {
-	return predicate.MonitorSystemRateStat(sql.FieldIsNull(FieldCreatedAt))
-}
-
-// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
-func CreatedAtNotNil() predicate.MonitorSystemRateStat {
-	return predicate.MonitorSystemRateStat(sql.FieldNotNull(FieldCreatedAt))
-}
-
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.MonitorSystemRateStat {
 	return predicate.MonitorSystemRateStat(sql.FieldEQ(FieldUpdatedAt, v))
@@ -193,16 +183,6 @@ func UpdatedAtLT(v time.Time) predicate.MonitorSystemRateStat {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.MonitorSystemRateStat {
 	return predicate.MonitorSystemRateStat(sql.FieldLTE(FieldUpdatedAt, v))
-}
-
-// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
-func UpdatedAtIsNil() predicate.MonitorSystemRateStat {
-	return predicate.MonitorSystemRateStat(sql.FieldIsNull(FieldUpdatedAt))
-}
-
-// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
-func UpdatedAtNotNil() predicate.MonitorSystemRateStat {
-	return predicate.MonitorSystemRateStat(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
@@ -263,16 +243,6 @@ func DateLT(v time.Time) predicate.MonitorSystemRateStat {
 // DateLTE applies the LTE predicate on the "date" field.
 func DateLTE(v time.Time) predicate.MonitorSystemRateStat {
 	return predicate.MonitorSystemRateStat(sql.FieldLTE(FieldDate, v))
-}
-
-// DateIsNil applies the IsNil predicate on the "date" field.
-func DateIsNil() predicate.MonitorSystemRateStat {
-	return predicate.MonitorSystemRateStat(sql.FieldIsNull(FieldDate))
-}
-
-// DateNotNil applies the NotNil predicate on the "date" field.
-func DateNotNil() predicate.MonitorSystemRateStat {
-	return predicate.MonitorSystemRateStat(sql.FieldNotNull(FieldDate))
 }
 
 // RxPackagesEQ applies the EQ predicate on the "rx_packages" field.

@@ -98,52 +98,44 @@ func init() {
 	dnsdnscacheDescAccountID := dnsdnscacheFields[1].Descriptor()
 	// dnsdnscache.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	dnsdnscache.AccountIDValidator = dnsdnscacheDescAccountID.Validators[0].(func(uint64) error)
+	// dnsdnscacheDescDate is the schema descriptor for date field.
+	dnsdnscacheDescDate := dnsdnscacheFields[2].Descriptor()
+	// dnsdnscache.DefaultDate holds the default value on creation for the date field.
+	dnsdnscache.DefaultDate = dnsdnscacheDescDate.Default.(func() time.Time)
 	// dnsdnscacheDescHit is the schema descriptor for hit field.
 	dnsdnscacheDescHit := dnsdnscacheFields[3].Descriptor()
 	// dnsdnscache.DefaultHit holds the default value on creation for the hit field.
 	dnsdnscache.DefaultHit = dnsdnscacheDescHit.Default.(int64)
-	// dnsdnscacheDescLastHit is the schema descriptor for last_hit field.
-	dnsdnscacheDescLastHit := dnsdnscacheFields[4].Descriptor()
-	// dnsdnscache.DefaultLastHit holds the default value on creation for the last_hit field.
-	dnsdnscache.DefaultLastHit = dnsdnscacheDescLastHit.Default.(int64)
 	// dnsdnscacheDescHitAPIValue is the schema descriptor for hit_api_value field.
-	dnsdnscacheDescHitAPIValue := dnsdnscacheFields[5].Descriptor()
+	dnsdnscacheDescHitAPIValue := dnsdnscacheFields[4].Descriptor()
 	// dnsdnscache.DefaultHitAPIValue holds the default value on creation for the hit_api_value field.
 	dnsdnscache.DefaultHitAPIValue = dnsdnscacheDescHitAPIValue.Default.(int64)
 	// dnsdnscacheDescHitDailyDelta is the schema descriptor for hit_daily_delta field.
-	dnsdnscacheDescHitDailyDelta := dnsdnscacheFields[6].Descriptor()
+	dnsdnscacheDescHitDailyDelta := dnsdnscacheFields[5].Descriptor()
 	// dnsdnscache.DefaultHitDailyDelta holds the default value on creation for the hit_daily_delta field.
 	dnsdnscache.DefaultHitDailyDelta = dnsdnscacheDescHitDailyDelta.Default.(int64)
 	// dnsdnscacheDescMiss is the schema descriptor for miss field.
-	dnsdnscacheDescMiss := dnsdnscacheFields[7].Descriptor()
+	dnsdnscacheDescMiss := dnsdnscacheFields[6].Descriptor()
 	// dnsdnscache.DefaultMiss holds the default value on creation for the miss field.
 	dnsdnscache.DefaultMiss = dnsdnscacheDescMiss.Default.(int64)
-	// dnsdnscacheDescLastMiss is the schema descriptor for last_miss field.
-	dnsdnscacheDescLastMiss := dnsdnscacheFields[8].Descriptor()
-	// dnsdnscache.DefaultLastMiss holds the default value on creation for the last_miss field.
-	dnsdnscache.DefaultLastMiss = dnsdnscacheDescLastMiss.Default.(int64)
 	// dnsdnscacheDescMissAPIValue is the schema descriptor for miss_api_value field.
-	dnsdnscacheDescMissAPIValue := dnsdnscacheFields[9].Descriptor()
+	dnsdnscacheDescMissAPIValue := dnsdnscacheFields[7].Descriptor()
 	// dnsdnscache.DefaultMissAPIValue holds the default value on creation for the miss_api_value field.
 	dnsdnscache.DefaultMissAPIValue = dnsdnscacheDescMissAPIValue.Default.(int64)
 	// dnsdnscacheDescMissDailyDelta is the schema descriptor for miss_daily_delta field.
-	dnsdnscacheDescMissDailyDelta := dnsdnscacheFields[10].Descriptor()
+	dnsdnscacheDescMissDailyDelta := dnsdnscacheFields[8].Descriptor()
 	// dnsdnscache.DefaultMissDailyDelta holds the default value on creation for the miss_daily_delta field.
 	dnsdnscache.DefaultMissDailyDelta = dnsdnscacheDescMissDailyDelta.Default.(int64)
 	// dnsdnscacheDescRequest is the schema descriptor for request field.
-	dnsdnscacheDescRequest := dnsdnscacheFields[11].Descriptor()
+	dnsdnscacheDescRequest := dnsdnscacheFields[9].Descriptor()
 	// dnsdnscache.DefaultRequest holds the default value on creation for the request field.
 	dnsdnscache.DefaultRequest = dnsdnscacheDescRequest.Default.(int64)
-	// dnsdnscacheDescLastRequest is the schema descriptor for last_request field.
-	dnsdnscacheDescLastRequest := dnsdnscacheFields[12].Descriptor()
-	// dnsdnscache.DefaultLastRequest holds the default value on creation for the last_request field.
-	dnsdnscache.DefaultLastRequest = dnsdnscacheDescLastRequest.Default.(int64)
 	// dnsdnscacheDescRequestAPIValue is the schema descriptor for request_api_value field.
-	dnsdnscacheDescRequestAPIValue := dnsdnscacheFields[13].Descriptor()
+	dnsdnscacheDescRequestAPIValue := dnsdnscacheFields[10].Descriptor()
 	// dnsdnscache.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
 	dnsdnscache.DefaultRequestAPIValue = dnsdnscacheDescRequestAPIValue.Default.(int64)
 	// dnsdnscacheDescRequestDailyDelta is the schema descriptor for request_daily_delta field.
-	dnsdnscacheDescRequestDailyDelta := dnsdnscacheFields[14].Descriptor()
+	dnsdnscacheDescRequestDailyDelta := dnsdnscacheFields[11].Descriptor()
 	// dnsdnscache.DefaultRequestDailyDelta holds the default value on creation for the request_daily_delta field.
 	dnsdnscache.DefaultRequestDailyDelta = dnsdnscacheDescRequestDailyDelta.Default.(int64)
 	// dnsdnscacheDescID is the schema descriptor for id field.
@@ -173,36 +165,24 @@ func init() {
 	dnsdnscachetotalDescHit := dnsdnscachetotalFields[2].Descriptor()
 	// dnsdnscachetotal.DefaultHit holds the default value on creation for the hit field.
 	dnsdnscachetotal.DefaultHit = dnsdnscachetotalDescHit.Default.(int64)
-	// dnsdnscachetotalDescLastHit is the schema descriptor for last_hit field.
-	dnsdnscachetotalDescLastHit := dnsdnscachetotalFields[3].Descriptor()
-	// dnsdnscachetotal.DefaultLastHit holds the default value on creation for the last_hit field.
-	dnsdnscachetotal.DefaultLastHit = dnsdnscachetotalDescLastHit.Default.(int64)
 	// dnsdnscachetotalDescHitAPIValue is the schema descriptor for hit_api_value field.
-	dnsdnscachetotalDescHitAPIValue := dnsdnscachetotalFields[4].Descriptor()
+	dnsdnscachetotalDescHitAPIValue := dnsdnscachetotalFields[3].Descriptor()
 	// dnsdnscachetotal.DefaultHitAPIValue holds the default value on creation for the hit_api_value field.
 	dnsdnscachetotal.DefaultHitAPIValue = dnsdnscachetotalDescHitAPIValue.Default.(int64)
 	// dnsdnscachetotalDescMiss is the schema descriptor for miss field.
-	dnsdnscachetotalDescMiss := dnsdnscachetotalFields[5].Descriptor()
+	dnsdnscachetotalDescMiss := dnsdnscachetotalFields[4].Descriptor()
 	// dnsdnscachetotal.DefaultMiss holds the default value on creation for the miss field.
 	dnsdnscachetotal.DefaultMiss = dnsdnscachetotalDescMiss.Default.(int64)
-	// dnsdnscachetotalDescLastMiss is the schema descriptor for last_miss field.
-	dnsdnscachetotalDescLastMiss := dnsdnscachetotalFields[6].Descriptor()
-	// dnsdnscachetotal.DefaultLastMiss holds the default value on creation for the last_miss field.
-	dnsdnscachetotal.DefaultLastMiss = dnsdnscachetotalDescLastMiss.Default.(int64)
 	// dnsdnscachetotalDescMissAPIValue is the schema descriptor for miss_api_value field.
-	dnsdnscachetotalDescMissAPIValue := dnsdnscachetotalFields[7].Descriptor()
+	dnsdnscachetotalDescMissAPIValue := dnsdnscachetotalFields[5].Descriptor()
 	// dnsdnscachetotal.DefaultMissAPIValue holds the default value on creation for the miss_api_value field.
 	dnsdnscachetotal.DefaultMissAPIValue = dnsdnscachetotalDescMissAPIValue.Default.(int64)
 	// dnsdnscachetotalDescRequest is the schema descriptor for request field.
-	dnsdnscachetotalDescRequest := dnsdnscachetotalFields[8].Descriptor()
+	dnsdnscachetotalDescRequest := dnsdnscachetotalFields[6].Descriptor()
 	// dnsdnscachetotal.DefaultRequest holds the default value on creation for the request field.
 	dnsdnscachetotal.DefaultRequest = dnsdnscachetotalDescRequest.Default.(int64)
-	// dnsdnscachetotalDescLastRequest is the schema descriptor for last_request field.
-	dnsdnscachetotalDescLastRequest := dnsdnscachetotalFields[9].Descriptor()
-	// dnsdnscachetotal.DefaultLastRequest holds the default value on creation for the last_request field.
-	dnsdnscachetotal.DefaultLastRequest = dnsdnscachetotalDescLastRequest.Default.(int64)
 	// dnsdnscachetotalDescRequestAPIValue is the schema descriptor for request_api_value field.
-	dnsdnscachetotalDescRequestAPIValue := dnsdnscachetotalFields[10].Descriptor()
+	dnsdnscachetotalDescRequestAPIValue := dnsdnscachetotalFields[7].Descriptor()
 	// dnsdnscachetotal.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
 	dnsdnscachetotal.DefaultRequestAPIValue = dnsdnscachetotalDescRequestAPIValue.Default.(int64)
 	// dnsdnscachetotalDescID is the schema descriptor for id field.
@@ -240,12 +220,8 @@ func init() {
 	homepagewanstatDescTotal := homepagewanstatFields[13].Descriptor()
 	// homepagewanstat.DefaultTotal holds the default value on creation for the total field.
 	homepagewanstat.DefaultTotal = homepagewanstatDescTotal.Default.(int64)
-	// homepagewanstatDescLastRawTotal is the schema descriptor for last_raw_total field.
-	homepagewanstatDescLastRawTotal := homepagewanstatFields[14].Descriptor()
-	// homepagewanstat.DefaultLastRawTotal holds the default value on creation for the last_raw_total field.
-	homepagewanstat.DefaultLastRawTotal = homepagewanstatDescLastRawTotal.Default.(int64)
 	// homepagewanstatDescTotalAPIValue is the schema descriptor for total_api_value field.
-	homepagewanstatDescTotalAPIValue := homepagewanstatFields[15].Descriptor()
+	homepagewanstatDescTotalAPIValue := homepagewanstatFields[14].Descriptor()
 	// homepagewanstat.DefaultTotalAPIValue holds the default value on creation for the total_api_value field.
 	homepagewanstat.DefaultTotalAPIValue = homepagewanstatDescTotalAPIValue.Default.(int64)
 	// homepagewanstatDescID is the schema descriptor for id field.
@@ -283,24 +259,16 @@ func init() {
 	ipv6streamDescTotalUpload := ipv6streamFields[4].Descriptor()
 	// ipv6stream.DefaultTotalUpload holds the default value on creation for the total_upload field.
 	ipv6stream.DefaultTotalUpload = ipv6streamDescTotalUpload.Default.(int64)
-	// ipv6streamDescLastRawUpload is the schema descriptor for last_raw_upload field.
-	ipv6streamDescLastRawUpload := ipv6streamFields[5].Descriptor()
-	// ipv6stream.DefaultLastRawUpload holds the default value on creation for the last_raw_upload field.
-	ipv6stream.DefaultLastRawUpload = ipv6streamDescLastRawUpload.Default.(int64)
 	// ipv6streamDescTotalUploadAPIValue is the schema descriptor for total_upload_api_value field.
-	ipv6streamDescTotalUploadAPIValue := ipv6streamFields[6].Descriptor()
+	ipv6streamDescTotalUploadAPIValue := ipv6streamFields[5].Descriptor()
 	// ipv6stream.DefaultTotalUploadAPIValue holds the default value on creation for the total_upload_api_value field.
 	ipv6stream.DefaultTotalUploadAPIValue = ipv6streamDescTotalUploadAPIValue.Default.(int64)
 	// ipv6streamDescTotalDownload is the schema descriptor for total_download field.
-	ipv6streamDescTotalDownload := ipv6streamFields[7].Descriptor()
+	ipv6streamDescTotalDownload := ipv6streamFields[6].Descriptor()
 	// ipv6stream.DefaultTotalDownload holds the default value on creation for the total_download field.
 	ipv6stream.DefaultTotalDownload = ipv6streamDescTotalDownload.Default.(int64)
-	// ipv6streamDescLastRawDownload is the schema descriptor for last_raw_download field.
-	ipv6streamDescLastRawDownload := ipv6streamFields[8].Descriptor()
-	// ipv6stream.DefaultLastRawDownload holds the default value on creation for the last_raw_download field.
-	ipv6stream.DefaultLastRawDownload = ipv6streamDescLastRawDownload.Default.(int64)
 	// ipv6streamDescTotalDownloadAPIValue is the schema descriptor for total_download_api_value field.
-	ipv6streamDescTotalDownloadAPIValue := ipv6streamFields[9].Descriptor()
+	ipv6streamDescTotalDownloadAPIValue := ipv6streamFields[7].Descriptor()
 	// ipv6stream.DefaultTotalDownloadAPIValue holds the default value on creation for the total_download_api_value field.
 	ipv6stream.DefaultTotalDownloadAPIValue = ipv6streamDescTotalDownloadAPIValue.Default.(int64)
 	// ipv6streamDescID is the schema descriptor for id field.
@@ -334,36 +302,24 @@ func init() {
 	monitorappflowproto3listDescTotalUp := monitorappflowproto3listFields[9].Descriptor()
 	// monitorappflowproto3list.DefaultTotalUp holds the default value on creation for the total_up field.
 	monitorappflowproto3list.DefaultTotalUp = monitorappflowproto3listDescTotalUp.Default.(int64)
-	// monitorappflowproto3listDescLastRawUp is the schema descriptor for last_raw_up field.
-	monitorappflowproto3listDescLastRawUp := monitorappflowproto3listFields[10].Descriptor()
-	// monitorappflowproto3list.DefaultLastRawUp holds the default value on creation for the last_raw_up field.
-	monitorappflowproto3list.DefaultLastRawUp = monitorappflowproto3listDescLastRawUp.Default.(int64)
 	// monitorappflowproto3listDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
-	monitorappflowproto3listDescTotalUpAPIValue := monitorappflowproto3listFields[11].Descriptor()
+	monitorappflowproto3listDescTotalUpAPIValue := monitorappflowproto3listFields[10].Descriptor()
 	// monitorappflowproto3list.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
 	monitorappflowproto3list.DefaultTotalUpAPIValue = monitorappflowproto3listDescTotalUpAPIValue.Default.(int64)
 	// monitorappflowproto3listDescTotalDown is the schema descriptor for total_down field.
-	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[12].Descriptor()
+	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[11].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorappflowproto3list.DefaultTotalDown = monitorappflowproto3listDescTotalDown.Default.(int64)
-	// monitorappflowproto3listDescLastRawDown is the schema descriptor for last_raw_down field.
-	monitorappflowproto3listDescLastRawDown := monitorappflowproto3listFields[13].Descriptor()
-	// monitorappflowproto3list.DefaultLastRawDown holds the default value on creation for the last_raw_down field.
-	monitorappflowproto3list.DefaultLastRawDown = monitorappflowproto3listDescLastRawDown.Default.(int64)
 	// monitorappflowproto3listDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
-	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[14].Descriptor()
+	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[12].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
 	monitorappflowproto3list.DefaultTotalDownAPIValue = monitorappflowproto3listDescTotalDownAPIValue.Default.(int64)
 	// monitorappflowproto3listDescTotal is the schema descriptor for total field.
-	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[15].Descriptor()
+	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[13].Descriptor()
 	// monitorappflowproto3list.DefaultTotal holds the default value on creation for the total field.
 	monitorappflowproto3list.DefaultTotal = monitorappflowproto3listDescTotal.Default.(int64)
-	// monitorappflowproto3listDescLastRawTotal is the schema descriptor for last_raw_total field.
-	monitorappflowproto3listDescLastRawTotal := monitorappflowproto3listFields[16].Descriptor()
-	// monitorappflowproto3list.DefaultLastRawTotal holds the default value on creation for the last_raw_total field.
-	monitorappflowproto3list.DefaultLastRawTotal = monitorappflowproto3listDescLastRawTotal.Default.(int64)
 	// monitorappflowproto3listDescTotalAPIValue is the schema descriptor for total_api_value field.
-	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[17].Descriptor()
+	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[14].Descriptor()
 	// monitorappflowproto3list.DefaultTotalAPIValue holds the default value on creation for the total_api_value field.
 	monitorappflowproto3list.DefaultTotalAPIValue = monitorappflowproto3listDescTotalAPIValue.Default.(int64)
 	// monitorappflowproto3listDescID is the schema descriptor for id field.
@@ -401,24 +357,16 @@ func init() {
 	monitorifaceifacestreamDescTotalUp := monitorifaceifacestreamFields[5].Descriptor()
 	// monitorifaceifacestream.DefaultTotalUp holds the default value on creation for the total_up field.
 	monitorifaceifacestream.DefaultTotalUp = monitorifaceifacestreamDescTotalUp.Default.(int64)
-	// monitorifaceifacestreamDescLastRawUp is the schema descriptor for last_raw_up field.
-	monitorifaceifacestreamDescLastRawUp := monitorifaceifacestreamFields[6].Descriptor()
-	// monitorifaceifacestream.DefaultLastRawUp holds the default value on creation for the last_raw_up field.
-	monitorifaceifacestream.DefaultLastRawUp = monitorifaceifacestreamDescLastRawUp.Default.(int64)
 	// monitorifaceifacestreamDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
-	monitorifaceifacestreamDescTotalUpAPIValue := monitorifaceifacestreamFields[7].Descriptor()
+	monitorifaceifacestreamDescTotalUpAPIValue := monitorifaceifacestreamFields[6].Descriptor()
 	// monitorifaceifacestream.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
 	monitorifaceifacestream.DefaultTotalUpAPIValue = monitorifaceifacestreamDescTotalUpAPIValue.Default.(int64)
 	// monitorifaceifacestreamDescTotalDown is the schema descriptor for total_down field.
-	monitorifaceifacestreamDescTotalDown := monitorifaceifacestreamFields[8].Descriptor()
+	monitorifaceifacestreamDescTotalDown := monitorifaceifacestreamFields[7].Descriptor()
 	// monitorifaceifacestream.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorifaceifacestream.DefaultTotalDown = monitorifaceifacestreamDescTotalDown.Default.(int64)
-	// monitorifaceifacestreamDescLastRawDown is the schema descriptor for last_raw_down field.
-	monitorifaceifacestreamDescLastRawDown := monitorifaceifacestreamFields[9].Descriptor()
-	// monitorifaceifacestream.DefaultLastRawDown holds the default value on creation for the last_raw_down field.
-	monitorifaceifacestream.DefaultLastRawDown = monitorifaceifacestreamDescLastRawDown.Default.(int64)
 	// monitorifaceifacestreamDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
-	monitorifaceifacestreamDescTotalDownAPIValue := monitorifaceifacestreamFields[10].Descriptor()
+	monitorifaceifacestreamDescTotalDownAPIValue := monitorifaceifacestreamFields[8].Descriptor()
 	// monitorifaceifacestream.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
 	monitorifaceifacestream.DefaultTotalDownAPIValue = monitorifaceifacestreamDescTotalDownAPIValue.Default.(int64)
 	// monitorifaceifacestreamDescID is the schema descriptor for id field.
@@ -444,12 +392,16 @@ func init() {
 	monitorsystemconnnumDescAccountID := monitorsystemconnnumFields[1].Descriptor()
 	// monitorsystemconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemconnnum.AccountIDValidator = monitorsystemconnnumDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemconnnumDescDate is the schema descriptor for date field.
+	monitorsystemconnnumDescDate := monitorsystemconnnumFields[2].Descriptor()
+	// monitorsystemconnnum.DefaultDate holds the default value on creation for the date field.
+	monitorsystemconnnum.DefaultDate = monitorsystemconnnumDescDate.Default.(func() time.Time)
 	// monitorsystemconnnumDescConnNum is the schema descriptor for conn_num field.
-	monitorsystemconnnumDescConnNum := monitorsystemconnnumFields[4].Descriptor()
+	monitorsystemconnnumDescConnNum := monitorsystemconnnumFields[3].Descriptor()
 	// monitorsystemconnnum.DefaultConnNum holds the default value on creation for the conn_num field.
 	monitorsystemconnnum.DefaultConnNum = monitorsystemconnnumDescConnNum.Default.(int64)
 	// monitorsystemconnnumDescConnNumDailyDelta is the schema descriptor for conn_num_daily_delta field.
-	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[5].Descriptor()
+	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[4].Descriptor()
 	// monitorsystemconnnum.DefaultConnNumDailyDelta holds the default value on creation for the conn_num_daily_delta field.
 	monitorsystemconnnum.DefaultConnNumDailyDelta = monitorsystemconnnumDescConnNumDailyDelta.Default.(int64)
 	// monitorsystemconnnumDescID is the schema descriptor for id field.
@@ -475,12 +427,16 @@ func init() {
 	monitorsystemonterminalDescAccountID := monitorsystemonterminalFields[1].Descriptor()
 	// monitorsystemonterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemonterminal.AccountIDValidator = monitorsystemonterminalDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemonterminalDescDate is the schema descriptor for date field.
+	monitorsystemonterminalDescDate := monitorsystemonterminalFields[2].Descriptor()
+	// monitorsystemonterminal.DefaultDate holds the default value on creation for the date field.
+	monitorsystemonterminal.DefaultDate = monitorsystemonterminalDescDate.Default.(func() time.Time)
 	// monitorsystemonterminalDescOnTerminal is the schema descriptor for on_terminal field.
-	monitorsystemonterminalDescOnTerminal := monitorsystemonterminalFields[4].Descriptor()
+	monitorsystemonterminalDescOnTerminal := monitorsystemonterminalFields[3].Descriptor()
 	// monitorsystemonterminal.DefaultOnTerminal holds the default value on creation for the on_terminal field.
 	monitorsystemonterminal.DefaultOnTerminal = monitorsystemonterminalDescOnTerminal.Default.(int64)
 	// monitorsystemonterminalDescOnTerminalDailyDelta is the schema descriptor for on_terminal_daily_delta field.
-	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[5].Descriptor()
+	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[4].Descriptor()
 	// monitorsystemonterminal.DefaultOnTerminalDailyDelta holds the default value on creation for the on_terminal_daily_delta field.
 	monitorsystemonterminal.DefaultOnTerminalDailyDelta = monitorsystemonterminalDescOnTerminalDailyDelta.Default.(int64)
 	// monitorsystemonterminalDescID is the schema descriptor for id field.
@@ -506,6 +462,10 @@ func init() {
 	monitorsystemratestatDescAccountID := monitorsystemratestatFields[1].Descriptor()
 	// monitorsystemratestat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	monitorsystemratestat.AccountIDValidator = monitorsystemratestatDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemratestatDescDate is the schema descriptor for date field.
+	monitorsystemratestatDescDate := monitorsystemratestatFields[2].Descriptor()
+	// monitorsystemratestat.DefaultDate holds the default value on creation for the date field.
+	monitorsystemratestat.DefaultDate = monitorsystemratestatDescDate.Default.(func() time.Time)
 	// monitorsystemratestatDescRxPackages is the schema descriptor for rx_packages field.
 	monitorsystemratestatDescRxPackages := monitorsystemratestatFields[3].Descriptor()
 	// monitorsystemratestat.DefaultRxPackages holds the default value on creation for the rx_packages field.
@@ -615,12 +575,8 @@ func init() {
 	smartdnsclienttopDescQueryCount := smartdnsclienttopFields[3].Descriptor()
 	// smartdnsclienttop.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsclienttop.DefaultQueryCount = smartdnsclienttopDescQueryCount.Default.(int64)
-	// smartdnsclienttopDescLastQueryCount is the schema descriptor for last_query_count field.
-	smartdnsclienttopDescLastQueryCount := smartdnsclienttopFields[4].Descriptor()
-	// smartdnsclienttop.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
-	smartdnsclienttop.DefaultLastQueryCount = smartdnsclienttopDescLastQueryCount.Default.(int64)
 	// smartdnsclienttopDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
-	smartdnsclienttopDescQueryCountAPIValue := smartdnsclienttopFields[5].Descriptor()
+	smartdnsclienttopDescQueryCountAPIValue := smartdnsclienttopFields[4].Descriptor()
 	// smartdnsclienttop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
 	smartdnsclienttop.DefaultQueryCountAPIValue = smartdnsclienttopDescQueryCountAPIValue.Default.(int64)
 	// smartdnsclienttopDescID is the schema descriptor for id field.
@@ -646,24 +602,20 @@ func init() {
 	smartdnsdnsqueryDescAccountID := smartdnsdnsqueryFields[1].Descriptor()
 	// smartdnsdnsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	smartdnsdnsquery.AccountIDValidator = smartdnsdnsqueryDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsdnsqueryDescDate is the schema descriptor for date field.
+	smartdnsdnsqueryDescDate := smartdnsdnsqueryFields[2].Descriptor()
+	// smartdnsdnsquery.DefaultDate holds the default value on creation for the date field.
+	smartdnsdnsquery.DefaultDate = smartdnsdnsqueryDescDate.Default.(func() time.Time)
 	// smartdnsdnsqueryDescQueryCount is the schema descriptor for query_count field.
 	smartdnsdnsqueryDescQueryCount := smartdnsdnsqueryFields[3].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsdnsquery.DefaultQueryCount = smartdnsdnsqueryDescQueryCount.Default.(int64)
-	// smartdnsdnsqueryDescLastQueryCount is the schema descriptor for last_query_count field.
-	smartdnsdnsqueryDescLastQueryCount := smartdnsdnsqueryFields[4].Descriptor()
-	// smartdnsdnsquery.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
-	smartdnsdnsquery.DefaultLastQueryCount = smartdnsdnsqueryDescLastQueryCount.Default.(int64)
 	// smartdnsdnsqueryDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
-	smartdnsdnsqueryDescQueryCountAPIValue := smartdnsdnsqueryFields[5].Descriptor()
+	smartdnsdnsqueryDescQueryCountAPIValue := smartdnsdnsqueryFields[4].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
 	smartdnsdnsquery.DefaultQueryCountAPIValue = smartdnsdnsqueryDescQueryCountAPIValue.Default.(int64)
-	// smartdnsdnsqueryDescDailyGrowth is the schema descriptor for daily_growth field.
-	smartdnsdnsqueryDescDailyGrowth := smartdnsdnsqueryFields[6].Descriptor()
-	// smartdnsdnsquery.DefaultDailyGrowth holds the default value on creation for the daily_growth field.
-	smartdnsdnsquery.DefaultDailyGrowth = smartdnsdnsqueryDescDailyGrowth.Default.(int64)
 	// smartdnsdnsqueryDescQueryCountDailyDelta is the schema descriptor for query_count_daily_delta field.
-	smartdnsdnsqueryDescQueryCountDailyDelta := smartdnsdnsqueryFields[7].Descriptor()
+	smartdnsdnsqueryDescQueryCountDailyDelta := smartdnsdnsqueryFields[5].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCountDailyDelta holds the default value on creation for the query_count_daily_delta field.
 	smartdnsdnsquery.DefaultQueryCountDailyDelta = smartdnsdnsqueryDescQueryCountDailyDelta.Default.(int64)
 	// smartdnsdnsqueryDescID is the schema descriptor for id field.
@@ -697,12 +649,8 @@ func init() {
 	smartdnsdomaintopDescQueryCount := smartdnsdomaintopFields[3].Descriptor()
 	// smartdnsdomaintop.DefaultQueryCount holds the default value on creation for the query_count field.
 	smartdnsdomaintop.DefaultQueryCount = smartdnsdomaintopDescQueryCount.Default.(int64)
-	// smartdnsdomaintopDescLastQueryCount is the schema descriptor for last_query_count field.
-	smartdnsdomaintopDescLastQueryCount := smartdnsdomaintopFields[4].Descriptor()
-	// smartdnsdomaintop.DefaultLastQueryCount holds the default value on creation for the last_query_count field.
-	smartdnsdomaintop.DefaultLastQueryCount = smartdnsdomaintopDescLastQueryCount.Default.(int64)
 	// smartdnsdomaintopDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
-	smartdnsdomaintopDescQueryCountAPIValue := smartdnsdomaintopFields[5].Descriptor()
+	smartdnsdomaintopDescQueryCountAPIValue := smartdnsdomaintopFields[4].Descriptor()
 	// smartdnsdomaintop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
 	smartdnsdomaintop.DefaultQueryCountAPIValue = smartdnsdomaintopDescQueryCountAPIValue.Default.(int64)
 	// smartdnsdomaintopDescID is the schema descriptor for id field.

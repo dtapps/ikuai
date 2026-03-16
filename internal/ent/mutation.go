@@ -1445,24 +1445,18 @@ type DnsDnsCacheMutation struct {
 	date                   *time.Time
 	hit                    *int64
 	addhit                 *int64
-	last_hit               *int64
-	addlast_hit            *int64
 	hit_api_value          *int64
 	addhit_api_value       *int64
 	hit_daily_delta        *int64
 	addhit_daily_delta     *int64
 	miss                   *int64
 	addmiss                *int64
-	last_miss              *int64
-	addlast_miss           *int64
 	miss_api_value         *int64
 	addmiss_api_value      *int64
 	miss_daily_delta       *int64
 	addmiss_daily_delta    *int64
 	request                *int64
 	addrequest             *int64
-	last_request           *int64
-	addlast_request        *int64
 	request_api_value      *int64
 	addrequest_api_value   *int64
 	request_daily_delta    *int64
@@ -1610,22 +1604,9 @@ func (m *DnsDnsCacheMutation) OldCreatedAt(ctx context.Context) (v time.Time, er
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *DnsDnsCacheMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[dnsdnscache.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *DnsDnsCacheMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[dnsdnscache.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *DnsDnsCacheMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, dnsdnscache.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -1659,22 +1640,9 @@ func (m *DnsDnsCacheMutation) OldUpdatedAt(ctx context.Context) (v time.Time, er
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *DnsDnsCacheMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[dnsdnscache.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *DnsDnsCacheMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[dnsdnscache.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *DnsDnsCacheMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, dnsdnscache.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -1803,62 +1771,6 @@ func (m *DnsDnsCacheMutation) AddedHit() (r int64, exists bool) {
 func (m *DnsDnsCacheMutation) ResetHit() {
 	m.hit = nil
 	m.addhit = nil
-}
-
-// SetLastHit sets the "last_hit" field.
-func (m *DnsDnsCacheMutation) SetLastHit(i int64) {
-	m.last_hit = &i
-	m.addlast_hit = nil
-}
-
-// LastHit returns the value of the "last_hit" field in the mutation.
-func (m *DnsDnsCacheMutation) LastHit() (r int64, exists bool) {
-	v := m.last_hit
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastHit returns the old "last_hit" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldLastHit(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastHit is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastHit requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastHit: %w", err)
-	}
-	return oldValue.LastHit, nil
-}
-
-// AddLastHit adds i to the "last_hit" field.
-func (m *DnsDnsCacheMutation) AddLastHit(i int64) {
-	if m.addlast_hit != nil {
-		*m.addlast_hit += i
-	} else {
-		m.addlast_hit = &i
-	}
-}
-
-// AddedLastHit returns the value that was added to the "last_hit" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedLastHit() (r int64, exists bool) {
-	v := m.addlast_hit
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastHit resets all changes to the "last_hit" field.
-func (m *DnsDnsCacheMutation) ResetLastHit() {
-	m.last_hit = nil
-	m.addlast_hit = nil
 }
 
 // SetHitAPIValue sets the "hit_api_value" field.
@@ -2029,62 +1941,6 @@ func (m *DnsDnsCacheMutation) ResetMiss() {
 	m.addmiss = nil
 }
 
-// SetLastMiss sets the "last_miss" field.
-func (m *DnsDnsCacheMutation) SetLastMiss(i int64) {
-	m.last_miss = &i
-	m.addlast_miss = nil
-}
-
-// LastMiss returns the value of the "last_miss" field in the mutation.
-func (m *DnsDnsCacheMutation) LastMiss() (r int64, exists bool) {
-	v := m.last_miss
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastMiss returns the old "last_miss" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldLastMiss(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMiss is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMiss requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMiss: %w", err)
-	}
-	return oldValue.LastMiss, nil
-}
-
-// AddLastMiss adds i to the "last_miss" field.
-func (m *DnsDnsCacheMutation) AddLastMiss(i int64) {
-	if m.addlast_miss != nil {
-		*m.addlast_miss += i
-	} else {
-		m.addlast_miss = &i
-	}
-}
-
-// AddedLastMiss returns the value that was added to the "last_miss" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedLastMiss() (r int64, exists bool) {
-	v := m.addlast_miss
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastMiss resets all changes to the "last_miss" field.
-func (m *DnsDnsCacheMutation) ResetLastMiss() {
-	m.last_miss = nil
-	m.addlast_miss = nil
-}
-
 // SetMissAPIValue sets the "miss_api_value" field.
 func (m *DnsDnsCacheMutation) SetMissAPIValue(i int64) {
 	m.miss_api_value = &i
@@ -2251,62 +2107,6 @@ func (m *DnsDnsCacheMutation) AddedRequest() (r int64, exists bool) {
 func (m *DnsDnsCacheMutation) ResetRequest() {
 	m.request = nil
 	m.addrequest = nil
-}
-
-// SetLastRequest sets the "last_request" field.
-func (m *DnsDnsCacheMutation) SetLastRequest(i int64) {
-	m.last_request = &i
-	m.addlast_request = nil
-}
-
-// LastRequest returns the value of the "last_request" field in the mutation.
-func (m *DnsDnsCacheMutation) LastRequest() (r int64, exists bool) {
-	v := m.last_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRequest returns the old "last_request" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldLastRequest(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRequest is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRequest requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRequest: %w", err)
-	}
-	return oldValue.LastRequest, nil
-}
-
-// AddLastRequest adds i to the "last_request" field.
-func (m *DnsDnsCacheMutation) AddLastRequest(i int64) {
-	if m.addlast_request != nil {
-		*m.addlast_request += i
-	} else {
-		m.addlast_request = &i
-	}
-}
-
-// AddedLastRequest returns the value that was added to the "last_request" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedLastRequest() (r int64, exists bool) {
-	v := m.addlast_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRequest resets all changes to the "last_request" field.
-func (m *DnsDnsCacheMutation) ResetLastRequest() {
-	m.last_request = nil
-	m.addlast_request = nil
 }
 
 // SetRequestAPIValue sets the "request_api_value" field.
@@ -2482,7 +2282,7 @@ func (m *DnsDnsCacheMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscache.FieldCreatedAt)
 	}
@@ -2498,9 +2298,6 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	if m.hit != nil {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
-	if m.last_hit != nil {
-		fields = append(fields, dnsdnscache.FieldLastHit)
-	}
 	if m.hit_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldHitAPIValue)
 	}
@@ -2510,9 +2307,6 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	if m.miss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
-	if m.last_miss != nil {
-		fields = append(fields, dnsdnscache.FieldLastMiss)
-	}
 	if m.miss_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldMissAPIValue)
 	}
@@ -2521,9 +2315,6 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
-	}
-	if m.last_request != nil {
-		fields = append(fields, dnsdnscache.FieldLastRequest)
 	}
 	if m.request_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldRequestAPIValue)
@@ -2549,24 +2340,18 @@ func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case dnsdnscache.FieldHit:
 		return m.Hit()
-	case dnsdnscache.FieldLastHit:
-		return m.LastHit()
 	case dnsdnscache.FieldHitAPIValue:
 		return m.HitAPIValue()
 	case dnsdnscache.FieldHitDailyDelta:
 		return m.HitDailyDelta()
 	case dnsdnscache.FieldMiss:
 		return m.Miss()
-	case dnsdnscache.FieldLastMiss:
-		return m.LastMiss()
 	case dnsdnscache.FieldMissAPIValue:
 		return m.MissAPIValue()
 	case dnsdnscache.FieldMissDailyDelta:
 		return m.MissDailyDelta()
 	case dnsdnscache.FieldRequest:
 		return m.Request()
-	case dnsdnscache.FieldLastRequest:
-		return m.LastRequest()
 	case dnsdnscache.FieldRequestAPIValue:
 		return m.RequestAPIValue()
 	case dnsdnscache.FieldRequestDailyDelta:
@@ -2590,24 +2375,18 @@ func (m *DnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDate(ctx)
 	case dnsdnscache.FieldHit:
 		return m.OldHit(ctx)
-	case dnsdnscache.FieldLastHit:
-		return m.OldLastHit(ctx)
 	case dnsdnscache.FieldHitAPIValue:
 		return m.OldHitAPIValue(ctx)
 	case dnsdnscache.FieldHitDailyDelta:
 		return m.OldHitDailyDelta(ctx)
 	case dnsdnscache.FieldMiss:
 		return m.OldMiss(ctx)
-	case dnsdnscache.FieldLastMiss:
-		return m.OldLastMiss(ctx)
 	case dnsdnscache.FieldMissAPIValue:
 		return m.OldMissAPIValue(ctx)
 	case dnsdnscache.FieldMissDailyDelta:
 		return m.OldMissDailyDelta(ctx)
 	case dnsdnscache.FieldRequest:
 		return m.OldRequest(ctx)
-	case dnsdnscache.FieldLastRequest:
-		return m.OldLastRequest(ctx)
 	case dnsdnscache.FieldRequestAPIValue:
 		return m.OldRequestAPIValue(ctx)
 	case dnsdnscache.FieldRequestDailyDelta:
@@ -2656,13 +2435,6 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHit(v)
 		return nil
-	case dnsdnscache.FieldLastHit:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastHit(v)
-		return nil
 	case dnsdnscache.FieldHitAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -2684,13 +2456,6 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMiss(v)
 		return nil
-	case dnsdnscache.FieldLastMiss:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastMiss(v)
-		return nil
 	case dnsdnscache.FieldMissAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -2711,13 +2476,6 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
-		return nil
-	case dnsdnscache.FieldLastRequest:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRequest(v)
 		return nil
 	case dnsdnscache.FieldRequestAPIValue:
 		v, ok := value.(int64)
@@ -2744,9 +2502,6 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	if m.addhit != nil {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
-	if m.addlast_hit != nil {
-		fields = append(fields, dnsdnscache.FieldLastHit)
-	}
 	if m.addhit_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldHitAPIValue)
 	}
@@ -2756,9 +2511,6 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
-	if m.addlast_miss != nil {
-		fields = append(fields, dnsdnscache.FieldLastMiss)
-	}
 	if m.addmiss_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldMissAPIValue)
 	}
@@ -2767,9 +2519,6 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
-	}
-	if m.addlast_request != nil {
-		fields = append(fields, dnsdnscache.FieldLastRequest)
 	}
 	if m.addrequest_api_value != nil {
 		fields = append(fields, dnsdnscache.FieldRequestAPIValue)
@@ -2787,24 +2536,18 @@ func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case dnsdnscache.FieldHit:
 		return m.AddedHit()
-	case dnsdnscache.FieldLastHit:
-		return m.AddedLastHit()
 	case dnsdnscache.FieldHitAPIValue:
 		return m.AddedHitAPIValue()
 	case dnsdnscache.FieldHitDailyDelta:
 		return m.AddedHitDailyDelta()
 	case dnsdnscache.FieldMiss:
 		return m.AddedMiss()
-	case dnsdnscache.FieldLastMiss:
-		return m.AddedLastMiss()
 	case dnsdnscache.FieldMissAPIValue:
 		return m.AddedMissAPIValue()
 	case dnsdnscache.FieldMissDailyDelta:
 		return m.AddedMissDailyDelta()
 	case dnsdnscache.FieldRequest:
 		return m.AddedRequest()
-	case dnsdnscache.FieldLastRequest:
-		return m.AddedLastRequest()
 	case dnsdnscache.FieldRequestAPIValue:
 		return m.AddedRequestAPIValue()
 	case dnsdnscache.FieldRequestDailyDelta:
@@ -2824,13 +2567,6 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHit(v)
-		return nil
-	case dnsdnscache.FieldLastHit:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastHit(v)
 		return nil
 	case dnsdnscache.FieldHitAPIValue:
 		v, ok := value.(int64)
@@ -2853,13 +2589,6 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddMiss(v)
 		return nil
-	case dnsdnscache.FieldLastMiss:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastMiss(v)
-		return nil
 	case dnsdnscache.FieldMissAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -2880,13 +2609,6 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequest(v)
-		return nil
-	case dnsdnscache.FieldLastRequest:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRequest(v)
 		return nil
 	case dnsdnscache.FieldRequestAPIValue:
 		v, ok := value.(int64)
@@ -2909,14 +2631,7 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *DnsDnsCacheMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(dnsdnscache.FieldCreatedAt) {
-		fields = append(fields, dnsdnscache.FieldCreatedAt)
-	}
-	if m.FieldCleared(dnsdnscache.FieldUpdatedAt) {
-		fields = append(fields, dnsdnscache.FieldUpdatedAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -2929,14 +2644,6 @@ func (m *DnsDnsCacheMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *DnsDnsCacheMutation) ClearField(name string) error {
-	switch name {
-	case dnsdnscache.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case dnsdnscache.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	}
 	return fmt.Errorf("unknown DnsDnsCache nullable field %s", name)
 }
 
@@ -2959,9 +2666,6 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 	case dnsdnscache.FieldHit:
 		m.ResetHit()
 		return nil
-	case dnsdnscache.FieldLastHit:
-		m.ResetLastHit()
-		return nil
 	case dnsdnscache.FieldHitAPIValue:
 		m.ResetHitAPIValue()
 		return nil
@@ -2971,9 +2675,6 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 	case dnsdnscache.FieldMiss:
 		m.ResetMiss()
 		return nil
-	case dnsdnscache.FieldLastMiss:
-		m.ResetLastMiss()
-		return nil
 	case dnsdnscache.FieldMissAPIValue:
 		m.ResetMissAPIValue()
 		return nil
@@ -2982,9 +2683,6 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 		return nil
 	case dnsdnscache.FieldRequest:
 		m.ResetRequest()
-		return nil
-	case dnsdnscache.FieldLastRequest:
-		m.ResetLastRequest()
 		return nil
 	case dnsdnscache.FieldRequestAPIValue:
 		m.ResetRequestAPIValue()
@@ -3080,20 +2778,14 @@ type DnsDnsCacheTotalMutation struct {
 	updated_at           *time.Time
 	hit                  *int64
 	addhit               *int64
-	last_hit             *int64
-	addlast_hit          *int64
 	hit_api_value        *int64
 	addhit_api_value     *int64
 	miss                 *int64
 	addmiss              *int64
-	last_miss            *int64
-	addlast_miss         *int64
 	miss_api_value       *int64
 	addmiss_api_value    *int64
 	request              *int64
 	addrequest           *int64
-	last_request         *int64
-	addlast_request      *int64
 	request_api_value    *int64
 	addrequest_api_value *int64
 	clearedFields        map[string]struct{}
@@ -3239,22 +2931,9 @@ func (m *DnsDnsCacheTotalMutation) OldCreatedAt(ctx context.Context) (v time.Tim
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *DnsDnsCacheTotalMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[dnsdnscachetotal.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[dnsdnscachetotal.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *DnsDnsCacheTotalMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, dnsdnscachetotal.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -3288,22 +2967,9 @@ func (m *DnsDnsCacheTotalMutation) OldUpdatedAt(ctx context.Context) (v time.Tim
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *DnsDnsCacheTotalMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[dnsdnscachetotal.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[dnsdnscachetotal.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *DnsDnsCacheTotalMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, dnsdnscachetotal.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -3396,62 +3062,6 @@ func (m *DnsDnsCacheTotalMutation) AddedHit() (r int64, exists bool) {
 func (m *DnsDnsCacheTotalMutation) ResetHit() {
 	m.hit = nil
 	m.addhit = nil
-}
-
-// SetLastHit sets the "last_hit" field.
-func (m *DnsDnsCacheTotalMutation) SetLastHit(i int64) {
-	m.last_hit = &i
-	m.addlast_hit = nil
-}
-
-// LastHit returns the value of the "last_hit" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) LastHit() (r int64, exists bool) {
-	v := m.last_hit
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastHit returns the old "last_hit" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldLastHit(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastHit is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastHit requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastHit: %w", err)
-	}
-	return oldValue.LastHit, nil
-}
-
-// AddLastHit adds i to the "last_hit" field.
-func (m *DnsDnsCacheTotalMutation) AddLastHit(i int64) {
-	if m.addlast_hit != nil {
-		*m.addlast_hit += i
-	} else {
-		m.addlast_hit = &i
-	}
-}
-
-// AddedLastHit returns the value that was added to the "last_hit" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedLastHit() (r int64, exists bool) {
-	v := m.addlast_hit
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastHit resets all changes to the "last_hit" field.
-func (m *DnsDnsCacheTotalMutation) ResetLastHit() {
-	m.last_hit = nil
-	m.addlast_hit = nil
 }
 
 // SetHitAPIValue sets the "hit_api_value" field.
@@ -3566,62 +3176,6 @@ func (m *DnsDnsCacheTotalMutation) ResetMiss() {
 	m.addmiss = nil
 }
 
-// SetLastMiss sets the "last_miss" field.
-func (m *DnsDnsCacheTotalMutation) SetLastMiss(i int64) {
-	m.last_miss = &i
-	m.addlast_miss = nil
-}
-
-// LastMiss returns the value of the "last_miss" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) LastMiss() (r int64, exists bool) {
-	v := m.last_miss
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastMiss returns the old "last_miss" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldLastMiss(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMiss is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMiss requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMiss: %w", err)
-	}
-	return oldValue.LastMiss, nil
-}
-
-// AddLastMiss adds i to the "last_miss" field.
-func (m *DnsDnsCacheTotalMutation) AddLastMiss(i int64) {
-	if m.addlast_miss != nil {
-		*m.addlast_miss += i
-	} else {
-		m.addlast_miss = &i
-	}
-}
-
-// AddedLastMiss returns the value that was added to the "last_miss" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedLastMiss() (r int64, exists bool) {
-	v := m.addlast_miss
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastMiss resets all changes to the "last_miss" field.
-func (m *DnsDnsCacheTotalMutation) ResetLastMiss() {
-	m.last_miss = nil
-	m.addlast_miss = nil
-}
-
 // SetMissAPIValue sets the "miss_api_value" field.
 func (m *DnsDnsCacheTotalMutation) SetMissAPIValue(i int64) {
 	m.miss_api_value = &i
@@ -3732,62 +3286,6 @@ func (m *DnsDnsCacheTotalMutation) AddedRequest() (r int64, exists bool) {
 func (m *DnsDnsCacheTotalMutation) ResetRequest() {
 	m.request = nil
 	m.addrequest = nil
-}
-
-// SetLastRequest sets the "last_request" field.
-func (m *DnsDnsCacheTotalMutation) SetLastRequest(i int64) {
-	m.last_request = &i
-	m.addlast_request = nil
-}
-
-// LastRequest returns the value of the "last_request" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) LastRequest() (r int64, exists bool) {
-	v := m.last_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRequest returns the old "last_request" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldLastRequest(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRequest is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRequest requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRequest: %w", err)
-	}
-	return oldValue.LastRequest, nil
-}
-
-// AddLastRequest adds i to the "last_request" field.
-func (m *DnsDnsCacheTotalMutation) AddLastRequest(i int64) {
-	if m.addlast_request != nil {
-		*m.addlast_request += i
-	} else {
-		m.addlast_request = &i
-	}
-}
-
-// AddedLastRequest returns the value that was added to the "last_request" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedLastRequest() (r int64, exists bool) {
-	v := m.addlast_request
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRequest resets all changes to the "last_request" field.
-func (m *DnsDnsCacheTotalMutation) ResetLastRequest() {
-	m.last_request = nil
-	m.addlast_request = nil
 }
 
 // SetRequestAPIValue sets the "request_api_value" field.
@@ -3907,7 +3405,7 @@ func (m *DnsDnsCacheTotalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheTotalMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
 	}
@@ -3920,26 +3418,17 @@ func (m *DnsDnsCacheTotalMutation) Fields() []string {
 	if m.hit != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHit)
 	}
-	if m.last_hit != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastHit)
-	}
 	if m.hit_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHitAPIValue)
 	}
 	if m.miss != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
-	if m.last_miss != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastMiss)
-	}
 	if m.miss_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMissAPIValue)
 	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
-	}
-	if m.last_request != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastRequest)
 	}
 	if m.request_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
@@ -3960,20 +3449,14 @@ func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
 		return m.AccountID()
 	case dnsdnscachetotal.FieldHit:
 		return m.Hit()
-	case dnsdnscachetotal.FieldLastHit:
-		return m.LastHit()
 	case dnsdnscachetotal.FieldHitAPIValue:
 		return m.HitAPIValue()
 	case dnsdnscachetotal.FieldMiss:
 		return m.Miss()
-	case dnsdnscachetotal.FieldLastMiss:
-		return m.LastMiss()
 	case dnsdnscachetotal.FieldMissAPIValue:
 		return m.MissAPIValue()
 	case dnsdnscachetotal.FieldRequest:
 		return m.Request()
-	case dnsdnscachetotal.FieldLastRequest:
-		return m.LastRequest()
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.RequestAPIValue()
 	}
@@ -3993,20 +3476,14 @@ func (m *DnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (e
 		return m.OldAccountID(ctx)
 	case dnsdnscachetotal.FieldHit:
 		return m.OldHit(ctx)
-	case dnsdnscachetotal.FieldLastHit:
-		return m.OldLastHit(ctx)
 	case dnsdnscachetotal.FieldHitAPIValue:
 		return m.OldHitAPIValue(ctx)
 	case dnsdnscachetotal.FieldMiss:
 		return m.OldMiss(ctx)
-	case dnsdnscachetotal.FieldLastMiss:
-		return m.OldLastMiss(ctx)
 	case dnsdnscachetotal.FieldMissAPIValue:
 		return m.OldMissAPIValue(ctx)
 	case dnsdnscachetotal.FieldRequest:
 		return m.OldRequest(ctx)
-	case dnsdnscachetotal.FieldLastRequest:
-		return m.OldLastRequest(ctx)
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.OldRequestAPIValue(ctx)
 	}
@@ -4046,13 +3523,6 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetHit(v)
 		return nil
-	case dnsdnscachetotal.FieldLastHit:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastHit(v)
-		return nil
 	case dnsdnscachetotal.FieldHitAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -4067,13 +3537,6 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetMiss(v)
 		return nil
-	case dnsdnscachetotal.FieldLastMiss:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastMiss(v)
-		return nil
 	case dnsdnscachetotal.FieldMissAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -4087,13 +3550,6 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
-		return nil
-	case dnsdnscachetotal.FieldLastRequest:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRequest(v)
 		return nil
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		v, ok := value.(int64)
@@ -4113,26 +3569,17 @@ func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
 	if m.addhit != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHit)
 	}
-	if m.addlast_hit != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastHit)
-	}
 	if m.addhit_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHitAPIValue)
 	}
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
-	if m.addlast_miss != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastMiss)
-	}
 	if m.addmiss_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMissAPIValue)
 	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
-	}
-	if m.addlast_request != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastRequest)
 	}
 	if m.addrequest_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
@@ -4147,20 +3594,14 @@ func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case dnsdnscachetotal.FieldHit:
 		return m.AddedHit()
-	case dnsdnscachetotal.FieldLastHit:
-		return m.AddedLastHit()
 	case dnsdnscachetotal.FieldHitAPIValue:
 		return m.AddedHitAPIValue()
 	case dnsdnscachetotal.FieldMiss:
 		return m.AddedMiss()
-	case dnsdnscachetotal.FieldLastMiss:
-		return m.AddedLastMiss()
 	case dnsdnscachetotal.FieldMissAPIValue:
 		return m.AddedMissAPIValue()
 	case dnsdnscachetotal.FieldRequest:
 		return m.AddedRequest()
-	case dnsdnscachetotal.FieldLastRequest:
-		return m.AddedLastRequest()
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.AddedRequestAPIValue()
 	}
@@ -4179,13 +3620,6 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddHit(v)
 		return nil
-	case dnsdnscachetotal.FieldLastHit:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastHit(v)
-		return nil
 	case dnsdnscachetotal.FieldHitAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -4199,13 +3633,6 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMiss(v)
-		return nil
-	case dnsdnscachetotal.FieldLastMiss:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastMiss(v)
 		return nil
 	case dnsdnscachetotal.FieldMissAPIValue:
 		v, ok := value.(int64)
@@ -4221,13 +3648,6 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddRequest(v)
 		return nil
-	case dnsdnscachetotal.FieldLastRequest:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRequest(v)
-		return nil
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -4242,14 +3662,7 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(dnsdnscachetotal.FieldCreatedAt) {
-		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
-	}
-	if m.FieldCleared(dnsdnscachetotal.FieldUpdatedAt) {
-		fields = append(fields, dnsdnscachetotal.FieldUpdatedAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -4262,14 +3675,6 @@ func (m *DnsDnsCacheTotalMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
-	switch name {
-	case dnsdnscachetotal.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case dnsdnscachetotal.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
 }
 
@@ -4289,26 +3694,17 @@ func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
 	case dnsdnscachetotal.FieldHit:
 		m.ResetHit()
 		return nil
-	case dnsdnscachetotal.FieldLastHit:
-		m.ResetLastHit()
-		return nil
 	case dnsdnscachetotal.FieldHitAPIValue:
 		m.ResetHitAPIValue()
 		return nil
 	case dnsdnscachetotal.FieldMiss:
 		m.ResetMiss()
 		return nil
-	case dnsdnscachetotal.FieldLastMiss:
-		m.ResetLastMiss()
-		return nil
 	case dnsdnscachetotal.FieldMissAPIValue:
 		m.ResetMissAPIValue()
 		return nil
 	case dnsdnscachetotal.FieldRequest:
 		m.ResetRequest()
-		return nil
-	case dnsdnscachetotal.FieldLastRequest:
-		m.ResetLastRequest()
 		return nil
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		m.ResetRequestAPIValue()
@@ -4413,8 +3809,6 @@ type HomepageWanStatMutation struct {
 	addrtt             *float64
 	total              *int64
 	addtotal           *int64
-	last_raw_total     *int64
-	addlast_raw_total  *int64
 	total_api_value    *int64
 	addtotal_api_value *int64
 	clearedFields      map[string]struct{}
@@ -4560,22 +3954,9 @@ func (m *HomepageWanStatMutation) OldCreatedAt(ctx context.Context) (v time.Time
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *HomepageWanStatMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[homepagewanstat.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *HomepageWanStatMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, homepagewanstat.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -4609,22 +3990,9 @@ func (m *HomepageWanStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *HomepageWanStatMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[homepagewanstat.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *HomepageWanStatMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, homepagewanstat.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -5252,62 +4620,6 @@ func (m *HomepageWanStatMutation) ResetTotal() {
 	m.addtotal = nil
 }
 
-// SetLastRawTotal sets the "last_raw_total" field.
-func (m *HomepageWanStatMutation) SetLastRawTotal(i int64) {
-	m.last_raw_total = &i
-	m.addlast_raw_total = nil
-}
-
-// LastRawTotal returns the value of the "last_raw_total" field in the mutation.
-func (m *HomepageWanStatMutation) LastRawTotal() (r int64, exists bool) {
-	v := m.last_raw_total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawTotal returns the old "last_raw_total" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldLastRawTotal(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawTotal is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawTotal requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawTotal: %w", err)
-	}
-	return oldValue.LastRawTotal, nil
-}
-
-// AddLastRawTotal adds i to the "last_raw_total" field.
-func (m *HomepageWanStatMutation) AddLastRawTotal(i int64) {
-	if m.addlast_raw_total != nil {
-		*m.addlast_raw_total += i
-	} else {
-		m.addlast_raw_total = &i
-	}
-}
-
-// AddedLastRawTotal returns the value that was added to the "last_raw_total" field in this mutation.
-func (m *HomepageWanStatMutation) AddedLastRawTotal() (r int64, exists bool) {
-	v := m.addlast_raw_total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawTotal resets all changes to the "last_raw_total" field.
-func (m *HomepageWanStatMutation) ResetLastRawTotal() {
-	m.last_raw_total = nil
-	m.addlast_raw_total = nil
-}
-
 // SetTotalAPIValue sets the "total_api_value" field.
 func (m *HomepageWanStatMutation) SetTotalAPIValue(i int64) {
 	m.total_api_value = &i
@@ -5425,7 +4737,7 @@ func (m *HomepageWanStatMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HomepageWanStatMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, homepagewanstat.FieldCreatedAt)
 	}
@@ -5471,9 +4783,6 @@ func (m *HomepageWanStatMutation) Fields() []string {
 	if m.total != nil {
 		fields = append(fields, homepagewanstat.FieldTotal)
 	}
-	if m.last_raw_total != nil {
-		fields = append(fields, homepagewanstat.FieldLastRawTotal)
-	}
 	if m.total_api_value != nil {
 		fields = append(fields, homepagewanstat.FieldTotalAPIValue)
 	}
@@ -5515,8 +4824,6 @@ func (m *HomepageWanStatMutation) Field(name string) (ent.Value, bool) {
 		return m.Rtt()
 	case homepagewanstat.FieldTotal:
 		return m.Total()
-	case homepagewanstat.FieldLastRawTotal:
-		return m.LastRawTotal()
 	case homepagewanstat.FieldTotalAPIValue:
 		return m.TotalAPIValue()
 	}
@@ -5558,8 +4865,6 @@ func (m *HomepageWanStatMutation) OldField(ctx context.Context, name string) (en
 		return m.OldRtt(ctx)
 	case homepagewanstat.FieldTotal:
 		return m.OldTotal(ctx)
-	case homepagewanstat.FieldLastRawTotal:
-		return m.OldLastRawTotal(ctx)
 	case homepagewanstat.FieldTotalAPIValue:
 		return m.OldTotalAPIValue(ctx)
 	}
@@ -5676,13 +4981,6 @@ func (m *HomepageWanStatMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotal(v)
 		return nil
-	case homepagewanstat.FieldLastRawTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawTotal(v)
-		return nil
 	case homepagewanstat.FieldTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -5704,9 +5002,6 @@ func (m *HomepageWanStatMutation) AddedFields() []string {
 	if m.addtotal != nil {
 		fields = append(fields, homepagewanstat.FieldTotal)
 	}
-	if m.addlast_raw_total != nil {
-		fields = append(fields, homepagewanstat.FieldLastRawTotal)
-	}
 	if m.addtotal_api_value != nil {
 		fields = append(fields, homepagewanstat.FieldTotalAPIValue)
 	}
@@ -5722,8 +5017,6 @@ func (m *HomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedRtt()
 	case homepagewanstat.FieldTotal:
 		return m.AddedTotal()
-	case homepagewanstat.FieldLastRawTotal:
-		return m.AddedLastRawTotal()
 	case homepagewanstat.FieldTotalAPIValue:
 		return m.AddedTotalAPIValue()
 	}
@@ -5749,13 +5042,6 @@ func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotal(v)
 		return nil
-	case homepagewanstat.FieldLastRawTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawTotal(v)
-		return nil
 	case homepagewanstat.FieldTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -5771,12 +5057,6 @@ func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *HomepageWanStatMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(homepagewanstat.FieldCreatedAt) {
-		fields = append(fields, homepagewanstat.FieldCreatedAt)
-	}
-	if m.FieldCleared(homepagewanstat.FieldUpdatedAt) {
-		fields = append(fields, homepagewanstat.FieldUpdatedAt)
-	}
 	if m.FieldCleared(homepagewanstat.FieldParentInterface) {
 		fields = append(fields, homepagewanstat.FieldParentInterface)
 	}
@@ -5818,12 +5098,6 @@ func (m *HomepageWanStatMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *HomepageWanStatMutation) ClearField(name string) error {
 	switch name {
-	case homepagewanstat.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case homepagewanstat.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
 	case homepagewanstat.FieldParentInterface:
 		m.ClearParentInterface()
 		return nil
@@ -5903,9 +5177,6 @@ func (m *HomepageWanStatMutation) ResetField(name string) error {
 		return nil
 	case homepagewanstat.FieldTotal:
 		m.ResetTotal()
-		return nil
-	case homepagewanstat.FieldLastRawTotal:
-		m.ResetLastRawTotal()
 		return nil
 	case homepagewanstat.FieldTotalAPIValue:
 		m.ResetTotalAPIValue()
@@ -6001,14 +5272,10 @@ type Ipv6StreamMutation struct {
 	addconn                     *int
 	total_upload                *int64
 	addtotal_upload             *int64
-	last_raw_upload             *int64
-	addlast_raw_upload          *int64
 	total_upload_api_value      *int64
 	addtotal_upload_api_value   *int64
 	total_download              *int64
 	addtotal_download           *int64
-	last_raw_download           *int64
-	addlast_raw_download        *int64
 	total_download_api_value    *int64
 	addtotal_download_api_value *int64
 	clearedFields               map[string]struct{}
@@ -6154,22 +5421,9 @@ func (m *Ipv6StreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *Ipv6StreamMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[ipv6stream.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *Ipv6StreamMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[ipv6stream.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *Ipv6StreamMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, ipv6stream.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -6203,22 +5457,9 @@ func (m *Ipv6StreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *Ipv6StreamMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[ipv6stream.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *Ipv6StreamMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[ipv6stream.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *Ipv6StreamMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, ipv6stream.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -6405,62 +5646,6 @@ func (m *Ipv6StreamMutation) ResetTotalUpload() {
 	m.addtotal_upload = nil
 }
 
-// SetLastRawUpload sets the "last_raw_upload" field.
-func (m *Ipv6StreamMutation) SetLastRawUpload(i int64) {
-	m.last_raw_upload = &i
-	m.addlast_raw_upload = nil
-}
-
-// LastRawUpload returns the value of the "last_raw_upload" field in the mutation.
-func (m *Ipv6StreamMutation) LastRawUpload() (r int64, exists bool) {
-	v := m.last_raw_upload
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawUpload returns the old "last_raw_upload" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldLastRawUpload(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawUpload is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawUpload requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawUpload: %w", err)
-	}
-	return oldValue.LastRawUpload, nil
-}
-
-// AddLastRawUpload adds i to the "last_raw_upload" field.
-func (m *Ipv6StreamMutation) AddLastRawUpload(i int64) {
-	if m.addlast_raw_upload != nil {
-		*m.addlast_raw_upload += i
-	} else {
-		m.addlast_raw_upload = &i
-	}
-}
-
-// AddedLastRawUpload returns the value that was added to the "last_raw_upload" field in this mutation.
-func (m *Ipv6StreamMutation) AddedLastRawUpload() (r int64, exists bool) {
-	v := m.addlast_raw_upload
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawUpload resets all changes to the "last_raw_upload" field.
-func (m *Ipv6StreamMutation) ResetLastRawUpload() {
-	m.last_raw_upload = nil
-	m.addlast_raw_upload = nil
-}
-
 // SetTotalUploadAPIValue sets the "total_upload_api_value" field.
 func (m *Ipv6StreamMutation) SetTotalUploadAPIValue(i int64) {
 	m.total_upload_api_value = &i
@@ -6571,62 +5756,6 @@ func (m *Ipv6StreamMutation) AddedTotalDownload() (r int64, exists bool) {
 func (m *Ipv6StreamMutation) ResetTotalDownload() {
 	m.total_download = nil
 	m.addtotal_download = nil
-}
-
-// SetLastRawDownload sets the "last_raw_download" field.
-func (m *Ipv6StreamMutation) SetLastRawDownload(i int64) {
-	m.last_raw_download = &i
-	m.addlast_raw_download = nil
-}
-
-// LastRawDownload returns the value of the "last_raw_download" field in the mutation.
-func (m *Ipv6StreamMutation) LastRawDownload() (r int64, exists bool) {
-	v := m.last_raw_download
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawDownload returns the old "last_raw_download" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldLastRawDownload(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawDownload is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawDownload requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawDownload: %w", err)
-	}
-	return oldValue.LastRawDownload, nil
-}
-
-// AddLastRawDownload adds i to the "last_raw_download" field.
-func (m *Ipv6StreamMutation) AddLastRawDownload(i int64) {
-	if m.addlast_raw_download != nil {
-		*m.addlast_raw_download += i
-	} else {
-		m.addlast_raw_download = &i
-	}
-}
-
-// AddedLastRawDownload returns the value that was added to the "last_raw_download" field in this mutation.
-func (m *Ipv6StreamMutation) AddedLastRawDownload() (r int64, exists bool) {
-	v := m.addlast_raw_download
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawDownload resets all changes to the "last_raw_download" field.
-func (m *Ipv6StreamMutation) ResetLastRawDownload() {
-	m.last_raw_download = nil
-	m.addlast_raw_download = nil
 }
 
 // SetTotalDownloadAPIValue sets the "total_download_api_value" field.
@@ -6746,7 +5875,7 @@ func (m *Ipv6StreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Ipv6StreamMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, ipv6stream.FieldCreatedAt)
 	}
@@ -6765,17 +5894,11 @@ func (m *Ipv6StreamMutation) Fields() []string {
 	if m.total_upload != nil {
 		fields = append(fields, ipv6stream.FieldTotalUpload)
 	}
-	if m.last_raw_upload != nil {
-		fields = append(fields, ipv6stream.FieldLastRawUpload)
-	}
 	if m.total_upload_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalUploadAPIValue)
 	}
 	if m.total_download != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownload)
-	}
-	if m.last_raw_download != nil {
-		fields = append(fields, ipv6stream.FieldLastRawDownload)
 	}
 	if m.total_download_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownloadAPIValue)
@@ -6800,14 +5923,10 @@ func (m *Ipv6StreamMutation) Field(name string) (ent.Value, bool) {
 		return m.Conn()
 	case ipv6stream.FieldTotalUpload:
 		return m.TotalUpload()
-	case ipv6stream.FieldLastRawUpload:
-		return m.LastRawUpload()
 	case ipv6stream.FieldTotalUploadAPIValue:
 		return m.TotalUploadAPIValue()
 	case ipv6stream.FieldTotalDownload:
 		return m.TotalDownload()
-	case ipv6stream.FieldLastRawDownload:
-		return m.LastRawDownload()
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		return m.TotalDownloadAPIValue()
 	}
@@ -6831,14 +5950,10 @@ func (m *Ipv6StreamMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldConn(ctx)
 	case ipv6stream.FieldTotalUpload:
 		return m.OldTotalUpload(ctx)
-	case ipv6stream.FieldLastRawUpload:
-		return m.OldLastRawUpload(ctx)
 	case ipv6stream.FieldTotalUploadAPIValue:
 		return m.OldTotalUploadAPIValue(ctx)
 	case ipv6stream.FieldTotalDownload:
 		return m.OldTotalDownload(ctx)
-	case ipv6stream.FieldLastRawDownload:
-		return m.OldLastRawDownload(ctx)
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		return m.OldTotalDownloadAPIValue(ctx)
 	}
@@ -6892,13 +6007,6 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotalUpload(v)
 		return nil
-	case ipv6stream.FieldLastRawUpload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawUpload(v)
-		return nil
 	case ipv6stream.FieldTotalUploadAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -6912,13 +6020,6 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownload(v)
-		return nil
-	case ipv6stream.FieldLastRawDownload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawDownload(v)
 		return nil
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		v, ok := value.(int64)
@@ -6941,17 +6042,11 @@ func (m *Ipv6StreamMutation) AddedFields() []string {
 	if m.addtotal_upload != nil {
 		fields = append(fields, ipv6stream.FieldTotalUpload)
 	}
-	if m.addlast_raw_upload != nil {
-		fields = append(fields, ipv6stream.FieldLastRawUpload)
-	}
 	if m.addtotal_upload_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalUploadAPIValue)
 	}
 	if m.addtotal_download != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownload)
-	}
-	if m.addlast_raw_download != nil {
-		fields = append(fields, ipv6stream.FieldLastRawDownload)
 	}
 	if m.addtotal_download_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownloadAPIValue)
@@ -6968,14 +6063,10 @@ func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedConn()
 	case ipv6stream.FieldTotalUpload:
 		return m.AddedTotalUpload()
-	case ipv6stream.FieldLastRawUpload:
-		return m.AddedLastRawUpload()
 	case ipv6stream.FieldTotalUploadAPIValue:
 		return m.AddedTotalUploadAPIValue()
 	case ipv6stream.FieldTotalDownload:
 		return m.AddedTotalDownload()
-	case ipv6stream.FieldLastRawDownload:
-		return m.AddedLastRawDownload()
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		return m.AddedTotalDownloadAPIValue()
 	}
@@ -7001,13 +6092,6 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotalUpload(v)
 		return nil
-	case ipv6stream.FieldLastRawUpload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawUpload(v)
-		return nil
 	case ipv6stream.FieldTotalUploadAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -7021,13 +6105,6 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownload(v)
-		return nil
-	case ipv6stream.FieldLastRawDownload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawDownload(v)
 		return nil
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		v, ok := value.(int64)
@@ -7043,14 +6120,7 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Ipv6StreamMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(ipv6stream.FieldCreatedAt) {
-		fields = append(fields, ipv6stream.FieldCreatedAt)
-	}
-	if m.FieldCleared(ipv6stream.FieldUpdatedAt) {
-		fields = append(fields, ipv6stream.FieldUpdatedAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -7063,14 +6133,6 @@ func (m *Ipv6StreamMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Ipv6StreamMutation) ClearField(name string) error {
-	switch name {
-	case ipv6stream.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case ipv6stream.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	}
 	return fmt.Errorf("unknown Ipv6Stream nullable field %s", name)
 }
 
@@ -7096,17 +6158,11 @@ func (m *Ipv6StreamMutation) ResetField(name string) error {
 	case ipv6stream.FieldTotalUpload:
 		m.ResetTotalUpload()
 		return nil
-	case ipv6stream.FieldLastRawUpload:
-		m.ResetLastRawUpload()
-		return nil
 	case ipv6stream.FieldTotalUploadAPIValue:
 		m.ResetTotalUploadAPIValue()
 		return nil
 	case ipv6stream.FieldTotalDownload:
 		m.ResetTotalDownload()
-		return nil
-	case ipv6stream.FieldLastRawDownload:
-		m.ResetLastRawDownload()
 		return nil
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		m.ResetTotalDownloadAPIValue()
@@ -7208,20 +6264,14 @@ type MonitorAppFlowProto3ListMutation struct {
 	addconn_cnt             *int64
 	total_up                *int64
 	addtotal_up             *int64
-	last_raw_up             *int64
-	addlast_raw_up          *int64
 	total_up_api_value      *int64
 	addtotal_up_api_value   *int64
 	total_down              *int64
 	addtotal_down           *int64
-	last_raw_down           *int64
-	addlast_raw_down        *int64
 	total_down_api_value    *int64
 	addtotal_down_api_value *int64
 	total                   *int64
 	addtotal                *int64
-	last_raw_total          *int64
-	addlast_raw_total       *int64
 	total_api_value         *int64
 	addtotal_api_value      *int64
 	clearedFields           map[string]struct{}
@@ -7367,22 +6417,9 @@ func (m *MonitorAppFlowProto3ListMutation) OldCreatedAt(ctx context.Context) (v 
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[monitorappflowproto3list.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -7416,22 +6453,9 @@ func (m *MonitorAppFlowProto3ListMutation) OldUpdatedAt(ctx context.Context) (v 
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[monitorappflowproto3list.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorAppFlowProto3ListMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -7857,62 +6881,6 @@ func (m *MonitorAppFlowProto3ListMutation) ResetTotalUp() {
 	m.addtotal_up = nil
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (m *MonitorAppFlowProto3ListMutation) SetLastRawUp(i int64) {
-	m.last_raw_up = &i
-	m.addlast_raw_up = nil
-}
-
-// LastRawUp returns the value of the "last_raw_up" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) LastRawUp() (r int64, exists bool) {
-	v := m.last_raw_up
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawUp returns the old "last_raw_up" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldLastRawUp(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawUp is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawUp requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawUp: %w", err)
-	}
-	return oldValue.LastRawUp, nil
-}
-
-// AddLastRawUp adds i to the "last_raw_up" field.
-func (m *MonitorAppFlowProto3ListMutation) AddLastRawUp(i int64) {
-	if m.addlast_raw_up != nil {
-		*m.addlast_raw_up += i
-	} else {
-		m.addlast_raw_up = &i
-	}
-}
-
-// AddedLastRawUp returns the value that was added to the "last_raw_up" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedLastRawUp() (r int64, exists bool) {
-	v := m.addlast_raw_up
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawUp resets all changes to the "last_raw_up" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetLastRawUp() {
-	m.last_raw_up = nil
-	m.addlast_raw_up = nil
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (m *MonitorAppFlowProto3ListMutation) SetTotalUpAPIValue(i int64) {
 	m.total_up_api_value = &i
@@ -8025,62 +6993,6 @@ func (m *MonitorAppFlowProto3ListMutation) ResetTotalDown() {
 	m.addtotal_down = nil
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (m *MonitorAppFlowProto3ListMutation) SetLastRawDown(i int64) {
-	m.last_raw_down = &i
-	m.addlast_raw_down = nil
-}
-
-// LastRawDown returns the value of the "last_raw_down" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) LastRawDown() (r int64, exists bool) {
-	v := m.last_raw_down
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawDown returns the old "last_raw_down" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldLastRawDown(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawDown is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawDown requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawDown: %w", err)
-	}
-	return oldValue.LastRawDown, nil
-}
-
-// AddLastRawDown adds i to the "last_raw_down" field.
-func (m *MonitorAppFlowProto3ListMutation) AddLastRawDown(i int64) {
-	if m.addlast_raw_down != nil {
-		*m.addlast_raw_down += i
-	} else {
-		m.addlast_raw_down = &i
-	}
-}
-
-// AddedLastRawDown returns the value that was added to the "last_raw_down" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedLastRawDown() (r int64, exists bool) {
-	v := m.addlast_raw_down
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawDown resets all changes to the "last_raw_down" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetLastRawDown() {
-	m.last_raw_down = nil
-	m.addlast_raw_down = nil
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (m *MonitorAppFlowProto3ListMutation) SetTotalDownAPIValue(i int64) {
 	m.total_down_api_value = &i
@@ -8191,62 +7103,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotal() (r int64, exists bool) {
 func (m *MonitorAppFlowProto3ListMutation) ResetTotal() {
 	m.total = nil
 	m.addtotal = nil
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (m *MonitorAppFlowProto3ListMutation) SetLastRawTotal(i int64) {
-	m.last_raw_total = &i
-	m.addlast_raw_total = nil
-}
-
-// LastRawTotal returns the value of the "last_raw_total" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) LastRawTotal() (r int64, exists bool) {
-	v := m.last_raw_total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawTotal returns the old "last_raw_total" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldLastRawTotal(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawTotal is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawTotal requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawTotal: %w", err)
-	}
-	return oldValue.LastRawTotal, nil
-}
-
-// AddLastRawTotal adds i to the "last_raw_total" field.
-func (m *MonitorAppFlowProto3ListMutation) AddLastRawTotal(i int64) {
-	if m.addlast_raw_total != nil {
-		*m.addlast_raw_total += i
-	} else {
-		m.addlast_raw_total = &i
-	}
-}
-
-// AddedLastRawTotal returns the value that was added to the "last_raw_total" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedLastRawTotal() (r int64, exists bool) {
-	v := m.addlast_raw_total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawTotal resets all changes to the "last_raw_total" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetLastRawTotal() {
-	m.last_raw_total = nil
-	m.addlast_raw_total = nil
 }
 
 // SetTotalAPIValue sets the "total_api_value" field.
@@ -8366,7 +7222,7 @@ func (m *MonitorAppFlowProto3ListMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
 	}
@@ -8400,26 +7256,17 @@ func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
 	if m.total_up != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
 	}
-	if m.last_raw_up != nil {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawUp)
-	}
 	if m.total_up_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUpAPIValue)
 	}
 	if m.total_down != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
 	}
-	if m.last_raw_down != nil {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawDown)
-	}
 	if m.total_down_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDownAPIValue)
 	}
 	if m.total != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotal)
-	}
-	if m.last_raw_total != nil {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawTotal)
 	}
 	if m.total_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalAPIValue)
@@ -8454,20 +7301,14 @@ func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) 
 		return m.ConnCnt()
 	case monitorappflowproto3list.FieldTotalUp:
 		return m.TotalUp()
-	case monitorappflowproto3list.FieldLastRawUp:
-		return m.LastRawUp()
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
 	case monitorappflowproto3list.FieldTotalDown:
 		return m.TotalDown()
-	case monitorappflowproto3list.FieldLastRawDown:
-		return m.LastRawDown()
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
 	case monitorappflowproto3list.FieldTotal:
 		return m.Total()
-	case monitorappflowproto3list.FieldLastRawTotal:
-		return m.LastRawTotal()
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		return m.TotalAPIValue()
 	}
@@ -8501,20 +7342,14 @@ func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name st
 		return m.OldConnCnt(ctx)
 	case monitorappflowproto3list.FieldTotalUp:
 		return m.OldTotalUp(ctx)
-	case monitorappflowproto3list.FieldLastRawUp:
-		return m.OldLastRawUp(ctx)
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
 	case monitorappflowproto3list.FieldTotalDown:
 		return m.OldTotalDown(ctx)
-	case monitorappflowproto3list.FieldLastRawDown:
-		return m.OldLastRawDown(ctx)
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
 	case monitorappflowproto3list.FieldTotal:
 		return m.OldTotal(ctx)
-	case monitorappflowproto3list.FieldLastRawTotal:
-		return m.OldLastRawTotal(ctx)
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		return m.OldTotalAPIValue(ctx)
 	}
@@ -8603,13 +7438,6 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetTotalUp(v)
 		return nil
-	case monitorappflowproto3list.FieldLastRawUp:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawUp(v)
-		return nil
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -8624,13 +7452,6 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetTotalDown(v)
 		return nil
-	case monitorappflowproto3list.FieldLastRawDown:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawDown(v)
-		return nil
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -8644,13 +7465,6 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotal(v)
-		return nil
-	case monitorappflowproto3list.FieldLastRawTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawTotal(v)
 		return nil
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		v, ok := value.(int64)
@@ -8676,26 +7490,17 @@ func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
 	if m.addtotal_up != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
 	}
-	if m.addlast_raw_up != nil {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawUp)
-	}
 	if m.addtotal_up_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUpAPIValue)
 	}
 	if m.addtotal_down != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
 	}
-	if m.addlast_raw_down != nil {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawDown)
-	}
 	if m.addtotal_down_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDownAPIValue)
 	}
 	if m.addtotal != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotal)
-	}
-	if m.addlast_raw_total != nil {
-		fields = append(fields, monitorappflowproto3list.FieldLastRawTotal)
 	}
 	if m.addtotal_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalAPIValue)
@@ -8714,20 +7519,14 @@ func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, b
 		return m.AddedConnCnt()
 	case monitorappflowproto3list.FieldTotalUp:
 		return m.AddedTotalUp()
-	case monitorappflowproto3list.FieldLastRawUp:
-		return m.AddedLastRawUp()
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
 	case monitorappflowproto3list.FieldTotalDown:
 		return m.AddedTotalDown()
-	case monitorappflowproto3list.FieldLastRawDown:
-		return m.AddedLastRawDown()
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
 	case monitorappflowproto3list.FieldTotal:
 		return m.AddedTotal()
-	case monitorappflowproto3list.FieldLastRawTotal:
-		return m.AddedLastRawTotal()
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		return m.AddedTotalAPIValue()
 	}
@@ -8760,13 +7559,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 		}
 		m.AddTotalUp(v)
 		return nil
-	case monitorappflowproto3list.FieldLastRawUp:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawUp(v)
-		return nil
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -8781,13 +7573,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 		}
 		m.AddTotalDown(v)
 		return nil
-	case monitorappflowproto3list.FieldLastRawDown:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawDown(v)
-		return nil
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -8801,13 +7586,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotal(v)
-		return nil
-	case monitorappflowproto3list.FieldLastRawTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawTotal(v)
 		return nil
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		v, ok := value.(int64)
@@ -8824,12 +7602,6 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 // mutation.
 func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorappflowproto3list.FieldCreatedAt) {
-		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
-	}
-	if m.FieldCleared(monitorappflowproto3list.FieldUpdatedAt) {
-		fields = append(fields, monitorappflowproto3list.FieldUpdatedAt)
-	}
 	if m.FieldCleared(monitorappflowproto3list.FieldAppname) {
 		fields = append(fields, monitorappflowproto3list.FieldAppname)
 	}
@@ -8853,12 +7625,6 @@ func (m *MonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
 	switch name {
-	case monitorappflowproto3list.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case monitorappflowproto3list.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
 	case monitorappflowproto3list.FieldAppname:
 		m.ClearAppname()
 		return nil
@@ -8909,26 +7675,17 @@ func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
 	case monitorappflowproto3list.FieldTotalUp:
 		m.ResetTotalUp()
 		return nil
-	case monitorappflowproto3list.FieldLastRawUp:
-		m.ResetLastRawUp()
-		return nil
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
 	case monitorappflowproto3list.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
-	case monitorappflowproto3list.FieldLastRawDown:
-		m.ResetLastRawDown()
-		return nil
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
 		return nil
 	case monitorappflowproto3list.FieldTotal:
 		m.ResetTotal()
-		return nil
-	case monitorappflowproto3list.FieldLastRawTotal:
-		m.ResetLastRawTotal()
 		return nil
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		m.ResetTotalAPIValue()
@@ -9025,14 +7782,10 @@ type MonitorIfaceIfaceStreamMutation struct {
 	addconnect_num          *int
 	total_up                *int64
 	addtotal_up             *int64
-	last_raw_up             *int64
-	addlast_raw_up          *int64
 	total_up_api_value      *int64
 	addtotal_up_api_value   *int64
 	total_down              *int64
 	addtotal_down           *int64
-	last_raw_down           *int64
-	addlast_raw_down        *int64
 	total_down_api_value    *int64
 	addtotal_down_api_value *int64
 	clearedFields           map[string]struct{}
@@ -9178,22 +7931,9 @@ func (m *MonitorIfaceIfaceStreamMutation) OldCreatedAt(ctx context.Context) (v t
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *MonitorIfaceIfaceStreamMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[monitorifaceifacestream.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorifaceifacestream.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorIfaceIfaceStreamMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, monitorifaceifacestream.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -9227,22 +7967,9 @@ func (m *MonitorIfaceIfaceStreamMutation) OldUpdatedAt(ctx context.Context) (v t
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *MonitorIfaceIfaceStreamMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[monitorifaceifacestream.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorifaceifacestream.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorIfaceIfaceStreamMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, monitorifaceifacestream.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -9478,62 +8205,6 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUp() {
 	m.addtotal_up = nil
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetLastRawUp(i int64) {
-	m.last_raw_up = &i
-	m.addlast_raw_up = nil
-}
-
-// LastRawUp returns the value of the "last_raw_up" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) LastRawUp() (r int64, exists bool) {
-	v := m.last_raw_up
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawUp returns the old "last_raw_up" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldLastRawUp(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawUp is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawUp requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawUp: %w", err)
-	}
-	return oldValue.LastRawUp, nil
-}
-
-// AddLastRawUp adds i to the "last_raw_up" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddLastRawUp(i int64) {
-	if m.addlast_raw_up != nil {
-		*m.addlast_raw_up += i
-	} else {
-		m.addlast_raw_up = &i
-	}
-}
-
-// AddedLastRawUp returns the value that was added to the "last_raw_up" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedLastRawUp() (r int64, exists bool) {
-	v := m.addlast_raw_up
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawUp resets all changes to the "last_raw_up" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetLastRawUp() {
-	m.last_raw_up = nil
-	m.addlast_raw_up = nil
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (m *MonitorIfaceIfaceStreamMutation) SetTotalUpAPIValue(i int64) {
 	m.total_up_api_value = &i
@@ -9644,62 +8315,6 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDown() (r int64, exists bool
 func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDown() {
 	m.total_down = nil
 	m.addtotal_down = nil
-}
-
-// SetLastRawDown sets the "last_raw_down" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetLastRawDown(i int64) {
-	m.last_raw_down = &i
-	m.addlast_raw_down = nil
-}
-
-// LastRawDown returns the value of the "last_raw_down" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) LastRawDown() (r int64, exists bool) {
-	v := m.last_raw_down
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastRawDown returns the old "last_raw_down" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldLastRawDown(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastRawDown is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastRawDown requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastRawDown: %w", err)
-	}
-	return oldValue.LastRawDown, nil
-}
-
-// AddLastRawDown adds i to the "last_raw_down" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddLastRawDown(i int64) {
-	if m.addlast_raw_down != nil {
-		*m.addlast_raw_down += i
-	} else {
-		m.addlast_raw_down = &i
-	}
-}
-
-// AddedLastRawDown returns the value that was added to the "last_raw_down" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedLastRawDown() (r int64, exists bool) {
-	v := m.addlast_raw_down
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastRawDown resets all changes to the "last_raw_down" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetLastRawDown() {
-	m.last_raw_down = nil
-	m.addlast_raw_down = nil
 }
 
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
@@ -9819,7 +8434,7 @@ func (m *MonitorIfaceIfaceStreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
 	}
@@ -9841,17 +8456,11 @@ func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
 	if m.total_up != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
 	}
-	if m.last_raw_up != nil {
-		fields = append(fields, monitorifaceifacestream.FieldLastRawUp)
-	}
 	if m.total_up_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUpAPIValue)
 	}
 	if m.total_down != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
-	}
-	if m.last_raw_down != nil {
-		fields = append(fields, monitorifaceifacestream.FieldLastRawDown)
 	}
 	if m.total_down_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDownAPIValue)
@@ -9878,14 +8487,10 @@ func (m *MonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectNum()
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.TotalUp()
-	case monitorifaceifacestream.FieldLastRawUp:
-		return m.LastRawUp()
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.TotalDown()
-	case monitorifaceifacestream.FieldLastRawDown:
-		return m.LastRawDown()
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
 	}
@@ -9911,14 +8516,10 @@ func (m *MonitorIfaceIfaceStreamMutation) OldField(ctx context.Context, name str
 		return m.OldConnectNum(ctx)
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.OldTotalUp(ctx)
-	case monitorifaceifacestream.FieldLastRawUp:
-		return m.OldLastRawUp(ctx)
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.OldTotalDown(ctx)
-	case monitorifaceifacestream.FieldLastRawDown:
-		return m.OldLastRawDown(ctx)
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
 	}
@@ -9979,13 +8580,6 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 		}
 		m.SetTotalUp(v)
 		return nil
-	case monitorifaceifacestream.FieldLastRawUp:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawUp(v)
-		return nil
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -9999,13 +8593,6 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDown(v)
-		return nil
-	case monitorifaceifacestream.FieldLastRawDown:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastRawDown(v)
 		return nil
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
@@ -10028,17 +8615,11 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
 	if m.addtotal_up != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
 	}
-	if m.addlast_raw_up != nil {
-		fields = append(fields, monitorifaceifacestream.FieldLastRawUp)
-	}
 	if m.addtotal_up_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUpAPIValue)
 	}
 	if m.addtotal_down != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
-	}
-	if m.addlast_raw_down != nil {
-		fields = append(fields, monitorifaceifacestream.FieldLastRawDown)
 	}
 	if m.addtotal_down_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDownAPIValue)
@@ -10055,14 +8636,10 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bo
 		return m.AddedConnectNum()
 	case monitorifaceifacestream.FieldTotalUp:
 		return m.AddedTotalUp()
-	case monitorifaceifacestream.FieldLastRawUp:
-		return m.AddedLastRawUp()
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.AddedTotalDown()
-	case monitorifaceifacestream.FieldLastRawDown:
-		return m.AddedLastRawDown()
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
 	}
@@ -10088,13 +8665,6 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 		}
 		m.AddTotalUp(v)
 		return nil
-	case monitorifaceifacestream.FieldLastRawUp:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawUp(v)
-		return nil
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -10108,13 +8678,6 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDown(v)
-		return nil
-	case monitorifaceifacestream.FieldLastRawDown:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastRawDown(v)
 		return nil
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
@@ -10131,12 +8694,6 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 // mutation.
 func (m *MonitorIfaceIfaceStreamMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorifaceifacestream.FieldCreatedAt) {
-		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
-	}
-	if m.FieldCleared(monitorifaceifacestream.FieldUpdatedAt) {
-		fields = append(fields, monitorifaceifacestream.FieldUpdatedAt)
-	}
 	if m.FieldCleared(monitorifaceifacestream.FieldIPAddr) {
 		fields = append(fields, monitorifaceifacestream.FieldIPAddr)
 	}
@@ -10154,12 +8711,6 @@ func (m *MonitorIfaceIfaceStreamMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *MonitorIfaceIfaceStreamMutation) ClearField(name string) error {
 	switch name {
-	case monitorifaceifacestream.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case monitorifaceifacestream.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
 	case monitorifaceifacestream.FieldIPAddr:
 		m.ClearIPAddr()
 		return nil
@@ -10192,17 +8743,11 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetField(name string) error {
 	case monitorifaceifacestream.FieldTotalUp:
 		m.ResetTotalUp()
 		return nil
-	case monitorifaceifacestream.FieldLastRawUp:
-		m.ResetLastRawUp()
-		return nil
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		m.ResetTotalDown()
-		return nil
-	case monitorifaceifacestream.FieldLastRawDown:
-		m.ResetLastRawDown()
 		return nil
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
@@ -10293,7 +8838,6 @@ type MonitorSystemConnNumMutation struct {
 	id                      *uint64
 	created_at              *time.Time
 	updated_at              *time.Time
-	sync_at                 *time.Time
 	date                    *time.Time
 	conn_num                *int64
 	addconn_num             *int64
@@ -10442,22 +8986,9 @@ func (m *MonitorSystemConnNumMutation) OldCreatedAt(ctx context.Context) (v time
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *MonitorSystemConnNumMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[monitorsystemconnnum.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemconnnum.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorSystemConnNumMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, monitorsystemconnnum.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -10491,22 +9022,9 @@ func (m *MonitorSystemConnNumMutation) OldUpdatedAt(ctx context.Context) (v time
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *MonitorSystemConnNumMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[monitorsystemconnnum.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemconnnum.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorSystemConnNumMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, monitorsystemconnnum.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -10545,55 +9063,6 @@ func (m *MonitorSystemConnNumMutation) ResetAccountID() {
 	m.account = nil
 }
 
-// SetSyncAt sets the "sync_at" field.
-func (m *MonitorSystemConnNumMutation) SetSyncAt(t time.Time) {
-	m.sync_at = &t
-}
-
-// SyncAt returns the value of the "sync_at" field in the mutation.
-func (m *MonitorSystemConnNumMutation) SyncAt() (r time.Time, exists bool) {
-	v := m.sync_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSyncAt returns the old "sync_at" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldSyncAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSyncAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSyncAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSyncAt: %w", err)
-	}
-	return oldValue.SyncAt, nil
-}
-
-// ClearSyncAt clears the value of the "sync_at" field.
-func (m *MonitorSystemConnNumMutation) ClearSyncAt() {
-	m.sync_at = nil
-	m.clearedFields[monitorsystemconnnum.FieldSyncAt] = struct{}{}
-}
-
-// SyncAtCleared returns if the "sync_at" field was cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) SyncAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemconnnum.FieldSyncAt]
-	return ok
-}
-
-// ResetSyncAt resets all changes to the "sync_at" field.
-func (m *MonitorSystemConnNumMutation) ResetSyncAt() {
-	m.sync_at = nil
-	delete(m.clearedFields, monitorsystemconnnum.FieldSyncAt)
-}
-
 // SetDate sets the "date" field.
 func (m *MonitorSystemConnNumMutation) SetDate(t time.Time) {
 	m.date = &t
@@ -10625,22 +9094,9 @@ func (m *MonitorSystemConnNumMutation) OldDate(ctx context.Context) (v time.Time
 	return oldValue.Date, nil
 }
 
-// ClearDate clears the value of the "date" field.
-func (m *MonitorSystemConnNumMutation) ClearDate() {
-	m.date = nil
-	m.clearedFields[monitorsystemconnnum.FieldDate] = struct{}{}
-}
-
-// DateCleared returns if the "date" field was cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) DateCleared() bool {
-	_, ok := m.clearedFields[monitorsystemconnnum.FieldDate]
-	return ok
-}
-
 // ResetDate resets all changes to the "date" field.
 func (m *MonitorSystemConnNumMutation) ResetDate() {
 	m.date = nil
-	delete(m.clearedFields, monitorsystemconnnum.FieldDate)
 }
 
 // SetConnNum sets the "conn_num" field.
@@ -10816,7 +9272,7 @@ func (m *MonitorSystemConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
 	}
@@ -10825,9 +9281,6 @@ func (m *MonitorSystemConnNumMutation) Fields() []string {
 	}
 	if m.account != nil {
 		fields = append(fields, monitorsystemconnnum.FieldAccountID)
-	}
-	if m.sync_at != nil {
-		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
 	}
 	if m.date != nil {
 		fields = append(fields, monitorsystemconnnum.FieldDate)
@@ -10852,8 +9305,6 @@ func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case monitorsystemconnnum.FieldAccountID:
 		return m.AccountID()
-	case monitorsystemconnnum.FieldSyncAt:
-		return m.SyncAt()
 	case monitorsystemconnnum.FieldDate:
 		return m.Date()
 	case monitorsystemconnnum.FieldConnNum:
@@ -10875,8 +9326,6 @@ func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string
 		return m.OldUpdatedAt(ctx)
 	case monitorsystemconnnum.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorsystemconnnum.FieldSyncAt:
-		return m.OldSyncAt(ctx)
 	case monitorsystemconnnum.FieldDate:
 		return m.OldDate(ctx)
 	case monitorsystemconnnum.FieldConnNum:
@@ -10912,13 +9361,6 @@ func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
-		return nil
-	case monitorsystemconnnum.FieldSyncAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSyncAt(v)
 		return nil
 	case monitorsystemconnnum.FieldDate:
 		v, ok := value.(time.Time)
@@ -10997,20 +9439,7 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemConnNumMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(monitorsystemconnnum.FieldCreatedAt) {
-		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
-	}
-	if m.FieldCleared(monitorsystemconnnum.FieldUpdatedAt) {
-		fields = append(fields, monitorsystemconnnum.FieldUpdatedAt)
-	}
-	if m.FieldCleared(monitorsystemconnnum.FieldSyncAt) {
-		fields = append(fields, monitorsystemconnnum.FieldSyncAt)
-	}
-	if m.FieldCleared(monitorsystemconnnum.FieldDate) {
-		fields = append(fields, monitorsystemconnnum.FieldDate)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -11023,20 +9452,6 @@ func (m *MonitorSystemConnNumMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
-	switch name {
-	case monitorsystemconnnum.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case monitorsystemconnnum.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	case monitorsystemconnnum.FieldSyncAt:
-		m.ClearSyncAt()
-		return nil
-	case monitorsystemconnnum.FieldDate:
-		m.ClearDate()
-		return nil
-	}
 	return fmt.Errorf("unknown MonitorSystemConnNum nullable field %s", name)
 }
 
@@ -11052,9 +9467,6 @@ func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemconnnum.FieldAccountID:
 		m.ResetAccountID()
-		return nil
-	case monitorsystemconnnum.FieldSyncAt:
-		m.ResetSyncAt()
 		return nil
 	case monitorsystemconnnum.FieldDate:
 		m.ResetDate()
@@ -11151,7 +9563,6 @@ type MonitorSystemOnTerminalMutation struct {
 	id                         *uint64
 	created_at                 *time.Time
 	updated_at                 *time.Time
-	sync_at                    *time.Time
 	date                       *time.Time
 	on_terminal                *int64
 	addon_terminal             *int64
@@ -11300,22 +9711,9 @@ func (m *MonitorSystemOnTerminalMutation) OldCreatedAt(ctx context.Context) (v t
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *MonitorSystemOnTerminalMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[monitorsystemonterminal.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemonterminal.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorSystemOnTerminalMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, monitorsystemonterminal.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -11349,22 +9747,9 @@ func (m *MonitorSystemOnTerminalMutation) OldUpdatedAt(ctx context.Context) (v t
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *MonitorSystemOnTerminalMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[monitorsystemonterminal.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemonterminal.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorSystemOnTerminalMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, monitorsystemonterminal.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -11403,55 +9788,6 @@ func (m *MonitorSystemOnTerminalMutation) ResetAccountID() {
 	m.account = nil
 }
 
-// SetSyncAt sets the "sync_at" field.
-func (m *MonitorSystemOnTerminalMutation) SetSyncAt(t time.Time) {
-	m.sync_at = &t
-}
-
-// SyncAt returns the value of the "sync_at" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) SyncAt() (r time.Time, exists bool) {
-	v := m.sync_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSyncAt returns the old "sync_at" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldSyncAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSyncAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSyncAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSyncAt: %w", err)
-	}
-	return oldValue.SyncAt, nil
-}
-
-// ClearSyncAt clears the value of the "sync_at" field.
-func (m *MonitorSystemOnTerminalMutation) ClearSyncAt() {
-	m.sync_at = nil
-	m.clearedFields[monitorsystemonterminal.FieldSyncAt] = struct{}{}
-}
-
-// SyncAtCleared returns if the "sync_at" field was cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) SyncAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemonterminal.FieldSyncAt]
-	return ok
-}
-
-// ResetSyncAt resets all changes to the "sync_at" field.
-func (m *MonitorSystemOnTerminalMutation) ResetSyncAt() {
-	m.sync_at = nil
-	delete(m.clearedFields, monitorsystemonterminal.FieldSyncAt)
-}
-
 // SetDate sets the "date" field.
 func (m *MonitorSystemOnTerminalMutation) SetDate(t time.Time) {
 	m.date = &t
@@ -11483,22 +9819,9 @@ func (m *MonitorSystemOnTerminalMutation) OldDate(ctx context.Context) (v time.T
 	return oldValue.Date, nil
 }
 
-// ClearDate clears the value of the "date" field.
-func (m *MonitorSystemOnTerminalMutation) ClearDate() {
-	m.date = nil
-	m.clearedFields[monitorsystemonterminal.FieldDate] = struct{}{}
-}
-
-// DateCleared returns if the "date" field was cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) DateCleared() bool {
-	_, ok := m.clearedFields[monitorsystemonterminal.FieldDate]
-	return ok
-}
-
 // ResetDate resets all changes to the "date" field.
 func (m *MonitorSystemOnTerminalMutation) ResetDate() {
 	m.date = nil
-	delete(m.clearedFields, monitorsystemonterminal.FieldDate)
 }
 
 // SetOnTerminal sets the "on_terminal" field.
@@ -11674,7 +9997,7 @@ func (m *MonitorSystemOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
 	}
@@ -11683,9 +10006,6 @@ func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 	}
 	if m.account != nil {
 		fields = append(fields, monitorsystemonterminal.FieldAccountID)
-	}
-	if m.sync_at != nil {
-		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
 	}
 	if m.date != nil {
 		fields = append(fields, monitorsystemonterminal.FieldDate)
@@ -11710,8 +10030,6 @@ func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case monitorsystemonterminal.FieldAccountID:
 		return m.AccountID()
-	case monitorsystemonterminal.FieldSyncAt:
-		return m.SyncAt()
 	case monitorsystemonterminal.FieldDate:
 		return m.Date()
 	case monitorsystemonterminal.FieldOnTerminal:
@@ -11733,8 +10051,6 @@ func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name str
 		return m.OldUpdatedAt(ctx)
 	case monitorsystemonterminal.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorsystemonterminal.FieldSyncAt:
-		return m.OldSyncAt(ctx)
 	case monitorsystemonterminal.FieldDate:
 		return m.OldDate(ctx)
 	case monitorsystemonterminal.FieldOnTerminal:
@@ -11770,13 +10086,6 @@ func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
-		return nil
-	case monitorsystemonterminal.FieldSyncAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSyncAt(v)
 		return nil
 	case monitorsystemonterminal.FieldDate:
 		v, ok := value.(time.Time)
@@ -11855,20 +10164,7 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemOnTerminalMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(monitorsystemonterminal.FieldCreatedAt) {
-		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
-	}
-	if m.FieldCleared(monitorsystemonterminal.FieldUpdatedAt) {
-		fields = append(fields, monitorsystemonterminal.FieldUpdatedAt)
-	}
-	if m.FieldCleared(monitorsystemonterminal.FieldSyncAt) {
-		fields = append(fields, monitorsystemonterminal.FieldSyncAt)
-	}
-	if m.FieldCleared(monitorsystemonterminal.FieldDate) {
-		fields = append(fields, monitorsystemonterminal.FieldDate)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -11881,20 +10177,6 @@ func (m *MonitorSystemOnTerminalMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
-	switch name {
-	case monitorsystemonterminal.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case monitorsystemonterminal.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	case monitorsystemonterminal.FieldSyncAt:
-		m.ClearSyncAt()
-		return nil
-	case monitorsystemonterminal.FieldDate:
-		m.ClearDate()
-		return nil
-	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal nullable field %s", name)
 }
 
@@ -11910,9 +10192,6 @@ func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemonterminal.FieldAccountID:
 		m.ResetAccountID()
-		return nil
-	case monitorsystemonterminal.FieldSyncAt:
-		m.ResetSyncAt()
 		return nil
 	case monitorsystemonterminal.FieldDate:
 		m.ResetDate()
@@ -12165,22 +10444,9 @@ func (m *MonitorSystemRateStatMutation) OldCreatedAt(ctx context.Context) (v tim
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *MonitorSystemRateStatMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[monitorsystemratestat.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *MonitorSystemRateStatMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemratestat.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *MonitorSystemRateStatMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, monitorsystemratestat.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -12214,22 +10480,9 @@ func (m *MonitorSystemRateStatMutation) OldUpdatedAt(ctx context.Context) (v tim
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *MonitorSystemRateStatMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[monitorsystemratestat.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *MonitorSystemRateStatMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[monitorsystemratestat.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *MonitorSystemRateStatMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, monitorsystemratestat.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -12299,22 +10552,9 @@ func (m *MonitorSystemRateStatMutation) OldDate(ctx context.Context) (v time.Tim
 	return oldValue.Date, nil
 }
 
-// ClearDate clears the value of the "date" field.
-func (m *MonitorSystemRateStatMutation) ClearDate() {
-	m.date = nil
-	m.clearedFields[monitorsystemratestat.FieldDate] = struct{}{}
-}
-
-// DateCleared returns if the "date" field was cleared in this mutation.
-func (m *MonitorSystemRateStatMutation) DateCleared() bool {
-	_, ok := m.clearedFields[monitorsystemratestat.FieldDate]
-	return ok
-}
-
 // ResetDate resets all changes to the "date" field.
 func (m *MonitorSystemRateStatMutation) ResetDate() {
 	m.date = nil
-	delete(m.clearedFields, monitorsystemratestat.FieldDate)
 }
 
 // SetRxPackages sets the "rx_packages" field.
@@ -12985,17 +11225,7 @@ func (m *MonitorSystemRateStatMutation) AddField(name string, value ent.Value) e
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemRateStatMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(monitorsystemratestat.FieldCreatedAt) {
-		fields = append(fields, monitorsystemratestat.FieldCreatedAt)
-	}
-	if m.FieldCleared(monitorsystemratestat.FieldUpdatedAt) {
-		fields = append(fields, monitorsystemratestat.FieldUpdatedAt)
-	}
-	if m.FieldCleared(monitorsystemratestat.FieldDate) {
-		fields = append(fields, monitorsystemratestat.FieldDate)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -13008,17 +11238,6 @@ func (m *MonitorSystemRateStatMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemRateStatMutation) ClearField(name string) error {
-	switch name {
-	case monitorsystemratestat.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case monitorsystemratestat.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	case monitorsystemratestat.FieldDate:
-		m.ClearDate()
-		return nil
-	}
 	return fmt.Errorf("unknown MonitorSystemRateStat nullable field %s", name)
 }
 
@@ -14028,8 +12247,6 @@ type SmartDnsClientTopMutation struct {
 	client_ip                *string
 	query_count              *int64
 	addquery_count           *int64
-	last_query_count         *int64
-	addlast_query_count      *int64
 	query_count_api_value    *int64
 	addquery_count_api_value *int64
 	timestamp_start          *time.Time
@@ -14177,22 +12394,9 @@ func (m *SmartDnsClientTopMutation) OldCreatedAt(ctx context.Context) (v time.Ti
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *SmartDnsClientTopMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[smartdnsclienttop.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *SmartDnsClientTopMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[smartdnsclienttop.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SmartDnsClientTopMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, smartdnsclienttop.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -14226,22 +12430,9 @@ func (m *SmartDnsClientTopMutation) OldUpdatedAt(ctx context.Context) (v time.Ti
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *SmartDnsClientTopMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[smartdnsclienttop.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *SmartDnsClientTopMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[smartdnsclienttop.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *SmartDnsClientTopMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, smartdnsclienttop.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -14370,62 +12561,6 @@ func (m *SmartDnsClientTopMutation) AddedQueryCount() (r int64, exists bool) {
 func (m *SmartDnsClientTopMutation) ResetQueryCount() {
 	m.query_count = nil
 	m.addquery_count = nil
-}
-
-// SetLastQueryCount sets the "last_query_count" field.
-func (m *SmartDnsClientTopMutation) SetLastQueryCount(i int64) {
-	m.last_query_count = &i
-	m.addlast_query_count = nil
-}
-
-// LastQueryCount returns the value of the "last_query_count" field in the mutation.
-func (m *SmartDnsClientTopMutation) LastQueryCount() (r int64, exists bool) {
-	v := m.last_query_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsClientTop entity.
-// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
-	}
-	return oldValue.LastQueryCount, nil
-}
-
-// AddLastQueryCount adds i to the "last_query_count" field.
-func (m *SmartDnsClientTopMutation) AddLastQueryCount(i int64) {
-	if m.addlast_query_count != nil {
-		*m.addlast_query_count += i
-	} else {
-		m.addlast_query_count = &i
-	}
-}
-
-// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
-func (m *SmartDnsClientTopMutation) AddedLastQueryCount() (r int64, exists bool) {
-	v := m.addlast_query_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastQueryCount resets all changes to the "last_query_count" field.
-func (m *SmartDnsClientTopMutation) ResetLastQueryCount() {
-	m.last_query_count = nil
-	m.addlast_query_count = nil
 }
 
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
@@ -14617,7 +12752,7 @@ func (m *SmartDnsClientTopMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsClientTopMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsclienttop.FieldCreatedAt)
 	}
@@ -14632,9 +12767,6 @@ func (m *SmartDnsClientTopMutation) Fields() []string {
 	}
 	if m.query_count != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCount)
-	}
-	if m.last_query_count != nil {
-		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
 	}
 	if m.query_count_api_value != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
@@ -14663,8 +12795,6 @@ func (m *SmartDnsClientTopMutation) Field(name string) (ent.Value, bool) {
 		return m.ClientIP()
 	case smartdnsclienttop.FieldQueryCount:
 		return m.QueryCount()
-	case smartdnsclienttop.FieldLastQueryCount:
-		return m.LastQueryCount()
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		return m.QueryCountAPIValue()
 	case smartdnsclienttop.FieldTimestampStart:
@@ -14690,8 +12820,6 @@ func (m *SmartDnsClientTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldClientIP(ctx)
 	case smartdnsclienttop.FieldQueryCount:
 		return m.OldQueryCount(ctx)
-	case smartdnsclienttop.FieldLastQueryCount:
-		return m.OldLastQueryCount(ctx)
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		return m.OldQueryCountAPIValue(ctx)
 	case smartdnsclienttop.FieldTimestampStart:
@@ -14742,13 +12870,6 @@ func (m *SmartDnsClientTopMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetQueryCount(v)
 		return nil
-	case smartdnsclienttop.FieldLastQueryCount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastQueryCount(v)
-		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -14781,9 +12902,6 @@ func (m *SmartDnsClientTopMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCount)
 	}
-	if m.addlast_query_count != nil {
-		fields = append(fields, smartdnsclienttop.FieldLastQueryCount)
-	}
 	if m.addquery_count_api_value != nil {
 		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
 	}
@@ -14797,8 +12915,6 @@ func (m *SmartDnsClientTopMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsclienttop.FieldQueryCount:
 		return m.AddedQueryCount()
-	case smartdnsclienttop.FieldLastQueryCount:
-		return m.AddedLastQueryCount()
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		return m.AddedQueryCountAPIValue()
 	}
@@ -14817,13 +12933,6 @@ func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error
 		}
 		m.AddQueryCount(v)
 		return nil
-	case smartdnsclienttop.FieldLastQueryCount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastQueryCount(v)
-		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -14838,14 +12947,7 @@ func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SmartDnsClientTopMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(smartdnsclienttop.FieldCreatedAt) {
-		fields = append(fields, smartdnsclienttop.FieldCreatedAt)
-	}
-	if m.FieldCleared(smartdnsclienttop.FieldUpdatedAt) {
-		fields = append(fields, smartdnsclienttop.FieldUpdatedAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -14858,14 +12960,6 @@ func (m *SmartDnsClientTopMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SmartDnsClientTopMutation) ClearField(name string) error {
-	switch name {
-	case smartdnsclienttop.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case smartdnsclienttop.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	}
 	return fmt.Errorf("unknown SmartDnsClientTop nullable field %s", name)
 }
 
@@ -14887,9 +12981,6 @@ func (m *SmartDnsClientTopMutation) ResetField(name string) error {
 		return nil
 	case smartdnsclienttop.FieldQueryCount:
 		m.ResetQueryCount()
-		return nil
-	case smartdnsclienttop.FieldLastQueryCount:
-		m.ResetLastQueryCount()
 		return nil
 	case smartdnsclienttop.FieldQueryCountAPIValue:
 		m.ResetQueryCountAPIValue()
@@ -14989,12 +13080,8 @@ type SmartDnsDnsQueryMutation struct {
 	date                       *time.Time
 	query_count                *int64
 	addquery_count             *int64
-	last_query_count           *int64
-	addlast_query_count        *int64
 	query_count_api_value      *int64
 	addquery_count_api_value   *int64
-	daily_growth               *int64
-	adddaily_growth            *int64
 	query_count_daily_delta    *int64
 	addquery_count_daily_delta *int64
 	clearedFields              map[string]struct{}
@@ -15140,22 +13227,9 @@ func (m *SmartDnsDnsQueryMutation) OldCreatedAt(ctx context.Context) (v time.Tim
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *SmartDnsDnsQueryMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[smartdnsdnsquery.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *SmartDnsDnsQueryMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[smartdnsdnsquery.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SmartDnsDnsQueryMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, smartdnsdnsquery.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -15189,22 +13263,9 @@ func (m *SmartDnsDnsQueryMutation) OldUpdatedAt(ctx context.Context) (v time.Tim
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *SmartDnsDnsQueryMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[smartdnsdnsquery.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *SmartDnsDnsQueryMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[smartdnsdnsquery.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *SmartDnsDnsQueryMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, smartdnsdnsquery.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -15335,62 +13396,6 @@ func (m *SmartDnsDnsQueryMutation) ResetQueryCount() {
 	m.addquery_count = nil
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (m *SmartDnsDnsQueryMutation) SetLastQueryCount(i int64) {
-	m.last_query_count = &i
-	m.addlast_query_count = nil
-}
-
-// LastQueryCount returns the value of the "last_query_count" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) LastQueryCount() (r int64, exists bool) {
-	v := m.last_query_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsDnsQuery entity.
-// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
-	}
-	return oldValue.LastQueryCount, nil
-}
-
-// AddLastQueryCount adds i to the "last_query_count" field.
-func (m *SmartDnsDnsQueryMutation) AddLastQueryCount(i int64) {
-	if m.addlast_query_count != nil {
-		*m.addlast_query_count += i
-	} else {
-		m.addlast_query_count = &i
-	}
-}
-
-// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedLastQueryCount() (r int64, exists bool) {
-	v := m.addlast_query_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastQueryCount resets all changes to the "last_query_count" field.
-func (m *SmartDnsDnsQueryMutation) ResetLastQueryCount() {
-	m.last_query_count = nil
-	m.addlast_query_count = nil
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (m *SmartDnsDnsQueryMutation) SetQueryCountAPIValue(i int64) {
 	m.query_count_api_value = &i
@@ -15445,62 +13450,6 @@ func (m *SmartDnsDnsQueryMutation) AddedQueryCountAPIValue() (r int64, exists bo
 func (m *SmartDnsDnsQueryMutation) ResetQueryCountAPIValue() {
 	m.query_count_api_value = nil
 	m.addquery_count_api_value = nil
-}
-
-// SetDailyGrowth sets the "daily_growth" field.
-func (m *SmartDnsDnsQueryMutation) SetDailyGrowth(i int64) {
-	m.daily_growth = &i
-	m.adddaily_growth = nil
-}
-
-// DailyGrowth returns the value of the "daily_growth" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) DailyGrowth() (r int64, exists bool) {
-	v := m.daily_growth
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDailyGrowth returns the old "daily_growth" field's value of the SmartDnsDnsQuery entity.
-// If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldDailyGrowth(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDailyGrowth is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDailyGrowth requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDailyGrowth: %w", err)
-	}
-	return oldValue.DailyGrowth, nil
-}
-
-// AddDailyGrowth adds i to the "daily_growth" field.
-func (m *SmartDnsDnsQueryMutation) AddDailyGrowth(i int64) {
-	if m.adddaily_growth != nil {
-		*m.adddaily_growth += i
-	} else {
-		m.adddaily_growth = &i
-	}
-}
-
-// AddedDailyGrowth returns the value that was added to the "daily_growth" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedDailyGrowth() (r int64, exists bool) {
-	v := m.adddaily_growth
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetDailyGrowth resets all changes to the "daily_growth" field.
-func (m *SmartDnsDnsQueryMutation) ResetDailyGrowth() {
-	m.daily_growth = nil
-	m.adddaily_growth = nil
 }
 
 // SetQueryCountDailyDelta sets the "query_count_daily_delta" field.
@@ -15620,7 +13569,7 @@ func (m *SmartDnsDnsQueryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsDnsQueryMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsdnsquery.FieldCreatedAt)
 	}
@@ -15636,14 +13585,8 @@ func (m *SmartDnsDnsQueryMutation) Fields() []string {
 	if m.query_count != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
-	if m.last_query_count != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
-	}
 	if m.query_count_api_value != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
-	}
-	if m.daily_growth != nil {
-		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
 	}
 	if m.query_count_daily_delta != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
@@ -15666,12 +13609,8 @@ func (m *SmartDnsDnsQueryMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.QueryCount()
-	case smartdnsdnsquery.FieldLastQueryCount:
-		return m.LastQueryCount()
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		return m.QueryCountAPIValue()
-	case smartdnsdnsquery.FieldDailyGrowth:
-		return m.DailyGrowth()
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		return m.QueryCountDailyDelta()
 	}
@@ -15693,12 +13632,8 @@ func (m *SmartDnsDnsQueryMutation) OldField(ctx context.Context, name string) (e
 		return m.OldDate(ctx)
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.OldQueryCount(ctx)
-	case smartdnsdnsquery.FieldLastQueryCount:
-		return m.OldLastQueryCount(ctx)
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		return m.OldQueryCountAPIValue(ctx)
-	case smartdnsdnsquery.FieldDailyGrowth:
-		return m.OldDailyGrowth(ctx)
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		return m.OldQueryCountDailyDelta(ctx)
 	}
@@ -15745,26 +13680,12 @@ func (m *SmartDnsDnsQueryMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetQueryCount(v)
 		return nil
-	case smartdnsdnsquery.FieldLastQueryCount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastQueryCount(v)
-		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetQueryCountAPIValue(v)
-		return nil
-	case smartdnsdnsquery.FieldDailyGrowth:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDailyGrowth(v)
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		v, ok := value.(int64)
@@ -15784,14 +13705,8 @@ func (m *SmartDnsDnsQueryMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
 	}
-	if m.addlast_query_count != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastQueryCount)
-	}
 	if m.addquery_count_api_value != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
-	}
-	if m.adddaily_growth != nil {
-		fields = append(fields, smartdnsdnsquery.FieldDailyGrowth)
 	}
 	if m.addquery_count_daily_delta != nil {
 		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
@@ -15806,12 +13721,8 @@ func (m *SmartDnsDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsdnsquery.FieldQueryCount:
 		return m.AddedQueryCount()
-	case smartdnsdnsquery.FieldLastQueryCount:
-		return m.AddedLastQueryCount()
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		return m.AddedQueryCountAPIValue()
-	case smartdnsdnsquery.FieldDailyGrowth:
-		return m.AddedDailyGrowth()
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		return m.AddedQueryCountDailyDelta()
 	}
@@ -15830,26 +13741,12 @@ func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddQueryCount(v)
 		return nil
-	case smartdnsdnsquery.FieldLastQueryCount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastQueryCount(v)
-		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddQueryCountAPIValue(v)
-		return nil
-	case smartdnsdnsquery.FieldDailyGrowth:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddDailyGrowth(v)
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		v, ok := value.(int64)
@@ -15865,14 +13762,7 @@ func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SmartDnsDnsQueryMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(smartdnsdnsquery.FieldCreatedAt) {
-		fields = append(fields, smartdnsdnsquery.FieldCreatedAt)
-	}
-	if m.FieldCleared(smartdnsdnsquery.FieldUpdatedAt) {
-		fields = append(fields, smartdnsdnsquery.FieldUpdatedAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -15885,14 +13775,6 @@ func (m *SmartDnsDnsQueryMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SmartDnsDnsQueryMutation) ClearField(name string) error {
-	switch name {
-	case smartdnsdnsquery.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case smartdnsdnsquery.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery nullable field %s", name)
 }
 
@@ -15915,14 +13797,8 @@ func (m *SmartDnsDnsQueryMutation) ResetField(name string) error {
 	case smartdnsdnsquery.FieldQueryCount:
 		m.ResetQueryCount()
 		return nil
-	case smartdnsdnsquery.FieldLastQueryCount:
-		m.ResetLastQueryCount()
-		return nil
 	case smartdnsdnsquery.FieldQueryCountAPIValue:
 		m.ResetQueryCountAPIValue()
-		return nil
-	case smartdnsdnsquery.FieldDailyGrowth:
-		m.ResetDailyGrowth()
 		return nil
 	case smartdnsdnsquery.FieldQueryCountDailyDelta:
 		m.ResetQueryCountDailyDelta()
@@ -16016,8 +13892,6 @@ type SmartDnsDomainTopMutation struct {
 	domain                   *string
 	query_count              *int64
 	addquery_count           *int64
-	last_query_count         *int64
-	addlast_query_count      *int64
 	query_count_api_value    *int64
 	addquery_count_api_value *int64
 	timestamp_start          *time.Time
@@ -16165,22 +14039,9 @@ func (m *SmartDnsDomainTopMutation) OldCreatedAt(ctx context.Context) (v time.Ti
 	return oldValue.CreatedAt, nil
 }
 
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *SmartDnsDomainTopMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[smartdnsdomaintop.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *SmartDnsDomainTopMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[smartdnsdomaintop.FieldCreatedAt]
-	return ok
-}
-
 // ResetCreatedAt resets all changes to the "created_at" field.
 func (m *SmartDnsDomainTopMutation) ResetCreatedAt() {
 	m.created_at = nil
-	delete(m.clearedFields, smartdnsdomaintop.FieldCreatedAt)
 }
 
 // SetUpdatedAt sets the "updated_at" field.
@@ -16214,22 +14075,9 @@ func (m *SmartDnsDomainTopMutation) OldUpdatedAt(ctx context.Context) (v time.Ti
 	return oldValue.UpdatedAt, nil
 }
 
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *SmartDnsDomainTopMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[smartdnsdomaintop.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *SmartDnsDomainTopMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[smartdnsdomaintop.FieldUpdatedAt]
-	return ok
-}
-
 // ResetUpdatedAt resets all changes to the "updated_at" field.
 func (m *SmartDnsDomainTopMutation) ResetUpdatedAt() {
 	m.updated_at = nil
-	delete(m.clearedFields, smartdnsdomaintop.FieldUpdatedAt)
 }
 
 // SetAccountID sets the "account_id" field.
@@ -16358,62 +14206,6 @@ func (m *SmartDnsDomainTopMutation) AddedQueryCount() (r int64, exists bool) {
 func (m *SmartDnsDomainTopMutation) ResetQueryCount() {
 	m.query_count = nil
 	m.addquery_count = nil
-}
-
-// SetLastQueryCount sets the "last_query_count" field.
-func (m *SmartDnsDomainTopMutation) SetLastQueryCount(i int64) {
-	m.last_query_count = &i
-	m.addlast_query_count = nil
-}
-
-// LastQueryCount returns the value of the "last_query_count" field in the mutation.
-func (m *SmartDnsDomainTopMutation) LastQueryCount() (r int64, exists bool) {
-	v := m.last_query_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastQueryCount returns the old "last_query_count" field's value of the SmartDnsDomainTop entity.
-// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldLastQueryCount(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastQueryCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastQueryCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastQueryCount: %w", err)
-	}
-	return oldValue.LastQueryCount, nil
-}
-
-// AddLastQueryCount adds i to the "last_query_count" field.
-func (m *SmartDnsDomainTopMutation) AddLastQueryCount(i int64) {
-	if m.addlast_query_count != nil {
-		*m.addlast_query_count += i
-	} else {
-		m.addlast_query_count = &i
-	}
-}
-
-// AddedLastQueryCount returns the value that was added to the "last_query_count" field in this mutation.
-func (m *SmartDnsDomainTopMutation) AddedLastQueryCount() (r int64, exists bool) {
-	v := m.addlast_query_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastQueryCount resets all changes to the "last_query_count" field.
-func (m *SmartDnsDomainTopMutation) ResetLastQueryCount() {
-	m.last_query_count = nil
-	m.addlast_query_count = nil
 }
 
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
@@ -16605,7 +14397,7 @@ func (m *SmartDnsDomainTopMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsDomainTopMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsdomaintop.FieldCreatedAt)
 	}
@@ -16620,9 +14412,6 @@ func (m *SmartDnsDomainTopMutation) Fields() []string {
 	}
 	if m.query_count != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
-	}
-	if m.last_query_count != nil {
-		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
 	}
 	if m.query_count_api_value != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
@@ -16651,8 +14440,6 @@ func (m *SmartDnsDomainTopMutation) Field(name string) (ent.Value, bool) {
 		return m.Domain()
 	case smartdnsdomaintop.FieldQueryCount:
 		return m.QueryCount()
-	case smartdnsdomaintop.FieldLastQueryCount:
-		return m.LastQueryCount()
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		return m.QueryCountAPIValue()
 	case smartdnsdomaintop.FieldTimestampStart:
@@ -16678,8 +14465,6 @@ func (m *SmartDnsDomainTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldDomain(ctx)
 	case smartdnsdomaintop.FieldQueryCount:
 		return m.OldQueryCount(ctx)
-	case smartdnsdomaintop.FieldLastQueryCount:
-		return m.OldLastQueryCount(ctx)
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		return m.OldQueryCountAPIValue(ctx)
 	case smartdnsdomaintop.FieldTimestampStart:
@@ -16730,13 +14515,6 @@ func (m *SmartDnsDomainTopMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetQueryCount(v)
 		return nil
-	case smartdnsdomaintop.FieldLastQueryCount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastQueryCount(v)
-		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -16769,9 +14547,6 @@ func (m *SmartDnsDomainTopMutation) AddedFields() []string {
 	if m.addquery_count != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
 	}
-	if m.addlast_query_count != nil {
-		fields = append(fields, smartdnsdomaintop.FieldLastQueryCount)
-	}
 	if m.addquery_count_api_value != nil {
 		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
 	}
@@ -16785,8 +14560,6 @@ func (m *SmartDnsDomainTopMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case smartdnsdomaintop.FieldQueryCount:
 		return m.AddedQueryCount()
-	case smartdnsdomaintop.FieldLastQueryCount:
-		return m.AddedLastQueryCount()
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		return m.AddedQueryCountAPIValue()
 	}
@@ -16805,13 +14578,6 @@ func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error
 		}
 		m.AddQueryCount(v)
 		return nil
-	case smartdnsdomaintop.FieldLastQueryCount:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastQueryCount(v)
-		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -16826,14 +14592,7 @@ func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *SmartDnsDomainTopMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(smartdnsdomaintop.FieldCreatedAt) {
-		fields = append(fields, smartdnsdomaintop.FieldCreatedAt)
-	}
-	if m.FieldCleared(smartdnsdomaintop.FieldUpdatedAt) {
-		fields = append(fields, smartdnsdomaintop.FieldUpdatedAt)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -16846,14 +14605,6 @@ func (m *SmartDnsDomainTopMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *SmartDnsDomainTopMutation) ClearField(name string) error {
-	switch name {
-	case smartdnsdomaintop.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case smartdnsdomaintop.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	}
 	return fmt.Errorf("unknown SmartDnsDomainTop nullable field %s", name)
 }
 
@@ -16875,9 +14626,6 @@ func (m *SmartDnsDomainTopMutation) ResetField(name string) error {
 		return nil
 	case smartdnsdomaintop.FieldQueryCount:
 		m.ResetQueryCount()
-		return nil
-	case smartdnsdomaintop.FieldLastQueryCount:
-		m.ResetLastQueryCount()
 		return nil
 	case smartdnsdomaintop.FieldQueryCountAPIValue:
 		m.ResetQueryCountAPIValue()

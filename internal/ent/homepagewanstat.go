@@ -49,10 +49,6 @@ type HomepageWanStat struct {
 	Rtt float64 `json:"rtt,omitempty"`
 	// 累计总流量 (bytes)
 	Total int64 `json:"total,omitempty"`
-	// 最新累计总流量 (bytes)
-	//
-	// Deprecated: 已被 total_api_value 替代
-	LastRawTotal int64 `json:"last_raw_total,omitempty"`
 	// 累计总流量 (bytes)（API返回值）
 	TotalAPIValue int64 `json:"total_api_value,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -88,7 +84,7 @@ func (*HomepageWanStat) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case homepagewanstat.FieldRtt:
 			values[i] = new(sql.NullFloat64)
-		case homepagewanstat.FieldID, homepagewanstat.FieldAccountID, homepagewanstat.FieldTotal, homepagewanstat.FieldLastRawTotal, homepagewanstat.FieldTotalAPIValue:
+		case homepagewanstat.FieldID, homepagewanstat.FieldAccountID, homepagewanstat.FieldTotal, homepagewanstat.FieldTotalAPIValue:
 			values[i] = new(sql.NullInt64)
 		case homepagewanstat.FieldInterface, homepagewanstat.FieldParentInterface, homepagewanstat.FieldIPAddr, homepagewanstat.FieldGateway, homepagewanstat.FieldInternet, homepagewanstat.FieldAutoSwitch, homepagewanstat.FieldResult, homepagewanstat.FieldErrmsg, homepagewanstat.FieldComment, homepagewanstat.FieldIsp:
 			values[i] = new(sql.NullString)
@@ -205,12 +201,6 @@ func (_m *HomepageWanStat) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Total = value.Int64
 			}
-		case homepagewanstat.FieldLastRawTotal:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_raw_total", values[i])
-			} else if value.Valid {
-				_m.LastRawTotal = value.Int64
-			}
 		case homepagewanstat.FieldTotalAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_api_value", values[i])
@@ -302,9 +292,6 @@ func (_m *HomepageWanStat) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("total=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Total))
-	builder.WriteString(", ")
-	builder.WriteString("last_raw_total=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastRawTotal))
 	builder.WriteString(", ")
 	builder.WriteString("total_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalAPIValue))

@@ -70,11 +70,6 @@ func AccountID(v uint64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldAccountID, v))
 }
 
-// SyncAt applies equality check predicate on the "sync_at" field. It's identical to SyncAtEQ.
-func SyncAt(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldSyncAt, v))
-}
-
 // Date applies equality check predicate on the "date" field. It's identical to DateEQ.
 func Date(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldDate, v))
@@ -130,16 +125,6 @@ func CreatedAtLTE(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
-func CreatedAtIsNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldCreatedAt))
-}
-
-// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
-func CreatedAtNotNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldCreatedAt))
-}
-
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldUpdatedAt, v))
@@ -180,16 +165,6 @@ func UpdatedAtLTE(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
-// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
-func UpdatedAtIsNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldUpdatedAt))
-}
-
-// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
-func UpdatedAtNotNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldUpdatedAt))
-}
-
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
 func AccountIDEQ(v uint64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldAccountID, v))
@@ -208,56 +183,6 @@ func AccountIDIn(vs ...uint64) predicate.MonitorSystemConnNum {
 // AccountIDNotIn applies the NotIn predicate on the "account_id" field.
 func AccountIDNotIn(vs ...uint64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldNotIn(FieldAccountID, vs...))
-}
-
-// SyncAtEQ applies the EQ predicate on the "sync_at" field.
-func SyncAtEQ(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldSyncAt, v))
-}
-
-// SyncAtNEQ applies the NEQ predicate on the "sync_at" field.
-func SyncAtNEQ(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNEQ(FieldSyncAt, v))
-}
-
-// SyncAtIn applies the In predicate on the "sync_at" field.
-func SyncAtIn(vs ...time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldIn(FieldSyncAt, vs...))
-}
-
-// SyncAtNotIn applies the NotIn predicate on the "sync_at" field.
-func SyncAtNotIn(vs ...time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNotIn(FieldSyncAt, vs...))
-}
-
-// SyncAtGT applies the GT predicate on the "sync_at" field.
-func SyncAtGT(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldGT(FieldSyncAt, v))
-}
-
-// SyncAtGTE applies the GTE predicate on the "sync_at" field.
-func SyncAtGTE(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldGTE(FieldSyncAt, v))
-}
-
-// SyncAtLT applies the LT predicate on the "sync_at" field.
-func SyncAtLT(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldLT(FieldSyncAt, v))
-}
-
-// SyncAtLTE applies the LTE predicate on the "sync_at" field.
-func SyncAtLTE(v time.Time) predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldSyncAt, v))
-}
-
-// SyncAtIsNil applies the IsNil predicate on the "sync_at" field.
-func SyncAtIsNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldSyncAt))
-}
-
-// SyncAtNotNil applies the NotNil predicate on the "sync_at" field.
-func SyncAtNotNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldSyncAt))
 }
 
 // DateEQ applies the EQ predicate on the "date" field.
@@ -298,16 +223,6 @@ func DateLT(v time.Time) predicate.MonitorSystemConnNum {
 // DateLTE applies the LTE predicate on the "date" field.
 func DateLTE(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldDate, v))
-}
-
-// DateIsNil applies the IsNil predicate on the "date" field.
-func DateIsNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldDate))
-}
-
-// DateNotNil applies the NotNil predicate on the "date" field.
-func DateNotNil() predicate.MonitorSystemConnNum {
-	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldDate))
 }
 
 // ConnNumEQ applies the EQ predicate on the "conn_num" field.

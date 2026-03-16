@@ -33,18 +33,10 @@ type MonitorIfaceIfaceStream struct {
 	ConnectNum int `json:"connect_num,omitempty"`
 	// 累计上行
 	TotalUp int64 `json:"total_up,omitempty"`
-	// 最新累计上行
-	//
-	// Deprecated: 已被 total_up_api_value 替代
-	LastRawUp int64 `json:"last_raw_up,omitempty"`
 	// 累计上行（API返回值）
 	TotalUpAPIValue int64 `json:"total_up_api_value,omitempty"`
 	// 累计下行
 	TotalDown int64 `json:"total_down,omitempty"`
-	// 最新累计下行
-	//
-	// Deprecated: 已被 total_down_api_value 替代
-	LastRawDown int64 `json:"last_raw_down,omitempty"`
 	// 累计下行（API返回值）
 	TotalDownAPIValue int64 `json:"total_down_api_value,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -78,7 +70,7 @@ func (*MonitorIfaceIfaceStream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldConnectNum, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldLastRawUp, monitorifaceifacestream.FieldTotalUpAPIValue, monitorifaceifacestream.FieldTotalDown, monitorifaceifacestream.FieldLastRawDown, monitorifaceifacestream.FieldTotalDownAPIValue:
+		case monitorifaceifacestream.FieldID, monitorifaceifacestream.FieldAccountID, monitorifaceifacestream.FieldConnectNum, monitorifaceifacestream.FieldTotalUp, monitorifaceifacestream.FieldTotalUpAPIValue, monitorifaceifacestream.FieldTotalDown, monitorifaceifacestream.FieldTotalDownAPIValue:
 			values[i] = new(sql.NullInt64)
 		case monitorifaceifacestream.FieldInterface, monitorifaceifacestream.FieldIPAddr:
 			values[i] = new(sql.NullString)
@@ -147,12 +139,6 @@ func (_m *MonitorIfaceIfaceStream) assignValues(columns []string, values []any) 
 			} else if value.Valid {
 				_m.TotalUp = value.Int64
 			}
-		case monitorifaceifacestream.FieldLastRawUp:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_raw_up", values[i])
-			} else if value.Valid {
-				_m.LastRawUp = value.Int64
-			}
 		case monitorifaceifacestream.FieldTotalUpAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_up_api_value", values[i])
@@ -164,12 +150,6 @@ func (_m *MonitorIfaceIfaceStream) assignValues(columns []string, values []any) 
 				return fmt.Errorf("unexpected type %T for field total_down", values[i])
 			} else if value.Valid {
 				_m.TotalDown = value.Int64
-			}
-		case monitorifaceifacestream.FieldLastRawDown:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_raw_down", values[i])
-			} else if value.Valid {
-				_m.LastRawDown = value.Int64
 			}
 		case monitorifaceifacestream.FieldTotalDownAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -239,17 +219,11 @@ func (_m *MonitorIfaceIfaceStream) String() string {
 	builder.WriteString("total_up=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUp))
 	builder.WriteString(", ")
-	builder.WriteString("last_raw_up=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastRawUp))
-	builder.WriteString(", ")
 	builder.WriteString("total_up_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpAPIValue))
 	builder.WriteString(", ")
 	builder.WriteString("total_down=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
-	builder.WriteString(", ")
-	builder.WriteString("last_raw_down=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastRawDown))
 	builder.WriteString(", ")
 	builder.WriteString("total_down_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownAPIValue))

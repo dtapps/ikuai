@@ -80,11 +80,6 @@ func Hit(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldHit, v))
 }
 
-// LastHit applies equality check predicate on the "last_hit" field. It's identical to LastHitEQ.
-func LastHit(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldLastHit, v))
-}
-
 // HitAPIValue applies equality check predicate on the "hit_api_value" field. It's identical to HitAPIValueEQ.
 func HitAPIValue(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldHitAPIValue, v))
@@ -100,11 +95,6 @@ func Miss(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldMiss, v))
 }
 
-// LastMiss applies equality check predicate on the "last_miss" field. It's identical to LastMissEQ.
-func LastMiss(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldLastMiss, v))
-}
-
 // MissAPIValue applies equality check predicate on the "miss_api_value" field. It's identical to MissAPIValueEQ.
 func MissAPIValue(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldMissAPIValue, v))
@@ -118,11 +108,6 @@ func MissDailyDelta(v int64) predicate.DnsDnsCache {
 // Request applies equality check predicate on the "request" field. It's identical to RequestEQ.
 func Request(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldRequest, v))
-}
-
-// LastRequest applies equality check predicate on the "last_request" field. It's identical to LastRequestEQ.
-func LastRequest(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldLastRequest, v))
 }
 
 // RequestAPIValue applies equality check predicate on the "request_api_value" field. It's identical to RequestAPIValueEQ.
@@ -175,16 +160,6 @@ func CreatedAtLTE(v time.Time) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
-func CreatedAtIsNil() predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIsNull(FieldCreatedAt))
-}
-
-// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
-func CreatedAtNotNil() predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotNull(FieldCreatedAt))
-}
-
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldUpdatedAt, v))
@@ -223,16 +198,6 @@ func UpdatedAtLT(v time.Time) predicate.DnsDnsCache {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldUpdatedAt, v))
-}
-
-// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
-func UpdatedAtIsNil() predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIsNull(FieldUpdatedAt))
-}
-
-// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
-func UpdatedAtNotNil() predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
@@ -333,46 +298,6 @@ func HitLT(v int64) predicate.DnsDnsCache {
 // HitLTE applies the LTE predicate on the "hit" field.
 func HitLTE(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldHit, v))
-}
-
-// LastHitEQ applies the EQ predicate on the "last_hit" field.
-func LastHitEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldLastHit, v))
-}
-
-// LastHitNEQ applies the NEQ predicate on the "last_hit" field.
-func LastHitNEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNEQ(FieldLastHit, v))
-}
-
-// LastHitIn applies the In predicate on the "last_hit" field.
-func LastHitIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIn(FieldLastHit, vs...))
-}
-
-// LastHitNotIn applies the NotIn predicate on the "last_hit" field.
-func LastHitNotIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotIn(FieldLastHit, vs...))
-}
-
-// LastHitGT applies the GT predicate on the "last_hit" field.
-func LastHitGT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGT(FieldLastHit, v))
-}
-
-// LastHitGTE applies the GTE predicate on the "last_hit" field.
-func LastHitGTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGTE(FieldLastHit, v))
-}
-
-// LastHitLT applies the LT predicate on the "last_hit" field.
-func LastHitLT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLT(FieldLastHit, v))
-}
-
-// LastHitLTE applies the LTE predicate on the "last_hit" field.
-func LastHitLTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLTE(FieldLastHit, v))
 }
 
 // HitAPIValueEQ applies the EQ predicate on the "hit_api_value" field.
@@ -495,46 +420,6 @@ func MissLTE(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldMiss, v))
 }
 
-// LastMissEQ applies the EQ predicate on the "last_miss" field.
-func LastMissEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldLastMiss, v))
-}
-
-// LastMissNEQ applies the NEQ predicate on the "last_miss" field.
-func LastMissNEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNEQ(FieldLastMiss, v))
-}
-
-// LastMissIn applies the In predicate on the "last_miss" field.
-func LastMissIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIn(FieldLastMiss, vs...))
-}
-
-// LastMissNotIn applies the NotIn predicate on the "last_miss" field.
-func LastMissNotIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotIn(FieldLastMiss, vs...))
-}
-
-// LastMissGT applies the GT predicate on the "last_miss" field.
-func LastMissGT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGT(FieldLastMiss, v))
-}
-
-// LastMissGTE applies the GTE predicate on the "last_miss" field.
-func LastMissGTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGTE(FieldLastMiss, v))
-}
-
-// LastMissLT applies the LT predicate on the "last_miss" field.
-func LastMissLT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLT(FieldLastMiss, v))
-}
-
-// LastMissLTE applies the LTE predicate on the "last_miss" field.
-func LastMissLTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLTE(FieldLastMiss, v))
-}
-
 // MissAPIValueEQ applies the EQ predicate on the "miss_api_value" field.
 func MissAPIValueEQ(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldMissAPIValue, v))
@@ -653,46 +538,6 @@ func RequestLT(v int64) predicate.DnsDnsCache {
 // RequestLTE applies the LTE predicate on the "request" field.
 func RequestLTE(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldRequest, v))
-}
-
-// LastRequestEQ applies the EQ predicate on the "last_request" field.
-func LastRequestEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldLastRequest, v))
-}
-
-// LastRequestNEQ applies the NEQ predicate on the "last_request" field.
-func LastRequestNEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNEQ(FieldLastRequest, v))
-}
-
-// LastRequestIn applies the In predicate on the "last_request" field.
-func LastRequestIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIn(FieldLastRequest, vs...))
-}
-
-// LastRequestNotIn applies the NotIn predicate on the "last_request" field.
-func LastRequestNotIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotIn(FieldLastRequest, vs...))
-}
-
-// LastRequestGT applies the GT predicate on the "last_request" field.
-func LastRequestGT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGT(FieldLastRequest, v))
-}
-
-// LastRequestGTE applies the GTE predicate on the "last_request" field.
-func LastRequestGTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGTE(FieldLastRequest, v))
-}
-
-// LastRequestLT applies the LT predicate on the "last_request" field.
-func LastRequestLT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLT(FieldLastRequest, v))
-}
-
-// LastRequestLTE applies the LTE predicate on the "last_request" field.
-func LastRequestLTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLTE(FieldLastRequest, v))
 }
 
 // RequestAPIValueEQ applies the EQ predicate on the "request_api_value" field.

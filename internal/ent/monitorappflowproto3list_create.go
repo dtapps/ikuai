@@ -145,20 +145,6 @@ func (_c *MonitorAppFlowProto3ListCreate) SetNillableTotalUp(v *int64) *MonitorA
 	return _c
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (_c *MonitorAppFlowProto3ListCreate) SetLastRawUp(v int64) *MonitorAppFlowProto3ListCreate {
-	_c.mutation.SetLastRawUp(v)
-	return _c
-}
-
-// SetNillableLastRawUp sets the "last_raw_up" field if the given value is not nil.
-func (_c *MonitorAppFlowProto3ListCreate) SetNillableLastRawUp(v *int64) *MonitorAppFlowProto3ListCreate {
-	if v != nil {
-		_c.SetLastRawUp(*v)
-	}
-	return _c
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetTotalUpAPIValue(v int64) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetTotalUpAPIValue(v)
@@ -187,20 +173,6 @@ func (_c *MonitorAppFlowProto3ListCreate) SetNillableTotalDown(v *int64) *Monito
 	return _c
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (_c *MonitorAppFlowProto3ListCreate) SetLastRawDown(v int64) *MonitorAppFlowProto3ListCreate {
-	_c.mutation.SetLastRawDown(v)
-	return _c
-}
-
-// SetNillableLastRawDown sets the "last_raw_down" field if the given value is not nil.
-func (_c *MonitorAppFlowProto3ListCreate) SetNillableLastRawDown(v *int64) *MonitorAppFlowProto3ListCreate {
-	if v != nil {
-		_c.SetLastRawDown(*v)
-	}
-	return _c
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (_c *MonitorAppFlowProto3ListCreate) SetTotalDownAPIValue(v int64) *MonitorAppFlowProto3ListCreate {
 	_c.mutation.SetTotalDownAPIValue(v)
@@ -225,20 +197,6 @@ func (_c *MonitorAppFlowProto3ListCreate) SetTotal(v int64) *MonitorAppFlowProto
 func (_c *MonitorAppFlowProto3ListCreate) SetNillableTotal(v *int64) *MonitorAppFlowProto3ListCreate {
 	if v != nil {
 		_c.SetTotal(*v)
-	}
-	return _c
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (_c *MonitorAppFlowProto3ListCreate) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListCreate {
-	_c.mutation.SetLastRawTotal(v)
-	return _c
-}
-
-// SetNillableLastRawTotal sets the "last_raw_total" field if the given value is not nil.
-func (_c *MonitorAppFlowProto3ListCreate) SetNillableLastRawTotal(v *int64) *MonitorAppFlowProto3ListCreate {
-	if v != nil {
-		_c.SetLastRawTotal(*v)
 	}
 	return _c
 }
@@ -319,10 +277,6 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 		v := monitorappflowproto3list.DefaultTotalUp
 		_c.mutation.SetTotalUp(v)
 	}
-	if _, ok := _c.mutation.LastRawUp(); !ok {
-		v := monitorappflowproto3list.DefaultLastRawUp
-		_c.mutation.SetLastRawUp(v)
-	}
 	if _, ok := _c.mutation.TotalUpAPIValue(); !ok {
 		v := monitorappflowproto3list.DefaultTotalUpAPIValue
 		_c.mutation.SetTotalUpAPIValue(v)
@@ -330,10 +284,6 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 	if _, ok := _c.mutation.TotalDown(); !ok {
 		v := monitorappflowproto3list.DefaultTotalDown
 		_c.mutation.SetTotalDown(v)
-	}
-	if _, ok := _c.mutation.LastRawDown(); !ok {
-		v := monitorappflowproto3list.DefaultLastRawDown
-		_c.mutation.SetLastRawDown(v)
 	}
 	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
 		v := monitorappflowproto3list.DefaultTotalDownAPIValue
@@ -343,10 +293,6 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 		v := monitorappflowproto3list.DefaultTotal
 		_c.mutation.SetTotal(v)
 	}
-	if _, ok := _c.mutation.LastRawTotal(); !ok {
-		v := monitorappflowproto3list.DefaultLastRawTotal
-		_c.mutation.SetLastRawTotal(v)
-	}
 	if _, ok := _c.mutation.TotalAPIValue(); !ok {
 		v := monitorappflowproto3list.DefaultTotalAPIValue
 		_c.mutation.SetTotalAPIValue(v)
@@ -355,6 +301,12 @@ func (_c *MonitorAppFlowProto3ListCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorAppFlowProto3ListCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.account_id"`)}
 	}
@@ -378,26 +330,17 @@ func (_c *MonitorAppFlowProto3ListCreate) check() error {
 	if _, ok := _c.mutation.TotalUp(); !ok {
 		return &ValidationError{Name: "total_up", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total_up"`)}
 	}
-	if _, ok := _c.mutation.LastRawUp(); !ok {
-		return &ValidationError{Name: "last_raw_up", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.last_raw_up"`)}
-	}
 	if _, ok := _c.mutation.TotalUpAPIValue(); !ok {
 		return &ValidationError{Name: "total_up_api_value", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total_up_api_value"`)}
 	}
 	if _, ok := _c.mutation.TotalDown(); !ok {
 		return &ValidationError{Name: "total_down", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total_down"`)}
 	}
-	if _, ok := _c.mutation.LastRawDown(); !ok {
-		return &ValidationError{Name: "last_raw_down", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.last_raw_down"`)}
-	}
 	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
 		return &ValidationError{Name: "total_down_api_value", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total_down_api_value"`)}
 	}
 	if _, ok := _c.mutation.Total(); !ok {
 		return &ValidationError{Name: "total", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total"`)}
-	}
-	if _, ok := _c.mutation.LastRawTotal(); !ok {
-		return &ValidationError{Name: "last_raw_total", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.last_raw_total"`)}
 	}
 	if _, ok := _c.mutation.TotalAPIValue(); !ok {
 		return &ValidationError{Name: "total_api_value", err: errors.New(`ent: missing required field "MonitorAppFlowProto3List.total_api_value"`)}
@@ -483,10 +426,6 @@ func (_c *MonitorAppFlowProto3ListCreate) createSpec() (*MonitorAppFlowProto3Lis
 		_spec.SetField(monitorappflowproto3list.FieldTotalUp, field.TypeInt64, value)
 		_node.TotalUp = value
 	}
-	if value, ok := _c.mutation.LastRawUp(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawUp, field.TypeInt64, value)
-		_node.LastRawUp = value
-	}
 	if value, ok := _c.mutation.TotalUpAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalUpAPIValue, field.TypeInt64, value)
 		_node.TotalUpAPIValue = value
@@ -495,10 +434,6 @@ func (_c *MonitorAppFlowProto3ListCreate) createSpec() (*MonitorAppFlowProto3Lis
 		_spec.SetField(monitorappflowproto3list.FieldTotalDown, field.TypeInt64, value)
 		_node.TotalDown = value
 	}
-	if value, ok := _c.mutation.LastRawDown(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawDown, field.TypeInt64, value)
-		_node.LastRawDown = value
-	}
 	if value, ok := _c.mutation.TotalDownAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalDownAPIValue, field.TypeInt64, value)
 		_node.TotalDownAPIValue = value
@@ -506,10 +441,6 @@ func (_c *MonitorAppFlowProto3ListCreate) createSpec() (*MonitorAppFlowProto3Lis
 	if value, ok := _c.mutation.Total(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotal, field.TypeInt64, value)
 		_node.Total = value
-	}
-	if value, ok := _c.mutation.LastRawTotal(); ok {
-		_spec.SetField(monitorappflowproto3list.FieldLastRawTotal, field.TypeInt64, value)
-		_node.LastRawTotal = value
 	}
 	if value, ok := _c.mutation.TotalAPIValue(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalAPIValue, field.TypeInt64, value)
@@ -674,24 +605,6 @@ func (u *MonitorAppFlowProto3ListUpsert) AddTotalUp(v int64) *MonitorAppFlowProt
 	return u
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (u *MonitorAppFlowProto3ListUpsert) SetLastRawUp(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Set(monitorappflowproto3list.FieldLastRawUp, v)
-	return u
-}
-
-// UpdateLastRawUp sets the "last_raw_up" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsert) UpdateLastRawUp() *MonitorAppFlowProto3ListUpsert {
-	u.SetExcluded(monitorappflowproto3list.FieldLastRawUp)
-	return u
-}
-
-// AddLastRawUp adds v to the "last_raw_up" field.
-func (u *MonitorAppFlowProto3ListUpsert) AddLastRawUp(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Add(monitorappflowproto3list.FieldLastRawUp, v)
-	return u
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (u *MonitorAppFlowProto3ListUpsert) SetTotalUpAPIValue(v int64) *MonitorAppFlowProto3ListUpsert {
 	u.Set(monitorappflowproto3list.FieldTotalUpAPIValue, v)
@@ -728,24 +641,6 @@ func (u *MonitorAppFlowProto3ListUpsert) AddTotalDown(v int64) *MonitorAppFlowPr
 	return u
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (u *MonitorAppFlowProto3ListUpsert) SetLastRawDown(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Set(monitorappflowproto3list.FieldLastRawDown, v)
-	return u
-}
-
-// UpdateLastRawDown sets the "last_raw_down" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsert) UpdateLastRawDown() *MonitorAppFlowProto3ListUpsert {
-	u.SetExcluded(monitorappflowproto3list.FieldLastRawDown)
-	return u
-}
-
-// AddLastRawDown adds v to the "last_raw_down" field.
-func (u *MonitorAppFlowProto3ListUpsert) AddLastRawDown(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Add(monitorappflowproto3list.FieldLastRawDown, v)
-	return u
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (u *MonitorAppFlowProto3ListUpsert) SetTotalDownAPIValue(v int64) *MonitorAppFlowProto3ListUpsert {
 	u.Set(monitorappflowproto3list.FieldTotalDownAPIValue, v)
@@ -779,24 +674,6 @@ func (u *MonitorAppFlowProto3ListUpsert) UpdateTotal() *MonitorAppFlowProto3List
 // AddTotal adds v to the "total" field.
 func (u *MonitorAppFlowProto3ListUpsert) AddTotal(v int64) *MonitorAppFlowProto3ListUpsert {
 	u.Add(monitorappflowproto3list.FieldTotal, v)
-	return u
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (u *MonitorAppFlowProto3ListUpsert) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Set(monitorappflowproto3list.FieldLastRawTotal, v)
-	return u
-}
-
-// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsert) UpdateLastRawTotal() *MonitorAppFlowProto3ListUpsert {
-	u.SetExcluded(monitorappflowproto3list.FieldLastRawTotal)
-	return u
-}
-
-// AddLastRawTotal adds v to the "last_raw_total" field.
-func (u *MonitorAppFlowProto3ListUpsert) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsert {
-	u.Add(monitorappflowproto3list.FieldLastRawTotal, v)
 	return u
 }
 
@@ -989,27 +866,6 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateTotalUp() *MonitorAppFlowProto
 	})
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) SetLastRawUp(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetLastRawUp(v)
-	})
-}
-
-// AddLastRawUp adds v to the "last_raw_up" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) AddLastRawUp(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddLastRawUp(v)
-	})
-}
-
-// UpdateLastRawUp sets the "last_raw_up" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertOne) UpdateLastRawUp() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateLastRawUp()
-	})
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (u *MonitorAppFlowProto3ListUpsertOne) SetTotalUpAPIValue(v int64) *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1052,27 +908,6 @@ func (u *MonitorAppFlowProto3ListUpsertOne) UpdateTotalDown() *MonitorAppFlowPro
 	})
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) SetLastRawDown(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetLastRawDown(v)
-	})
-}
-
-// AddLastRawDown adds v to the "last_raw_down" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) AddLastRawDown(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddLastRawDown(v)
-	})
-}
-
-// UpdateLastRawDown sets the "last_raw_down" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertOne) UpdateLastRawDown() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateLastRawDown()
-	})
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (u *MonitorAppFlowProto3ListUpsertOne) SetTotalDownAPIValue(v int64) *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1112,27 +947,6 @@ func (u *MonitorAppFlowProto3ListUpsertOne) AddTotal(v int64) *MonitorAppFlowPro
 func (u *MonitorAppFlowProto3ListUpsertOne) UpdateTotal() *MonitorAppFlowProto3ListUpsertOne {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateTotal()
-	})
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetLastRawTotal(v)
-	})
-}
-
-// AddLastRawTotal adds v to the "last_raw_total" field.
-func (u *MonitorAppFlowProto3ListUpsertOne) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddLastRawTotal(v)
-	})
-}
-
-// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertOne) UpdateLastRawTotal() *MonitorAppFlowProto3ListUpsertOne {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateLastRawTotal()
 	})
 }
 
@@ -1494,27 +1308,6 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateTotalUp() *MonitorAppFlowProt
 	})
 }
 
-// SetLastRawUp sets the "last_raw_up" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) SetLastRawUp(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetLastRawUp(v)
-	})
-}
-
-// AddLastRawUp adds v to the "last_raw_up" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) AddLastRawUp(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddLastRawUp(v)
-	})
-}
-
-// UpdateLastRawUp sets the "last_raw_up" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateLastRawUp() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateLastRawUp()
-	})
-}
-
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
 func (u *MonitorAppFlowProto3ListUpsertBulk) SetTotalUpAPIValue(v int64) *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1557,27 +1350,6 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateTotalDown() *MonitorAppFlowPr
 	})
 }
 
-// SetLastRawDown sets the "last_raw_down" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) SetLastRawDown(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetLastRawDown(v)
-	})
-}
-
-// AddLastRawDown adds v to the "last_raw_down" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) AddLastRawDown(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddLastRawDown(v)
-	})
-}
-
-// UpdateLastRawDown sets the "last_raw_down" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateLastRawDown() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateLastRawDown()
-	})
-}
-
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
 func (u *MonitorAppFlowProto3ListUpsertBulk) SetTotalDownAPIValue(v int64) *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
@@ -1617,27 +1389,6 @@ func (u *MonitorAppFlowProto3ListUpsertBulk) AddTotal(v int64) *MonitorAppFlowPr
 func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateTotal() *MonitorAppFlowProto3ListUpsertBulk {
 	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
 		s.UpdateTotal()
-	})
-}
-
-// SetLastRawTotal sets the "last_raw_total" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) SetLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.SetLastRawTotal(v)
-	})
-}
-
-// AddLastRawTotal adds v to the "last_raw_total" field.
-func (u *MonitorAppFlowProto3ListUpsertBulk) AddLastRawTotal(v int64) *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.AddLastRawTotal(v)
-	})
-}
-
-// UpdateLastRawTotal sets the "last_raw_total" field to the value that was provided on create.
-func (u *MonitorAppFlowProto3ListUpsertBulk) UpdateLastRawTotal() *MonitorAppFlowProto3ListUpsertBulk {
-	return u.Update(func(s *MonitorAppFlowProto3ListUpsert) {
-		s.UpdateLastRawTotal()
 	})
 }
 

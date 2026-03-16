@@ -18,7 +18,6 @@ func (AtMixin) Fields() []ent.Field {
 		field.Time("created_at").
 			Default(time.Now).
 			Immutable().
-			Optional().
 			Comment("创建时间").
 			Annotations(entsql.WithComments(true)),
 
@@ -26,7 +25,6 @@ func (AtMixin) Fields() []ent.Field {
 			Default(time.Now).
 			UpdateDefault(time.Now).
 			Immutable().
-			Optional().
 			Comment("更新时间").
 			Annotations(entsql.WithComments(true)),
 	}
@@ -41,21 +39,7 @@ func (AtLogMixin) Fields() []ent.Field {
 		field.Time("created_at").
 			Default(time.Now).
 			Immutable().
-			Optional().
 			Comment("创建时间").
-			Annotations(entsql.WithComments(true)),
-	}
-}
-
-type SyncAtMixin struct {
-	mixin.Schema
-}
-
-func (SyncAtMixin) Fields() []ent.Field {
-	return []ent.Field{
-		field.Time("sync_at").
-			Optional().
-			Comment("最近一次同步时间").
 			Annotations(entsql.WithComments(true)),
 	}
 }

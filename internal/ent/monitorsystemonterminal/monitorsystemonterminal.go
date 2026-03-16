@@ -20,8 +20,6 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldAccountID holds the string denoting the account_id field in the database.
 	FieldAccountID = "account_id"
-	// FieldSyncAt holds the string denoting the sync_at field in the database.
-	FieldSyncAt = "sync_at"
 	// FieldDate holds the string denoting the date field in the database.
 	FieldDate = "date"
 	// FieldOnTerminal holds the string denoting the on_terminal field in the database.
@@ -59,11 +57,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldSyncAt} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -76,6 +69,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultDate holds the default value on creation for the "date" field.
+	DefaultDate func() time.Time
 	// DefaultOnTerminal holds the default value on creation for the "on_terminal" field.
 	DefaultOnTerminal int64
 	// DefaultOnTerminalDailyDelta holds the default value on creation for the "on_terminal_daily_delta" field.
@@ -105,11 +100,6 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByAccountID orders the results by the account_id field.
 func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAccountID, opts...).ToFunc()
-}
-
-// BySyncAt orders the results by the sync_at field.
-func BySyncAt(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSyncAt, opts...).ToFunc()
 }
 
 // ByDate orders the results by the date field.

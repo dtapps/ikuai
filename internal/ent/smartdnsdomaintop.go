@@ -29,10 +29,6 @@ type SmartDnsDomainTop struct {
 	Domain string `json:"domain,omitempty"`
 	// 查询次数
 	QueryCount int64 `json:"query_count,omitempty"`
-	// 最新查询次数
-	//
-	// Deprecated: 已被 query_count_api_value 替代
-	LastQueryCount int64 `json:"last_query_count,omitempty"`
 	// 查询次数（API返回值）
 	QueryCountAPIValue int64 `json:"query_count_api_value,omitempty"`
 	// 开始时间
@@ -70,7 +66,7 @@ func (*SmartDnsDomainTop) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsdomaintop.FieldID, smartdnsdomaintop.FieldAccountID, smartdnsdomaintop.FieldQueryCount, smartdnsdomaintop.FieldLastQueryCount, smartdnsdomaintop.FieldQueryCountAPIValue:
+		case smartdnsdomaintop.FieldID, smartdnsdomaintop.FieldAccountID, smartdnsdomaintop.FieldQueryCount, smartdnsdomaintop.FieldQueryCountAPIValue:
 			values[i] = new(sql.NullInt64)
 		case smartdnsdomaintop.FieldDomain:
 			values[i] = new(sql.NullString)
@@ -126,12 +122,6 @@ func (_m *SmartDnsDomainTop) assignValues(columns []string, values []any) error 
 				return fmt.Errorf("unexpected type %T for field query_count", values[i])
 			} else if value.Valid {
 				_m.QueryCount = value.Int64
-			}
-		case smartdnsdomaintop.FieldLastQueryCount:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_query_count", values[i])
-			} else if value.Valid {
-				_m.LastQueryCount = value.Int64
 			}
 		case smartdnsdomaintop.FieldQueryCountAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -206,9 +196,6 @@ func (_m *SmartDnsDomainTop) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("query_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.QueryCount))
-	builder.WriteString(", ")
-	builder.WriteString("last_query_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastQueryCount))
 	builder.WriteString(", ")
 	builder.WriteString("query_count_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountAPIValue))

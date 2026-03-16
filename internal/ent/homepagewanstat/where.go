@@ -130,11 +130,6 @@ func Total(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotal, v))
 }
 
-// LastRawTotal applies equality check predicate on the "last_raw_total" field. It's identical to LastRawTotalEQ.
-func LastRawTotal(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldEQ(FieldLastRawTotal, v))
-}
-
 // TotalAPIValue applies equality check predicate on the "total_api_value" field. It's identical to TotalAPIValueEQ.
 func TotalAPIValue(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalAPIValue, v))
@@ -180,16 +175,6 @@ func CreatedAtLTE(v time.Time) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
-func CreatedAtIsNil() predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldIsNull(FieldCreatedAt))
-}
-
-// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
-func CreatedAtNotNil() predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldNotNull(FieldCreatedAt))
-}
-
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldUpdatedAt, v))
@@ -228,16 +213,6 @@ func UpdatedAtLT(v time.Time) predicate.HomepageWanStat {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldLTE(FieldUpdatedAt, v))
-}
-
-// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
-func UpdatedAtIsNil() predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldIsNull(FieldUpdatedAt))
-}
-
-// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
-func UpdatedAtNotNil() predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
@@ -1078,46 +1053,6 @@ func TotalLT(v int64) predicate.HomepageWanStat {
 // TotalLTE applies the LTE predicate on the "total" field.
 func TotalLTE(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldLTE(FieldTotal, v))
-}
-
-// LastRawTotalEQ applies the EQ predicate on the "last_raw_total" field.
-func LastRawTotalEQ(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldEQ(FieldLastRawTotal, v))
-}
-
-// LastRawTotalNEQ applies the NEQ predicate on the "last_raw_total" field.
-func LastRawTotalNEQ(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldNEQ(FieldLastRawTotal, v))
-}
-
-// LastRawTotalIn applies the In predicate on the "last_raw_total" field.
-func LastRawTotalIn(vs ...int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldIn(FieldLastRawTotal, vs...))
-}
-
-// LastRawTotalNotIn applies the NotIn predicate on the "last_raw_total" field.
-func LastRawTotalNotIn(vs ...int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldNotIn(FieldLastRawTotal, vs...))
-}
-
-// LastRawTotalGT applies the GT predicate on the "last_raw_total" field.
-func LastRawTotalGT(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldGT(FieldLastRawTotal, v))
-}
-
-// LastRawTotalGTE applies the GTE predicate on the "last_raw_total" field.
-func LastRawTotalGTE(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldGTE(FieldLastRawTotal, v))
-}
-
-// LastRawTotalLT applies the LT predicate on the "last_raw_total" field.
-func LastRawTotalLT(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldLT(FieldLastRawTotal, v))
-}
-
-// LastRawTotalLTE applies the LTE predicate on the "last_raw_total" field.
-func LastRawTotalLTE(v int64) predicate.HomepageWanStat {
-	return predicate.HomepageWanStat(sql.FieldLTE(FieldLastRawTotal, v))
 }
 
 // TotalAPIValueEQ applies the EQ predicate on the "total_api_value" field.

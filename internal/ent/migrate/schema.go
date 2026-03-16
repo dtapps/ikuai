@@ -29,19 +29,16 @@ var (
 	// DNSDNSCacheColumns holds the columns for the "dns_dns_cache" table.
 	DNSDNSCacheColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
-		{Name: "last_hit", Type: field.TypeInt64, Comment: "最新命中缓存", Default: 0},
 		{Name: "hit_api_value", Type: field.TypeInt64, Comment: "命中缓存（API返回值）", Default: 0},
 		{Name: "hit_daily_delta", Type: field.TypeInt64, Comment: "命中缓存（日增长量；相比前一天的 hit 变化，可为负）", Default: 0},
 		{Name: "miss", Type: field.TypeInt64, Comment: "未命中缓存", Default: 0},
-		{Name: "last_miss", Type: field.TypeInt64, Comment: "最新未命中缓存", Default: 0},
 		{Name: "miss_api_value", Type: field.TypeInt64, Comment: "未命中缓存（API返回值）", Default: 0},
 		{Name: "miss_daily_delta", Type: field.TypeInt64, Comment: "未命中缓存（日增长量；相比前一天的 miss 变化，可为负）", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Comment: "请求次数", Default: 0},
-		{Name: "last_request", Type: field.TypeInt64, Comment: "最新请求次数", Default: 0},
 		{Name: "request_api_value", Type: field.TypeInt64, Comment: "请求次数（API返回值）", Default: 0},
 		{Name: "request_daily_delta", Type: field.TypeInt64, Comment: "请求次数（日增长量；相比前一天的 request 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
@@ -55,7 +52,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_account_dns_dns_caches",
-				Columns:    []*schema.Column{DNSDNSCacheColumns[16]},
+				Columns:    []*schema.Column{DNSDNSCacheColumns[13]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -64,16 +61,13 @@ var (
 	// DNSDNSCacheTotalColumns holds the columns for the "dns_dns_cache_total" table.
 	DNSDNSCacheTotalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
-		{Name: "last_hit", Type: field.TypeInt64, Comment: "最新命中缓存", Default: 0},
 		{Name: "hit_api_value", Type: field.TypeInt64, Comment: "命中缓存（API返回值）", Default: 0},
 		{Name: "miss", Type: field.TypeInt64, Comment: "未命中缓存", Default: 0},
-		{Name: "last_miss", Type: field.TypeInt64, Comment: "最新未命中缓存", Default: 0},
 		{Name: "miss_api_value", Type: field.TypeInt64, Comment: "未命中缓存（API返回值）", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Comment: "请求次数", Default: 0},
-		{Name: "last_request", Type: field.TypeInt64, Comment: "最新请求次数", Default: 0},
 		{Name: "request_api_value", Type: field.TypeInt64, Comment: "请求次数（API返回值）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -86,7 +80,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_total_account_dns_dns_cache_totals",
-				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[12]},
+				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -95,8 +89,8 @@ var (
 	// HomepageWanStatColumns holds the columns for the "homepage_wan_stat" table.
 	HomepageWanStatColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "接口名称"},
 		{Name: "parent_interface", Type: field.TypeString, Nullable: true, Comment: "父接口"},
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP 地址"},
@@ -109,7 +103,6 @@ var (
 		{Name: "isp", Type: field.TypeString, Nullable: true, Comment: "运营商"},
 		{Name: "rtt", Type: field.TypeFloat64, Comment: "延迟 (ms)", Default: 0},
 		{Name: "total", Type: field.TypeInt64, Comment: "累计总流量 (bytes)", Default: 0},
-		{Name: "last_raw_total", Type: field.TypeInt64, Comment: "最新累计总流量 (bytes)", Default: 0},
 		{Name: "total_api_value", Type: field.TypeInt64, Comment: "累计总流量 (bytes)（API返回值）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -122,7 +115,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "homepage_wan_stat_account_homepage_wan_stats",
-				Columns:    []*schema.Column{HomepageWanStatColumns[17]},
+				Columns:    []*schema.Column{HomepageWanStatColumns[16]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -131,15 +124,13 @@ var (
 	// Ipv6StreamColumns holds the columns for the "ipv6_stream" table.
 	Ipv6StreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "conn", Type: field.TypeInt, Comment: "连接数", Default: 0},
 		{Name: "total_upload", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
-		{Name: "last_raw_upload", Type: field.TypeInt64, Comment: "最新累计上行", Default: 0},
 		{Name: "total_upload_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
 		{Name: "total_download", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
-		{Name: "last_raw_download", Type: field.TypeInt64, Comment: "最新累计下行", Default: 0},
 		{Name: "total_download_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -152,7 +143,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ipv6_stream_account_ipv6_streams",
-				Columns:    []*schema.Column{Ipv6StreamColumns[11]},
+				Columns:    []*schema.Column{Ipv6StreamColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -161,8 +152,8 @@ var (
 	// MonitorAppFlowProto3ListColumns holds the columns for the "monitor_app_flow_proto3_list" table.
 	MonitorAppFlowProto3ListColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "appid", Type: field.TypeInt64, Comment: "应用ID"},
 		{Name: "appname", Type: field.TypeString, Nullable: true, Comment: "应用名称"},
 		{Name: "proto1_id", Type: field.TypeString, Comment: "协议1ID"},
@@ -171,13 +162,10 @@ var (
 		{Name: "proto2_name", Type: field.TypeString, Nullable: true, Comment: "协议2名称"},
 		{Name: "conn_cnt", Type: field.TypeInt64, Comment: "连接数", Default: 0},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
-		{Name: "last_raw_up", Type: field.TypeInt64, Comment: "最新上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
-		{Name: "last_raw_down", Type: field.TypeInt64, Comment: "最新下行", Default: 0},
 		{Name: "total_down_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
 		{Name: "total", Type: field.TypeInt64, Comment: "累计", Default: 0},
-		{Name: "last_raw_total", Type: field.TypeInt64, Comment: "最新累计", Default: 0},
 		{Name: "total_api_value", Type: field.TypeInt64, Comment: "累计（API返回值）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -190,7 +178,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
-				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[19]},
+				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[16]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -199,16 +187,14 @@ var (
 	// MonitorIfaceIfaceStreamColumns holds the columns for the "monitor_iface_iface_stream" table.
 	MonitorIfaceIfaceStreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
 		{Name: "connect_num", Type: field.TypeInt, Comment: "连接数", Default: 0},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
-		{Name: "last_raw_up", Type: field.TypeInt64, Comment: "最新累计上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
-		{Name: "last_raw_down", Type: field.TypeInt64, Comment: "最新累计下行", Default: 0},
 		{Name: "total_down_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -221,7 +207,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_iface_iface_stream_account_monitor_iface_iface_streams",
-				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[12]},
+				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[10]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -230,10 +216,9 @@ var (
 	// MonitorSystemConnNumColumns holds the columns for the "monitor_system_conn_num" table.
 	MonitorSystemConnNumColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
-		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
 		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
@@ -247,7 +232,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
-				Columns:    []*schema.Column{MonitorSystemConnNumColumns[7]},
+				Columns:    []*schema.Column{MonitorSystemConnNumColumns[6]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -256,10 +241,9 @@ var (
 	// MonitorSystemOnTerminalColumns holds the columns for the "monitor_system_on_terminal" table.
 	MonitorSystemOnTerminalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "sync_at", Type: field.TypeTime, Nullable: true, Comment: "最近一次同步时间"},
-		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
 		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
@@ -273,7 +257,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
-				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[7]},
+				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[6]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -282,9 +266,9 @@ var (
 	// MonitorSystemRateStatColumns holds the columns for the "monitor_system_rate_stat" table.
 	MonitorSystemRateStatColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
-		{Name: "date", Type: field.TypeTime, Nullable: true, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "rx_packages", Type: field.TypeInt64, Comment: "接收包数", Default: 0},
 		{Name: "tx_packages", Type: field.TypeInt64, Comment: "发送包数", Default: 0},
 		{Name: "total_packages", Type: field.TypeInt64, Comment: "总转发包数", Default: 0},
@@ -328,11 +312,10 @@ var (
 	// SmartDNSClientTopColumns holds the columns for the "smart_dns_client_top" table.
 	SmartDNSClientTopColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
 		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},
 		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "timestamp_start", Type: field.TypeTime, Comment: "开始时间"},
 		{Name: "timestamp_end", Type: field.TypeTime, Comment: "结束时间"},
@@ -347,7 +330,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_client_top_smart_dns_account_client_tops",
-				Columns:    []*schema.Column{SmartDNSClientTopColumns[9]},
+				Columns:    []*schema.Column{SmartDNSClientTopColumns[8]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -356,13 +339,11 @@ var (
 	// SmartDNSDNSQueryColumns holds the columns for the "smart_dns_dns_query" table.
 	SmartDNSDNSQueryColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},
 		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "daily_growth", Type: field.TypeInt64, Comment: "日增长量（相比前一天的 query_count 变化，可为负）", Default: 0},
 		{Name: "query_count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 query_count 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -375,7 +356,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_dns_query_smart_dns_account_dns_queries",
-				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[9]},
+				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[7]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -384,11 +365,10 @@ var (
 	// SmartDNSDomainTopColumns holds the columns for the "smart_dns_domain_top" table.
 	SmartDNSDomainTopColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true, Comment: "更新时间"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
 		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "last_query_count", Type: field.TypeInt64, Comment: "最新查询次数", Default: 0},
 		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "timestamp_start", Type: field.TypeTime, Comment: "开始时间"},
 		{Name: "timestamp_end", Type: field.TypeTime, Comment: "结束时间"},
@@ -403,7 +383,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_domain_top_smart_dns_account_domain_tops",
-				Columns:    []*schema.Column{SmartDNSDomainTopColumns[9]},
+				Columns:    []*schema.Column{SmartDNSDomainTopColumns[8]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

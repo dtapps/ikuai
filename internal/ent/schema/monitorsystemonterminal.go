@@ -2,6 +2,7 @@ package schema
 
 import (
 	"ikuai/internal/ent/schema/schemamixin"
+	"time"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -48,14 +49,8 @@ func (MonitorSystemOnTerminal) Fields() []ent.Field {
 			Comment("账号序号").
 			Annotations(entsql.WithComments(true)),
 
-		field.Time("sync_at").
-			Optional().
-			Deprecated("已被 date 替代").
-			Comment("最近一次同步时间").
-			Annotations(entsql.WithComments(true)),
-
 		field.Time("date").
-			Optional().
+			Default(time.Now).
 			SchemaType(map[string]string{
 				dialect.MySQL:    "date",
 				dialect.Postgres: "date",

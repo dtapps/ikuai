@@ -36,20 +36,14 @@ const (
 	FieldConnCnt = "conn_cnt"
 	// FieldTotalUp holds the string denoting the total_up field in the database.
 	FieldTotalUp = "total_up"
-	// FieldLastRawUp holds the string denoting the last_raw_up field in the database.
-	FieldLastRawUp = "last_raw_up"
 	// FieldTotalUpAPIValue holds the string denoting the total_up_api_value field in the database.
 	FieldTotalUpAPIValue = "total_up_api_value"
 	// FieldTotalDown holds the string denoting the total_down field in the database.
 	FieldTotalDown = "total_down"
-	// FieldLastRawDown holds the string denoting the last_raw_down field in the database.
-	FieldLastRawDown = "last_raw_down"
 	// FieldTotalDownAPIValue holds the string denoting the total_down_api_value field in the database.
 	FieldTotalDownAPIValue = "total_down_api_value"
 	// FieldTotal holds the string denoting the total field in the database.
 	FieldTotal = "total"
-	// FieldLastRawTotal holds the string denoting the last_raw_total field in the database.
-	FieldLastRawTotal = "last_raw_total"
 	// FieldTotalAPIValue holds the string denoting the total_api_value field in the database.
 	FieldTotalAPIValue = "total_api_value"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -93,11 +87,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldLastRawUp, FieldLastRawDown, FieldLastRawTotal} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -114,20 +103,14 @@ var (
 	DefaultConnCnt int64
 	// DefaultTotalUp holds the default value on creation for the "total_up" field.
 	DefaultTotalUp int64
-	// DefaultLastRawUp holds the default value on creation for the "last_raw_up" field.
-	DefaultLastRawUp int64
 	// DefaultTotalUpAPIValue holds the default value on creation for the "total_up_api_value" field.
 	DefaultTotalUpAPIValue int64
 	// DefaultTotalDown holds the default value on creation for the "total_down" field.
 	DefaultTotalDown int64
-	// DefaultLastRawDown holds the default value on creation for the "last_raw_down" field.
-	DefaultLastRawDown int64
 	// DefaultTotalDownAPIValue holds the default value on creation for the "total_down_api_value" field.
 	DefaultTotalDownAPIValue int64
 	// DefaultTotal holds the default value on creation for the "total" field.
 	DefaultTotal int64
-	// DefaultLastRawTotal holds the default value on creation for the "last_raw_total" field.
-	DefaultLastRawTotal int64
 	// DefaultTotalAPIValue holds the default value on creation for the "total_api_value" field.
 	DefaultTotalAPIValue int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -197,11 +180,6 @@ func ByTotalUp(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUp, opts...).ToFunc()
 }
 
-// ByLastRawUp orders the results by the last_raw_up field.
-func ByLastRawUp(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastRawUp, opts...).ToFunc()
-}
-
 // ByTotalUpAPIValue orders the results by the total_up_api_value field.
 func ByTotalUpAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUpAPIValue, opts...).ToFunc()
@@ -212,11 +190,6 @@ func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDown, opts...).ToFunc()
 }
 
-// ByLastRawDown orders the results by the last_raw_down field.
-func ByLastRawDown(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastRawDown, opts...).ToFunc()
-}
-
 // ByTotalDownAPIValue orders the results by the total_down_api_value field.
 func ByTotalDownAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownAPIValue, opts...).ToFunc()
@@ -225,11 +198,6 @@ func ByTotalDownAPIValue(opts ...sql.OrderTermOption) OrderOption {
 // ByTotal orders the results by the total field.
 func ByTotal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotal, opts...).ToFunc()
-}
-
-// ByLastRawTotal orders the results by the last_raw_total field.
-func ByLastRawTotal(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastRawTotal, opts...).ToFunc()
 }
 
 // ByTotalAPIValue orders the results by the total_api_value field.

@@ -77,20 +77,6 @@ func (_c *SmartDnsClientTopCreate) SetNillableQueryCount(v *int64) *SmartDnsClie
 	return _c
 }
 
-// SetLastQueryCount sets the "last_query_count" field.
-func (_c *SmartDnsClientTopCreate) SetLastQueryCount(v int64) *SmartDnsClientTopCreate {
-	_c.mutation.SetLastQueryCount(v)
-	return _c
-}
-
-// SetNillableLastQueryCount sets the "last_query_count" field if the given value is not nil.
-func (_c *SmartDnsClientTopCreate) SetNillableLastQueryCount(v *int64) *SmartDnsClientTopCreate {
-	if v != nil {
-		_c.SetLastQueryCount(*v)
-	}
-	return _c
-}
-
 // SetQueryCountAPIValue sets the "query_count_api_value" field.
 func (_c *SmartDnsClientTopCreate) SetQueryCountAPIValue(v int64) *SmartDnsClientTopCreate {
 	_c.mutation.SetQueryCountAPIValue(v)
@@ -175,10 +161,6 @@ func (_c *SmartDnsClientTopCreate) defaults() {
 		v := smartdnsclienttop.DefaultQueryCount
 		_c.mutation.SetQueryCount(v)
 	}
-	if _, ok := _c.mutation.LastQueryCount(); !ok {
-		v := smartdnsclienttop.DefaultLastQueryCount
-		_c.mutation.SetLastQueryCount(v)
-	}
 	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
 		v := smartdnsclienttop.DefaultQueryCountAPIValue
 		_c.mutation.SetQueryCountAPIValue(v)
@@ -187,6 +169,12 @@ func (_c *SmartDnsClientTopCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *SmartDnsClientTopCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SmartDnsClientTop.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "SmartDnsClientTop.updated_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "SmartDnsClientTop.account_id"`)}
 	}
@@ -205,9 +193,6 @@ func (_c *SmartDnsClientTopCreate) check() error {
 	}
 	if _, ok := _c.mutation.QueryCount(); !ok {
 		return &ValidationError{Name: "query_count", err: errors.New(`ent: missing required field "SmartDnsClientTop.query_count"`)}
-	}
-	if _, ok := _c.mutation.LastQueryCount(); !ok {
-		return &ValidationError{Name: "last_query_count", err: errors.New(`ent: missing required field "SmartDnsClientTop.last_query_count"`)}
 	}
 	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
 		return &ValidationError{Name: "query_count_api_value", err: errors.New(`ent: missing required field "SmartDnsClientTop.query_count_api_value"`)}
@@ -274,10 +259,6 @@ func (_c *SmartDnsClientTopCreate) createSpec() (*SmartDnsClientTop, *sqlgraph.C
 	if value, ok := _c.mutation.QueryCount(); ok {
 		_spec.SetField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
 		_node.QueryCount = value
-	}
-	if value, ok := _c.mutation.LastQueryCount(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastQueryCount, field.TypeInt64, value)
-		_node.LastQueryCount = value
 	}
 	if value, ok := _c.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)
@@ -387,24 +368,6 @@ func (u *SmartDnsClientTopUpsert) UpdateQueryCount() *SmartDnsClientTopUpsert {
 // AddQueryCount adds v to the "query_count" field.
 func (u *SmartDnsClientTopUpsert) AddQueryCount(v int64) *SmartDnsClientTopUpsert {
 	u.Add(smartdnsclienttop.FieldQueryCount, v)
-	return u
-}
-
-// SetLastQueryCount sets the "last_query_count" field.
-func (u *SmartDnsClientTopUpsert) SetLastQueryCount(v int64) *SmartDnsClientTopUpsert {
-	u.Set(smartdnsclienttop.FieldLastQueryCount, v)
-	return u
-}
-
-// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
-func (u *SmartDnsClientTopUpsert) UpdateLastQueryCount() *SmartDnsClientTopUpsert {
-	u.SetExcluded(smartdnsclienttop.FieldLastQueryCount)
-	return u
-}
-
-// AddLastQueryCount adds v to the "last_query_count" field.
-func (u *SmartDnsClientTopUpsert) AddLastQueryCount(v int64) *SmartDnsClientTopUpsert {
-	u.Add(smartdnsclienttop.FieldLastQueryCount, v)
 	return u
 }
 
@@ -539,27 +502,6 @@ func (u *SmartDnsClientTopUpsertOne) AddQueryCount(v int64) *SmartDnsClientTopUp
 func (u *SmartDnsClientTopUpsertOne) UpdateQueryCount() *SmartDnsClientTopUpsertOne {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
 		s.UpdateQueryCount()
-	})
-}
-
-// SetLastQueryCount sets the "last_query_count" field.
-func (u *SmartDnsClientTopUpsertOne) SetLastQueryCount(v int64) *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.SetLastQueryCount(v)
-	})
-}
-
-// AddLastQueryCount adds v to the "last_query_count" field.
-func (u *SmartDnsClientTopUpsertOne) AddLastQueryCount(v int64) *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.AddLastQueryCount(v)
-	})
-}
-
-// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
-func (u *SmartDnsClientTopUpsertOne) UpdateLastQueryCount() *SmartDnsClientTopUpsertOne {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.UpdateLastQueryCount()
 	})
 }
 
@@ -867,27 +809,6 @@ func (u *SmartDnsClientTopUpsertBulk) AddQueryCount(v int64) *SmartDnsClientTopU
 func (u *SmartDnsClientTopUpsertBulk) UpdateQueryCount() *SmartDnsClientTopUpsertBulk {
 	return u.Update(func(s *SmartDnsClientTopUpsert) {
 		s.UpdateQueryCount()
-	})
-}
-
-// SetLastQueryCount sets the "last_query_count" field.
-func (u *SmartDnsClientTopUpsertBulk) SetLastQueryCount(v int64) *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.SetLastQueryCount(v)
-	})
-}
-
-// AddLastQueryCount adds v to the "last_query_count" field.
-func (u *SmartDnsClientTopUpsertBulk) AddLastQueryCount(v int64) *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.AddLastQueryCount(v)
-	})
-}
-
-// UpdateLastQueryCount sets the "last_query_count" field to the value that was provided on create.
-func (u *SmartDnsClientTopUpsertBulk) UpdateLastQueryCount() *SmartDnsClientTopUpsertBulk {
-	return u.Update(func(s *SmartDnsClientTopUpsert) {
-		s.UpdateLastQueryCount()
 	})
 }
 

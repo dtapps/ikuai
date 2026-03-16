@@ -26,14 +26,10 @@ const (
 	FieldConn = "conn"
 	// FieldTotalUpload holds the string denoting the total_upload field in the database.
 	FieldTotalUpload = "total_upload"
-	// FieldLastRawUpload holds the string denoting the last_raw_upload field in the database.
-	FieldLastRawUpload = "last_raw_upload"
 	// FieldTotalUploadAPIValue holds the string denoting the total_upload_api_value field in the database.
 	FieldTotalUploadAPIValue = "total_upload_api_value"
 	// FieldTotalDownload holds the string denoting the total_download field in the database.
 	FieldTotalDownload = "total_download"
-	// FieldLastRawDownload holds the string denoting the last_raw_download field in the database.
-	FieldLastRawDownload = "last_raw_download"
 	// FieldTotalDownloadAPIValue holds the string denoting the total_download_api_value field in the database.
 	FieldTotalDownloadAPIValue = "total_download_api_value"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -70,11 +66,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldLastRawUpload, FieldLastRawDownload} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -93,14 +84,10 @@ var (
 	DefaultConn int
 	// DefaultTotalUpload holds the default value on creation for the "total_upload" field.
 	DefaultTotalUpload int64
-	// DefaultLastRawUpload holds the default value on creation for the "last_raw_upload" field.
-	DefaultLastRawUpload int64
 	// DefaultTotalUploadAPIValue holds the default value on creation for the "total_upload_api_value" field.
 	DefaultTotalUploadAPIValue int64
 	// DefaultTotalDownload holds the default value on creation for the "total_download" field.
 	DefaultTotalDownload int64
-	// DefaultLastRawDownload holds the default value on creation for the "last_raw_download" field.
-	DefaultLastRawDownload int64
 	// DefaultTotalDownloadAPIValue holds the default value on creation for the "total_download_api_value" field.
 	DefaultTotalDownloadAPIValue int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -145,11 +132,6 @@ func ByTotalUpload(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUpload, opts...).ToFunc()
 }
 
-// ByLastRawUpload orders the results by the last_raw_upload field.
-func ByLastRawUpload(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastRawUpload, opts...).ToFunc()
-}
-
 // ByTotalUploadAPIValue orders the results by the total_upload_api_value field.
 func ByTotalUploadAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUploadAPIValue, opts...).ToFunc()
@@ -158,11 +140,6 @@ func ByTotalUploadAPIValue(opts ...sql.OrderTermOption) OrderOption {
 // ByTotalDownload orders the results by the total_download field.
 func ByTotalDownload(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownload, opts...).ToFunc()
-}
-
-// ByLastRawDownload orders the results by the last_raw_download field.
-func ByLastRawDownload(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastRawDownload, opts...).ToFunc()
 }
 
 // ByTotalDownloadAPIValue orders the results by the total_download_api_value field.

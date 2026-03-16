@@ -57,12 +57,6 @@ func (SmartDnsDomainTop) Fields() []ent.Field {
 			Comment("查询次数").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_query_count").
-			Default(0).
-			Deprecated("已被 query_count_api_value 替代").
-			Comment("最新查询次数").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("query_count_api_value").
 			Default(0).
 			Comment("查询次数（API返回值）").

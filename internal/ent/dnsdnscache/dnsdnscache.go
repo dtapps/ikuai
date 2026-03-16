@@ -24,24 +24,18 @@ const (
 	FieldDate = "date"
 	// FieldHit holds the string denoting the hit field in the database.
 	FieldHit = "hit"
-	// FieldLastHit holds the string denoting the last_hit field in the database.
-	FieldLastHit = "last_hit"
 	// FieldHitAPIValue holds the string denoting the hit_api_value field in the database.
 	FieldHitAPIValue = "hit_api_value"
 	// FieldHitDailyDelta holds the string denoting the hit_daily_delta field in the database.
 	FieldHitDailyDelta = "hit_daily_delta"
 	// FieldMiss holds the string denoting the miss field in the database.
 	FieldMiss = "miss"
-	// FieldLastMiss holds the string denoting the last_miss field in the database.
-	FieldLastMiss = "last_miss"
 	// FieldMissAPIValue holds the string denoting the miss_api_value field in the database.
 	FieldMissAPIValue = "miss_api_value"
 	// FieldMissDailyDelta holds the string denoting the miss_daily_delta field in the database.
 	FieldMissDailyDelta = "miss_daily_delta"
 	// FieldRequest holds the string denoting the request field in the database.
 	FieldRequest = "request"
-	// FieldLastRequest holds the string denoting the last_request field in the database.
-	FieldLastRequest = "last_request"
 	// FieldRequestAPIValue holds the string denoting the request_api_value field in the database.
 	FieldRequestAPIValue = "request_api_value"
 	// FieldRequestDailyDelta holds the string denoting the request_daily_delta field in the database.
@@ -84,11 +78,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldLastHit, FieldLastMiss, FieldLastRequest} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -101,26 +90,22 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
 	AccountIDValidator func(uint64) error
+	// DefaultDate holds the default value on creation for the "date" field.
+	DefaultDate func() time.Time
 	// DefaultHit holds the default value on creation for the "hit" field.
 	DefaultHit int64
-	// DefaultLastHit holds the default value on creation for the "last_hit" field.
-	DefaultLastHit int64
 	// DefaultHitAPIValue holds the default value on creation for the "hit_api_value" field.
 	DefaultHitAPIValue int64
 	// DefaultHitDailyDelta holds the default value on creation for the "hit_daily_delta" field.
 	DefaultHitDailyDelta int64
 	// DefaultMiss holds the default value on creation for the "miss" field.
 	DefaultMiss int64
-	// DefaultLastMiss holds the default value on creation for the "last_miss" field.
-	DefaultLastMiss int64
 	// DefaultMissAPIValue holds the default value on creation for the "miss_api_value" field.
 	DefaultMissAPIValue int64
 	// DefaultMissDailyDelta holds the default value on creation for the "miss_daily_delta" field.
 	DefaultMissDailyDelta int64
 	// DefaultRequest holds the default value on creation for the "request" field.
 	DefaultRequest int64
-	// DefaultLastRequest holds the default value on creation for the "last_request" field.
-	DefaultLastRequest int64
 	// DefaultRequestAPIValue holds the default value on creation for the "request_api_value" field.
 	DefaultRequestAPIValue int64
 	// DefaultRequestDailyDelta holds the default value on creation for the "request_daily_delta" field.
@@ -162,11 +147,6 @@ func ByHit(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHit, opts...).ToFunc()
 }
 
-// ByLastHit orders the results by the last_hit field.
-func ByLastHit(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastHit, opts...).ToFunc()
-}
-
 // ByHitAPIValue orders the results by the hit_api_value field.
 func ByHitAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHitAPIValue, opts...).ToFunc()
@@ -182,11 +162,6 @@ func ByMiss(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMiss, opts...).ToFunc()
 }
 
-// ByLastMiss orders the results by the last_miss field.
-func ByLastMiss(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastMiss, opts...).ToFunc()
-}
-
 // ByMissAPIValue orders the results by the miss_api_value field.
 func ByMissAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMissAPIValue, opts...).ToFunc()
@@ -200,11 +175,6 @@ func ByMissDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 // ByRequest orders the results by the request field.
 func ByRequest(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequest, opts...).ToFunc()
-}
-
-// ByLastRequest orders the results by the last_request field.
-func ByLastRequest(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastRequest, opts...).ToFunc()
 }
 
 // ByRequestAPIValue orders the results by the request_api_value field.

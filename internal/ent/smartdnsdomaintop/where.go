@@ -80,11 +80,6 @@ func QueryCount(v int64) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldQueryCount, v))
 }
 
-// LastQueryCount applies equality check predicate on the "last_query_count" field. It's identical to LastQueryCountEQ.
-func LastQueryCount(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldLastQueryCount, v))
-}
-
 // QueryCountAPIValue applies equality check predicate on the "query_count_api_value" field. It's identical to QueryCountAPIValueEQ.
 func QueryCountAPIValue(v int64) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldQueryCountAPIValue, v))
@@ -140,16 +135,6 @@ func CreatedAtLTE(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldCreatedAt, v))
 }
 
-// CreatedAtIsNil applies the IsNil predicate on the "created_at" field.
-func CreatedAtIsNil() predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldIsNull(FieldCreatedAt))
-}
-
-// CreatedAtNotNil applies the NotNil predicate on the "created_at" field.
-func CreatedAtNotNil() predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNotNull(FieldCreatedAt))
-}
-
 // UpdatedAtEQ applies the EQ predicate on the "updated_at" field.
 func UpdatedAtEQ(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldUpdatedAt, v))
@@ -188,16 +173,6 @@ func UpdatedAtLT(v time.Time) predicate.SmartDnsDomainTop {
 // UpdatedAtLTE applies the LTE predicate on the "updated_at" field.
 func UpdatedAtLTE(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldUpdatedAt, v))
-}
-
-// UpdatedAtIsNil applies the IsNil predicate on the "updated_at" field.
-func UpdatedAtIsNil() predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldIsNull(FieldUpdatedAt))
-}
-
-// UpdatedAtNotNil applies the NotNil predicate on the "updated_at" field.
-func UpdatedAtNotNil() predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNotNull(FieldUpdatedAt))
 }
 
 // AccountIDEQ applies the EQ predicate on the "account_id" field.
@@ -323,46 +298,6 @@ func QueryCountLT(v int64) predicate.SmartDnsDomainTop {
 // QueryCountLTE applies the LTE predicate on the "query_count" field.
 func QueryCountLTE(v int64) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldQueryCount, v))
-}
-
-// LastQueryCountEQ applies the EQ predicate on the "last_query_count" field.
-func LastQueryCountEQ(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldLastQueryCount, v))
-}
-
-// LastQueryCountNEQ applies the NEQ predicate on the "last_query_count" field.
-func LastQueryCountNEQ(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNEQ(FieldLastQueryCount, v))
-}
-
-// LastQueryCountIn applies the In predicate on the "last_query_count" field.
-func LastQueryCountIn(vs ...int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldIn(FieldLastQueryCount, vs...))
-}
-
-// LastQueryCountNotIn applies the NotIn predicate on the "last_query_count" field.
-func LastQueryCountNotIn(vs ...int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNotIn(FieldLastQueryCount, vs...))
-}
-
-// LastQueryCountGT applies the GT predicate on the "last_query_count" field.
-func LastQueryCountGT(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldGT(FieldLastQueryCount, v))
-}
-
-// LastQueryCountGTE applies the GTE predicate on the "last_query_count" field.
-func LastQueryCountGTE(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldGTE(FieldLastQueryCount, v))
-}
-
-// LastQueryCountLT applies the LT predicate on the "last_query_count" field.
-func LastQueryCountLT(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldLT(FieldLastQueryCount, v))
-}
-
-// LastQueryCountLTE applies the LTE predicate on the "last_query_count" field.
-func LastQueryCountLTE(v int64) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldLastQueryCount, v))
 }
 
 // QueryCountAPIValueEQ applies the EQ predicate on the "query_count_api_value" field.
