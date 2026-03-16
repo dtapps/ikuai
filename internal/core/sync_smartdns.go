@@ -75,13 +75,13 @@ func StartSyncSmartDNSOr15Minute(ctx context.Context) (err error) {
 			}
 
 			// 仪表盘 最多查询客户端
-			err = RecordSmartClientTop(egCtx, account, smartdnsClient)
+			err = RecordSmartDNSClientTop(egCtx, account, smartdnsClient)
 			if err != nil {
 				return err
 			}
 
 			// 仪表盘 最多查询域名
-			err = RecordSmartDomainTop(egCtx, account, smartdnsClient)
+			err = RecordSmartDNSDomainTop(egCtx, account, smartdnsClient)
 			if err != nil {
 				return err
 			}
@@ -111,19 +111,6 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		day := gotime.SetCurrentParse(item.Day).Time
 		currQueryCount := item.QueryCount
 
-		// 查前一天记录，计算增长
-		prevDay := day.AddDate(0, 0, -1)
-		prev, err := account.QueryDNSQueries().
-			Where(smartdnsdnsquery.DateEQ(prevDay)).
-			Select(smartdnsdnsquery.FieldQueryCount).
-			First(ctx)
-
-		var prevCount int64 = 0
-		if err == nil {
-			prevCount = prev.QueryCount
-		}
-		growthQueryCount := currQueryCount - prevCount
-
 		// 查询当天记录
 		first, err := account.QueryDNSQueries().
 			Where(smartdnsdnsquery.DateEQ(day)).
@@ -138,7 +125,6 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 				SetDate(day).
 				SetQueryCount(currQueryCount).
 				SetQueryCountAPIValue(currQueryCount).
-				SetQueryCountDailyDelta(growthQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -158,14 +144,49 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 
 			// 更新当天记录
 			if cmp.Compare(first.QueryCount, newQueryCount) == 0 &&
-				cmp.Compare(first.QueryCountAPIValue, currQueryCount) == 0 &&
-				cmp.Compare(first.QueryCountDailyDelta, growthQueryCount) == 0 {
+				cmp.Compare(first.QueryCountAPIValue, currQueryCount) == 0 {
 				continue
 			}
 			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
 				SetQueryCount(newQueryCount).
 				SetQueryCountAPIValue(currQueryCount).
-				SetQueryCountDailyDelta(growthQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+
+	}
+
+	for _, item := range dailyQueryCount.DailyQueryCount {
+
+		// 日期
+		day := gotime.SetCurrentParse(item.Day).Time
+		currQueryCount := item.QueryCount
+
+		// 查前一天记录，计算增长
+		prevDay := day.AddDate(0, 0, -1)
+		var prevCount int64 = 0
+		prev, err := account.QueryDNSQueries().
+			Where(smartdnsdnsquery.DateEQ(prevDay)).
+			Select(smartdnsdnsquery.FieldQueryCount).
+			First(ctx)
+		if err == nil {
+			prevCount = prev.QueryCount
+		}
+		dailyDeltaQueryCount := currQueryCount - prevCount
+
+		// 查询记录
+		first, err := account.QueryDNSQueries().
+			Where(smartdnsdnsquery.DateEQ(day)).
+			First(ctx)
+		if err == nil {
+			// 更新记录
+			if cmp.Compare(first.QueryCountDailyDelta, dailyDeltaQueryCount) == 0 {
+				continue
+			}
+			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
+				SetQueryCountDailyDelta(dailyDeltaQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -178,7 +199,7 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 }
 
 // 仪表盘 最多查询客户端
-func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+func RecordSmartDNSClientTop(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
 
 	// 获取最多查询客户端
 	dailyQueryCount, err := smartdnsClient.GetClientTopList(ctx)
@@ -250,7 +271,7 @@ func RecordSmartClientTop(ctx context.Context, account *ent.SmartDnsAccount, sma
 }
 
 // 仪表盘 最多查询域名
-func RecordSmartDomainTop(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+func RecordSmartDNSDomainTop(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
 
 	// 获取最多查询域名
 	dailyQueryCount, err := smartdnsClient.GetDomainTopList(ctx)
