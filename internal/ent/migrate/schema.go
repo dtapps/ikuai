@@ -368,7 +368,6 @@ var (
 		{Name: "today_total_api_value", Type: field.TypeInt64, Comment: "今日累计（API返回值）", Default: 0},
 		{Name: "uptime", Type: field.TypeTime, Nullable: true, Comment: "连接时间"},
 		{Name: "logout_time", Type: field.TypeTime, Nullable: true, Comment: "退出时间"},
-		{Name: "ppptype", Type: field.TypeString, Nullable: true, Comment: "上网方式"},
 		{Name: "client_type", Type: field.TypeString, Nullable: true, Comment: "客户端类型"},
 		{Name: "client_typeid", Type: field.TypeInt64, Nullable: true, Comment: "客户端类型id"},
 		{Name: "client_vendor", Type: field.TypeString, Nullable: true, Comment: "客户端厂商"},
@@ -384,7 +383,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_lanip_account_monitor_lanips",
-				Columns:    []*schema.Column{MonitorLanipColumns[21]},
+				Columns:    []*schema.Column{MonitorLanipColumns[20]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -409,7 +408,7 @@ var (
 			{
 				Name:    "monitorlanip_account_id_mac_ip_version",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[21], MonitorLanipColumns[6], MonitorLanipColumns[5]},
+				Columns: []*schema.Column{MonitorLanipColumns[20], MonitorLanipColumns[6], MonitorLanipColumns[5]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},

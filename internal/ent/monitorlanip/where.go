@@ -130,11 +130,6 @@ func LogoutTime(v time.Time) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldLogoutTime, v))
 }
 
-// Ppptype applies equality check predicate on the "ppptype" field. It's identical to PpptypeEQ.
-func Ppptype(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldEQ(FieldPpptype, v))
-}
-
 // ClientType applies equality check predicate on the "client_type" field. It's identical to ClientTypeEQ.
 func ClientType(v string) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldClientType, v))
@@ -903,81 +898,6 @@ func LogoutTimeIsNil() predicate.MonitorLanip {
 // LogoutTimeNotNil applies the NotNil predicate on the "logout_time" field.
 func LogoutTimeNotNil() predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldNotNull(FieldLogoutTime))
-}
-
-// PpptypeEQ applies the EQ predicate on the "ppptype" field.
-func PpptypeEQ(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldEQ(FieldPpptype, v))
-}
-
-// PpptypeNEQ applies the NEQ predicate on the "ppptype" field.
-func PpptypeNEQ(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldNEQ(FieldPpptype, v))
-}
-
-// PpptypeIn applies the In predicate on the "ppptype" field.
-func PpptypeIn(vs ...string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldIn(FieldPpptype, vs...))
-}
-
-// PpptypeNotIn applies the NotIn predicate on the "ppptype" field.
-func PpptypeNotIn(vs ...string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldNotIn(FieldPpptype, vs...))
-}
-
-// PpptypeGT applies the GT predicate on the "ppptype" field.
-func PpptypeGT(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldGT(FieldPpptype, v))
-}
-
-// PpptypeGTE applies the GTE predicate on the "ppptype" field.
-func PpptypeGTE(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldGTE(FieldPpptype, v))
-}
-
-// PpptypeLT applies the LT predicate on the "ppptype" field.
-func PpptypeLT(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldLT(FieldPpptype, v))
-}
-
-// PpptypeLTE applies the LTE predicate on the "ppptype" field.
-func PpptypeLTE(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldLTE(FieldPpptype, v))
-}
-
-// PpptypeContains applies the Contains predicate on the "ppptype" field.
-func PpptypeContains(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldContains(FieldPpptype, v))
-}
-
-// PpptypeHasPrefix applies the HasPrefix predicate on the "ppptype" field.
-func PpptypeHasPrefix(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldHasPrefix(FieldPpptype, v))
-}
-
-// PpptypeHasSuffix applies the HasSuffix predicate on the "ppptype" field.
-func PpptypeHasSuffix(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldHasSuffix(FieldPpptype, v))
-}
-
-// PpptypeIsNil applies the IsNil predicate on the "ppptype" field.
-func PpptypeIsNil() predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldIsNull(FieldPpptype))
-}
-
-// PpptypeNotNil applies the NotNil predicate on the "ppptype" field.
-func PpptypeNotNil() predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldNotNull(FieldPpptype))
-}
-
-// PpptypeEqualFold applies the EqualFold predicate on the "ppptype" field.
-func PpptypeEqualFold(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldEqualFold(FieldPpptype, v))
-}
-
-// PpptypeContainsFold applies the ContainsFold predicate on the "ppptype" field.
-func PpptypeContainsFold(v string) predicate.MonitorLanip {
-	return predicate.MonitorLanip(sql.FieldContainsFold(FieldPpptype, v))
 }
 
 // ClientTypeEQ applies the EQ predicate on the "client_type" field.

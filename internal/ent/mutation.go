@@ -8681,7 +8681,6 @@ type MonitorLanipMutation struct {
 	addtoday_total_api_value *int64
 	uptime                   *time.Time
 	logout_time              *time.Time
-	ppptype                  *string
 	client_type              *string
 	client_typeid            *int64
 	addclient_typeid         *int64
@@ -9560,55 +9559,6 @@ func (m *MonitorLanipMutation) ResetLogoutTime() {
 	delete(m.clearedFields, monitorlanip.FieldLogoutTime)
 }
 
-// SetPpptype sets the "ppptype" field.
-func (m *MonitorLanipMutation) SetPpptype(s string) {
-	m.ppptype = &s
-}
-
-// Ppptype returns the value of the "ppptype" field in the mutation.
-func (m *MonitorLanipMutation) Ppptype() (r string, exists bool) {
-	v := m.ppptype
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPpptype returns the old "ppptype" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldPpptype(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPpptype is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPpptype requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPpptype: %w", err)
-	}
-	return oldValue.Ppptype, nil
-}
-
-// ClearPpptype clears the value of the "ppptype" field.
-func (m *MonitorLanipMutation) ClearPpptype() {
-	m.ppptype = nil
-	m.clearedFields[monitorlanip.FieldPpptype] = struct{}{}
-}
-
-// PpptypeCleared returns if the "ppptype" field was cleared in this mutation.
-func (m *MonitorLanipMutation) PpptypeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldPpptype]
-	return ok
-}
-
-// ResetPpptype resets all changes to the "ppptype" field.
-func (m *MonitorLanipMutation) ResetPpptype() {
-	m.ppptype = nil
-	delete(m.clearedFields, monitorlanip.FieldPpptype)
-}
-
 // SetClientType sets the "client_type" field.
 func (m *MonitorLanipMutation) SetClientType(s string) {
 	m.client_type = &s
@@ -9887,7 +9837,7 @@ func (m *MonitorLanipMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorLanipMutation) Fields() []string {
-	fields := make([]string, 0, 21)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, monitorlanip.FieldCreatedAt)
 	}
@@ -9935,9 +9885,6 @@ func (m *MonitorLanipMutation) Fields() []string {
 	}
 	if m.logout_time != nil {
 		fields = append(fields, monitorlanip.FieldLogoutTime)
-	}
-	if m.ppptype != nil {
-		fields = append(fields, monitorlanip.FieldPpptype)
 	}
 	if m.client_type != nil {
 		fields = append(fields, monitorlanip.FieldClientType)
@@ -9991,8 +9938,6 @@ func (m *MonitorLanipMutation) Field(name string) (ent.Value, bool) {
 		return m.Uptime()
 	case monitorlanip.FieldLogoutTime:
 		return m.LogoutTime()
-	case monitorlanip.FieldPpptype:
-		return m.Ppptype()
 	case monitorlanip.FieldClientType:
 		return m.ClientType()
 	case monitorlanip.FieldClientTypeid:
@@ -10042,8 +9987,6 @@ func (m *MonitorLanipMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldUptime(ctx)
 	case monitorlanip.FieldLogoutTime:
 		return m.OldLogoutTime(ctx)
-	case monitorlanip.FieldPpptype:
-		return m.OldPpptype(ctx)
 	case monitorlanip.FieldClientType:
 		return m.OldClientType(ctx)
 	case monitorlanip.FieldClientTypeid:
@@ -10172,13 +10115,6 @@ func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLogoutTime(v)
-		return nil
-	case monitorlanip.FieldPpptype:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPpptype(v)
 		return nil
 	case monitorlanip.FieldClientType:
 		v, ok := value.(string)
@@ -10340,9 +10276,6 @@ func (m *MonitorLanipMutation) ClearedFields() []string {
 	if m.FieldCleared(monitorlanip.FieldLogoutTime) {
 		fields = append(fields, monitorlanip.FieldLogoutTime)
 	}
-	if m.FieldCleared(monitorlanip.FieldPpptype) {
-		fields = append(fields, monitorlanip.FieldPpptype)
-	}
 	if m.FieldCleared(monitorlanip.FieldClientType) {
 		fields = append(fields, monitorlanip.FieldClientType)
 	}
@@ -10383,9 +10316,6 @@ func (m *MonitorLanipMutation) ClearField(name string) error {
 		return nil
 	case monitorlanip.FieldLogoutTime:
 		m.ClearLogoutTime()
-		return nil
-	case monitorlanip.FieldPpptype:
-		m.ClearPpptype()
 		return nil
 	case monitorlanip.FieldClientType:
 		m.ClearClientType()
@@ -10454,9 +10384,6 @@ func (m *MonitorLanipMutation) ResetField(name string) error {
 		return nil
 	case monitorlanip.FieldLogoutTime:
 		m.ResetLogoutTime()
-		return nil
-	case monitorlanip.FieldPpptype:
-		m.ResetPpptype()
 		return nil
 	case monitorlanip.FieldClientType:
 		m.ResetClientType()

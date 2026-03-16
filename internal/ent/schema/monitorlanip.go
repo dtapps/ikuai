@@ -116,11 +116,6 @@ func (MonitorLanip) Fields() []ent.Field {
 			Comment("退出时间").
 			Annotations(entsql.WithComments(true)),
 
-		field.String("ppptype").
-			Optional().
-			Comment("上网方式").
-			Annotations(entsql.WithComments(true)),
-
 		field.String("client_type").
 			Optional().
 			Comment("客户端类型").

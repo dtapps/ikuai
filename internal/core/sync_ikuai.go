@@ -1292,7 +1292,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 		currTotalDown := item.TotalDown
 		currTodayTotal := item.TodayTotal
 		currUptime := gotime.SetCurrentParse(item.Uptime).Time
-		currPppType := item.PppType
 		currClientType := item.ClientType
 		currClientTypeID := item.ClientTypeID
 		currClientVendor := item.ClientVendor
@@ -1322,7 +1321,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 				SetTodayTotal(currTodayTotal).
 				SetTodayTotalAPIValue(currTodayTotal).
 				SetUptime(currUptime).
-				SetPpptype(currPppType).
 				SetClientType(currClientType).
 				SetClientTypeid(currClientTypeID).
 				SetClientVendor(currClientVendor).
@@ -1374,7 +1372,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 				cmp.Compare(first.TodayTotal, newTodayTotal) == 0 &&
 				cmp.Compare(first.TodayTotalAPIValue, currTodayTotal) == 0 &&
 				first.Uptime.Equal(currUptime) &&
-				cmp.Compare(first.Ppptype, currPppType) == 0 &&
 				cmp.Compare(first.ClientType, currClientType) == 0 &&
 				cmp.Compare(first.ClientTypeid, currClientTypeID) == 0 &&
 				cmp.Compare(first.ClientVendor, currClientVendor) == 0 &&
@@ -1392,7 +1389,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 				SetTodayTotal(newTodayTotal).
 				SetTodayTotalAPIValue(currTodayTotal).
 				SetUptime(currUptime).
-				SetPpptype(currPppType).
 				SetClientType(currClientType).
 				SetClientTypeid(currClientTypeID).
 				SetClientVendor(currClientVendor).
@@ -1421,7 +1417,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 		currTotalDown := item.TotalDown
 		currTodayTotal := item.TodayTotal
 		currUptime := gotime.SetCurrentParse(item.Uptime).Time
-		currPppType := item.PppType
 		currClientType := item.ClientType
 		currClientTypeID := item.ClientTypeID
 		currClientVendor := item.ClientVendor
@@ -1451,7 +1446,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 				SetTodayTotal(currTodayTotal).
 				SetTodayTotalAPIValue(currTodayTotal).
 				SetUptime(currUptime).
-				SetPpptype(currPppType).
 				SetClientType(currClientType).
 				SetClientTypeid(currClientTypeID).
 				SetClientVendor(currClientVendor).
@@ -1503,7 +1497,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 				cmp.Compare(first.TodayTotal, newTodayTotal) == 0 &&
 				cmp.Compare(first.TodayTotalAPIValue, currTodayTotal) == 0 &&
 				first.Uptime.Equal(currUptime) &&
-				cmp.Compare(first.Ppptype, currPppType) == 0 &&
 				cmp.Compare(first.ClientType, currClientType) == 0 &&
 				cmp.Compare(first.ClientTypeid, currClientTypeID) == 0 &&
 				cmp.Compare(first.ClientVendor, currClientVendor) == 0 &&
@@ -1521,7 +1514,6 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 				SetTodayTotal(newTodayTotal).
 				SetTodayTotalAPIValue(currTodayTotal).
 				SetUptime(currUptime).
-				SetPpptype(currPppType).
 				SetClientType(currClientType).
 				SetClientTypeid(currClientTypeID).
 				SetClientVendor(currClientVendor).

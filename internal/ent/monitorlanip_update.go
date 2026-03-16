@@ -255,26 +255,6 @@ func (_u *MonitorLanipUpdate) ClearLogoutTime() *MonitorLanipUpdate {
 	return _u
 }
 
-// SetPpptype sets the "ppptype" field.
-func (_u *MonitorLanipUpdate) SetPpptype(v string) *MonitorLanipUpdate {
-	_u.mutation.SetPpptype(v)
-	return _u
-}
-
-// SetNillablePpptype sets the "ppptype" field if the given value is not nil.
-func (_u *MonitorLanipUpdate) SetNillablePpptype(v *string) *MonitorLanipUpdate {
-	if v != nil {
-		_u.SetPpptype(*v)
-	}
-	return _u
-}
-
-// ClearPpptype clears the value of the "ppptype" field.
-func (_u *MonitorLanipUpdate) ClearPpptype() *MonitorLanipUpdate {
-	_u.mutation.ClearPpptype()
-	return _u
-}
-
 // SetClientType sets the "client_type" field.
 func (_u *MonitorLanipUpdate) SetClientType(v string) *MonitorLanipUpdate {
 	_u.mutation.SetClientType(v)
@@ -497,12 +477,6 @@ func (_u *MonitorLanipUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.LogoutTimeCleared() {
 		_spec.ClearField(monitorlanip.FieldLogoutTime, field.TypeTime)
-	}
-	if value, ok := _u.mutation.Ppptype(); ok {
-		_spec.SetField(monitorlanip.FieldPpptype, field.TypeString, value)
-	}
-	if _u.mutation.PpptypeCleared() {
-		_spec.ClearField(monitorlanip.FieldPpptype, field.TypeString)
 	}
 	if value, ok := _u.mutation.ClientType(); ok {
 		_spec.SetField(monitorlanip.FieldClientType, field.TypeString, value)
@@ -779,26 +753,6 @@ func (_u *MonitorLanipUpdateOne) ClearLogoutTime() *MonitorLanipUpdateOne {
 	return _u
 }
 
-// SetPpptype sets the "ppptype" field.
-func (_u *MonitorLanipUpdateOne) SetPpptype(v string) *MonitorLanipUpdateOne {
-	_u.mutation.SetPpptype(v)
-	return _u
-}
-
-// SetNillablePpptype sets the "ppptype" field if the given value is not nil.
-func (_u *MonitorLanipUpdateOne) SetNillablePpptype(v *string) *MonitorLanipUpdateOne {
-	if v != nil {
-		_u.SetPpptype(*v)
-	}
-	return _u
-}
-
-// ClearPpptype clears the value of the "ppptype" field.
-func (_u *MonitorLanipUpdateOne) ClearPpptype() *MonitorLanipUpdateOne {
-	_u.mutation.ClearPpptype()
-	return _u
-}
-
 // SetClientType sets the "client_type" field.
 func (_u *MonitorLanipUpdateOne) SetClientType(v string) *MonitorLanipUpdateOne {
 	_u.mutation.SetClientType(v)
@@ -1051,12 +1005,6 @@ func (_u *MonitorLanipUpdateOne) sqlSave(ctx context.Context) (_node *MonitorLan
 	}
 	if _u.mutation.LogoutTimeCleared() {
 		_spec.ClearField(monitorlanip.FieldLogoutTime, field.TypeTime)
-	}
-	if value, ok := _u.mutation.Ppptype(); ok {
-		_spec.SetField(monitorlanip.FieldPpptype, field.TypeString, value)
-	}
-	if _u.mutation.PpptypeCleared() {
-		_spec.ClearField(monitorlanip.FieldPpptype, field.TypeString)
 	}
 	if value, ok := _u.mutation.ClientType(); ok {
 		_spec.SetField(monitorlanip.FieldClientType, field.TypeString, value)

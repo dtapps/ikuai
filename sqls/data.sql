@@ -32,6 +32,15 @@ create table dns_dns_cache
             on delete cascade
 );
 
+create index dnsdnscache_account_id_date
+    on dns_dns_cache (account_id, date);
+
+create index dnsdnscache_created_at
+    on dns_dns_cache (created_at desc);
+
+create index dnsdnscache_date
+    on dns_dns_cache (date desc);
+
 create table dns_dns_cache_total
 (
     id                integer           not null
@@ -49,6 +58,9 @@ create table dns_dns_cache_total
             references account
             on delete cascade
 );
+
+create index dnsdnscachetotal_created_at
+    on dns_dns_cache_total (created_at desc);
 
 create table homepage_wan_stat
 (
@@ -75,6 +87,15 @@ create table homepage_wan_stat
             on delete cascade
 );
 
+create index homepagewanstat_account_id_interface
+    on homepage_wan_stat (account_id, interface);
+
+create index homepagewanstat_created_at
+    on homepage_wan_stat (created_at desc);
+
+create index homepagewanstat_interface
+    on homepage_wan_stat (interface desc);
+
 create table ipv6_stream
 (
     id                       integer           not null
@@ -92,6 +113,15 @@ create table ipv6_stream
             references account
             on delete cascade
 );
+
+create index ipv6stream_account_id_interface
+    on ipv6_stream (account_id, interface);
+
+create index ipv6stream_created_at
+    on ipv6_stream (created_at desc);
+
+create index ipv6stream_interface
+    on ipv6_stream (interface desc);
 
 create table monitor_app_flow_proto3_list
 (
@@ -118,6 +148,15 @@ create table monitor_app_flow_proto3_list
             on delete cascade
 );
 
+create index monitorappflowproto3list_account_id_appid_proto1_id_proto2_id
+    on monitor_app_flow_proto3_list (account_id, appid, proto1_id, proto2_id);
+
+create index monitorappflowproto3list_appid_proto1_id_proto2_id
+    on monitor_app_flow_proto3_list (appid, proto1_id, proto2_id);
+
+create index monitorappflowproto3list_created_at
+    on monitor_app_flow_proto3_list (created_at desc);
+
 create table monitor_iface_iface_stream
 (
     id                   integer           not null
@@ -137,6 +176,54 @@ create table monitor_iface_iface_stream
             on delete cascade
 );
 
+create index monitorifaceifacestream_account_id_interface
+    on monitor_iface_iface_stream (account_id, interface);
+
+create index monitorifaceifacestream_created_at
+    on monitor_iface_iface_stream (created_at desc);
+
+create index monitorifaceifacestream_interface
+    on monitor_iface_iface_stream (interface desc);
+
+create table monitor_lanip
+(
+    id                    integer             not null
+        primary key autoincrement,
+    created_at            datetime            not null,
+    updated_at            datetime            not null,
+    termname              text,
+    ip_addr               text,
+    ip_version            text    default '4' not null,
+    mac                   text                not null,
+    interface             text,
+    total_up              integer default 0   not null,
+    total_up_api_value    integer default 0   not null,
+    total_down            integer default 0   not null,
+    total_down_api_value  integer default 0   not null,
+    today_total           integer default 0   not null,
+    today_total_api_value integer default 0   not null,
+    uptime                datetime,
+    logout_time           datetime,
+    ppptype               text,
+    client_type           text,
+    client_typeid         integer,
+    client_vendor         text,
+    client_model          text,
+    account_id            integer             not null
+        constraint monitor_lanip_account_monitor_lanips
+            references account
+            on delete cascade
+);
+
+create index monitorlanip_account_id_mac_ip_version
+    on monitor_lanip (account_id, mac, ip_version);
+
+create index monitorlanip_created_at
+    on monitor_lanip (created_at desc);
+
+create index monitorlanip_mac_ip_version
+    on monitor_lanip (mac, ip_version);
+
 create table monitor_system_conn_num
 (
     id                   integer           not null
@@ -152,6 +239,15 @@ create table monitor_system_conn_num
             on delete cascade
 );
 
+create index monitorsystemconnnum_account_id_date
+    on monitor_system_conn_num (account_id, date);
+
+create index monitorsystemconnnum_created_at
+    on monitor_system_conn_num (created_at desc);
+
+create index monitorsystemconnnum_date
+    on monitor_system_conn_num (date desc);
+
 create table monitor_system_on_terminal
 (
     id                      integer           not null
@@ -166,6 +262,15 @@ create table monitor_system_on_terminal
             references account
             on delete cascade
 );
+
+create index monitorsystemonterminal_account_id_date
+    on monitor_system_on_terminal (account_id, date);
+
+create index monitorsystemonterminal_created_at
+    on monitor_system_on_terminal (created_at desc);
+
+create index monitorsystemonterminal_date
+    on monitor_system_on_terminal (date desc);
 
 create table monitor_system_rate_stat
 (
@@ -185,6 +290,15 @@ create table monitor_system_rate_stat
             references account
             on delete cascade
 );
+
+create index monitorsystemratestat_account_id_date
+    on monitor_system_rate_stat (account_id, date);
+
+create index monitorsystemratestat_created_at
+    on monitor_system_rate_stat (created_at desc);
+
+create index monitorsystemratestat_date
+    on monitor_system_rate_stat (date desc);
 
 create table smart_dns_account
 (
@@ -215,6 +329,15 @@ create table smart_dns_client_top
             on delete cascade
 );
 
+create index smartdnsclienttop_account_id_client_ip
+    on smart_dns_client_top (account_id, client_ip);
+
+create index smartdnsclienttop_client_ip
+    on smart_dns_client_top (client_ip desc);
+
+create index smartdnsclienttop_created_at
+    on smart_dns_client_top (created_at desc);
+
 create table smart_dns_dns_query
 (
     id                      integer           not null
@@ -230,6 +353,15 @@ create table smart_dns_dns_query
             references smart_dns_account
             on delete cascade
 );
+
+create index smartdnsdnsquery_account_id_date
+    on smart_dns_dns_query (account_id, date);
+
+create index smartdnsdnsquery_created_at
+    on smart_dns_dns_query (created_at desc);
+
+create index smartdnsdnsquery_date
+    on smart_dns_dns_query (date desc);
 
 create table smart_dns_domain_top
 (
@@ -247,6 +379,15 @@ create table smart_dns_domain_top
             references smart_dns_account
             on delete cascade
 );
+
+create index smartdnsdomaintop_account_id_domain
+    on smart_dns_domain_top (account_id, domain);
+
+create index smartdnsdomaintop_created_at
+    on smart_dns_domain_top (created_at desc);
+
+create index smartdnsdomaintop_domain
+    on smart_dns_domain_top (domain desc);
 
 create table sqlite_master
 (

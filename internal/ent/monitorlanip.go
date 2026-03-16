@@ -51,8 +51,6 @@ type MonitorLanip struct {
 	Uptime time.Time `json:"uptime,omitempty"`
 	// 退出时间
 	LogoutTime time.Time `json:"logout_time,omitempty"`
-	// 上网方式
-	Ppptype string `json:"ppptype,omitempty"`
 	// 客户端类型
 	ClientType string `json:"client_type,omitempty"`
 	// 客户端类型id
@@ -94,7 +92,7 @@ func (*MonitorLanip) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case monitorlanip.FieldID, monitorlanip.FieldAccountID, monitorlanip.FieldTotalUp, monitorlanip.FieldTotalUpAPIValue, monitorlanip.FieldTotalDown, monitorlanip.FieldTotalDownAPIValue, monitorlanip.FieldTodayTotal, monitorlanip.FieldTodayTotalAPIValue, monitorlanip.FieldClientTypeid:
 			values[i] = new(sql.NullInt64)
-		case monitorlanip.FieldTermname, monitorlanip.FieldIPAddr, monitorlanip.FieldIPVersion, monitorlanip.FieldMAC, monitorlanip.FieldInterface, monitorlanip.FieldPpptype, monitorlanip.FieldClientType, monitorlanip.FieldClientVendor, monitorlanip.FieldClientModel:
+		case monitorlanip.FieldTermname, monitorlanip.FieldIPAddr, monitorlanip.FieldIPVersion, monitorlanip.FieldMAC, monitorlanip.FieldInterface, monitorlanip.FieldClientType, monitorlanip.FieldClientVendor, monitorlanip.FieldClientModel:
 			values[i] = new(sql.NullString)
 		case monitorlanip.FieldCreatedAt, monitorlanip.FieldUpdatedAt, monitorlanip.FieldUptime, monitorlanip.FieldLogoutTime:
 			values[i] = new(sql.NullTime)
@@ -215,12 +213,6 @@ func (_m *MonitorLanip) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.LogoutTime = value.Time
 			}
-		case monitorlanip.FieldPpptype:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field ppptype", values[i])
-			} else if value.Valid {
-				_m.Ppptype = value.String
-			}
 		case monitorlanip.FieldClientType:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field client_type", values[i])
@@ -333,9 +325,6 @@ func (_m *MonitorLanip) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("logout_time=")
 	builder.WriteString(_m.LogoutTime.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("ppptype=")
-	builder.WriteString(_m.Ppptype)
 	builder.WriteString(", ")
 	builder.WriteString("client_type=")
 	builder.WriteString(_m.ClientType)

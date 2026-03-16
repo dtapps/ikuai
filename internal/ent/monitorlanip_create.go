@@ -231,20 +231,6 @@ func (_c *MonitorLanipCreate) SetNillableLogoutTime(v *time.Time) *MonitorLanipC
 	return _c
 }
 
-// SetPpptype sets the "ppptype" field.
-func (_c *MonitorLanipCreate) SetPpptype(v string) *MonitorLanipCreate {
-	_c.mutation.SetPpptype(v)
-	return _c
-}
-
-// SetNillablePpptype sets the "ppptype" field if the given value is not nil.
-func (_c *MonitorLanipCreate) SetNillablePpptype(v *string) *MonitorLanipCreate {
-	if v != nil {
-		_c.SetPpptype(*v)
-	}
-	return _c
-}
-
 // SetClientType sets the "client_type" field.
 func (_c *MonitorLanipCreate) SetClientType(v string) *MonitorLanipCreate {
 	_c.mutation.SetClientType(v)
@@ -536,10 +522,6 @@ func (_c *MonitorLanipCreate) createSpec() (*MonitorLanip, *sqlgraph.CreateSpec)
 		_spec.SetField(monitorlanip.FieldLogoutTime, field.TypeTime, value)
 		_node.LogoutTime = value
 	}
-	if value, ok := _c.mutation.Ppptype(); ok {
-		_spec.SetField(monitorlanip.FieldPpptype, field.TypeString, value)
-		_node.Ppptype = value
-	}
 	if value, ok := _c.mutation.ClientType(); ok {
 		_spec.SetField(monitorlanip.FieldClientType, field.TypeString, value)
 		_node.ClientType = value
@@ -820,24 +802,6 @@ func (u *MonitorLanipUpsert) UpdateLogoutTime() *MonitorLanipUpsert {
 // ClearLogoutTime clears the value of the "logout_time" field.
 func (u *MonitorLanipUpsert) ClearLogoutTime() *MonitorLanipUpsert {
 	u.SetNull(monitorlanip.FieldLogoutTime)
-	return u
-}
-
-// SetPpptype sets the "ppptype" field.
-func (u *MonitorLanipUpsert) SetPpptype(v string) *MonitorLanipUpsert {
-	u.Set(monitorlanip.FieldPpptype, v)
-	return u
-}
-
-// UpdatePpptype sets the "ppptype" field to the value that was provided on create.
-func (u *MonitorLanipUpsert) UpdatePpptype() *MonitorLanipUpsert {
-	u.SetExcluded(monitorlanip.FieldPpptype)
-	return u
-}
-
-// ClearPpptype clears the value of the "ppptype" field.
-func (u *MonitorLanipUpsert) ClearPpptype() *MonitorLanipUpsert {
-	u.SetNull(monitorlanip.FieldPpptype)
 	return u
 }
 
@@ -1210,27 +1174,6 @@ func (u *MonitorLanipUpsertOne) UpdateLogoutTime() *MonitorLanipUpsertOne {
 func (u *MonitorLanipUpsertOne) ClearLogoutTime() *MonitorLanipUpsertOne {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.ClearLogoutTime()
-	})
-}
-
-// SetPpptype sets the "ppptype" field.
-func (u *MonitorLanipUpsertOne) SetPpptype(v string) *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.SetPpptype(v)
-	})
-}
-
-// UpdatePpptype sets the "ppptype" field to the value that was provided on create.
-func (u *MonitorLanipUpsertOne) UpdatePpptype() *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.UpdatePpptype()
-	})
-}
-
-// ClearPpptype clears the value of the "ppptype" field.
-func (u *MonitorLanipUpsertOne) ClearPpptype() *MonitorLanipUpsertOne {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.ClearPpptype()
 	})
 }
 
@@ -1782,27 +1725,6 @@ func (u *MonitorLanipUpsertBulk) UpdateLogoutTime() *MonitorLanipUpsertBulk {
 func (u *MonitorLanipUpsertBulk) ClearLogoutTime() *MonitorLanipUpsertBulk {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.ClearLogoutTime()
-	})
-}
-
-// SetPpptype sets the "ppptype" field.
-func (u *MonitorLanipUpsertBulk) SetPpptype(v string) *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.SetPpptype(v)
-	})
-}
-
-// UpdatePpptype sets the "ppptype" field to the value that was provided on create.
-func (u *MonitorLanipUpsertBulk) UpdatePpptype() *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.UpdatePpptype()
-	})
-}
-
-// ClearPpptype clears the value of the "ppptype" field.
-func (u *MonitorLanipUpsertBulk) ClearPpptype() *MonitorLanipUpsertBulk {
-	return u.Update(func(s *MonitorLanipUpsert) {
-		s.ClearPpptype()
 	})
 }
 

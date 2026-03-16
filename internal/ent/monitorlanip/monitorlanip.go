@@ -47,8 +47,6 @@ const (
 	FieldUptime = "uptime"
 	// FieldLogoutTime holds the string denoting the logout_time field in the database.
 	FieldLogoutTime = "logout_time"
-	// FieldPpptype holds the string denoting the ppptype field in the database.
-	FieldPpptype = "ppptype"
 	// FieldClientType holds the string denoting the client_type field in the database.
 	FieldClientType = "client_type"
 	// FieldClientTypeid holds the string denoting the client_typeid field in the database.
@@ -89,7 +87,6 @@ var Columns = []string{
 	FieldTodayTotalAPIValue,
 	FieldUptime,
 	FieldLogoutTime,
-	FieldPpptype,
 	FieldClientType,
 	FieldClientTypeid,
 	FieldClientVendor,
@@ -245,11 +242,6 @@ func ByUptime(opts ...sql.OrderTermOption) OrderOption {
 // ByLogoutTime orders the results by the logout_time field.
 func ByLogoutTime(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLogoutTime, opts...).ToFunc()
-}
-
-// ByPpptype orders the results by the ppptype field.
-func ByPpptype(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPpptype, opts...).ToFunc()
 }
 
 // ByClientType orders the results by the client_type field.
