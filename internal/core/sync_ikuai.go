@@ -15,6 +15,7 @@ import (
 	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
+	"ikuai/internal/types"
 	"log/slog"
 	"strconv"
 	"strings"
@@ -1295,7 +1296,7 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 		currClientType := item.ClientType
 		currClientTypeID := item.ClientTypeID
 		currClientVendor := item.ClientVendor
-		currClientModel := item.ClientModel
+		currClientModel := types.UnescapeIfNeeded(item.ClientModel)
 
 		// 查询记录
 		first, err := account.QueryMonitorLanips().
@@ -1420,7 +1421,7 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 		currClientType := item.ClientType
 		currClientTypeID := item.ClientTypeID
 		currClientVendor := item.ClientVendor
-		currClientModel := item.ClientModel
+		currClientModel := types.UnescapeIfNeeded(item.ClientModel)
 
 		// 查询记录
 		first, err := account.QueryMonitorLanips().
