@@ -25,12 +25,15 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-func StartSyncOr5Minute(ctx context.Context) (err error) {
+func StartSyncIkuaiOr5Minute(ctx context.Context) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		return err
+		slog.ErrorContext(ctx, "查询全部账号失败",
+			slog.Any("err", err),
+		)
+		return
 	}
 
 	// 并发
@@ -81,38 +84,49 @@ func StartSyncOr5Minute(ctx context.Context) (err error) {
 			// 监控中心 行为洞察 协议列表
 			err = RecordIkuaiMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取监控中心 行为洞察 协议列表失败",
+					slog.Any("err", err),
+				)
 			}
 
 			// 网络配置 DNS服务
 			err = RecordIkuaiDNSCache(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取网络配置 DNS服务失败",
+					slog.Any("err", err),
+				)
 			}
 
 			// 监控中心 终端监控
 			err = RecordIkuaiMonitorLanip(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取监控中心 终端监控失败",
+					slog.Any("err", err),
+				)
 			}
 
 			return nil
 		})
 	}
 
-	if err = eg.Wait(); err != nil {
-		return err
+	err = eg.Wait()
+	if err != nil {
+		slog.ErrorContext(ctx, "并发执行失败",
+			slog.Any("err", err),
+		)
+		return
 	}
-
-	return nil
 }
 
-func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
+func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		return err
+		slog.ErrorContext(ctx, "查询全部账号失败",
+			slog.Any("err", err),
+		)
+		return
 	}
 
 	// 并发
@@ -163,7 +177,9 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 			// 网络配置 内外网设置 IPv6设置 内网设置
 			ipv6LanData, err := ikuaiClient.GetIpv6LanDataAndLanTotal(egCtx)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取网络配置 内外网设置 IPv6设置 内网设置失败",
+					slog.Any("err", err),
+				)
 			}
 
 			for _, item := range ipv6LanData.LanData {
@@ -213,19 +229,24 @@ func StartSyncOr5MinuteDetection(ctx context.Context) (err error) {
 		})
 	}
 
-	if err = eg.Wait(); err != nil {
-		return err
+	err = eg.Wait()
+	if err != nil {
+		slog.ErrorContext(ctx, "并发执行失败",
+			slog.Any("err", err),
+		)
+		return
 	}
-
-	return nil
 }
 
-func StartSyncOr15Minute(ctx context.Context) (err error) {
+func StartSyncIkuaiOr15Minute(ctx context.Context) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		return err
+		slog.ErrorContext(ctx, "查询全部账号失败",
+			slog.Any("err", err),
+		)
+		return
 	}
 
 	// 并发
@@ -276,100 +297,46 @@ func StartSyncOr15Minute(ctx context.Context) (err error) {
 			// 系统概览 WAN信息
 			err = RecordHomepageWanStat(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取系统概览 WAN信息失败",
+					slog.Any("err", err),
+				)
 			}
 
 			// 监控中心 线路监控 线路监控
 			err = RecordMonitorIfaceIfaceStream(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取监控中心 线路监控 线路监控失败",
+					slog.Any("err", err),
+				)
 			}
 
 			// 监控中心 线路监控 IPv6线路详情
 			err = RecordIpv6Stream(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
-			}
-
-			return nil
-		})
-	}
-
-	if err = eg.Wait(); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func StartSyncOr30Minute(ctx context.Context) (err error) {
-	// 查询全部账号
-	accountAll, err := global.GvaEntDb.Account.Query().
-		All(ctx)
-	if err != nil {
-		return err
-	}
-
-	// 并发
-	eg, egCtx := errgroup.WithContext(ctx)
-	eg.SetLimit(10) // 最多 10 个并发
-
-	for _, itemAccount := range accountAll {
-		account := itemAccount
-		eg.Go(func() error {
-
-			// 获取爱快客户端
-			ikuaiClient, err := ikuai.GetOrCreateClient(
-				egCtx,
-				account.BaseURL,
-				account.Username,
-				account.Password,
-			)
-			if err != nil {
-				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+				slog.ErrorContext(egCtx, "获取监控中心 线路监控 IPv6线路详情失败",
 					slog.Any("err", err),
 				)
-				return err
-			}
-
-			// 判断是否设置了 coreHttpTransport
-			if coreHttpTransport != nil {
-				ikuaiClient.SetTransport(coreHttpTransport.Instance(ikuaiClient.Transport()))
-			}
-
-			// 登录
-			err = ikuaiClient.Login(egCtx)
-			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
-					slog.Any("err", err),
-				)
-				// 更新账号状态为 不在线
-				_ = account.Update().
-					SetIsOnline(false).
-					Exec(ctx)
-				return err
-			} else {
-				// 更新账号状态为 在线
-				_ = account.Update().
-					SetIsOnline(true).
-					Exec(ctx)
 			}
 
 			// 监控中心 负载监控
 			err = RecordMonitorSystem(egCtx, account, ikuaiClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取监控中心 负载监控失败",
+					slog.Any("err", err),
+				)
 			}
 
 			return nil
 		})
 	}
 
-	if err = eg.Wait(); err != nil {
-		return err
+	err = eg.Wait()
+	if err != nil {
+		slog.ErrorContext(ctx, "并发执行失败",
+			slog.Any("err", err),
+		)
+		return
 	}
-
-	return nil
 }
 
 // 系统概览 WAN信息

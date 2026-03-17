@@ -15,12 +15,15 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-func StartSyncSmartDNSOr5Minute(ctx context.Context) (err error) {
+func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.SmartDnsAccount.Query().
 		All(ctx)
 	if err != nil {
-		return err
+		slog.ErrorContext(ctx, "查询全部账号失败",
+			slog.Any("err", err),
+		)
+		return
 	}
 
 	// 并发
@@ -71,30 +74,38 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) (err error) {
 			// 仪表盘 每日查询次数
 			err = RecordSmartDNSDailyQueryCount(egCtx, account, smartdnsClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取仪表盘 每日查询次数失败",
+					slog.Any("err", err),
+				)
 			}
 
 			// 仪表盘 最多查询客户端
 			err = RecordSmartDNSClientTop(egCtx, account, smartdnsClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取仪表盘 最多查询客户端失败",
+					slog.Any("err", err),
+				)
 			}
 
 			// 仪表盘 最多查询域名
 			err = RecordSmartDNSDomainTop(egCtx, account, smartdnsClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取仪表盘 最多查询域名失败",
+					slog.Any("err", err),
+				)
 			}
 
 			return nil
 		})
 	}
 
-	if err = eg.Wait(); err != nil {
-		return err
+	err = eg.Wait()
+	if err != nil {
+		slog.ErrorContext(ctx, "并发执行失败",
+			slog.Any("err", err),
+		)
+		return
 	}
-
-	return nil
 }
 
 // 仪表盘 每日查询次数

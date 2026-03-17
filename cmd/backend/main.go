@@ -112,25 +112,8 @@ func main() {
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(5*time.Minute),
 		gocron.NewTask(func() {
-			err := core.StartSyncOr5Minute(ctx)
-			if err != nil {
-				slog.ErrorContext(ctx, "执行错误",
-					slog.Any("err", err),
-				)
-			}
-		}),
-		jobOptions...,
-	)
-
-	global.GvaGoCron.NewJob(
-		gocron.DurationJob(5*time.Minute),
-		gocron.NewTask(func() {
-			err := core.StartSyncOr5MinuteDetection(ctx)
-			if err != nil {
-				slog.ErrorContext(ctx, "执行错误",
-					slog.Any("err", err),
-				)
-			}
+			core.StartSyncIkuaiOr5MinuteDetection(ctx)
+			core.StartSyncIkuaiOr5Minute(ctx)
 		}),
 		jobOptions...,
 	)
@@ -138,25 +121,7 @@ func main() {
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(15*time.Minute),
 		gocron.NewTask(func() {
-			err := core.StartSyncOr15Minute(ctx)
-			if err != nil {
-				slog.ErrorContext(ctx, "执行错误",
-					slog.Any("err", err),
-				)
-			}
-		}),
-		jobOptions...,
-	)
-
-	global.GvaGoCron.NewJob(
-		gocron.DurationJob(30*time.Minute),
-		gocron.NewTask(func() {
-			err := core.StartSyncOr30Minute(ctx)
-			if err != nil {
-				slog.ErrorContext(ctx, "执行错误",
-					slog.Any("err", err),
-				)
-			}
+			core.StartSyncIkuaiOr15Minute(ctx)
 		}),
 		jobOptions...,
 	)
@@ -164,12 +129,7 @@ func main() {
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(5*time.Minute),
 		gocron.NewTask(func() {
-			err := core.StartSyncSmartDNSOr5Minute(ctx)
-			if err != nil {
-				slog.ErrorContext(ctx, "执行错误",
-					slog.Any("err", err),
-				)
-			}
+			core.StartSyncSmartDNSOr5Minute(ctx)
 		}),
 		jobOptions...,
 	)
@@ -177,12 +137,7 @@ func main() {
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(5*time.Minute),
 		gocron.NewTask(func() {
-			err := core.StartSyncAdGuardHomeOr5Minute(ctx)
-			if err != nil {
-				slog.ErrorContext(ctx, "执行错误",
-					slog.Any("err", err),
-				)
-			}
+			core.StartSyncAdGuardHomeOr5Minute(ctx)
 		}),
 		jobOptions...,
 	)

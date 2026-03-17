@@ -17,12 +17,15 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-func StartSyncAdGuardHomeOr5Minute(ctx context.Context) (err error) {
+func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.AdGuardHomeAccount.Query().
 		All(ctx)
 	if err != nil {
-		return err
+		slog.ErrorContext(ctx, "查询全部账号失败",
+			slog.Any("err", err),
+		)
+		return
 	}
 
 	// 并发
@@ -73,18 +76,22 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) (err error) {
 			// 仪表盘 仪表盘
 			err = RecordAdGuardHomeControlStats(egCtx, account, adguardhomeClient)
 			if err != nil {
-				return err
+				slog.ErrorContext(egCtx, "获取仪表盘 仪表盘失败",
+					slog.Any("err", err),
+				)
 			}
 
 			return nil
 		})
 	}
 
-	if err = eg.Wait(); err != nil {
-		return err
+	err = eg.Wait()
+	if err != nil {
+		slog.ErrorContext(ctx, "并发执行失败",
+			slog.Any("err", err),
+		)
+		return
 	}
-
-	return nil
 }
 
 type DailyStat struct {
