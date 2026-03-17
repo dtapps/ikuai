@@ -64,9 +64,10 @@
     {{end}}
 
     {{/* 终端数据表格 */}}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"id="table-container"
-        hx-get="/monitor/devices?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}" hx-trigger="every 15s"
-        hx-target="#data-content" hx-select="#data-content" hx-ext="morph" hx-swap="morph:outerHTML">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl" id="table-container"
+        hx-get="/monitor/devices?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+        hx-trigger="every 15s" hx-target="#data-content" hx-select="#data-content" hx-ext="morph"
+        hx-swap="morph:outerHTML">
 
         <table class="w-full text-left border-separate border-spacing-0" id="data-content">
             <thead class="bg-slate-800/80 border-b border-slate-700">
@@ -111,7 +112,7 @@
                                     <span class="truncate max-w-[120px]">
                                         {{.ClientVendor}}
                                     </span>
-                                    {{if .ClientModel}} 
+                                    {{if .ClientModel}}
                                     <span class="opacity-30">•</span> <span>
                                         {{.ClientModel}}
                                     </span>
@@ -124,8 +125,7 @@
                     {{/* 网络地址 */}}
                     <td class="p-4 font-mono">
                         <div class="text-xs text-slate-300 flex items-center gap-1.5">
-                            <span
-                                class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-500 uppercase">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-500 uppercase">
                                 {{.Interface}}
                             </span>
                             {{.IPAddr}}
@@ -140,7 +140,8 @@
                         <div class="text-sm font-black text-emerald-400 font-mono">
                             {{.TodayTotalAPIValue | formatBytes}}
                         </div>
-                        <div class="text-[9px] text-slate-600 uppercase font-bold tracking-tighter tooltip" data-tip="已累计：{{.TodayTotal}}">
+                        <div class="text-[9px] text-slate-600 uppercase font-bold tracking-tighter tooltip"
+                            data-tip="已累计：{{.TodayTotal}}">
                             {{.TodayTotal | formatBytes}}
                         </div>
                     </td>
@@ -164,7 +165,8 @@
                             <span class="text-slate-600">---</span>
                             {{end}}
                         </div>
-                        <div class="text-[10px] text-slate-600 uppercase tooltip" data-tip="上次更新：{{ .UpdatedAt | diffForHumans}}">
+                        <div class="text-[10px] text-slate-600 uppercase tooltip"
+                            data-tip="上次更新：{{ .UpdatedAt | diffForHumans}}">
                             Online Time
                         </div>
                     </td>
@@ -181,7 +183,9 @@
     </div>
 
     <!-- 分页 -->
+    {{if gt (len $devices) 0}}
     {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+    {{ end }}
 </div>
 
 <style>
