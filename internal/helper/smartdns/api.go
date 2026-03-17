@@ -17,7 +17,8 @@ type HourlyQueryCount struct {
 
 // 每小时查询次数
 // /dashboard
-func (c *SmartDNSClient) GetHourlyQueryCount(ctx context.Context) (result *HourlyQueryCount, err error) {
+func (c *SmartDNSClient) GetHourlyQueryCount(ctx context.Context) (*HourlyQueryCount, error) {
+	result := &HourlyQueryCount{}
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).
@@ -43,7 +44,8 @@ type DailyQueryCount struct {
 
 // 每日查询次数
 // /dashboard
-func (c *SmartDNSClient) GetDailyQueryCount(ctx context.Context) (result *DailyQueryCount, err error) {
+func (c *SmartDNSClient) GetDailyQueryCount(ctx context.Context) (*DailyQueryCount, error) {
+	result := &DailyQueryCount{}
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).
@@ -70,7 +72,8 @@ type ClientTopList struct {
 
 // 最多查询客户端
 // /dashboard
-func (c *SmartDNSClient) GetClientTopList(ctx context.Context) (result *ClientTopList, err error) {
+func (c *SmartDNSClient) GetClientTopList(ctx context.Context) (*ClientTopList, error) {
+	result := &ClientTopList{}
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).
@@ -97,7 +100,8 @@ type DomainTopList struct {
 
 // 最多查询域名
 // /dashboard
-func (c *SmartDNSClient) GetDomainTopList(ctx context.Context) (result *DomainTopList, err error) {
+func (c *SmartDNSClient) GetDomainTopList(ctx context.Context) (*DomainTopList, error) {
+	result := &DomainTopList{}
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).

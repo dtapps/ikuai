@@ -21,7 +21,8 @@ type ControlStats struct {
 
 // 仪表盘
 // /control/stats
-func (c *AdGuardHomeClient) GetControlStats(ctx context.Context) (result *ControlStats, err error) {
+func (c *AdGuardHomeClient) GetControlStats(ctx context.Context) (*ControlStats, error) {
+	result := &ControlStats{}
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).
