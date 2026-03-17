@@ -45,23 +45,12 @@ func MonitorDNS(c *gin.Context) {
 	}
 	pageData.Accounts = allAccount
 
-	// 网络配置 DNS服务 累计请求次数
-	allTotal, err := global.GvaEntDb.DnsDnsCacheTotal.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, dnsdnscachetotal.AccountID(requestParams.CurrentAccountID)).
-		All(c)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	for _, total := range allTotal {
-		pageData.DnsTotal.Hit += total.Hit
-		pageData.DnsTotal.Miss += total.Miss
-		pageData.DnsTotal.Request += total.Request
-	}
+	// 是否需要聚合逻辑 (只有在未指定账号且存在多个账号时才需要 SUM)
+	needAggregate := requestParams.CurrentAccountID == 0 && len(pageData.Accounts) > 1
 
 	// 网络配置 DNS服务 每日请求次数
 	var allDnsDnsCache []*ent.DnsDnsCache
-	if requestParams.CurrentAccountID > 0 {
+	if !needAggregate {
 		allDnsLog, err := global.GvaEntDb.DnsDnsCache.Query().
 			Where(dnsdnscache.AccountID(requestParams.CurrentAccountID)).
 			Order(ent.Desc(dnsdnscache.FieldDate)).
@@ -124,6 +113,20 @@ func MonitorDNS(c *gin.Context) {
 	}
 
 	pageData.DnsLogs = allDnsDnsCache
+
+	// 网络配置 DNS服务 累计请求次数
+	allTotal, err := global.GvaEntDb.DnsDnsCacheTotal.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, dnsdnscachetotal.AccountID(requestParams.CurrentAccountID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+	for _, total := range allTotal {
+		pageData.DnsTotal.Hit += total.Hit
+		pageData.DnsTotal.Miss += total.Miss
+		pageData.DnsTotal.Request += total.Request
+	}
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.DnsDnsCache.Query().

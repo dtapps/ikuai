@@ -45,9 +45,12 @@ func MonitorSmartDNS(c *gin.Context) {
 	}
 	pageData.Accounts = allAccount
 
+	// 是否需要聚合逻辑 (只有在未指定账号且存在多个账号时才需要 SUM)
+	needAggregate := requestParams.CurrentAccountID == 0 && len(pageData.Accounts) > 1
+
 	// SmartDNS DNS查询次数
 	var allSmartDnsDnsQuery []*ent.SmartDnsDnsQuery
-	if requestParams.CurrentAccountID > 0 {
+	if !needAggregate {
 		allQuerie, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountID(requestParams.CurrentAccountID)).
 			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
