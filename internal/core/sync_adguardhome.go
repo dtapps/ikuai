@@ -17,7 +17,7 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
-func StartSyncAdGuardHomeOr15Minute(ctx context.Context) (err error) {
+func StartSyncAdGuardHomeOr5Minute(ctx context.Context) (err error) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.AdGuardHomeAccount.Query().
 		All(ctx)
