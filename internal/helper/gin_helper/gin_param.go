@@ -98,18 +98,22 @@ func BindQueryWithDefaults(c *gin.Context, obj any) (err error) {
 
 	// 定义一个局部接口来“钩出”分页方法
 	type pageSetter interface {
-		GetPageSize() int64
 		SetPageSize(int64)
+		GetPageSize() int64
 	}
 
 	// 断言并修改
 	if p, ok := obj.(pageSetter); ok {
-		// 如果 URL 没传参数（PageSize 为 0 或 20）
-		if p.GetPageSize() <= 20 {
+		// 如果 URL 没传参数（PageSize 为 0 或 50）
+		if p.GetPageSize() <= 50 {
 			cookie, err := c.Cookie("pref_page_size")
 			if err != nil {
 				helperLogger.ErrorContext(c, "通过 Cookie 获取分页参数失败",
 					slog.Any("err", err),
+				)
+			} else {
+				helperLogger.DebugContext(c, "通过 Cookie 获取分页参数成功",
+					slog.String("cookie", cookie),
 				)
 			}
 
