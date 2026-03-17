@@ -5,13 +5,13 @@ import (
 	"time"
 )
 
-// MonitorLoadRequest 系统负载监控页面 请求结构
+// MonitorLoadRequest 系统负载监控 请求结构
 type MonitorLoadRequest struct {
 	CommonPageRequest
 	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty" default:"0"` // 当前选中的账号ID
 }
 
-// MonitorLoadResponse 系统负载监控页面 响应结构
+// MonitorLoadResponse 系统负载监控 响应结构
 type MonitorLoadResponse struct {
 	CommonPageResponse[any, any]                                // 分页
 	UpdateTime                   time.Time                      // 更新时间

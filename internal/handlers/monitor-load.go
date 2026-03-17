@@ -19,7 +19,7 @@ import (
 	"go.dtapp.net/library/utils/gotime"
 )
 
-// MonitorLoad 监控 - 系统负载监控
+// MonitorLoad 系统负载监控
 func MonitorLoad(c *gin.Context) {
 	// 请求参数
 	var requestParams types.MonitorLoadRequest
@@ -102,6 +102,21 @@ func MonitorLoad(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
+
+		// 查询今天
+		var connTodayStats []*ent.MonitorSystemConnNum
+		err = global.GvaEntDb.MonitorSystemConnNum.Query().
+			Where(monitorsystemconnnum.Date(day)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					monitorsystemconnnum.FieldDate,
+					sql.As(sql.Sum(monitorsystemconnnum.FieldConnNum), monitorsystemconnnum.FieldConnNum),
+					sql.As(sql.Sum(monitorsystemconnnum.FieldConnNumDailyDelta), monitorsystemconnnum.FieldConnNumDailyDelta),
+				)
+			}).Scan(c, &connTodayStats)
+		if err == nil && len(connTodayStats) > 0 {
+			pageData.ConnTodayStats = connTodayStats[0]
+		}
 	}
 
 	pageData.ConnDailyStats = allMonitorSystemConnNum
@@ -150,6 +165,21 @@ func MonitorLoad(c *gin.Context) {
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
+		}
+
+		// 查询今天
+		var terminalTodayStats []*ent.MonitorSystemOnTerminal
+		err = global.GvaEntDb.MonitorSystemOnTerminal.Query().
+			Where(monitorsystemonterminal.Date(day)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					monitorsystemonterminal.FieldDate,
+					sql.As(sql.Sum(monitorsystemonterminal.FieldOnTerminal), monitorsystemonterminal.FieldOnTerminal),
+					sql.As(sql.Sum(monitorsystemonterminal.FieldOnTerminalDailyDelta), monitorsystemonterminal.FieldOnTerminalDailyDelta),
+				)
+			}).Scan(c, &terminalTodayStats)
+		if err == nil && len(terminalTodayStats) > 0 {
+			pageData.TerminalTodayStats = terminalTodayStats[0]
 		}
 	}
 
@@ -225,6 +255,25 @@ func MonitorLoad(c *gin.Context) {
 		pageData.Page = requestParams.Page
 		pageData.PageSize = requestParams.PageSize
 		pageData.Total = int64(len(dates))
+
+		// 查询今天
+		var rateTodayStats []*ent.MonitorSystemRateStat
+		err = global.GvaEntDb.MonitorSystemRateStat.Query().
+			Where(monitorsystemratestat.Date(day)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					monitorsystemratestat.FieldDate,
+					sql.As(sql.Sum(monitorsystemratestat.FieldRxPackages), monitorsystemratestat.FieldRxPackages),
+					sql.As(sql.Sum(monitorsystemratestat.FieldTxPackages), monitorsystemratestat.FieldTxPackages),
+					sql.As(sql.Sum(monitorsystemratestat.FieldTotalPackages), monitorsystemratestat.FieldTotalPackages),
+					sql.As(sql.Sum(monitorsystemratestat.FieldTotalPackagesDailyDelta), monitorsystemratestat.FieldTotalPackagesDailyDelta),
+					sql.As(sql.Sum(monitorsystemratestat.FieldMaxUpload), monitorsystemratestat.FieldMaxUpload),
+					sql.As(sql.Sum(monitorsystemratestat.FieldMaxDownload), monitorsystemratestat.FieldMaxDownload),
+				)
+			}).Scan(c, &rateTodayStats)
+		if err == nil && len(rateTodayStats) > 0 {
+			pageData.RateTodayStats = rateTodayStats[0]
+		}
 	}
 
 	pageData.RateDailyStats = allMonitorSystemRateStat

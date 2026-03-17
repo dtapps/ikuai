@@ -67,6 +67,7 @@
 
     {{/* 核心概览卡片 */}}
     {{if or (eq (len $accounts) 1) (and (gt (len $accounts) 1) (gt $currentID 0))}}
+    {{end}}
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
             <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1">
@@ -101,7 +102,6 @@
             </div>
         </div>
     </div>
-    {{end}}
 
     {{/* 综合审计表格 */}}
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
