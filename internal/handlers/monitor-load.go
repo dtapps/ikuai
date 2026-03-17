@@ -3,6 +3,7 @@ package handlers
 import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -13,6 +14,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
 )
 
@@ -36,60 +38,163 @@ func MonitorLoad(c *gin.Context) {
 		RateStats:          []*ent.MonitorSystemRateStat{},       // 监控中心 负载监控 总转发包数/网络负载
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.Account.Query().
+	allAccount, err := global.GvaEntDb.Account.Query().
 		Order(ent.Asc(account.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
+
+	// 是否需要聚合逻辑 (只有在未指定账号且存在多个账号时才需要 SUM)
+	needAggregate := requestParams.CurrentAccountID == 0 && len(pageData.Accounts) > 1
 
 	// 监控中心 负载监控 网络连接数
-	allConnStats, err := global.GvaEntDb.MonitorSystemConnNum.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorsystemconnnum.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorsystemconnnum.FieldDate)).
-		Paginate(c, requestParams.Page, requestParams.PageSize)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
+	var allMonitorSystemConnNum []*ent.MonitorSystemConnNum
+	if !needAggregate {
+		allConnStats, err := global.GvaEntDb.MonitorSystemConnNum.Query().
+			Where(monitorsystemconnnum.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(monitorsystemconnnum.FieldDate)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		allMonitorSystemConnNum = allConnStats.Items
+	} else {
+		// 查询当前页数据
+		err = global.GvaEntDb.MonitorSystemConnNum.Query().
+			Order(ent.Desc(monitorsystemconnnum.FieldDate)).
+			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
+			Limit(int(requestParams.PageSize)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					// sql.As(sql.Min(monitorsystemconnnum.FieldCreatedAt), monitorsystemconnnum.FieldCreatedAt),
+					// sql.As(sql.Max(monitorsystemconnnum.FieldUpdatedAt), monitorsystemconnnum.FieldUpdatedAt),
+					monitorsystemconnnum.FieldID,
+					monitorsystemconnnum.FieldCreatedAt,
+					monitorsystemconnnum.FieldUpdatedAt,
+					monitorsystemconnnum.FieldDate,
+					sql.As(sql.Sum(monitorsystemconnnum.FieldConnNum), monitorsystemconnnum.FieldConnNum),
+					sql.As(sql.Sum(monitorsystemconnnum.FieldConnNumDailyDelta), monitorsystemconnnum.FieldConnNumDailyDelta),
+				).GroupBy(dnsdnscache.FieldDate)
+			}).
+			Select().
+			Scan(c, &allMonitorSystemConnNum)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
 	}
-	for _, item := range allConnStats.Items {
-		pageData.ConnStats = append(pageData.ConnStats, item)
-	}
+
+	pageData.ConnStats = allMonitorSystemConnNum
 
 	// 监控中心 负载监控 在线终端
-	allTerminalStats, err := global.GvaEntDb.MonitorSystemOnTerminal.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorsystemonterminal.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorsystemonterminal.FieldDate)).
-		Paginate(c, requestParams.Page, requestParams.PageSize)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
+	var allMonitorSystemOnTerminal []*ent.MonitorSystemOnTerminal
+	if !needAggregate {
+		allTerminalStats, err := global.GvaEntDb.MonitorSystemOnTerminal.Query().
+			Where(monitorsystemonterminal.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(monitorsystemonterminal.FieldDate)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		allMonitorSystemOnTerminal = allTerminalStats.Items
+	} else {
+		// 查询当前页数据
+		err = global.GvaEntDb.MonitorSystemOnTerminal.Query().
+			Order(ent.Desc(monitorsystemonterminal.FieldDate)).
+			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
+			Limit(int(requestParams.PageSize)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					// sql.As(sql.Min(monitorsystemonterminal.FieldCreatedAt), monitorsystemonterminal.FieldCreatedAt),
+					// sql.As(sql.Max(monitorsystemonterminal.FieldUpdatedAt), monitorsystemonterminal.FieldUpdatedAt),
+					monitorsystemonterminal.FieldID,
+					monitorsystemonterminal.FieldCreatedAt,
+					monitorsystemonterminal.FieldUpdatedAt,
+					monitorsystemonterminal.FieldDate,
+					sql.As(sql.Sum(monitorsystemonterminal.FieldOnTerminal), monitorsystemonterminal.FieldOnTerminal),
+					sql.As(sql.Sum(monitorsystemonterminal.FieldOnTerminalDailyDelta), monitorsystemonterminal.FieldOnTerminalDailyDelta),
+				).GroupBy(monitorsystemonterminal.FieldDate)
+			}).
+			Select().
+			Scan(c, &allMonitorSystemOnTerminal)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
 	}
-	for _, item := range allTerminalStats.Items {
-		pageData.TerminalStats = append(pageData.TerminalStats, item)
-	}
+
+	pageData.TerminalStats = allMonitorSystemOnTerminal
 
 	// 监控中心 负载监控 网络连接数总转发包数/网络负载
-	allRateStat, err := global.GvaEntDb.MonitorSystemRateStat.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorsystemratestat.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorsystemratestat.FieldDate)).
-		Paginate(c, requestParams.Page, requestParams.PageSize)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	for _, item := range allRateStat.Items {
-		pageData.RateStats = append(pageData.RateStats, item)
+	var allMonitorSystemRateStat []*ent.MonitorSystemRateStat
+	if !needAggregate {
+		allRateStat, err := global.GvaEntDb.MonitorSystemRateStat.Query().
+			Where(monitorsystemratestat.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(monitorsystemratestat.FieldDate)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		allMonitorSystemRateStat = allRateStat.Items
+
+		// 分页信息
+		pageData.Page = allRateStat.Page
+		pageData.PageSize = allRateStat.Size
+		pageData.Total = allRateStat.Total
+	} else {
+		// 获取总数
+		dates, err := global.GvaEntDb.MonitorSystemRateStat.Query().
+			Unique(false).
+			Select(monitorsystemratestat.FieldDate).
+			GroupBy(monitorsystemratestat.FieldDate).
+			Strings(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 查询当前页数据
+		err = global.GvaEntDb.MonitorSystemRateStat.Query().
+			Order(ent.Desc(monitorsystemratestat.FieldDate)).
+			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
+			Limit(int(requestParams.PageSize)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					// sql.As(sql.Min(monitorsystemratestat.FieldCreatedAt), monitorsystemratestat.FieldCreatedAt),
+					// sql.As(sql.Max(monitorsystemratestat.FieldUpdatedAt), monitorsystemratestat.FieldUpdatedAt),
+					monitorsystemratestat.FieldID,
+					monitorsystemratestat.FieldCreatedAt,
+					monitorsystemratestat.FieldUpdatedAt,
+					monitorsystemratestat.FieldDate,
+					sql.As(sql.Sum(monitorsystemratestat.FieldRxPackages), monitorsystemratestat.FieldRxPackages),
+					sql.As(sql.Sum(monitorsystemratestat.FieldTxPackages), monitorsystemratestat.FieldTxPackages),
+					sql.As(sql.Sum(monitorsystemratestat.FieldTotalPackages), monitorsystemratestat.FieldTotalPackages),
+					sql.As(sql.Sum(monitorsystemratestat.FieldTotalPackagesDailyDelta), monitorsystemratestat.FieldTotalPackagesDailyDelta),
+					sql.As(sql.Sum(monitorsystemratestat.FieldMaxUpload), monitorsystemratestat.FieldMaxUpload),
+					sql.As(sql.Sum(monitorsystemratestat.FieldMaxDownload), monitorsystemratestat.FieldMaxDownload),
+				).GroupBy(monitorsystemratestat.FieldDate)
+			}).
+			Select().
+			Scan(c, &allMonitorSystemRateStat)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 分页信息
+		pageData.Page = requestParams.Page
+		pageData.PageSize = requestParams.PageSize
+		pageData.Total = int64(len(dates))
 	}
 
-	// 分页信息
-	pageData.Page = allRateStat.Page
-	pageData.PageSize = allRateStat.Size
-	pageData.Total = allRateStat.Total
+	pageData.RateStats = allMonitorSystemRateStat
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.MonitorSystemRateStat.Query().
