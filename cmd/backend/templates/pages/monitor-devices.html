@@ -2,6 +2,9 @@
 
 {{/* 初始化局部变量 */}}
 {{ $title := .Title }} {{/* 页面标题 */}}
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
 {{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
@@ -62,7 +65,7 @@
 
     {{/* 终端数据表格 */}}
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"id="table-container"
-        hx-get="/monitor/devices?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}" hx-trigger="every 15s"
+        hx-get="/monitor/devices?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}" hx-trigger="every 15s"
         hx-target="#data-content" hx-select="#data-content" hx-ext="morph" hx-swap="morph:outerHTML">
 
         <table class="w-full text-left border-separate border-spacing-0" id="data-content">
@@ -176,6 +179,9 @@
             </tbody>
         </table>
     </div>
+
+    <!-- 分页 -->
+    {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
 </div>
 
 <style>

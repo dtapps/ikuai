@@ -2,6 +2,9 @@
 
 {{/* 初始化局部变量 */}}
 {{ $title := .Title }} {{/* 页面标题 */}}
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
 {{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
@@ -189,6 +192,9 @@
             </table>
         </div>
     </div>
+
+    <!-- 分页 -->
+    {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
 </div>
 
 

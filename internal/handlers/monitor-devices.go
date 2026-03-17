@@ -25,10 +25,11 @@ func MonitorDevices(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorDevicesResponse{
-		UpdateTime:       time.Time{},                    // 更新时间
-		Accounts:         []*ent.Account{},               // 账号列表
-		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
-		Devices:          []*ent.MonitorLanip{},          // 监控中心 终端监控
+		CommonPageResponse: types.CommonPageResponse[any, any]{}, // 分页
+		UpdateTime:         time.Time{},                          // 更新时间
+		Accounts:           []*ent.Account{},                     // 账号列表
+		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
+		Devices:            []*ent.MonitorLanip{},                // 监控中心 终端监控
 	}
 
 	var err error
@@ -43,7 +44,7 @@ func MonitorDevices(c *gin.Context) {
 	}
 
 	// 监控中心 终端监控
-	allDevices, err := global.GvaEntDb.MonitorLanip.Query().
+	allDevice, err := global.GvaEntDb.MonitorLanip.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountID(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorlanip.FieldTodayTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -51,9 +52,14 @@ func MonitorDevices(c *gin.Context) {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	for _, item := range allDevices.Items {
+	for _, item := range allDevice.Items {
 		pageData.Devices = append(pageData.Devices, item)
 	}
+
+	// 分页信息
+	pageData.Page = allDevice.Page
+	pageData.PageSize = allDevice.Size
+	pageData.Total = allDevice.Total
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.MonitorLanip.Query().

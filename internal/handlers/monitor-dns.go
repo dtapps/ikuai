@@ -26,11 +26,12 @@ func MonitorDNS(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorDNSResponse{
-		UpdateTime:       time.Time{},                    // 更新时间
-		Accounts:         []*ent.Account{},               // 账号列表
-		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
-		DnsTotal:         &ent.DnsDnsCacheTotal{},        // DNS 缓存总统计
-		DnsLogs:          []*ent.DnsDnsCache{},           // DNS 缓存日志列表
+		CommonPageResponse: types.CommonPageResponse[any, any]{}, // 分页
+		UpdateTime:         time.Time{},                          // 更新时间
+		Accounts:           []*ent.Account{},                     // 账号列表
+		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
+		DnsTotal:           &ent.DnsDnsCacheTotal{},              // DNS 缓存总统计
+		DnsLogs:            []*ent.DnsDnsCache{},                 // DNS 缓存日志列表
 	}
 
 	var err error
@@ -59,7 +60,7 @@ func MonitorDNS(c *gin.Context) {
 	}
 
 	// 网络配置 DNS服务 每日请求次数
-	allList, err := global.GvaEntDb.DnsDnsCache.Query().
+	allDnsLog, err := global.GvaEntDb.DnsDnsCache.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, dnsdnscache.AccountID(requestParams.CurrentAccountID)).
 		Order(ent.Desc(dnsdnscache.FieldDate)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -67,9 +68,14 @@ func MonitorDNS(c *gin.Context) {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	for _, item := range allList.Items {
+	for _, item := range allDnsLog.Items {
 		pageData.DnsLogs = append(pageData.DnsLogs, item)
 	}
+
+	// 分页信息
+	pageData.Page = allDnsLog.Page
+	pageData.PageSize = allDnsLog.Size
+	pageData.Total = allDnsLog.Total
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.DnsDnsCache.Query().

@@ -13,10 +13,11 @@ type MonitorLoadRequest struct {
 
 // MonitorLoadResponse 系统负载监控页面 响应结构
 type MonitorLoadResponse struct {
-	UpdateTime       time.Time                      // 更新时间
-	Accounts         []*ent.Account                 // 账号列表
-	CurrentAccountID uint64                         // 当前选中的账号ID
-	ConnStats        []*ent.MonitorSystemConnNum    // 监控中心 负载监控 网络连接数
-	TerminalStats    []*ent.MonitorSystemOnTerminal // 监控中心 负载监控 在线终端
-	RateStats        []*ent.MonitorSystemRateStat   // 监控中心 负载监控 总转发包数/网络负载
+	CommonPageResponse[any, any]                                // 分页
+	UpdateTime                   time.Time                      // 更新时间
+	Accounts                     []*ent.Account                 // 账号列表
+	CurrentAccountID             uint64                         // 当前选中的账号ID
+	ConnStats                    []*ent.MonitorSystemConnNum    // 监控中心 负载监控 网络连接数
+	TerminalStats                []*ent.MonitorSystemOnTerminal // 监控中心 负载监控 在线终端
+	RateStats                    []*ent.MonitorSystemRateStat   // 监控中心 负载监控 总转发包数/网络负载
 }

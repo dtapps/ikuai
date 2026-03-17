@@ -20,13 +20,49 @@
 @plugin "@egoist/tailwindcss-icons";
 
 @layer components {
+  /* 提示 */
   .tooltip {
     position: relative;
     z-index: 50;
   }
-
   .tooltip::before,
   .tooltip::after {
     z-index: 9999;
+  }
+
+  /* 分页总容器：透明背景，顶部虚线分割 */
+  .ui-pagination {
+    @apply flex items-center justify-center gap-2 py-8 mt-6 border-t border-slate-800/40;
+  }
+
+  /* 下拉选择：半透明，聚焦时有外发光 */
+  .ui-page-select {
+    @apply mr-6 px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/40 
+           text-[11px] font-bold text-slate-400 outline-none cursor-pointer
+           hover:border-slate-600 focus:border-sky-500/50 focus:ring-4 focus:ring-sky-500/10
+           transition-all appearance-none text-center backdrop-blur-md;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 0.8rem;
+    padding-right: 2.25rem;
+  }
+
+  /* 分页按钮：模仿你导航栏的 hover 效果 */
+  .ui-page-btn {
+    @apply px-4 py-1.5 rounded-xl border border-slate-800/60 bg-slate-900/20 
+           text-[11px] font-black text-slate-500 cursor-pointer transition-all
+           hover:bg-sky-500/10 hover:border-sky-500/40 hover:text-sky-400
+           active:scale-95 select-none backdrop-blur-sm uppercase tracking-tight;
+  }
+
+  /* 中间文字：font-mono 配合淡色调 */
+  .ui-page-info {
+    @apply px-4 py-1.5 text-[10px] font-mono text-slate-600 tracking-widest uppercase;
+  }
+
+  /* 强调用色：模仿你页面里的亮白色 */
+  .ui-page-info b {
+    @apply text-slate-300 font-black mx-1;
   }
 }

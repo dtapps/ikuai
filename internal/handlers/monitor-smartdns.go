@@ -25,10 +25,11 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSResponse{
-		UpdateTime:       time.Time{},                    // 更新时间
-		Accounts:         []*ent.SmartDnsAccount{},       // 账号列表
-		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
-		Queries:          []*ent.SmartDnsDnsQuery{},      // SmartDNS DNS查询次数
+		CommonPageResponse: types.CommonPageResponse[any, any]{}, // 分页
+		UpdateTime:         time.Time{},                          // 更新时间
+		Accounts:           []*ent.SmartDnsAccount{},             // 账号列表
+		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
+		Queries:            []*ent.SmartDnsDnsQuery{},            // SmartDNS DNS查询次数
 	}
 
 	var err error
@@ -43,7 +44,7 @@ func MonitorSmartDNS(c *gin.Context) {
 	}
 
 	// SmartDNS DNS查询次数
-	allList, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+	allQuerie, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountID(requestParams.CurrentAccountID)).
 		Order(ent.Desc(smartdnsdnsquery.FieldDate)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -51,9 +52,14 @@ func MonitorSmartDNS(c *gin.Context) {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	for _, item := range allList.Items {
+	for _, item := range allQuerie.Items {
 		pageData.Queries = append(pageData.Queries, item)
 	}
+
+	// 分页信息
+	pageData.Page = allQuerie.Page
+	pageData.PageSize = allQuerie.Size
+	pageData.Total = allQuerie.Total
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
