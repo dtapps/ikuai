@@ -138,10 +138,10 @@
                     {{/* 今日流量 (强调) */}}
                     <td class="p-4 text-right">
                         <div class="text-sm font-black text-emerald-400 font-mono">
-                            {{.TodayTotal | formatBytes}}
+                            {{.TodayTotalAPIValue | formatBytes}}
                         </div>
                         <div class="text-[9px] text-slate-600 uppercase font-bold tracking-tighter">
-                            Today Total
+                            {{.TodayTotal | formatBytes}}
                         </div>
                     </td>
 
