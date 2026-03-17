@@ -47,8 +47,11 @@ func (m *GinServerManager) setupWebRouter() {
 	// SmartDNS 深度分析
 	r.GET("/monitor/smartdns/analysis", handlers.MonitorSmartDNSAnalysis)
 
-	// 监控 - AdGuardHome DNS 审计
+	// AdGuardHome DNS 审计
 	r.GET("/monitor/adguardhome", handlers.MonitorAdGuardHome)
+
+	// AdGuardHome 深度分析
+	r.GET("/monitor/adguardhome/analysis", handlers.MonitorAdGuardHomeAnalysis)
 }
 
 // setupRespRouter 配置响应路由

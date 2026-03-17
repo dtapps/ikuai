@@ -1,0 +1,262 @@
+{{ define "content" }}
+
+{{/* 初始化局部变量 */}}
+{{ $title := .Title }} {{/* 页面标题 */}}
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
+{{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
+{{ $activeTab := .Data.ActiveTab }} {{/* 当前选中的tab */}}
+{{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+
+{{ if not $activeTab }}
+{{ $activeTab = "client" }}
+{{ end }}
+
+<div id="adguardhome-analysis-content" class="max-w-6xl mx-auto p-8 pt-12">
+
+    {{/* 顶部标题栏 */}}
+    <div class="flex justify-between items-end mb-8">
+        <div>
+            <h1 class="text-3xl font-black tracking-tight text-white">
+                <span class="text-emerald-500">Audit</span> Query DNS
+            </h1>
+            <p class="text-slate-500 text-sm mt-1">DNS查询审计</p>
+        </div>
+        <div class="flex gap-2 font-mono">
+            <div
+                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
+                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
+            </div>
+            <div
+                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
+                Auto Refresh: 5m
+            </div>
+        </div>
+    </div>
+
+    {{/* 多账号切换栏 */}}
+    {{if gt (len $accounts) 1}}
+    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
+        {{/* 聚合选项 */}}
+        <button hx-get="/monitor/adguardhome/analysis?tab={{$activeTab}}&account_id=0" hx-target="#main-content"
+            hx-select="#adguardhome-analysis-content" hx-swap="innerHTML"
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            全部聚合
+        </button>
+
+        {{/* 分割线 */}}
+        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+
+        {{/* 循环渲染账号 */}}
+        {{range $accounts}}
+        <button hx-get="/monitor/adguardhome/analysis?tab={{$activeTab}}&account_id={{.ID}}"
+            hx-target="#adguardhome-analysis-content" hx-select="#adguardhome-analysis-content" hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} 
+                    bg-slate-700 border-slate-600 text-white shadow-lg
+                {{else}} 
+                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
+               {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
+            data-tip="{{.Username}}">
+
+            <span class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
+                {{.Name}} - {{.Remark}}
+            </span>
+        </button>
+        {{end}}
+    </div>
+    {{end}}
+
+    {{/* Tab 切换器 */}}
+    <div class="flex p-1.5 bg-slate-900/60 border border-slate-800/50 rounded-2xl w-fit mb-10 backdrop-blur-md">
+        <button hx-get="/monitor/adguardhome/analysis?tab=client&account_id={{$currentID}}"
+            hx-target="#adguardhome-analysis-content" hx-select="#adguardhome-analysis-content" hx-swap="outerHTML"
+            class='px-8 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 {{if eq $activeTab "client"}} bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)] {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
+            <span class="i-heroicons-computer-desktop text-base"></span>
+            活跃客户端
+        </button>
+        <button hx-get="/monitor/adguardhome/analysis?tab=domain&account_id={{$currentID}}"
+            hx-target="#adguardhome-analysis-content" hx-select="#adguardhome-analysis-content" hx-swap="outerHTML"
+            class='px-8 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 {{if eq $activeTab "domain"}} bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)] {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
+            <span class="i-heroicons-globe-alt text-base"></span>
+            热门域名
+        </button>
+    </div>
+
+    {{/* 数据展示区 (带毛玻璃效果的容器) */}}
+    <div
+        class="bg-slate-900/40 border border-slate-800 rounded-[2.5rem] p-10 backdrop-blur-xl shadow-2xl min-h-[500px]">
+        {{ if eq $activeTab "client" }}
+        {{ template "client_list" . }}
+        {{ else }}
+        {{ template "domain_list" . }}
+        {{ end }}
+    </div>
+
+    {{/* 分页组件 */}}
+    <div class="mt-10">
+        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+    </div>
+</div>
+
+<style>
+    /* 隐藏横向滚动条，防止干扰 UI */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+{{ end }}
+
+
+{{/* --- 客户端排行子模板 --- */}}
+{{ define "client_list" }}
+<div class="flex items-center justify-between mb-8 px-2">
+    <div>
+        <h2 class="text-xl font-black text-white flex items-center gap-3">
+            <span class="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+                <i class="i-heroicons-computer-desktop text-xl"></i>
+            </span>
+            活跃客户端
+        </h2>
+        <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">
+            根据查询强度排序
+        </p>
+    </div>
+</div>
+
+<div class="space-y-8">
+    {{ $max := .Data.MaxCountAPIValue }}
+    {{ range $index, $item := .Data.ClientTops }}
+    {{ $index := toInt64 $index }}
+    {{ $rank := add $index 1 }}
+    <div class="group relative">
+        <div
+            class="absolute -left-6 top-0 text-4xl font-black text-slate-800/20 italic select-none group-hover:text-emerald-500/10 transition-colors font-mono">
+            {{ printf "%02d" $rank }}
+        </div>
+
+        <div class="relative">
+            <div class="flex justify-between items-end mb-2.5">
+                <div class="flex items-center gap-3">
+                    <span
+                        class='text-sm font-mono font-bold {{if lt $rank 4}}text-emerald-400{{else}}text-slate-300{{end}}'>
+                        {{ .ClientIP }}
+                    </span>
+                    <span
+                        class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-500 border border-slate-700/50">
+                        LAN
+                    </span>
+                </div>
+                {{/* 数据对比区 */}}
+                <div class="text-right flex flex-col items-end">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-sm font-black text-white font-mono">
+                            {{ .CountAPIValue | formatNumber }}
+                        </span>
+                        <span class="text-[9px] text-emerald-500/80 font-bold uppercase">
+                            当前
+                        </span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">
+                        总: <span class="text-slate-400">
+                            {{ .Count | formatNumber }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {{/* 进度条轨道 */}}
+            <div
+                class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
+                <div class="h-full bg-gradient-to-r from-emerald-600/40 to-emerald-400 rounded-full transition-all duration-1000 ease-out"
+                    style="width: {{ percent .CountAPIValue $max }}%">
+                </div>
+            </div>
+        </div>
+    </div>
+    {{ else }}
+    <div class="flex flex-col items-center justify-center py-20 text-slate-600">
+        <i class="i-heroicons-inbox text-4xl mb-4 opacity-20"></i>
+        <p class="italic">暂未查询到客户端活动记录</p>
+    </div>
+    {{ end }}
+</div>
+{{ end }}
+
+
+{{/* --- 域名排行子模板 --- */}}
+{{ define "domain_list" }}
+<div class="flex items-center justify-between mb-8 px-2">
+    <div>
+        <h2 class="text-xl font-black text-white flex items-center gap-3">
+            <span class="p-2 rounded-lg bg-sky-500/20 text-sky-400">
+                <i class="i-heroicons-globe-alt text-xl"></i>
+            </span>
+            活跃域名
+        </h2>
+        <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">
+            根据查询强度排序
+        </p>
+    </div>
+</div>
+
+<div class="space-y-8">
+    {{ $max := .Data.MaxCountAPIValue }}
+    {{ range $index, $item := .Data.DomainTops }}
+    {{ $index := toInt64 $index }}
+    {{ $rank := add $index 1 }}
+    <div class="group relative">
+        <div
+            class="absolute -left-6 top-0 text-4xl font-black text-slate-800/20 italic select-none group-hover:text-sky-500/10 transition-colors font-mono">
+            {{ printf "%02d" $rank }}
+        </div>
+
+        <div class="relative">
+            <div class="flex justify-between items-end mb-2.5">
+                <div class="flex-1 min-w-0 pr-4">
+                    <div
+                        class='text-sm font-mono font-bold {{if lt $rank 4}}text-sky-400{{else}}text-slate-300{{end}} truncate group-hover:text-white transition-colors'>
+                        {{ .Domain }}
+                    </div>
+                </div>
+                {{/* 数据对比区：采用水平紧凑布局 */}}
+                <div class="text-right flex-shrink-0 flex flex-col items-end">
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-sm font-black text-white font-mono">
+                            {{ .CountAPIValue | formatNumber }}
+                        </span>
+                        <span class="text-[8px] text-sky-500/80 font-bold uppercase">
+                            现在
+                        </span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 font-mono">
+                        总和: {{ .Count | formatNumber }}
+                    </div>
+                </div>
+            </div>
+
+            {{/* 进度条轨道 */}}
+            <div
+                class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
+                <div class="h-full bg-gradient-to-r from-sky-600/40 to-sky-400 rounded-full transition-all duration-1000 ease-out"
+                    style='width: {{ percent .CountAPIValue $max }}%'>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{ else }}
+    <div class="flex flex-col items-center justify-center py-20 text-slate-600">
+        <i class="i-heroicons-magnifying-glass text-4xl mb-4 opacity-20"></i>
+        <p class="italic">暂未查询到域名</p>
+    </div>
+    {{ end }}
+</div>
+{{ end }}

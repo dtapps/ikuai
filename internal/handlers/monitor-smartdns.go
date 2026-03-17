@@ -117,7 +117,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	}
 
 	if requestParams.ActiveTab == "client" {
-		// SmartDNS DNS查询次数
+		// SmartDNS 客户端Top
 		allClientTop, err := global.GvaEntDb.SmartDnsClientTop.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountID(requestParams.CurrentAccountID)).
 			Order(ent.Desc(smartdnsclienttop.FieldQueryCountAPIValue)).
@@ -167,7 +167,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	}
 
 	if requestParams.ActiveTab == "domain" {
-		// SmartDNS DNS查询次数
+		// SmartDNS 域名Top
 		allDomainTop, err := global.GvaEntDb.SmartDnsDomainTop.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountID(requestParams.CurrentAccountID)).
 			Order(ent.Desc(smartdnsdomaintop.FieldQueryCountAPIValue)).

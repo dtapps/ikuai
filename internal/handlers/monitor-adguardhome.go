@@ -3,7 +3,9 @@ package handlers
 import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
@@ -14,7 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// MonitorAdGuardHome 监控 - AdGuardHome DNS 审计
+// MonitorAdGuardHome AdGuardHome DNS 审计
 func MonitorAdGuardHome(c *gin.Context) {
 	// 请求参数
 	var requestParams types.MonitorAdGuardHomeRequest
@@ -80,5 +82,148 @@ func MonitorAdGuardHome(c *gin.Context) {
 			Data:  pageData,
 		},
 		"monitor-adguardhome",
+	)
+}
+
+// MonitorAdGuardHomeAnalysis AdGuardHome 深度分析
+func MonitorAdGuardHomeAnalysis(c *gin.Context) {
+	// 请求参数
+	var requestParams types.MonitorAdGuardHomeAnalysisRequest
+	if err := gin_helper.BindQueryWithDefaults(c, &requestParams); err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	// 准备页面数据
+	pageData := types.MonitorAdGuardHomeAnalysisResponse{
+		CommonPageResponse: types.CommonPageResponse[any, any]{}, // 分页
+		UpdateTime:         time.Time{},                          // 更新时间
+		Accounts:           []*ent.AdGuardHomeAccount{},          // 账号列表
+		ActiveTab:          requestParams.ActiveTab,              // 当前选中的tab
+		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
+		ClientTops:         []*ent.AdGuardHomeClientTop{},        // AdGuardHome 客户端Top
+		DomainTops:         []*ent.AdGuardHomeDomainTop{},        // AdGuardHome 域名Top
+	}
+
+	var err error
+
+	// 查询账号列表
+	pageData.Accounts, err = global.GvaEntDb.AdGuardHomeAccount.Query().
+		Order(ent.Asc(adguardhomeaccount.FieldID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	if requestParams.ActiveTab == "client" {
+		// AdGuardHome 客户端Top
+		allClientTop, err := global.GvaEntDb.AdGuardHomeClientTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldCountAPIValue)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		for _, item := range allClientTop.Items {
+			pageData.ClientTops = append(pageData.ClientTops, item)
+		}
+
+		// 分页信息
+		pageData.Page = allClientTop.Page
+		pageData.PageSize = allClientTop.Size
+		pageData.Total = allClientTop.Total
+
+		// 查询出最新更新时间
+		firstLastDate, err := global.GvaEntDb.AdGuardHomeClientTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldUpdatedAt)).
+			Select(adguardhomeclienttop.FieldUpdatedAt).
+			First(c)
+		if err == nil {
+			pageData.UpdateTime = firstLastDate.UpdatedAt
+		}
+
+		// 查询出最大查询次数
+		maxQueryCount, err := global.GvaEntDb.AdGuardHomeClientTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldCount)).
+			Select(adguardhomeclienttop.FieldCount).
+			First(c)
+		if err == nil {
+			pageData.MaxCount = maxQueryCount.Count
+		}
+
+		// 查询出最大查询次数（API返回值）
+		maxQueryCountApi, err := global.GvaEntDb.AdGuardHomeClientTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldCountAPIValue)).
+			Select(adguardhomeclienttop.FieldCountAPIValue).
+			First(c)
+		if err == nil {
+			pageData.MaxCountAPIValue = maxQueryCountApi.CountAPIValue
+		}
+	}
+
+	if requestParams.ActiveTab == "domain" {
+		// AdGuardHome 域名Top
+		allDomainTop, err := global.GvaEntDb.AdGuardHomeDomainTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomedomaintop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldCountAPIValue)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		for _, item := range allDomainTop.Items {
+			pageData.DomainTops = append(pageData.DomainTops, item)
+		}
+
+		// 分页信息
+		pageData.Page = allDomainTop.Page
+		pageData.PageSize = allDomainTop.Size
+		pageData.Total = allDomainTop.Total
+
+		// 查询出最新更新时间
+		firstLastDate, err := global.GvaEntDb.AdGuardHomeDomainTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomedomaintop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldUpdatedAt)).
+			Select(adguardhomeclienttop.FieldUpdatedAt).
+			First(c)
+		if err == nil {
+			pageData.UpdateTime = firstLastDate.UpdatedAt
+		}
+
+		// 查询出最大查询次数
+		maxQueryCount, err := global.GvaEntDb.AdGuardHomeDomainTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomedomaintop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomeclienttop.FieldCount)).
+			Select(adguardhomeclienttop.FieldCount).
+			First(c)
+		if err == nil {
+			pageData.MaxCount = maxQueryCount.Count
+		}
+
+		// 查询出最大查询次数（API返回值）
+		maxQueryCountApi, err := global.GvaEntDb.AdGuardHomeDomainTop.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomedomaintop.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomedomaintop.FieldCountAPIValue)).
+			Select(adguardhomedomaintop.FieldCountAPIValue).
+			First(c)
+		if err == nil {
+			pageData.MaxCountAPIValue = maxQueryCountApi.CountAPIValue
+		}
+	}
+
+	// 渲染模板
+	renderHTMLWithMenu(
+		c,
+		filepath.Join("pages", "monitor-adguardhome-analysis.html"),
+		types.BasePageData[types.MonitorAdGuardHomeAnalysisResponse]{
+			Title: "AdGuardHome 深度分析",
+			Data:  pageData,
+		},
+		"monitor-adguardhome-analysis",
 	)
 }
