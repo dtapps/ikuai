@@ -35,14 +35,17 @@ func (m *GinServerManager) setupWebRouter() {
 	// 监控 - 爱快 DNS 审计
 	r.GET("/monitor/dns", handlers.MonitorDNS)
 
-	// 监控 - SmartDNS DNS 审计
-	r.GET("/monitor/smartdns", handlers.MonitorSmartDNS)
-
 	// 监控 - 终端监控
 	r.GET("/monitor/devices", handlers.MonitorDevices)
 
 	// 监控 - 系统负载监控
 	r.GET("/monitor/load", handlers.MonitorLoad)
+
+	// 监控 - SmartDNS DNS 审计
+	r.GET("/monitor/smartdns", handlers.MonitorSmartDNS)
+
+	// 监控 - AdGuardHome DNS 审计
+	r.GET("/monitor/adguardhome", handlers.MonitorAdGuardHome)
 }
 
 // setupRespRouter 配置响应路由
