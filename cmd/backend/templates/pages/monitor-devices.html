@@ -16,7 +16,7 @@
     <div class="flex justify-between items-end mb-8">
         <div>
             <h1 class="text-3xl font-black tracking-tight text-white">
-                <span class="text-emerald-500">Terminal</span> Devices
+                <span class="text-sky-500">Terminal</span> Devices
             </h1>
             <p class="text-slate-500 text-sm mt-1">内网终端连接及流量审计</p>
         </div>
@@ -140,7 +140,7 @@
                         <div class="text-sm font-black text-emerald-400 font-mono">
                             {{.TodayTotalAPIValue | formatBytes}}
                         </div>
-                        <div class="text-[9px] text-slate-600 uppercase font-bold tracking-tighter">
+                        <div class="text-[9px] text-slate-600 uppercase font-bold tracking-tighter tooltip" data-tip="已累计：{{.TodayTotal}}">
                             {{.TodayTotal | formatBytes}}
                         </div>
                     </td>
@@ -164,7 +164,7 @@
                             <span class="text-slate-600">---</span>
                             {{end}}
                         </div>
-                        <div class="text-[10px] text-slate-600 uppercase">
+                        <div class="text-[10px] text-slate-600 uppercase tooltip" data-tip="上次更新：{{ .UpdatedAt | diffForHumans}}">
                             Online Time
                         </div>
                     </td>
