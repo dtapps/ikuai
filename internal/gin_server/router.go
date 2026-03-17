@@ -32,7 +32,7 @@ func (m *GinServerManager) setupWebRouter() {
 	r.GET("/dashboard", handlers.MonitorApps)
 	r.GET("/monitor/apps", handlers.MonitorApps)
 
-	// 监控 - 爱快 DNS 审计
+	// 系统 DNS 审计
 	r.GET("/monitor/dns", handlers.MonitorDNS)
 
 	// 监控 - 终端监控

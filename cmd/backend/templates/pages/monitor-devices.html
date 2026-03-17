@@ -182,10 +182,10 @@
         </table>
     </div>
 
-    <!-- 分页 -->
-    {{if gt (len $devices) 0}}
-    {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
-    {{ end }}
+    {{/* 分页组件 */}}
+    <div class="mt-10">
+        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+    </div>
 </div>
 
 <style>

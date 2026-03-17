@@ -128,8 +128,7 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{ range $dailyLogs }}
-                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}"
-                    data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
+                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
                         <span
@@ -221,10 +220,10 @@
         </table>
     </div>
 
-    <!-- 分页 -->
-    {{if gt (len $dailyLogs) 0}}
-    {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
-    {{ end }}
+    {{/* 分页组件 */}}
+    <div class="mt-10">
+        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+    </div>
 </div>
 
 <style>

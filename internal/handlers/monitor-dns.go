@@ -12,10 +12,11 @@ import (
 	"path/filepath"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
 )
 
-// MonitorDNS 监控 - 爱快 DNS 审计
+// MonitorDNS 系统 DNS 审计
 func MonitorDNS(c *gin.Context) {
 	// 请求参数
 	var requestParams types.MonitorDNSRequest
@@ -60,22 +61,69 @@ func MonitorDNS(c *gin.Context) {
 	}
 
 	// 网络配置 DNS服务 每日请求次数
-	allDnsLog, err := global.GvaEntDb.DnsDnsCache.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, dnsdnscache.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(dnsdnscache.FieldDate)).
-		Paginate(c, requestParams.Page, requestParams.PageSize)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	for _, item := range allDnsLog.Items {
-		pageData.DnsLogs = append(pageData.DnsLogs, item)
+	var allDnsLogItems []*ent.DnsDnsCache
+	if requestParams.CurrentAccountID > 0 {
+		allDnsLog, err := global.GvaEntDb.DnsDnsCache.Query().
+			Where(dnsdnscache.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(dnsdnscache.FieldDate)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		allDnsLogItems = allDnsLog.Items
+
+		// 分页信息
+		pageData.Page = allDnsLog.Page
+		pageData.PageSize = allDnsLog.Size
+		pageData.Total = allDnsLog.Total
+	} else {
+		// 获取总数
+		dates, err := global.GvaEntDb.DnsDnsCache.Query().
+			Unique(false).
+			Select(dnsdnscache.FieldDate).
+			GroupBy(dnsdnscache.FieldDate).
+			Strings(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		// 查询当前页数据
+		err = global.GvaEntDb.DnsDnsCache.Query().
+			Order(ent.Desc(dnsdnscache.FieldDate)).
+			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
+			Limit(int(requestParams.PageSize)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					dnsdnscache.FieldID,
+					dnsdnscache.FieldCreatedAt,
+					dnsdnscache.FieldUpdatedAt,
+					dnsdnscache.FieldDate,
+					sql.As(sql.Sum(dnsdnscache.FieldHit), dnsdnscache.FieldHit),
+					sql.As(sql.Sum(dnsdnscache.FieldHitAPIValue), dnsdnscache.FieldHitAPIValue),
+					sql.As(sql.Sum(dnsdnscache.FieldHitDailyDelta), dnsdnscache.FieldHitDailyDelta),
+					sql.As(sql.Sum(dnsdnscache.FieldMiss), dnsdnscache.FieldMiss),
+					sql.As(sql.Sum(dnsdnscache.FieldMissAPIValue), dnsdnscache.FieldMissAPIValue),
+					sql.As(sql.Sum(dnsdnscache.FieldMissDailyDelta), dnsdnscache.FieldMissDailyDelta),
+					sql.As(sql.Sum(dnsdnscache.FieldRequest), dnsdnscache.FieldRequest),
+					sql.As(sql.Sum(dnsdnscache.FieldRequestAPIValue), dnsdnscache.FieldRequestAPIValue),
+					sql.As(sql.Sum(dnsdnscache.FieldRequestDailyDelta), dnsdnscache.FieldRequestDailyDelta),
+				).GroupBy(dnsdnscache.FieldDate)
+			}).
+			Select().
+			Scan(c, &allDnsLogItems)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 分页信息
+		pageData.Page = requestParams.Page
+		pageData.PageSize = requestParams.PageSize
+		pageData.Total = int64(len(dates))
 	}
 
-	// 分页信息
-	pageData.Page = allDnsLog.Page
-	pageData.PageSize = allDnsLog.Size
-	pageData.Total = allDnsLog.Total
+	pageData.DnsLogs = allDnsLogItems
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.DnsDnsCache.Query().
