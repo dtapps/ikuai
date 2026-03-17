@@ -22,7 +22,6 @@ type ControlStats struct {
 // 仪表盘
 // /control/stats
 func (c *AdGuardHomeClient) GetControlStats(ctx context.Context) (result *ControlStats, err error) {
-
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).
@@ -32,8 +31,7 @@ func (c *AdGuardHomeClient) GetControlStats(ctx context.Context) (result *Contro
 		return nil, fmt.Errorf("get api failed: %v", err)
 	}
 	if resp.StatusCode() != http.StatusOK {
-		return result, fmt.Errorf("get api failed: %v", resp.Status())
+		return result, fmt.Errorf("api status failed: %v", resp.Status())
 	}
-
 	return result, nil
 }

@@ -19,12 +19,15 @@ type HourlyQueryCount struct {
 // /dashboard
 func (c *SmartDNSClient) GetHourlyQueryCount(ctx context.Context) (result *HourlyQueryCount, err error) {
 	// 发送请求
-	_, err = c.R().
+	resp, err := c.R().
 		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/hourly-query-count")
 	if err != nil {
 		return nil, fmt.Errorf("get api failed: %v", err)
+	}
+	if resp.StatusCode() != http.StatusOK {
+		return result, fmt.Errorf("api status failed: %v", resp.Status())
 	}
 	return result, nil
 }
@@ -42,12 +45,15 @@ type DailyQueryCount struct {
 // /dashboard
 func (c *SmartDNSClient) GetDailyQueryCount(ctx context.Context) (result *DailyQueryCount, err error) {
 	// 发送请求
-	_, err = c.R().
+	resp, err := c.R().
 		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/daily-query-count")
 	if err != nil {
 		return nil, fmt.Errorf("get api failed: %v", err)
+	}
+	if resp.StatusCode() != http.StatusOK {
+		return result, fmt.Errorf("api status failed: %v", resp.Status())
 	}
 	return result, nil
 }
@@ -66,12 +72,15 @@ type ClientTopList struct {
 // /dashboard
 func (c *SmartDNSClient) GetClientTopList(ctx context.Context) (result *ClientTopList, err error) {
 	// 发送请求
-	_, err = c.R().
+	resp, err := c.R().
 		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/top/client")
 	if err != nil {
 		return nil, fmt.Errorf("get api failed: %v", err)
+	}
+	if resp.StatusCode() != http.StatusOK {
+		return result, fmt.Errorf("api status failed: %v", resp.Status())
 	}
 	return result, nil
 }
@@ -89,7 +98,6 @@ type DomainTopList struct {
 // 最多查询域名
 // /dashboard
 func (c *SmartDNSClient) GetDomainTopList(ctx context.Context) (result *DomainTopList, err error) {
-
 	// 发送请求
 	resp, err := c.R().
 		SetResult(result).
@@ -99,8 +107,7 @@ func (c *SmartDNSClient) GetDomainTopList(ctx context.Context) (result *DomainTo
 		return nil, fmt.Errorf("get api failed: %v", err)
 	}
 	if resp.StatusCode() != http.StatusOK {
-		return result, fmt.Errorf("get api failed: %v", resp.Status())
+		return result, fmt.Errorf("api status failed: %v", resp.Status())
 	}
-
 	return result, nil
 }

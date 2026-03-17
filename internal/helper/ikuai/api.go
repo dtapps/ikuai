@@ -25,10 +25,10 @@ func (c *IKuaiClient) ActionCall(ctx context.Context, action string, funcName st
 		SetContext(ctx).
 		Post("Action/call")
 	if err != nil {
-		return nil, fmt.Errorf("query request failed: %v", err)
+		return nil, fmt.Errorf("get api failed: %v", err)
 	}
 	if resp.StatusCode() != http.StatusOK {
-		return result, fmt.Errorf("query request failed: %v", resp.Status())
+		return result, fmt.Errorf("api status failed: %v", resp.Status())
 	}
 
 	return result, nil
