@@ -3,6 +3,7 @@ package initialize
 import (
 	"ikuai/internal/global"
 	"ikuai/internal/handlers"
+	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/helper/sys_env"
 	"log/slog"
 	"path/filepath"
@@ -100,6 +101,7 @@ func InitGinSLog(name string) {
 
 	// 注入
 	handlers.InjectLogger(global.GvaGinSlog)
+	gin_helper.InjectLogger(global.GvaGinSlog)
 }
 
 // InitGocronSLog 初始化 gocron 日志

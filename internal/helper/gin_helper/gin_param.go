@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
+	"github.com/spf13/cast"
 )
 
 func setDefaults(obj any) {
@@ -80,13 +81,6 @@ func BindWithDefaults(c *gin.Context, obj any, b binding.Binding) (err error) {
 	setDefaults(obj)             // ← 先设默认值
 	err = b.Bind(c.Request, obj) // ← 再绑定，覆盖传了的字段
 
-	// var (
-	// 	method        = c.Request.Method
-	// 	path          = c.Request.URL.Path
-	// 	contentLength = c.Request.ContentLength
-	// 	contentType   = c.GetHeader("Content-Type")
-	// )
-
 	return err
 }
 
@@ -110,15 +104,23 @@ func BindQueryWithDefaults(c *gin.Context, obj any) (err error) {
 
 	// 断言并修改
 	if p, ok := obj.(pageSetter); ok {
-		// 如果 URL 没传参数（PageSize 为 0 或 10）
-		if p.GetPageSize() <= 10 {
-			if cookie, _ := c.Cookie("pref_page_size"); cookie != "" {
-				if size, _ := strconv.Atoi(cookie); size > 0 {
+		// 如果 URL 没传参数（PageSize 为 0 或 20）
+		if p.GetPageSize() <= 20 {
+			cookie, err := c.Cookie("pref_page_size")
+			if err != nil {
+				helperLogger.ErrorContext(c, "通过 Cookie 获取分页参数失败",
+					slog.Any("err", err),
+				)
+			}
+
+			if cookie != "" {
+				pageSize := cast.ToInt(cookie)
+				if pageSize > 0 {
 					// 这里调用的就是 CommonPageRequest 的方法，直接改内存！
-					slog.DebugContext(c, "BindQueryWithDefaults",
-						slog.Int("pageSize", size),
+					helperLogger.DebugContext(c, "通过 Cookie 设置分页参数",
+						slog.Int("pageSize", pageSize),
 					)
-					p.SetPageSize(size)
+					p.SetPageSize(pageSize)
 				}
 			}
 		}
@@ -155,13 +157,6 @@ func BindUriWithDefaults(c *gin.Context, obj any) (err error) {
 
 	setDefaults(obj)           // ← 先设默认值
 	err = c.ShouldBindUri(obj) // ← 再绑定，覆盖传了的字段
-
-	// var (
-	// 	method        = c.Request.Method
-	// 	path          = c.Request.URL.Path
-	// 	contentLength = c.Request.ContentLength
-	// 	contentType   = c.GetHeader("Content-Type")
-	// )
 
 	if err != nil {
 		return err
