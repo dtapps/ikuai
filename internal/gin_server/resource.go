@@ -101,15 +101,36 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 			}
 			return template.HTML(strings.ReplaceAll(string(jsonStr), "\n", ""))
 		},
-		// 分页组件
-		"add": func(a, b int) int {
+		// 加法
+		"add": func(a, b int64) int64 {
 			return a + b
 		},
-		"sub": func(a, b int) int {
+		// 减法
+		"sub": func(a, b int64) int64 {
 			return a - b
 		},
-		"div": func(a, b int) int {
+		// 乘法
+		"mul": func(a, b int64) int64 {
+			return a * b
+		},
+		// 除法
+		"div": func(a, b int64) int64 {
 			return a / b
+		},
+		// 除法
+		"divToFloat64": func(a, b int64) float64 {
+			return float64(a) / float64(b)
+		},
+		// 百分比计算：直接返回 0-100 的整数或浮点数
+		"percent": func(current, max int64) float64 {
+			if max == 0 {
+				return 0
+			}
+			res := (float64(current) / float64(max)) * 100
+			if res > 100 {
+				return 100
+			}
+			return res
 		},
 		// 转换类型
 		"toInt": func(i any) int {
@@ -123,6 +144,9 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		},
 		"toUint64": func(i any) uint64 {
 			return cast.ToUint64(i)
+		},
+		"toFloat64": func(i any) float64 {
+			return cast.ToFloat64(i)
 		},
 		// switch / icons / button 组件
 		"dict": func(values ...any) (map[string]any, error) {

@@ -8,7 +8,7 @@ import (
 // MonitorAppsRequest 应用流量监控页面 请求结构
 type MonitorAppsRequest struct {
 	CommonPageRequest
-	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty"` // 当前选中的账号ID
+	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty" default:"0"` // 当前选中的账号ID
 }
 
 // MonitorAppsResponse 应用流量监控数据

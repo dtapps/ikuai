@@ -8,7 +8,7 @@ import (
 // MonitorDevicesRequest 终端监控页面 请求结构
 type MonitorDevicesRequest struct {
 	CommonPageRequest
-	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty"` // 当前选中的账号ID
+	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty" default:"0"` // 当前选中的账号ID
 }
 
 // MonitorDevicesResponse 终端监控页面 响应结构

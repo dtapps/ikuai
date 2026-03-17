@@ -9,8 +9,8 @@ import "context"
 type PaginationResult[T any] struct {
 	Items []*T  `json:"items"` // 当前页的记录列表
 	Total int64 `json:"total"` // 满足条件的总记录数
-	Page  int   `json:"page"`  // 当前页码（从1开始）
-	Size  int   `json:"size"`  // 每页记录数
+	Page  int64 `json:"page"`  // 当前页码（从1开始）
+	Size  int64 `json:"size"`  // 每页记录数
 }
 
 // Paginate 对当前查询执行分页操作。
@@ -20,7 +20,7 @@ type PaginationResult[T any] struct {
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *AccountQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[Account], error) {
+func (q *AccountQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[Account], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -41,7 +41,7 @@ func (q *AccountQuery) Paginate(ctx context.Context, page, size int) (*Paginatio
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -61,7 +61,7 @@ func (q *AccountQuery) Paginate(ctx context.Context, page, size int) (*Paginatio
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *AdGuardHomeAccountQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[AdGuardHomeAccount], error) {
+func (q *AdGuardHomeAccountQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[AdGuardHomeAccount], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -82,7 +82,7 @@ func (q *AdGuardHomeAccountQuery) Paginate(ctx context.Context, page, size int) 
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -102,7 +102,7 @@ func (q *AdGuardHomeAccountQuery) Paginate(ctx context.Context, page, size int) 
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *AdGuardHomeClientTopQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[AdGuardHomeClientTop], error) {
+func (q *AdGuardHomeClientTopQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[AdGuardHomeClientTop], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -123,7 +123,7 @@ func (q *AdGuardHomeClientTopQuery) Paginate(ctx context.Context, page, size int
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +143,7 @@ func (q *AdGuardHomeClientTopQuery) Paginate(ctx context.Context, page, size int
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *AdGuardHomeDnsQueryQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[AdGuardHomeDnsQuery], error) {
+func (q *AdGuardHomeDnsQueryQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[AdGuardHomeDnsQuery], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -164,7 +164,7 @@ func (q *AdGuardHomeDnsQueryQuery) Paginate(ctx context.Context, page, size int)
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -184,7 +184,7 @@ func (q *AdGuardHomeDnsQueryQuery) Paginate(ctx context.Context, page, size int)
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *AdGuardHomeDomainTopQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[AdGuardHomeDomainTop], error) {
+func (q *AdGuardHomeDomainTopQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[AdGuardHomeDomainTop], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -205,7 +205,7 @@ func (q *AdGuardHomeDomainTopQuery) Paginate(ctx context.Context, page, size int
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -225,7 +225,7 @@ func (q *AdGuardHomeDomainTopQuery) Paginate(ctx context.Context, page, size int
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *DnsDnsCacheQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[DnsDnsCache], error) {
+func (q *DnsDnsCacheQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[DnsDnsCache], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -246,7 +246,7 @@ func (q *DnsDnsCacheQuery) Paginate(ctx context.Context, page, size int) (*Pagin
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -266,7 +266,7 @@ func (q *DnsDnsCacheQuery) Paginate(ctx context.Context, page, size int) (*Pagin
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *DnsDnsCacheTotalQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[DnsDnsCacheTotal], error) {
+func (q *DnsDnsCacheTotalQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[DnsDnsCacheTotal], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -287,7 +287,7 @@ func (q *DnsDnsCacheTotalQuery) Paginate(ctx context.Context, page, size int) (*
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -307,7 +307,7 @@ func (q *DnsDnsCacheTotalQuery) Paginate(ctx context.Context, page, size int) (*
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *HomepageWanStatQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[HomepageWanStat], error) {
+func (q *HomepageWanStatQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[HomepageWanStat], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -328,7 +328,7 @@ func (q *HomepageWanStatQuery) Paginate(ctx context.Context, page, size int) (*P
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -348,7 +348,7 @@ func (q *HomepageWanStatQuery) Paginate(ctx context.Context, page, size int) (*P
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *Ipv6StreamQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[Ipv6Stream], error) {
+func (q *Ipv6StreamQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[Ipv6Stream], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -369,7 +369,7 @@ func (q *Ipv6StreamQuery) Paginate(ctx context.Context, page, size int) (*Pagina
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -389,7 +389,7 @@ func (q *Ipv6StreamQuery) Paginate(ctx context.Context, page, size int) (*Pagina
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *MonitorAppFlowProto3ListQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[MonitorAppFlowProto3List], error) {
+func (q *MonitorAppFlowProto3ListQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[MonitorAppFlowProto3List], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -410,7 +410,7 @@ func (q *MonitorAppFlowProto3ListQuery) Paginate(ctx context.Context, page, size
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -430,7 +430,7 @@ func (q *MonitorAppFlowProto3ListQuery) Paginate(ctx context.Context, page, size
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *MonitorIfaceIfaceStreamQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[MonitorIfaceIfaceStream], error) {
+func (q *MonitorIfaceIfaceStreamQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[MonitorIfaceIfaceStream], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -451,7 +451,7 @@ func (q *MonitorIfaceIfaceStreamQuery) Paginate(ctx context.Context, page, size 
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -471,7 +471,7 @@ func (q *MonitorIfaceIfaceStreamQuery) Paginate(ctx context.Context, page, size 
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *MonitorLanipQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[MonitorLanip], error) {
+func (q *MonitorLanipQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[MonitorLanip], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -492,7 +492,7 @@ func (q *MonitorLanipQuery) Paginate(ctx context.Context, page, size int) (*Pagi
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -512,7 +512,7 @@ func (q *MonitorLanipQuery) Paginate(ctx context.Context, page, size int) (*Pagi
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *MonitorSystemConnNumQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[MonitorSystemConnNum], error) {
+func (q *MonitorSystemConnNumQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[MonitorSystemConnNum], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -533,7 +533,7 @@ func (q *MonitorSystemConnNumQuery) Paginate(ctx context.Context, page, size int
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -553,7 +553,7 @@ func (q *MonitorSystemConnNumQuery) Paginate(ctx context.Context, page, size int
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *MonitorSystemOnTerminalQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[MonitorSystemOnTerminal], error) {
+func (q *MonitorSystemOnTerminalQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[MonitorSystemOnTerminal], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -574,7 +574,7 @@ func (q *MonitorSystemOnTerminalQuery) Paginate(ctx context.Context, page, size 
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -594,7 +594,7 @@ func (q *MonitorSystemOnTerminalQuery) Paginate(ctx context.Context, page, size 
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *MonitorSystemRateStatQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[MonitorSystemRateStat], error) {
+func (q *MonitorSystemRateStatQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[MonitorSystemRateStat], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -615,7 +615,7 @@ func (q *MonitorSystemRateStatQuery) Paginate(ctx context.Context, page, size in
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -635,7 +635,7 @@ func (q *MonitorSystemRateStatQuery) Paginate(ctx context.Context, page, size in
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *SmartDnsAccountQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[SmartDnsAccount], error) {
+func (q *SmartDnsAccountQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[SmartDnsAccount], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -656,7 +656,7 @@ func (q *SmartDnsAccountQuery) Paginate(ctx context.Context, page, size int) (*P
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -676,7 +676,7 @@ func (q *SmartDnsAccountQuery) Paginate(ctx context.Context, page, size int) (*P
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *SmartDnsClientTopQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[SmartDnsClientTop], error) {
+func (q *SmartDnsClientTopQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[SmartDnsClientTop], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -697,7 +697,7 @@ func (q *SmartDnsClientTopQuery) Paginate(ctx context.Context, page, size int) (
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -717,7 +717,7 @@ func (q *SmartDnsClientTopQuery) Paginate(ctx context.Context, page, size int) (
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *SmartDnsDnsQueryQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[SmartDnsDnsQuery], error) {
+func (q *SmartDnsDnsQueryQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[SmartDnsDnsQuery], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -738,7 +738,7 @@ func (q *SmartDnsDnsQueryQuery) Paginate(ctx context.Context, page, size int) (*
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -758,7 +758,7 @@ func (q *SmartDnsDnsQueryQuery) Paginate(ctx context.Context, page, size int) (*
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *SmartDnsDomainTopQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[SmartDnsDomainTop], error) {
+func (q *SmartDnsDomainTopQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[SmartDnsDomainTop], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -779,7 +779,7 @@ func (q *SmartDnsDomainTopQuery) Paginate(ctx context.Context, page, size int) (
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}

@@ -98,8 +98,8 @@ func BindQueryWithDefaults(c *gin.Context, obj any) (err error) {
 
 	// 定义一个局部接口来“钩出”分页方法
 	type pageSetter interface {
-		GetPageSize() int
-		SetPageSize(int)
+		GetPageSize() int64
+		SetPageSize(int64)
 	}
 
 	// 断言并修改
@@ -114,11 +114,11 @@ func BindQueryWithDefaults(c *gin.Context, obj any) (err error) {
 			}
 
 			if cookie != "" {
-				pageSize := cast.ToInt(cookie)
+				pageSize := cast.ToInt64(cookie)
 				if pageSize > 0 {
 					// 这里调用的就是 CommonPageRequest 的方法，直接改内存！
 					helperLogger.DebugContext(c, "通过 Cookie 设置分页参数",
-						slog.Int("pageSize", pageSize),
+						slog.Int64("pageSize", pageSize),
 					)
 					p.SetPageSize(pageSize)
 				}

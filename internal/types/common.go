@@ -51,15 +51,15 @@ func (b *BasePageData[T]) SetCurrentPathWithQuery(pathWithQuery string) {
 
 // 公共 页面分页 请求结构
 type CommonPageRequest struct {
-	Page     int `form:"page" default:"1"`       // 当前页码
-	PageSize int `form:"page_size" default:"50"` // 每页数量
+	Page     int64 `form:"page" default:"1"`       // 当前页码
+	PageSize int64 `form:"page_size" default:"50"` // 每页数量
 }
 
-func (c *CommonPageRequest) SetPageSize(size int) {
+func (c *CommonPageRequest) SetPageSize(size int64) {
 	c.PageSize = size
 }
 
-func (c *CommonPageRequest) GetPageSize() int {
+func (c *CommonPageRequest) GetPageSize() int64 {
 	return c.PageSize
 }
 
@@ -67,8 +67,8 @@ func (c *CommonPageRequest) GetPageSize() int {
 type CommonPageResponse[ListT any, FilterT any] struct {
 	Filter   FilterT `json:"filter"`    // 筛选参数
 	List     []ListT `json:"list"`      // 通知列表
-	Page     int     `json:"page"`      // 当前页码
-	PageSize int     `json:"page_size"` // 每页数量
+	Page     int64   `json:"page"`      // 当前页码
+	PageSize int64   `json:"page_size"` // 每页数量
 	Total    int64   `json:"total"`     // 总数量
 }
 

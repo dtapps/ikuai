@@ -56,6 +56,12 @@
         class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-adguardhome"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
         <span class="text-sm font-bold">AdGuardHome Query DNS</span>
       </a>
+
+      {{/* SmartDNS：深度分析*/}}
+      <a href="/monitor/smartdns/analysis"
+        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-smartdns-analysis"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+        <span class="text-sm font-bold">SmartDNS 深度分析</span>
+      </a>
     </nav>
 
     <div class="p-4 border-t border-slate-800/50">

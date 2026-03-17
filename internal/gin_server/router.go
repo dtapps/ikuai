@@ -41,8 +41,11 @@ func (m *GinServerManager) setupWebRouter() {
 	// 监控 - 系统负载监控
 	r.GET("/monitor/load", handlers.MonitorLoad)
 
-	// 监控 - SmartDNS DNS 审计
+	// SmartDNS DNS 审计
 	r.GET("/monitor/smartdns", handlers.MonitorSmartDNS)
+
+	// SmartDNS 深度分析
+	r.GET("/monitor/smartdns/analysis", handlers.MonitorSmartDNSAnalysis)
 
 	// 监控 - AdGuardHome DNS 审计
 	r.GET("/monitor/adguardhome", handlers.MonitorAdGuardHome)

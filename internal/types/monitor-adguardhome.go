@@ -8,7 +8,7 @@ import (
 // MonitorAdGuardHomeRequest AdGuardHome DNS 审计页面 请求结构
 type MonitorAdGuardHomeRequest struct {
 	CommonPageRequest
-	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty"` // 当前选中的账号ID
+	CurrentAccountID uint64 `json:"account_id,omitempty" form:"account_id,omitempty" default:"0"` // 当前选中的账号ID
 }
 
 // MonitorAdGuardHomeResponse AdGuardHome DNS 审计页面 响应结构
