@@ -16,6 +16,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
+	"go.dtapp.net/library/utils/gotime"
 )
 
 // MonitorLoad 监控 - 系统负载监控
@@ -33,10 +34,15 @@ func MonitorLoad(c *gin.Context) {
 		UpdateTime:         time.Time{},                          // 更新时间
 		Accounts:           []*ent.Account{},                     // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
-		ConnStats:          []*ent.MonitorSystemConnNum{},        // 监控中心 负载监控 网络连接数
-		TerminalStats:      []*ent.MonitorSystemOnTerminal{},     // 监控中心 负载监控 在线终端
-		RateStats:          []*ent.MonitorSystemRateStat{},       // 监控中心 负载监控 总转发包数/网络负载
+		ConnTodayStats:     &ent.MonitorSystemConnNum{},          // 监控中心 负载监控 网络连接数 今天
+		TerminalTodayStats: &ent.MonitorSystemOnTerminal{},       // 监控中心 负载监控 在线终端 今天
+		RateTodayStats:     &ent.MonitorSystemRateStat{},         // 监控中心 负载监控 总转发包数/网络负载 今天
+		ConnDailyStats:     []*ent.MonitorSystemConnNum{},        // 监控中心 负载监控 网络连接数 每日
+		TerminalDailyStats: []*ent.MonitorSystemOnTerminal{},     // 监控中心 负载监控 在线终端 每日
+		RateDailyStats:     []*ent.MonitorSystemRateStat{},       // 监控中心 负载监控 总转发包数/网络负载 每日
 	}
+
+	day := gotime.Current().StartOfDay().Time
 
 	// 查询账号列表
 	allAccount, err := global.GvaEntDb.Account.Query().
@@ -63,6 +69,15 @@ func MonitorLoad(c *gin.Context) {
 			return
 		}
 		allMonitorSystemConnNum = allConnStats.Items
+
+		// 查询今天
+		connTodayStats, err := global.GvaEntDb.MonitorSystemConnNum.Query().
+			Where(monitorsystemconnnum.AccountID(requestParams.CurrentAccountID)).
+			Where(monitorsystemconnnum.Date(day)).
+			First(c)
+		if err == nil {
+			pageData.ConnTodayStats = connTodayStats
+		}
 	} else {
 		// 查询当前页数据
 		err = global.GvaEntDb.MonitorSystemConnNum.Query().
@@ -89,7 +104,7 @@ func MonitorLoad(c *gin.Context) {
 		}
 	}
 
-	pageData.ConnStats = allMonitorSystemConnNum
+	pageData.ConnDailyStats = allMonitorSystemConnNum
 
 	// 监控中心 负载监控 在线终端
 	var allMonitorSystemOnTerminal []*ent.MonitorSystemOnTerminal
@@ -103,6 +118,15 @@ func MonitorLoad(c *gin.Context) {
 			return
 		}
 		allMonitorSystemOnTerminal = allTerminalStats.Items
+
+		// 查询今天
+		terminalTodayStats, err := global.GvaEntDb.MonitorSystemOnTerminal.Query().
+			Where(monitorsystemonterminal.AccountID(requestParams.CurrentAccountID)).
+			Where(monitorsystemonterminal.Date(day)).
+			First(c)
+		if err == nil {
+			pageData.TerminalTodayStats = terminalTodayStats
+		}
 	} else {
 		// 查询当前页数据
 		err = global.GvaEntDb.MonitorSystemOnTerminal.Query().
@@ -129,7 +153,7 @@ func MonitorLoad(c *gin.Context) {
 		}
 	}
 
-	pageData.TerminalStats = allMonitorSystemOnTerminal
+	pageData.TerminalDailyStats = allMonitorSystemOnTerminal
 
 	// 监控中心 负载监控 网络连接数总转发包数/网络负载
 	var allMonitorSystemRateStat []*ent.MonitorSystemRateStat
@@ -148,6 +172,15 @@ func MonitorLoad(c *gin.Context) {
 		pageData.Page = allRateStat.Page
 		pageData.PageSize = allRateStat.Size
 		pageData.Total = allRateStat.Total
+
+		// 查询今天
+		rateTodayStats, err := global.GvaEntDb.MonitorSystemRateStat.Query().
+			Where(monitorsystemratestat.AccountID(requestParams.CurrentAccountID)).
+			Where(monitorsystemratestat.Date(day)).
+			First(c)
+		if err == nil {
+			pageData.RateTodayStats = rateTodayStats
+		}
 	} else {
 		// 获取总数
 		dates, err := global.GvaEntDb.MonitorSystemRateStat.Query().
@@ -194,7 +227,7 @@ func MonitorLoad(c *gin.Context) {
 		pageData.Total = int64(len(dates))
 	}
 
-	pageData.RateStats = allMonitorSystemRateStat
+	pageData.RateDailyStats = allMonitorSystemRateStat
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.MonitorSystemRateStat.Query().
