@@ -103,7 +103,7 @@
             <tbody class="divide-y divide-slate-800/50" id="data-content">
                 {{ range $dnsDailyStats }}
                 <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}"
-                    data-updated_at="{{.UpdatedAt}}" data-account_id="{{.AccountID}}">
+                    data-updated_at="{{.UpdatedAt}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
                         <span class="text-[10px] text-slate-500 tooltip" data-tip="{{ .UpdatedAt | formatTimeOrNil}}">

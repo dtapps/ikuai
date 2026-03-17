@@ -90,7 +90,7 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{range $devices}}
-                <tr class="hover:bg-emerald-500/5 transition-colors group">
+                <tr class="hover:bg-emerald-500/5 transition-colors group" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}">
                     {{/* 设备名 & 厂商 */}}
                     <td class="p-4">
                         <div class="flex items-center gap-3">

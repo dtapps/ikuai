@@ -133,7 +133,7 @@
                     {{ range $i, $rate := $rateStats }}
                     {{ $conn := index $connStats $i }}
                     {{ $term := index $terminalStats $i }}
-                    <tr class="hover:bg-white/5 transition-colors group">
+                    <tr class="hover:bg-white/5 transition-colors group" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}">
                         <td class="p-4 font-mono text-sm text-slate-300">
                             {{ $rate.Date | formatDate }}
                             <span class="text-[10px] text-slate-500 tooltip"
