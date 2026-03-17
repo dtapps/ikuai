@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
 )
 
@@ -34,34 +35,75 @@ func MonitorSmartDNS(c *gin.Context) {
 		Queries:            []*ent.SmartDnsDnsQuery{},            // SmartDNS DNS查询次数
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.SmartDnsAccount.Query().
+	allAccount, err := global.GvaEntDb.SmartDnsAccount.Query().
 		Order(ent.Asc(smartdnsaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
 
 	// SmartDNS DNS查询次数
-	allQuerie, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(smartdnsdnsquery.FieldDate)).
-		Paginate(c, requestParams.Page, requestParams.PageSize)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	for _, item := range allQuerie.Items {
-		pageData.Queries = append(pageData.Queries, item)
+	var allSmartDnsDnsQuery []*ent.SmartDnsDnsQuery
+	if requestParams.CurrentAccountID > 0 {
+		allQuerie, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		allSmartDnsDnsQuery = allQuerie.Items
+
+		// 分页信息
+		pageData.Page = allQuerie.Page
+		pageData.PageSize = allQuerie.Size
+		pageData.Total = allQuerie.Total
+	} else {
+		// 获取总数
+		dates, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+			Unique(false).
+			Select(smartdnsdnsquery.FieldDate).
+			GroupBy(smartdnsdnsquery.FieldDate).
+			Strings(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 查询当前页数据
+		err = global.GvaEntDb.SmartDnsDnsQuery.Query().
+			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
+			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
+			Limit(int(requestParams.PageSize)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					smartdnsdnsquery.FieldID,
+					smartdnsdnsquery.FieldCreatedAt,
+					smartdnsdnsquery.FieldUpdatedAt,
+					smartdnsdnsquery.FieldDate,
+					sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCount), smartdnsdnsquery.FieldQueryCount),
+					sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountAPIValue), smartdnsdnsquery.FieldQueryCountAPIValue),
+					sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountDailyDelta), smartdnsdnsquery.FieldQueryCountDailyDelta),
+				).GroupBy(smartdnsdnsquery.FieldDate)
+			}).
+			Select().
+			Scan(c, &allSmartDnsDnsQuery)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 分页信息
+		pageData.Page = requestParams.Page
+		pageData.PageSize = requestParams.PageSize
+		pageData.Total = int64(len(dates))
 	}
 
-	// 分页信息
-	pageData.Page = allQuerie.Page
-	pageData.PageSize = allQuerie.Size
-	pageData.Total = allQuerie.Total
+	pageData.Queries = allSmartDnsDnsQuery
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
@@ -105,16 +147,15 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		DomainTops:         []*ent.SmartDnsDomainTop{},           // SmartDNS 域名Top
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.SmartDnsAccount.Query().
+	allAccount, err := global.GvaEntDb.SmartDnsAccount.Query().
 		Order(ent.Asc(smartdnsaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
 
 	if requestParams.ActiveTab == "client" {
 		// SmartDNS 客户端Top

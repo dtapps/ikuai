@@ -6,6 +6,7 @@ import (
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
@@ -13,6 +14,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
 )
 
@@ -34,34 +36,75 @@ func MonitorAdGuardHome(c *gin.Context) {
 		Queries:            []*ent.AdGuardHomeDnsQuery{},         // AdGuardHome DNS查询次数
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.AdGuardHomeAccount.Query().
+	allAccount, err := global.GvaEntDb.AdGuardHomeAccount.Query().
 		Order(ent.Asc(adguardhomeaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
 
 	// AdGuardHome DNS查询次数
-	allQuerie, err := global.GvaEntDb.AdGuardHomeDnsQuery.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, adguardhomednsquery.AccountID(requestParams.CurrentAccountID)).
-		Order(ent.Desc(adguardhomednsquery.FieldDate)).
-		Paginate(c, requestParams.Page, requestParams.PageSize)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	for _, item := range allQuerie.Items {
-		pageData.Queries = append(pageData.Queries, item)
+	var allAdGuardHomeDnsQuery []*ent.AdGuardHomeDnsQuery
+	if requestParams.CurrentAccountID > 0 {
+		allQuerie, err := global.GvaEntDb.AdGuardHomeDnsQuery.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomednsquery.AccountID(requestParams.CurrentAccountID)).
+			Order(ent.Desc(adguardhomednsquery.FieldDate)).
+			Paginate(c, requestParams.Page, requestParams.PageSize)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		allAdGuardHomeDnsQuery = allQuerie.Items
+
+		// 分页信息
+		pageData.Page = allQuerie.Page
+		pageData.PageSize = allQuerie.Size
+		pageData.Total = allQuerie.Total
+	} else {
+		// 获取总数
+		dates, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+			Unique(false).
+			Select(smartdnsdnsquery.FieldDate).
+			GroupBy(smartdnsdnsquery.FieldDate).
+			Strings(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 查询当前页数据
+		err = global.GvaEntDb.AdGuardHomeDnsQuery.Query().
+			Order(ent.Desc(adguardhomednsquery.FieldDate)).
+			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
+			Limit(int(requestParams.PageSize)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					adguardhomednsquery.FieldID,
+					adguardhomednsquery.FieldCreatedAt,
+					adguardhomednsquery.FieldUpdatedAt,
+					adguardhomednsquery.FieldDate,
+					sql.As(sql.Sum(adguardhomednsquery.FieldCount), adguardhomednsquery.FieldCount),
+					sql.As(sql.Sum(adguardhomednsquery.FieldCountAPIValue), adguardhomednsquery.FieldCountAPIValue),
+					sql.As(sql.Sum(adguardhomednsquery.FieldCountDailyDelta), adguardhomednsquery.FieldCountDailyDelta),
+				).GroupBy(adguardhomednsquery.FieldDate)
+			}).
+			Select().
+			Scan(c, &allAdGuardHomeDnsQuery)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+
+		// 分页信息
+		pageData.Page = requestParams.Page
+		pageData.PageSize = requestParams.PageSize
+		pageData.Total = int64(len(dates))
 	}
 
-	// 分页信息
-	pageData.Page = allQuerie.Page
-	pageData.PageSize = allQuerie.Size
-	pageData.Total = allQuerie.Total
+	pageData.Queries = allAdGuardHomeDnsQuery
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.AdGuardHomeDnsQuery.Query().
@@ -105,16 +148,15 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 		DomainTops:         []*ent.AdGuardHomeDomainTop{},        // AdGuardHome 域名Top
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.AdGuardHomeAccount.Query().
+	allAccount, err := global.GvaEntDb.AdGuardHomeAccount.Query().
 		Order(ent.Asc(adguardhomeaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
 
 	if requestParams.ActiveTab == "client" {
 		// AdGuardHome 客户端Top
