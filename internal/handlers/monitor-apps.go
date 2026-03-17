@@ -25,27 +25,29 @@ func MonitorApps(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorAppsResponse{
-		CommonPageResponse: types.CommonPageResponse[any, any]{}, // 分页
-		UpdateTime:         time.Time{},                          // 更新时间
-		Accounts:           []*ent.Account{},                     // 账号列表
-		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
-		Apps:               []*ent.MonitorAppFlowProto3List{},    // 应用流量列表
+		CommonPageResponse: types.CommonPageResponse[any, any]{
+			Page:     requestParams.Page,
+			PageSize: requestParams.PageSize,
+		}, // 分页
+		UpdateTime:       time.Time{},                       // 更新时间
+		Accounts:         []*ent.Account{},                  // 账号列表
+		CurrentAccountID: requestParams.CurrentAccountID,    // 当前选中的账号ID
+		Apps:             []*ent.MonitorAppFlowProto3List{}, // 应用流量列表
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.Account.Query().
+	allAccount, err := global.GvaEntDb.Account.Query().
 		Order(ent.Asc(account.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
 
 	// 查询应用流量列表，按 当前总计 倒序
 	allApps, err := global.GvaEntDb.MonitorAppFlowProto3List.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountID(requestParams.CurrentAccountID)).
+		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorappflowproto3list.FieldTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
 	if err != nil {
@@ -57,13 +59,11 @@ func MonitorApps(c *gin.Context) {
 	}
 
 	// 分页信息
-	pageData.Page = allApps.Page
-	pageData.PageSize = allApps.Size
 	pageData.Total = allApps.Total
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.MonitorAppFlowProto3List.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountID(requestParams.CurrentAccountID)).
+		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorappflowproto3list.FieldUpdatedAt)).
 		Select(monitorappflowproto3list.FieldUpdatedAt).
 		First(c)

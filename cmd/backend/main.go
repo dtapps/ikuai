@@ -110,6 +110,14 @@ func main() {
 	}
 
 	global.GvaGoCron.NewJob(
+		gocron.DurationJob(3*time.Minute),
+		gocron.NewTask(func() {
+			core.StartSyncIkuaiOr3Minute(ctx)
+		}),
+		jobOptions...,
+	)
+
+	global.GvaGoCron.NewJob(
 		gocron.DurationJob(5*time.Minute),
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr5MinuteDetection(ctx)

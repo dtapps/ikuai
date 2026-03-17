@@ -3,6 +3,7 @@ package smartdns
 import (
 	"context"
 	"fmt"
+	"net/http"
 )
 
 // 每小时查询次数
@@ -19,7 +20,7 @@ type HourlyQueryCount struct {
 func (c *SmartDNSClient) GetHourlyQueryCount(ctx context.Context) (result *HourlyQueryCount, err error) {
 	// 发送请求
 	_, err = c.R().
-		SetResult(&result).
+		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/hourly-query-count")
 	if err != nil {
@@ -42,7 +43,7 @@ type DailyQueryCount struct {
 func (c *SmartDNSClient) GetDailyQueryCount(ctx context.Context) (result *DailyQueryCount, err error) {
 	// 发送请求
 	_, err = c.R().
-		SetResult(&result).
+		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/daily-query-count")
 	if err != nil {
@@ -66,7 +67,7 @@ type ClientTopList struct {
 func (c *SmartDNSClient) GetClientTopList(ctx context.Context) (result *ClientTopList, err error) {
 	// 发送请求
 	_, err = c.R().
-		SetResult(&result).
+		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/top/client")
 	if err != nil {
@@ -88,13 +89,18 @@ type DomainTopList struct {
 // 最多查询域名
 // /dashboard
 func (c *SmartDNSClient) GetDomainTopList(ctx context.Context) (result *DomainTopList, err error) {
+
 	// 发送请求
-	_, err = c.R().
-		SetResult(&result).
+	resp, err := c.R().
+		SetResult(result).
 		SetContext(ctx).
 		Get("api/stats/top/domain")
 	if err != nil {
 		return nil, fmt.Errorf("get api failed: %v", err)
 	}
+	if resp.StatusCode() != http.StatusOK {
+		return result, fmt.Errorf("get api failed: %v", resp.Status())
+	}
+
 	return result, nil
 }

@@ -3,6 +3,7 @@ package adguardhome
 import (
 	"context"
 	"fmt"
+	"net/http"
 )
 
 // 仪表盘
@@ -21,13 +22,18 @@ type ControlStats struct {
 // 仪表盘
 // /control/stats
 func (c *AdGuardHomeClient) GetControlStats(ctx context.Context) (result *ControlStats, err error) {
+
 	// 发送请求
-	_, err = c.R().
-		SetResult(&result).
+	resp, err := c.R().
+		SetResult(result).
 		SetContext(ctx).
 		Get("control/stats")
 	if err != nil {
 		return nil, fmt.Errorf("get api failed: %v", err)
 	}
+	if resp.StatusCode() != http.StatusOK {
+		return result, fmt.Errorf("get api failed: %v", resp.Status())
+	}
+
 	return result, nil
 }

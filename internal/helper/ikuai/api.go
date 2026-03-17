@@ -3,6 +3,7 @@ package ikuai
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/spf13/cast"
 )
@@ -18,13 +19,16 @@ func (c *IKuaiClient) ActionCall(ctx context.Context, action string, funcName st
 	result := &APIResponse{}
 
 	// 发送请求
-	_, err := c.R().
+	resp, err := c.R().
 		SetBody(body).
 		SetResult(result).
 		SetContext(ctx).
 		Post("Action/call")
 	if err != nil {
 		return nil, fmt.Errorf("query request failed: %v", err)
+	}
+	if resp.StatusCode() != http.StatusOK {
+		return result, fmt.Errorf("query request failed: %v", resp.Status())
 	}
 
 	return result, nil

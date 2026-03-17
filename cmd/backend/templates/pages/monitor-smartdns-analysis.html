@@ -137,7 +137,7 @@
     {{ range $index, $item := .Data.ClientTops }}
     {{ $index := toInt64 $index }}
     {{ $rank := add $index 1 }}
-    <div class="group relative">
+    <div class="group relative" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
         <div
             class="absolute -left-6 top-0 text-4xl font-black text-slate-800/20 italic select-none group-hover:text-emerald-500/10 transition-colors font-mono">
             {{ printf "%02d" $rank }}
@@ -177,7 +177,7 @@
             <div
                 class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
                 <div class="h-full bg-gradient-to-r from-emerald-600/40 to-emerald-400 rounded-full transition-all duration-1000 ease-out"
-                    style="width: {{ percent .QueryCountAPIValue $max }}%">
+                    style="width: {{ percent .QueryCountAPIValue $max }}%" data-value="{{.QueryCountAPIValue}}" data-max="{{$max}}">
                 </div>
             </div>
         </div>
@@ -247,7 +247,7 @@
             <div
                 class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
                 <div class="h-full bg-gradient-to-r from-sky-600/40 to-sky-400 rounded-full transition-all duration-1000 ease-out"
-                    style='width: {{ percent .QueryCountAPIValue $max }}%'>
+                    style='width: {{ percent .QueryCountAPIValue $max }}%' data-value="{{.QueryCountAPIValue}}" data-max="{{$max}}">
                 </div>
             </div>
         </div>

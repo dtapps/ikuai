@@ -25,27 +25,29 @@ func MonitorDevices(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorDevicesResponse{
-		CommonPageResponse: types.CommonPageResponse[any, any]{}, // 分页
-		UpdateTime:         time.Time{},                          // 更新时间
-		Accounts:           []*ent.Account{},                     // 账号列表
-		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
-		Devices:            []*ent.MonitorLanip{},                // 监控中心 终端监控
+		CommonPageResponse: types.CommonPageResponse[any, any]{
+			Page:     requestParams.Page,
+			PageSize: requestParams.PageSize,
+		}, // 分页
+		UpdateTime:       time.Time{},                    // 更新时间
+		Accounts:         []*ent.Account{},               // 账号列表
+		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
+		Devices:          []*ent.MonitorLanip{},          // 监控中心 终端监控
 	}
 
-	var err error
-
 	// 查询账号列表
-	pageData.Accounts, err = global.GvaEntDb.Account.Query().
+	allAccount, err := global.GvaEntDb.Account.Query().
 		Order(ent.Asc(account.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+	pageData.Accounts = allAccount
 
 	// 监控中心 终端监控
 	allDevice, err := global.GvaEntDb.MonitorLanip.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountID(requestParams.CurrentAccountID)).
+		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorlanip.FieldTodayTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
 	if err != nil {
@@ -57,13 +59,11 @@ func MonitorDevices(c *gin.Context) {
 	}
 
 	// 分页信息
-	pageData.Page = allDevice.Page
-	pageData.PageSize = allDevice.Size
 	pageData.Total = allDevice.Total
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.MonitorLanip.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountID(requestParams.CurrentAccountID)).
+		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorlanip.FieldUpdatedAt)).
 		Select(monitorlanip.FieldUpdatedAt).
 		First(c)

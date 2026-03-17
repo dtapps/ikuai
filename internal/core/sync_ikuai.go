@@ -25,6 +25,83 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
+func StartSyncIkuaiOr3Minute(ctx context.Context) {
+	// 查询全部账号
+	accountAll, err := global.GvaEntDb.Account.Query().
+		All(ctx)
+	if err != nil {
+		slog.ErrorContext(ctx, "查询全部账号失败",
+			slog.Any("err", err),
+		)
+		return
+	}
+
+	// 并发
+	eg, egCtx := errgroup.WithContext(ctx)
+	eg.SetLimit(10) // 最多 10 个并发
+
+	for _, itemAccount := range accountAll {
+		account := itemAccount
+		eg.Go(func() error {
+
+			// 获取爱快客户端
+			ikuaiClient, err := ikuai.GetOrCreateClient(
+				egCtx,
+				account.BaseURL,
+				account.Username,
+				account.Password,
+			)
+			if err != nil {
+				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+					slog.Any("err", err),
+				)
+				return err
+			}
+
+			// 判断是否设置了 coreHttpTransport
+			if coreHttpTransport != nil {
+				ikuaiClient.SetTransport(coreHttpTransport.Instance(ikuaiClient.Transport()))
+			}
+
+			// 登录
+			err = ikuaiClient.Login(egCtx)
+			if err != nil {
+				slog.ErrorContext(egCtx, "登录失败",
+					slog.Any("err", err),
+				)
+				// 更新账号状态为 不在线
+				_ = account.Update().
+					SetIsOnline(false).
+					Exec(ctx)
+				return err
+			} else {
+				// 更新账号状态为 在线
+				_ = account.Update().
+					SetIsOnline(true).
+					Exec(ctx)
+			}
+
+			// 监控中心 终端监控
+			err = RecordIkuaiMonitorLanip(egCtx, account, ikuaiClient)
+			if err != nil {
+				slog.ErrorContext(egCtx, "获取监控中心 终端监控失败",
+					slog.Any("err", err),
+				)
+			}
+
+			return nil
+		})
+	}
+
+	err = eg.Wait()
+	if err != nil {
+		slog.ErrorContext(ctx, "并发执行失败",
+			slog.Any("err", err),
+		)
+		return
+	}
+}
+
 func StartSyncIkuaiOr5Minute(ctx context.Context) {
 	// 查询全部账号
 	accountAll, err := global.GvaEntDb.Account.Query().
@@ -93,14 +170,6 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 			err = RecordIkuaiDNSCache(egCtx, account, ikuaiClient)
 			if err != nil {
 				slog.ErrorContext(egCtx, "获取网络配置 DNS服务失败",
-					slog.Any("err", err),
-				)
-			}
-
-			// 监控中心 终端监控
-			err = RecordIkuaiMonitorLanip(egCtx, account, ikuaiClient)
-			if err != nil {
-				slog.ErrorContext(egCtx, "获取监控中心 终端监控失败",
 					slog.Any("err", err),
 				)
 			}
