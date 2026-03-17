@@ -32,7 +32,9 @@ func MonitorSmartDNS(c *gin.Context) {
 		UpdateTime:         time.Time{},                          // 更新时间
 		Accounts:           []*ent.SmartDnsAccount{},             // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
-		Queries:            []*ent.SmartDnsDnsQuery{},            // SmartDNS DNS查询次数
+		DnsTotal:           &ent.SmartDnsDnsQuery{},              // SmartDNS 累计DNS查询次数
+		DnsToday:           &ent.SmartDnsDnsQuery{},              // SmartDNS 今天DNS查询次数
+		DnsDailyStats:      []*ent.SmartDnsDnsQuery{},            // SmartDNS 每日DNS查询次数
 	}
 
 	// 查询账号列表
@@ -84,6 +86,8 @@ func MonitorSmartDNS(c *gin.Context) {
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
+					// sql.As(sql.Min(smartdnsdnsquery.FieldCreatedAt), smartdnsdnsquery.FieldCreatedAt),
+					// sql.As(sql.Max(smartdnsdnsquery.FieldUpdatedAt), smartdnsdnsquery.FieldUpdatedAt),
 					smartdnsdnsquery.FieldID,
 					smartdnsdnsquery.FieldCreatedAt,
 					smartdnsdnsquery.FieldUpdatedAt,
@@ -106,7 +110,28 @@ func MonitorSmartDNS(c *gin.Context) {
 		pageData.Total = int64(len(dates))
 	}
 
-	pageData.Queries = allSmartDnsDnsQuery
+	pageData.DnsDailyStats = allSmartDnsDnsQuery
+
+	// 网络配置 DNS服务 累计请求次数
+	var totals []*ent.SmartDnsDnsQuery
+	err = global.GvaEntDb.SmartDnsDnsQuery.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountID(requestParams.CurrentAccountID)).
+		Modify(func(s *sql.Selector) {
+			s.Select(
+				sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCount), smartdnsdnsquery.FieldQueryCount),
+				sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountAPIValue), smartdnsdnsquery.FieldQueryCountAPIValue),
+				sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountDailyDelta), smartdnsdnsquery.FieldQueryCountDailyDelta),
+			)
+		}).
+		Select().
+		Scan(c, &totals)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+	if len(totals) > 0 {
+		pageData.DnsTotal = totals[0]
+	}
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.SmartDnsDnsQuery.Query().

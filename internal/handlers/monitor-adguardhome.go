@@ -33,7 +33,9 @@ func MonitorAdGuardHome(c *gin.Context) {
 		UpdateTime:         time.Time{},                          // 更新时间
 		Accounts:           []*ent.AdGuardHomeAccount{},          // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
-		Queries:            []*ent.AdGuardHomeDnsQuery{},         // AdGuardHome DNS查询次数
+		DnsTotal:           &ent.AdGuardHomeDnsQuery{},           // AdGuardHome 累计DNS查询次数
+		DnsToday:           &ent.AdGuardHomeDnsQuery{},           // AdGuardHome 今天DNS查询次数
+		DnsDailyStats:      []*ent.AdGuardHomeDnsQuery{},         // AdGuardHome 每日DNS查询次数
 	}
 
 	// 查询账号列表
@@ -85,6 +87,8 @@ func MonitorAdGuardHome(c *gin.Context) {
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
+					// sql.As(sql.Min(adguardhomednsquery.FieldCreatedAt), adguardhomednsquery.FieldCreatedAt),
+					// sql.As(sql.Max(adguardhomednsquery.FieldUpdatedAt), adguardhomednsquery.FieldUpdatedAt),
 					adguardhomednsquery.FieldID,
 					adguardhomednsquery.FieldCreatedAt,
 					adguardhomednsquery.FieldUpdatedAt,
@@ -107,7 +111,28 @@ func MonitorAdGuardHome(c *gin.Context) {
 		pageData.Total = int64(len(dates))
 	}
 
-	pageData.Queries = allAdGuardHomeDnsQuery
+	pageData.DnsDailyStats = allAdGuardHomeDnsQuery
+
+	// 网络配置 DNS服务 累计请求次数
+	var totals []*ent.AdGuardHomeDnsQuery
+	err = global.GvaEntDb.AdGuardHomeDnsQuery.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, adguardhomednsquery.AccountID(requestParams.CurrentAccountID)).
+		Modify(func(s *sql.Selector) {
+			s.Select(
+				sql.As(sql.Sum(adguardhomednsquery.FieldCount), adguardhomednsquery.FieldCount),
+				sql.As(sql.Sum(adguardhomednsquery.FieldCountAPIValue), adguardhomednsquery.FieldCountAPIValue),
+				sql.As(sql.Sum(adguardhomednsquery.FieldCountDailyDelta), adguardhomednsquery.FieldCountDailyDelta),
+			)
+		}).
+		Select().
+		Scan(c, &totals)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
+	}
+	if len(totals) > 0 {
+		pageData.DnsTotal = totals[0]
+	}
 
 	// 查询出最新更新时间
 	firstLastDate, err := global.GvaEntDb.AdGuardHomeDnsQuery.Query().

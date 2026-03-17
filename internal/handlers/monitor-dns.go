@@ -31,8 +31,9 @@ func MonitorDNS(c *gin.Context) {
 		UpdateTime:         time.Time{},                          // 更新时间
 		Accounts:           []*ent.Account{},                     // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID,       // 当前选中的账号ID
-		DnsTotal:           &ent.DnsDnsCacheTotal{},              // DNS 缓存总统计
-		DnsLogs:            []*ent.DnsDnsCache{},                 // DNS 缓存日志列表
+		DnsTotal:           &ent.DnsDnsCacheTotal{},              // 网络配置 DNS服务 累计请求次数
+		DnsToday:           &ent.DnsDnsCacheTotal{},              // 网络配置 DNS服务 今天请求次数
+		DnsDailyStats:      []*ent.DnsDnsCache{},                 // 网络配置 DNS服务 每日请求次数
 	}
 
 	// 查询账号列表
@@ -84,6 +85,8 @@ func MonitorDNS(c *gin.Context) {
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
+					// sql.As(sql.Min(dnsdnscache.FieldCreatedAt), dnsdnscache.FieldCreatedAt),
+					// sql.As(sql.Max(dnsdnscache.FieldUpdatedAt), dnsdnscache.FieldUpdatedAt),
 					dnsdnscache.FieldID,
 					dnsdnscache.FieldCreatedAt,
 					dnsdnscache.FieldUpdatedAt,
@@ -112,20 +115,30 @@ func MonitorDNS(c *gin.Context) {
 		pageData.Total = int64(len(dates))
 	}
 
-	pageData.DnsLogs = allDnsDnsCache
+	pageData.DnsDailyStats = allDnsDnsCache
 
 	// 网络配置 DNS服务 累计请求次数
-	allTotal, err := global.GvaEntDb.DnsDnsCacheTotal.Query().
+	var totals []*ent.DnsDnsCacheTotal
+	err = global.GvaEntDb.DnsDnsCacheTotal.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, dnsdnscachetotal.AccountID(requestParams.CurrentAccountID)).
-		All(c)
+		Modify(func(s *sql.Selector) {
+			s.Select(
+				sql.As(sql.Sum(dnsdnscachetotal.FieldHit), dnsdnscachetotal.FieldHit),
+				sql.As(sql.Sum(dnsdnscachetotal.FieldHitAPIValue), dnsdnscachetotal.FieldHitAPIValue),
+				sql.As(sql.Sum(dnsdnscachetotal.FieldMiss), dnsdnscachetotal.FieldMiss),
+				sql.As(sql.Sum(dnsdnscachetotal.FieldMissAPIValue), dnsdnscachetotal.FieldMissAPIValue),
+				sql.As(sql.Sum(dnsdnscachetotal.FieldRequest), dnsdnscachetotal.FieldRequest),
+				sql.As(sql.Sum(dnsdnscachetotal.FieldRequestAPIValue), dnsdnscachetotal.FieldRequestAPIValue),
+			)
+		}).
+		Select().
+		Scan(c, &totals)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	for _, total := range allTotal {
-		pageData.DnsTotal.Hit += total.Hit
-		pageData.DnsTotal.Miss += total.Miss
-		pageData.DnsTotal.Request += total.Request
+	if len(totals) > 0 {
+		pageData.DnsTotal = totals[0]
 	}
 
 	// 查询出最新更新时间

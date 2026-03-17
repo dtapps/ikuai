@@ -17,7 +17,9 @@ type MonitorSmartDNSResponse struct {
 	UpdateTime                   time.Time               // 更新时间
 	Accounts                     []*ent.SmartDnsAccount  // 账号列表
 	CurrentAccountID             uint64                  // 当前选中的账号ID
-	Queries                      []*ent.SmartDnsDnsQuery // SmartDNS DNS查询次数
+	DnsTotal                     *ent.SmartDnsDnsQuery   // SmartDNS 累计DNS查询次数
+	DnsToday                     *ent.SmartDnsDnsQuery   // SmartDNS 今天DNS查询次数
+	DnsDailyStats                []*ent.SmartDnsDnsQuery // SmartDNS 每日DNS查询次数
 }
 
 // MonitorSmartDNSAnalysisRequest SmartDNS 深度分析 请求结构

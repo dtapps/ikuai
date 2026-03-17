@@ -17,7 +17,9 @@ type MonitorAdGuardHomeResponse struct {
 	UpdateTime                   time.Time                  // 更新时间
 	Accounts                     []*ent.AdGuardHomeAccount  // 账号列表
 	CurrentAccountID             uint64                     // 当前选中的账号ID
-	Queries                      []*ent.AdGuardHomeDnsQuery // AdGuardHome DNS查询次数
+	DnsTotal                     *ent.AdGuardHomeDnsQuery   // AdGuardHome 累计DNS查询次数
+	DnsToday                     *ent.AdGuardHomeDnsQuery   // AdGuardHome 今天DNS查询次数
+	DnsDailyStats                []*ent.AdGuardHomeDnsQuery // AdGuardHome 每日DNS查询次数
 }
 
 // MonitorAdGuardHomeAnalysisRequest SmartDNS 深度分析 请求结构

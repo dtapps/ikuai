@@ -9,7 +9,8 @@
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 {{ $currentTotal := .Data.DnsTotal }} {{/* 网络配置 DNS服务 累计请求次数 */}}
-{{ $dailyLogs := .Data.DnsLogs }} {{/* 网络配置 DNS服务 每日请求次数 */}}
+{{ $todayDns := .Data.DnsToday }} {{/* 网络配置 DNS服务 今天请求次数 */}}
+{{ $dnsDailyStats := .Data.DnsDailyStats }} {{/* 网络配置 DNS服务 每日请求次数 */}}
 
 <div id="dns-content" class="max-w-6xl mx-auto p-8 pt-12">
 
@@ -73,7 +74,7 @@
                 累计请求
             </div>
             <div class="text-3xl font-black text-white font-mono">
-                {{ $currentTotal.Request }}
+                {{ $currentTotal.Request | formatNumber }}
             </div>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
@@ -81,7 +82,7 @@
                 命中缓存
             </div>
             <div class="text-3xl font-black text-white font-mono">
-                {{ $currentTotal.Hit }}
+                {{ $currentTotal.Hit | formatNumber }}
             </div>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
@@ -127,8 +128,8 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/50">
-                {{ range $dailyLogs }}
-                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}">
+                {{ range $dnsDailyStats }}
+                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}" data-created-at="{{.CreatedAt}}" data-updated-at="{{.UpdatedAt}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
                         <span
