@@ -12,6 +12,10 @@ import (
 	"ikuai/internal/ent/migrate"
 
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -42,6 +46,14 @@ type Client struct {
 	Schema *migrate.Schema
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AdGuardHomeAccount is the client for interacting with the AdGuardHomeAccount builders.
+	AdGuardHomeAccount *AdGuardHomeAccountClient
+	// AdGuardHomeClientTop is the client for interacting with the AdGuardHomeClientTop builders.
+	AdGuardHomeClientTop *AdGuardHomeClientTopClient
+	// AdGuardHomeDnsQuery is the client for interacting with the AdGuardHomeDnsQuery builders.
+	AdGuardHomeDnsQuery *AdGuardHomeDnsQueryClient
+	// AdGuardHomeDomainTop is the client for interacting with the AdGuardHomeDomainTop builders.
+	AdGuardHomeDomainTop *AdGuardHomeDomainTopClient
 	// DnsDnsCache is the client for interacting with the DnsDnsCache builders.
 	DnsDnsCache *DnsDnsCacheClient
 	// DnsDnsCacheTotal is the client for interacting with the DnsDnsCacheTotal builders.
@@ -82,6 +94,10 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.Account = NewAccountClient(c.config)
+	c.AdGuardHomeAccount = NewAdGuardHomeAccountClient(c.config)
+	c.AdGuardHomeClientTop = NewAdGuardHomeClientTopClient(c.config)
+	c.AdGuardHomeDnsQuery = NewAdGuardHomeDnsQueryClient(c.config)
+	c.AdGuardHomeDomainTop = NewAdGuardHomeDomainTopClient(c.config)
 	c.DnsDnsCache = NewDnsDnsCacheClient(c.config)
 	c.DnsDnsCacheTotal = NewDnsDnsCacheTotalClient(c.config)
 	c.HomepageWanStat = NewHomepageWanStatClient(c.config)
@@ -189,6 +205,10 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                      ctx,
 		config:                   cfg,
 		Account:                  NewAccountClient(cfg),
+		AdGuardHomeAccount:       NewAdGuardHomeAccountClient(cfg),
+		AdGuardHomeClientTop:     NewAdGuardHomeClientTopClient(cfg),
+		AdGuardHomeDnsQuery:      NewAdGuardHomeDnsQueryClient(cfg),
+		AdGuardHomeDomainTop:     NewAdGuardHomeDomainTopClient(cfg),
 		DnsDnsCache:              NewDnsDnsCacheClient(cfg),
 		DnsDnsCacheTotal:         NewDnsDnsCacheTotalClient(cfg),
 		HomepageWanStat:          NewHomepageWanStatClient(cfg),
@@ -223,6 +243,10 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                      ctx,
 		config:                   cfg,
 		Account:                  NewAccountClient(cfg),
+		AdGuardHomeAccount:       NewAdGuardHomeAccountClient(cfg),
+		AdGuardHomeClientTop:     NewAdGuardHomeClientTopClient(cfg),
+		AdGuardHomeDnsQuery:      NewAdGuardHomeDnsQueryClient(cfg),
+		AdGuardHomeDomainTop:     NewAdGuardHomeDomainTopClient(cfg),
 		DnsDnsCache:              NewDnsDnsCacheClient(cfg),
 		DnsDnsCacheTotal:         NewDnsDnsCacheTotalClient(cfg),
 		HomepageWanStat:          NewHomepageWanStatClient(cfg),
@@ -266,11 +290,12 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
-		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorLanip,
-		c.MonitorSystemConnNum, c.MonitorSystemOnTerminal, c.MonitorSystemRateStat,
-		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
-		c.SmartDnsDomainTop,
+		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
+		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
+		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream,
+		c.MonitorLanip, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
+		c.MonitorSystemRateStat, c.SmartDnsAccount, c.SmartDnsClientTop,
+		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -280,11 +305,12 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Account, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat, c.Ipv6Stream,
-		c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream, c.MonitorLanip,
-		c.MonitorSystemConnNum, c.MonitorSystemOnTerminal, c.MonitorSystemRateStat,
-		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
-		c.SmartDnsDomainTop,
+		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
+		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
+		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream,
+		c.MonitorLanip, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
+		c.MonitorSystemRateStat, c.SmartDnsAccount, c.SmartDnsClientTop,
+		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -295,6 +321,14 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *AccountMutation:
 		return c.Account.mutate(ctx, m)
+	case *AdGuardHomeAccountMutation:
+		return c.AdGuardHomeAccount.mutate(ctx, m)
+	case *AdGuardHomeClientTopMutation:
+		return c.AdGuardHomeClientTop.mutate(ctx, m)
+	case *AdGuardHomeDnsQueryMutation:
+		return c.AdGuardHomeDnsQuery.mutate(ctx, m)
+	case *AdGuardHomeDomainTopMutation:
+		return c.AdGuardHomeDomainTop.mutate(ctx, m)
 	case *DnsDnsCacheMutation:
 		return c.DnsDnsCache.mutate(ctx, m)
 	case *DnsDnsCacheTotalMutation:
@@ -618,6 +652,634 @@ func (c *AccountClient) mutate(ctx context.Context, m *AccountMutation) (Value, 
 		return (&AccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Account mutation op: %q", m.Op())
+	}
+}
+
+// AdGuardHomeAccountClient is a client for the AdGuardHomeAccount schema.
+type AdGuardHomeAccountClient struct {
+	config
+}
+
+// NewAdGuardHomeAccountClient returns a client for the AdGuardHomeAccount from the given config.
+func NewAdGuardHomeAccountClient(c config) *AdGuardHomeAccountClient {
+	return &AdGuardHomeAccountClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adguardhomeaccount.Hooks(f(g(h())))`.
+func (c *AdGuardHomeAccountClient) Use(hooks ...Hook) {
+	c.hooks.AdGuardHomeAccount = append(c.hooks.AdGuardHomeAccount, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adguardhomeaccount.Intercept(f(g(h())))`.
+func (c *AdGuardHomeAccountClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdGuardHomeAccount = append(c.inters.AdGuardHomeAccount, interceptors...)
+}
+
+// Create returns a builder for creating a AdGuardHomeAccount entity.
+func (c *AdGuardHomeAccountClient) Create() *AdGuardHomeAccountCreate {
+	mutation := newAdGuardHomeAccountMutation(c.config, OpCreate)
+	return &AdGuardHomeAccountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdGuardHomeAccount entities.
+func (c *AdGuardHomeAccountClient) CreateBulk(builders ...*AdGuardHomeAccountCreate) *AdGuardHomeAccountCreateBulk {
+	return &AdGuardHomeAccountCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdGuardHomeAccountClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeAccountCreate, int)) *AdGuardHomeAccountCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdGuardHomeAccountCreateBulk{err: fmt.Errorf("calling to AdGuardHomeAccountClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdGuardHomeAccountCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdGuardHomeAccountCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) Update() *AdGuardHomeAccountUpdate {
+	mutation := newAdGuardHomeAccountMutation(c.config, OpUpdate)
+	return &AdGuardHomeAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdGuardHomeAccountClient) UpdateOne(_m *AdGuardHomeAccount) *AdGuardHomeAccountUpdateOne {
+	mutation := newAdGuardHomeAccountMutation(c.config, OpUpdateOne, withAdGuardHomeAccount(_m))
+	return &AdGuardHomeAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdGuardHomeAccountClient) UpdateOneID(id uint64) *AdGuardHomeAccountUpdateOne {
+	mutation := newAdGuardHomeAccountMutation(c.config, OpUpdateOne, withAdGuardHomeAccountID(id))
+	return &AdGuardHomeAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) Delete() *AdGuardHomeAccountDelete {
+	mutation := newAdGuardHomeAccountMutation(c.config, OpDelete)
+	return &AdGuardHomeAccountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdGuardHomeAccountClient) DeleteOne(_m *AdGuardHomeAccount) *AdGuardHomeAccountDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdGuardHomeAccountClient) DeleteOneID(id uint64) *AdGuardHomeAccountDeleteOne {
+	builder := c.Delete().Where(adguardhomeaccount.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AdGuardHomeAccountDeleteOne{builder}
+}
+
+// Query returns a query builder for AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) Query() *AdGuardHomeAccountQuery {
+	return &AdGuardHomeAccountQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdGuardHomeAccount},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdGuardHomeAccount entity by its id.
+func (c *AdGuardHomeAccountClient) Get(ctx context.Context, id uint64) (*AdGuardHomeAccount, error) {
+	return c.Query().Where(adguardhomeaccount.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdGuardHomeAccountClient) GetX(ctx context.Context, id uint64) *AdGuardHomeAccount {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryDNSQueries queries the dns_queries edge of a AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) QueryDNSQueries(_m *AdGuardHomeAccount) *AdGuardHomeDnsQueryQuery {
+	query := (&AdGuardHomeDnsQueryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
+			sqlgraph.To(adguardhomednsquery.Table, adguardhomednsquery.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DNSQueriesTable, adguardhomeaccount.DNSQueriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryClientTops queries the client_tops edge of a AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) QueryClientTops(_m *AdGuardHomeAccount) *AdGuardHomeClientTopQuery {
+	query := (&AdGuardHomeClientTopClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
+			sqlgraph.To(adguardhomeclienttop.Table, adguardhomeclienttop.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.ClientTopsTable, adguardhomeaccount.ClientTopsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDomainTops queries the domain_tops edge of a AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) QueryDomainTops(_m *AdGuardHomeAccount) *AdGuardHomeDomainTopQuery {
+	query := (&AdGuardHomeDomainTopClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
+			sqlgraph.To(adguardhomedomaintop.Table, adguardhomedomaintop.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DomainTopsTable, adguardhomeaccount.DomainTopsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdGuardHomeAccountClient) Hooks() []Hook {
+	return c.hooks.AdGuardHomeAccount
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdGuardHomeAccountClient) Interceptors() []Interceptor {
+	return c.inters.AdGuardHomeAccount
+}
+
+func (c *AdGuardHomeAccountClient) mutate(ctx context.Context, m *AdGuardHomeAccountMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdGuardHomeAccountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdGuardHomeAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdGuardHomeAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdGuardHomeAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdGuardHomeAccount mutation op: %q", m.Op())
+	}
+}
+
+// AdGuardHomeClientTopClient is a client for the AdGuardHomeClientTop schema.
+type AdGuardHomeClientTopClient struct {
+	config
+}
+
+// NewAdGuardHomeClientTopClient returns a client for the AdGuardHomeClientTop from the given config.
+func NewAdGuardHomeClientTopClient(c config) *AdGuardHomeClientTopClient {
+	return &AdGuardHomeClientTopClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adguardhomeclienttop.Hooks(f(g(h())))`.
+func (c *AdGuardHomeClientTopClient) Use(hooks ...Hook) {
+	c.hooks.AdGuardHomeClientTop = append(c.hooks.AdGuardHomeClientTop, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adguardhomeclienttop.Intercept(f(g(h())))`.
+func (c *AdGuardHomeClientTopClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdGuardHomeClientTop = append(c.inters.AdGuardHomeClientTop, interceptors...)
+}
+
+// Create returns a builder for creating a AdGuardHomeClientTop entity.
+func (c *AdGuardHomeClientTopClient) Create() *AdGuardHomeClientTopCreate {
+	mutation := newAdGuardHomeClientTopMutation(c.config, OpCreate)
+	return &AdGuardHomeClientTopCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdGuardHomeClientTop entities.
+func (c *AdGuardHomeClientTopClient) CreateBulk(builders ...*AdGuardHomeClientTopCreate) *AdGuardHomeClientTopCreateBulk {
+	return &AdGuardHomeClientTopCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdGuardHomeClientTopClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeClientTopCreate, int)) *AdGuardHomeClientTopCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdGuardHomeClientTopCreateBulk{err: fmt.Errorf("calling to AdGuardHomeClientTopClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdGuardHomeClientTopCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdGuardHomeClientTopCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdGuardHomeClientTop.
+func (c *AdGuardHomeClientTopClient) Update() *AdGuardHomeClientTopUpdate {
+	mutation := newAdGuardHomeClientTopMutation(c.config, OpUpdate)
+	return &AdGuardHomeClientTopUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdGuardHomeClientTopClient) UpdateOne(_m *AdGuardHomeClientTop) *AdGuardHomeClientTopUpdateOne {
+	mutation := newAdGuardHomeClientTopMutation(c.config, OpUpdateOne, withAdGuardHomeClientTop(_m))
+	return &AdGuardHomeClientTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdGuardHomeClientTopClient) UpdateOneID(id uint64) *AdGuardHomeClientTopUpdateOne {
+	mutation := newAdGuardHomeClientTopMutation(c.config, OpUpdateOne, withAdGuardHomeClientTopID(id))
+	return &AdGuardHomeClientTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdGuardHomeClientTop.
+func (c *AdGuardHomeClientTopClient) Delete() *AdGuardHomeClientTopDelete {
+	mutation := newAdGuardHomeClientTopMutation(c.config, OpDelete)
+	return &AdGuardHomeClientTopDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdGuardHomeClientTopClient) DeleteOne(_m *AdGuardHomeClientTop) *AdGuardHomeClientTopDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdGuardHomeClientTopClient) DeleteOneID(id uint64) *AdGuardHomeClientTopDeleteOne {
+	builder := c.Delete().Where(adguardhomeclienttop.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AdGuardHomeClientTopDeleteOne{builder}
+}
+
+// Query returns a query builder for AdGuardHomeClientTop.
+func (c *AdGuardHomeClientTopClient) Query() *AdGuardHomeClientTopQuery {
+	return &AdGuardHomeClientTopQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdGuardHomeClientTop},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdGuardHomeClientTop entity by its id.
+func (c *AdGuardHomeClientTopClient) Get(ctx context.Context, id uint64) (*AdGuardHomeClientTop, error) {
+	return c.Query().Where(adguardhomeclienttop.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdGuardHomeClientTopClient) GetX(ctx context.Context, id uint64) *AdGuardHomeClientTop {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a AdGuardHomeClientTop.
+func (c *AdGuardHomeClientTopClient) QueryAccount(_m *AdGuardHomeClientTop) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeclienttop.Table, adguardhomeclienttop.FieldID, id),
+			sqlgraph.To(adguardhomeaccount.Table, adguardhomeaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomeclienttop.AccountTable, adguardhomeclienttop.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdGuardHomeClientTopClient) Hooks() []Hook {
+	return c.hooks.AdGuardHomeClientTop
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdGuardHomeClientTopClient) Interceptors() []Interceptor {
+	return c.inters.AdGuardHomeClientTop
+}
+
+func (c *AdGuardHomeClientTopClient) mutate(ctx context.Context, m *AdGuardHomeClientTopMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdGuardHomeClientTopCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdGuardHomeClientTopUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdGuardHomeClientTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdGuardHomeClientTopDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdGuardHomeClientTop mutation op: %q", m.Op())
+	}
+}
+
+// AdGuardHomeDnsQueryClient is a client for the AdGuardHomeDnsQuery schema.
+type AdGuardHomeDnsQueryClient struct {
+	config
+}
+
+// NewAdGuardHomeDnsQueryClient returns a client for the AdGuardHomeDnsQuery from the given config.
+func NewAdGuardHomeDnsQueryClient(c config) *AdGuardHomeDnsQueryClient {
+	return &AdGuardHomeDnsQueryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adguardhomednsquery.Hooks(f(g(h())))`.
+func (c *AdGuardHomeDnsQueryClient) Use(hooks ...Hook) {
+	c.hooks.AdGuardHomeDnsQuery = append(c.hooks.AdGuardHomeDnsQuery, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adguardhomednsquery.Intercept(f(g(h())))`.
+func (c *AdGuardHomeDnsQueryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdGuardHomeDnsQuery = append(c.inters.AdGuardHomeDnsQuery, interceptors...)
+}
+
+// Create returns a builder for creating a AdGuardHomeDnsQuery entity.
+func (c *AdGuardHomeDnsQueryClient) Create() *AdGuardHomeDnsQueryCreate {
+	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpCreate)
+	return &AdGuardHomeDnsQueryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdGuardHomeDnsQuery entities.
+func (c *AdGuardHomeDnsQueryClient) CreateBulk(builders ...*AdGuardHomeDnsQueryCreate) *AdGuardHomeDnsQueryCreateBulk {
+	return &AdGuardHomeDnsQueryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdGuardHomeDnsQueryClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeDnsQueryCreate, int)) *AdGuardHomeDnsQueryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdGuardHomeDnsQueryCreateBulk{err: fmt.Errorf("calling to AdGuardHomeDnsQueryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdGuardHomeDnsQueryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdGuardHomeDnsQueryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdGuardHomeDnsQuery.
+func (c *AdGuardHomeDnsQueryClient) Update() *AdGuardHomeDnsQueryUpdate {
+	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpUpdate)
+	return &AdGuardHomeDnsQueryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdGuardHomeDnsQueryClient) UpdateOne(_m *AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryUpdateOne {
+	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpUpdateOne, withAdGuardHomeDnsQuery(_m))
+	return &AdGuardHomeDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdGuardHomeDnsQueryClient) UpdateOneID(id uint64) *AdGuardHomeDnsQueryUpdateOne {
+	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpUpdateOne, withAdGuardHomeDnsQueryID(id))
+	return &AdGuardHomeDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdGuardHomeDnsQuery.
+func (c *AdGuardHomeDnsQueryClient) Delete() *AdGuardHomeDnsQueryDelete {
+	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpDelete)
+	return &AdGuardHomeDnsQueryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdGuardHomeDnsQueryClient) DeleteOne(_m *AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdGuardHomeDnsQueryClient) DeleteOneID(id uint64) *AdGuardHomeDnsQueryDeleteOne {
+	builder := c.Delete().Where(adguardhomednsquery.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AdGuardHomeDnsQueryDeleteOne{builder}
+}
+
+// Query returns a query builder for AdGuardHomeDnsQuery.
+func (c *AdGuardHomeDnsQueryClient) Query() *AdGuardHomeDnsQueryQuery {
+	return &AdGuardHomeDnsQueryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdGuardHomeDnsQuery},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdGuardHomeDnsQuery entity by its id.
+func (c *AdGuardHomeDnsQueryClient) Get(ctx context.Context, id uint64) (*AdGuardHomeDnsQuery, error) {
+	return c.Query().Where(adguardhomednsquery.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdGuardHomeDnsQueryClient) GetX(ctx context.Context, id uint64) *AdGuardHomeDnsQuery {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a AdGuardHomeDnsQuery.
+func (c *AdGuardHomeDnsQueryClient) QueryAccount(_m *AdGuardHomeDnsQuery) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomednsquery.Table, adguardhomednsquery.FieldID, id),
+			sqlgraph.To(adguardhomeaccount.Table, adguardhomeaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomednsquery.AccountTable, adguardhomednsquery.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdGuardHomeDnsQueryClient) Hooks() []Hook {
+	return c.hooks.AdGuardHomeDnsQuery
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdGuardHomeDnsQueryClient) Interceptors() []Interceptor {
+	return c.inters.AdGuardHomeDnsQuery
+}
+
+func (c *AdGuardHomeDnsQueryClient) mutate(ctx context.Context, m *AdGuardHomeDnsQueryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdGuardHomeDnsQueryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdGuardHomeDnsQueryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdGuardHomeDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdGuardHomeDnsQueryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdGuardHomeDnsQuery mutation op: %q", m.Op())
+	}
+}
+
+// AdGuardHomeDomainTopClient is a client for the AdGuardHomeDomainTop schema.
+type AdGuardHomeDomainTopClient struct {
+	config
+}
+
+// NewAdGuardHomeDomainTopClient returns a client for the AdGuardHomeDomainTop from the given config.
+func NewAdGuardHomeDomainTopClient(c config) *AdGuardHomeDomainTopClient {
+	return &AdGuardHomeDomainTopClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adguardhomedomaintop.Hooks(f(g(h())))`.
+func (c *AdGuardHomeDomainTopClient) Use(hooks ...Hook) {
+	c.hooks.AdGuardHomeDomainTop = append(c.hooks.AdGuardHomeDomainTop, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adguardhomedomaintop.Intercept(f(g(h())))`.
+func (c *AdGuardHomeDomainTopClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdGuardHomeDomainTop = append(c.inters.AdGuardHomeDomainTop, interceptors...)
+}
+
+// Create returns a builder for creating a AdGuardHomeDomainTop entity.
+func (c *AdGuardHomeDomainTopClient) Create() *AdGuardHomeDomainTopCreate {
+	mutation := newAdGuardHomeDomainTopMutation(c.config, OpCreate)
+	return &AdGuardHomeDomainTopCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdGuardHomeDomainTop entities.
+func (c *AdGuardHomeDomainTopClient) CreateBulk(builders ...*AdGuardHomeDomainTopCreate) *AdGuardHomeDomainTopCreateBulk {
+	return &AdGuardHomeDomainTopCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdGuardHomeDomainTopClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeDomainTopCreate, int)) *AdGuardHomeDomainTopCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdGuardHomeDomainTopCreateBulk{err: fmt.Errorf("calling to AdGuardHomeDomainTopClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdGuardHomeDomainTopCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdGuardHomeDomainTopCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdGuardHomeDomainTop.
+func (c *AdGuardHomeDomainTopClient) Update() *AdGuardHomeDomainTopUpdate {
+	mutation := newAdGuardHomeDomainTopMutation(c.config, OpUpdate)
+	return &AdGuardHomeDomainTopUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdGuardHomeDomainTopClient) UpdateOne(_m *AdGuardHomeDomainTop) *AdGuardHomeDomainTopUpdateOne {
+	mutation := newAdGuardHomeDomainTopMutation(c.config, OpUpdateOne, withAdGuardHomeDomainTop(_m))
+	return &AdGuardHomeDomainTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdGuardHomeDomainTopClient) UpdateOneID(id uint64) *AdGuardHomeDomainTopUpdateOne {
+	mutation := newAdGuardHomeDomainTopMutation(c.config, OpUpdateOne, withAdGuardHomeDomainTopID(id))
+	return &AdGuardHomeDomainTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdGuardHomeDomainTop.
+func (c *AdGuardHomeDomainTopClient) Delete() *AdGuardHomeDomainTopDelete {
+	mutation := newAdGuardHomeDomainTopMutation(c.config, OpDelete)
+	return &AdGuardHomeDomainTopDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdGuardHomeDomainTopClient) DeleteOne(_m *AdGuardHomeDomainTop) *AdGuardHomeDomainTopDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdGuardHomeDomainTopClient) DeleteOneID(id uint64) *AdGuardHomeDomainTopDeleteOne {
+	builder := c.Delete().Where(adguardhomedomaintop.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AdGuardHomeDomainTopDeleteOne{builder}
+}
+
+// Query returns a query builder for AdGuardHomeDomainTop.
+func (c *AdGuardHomeDomainTopClient) Query() *AdGuardHomeDomainTopQuery {
+	return &AdGuardHomeDomainTopQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdGuardHomeDomainTop},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdGuardHomeDomainTop entity by its id.
+func (c *AdGuardHomeDomainTopClient) Get(ctx context.Context, id uint64) (*AdGuardHomeDomainTop, error) {
+	return c.Query().Where(adguardhomedomaintop.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdGuardHomeDomainTopClient) GetX(ctx context.Context, id uint64) *AdGuardHomeDomainTop {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a AdGuardHomeDomainTop.
+func (c *AdGuardHomeDomainTopClient) QueryAccount(_m *AdGuardHomeDomainTop) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomedomaintop.Table, adguardhomedomaintop.FieldID, id),
+			sqlgraph.To(adguardhomeaccount.Table, adguardhomeaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomedomaintop.AccountTable, adguardhomedomaintop.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdGuardHomeDomainTopClient) Hooks() []Hook {
+	return c.hooks.AdGuardHomeDomainTop
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdGuardHomeDomainTopClient) Interceptors() []Interceptor {
+	return c.inters.AdGuardHomeDomainTop
+}
+
+func (c *AdGuardHomeDomainTopClient) mutate(ctx context.Context, m *AdGuardHomeDomainTopMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdGuardHomeDomainTopCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdGuardHomeDomainTopUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdGuardHomeDomainTopUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdGuardHomeDomainTopDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdGuardHomeDomainTop mutation op: %q", m.Op())
 	}
 }
 
@@ -2742,15 +3404,17 @@ func (c *SmartDnsDomainTopClient) mutate(ctx context.Context, m *SmartDnsDomainT
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
-		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
+		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
+		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
+		Ipv6Stream, MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
 		MonitorSystemConnNum, MonitorSystemOnTerminal, MonitorSystemRateStat,
 		SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
 		SmartDnsDomainTop []ent.Hook
 	}
 	inters struct {
-		Account, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat, Ipv6Stream,
-		MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
+		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
+		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
+		Ipv6Stream, MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
 		MonitorSystemConnNum, MonitorSystemOnTerminal, MonitorSystemRateStat,
 		SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
 		SmartDnsDomainTop []ent.Interceptor

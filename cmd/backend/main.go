@@ -174,6 +174,19 @@ func main() {
 		jobOptions...,
 	)
 
+	global.GvaGoCron.NewJob(
+		gocron.DurationJob(15*time.Minute),
+		gocron.NewTask(func() {
+			err := core.StartSyncAdGuardHomeOr15Minute(ctx)
+			if err != nil {
+				slog.ErrorContext(ctx, "执行错误",
+					slog.Any("err", err),
+				)
+			}
+		}),
+		jobOptions...,
+	)
+
 	// 等待中断信号进行优雅关闭
 	waitForShutdown()
 }

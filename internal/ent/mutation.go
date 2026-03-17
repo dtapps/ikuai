@@ -7,6 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -39,6 +43,10 @@ const (
 
 	// Node types.
 	TypeAccount                  = "Account"
+	TypeAdGuardHomeAccount       = "AdGuardHomeAccount"
+	TypeAdGuardHomeClientTop     = "AdGuardHomeClientTop"
+	TypeAdGuardHomeDnsQuery      = "AdGuardHomeDnsQuery"
+	TypeAdGuardHomeDomainTop     = "AdGuardHomeDomainTop"
 	TypeDnsDnsCache              = "DnsDnsCache"
 	TypeDnsDnsCacheTotal         = "DnsDnsCacheTotal"
 	TypeHomepageWanStat          = "HomepageWanStat"
@@ -1517,6 +1525,3151 @@ func (m *AccountMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Account edge %s", name)
+}
+
+// AdGuardHomeAccountMutation represents an operation that mutates the AdGuardHomeAccount nodes in the graph.
+type AdGuardHomeAccountMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uint64
+	name               *string
+	base_url           *string
+	username           *string
+	password           *string
+	is_online          *bool
+	remark             *string
+	clearedFields      map[string]struct{}
+	dns_queries        map[uint64]struct{}
+	removeddns_queries map[uint64]struct{}
+	cleareddns_queries bool
+	client_tops        map[uint64]struct{}
+	removedclient_tops map[uint64]struct{}
+	clearedclient_tops bool
+	domain_tops        map[uint64]struct{}
+	removeddomain_tops map[uint64]struct{}
+	cleareddomain_tops bool
+	done               bool
+	oldValue           func(context.Context) (*AdGuardHomeAccount, error)
+	predicates         []predicate.AdGuardHomeAccount
+}
+
+var _ ent.Mutation = (*AdGuardHomeAccountMutation)(nil)
+
+// adguardhomeaccountOption allows management of the mutation configuration using functional options.
+type adguardhomeaccountOption func(*AdGuardHomeAccountMutation)
+
+// newAdGuardHomeAccountMutation creates new mutation for the AdGuardHomeAccount entity.
+func newAdGuardHomeAccountMutation(c config, op Op, opts ...adguardhomeaccountOption) *AdGuardHomeAccountMutation {
+	m := &AdGuardHomeAccountMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAdGuardHomeAccount,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAdGuardHomeAccountID sets the ID field of the mutation.
+func withAdGuardHomeAccountID(id uint64) adguardhomeaccountOption {
+	return func(m *AdGuardHomeAccountMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AdGuardHomeAccount
+		)
+		m.oldValue = func(ctx context.Context) (*AdGuardHomeAccount, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AdGuardHomeAccount.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAdGuardHomeAccount sets the old AdGuardHomeAccount of the mutation.
+func withAdGuardHomeAccount(node *AdGuardHomeAccount) adguardhomeaccountOption {
+	return func(m *AdGuardHomeAccountMutation) {
+		m.oldValue = func(context.Context) (*AdGuardHomeAccount, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AdGuardHomeAccountMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AdGuardHomeAccountMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AdGuardHomeAccount entities.
+func (m *AdGuardHomeAccountMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AdGuardHomeAccountMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AdGuardHomeAccountMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AdGuardHomeAccount.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *AdGuardHomeAccountMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *AdGuardHomeAccountMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the AdGuardHomeAccount entity.
+// If the AdGuardHomeAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeAccountMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *AdGuardHomeAccountMutation) ResetName() {
+	m.name = nil
+}
+
+// SetBaseURL sets the "base_url" field.
+func (m *AdGuardHomeAccountMutation) SetBaseURL(s string) {
+	m.base_url = &s
+}
+
+// BaseURL returns the value of the "base_url" field in the mutation.
+func (m *AdGuardHomeAccountMutation) BaseURL() (r string, exists bool) {
+	v := m.base_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBaseURL returns the old "base_url" field's value of the AdGuardHomeAccount entity.
+// If the AdGuardHomeAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeAccountMutation) OldBaseURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBaseURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBaseURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBaseURL: %w", err)
+	}
+	return oldValue.BaseURL, nil
+}
+
+// ResetBaseURL resets all changes to the "base_url" field.
+func (m *AdGuardHomeAccountMutation) ResetBaseURL() {
+	m.base_url = nil
+}
+
+// SetUsername sets the "username" field.
+func (m *AdGuardHomeAccountMutation) SetUsername(s string) {
+	m.username = &s
+}
+
+// Username returns the value of the "username" field in the mutation.
+func (m *AdGuardHomeAccountMutation) Username() (r string, exists bool) {
+	v := m.username
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUsername returns the old "username" field's value of the AdGuardHomeAccount entity.
+// If the AdGuardHomeAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeAccountMutation) OldUsername(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUsername is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUsername requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsername: %w", err)
+	}
+	return oldValue.Username, nil
+}
+
+// ResetUsername resets all changes to the "username" field.
+func (m *AdGuardHomeAccountMutation) ResetUsername() {
+	m.username = nil
+}
+
+// SetPassword sets the "password" field.
+func (m *AdGuardHomeAccountMutation) SetPassword(s string) {
+	m.password = &s
+}
+
+// Password returns the value of the "password" field in the mutation.
+func (m *AdGuardHomeAccountMutation) Password() (r string, exists bool) {
+	v := m.password
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPassword returns the old "password" field's value of the AdGuardHomeAccount entity.
+// If the AdGuardHomeAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeAccountMutation) OldPassword(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPassword is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPassword requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPassword: %w", err)
+	}
+	return oldValue.Password, nil
+}
+
+// ResetPassword resets all changes to the "password" field.
+func (m *AdGuardHomeAccountMutation) ResetPassword() {
+	m.password = nil
+}
+
+// SetIsOnline sets the "is_online" field.
+func (m *AdGuardHomeAccountMutation) SetIsOnline(b bool) {
+	m.is_online = &b
+}
+
+// IsOnline returns the value of the "is_online" field in the mutation.
+func (m *AdGuardHomeAccountMutation) IsOnline() (r bool, exists bool) {
+	v := m.is_online
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOnline returns the old "is_online" field's value of the AdGuardHomeAccount entity.
+// If the AdGuardHomeAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeAccountMutation) OldIsOnline(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOnline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOnline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOnline: %w", err)
+	}
+	return oldValue.IsOnline, nil
+}
+
+// ResetIsOnline resets all changes to the "is_online" field.
+func (m *AdGuardHomeAccountMutation) ResetIsOnline() {
+	m.is_online = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *AdGuardHomeAccountMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *AdGuardHomeAccountMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the AdGuardHomeAccount entity.
+// If the AdGuardHomeAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeAccountMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ClearRemark clears the value of the "remark" field.
+func (m *AdGuardHomeAccountMutation) ClearRemark() {
+	m.remark = nil
+	m.clearedFields[adguardhomeaccount.FieldRemark] = struct{}{}
+}
+
+// RemarkCleared returns if the "remark" field was cleared in this mutation.
+func (m *AdGuardHomeAccountMutation) RemarkCleared() bool {
+	_, ok := m.clearedFields[adguardhomeaccount.FieldRemark]
+	return ok
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *AdGuardHomeAccountMutation) ResetRemark() {
+	m.remark = nil
+	delete(m.clearedFields, adguardhomeaccount.FieldRemark)
+}
+
+// AddDNSQueryIDs adds the "dns_queries" edge to the AdGuardHomeDnsQuery entity by ids.
+func (m *AdGuardHomeAccountMutation) AddDNSQueryIDs(ids ...uint64) {
+	if m.dns_queries == nil {
+		m.dns_queries = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.dns_queries[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDNSQueries clears the "dns_queries" edge to the AdGuardHomeDnsQuery entity.
+func (m *AdGuardHomeAccountMutation) ClearDNSQueries() {
+	m.cleareddns_queries = true
+}
+
+// DNSQueriesCleared reports if the "dns_queries" edge to the AdGuardHomeDnsQuery entity was cleared.
+func (m *AdGuardHomeAccountMutation) DNSQueriesCleared() bool {
+	return m.cleareddns_queries
+}
+
+// RemoveDNSQueryIDs removes the "dns_queries" edge to the AdGuardHomeDnsQuery entity by IDs.
+func (m *AdGuardHomeAccountMutation) RemoveDNSQueryIDs(ids ...uint64) {
+	if m.removeddns_queries == nil {
+		m.removeddns_queries = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.dns_queries, ids[i])
+		m.removeddns_queries[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDNSQueries returns the removed IDs of the "dns_queries" edge to the AdGuardHomeDnsQuery entity.
+func (m *AdGuardHomeAccountMutation) RemovedDNSQueriesIDs() (ids []uint64) {
+	for id := range m.removeddns_queries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DNSQueriesIDs returns the "dns_queries" edge IDs in the mutation.
+func (m *AdGuardHomeAccountMutation) DNSQueriesIDs() (ids []uint64) {
+	for id := range m.dns_queries {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDNSQueries resets all changes to the "dns_queries" edge.
+func (m *AdGuardHomeAccountMutation) ResetDNSQueries() {
+	m.dns_queries = nil
+	m.cleareddns_queries = false
+	m.removeddns_queries = nil
+}
+
+// AddClientTopIDs adds the "client_tops" edge to the AdGuardHomeClientTop entity by ids.
+func (m *AdGuardHomeAccountMutation) AddClientTopIDs(ids ...uint64) {
+	if m.client_tops == nil {
+		m.client_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.client_tops[ids[i]] = struct{}{}
+	}
+}
+
+// ClearClientTops clears the "client_tops" edge to the AdGuardHomeClientTop entity.
+func (m *AdGuardHomeAccountMutation) ClearClientTops() {
+	m.clearedclient_tops = true
+}
+
+// ClientTopsCleared reports if the "client_tops" edge to the AdGuardHomeClientTop entity was cleared.
+func (m *AdGuardHomeAccountMutation) ClientTopsCleared() bool {
+	return m.clearedclient_tops
+}
+
+// RemoveClientTopIDs removes the "client_tops" edge to the AdGuardHomeClientTop entity by IDs.
+func (m *AdGuardHomeAccountMutation) RemoveClientTopIDs(ids ...uint64) {
+	if m.removedclient_tops == nil {
+		m.removedclient_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.client_tops, ids[i])
+		m.removedclient_tops[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedClientTops returns the removed IDs of the "client_tops" edge to the AdGuardHomeClientTop entity.
+func (m *AdGuardHomeAccountMutation) RemovedClientTopsIDs() (ids []uint64) {
+	for id := range m.removedclient_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ClientTopsIDs returns the "client_tops" edge IDs in the mutation.
+func (m *AdGuardHomeAccountMutation) ClientTopsIDs() (ids []uint64) {
+	for id := range m.client_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetClientTops resets all changes to the "client_tops" edge.
+func (m *AdGuardHomeAccountMutation) ResetClientTops() {
+	m.client_tops = nil
+	m.clearedclient_tops = false
+	m.removedclient_tops = nil
+}
+
+// AddDomainTopIDs adds the "domain_tops" edge to the AdGuardHomeDomainTop entity by ids.
+func (m *AdGuardHomeAccountMutation) AddDomainTopIDs(ids ...uint64) {
+	if m.domain_tops == nil {
+		m.domain_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.domain_tops[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDomainTops clears the "domain_tops" edge to the AdGuardHomeDomainTop entity.
+func (m *AdGuardHomeAccountMutation) ClearDomainTops() {
+	m.cleareddomain_tops = true
+}
+
+// DomainTopsCleared reports if the "domain_tops" edge to the AdGuardHomeDomainTop entity was cleared.
+func (m *AdGuardHomeAccountMutation) DomainTopsCleared() bool {
+	return m.cleareddomain_tops
+}
+
+// RemoveDomainTopIDs removes the "domain_tops" edge to the AdGuardHomeDomainTop entity by IDs.
+func (m *AdGuardHomeAccountMutation) RemoveDomainTopIDs(ids ...uint64) {
+	if m.removeddomain_tops == nil {
+		m.removeddomain_tops = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.domain_tops, ids[i])
+		m.removeddomain_tops[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDomainTops returns the removed IDs of the "domain_tops" edge to the AdGuardHomeDomainTop entity.
+func (m *AdGuardHomeAccountMutation) RemovedDomainTopsIDs() (ids []uint64) {
+	for id := range m.removeddomain_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DomainTopsIDs returns the "domain_tops" edge IDs in the mutation.
+func (m *AdGuardHomeAccountMutation) DomainTopsIDs() (ids []uint64) {
+	for id := range m.domain_tops {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDomainTops resets all changes to the "domain_tops" edge.
+func (m *AdGuardHomeAccountMutation) ResetDomainTops() {
+	m.domain_tops = nil
+	m.cleareddomain_tops = false
+	m.removeddomain_tops = nil
+}
+
+// Where appends a list predicates to the AdGuardHomeAccountMutation builder.
+func (m *AdGuardHomeAccountMutation) Where(ps ...predicate.AdGuardHomeAccount) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AdGuardHomeAccountMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AdGuardHomeAccountMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AdGuardHomeAccount, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AdGuardHomeAccountMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AdGuardHomeAccountMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AdGuardHomeAccount).
+func (m *AdGuardHomeAccountMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AdGuardHomeAccountMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.name != nil {
+		fields = append(fields, adguardhomeaccount.FieldName)
+	}
+	if m.base_url != nil {
+		fields = append(fields, adguardhomeaccount.FieldBaseURL)
+	}
+	if m.username != nil {
+		fields = append(fields, adguardhomeaccount.FieldUsername)
+	}
+	if m.password != nil {
+		fields = append(fields, adguardhomeaccount.FieldPassword)
+	}
+	if m.is_online != nil {
+		fields = append(fields, adguardhomeaccount.FieldIsOnline)
+	}
+	if m.remark != nil {
+		fields = append(fields, adguardhomeaccount.FieldRemark)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AdGuardHomeAccountMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomeaccount.FieldName:
+		return m.Name()
+	case adguardhomeaccount.FieldBaseURL:
+		return m.BaseURL()
+	case adguardhomeaccount.FieldUsername:
+		return m.Username()
+	case adguardhomeaccount.FieldPassword:
+		return m.Password()
+	case adguardhomeaccount.FieldIsOnline:
+		return m.IsOnline()
+	case adguardhomeaccount.FieldRemark:
+		return m.Remark()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AdGuardHomeAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case adguardhomeaccount.FieldName:
+		return m.OldName(ctx)
+	case adguardhomeaccount.FieldBaseURL:
+		return m.OldBaseURL(ctx)
+	case adguardhomeaccount.FieldUsername:
+		return m.OldUsername(ctx)
+	case adguardhomeaccount.FieldPassword:
+		return m.OldPassword(ctx)
+	case adguardhomeaccount.FieldIsOnline:
+		return m.OldIsOnline(ctx)
+	case adguardhomeaccount.FieldRemark:
+		return m.OldRemark(ctx)
+	}
+	return nil, fmt.Errorf("unknown AdGuardHomeAccount field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeAccountMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomeaccount.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case adguardhomeaccount.FieldBaseURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBaseURL(v)
+		return nil
+	case adguardhomeaccount.FieldUsername:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUsername(v)
+		return nil
+	case adguardhomeaccount.FieldPassword:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPassword(v)
+		return nil
+	case adguardhomeaccount.FieldIsOnline:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOnline(v)
+		return nil
+	case adguardhomeaccount.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeAccount field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AdGuardHomeAccountMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AdGuardHomeAccountMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeAccountMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AdGuardHomeAccount numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AdGuardHomeAccountMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(adguardhomeaccount.FieldRemark) {
+		fields = append(fields, adguardhomeaccount.FieldRemark)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AdGuardHomeAccountMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AdGuardHomeAccountMutation) ClearField(name string) error {
+	switch name {
+	case adguardhomeaccount.FieldRemark:
+		m.ClearRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeAccount nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AdGuardHomeAccountMutation) ResetField(name string) error {
+	switch name {
+	case adguardhomeaccount.FieldName:
+		m.ResetName()
+		return nil
+	case adguardhomeaccount.FieldBaseURL:
+		m.ResetBaseURL()
+		return nil
+	case adguardhomeaccount.FieldUsername:
+		m.ResetUsername()
+		return nil
+	case adguardhomeaccount.FieldPassword:
+		m.ResetPassword()
+		return nil
+	case adguardhomeaccount.FieldIsOnline:
+		m.ResetIsOnline()
+		return nil
+	case adguardhomeaccount.FieldRemark:
+		m.ResetRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeAccount field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AdGuardHomeAccountMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.dns_queries != nil {
+		edges = append(edges, adguardhomeaccount.EdgeDNSQueries)
+	}
+	if m.client_tops != nil {
+		edges = append(edges, adguardhomeaccount.EdgeClientTops)
+	}
+	if m.domain_tops != nil {
+		edges = append(edges, adguardhomeaccount.EdgeDomainTops)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AdGuardHomeAccountMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case adguardhomeaccount.EdgeDNSQueries:
+		ids := make([]ent.Value, 0, len(m.dns_queries))
+		for id := range m.dns_queries {
+			ids = append(ids, id)
+		}
+		return ids
+	case adguardhomeaccount.EdgeClientTops:
+		ids := make([]ent.Value, 0, len(m.client_tops))
+		for id := range m.client_tops {
+			ids = append(ids, id)
+		}
+		return ids
+	case adguardhomeaccount.EdgeDomainTops:
+		ids := make([]ent.Value, 0, len(m.domain_tops))
+		for id := range m.domain_tops {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AdGuardHomeAccountMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.removeddns_queries != nil {
+		edges = append(edges, adguardhomeaccount.EdgeDNSQueries)
+	}
+	if m.removedclient_tops != nil {
+		edges = append(edges, adguardhomeaccount.EdgeClientTops)
+	}
+	if m.removeddomain_tops != nil {
+		edges = append(edges, adguardhomeaccount.EdgeDomainTops)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AdGuardHomeAccountMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case adguardhomeaccount.EdgeDNSQueries:
+		ids := make([]ent.Value, 0, len(m.removeddns_queries))
+		for id := range m.removeddns_queries {
+			ids = append(ids, id)
+		}
+		return ids
+	case adguardhomeaccount.EdgeClientTops:
+		ids := make([]ent.Value, 0, len(m.removedclient_tops))
+		for id := range m.removedclient_tops {
+			ids = append(ids, id)
+		}
+		return ids
+	case adguardhomeaccount.EdgeDomainTops:
+		ids := make([]ent.Value, 0, len(m.removeddomain_tops))
+		for id := range m.removeddomain_tops {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AdGuardHomeAccountMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.cleareddns_queries {
+		edges = append(edges, adguardhomeaccount.EdgeDNSQueries)
+	}
+	if m.clearedclient_tops {
+		edges = append(edges, adguardhomeaccount.EdgeClientTops)
+	}
+	if m.cleareddomain_tops {
+		edges = append(edges, adguardhomeaccount.EdgeDomainTops)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AdGuardHomeAccountMutation) EdgeCleared(name string) bool {
+	switch name {
+	case adguardhomeaccount.EdgeDNSQueries:
+		return m.cleareddns_queries
+	case adguardhomeaccount.EdgeClientTops:
+		return m.clearedclient_tops
+	case adguardhomeaccount.EdgeDomainTops:
+		return m.cleareddomain_tops
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AdGuardHomeAccountMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown AdGuardHomeAccount unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AdGuardHomeAccountMutation) ResetEdge(name string) error {
+	switch name {
+	case adguardhomeaccount.EdgeDNSQueries:
+		m.ResetDNSQueries()
+		return nil
+	case adguardhomeaccount.EdgeClientTops:
+		m.ResetClientTops()
+		return nil
+	case adguardhomeaccount.EdgeDomainTops:
+		m.ResetDomainTops()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeAccount edge %s", name)
+}
+
+// AdGuardHomeClientTopMutation represents an operation that mutates the AdGuardHomeClientTop nodes in the graph.
+type AdGuardHomeClientTopMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uint64
+	created_at         *time.Time
+	updated_at         *time.Time
+	client_ip          *string
+	count              *int64
+	addcount           *int64
+	count_api_value    *int64
+	addcount_api_value *int64
+	clearedFields      map[string]struct{}
+	account            *uint64
+	clearedaccount     bool
+	done               bool
+	oldValue           func(context.Context) (*AdGuardHomeClientTop, error)
+	predicates         []predicate.AdGuardHomeClientTop
+}
+
+var _ ent.Mutation = (*AdGuardHomeClientTopMutation)(nil)
+
+// adguardhomeclienttopOption allows management of the mutation configuration using functional options.
+type adguardhomeclienttopOption func(*AdGuardHomeClientTopMutation)
+
+// newAdGuardHomeClientTopMutation creates new mutation for the AdGuardHomeClientTop entity.
+func newAdGuardHomeClientTopMutation(c config, op Op, opts ...adguardhomeclienttopOption) *AdGuardHomeClientTopMutation {
+	m := &AdGuardHomeClientTopMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAdGuardHomeClientTop,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAdGuardHomeClientTopID sets the ID field of the mutation.
+func withAdGuardHomeClientTopID(id uint64) adguardhomeclienttopOption {
+	return func(m *AdGuardHomeClientTopMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AdGuardHomeClientTop
+		)
+		m.oldValue = func(ctx context.Context) (*AdGuardHomeClientTop, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AdGuardHomeClientTop.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAdGuardHomeClientTop sets the old AdGuardHomeClientTop of the mutation.
+func withAdGuardHomeClientTop(node *AdGuardHomeClientTop) adguardhomeclienttopOption {
+	return func(m *AdGuardHomeClientTopMutation) {
+		m.oldValue = func(context.Context) (*AdGuardHomeClientTop, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AdGuardHomeClientTopMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AdGuardHomeClientTopMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AdGuardHomeClientTop entities.
+func (m *AdGuardHomeClientTopMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AdGuardHomeClientTopMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AdGuardHomeClientTopMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AdGuardHomeClientTop.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AdGuardHomeClientTopMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AdGuardHomeClientTop entity.
+// If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeClientTopMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AdGuardHomeClientTopMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AdGuardHomeClientTopMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AdGuardHomeClientTop entity.
+// If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeClientTopMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AdGuardHomeClientTopMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AdGuardHomeClientTopMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AdGuardHomeClientTop entity.
+// If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeClientTopMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AdGuardHomeClientTopMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetClientIP sets the "client_ip" field.
+func (m *AdGuardHomeClientTopMutation) SetClientIP(s string) {
+	m.client_ip = &s
+}
+
+// ClientIP returns the value of the "client_ip" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) ClientIP() (r string, exists bool) {
+	v := m.client_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientIP returns the old "client_ip" field's value of the AdGuardHomeClientTop entity.
+// If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeClientTopMutation) OldClientIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientIP: %w", err)
+	}
+	return oldValue.ClientIP, nil
+}
+
+// ResetClientIP resets all changes to the "client_ip" field.
+func (m *AdGuardHomeClientTopMutation) ResetClientIP() {
+	m.client_ip = nil
+}
+
+// SetCount sets the "count" field.
+func (m *AdGuardHomeClientTopMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) Count() (r int64, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the AdGuardHomeClientTop entity.
+// If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeClientTopMutation) OldCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *AdGuardHomeClientTopMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *AdGuardHomeClientTopMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *AdGuardHomeClientTopMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// SetCountAPIValue sets the "count_api_value" field.
+func (m *AdGuardHomeClientTopMutation) SetCountAPIValue(i int64) {
+	m.count_api_value = &i
+	m.addcount_api_value = nil
+}
+
+// CountAPIValue returns the value of the "count_api_value" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) CountAPIValue() (r int64, exists bool) {
+	v := m.count_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCountAPIValue returns the old "count_api_value" field's value of the AdGuardHomeClientTop entity.
+// If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeClientTopMutation) OldCountAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCountAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCountAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCountAPIValue: %w", err)
+	}
+	return oldValue.CountAPIValue, nil
+}
+
+// AddCountAPIValue adds i to the "count_api_value" field.
+func (m *AdGuardHomeClientTopMutation) AddCountAPIValue(i int64) {
+	if m.addcount_api_value != nil {
+		*m.addcount_api_value += i
+	} else {
+		m.addcount_api_value = &i
+	}
+}
+
+// AddedCountAPIValue returns the value that was added to the "count_api_value" field in this mutation.
+func (m *AdGuardHomeClientTopMutation) AddedCountAPIValue() (r int64, exists bool) {
+	v := m.addcount_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCountAPIValue resets all changes to the "count_api_value" field.
+func (m *AdGuardHomeClientTopMutation) ResetCountAPIValue() {
+	m.count_api_value = nil
+	m.addcount_api_value = nil
+}
+
+// ClearAccount clears the "account" edge to the AdGuardHomeAccount entity.
+func (m *AdGuardHomeClientTopMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[adguardhomeclienttop.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the AdGuardHomeAccount entity was cleared.
+func (m *AdGuardHomeClientTopMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *AdGuardHomeClientTopMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *AdGuardHomeClientTopMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the AdGuardHomeClientTopMutation builder.
+func (m *AdGuardHomeClientTopMutation) Where(ps ...predicate.AdGuardHomeClientTop) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AdGuardHomeClientTopMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AdGuardHomeClientTopMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AdGuardHomeClientTop, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AdGuardHomeClientTopMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AdGuardHomeClientTopMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AdGuardHomeClientTop).
+func (m *AdGuardHomeClientTopMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AdGuardHomeClientTopMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, adguardhomeclienttop.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, adguardhomeclienttop.FieldAccountID)
+	}
+	if m.client_ip != nil {
+		fields = append(fields, adguardhomeclienttop.FieldClientIP)
+	}
+	if m.count != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCount)
+	}
+	if m.count_api_value != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCountAPIValue)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AdGuardHomeClientTopMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomeclienttop.FieldCreatedAt:
+		return m.CreatedAt()
+	case adguardhomeclienttop.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case adguardhomeclienttop.FieldAccountID:
+		return m.AccountID()
+	case adguardhomeclienttop.FieldClientIP:
+		return m.ClientIP()
+	case adguardhomeclienttop.FieldCount:
+		return m.Count()
+	case adguardhomeclienttop.FieldCountAPIValue:
+		return m.CountAPIValue()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AdGuardHomeClientTopMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case adguardhomeclienttop.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case adguardhomeclienttop.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case adguardhomeclienttop.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case adguardhomeclienttop.FieldClientIP:
+		return m.OldClientIP(ctx)
+	case adguardhomeclienttop.FieldCount:
+		return m.OldCount(ctx)
+	case adguardhomeclienttop.FieldCountAPIValue:
+		return m.OldCountAPIValue(ctx)
+	}
+	return nil, fmt.Errorf("unknown AdGuardHomeClientTop field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeClientTopMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomeclienttop.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case adguardhomeclienttop.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case adguardhomeclienttop.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case adguardhomeclienttop.FieldClientIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientIP(v)
+		return nil
+	case adguardhomeclienttop.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	case adguardhomeclienttop.FieldCountAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCountAPIValue(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeClientTop field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AdGuardHomeClientTopMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCount)
+	}
+	if m.addcount_api_value != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCountAPIValue)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AdGuardHomeClientTopMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomeclienttop.FieldCount:
+		return m.AddedCount()
+	case adguardhomeclienttop.FieldCountAPIValue:
+		return m.AddedCountAPIValue()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeClientTopMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomeclienttop.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	case adguardhomeclienttop.FieldCountAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCountAPIValue(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeClientTop numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AdGuardHomeClientTopMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AdGuardHomeClientTopMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AdGuardHomeClientTopMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AdGuardHomeClientTop nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AdGuardHomeClientTopMutation) ResetField(name string) error {
+	switch name {
+	case adguardhomeclienttop.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case adguardhomeclienttop.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case adguardhomeclienttop.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case adguardhomeclienttop.FieldClientIP:
+		m.ResetClientIP()
+		return nil
+	case adguardhomeclienttop.FieldCount:
+		m.ResetCount()
+		return nil
+	case adguardhomeclienttop.FieldCountAPIValue:
+		m.ResetCountAPIValue()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeClientTop field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AdGuardHomeClientTopMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, adguardhomeclienttop.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AdGuardHomeClientTopMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case adguardhomeclienttop.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AdGuardHomeClientTopMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AdGuardHomeClientTopMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AdGuardHomeClientTopMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, adguardhomeclienttop.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AdGuardHomeClientTopMutation) EdgeCleared(name string) bool {
+	switch name {
+	case adguardhomeclienttop.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AdGuardHomeClientTopMutation) ClearEdge(name string) error {
+	switch name {
+	case adguardhomeclienttop.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeClientTop unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AdGuardHomeClientTopMutation) ResetEdge(name string) error {
+	switch name {
+	case adguardhomeclienttop.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeClientTop edge %s", name)
+}
+
+// AdGuardHomeDnsQueryMutation represents an operation that mutates the AdGuardHomeDnsQuery nodes in the graph.
+type AdGuardHomeDnsQueryMutation struct {
+	config
+	op                   Op
+	typ                  string
+	id                   *uint64
+	created_at           *time.Time
+	updated_at           *time.Time
+	date                 *time.Time
+	count                *int64
+	addcount             *int64
+	count_api_value      *int64
+	addcount_api_value   *int64
+	count_daily_delta    *int64
+	addcount_daily_delta *int64
+	clearedFields        map[string]struct{}
+	account              *uint64
+	clearedaccount       bool
+	done                 bool
+	oldValue             func(context.Context) (*AdGuardHomeDnsQuery, error)
+	predicates           []predicate.AdGuardHomeDnsQuery
+}
+
+var _ ent.Mutation = (*AdGuardHomeDnsQueryMutation)(nil)
+
+// adguardhomednsqueryOption allows management of the mutation configuration using functional options.
+type adguardhomednsqueryOption func(*AdGuardHomeDnsQueryMutation)
+
+// newAdGuardHomeDnsQueryMutation creates new mutation for the AdGuardHomeDnsQuery entity.
+func newAdGuardHomeDnsQueryMutation(c config, op Op, opts ...adguardhomednsqueryOption) *AdGuardHomeDnsQueryMutation {
+	m := &AdGuardHomeDnsQueryMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAdGuardHomeDnsQuery,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAdGuardHomeDnsQueryID sets the ID field of the mutation.
+func withAdGuardHomeDnsQueryID(id uint64) adguardhomednsqueryOption {
+	return func(m *AdGuardHomeDnsQueryMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AdGuardHomeDnsQuery
+		)
+		m.oldValue = func(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AdGuardHomeDnsQuery.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAdGuardHomeDnsQuery sets the old AdGuardHomeDnsQuery of the mutation.
+func withAdGuardHomeDnsQuery(node *AdGuardHomeDnsQuery) adguardhomednsqueryOption {
+	return func(m *AdGuardHomeDnsQueryMutation) {
+		m.oldValue = func(context.Context) (*AdGuardHomeDnsQuery, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AdGuardHomeDnsQueryMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AdGuardHomeDnsQueryMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AdGuardHomeDnsQuery entities.
+func (m *AdGuardHomeDnsQueryMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AdGuardHomeDnsQueryMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AdGuardHomeDnsQueryMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AdGuardHomeDnsQuery.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AdGuardHomeDnsQueryMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AdGuardHomeDnsQueryMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AdGuardHomeDnsQueryMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDate sets the "date" field.
+func (m *AdGuardHomeDnsQueryMutation) SetDate(t time.Time) {
+	m.date = &t
+}
+
+// Date returns the value of the "date" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) Date() (r time.Time, exists bool) {
+	v := m.date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDate returns the old "date" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
+	}
+	return oldValue.Date, nil
+}
+
+// ResetDate resets all changes to the "date" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetDate() {
+	m.date = nil
+}
+
+// SetCount sets the "count" field.
+func (m *AdGuardHomeDnsQueryMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) Count() (r int64, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *AdGuardHomeDnsQueryMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// SetCountAPIValue sets the "count_api_value" field.
+func (m *AdGuardHomeDnsQueryMutation) SetCountAPIValue(i int64) {
+	m.count_api_value = &i
+	m.addcount_api_value = nil
+}
+
+// CountAPIValue returns the value of the "count_api_value" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) CountAPIValue() (r int64, exists bool) {
+	v := m.count_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCountAPIValue returns the old "count_api_value" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldCountAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCountAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCountAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCountAPIValue: %w", err)
+	}
+	return oldValue.CountAPIValue, nil
+}
+
+// AddCountAPIValue adds i to the "count_api_value" field.
+func (m *AdGuardHomeDnsQueryMutation) AddCountAPIValue(i int64) {
+	if m.addcount_api_value != nil {
+		*m.addcount_api_value += i
+	} else {
+		m.addcount_api_value = &i
+	}
+}
+
+// AddedCountAPIValue returns the value that was added to the "count_api_value" field in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedCountAPIValue() (r int64, exists bool) {
+	v := m.addcount_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCountAPIValue resets all changes to the "count_api_value" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetCountAPIValue() {
+	m.count_api_value = nil
+	m.addcount_api_value = nil
+}
+
+// SetCountDailyDelta sets the "count_daily_delta" field.
+func (m *AdGuardHomeDnsQueryMutation) SetCountDailyDelta(i int64) {
+	m.count_daily_delta = &i
+	m.addcount_daily_delta = nil
+}
+
+// CountDailyDelta returns the value of the "count_daily_delta" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) CountDailyDelta() (r int64, exists bool) {
+	v := m.count_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCountDailyDelta returns the old "count_daily_delta" field's value of the AdGuardHomeDnsQuery entity.
+// If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDnsQueryMutation) OldCountDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCountDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCountDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCountDailyDelta: %w", err)
+	}
+	return oldValue.CountDailyDelta, nil
+}
+
+// AddCountDailyDelta adds i to the "count_daily_delta" field.
+func (m *AdGuardHomeDnsQueryMutation) AddCountDailyDelta(i int64) {
+	if m.addcount_daily_delta != nil {
+		*m.addcount_daily_delta += i
+	} else {
+		m.addcount_daily_delta = &i
+	}
+}
+
+// AddedCountDailyDelta returns the value that was added to the "count_daily_delta" field in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedCountDailyDelta() (r int64, exists bool) {
+	v := m.addcount_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCountDailyDelta resets all changes to the "count_daily_delta" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetCountDailyDelta() {
+	m.count_daily_delta = nil
+	m.addcount_daily_delta = nil
+}
+
+// ClearAccount clears the "account" edge to the AdGuardHomeAccount entity.
+func (m *AdGuardHomeDnsQueryMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[adguardhomednsquery.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the AdGuardHomeAccount entity was cleared.
+func (m *AdGuardHomeDnsQueryMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *AdGuardHomeDnsQueryMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *AdGuardHomeDnsQueryMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the AdGuardHomeDnsQueryMutation builder.
+func (m *AdGuardHomeDnsQueryMutation) Where(ps ...predicate.AdGuardHomeDnsQuery) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AdGuardHomeDnsQueryMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AdGuardHomeDnsQueryMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AdGuardHomeDnsQuery, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AdGuardHomeDnsQueryMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AdGuardHomeDnsQueryMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AdGuardHomeDnsQuery).
+func (m *AdGuardHomeDnsQueryMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AdGuardHomeDnsQueryMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, adguardhomednsquery.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, adguardhomednsquery.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, adguardhomednsquery.FieldAccountID)
+	}
+	if m.date != nil {
+		fields = append(fields, adguardhomednsquery.FieldDate)
+	}
+	if m.count != nil {
+		fields = append(fields, adguardhomednsquery.FieldCount)
+	}
+	if m.count_api_value != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountAPIValue)
+	}
+	if m.count_daily_delta != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountDailyDelta)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AdGuardHomeDnsQueryMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomednsquery.FieldCreatedAt:
+		return m.CreatedAt()
+	case adguardhomednsquery.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case adguardhomednsquery.FieldAccountID:
+		return m.AccountID()
+	case adguardhomednsquery.FieldDate:
+		return m.Date()
+	case adguardhomednsquery.FieldCount:
+		return m.Count()
+	case adguardhomednsquery.FieldCountAPIValue:
+		return m.CountAPIValue()
+	case adguardhomednsquery.FieldCountDailyDelta:
+		return m.CountDailyDelta()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AdGuardHomeDnsQueryMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case adguardhomednsquery.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case adguardhomednsquery.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case adguardhomednsquery.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case adguardhomednsquery.FieldDate:
+		return m.OldDate(ctx)
+	case adguardhomednsquery.FieldCount:
+		return m.OldCount(ctx)
+	case adguardhomednsquery.FieldCountAPIValue:
+		return m.OldCountAPIValue(ctx)
+	case adguardhomednsquery.FieldCountDailyDelta:
+		return m.OldCountDailyDelta(ctx)
+	}
+	return nil, fmt.Errorf("unknown AdGuardHomeDnsQuery field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeDnsQueryMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomednsquery.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case adguardhomednsquery.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case adguardhomednsquery.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case adguardhomednsquery.FieldDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
+		return nil
+	case adguardhomednsquery.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	case adguardhomednsquery.FieldCountAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCountAPIValue(v)
+		return nil
+	case adguardhomednsquery.FieldCountDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCountDailyDelta(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDnsQuery field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, adguardhomednsquery.FieldCount)
+	}
+	if m.addcount_api_value != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountAPIValue)
+	}
+	if m.addcount_daily_delta != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountDailyDelta)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AdGuardHomeDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomednsquery.FieldCount:
+		return m.AddedCount()
+	case adguardhomednsquery.FieldCountAPIValue:
+		return m.AddedCountAPIValue()
+	case adguardhomednsquery.FieldCountDailyDelta:
+		return m.AddedCountDailyDelta()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeDnsQueryMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomednsquery.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	case adguardhomednsquery.FieldCountAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCountAPIValue(v)
+		return nil
+	case adguardhomednsquery.FieldCountDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCountDailyDelta(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDnsQuery numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AdGuardHomeDnsQueryMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AdGuardHomeDnsQueryMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AdGuardHomeDnsQuery nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AdGuardHomeDnsQueryMutation) ResetField(name string) error {
+	switch name {
+	case adguardhomednsquery.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case adguardhomednsquery.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case adguardhomednsquery.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case adguardhomednsquery.FieldDate:
+		m.ResetDate()
+		return nil
+	case adguardhomednsquery.FieldCount:
+		m.ResetCount()
+		return nil
+	case adguardhomednsquery.FieldCountAPIValue:
+		m.ResetCountAPIValue()
+		return nil
+	case adguardhomednsquery.FieldCountDailyDelta:
+		m.ResetCountDailyDelta()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDnsQuery field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, adguardhomednsquery.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case adguardhomednsquery.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, adguardhomednsquery.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) EdgeCleared(name string) bool {
+	switch name {
+	case adguardhomednsquery.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AdGuardHomeDnsQueryMutation) ClearEdge(name string) error {
+	switch name {
+	case adguardhomednsquery.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDnsQuery unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AdGuardHomeDnsQueryMutation) ResetEdge(name string) error {
+	switch name {
+	case adguardhomednsquery.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDnsQuery edge %s", name)
+}
+
+// AdGuardHomeDomainTopMutation represents an operation that mutates the AdGuardHomeDomainTop nodes in the graph.
+type AdGuardHomeDomainTopMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *uint64
+	created_at         *time.Time
+	updated_at         *time.Time
+	domain             *string
+	count              *int64
+	addcount           *int64
+	count_api_value    *int64
+	addcount_api_value *int64
+	clearedFields      map[string]struct{}
+	account            *uint64
+	clearedaccount     bool
+	done               bool
+	oldValue           func(context.Context) (*AdGuardHomeDomainTop, error)
+	predicates         []predicate.AdGuardHomeDomainTop
+}
+
+var _ ent.Mutation = (*AdGuardHomeDomainTopMutation)(nil)
+
+// adguardhomedomaintopOption allows management of the mutation configuration using functional options.
+type adguardhomedomaintopOption func(*AdGuardHomeDomainTopMutation)
+
+// newAdGuardHomeDomainTopMutation creates new mutation for the AdGuardHomeDomainTop entity.
+func newAdGuardHomeDomainTopMutation(c config, op Op, opts ...adguardhomedomaintopOption) *AdGuardHomeDomainTopMutation {
+	m := &AdGuardHomeDomainTopMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAdGuardHomeDomainTop,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAdGuardHomeDomainTopID sets the ID field of the mutation.
+func withAdGuardHomeDomainTopID(id uint64) adguardhomedomaintopOption {
+	return func(m *AdGuardHomeDomainTopMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AdGuardHomeDomainTop
+		)
+		m.oldValue = func(ctx context.Context) (*AdGuardHomeDomainTop, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AdGuardHomeDomainTop.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAdGuardHomeDomainTop sets the old AdGuardHomeDomainTop of the mutation.
+func withAdGuardHomeDomainTop(node *AdGuardHomeDomainTop) adguardhomedomaintopOption {
+	return func(m *AdGuardHomeDomainTopMutation) {
+		m.oldValue = func(context.Context) (*AdGuardHomeDomainTop, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AdGuardHomeDomainTopMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AdGuardHomeDomainTopMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AdGuardHomeDomainTop entities.
+func (m *AdGuardHomeDomainTopMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AdGuardHomeDomainTopMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AdGuardHomeDomainTopMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AdGuardHomeDomainTop.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *AdGuardHomeDomainTopMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AdGuardHomeDomainTop entity.
+// If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDomainTopMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *AdGuardHomeDomainTopMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *AdGuardHomeDomainTopMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AdGuardHomeDomainTop entity.
+// If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDomainTopMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *AdGuardHomeDomainTopMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AdGuardHomeDomainTopMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AdGuardHomeDomainTop entity.
+// If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDomainTopMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AdGuardHomeDomainTopMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDomain sets the "domain" field.
+func (m *AdGuardHomeDomainTopMutation) SetDomain(s string) {
+	m.domain = &s
+}
+
+// Domain returns the value of the "domain" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) Domain() (r string, exists bool) {
+	v := m.domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomain returns the old "domain" field's value of the AdGuardHomeDomainTop entity.
+// If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDomainTopMutation) OldDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomain: %w", err)
+	}
+	return oldValue.Domain, nil
+}
+
+// ResetDomain resets all changes to the "domain" field.
+func (m *AdGuardHomeDomainTopMutation) ResetDomain() {
+	m.domain = nil
+}
+
+// SetCount sets the "count" field.
+func (m *AdGuardHomeDomainTopMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) Count() (r int64, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the AdGuardHomeDomainTop entity.
+// If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDomainTopMutation) OldCount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *AdGuardHomeDomainTopMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *AdGuardHomeDomainTopMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *AdGuardHomeDomainTopMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// SetCountAPIValue sets the "count_api_value" field.
+func (m *AdGuardHomeDomainTopMutation) SetCountAPIValue(i int64) {
+	m.count_api_value = &i
+	m.addcount_api_value = nil
+}
+
+// CountAPIValue returns the value of the "count_api_value" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) CountAPIValue() (r int64, exists bool) {
+	v := m.count_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCountAPIValue returns the old "count_api_value" field's value of the AdGuardHomeDomainTop entity.
+// If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdGuardHomeDomainTopMutation) OldCountAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCountAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCountAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCountAPIValue: %w", err)
+	}
+	return oldValue.CountAPIValue, nil
+}
+
+// AddCountAPIValue adds i to the "count_api_value" field.
+func (m *AdGuardHomeDomainTopMutation) AddCountAPIValue(i int64) {
+	if m.addcount_api_value != nil {
+		*m.addcount_api_value += i
+	} else {
+		m.addcount_api_value = &i
+	}
+}
+
+// AddedCountAPIValue returns the value that was added to the "count_api_value" field in this mutation.
+func (m *AdGuardHomeDomainTopMutation) AddedCountAPIValue() (r int64, exists bool) {
+	v := m.addcount_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCountAPIValue resets all changes to the "count_api_value" field.
+func (m *AdGuardHomeDomainTopMutation) ResetCountAPIValue() {
+	m.count_api_value = nil
+	m.addcount_api_value = nil
+}
+
+// ClearAccount clears the "account" edge to the AdGuardHomeAccount entity.
+func (m *AdGuardHomeDomainTopMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[adguardhomedomaintop.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the AdGuardHomeAccount entity was cleared.
+func (m *AdGuardHomeDomainTopMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *AdGuardHomeDomainTopMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *AdGuardHomeDomainTopMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the AdGuardHomeDomainTopMutation builder.
+func (m *AdGuardHomeDomainTopMutation) Where(ps ...predicate.AdGuardHomeDomainTop) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AdGuardHomeDomainTopMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AdGuardHomeDomainTopMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AdGuardHomeDomainTop, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AdGuardHomeDomainTopMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AdGuardHomeDomainTopMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AdGuardHomeDomainTop).
+func (m *AdGuardHomeDomainTopMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AdGuardHomeDomainTopMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.created_at != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, adguardhomedomaintop.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, adguardhomedomaintop.FieldAccountID)
+	}
+	if m.domain != nil {
+		fields = append(fields, adguardhomedomaintop.FieldDomain)
+	}
+	if m.count != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCount)
+	}
+	if m.count_api_value != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCountAPIValue)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AdGuardHomeDomainTopMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomedomaintop.FieldCreatedAt:
+		return m.CreatedAt()
+	case adguardhomedomaintop.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case adguardhomedomaintop.FieldAccountID:
+		return m.AccountID()
+	case adguardhomedomaintop.FieldDomain:
+		return m.Domain()
+	case adguardhomedomaintop.FieldCount:
+		return m.Count()
+	case adguardhomedomaintop.FieldCountAPIValue:
+		return m.CountAPIValue()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AdGuardHomeDomainTopMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case adguardhomedomaintop.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case adguardhomedomaintop.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case adguardhomedomaintop.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case adguardhomedomaintop.FieldDomain:
+		return m.OldDomain(ctx)
+	case adguardhomedomaintop.FieldCount:
+		return m.OldCount(ctx)
+	case adguardhomedomaintop.FieldCountAPIValue:
+		return m.OldCountAPIValue(ctx)
+	}
+	return nil, fmt.Errorf("unknown AdGuardHomeDomainTop field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeDomainTopMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomedomaintop.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case adguardhomedomaintop.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case adguardhomedomaintop.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case adguardhomedomaintop.FieldDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomain(v)
+		return nil
+	case adguardhomedomaintop.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	case adguardhomedomaintop.FieldCountAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCountAPIValue(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDomainTop field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AdGuardHomeDomainTopMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCount)
+	}
+	if m.addcount_api_value != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCountAPIValue)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AdGuardHomeDomainTopMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case adguardhomedomaintop.FieldCount:
+		return m.AddedCount()
+	case adguardhomedomaintop.FieldCountAPIValue:
+		return m.AddedCountAPIValue()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AdGuardHomeDomainTopMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case adguardhomedomaintop.FieldCount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	case adguardhomedomaintop.FieldCountAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCountAPIValue(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDomainTop numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AdGuardHomeDomainTopMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AdGuardHomeDomainTopMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AdGuardHomeDomainTopMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AdGuardHomeDomainTop nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AdGuardHomeDomainTopMutation) ResetField(name string) error {
+	switch name {
+	case adguardhomedomaintop.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case adguardhomedomaintop.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case adguardhomedomaintop.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case adguardhomedomaintop.FieldDomain:
+		m.ResetDomain()
+		return nil
+	case adguardhomedomaintop.FieldCount:
+		m.ResetCount()
+		return nil
+	case adguardhomedomaintop.FieldCountAPIValue:
+		m.ResetCountAPIValue()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDomainTop field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AdGuardHomeDomainTopMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, adguardhomedomaintop.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AdGuardHomeDomainTopMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case adguardhomedomaintop.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AdGuardHomeDomainTopMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AdGuardHomeDomainTopMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AdGuardHomeDomainTopMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, adguardhomedomaintop.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AdGuardHomeDomainTopMutation) EdgeCleared(name string) bool {
+	switch name {
+	case adguardhomedomaintop.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AdGuardHomeDomainTopMutation) ClearEdge(name string) error {
+	switch name {
+	case adguardhomedomaintop.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDomainTop unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AdGuardHomeDomainTopMutation) ResetEdge(name string) error {
+	switch name {
+	case adguardhomedomaintop.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown AdGuardHomeDomainTop edge %s", name)
 }
 
 // DnsDnsCacheMutation represents an operation that mutates the DnsDnsCache nodes in the graph.

@@ -69,6 +69,7 @@ func (c *IKuaiClient) Login(ctx context.Context) error {
 		return fmt.Errorf("login request failed: %v", err)
 	}
 
+	// 检查登录响应
 	if result.Code != 0 {
 		c.logger.ErrorContext(ctx, "登录失败",
 			slog.Any("err", err),

@@ -9,6 +9,18 @@ import (
 // Account is the predicate function for account builders.
 type Account func(*sql.Selector)
 
+// AdGuardHomeAccount is the predicate function for adguardhomeaccount builders.
+type AdGuardHomeAccount func(*sql.Selector)
+
+// AdGuardHomeClientTop is the predicate function for adguardhomeclienttop builders.
+type AdGuardHomeClientTop func(*sql.Selector)
+
+// AdGuardHomeDnsQuery is the predicate function for adguardhomednsquery builders.
+type AdGuardHomeDnsQuery func(*sql.Selector)
+
+// AdGuardHomeDomainTop is the predicate function for adguardhomedomaintop builders.
+type AdGuardHomeDomainTop func(*sql.Selector)
+
 // DnsDnsCache is the predicate function for dnsdnscache builders.
 type DnsDnsCache func(*sql.Selector)
 

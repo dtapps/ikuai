@@ -5,6 +5,10 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -34,6 +38,86 @@ func (q *AccountQuery) OrderIf(condition bool, o account.OrderOption) *AccountQu
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
 func (q *AccountQuery) OrderIfs(condition bool, o ...account.OrderOption) *AccountQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeAccountQuery) OrderIf(condition bool, o adguardhomeaccount.OrderOption) *AdGuardHomeAccountQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeAccountQuery) OrderIfs(condition bool, o ...adguardhomeaccount.OrderOption) *AdGuardHomeAccountQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeClientTopQuery) OrderIf(condition bool, o adguardhomeclienttop.OrderOption) *AdGuardHomeClientTopQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeClientTopQuery) OrderIfs(condition bool, o ...adguardhomeclienttop.OrderOption) *AdGuardHomeClientTopQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeDnsQueryQuery) OrderIf(condition bool, o adguardhomednsquery.OrderOption) *AdGuardHomeDnsQueryQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeDnsQueryQuery) OrderIfs(condition bool, o ...adguardhomednsquery.OrderOption) *AdGuardHomeDnsQueryQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeDomainTopQuery) OrderIf(condition bool, o adguardhomedomaintop.OrderOption) *AdGuardHomeDomainTopQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeDomainTopQuery) OrderIfs(condition bool, o ...adguardhomedomaintop.OrderOption) *AdGuardHomeDomainTopQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)

@@ -4,6 +4,10 @@ package ent
 
 import (
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -80,6 +84,169 @@ func init() {
 	accountDescID := accountFields[0].Descriptor()
 	// account.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	account.IDValidator = accountDescID.Validators[0].(func(uint64) error)
+	adguardhomeaccountFields := schema.AdGuardHomeAccount{}.Fields()
+	_ = adguardhomeaccountFields
+	// adguardhomeaccountDescName is the schema descriptor for name field.
+	adguardhomeaccountDescName := adguardhomeaccountFields[1].Descriptor()
+	// adguardhomeaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	adguardhomeaccount.NameValidator = func() func(string) error {
+		validators := adguardhomeaccountDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// adguardhomeaccountDescBaseURL is the schema descriptor for base_url field.
+	adguardhomeaccountDescBaseURL := adguardhomeaccountFields[2].Descriptor()
+	// adguardhomeaccount.BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
+	adguardhomeaccount.BaseURLValidator = func() func(string) error {
+		validators := adguardhomeaccountDescBaseURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(base_url string) error {
+			for _, fn := range fns {
+				if err := fn(base_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// adguardhomeaccountDescUsername is the schema descriptor for username field.
+	adguardhomeaccountDescUsername := adguardhomeaccountFields[3].Descriptor()
+	// adguardhomeaccount.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
+	adguardhomeaccount.UsernameValidator = adguardhomeaccountDescUsername.Validators[0].(func(string) error)
+	// adguardhomeaccountDescPassword is the schema descriptor for password field.
+	adguardhomeaccountDescPassword := adguardhomeaccountFields[4].Descriptor()
+	// adguardhomeaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
+	adguardhomeaccount.PasswordValidator = adguardhomeaccountDescPassword.Validators[0].(func(string) error)
+	// adguardhomeaccountDescIsOnline is the schema descriptor for is_online field.
+	adguardhomeaccountDescIsOnline := adguardhomeaccountFields[5].Descriptor()
+	// adguardhomeaccount.DefaultIsOnline holds the default value on creation for the is_online field.
+	adguardhomeaccount.DefaultIsOnline = adguardhomeaccountDescIsOnline.Default.(bool)
+	// adguardhomeaccountDescID is the schema descriptor for id field.
+	adguardhomeaccountDescID := adguardhomeaccountFields[0].Descriptor()
+	// adguardhomeaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomeaccount.IDValidator = adguardhomeaccountDescID.Validators[0].(func(uint64) error)
+	adguardhomeclienttopMixin := schema.AdGuardHomeClientTop{}.Mixin()
+	adguardhomeclienttopMixinFields0 := adguardhomeclienttopMixin[0].Fields()
+	_ = adguardhomeclienttopMixinFields0
+	adguardhomeclienttopFields := schema.AdGuardHomeClientTop{}.Fields()
+	_ = adguardhomeclienttopFields
+	// adguardhomeclienttopDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomeclienttopDescCreatedAt := adguardhomeclienttopMixinFields0[0].Descriptor()
+	// adguardhomeclienttop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomeclienttop.DefaultCreatedAt = adguardhomeclienttopDescCreatedAt.Default.(func() time.Time)
+	// adguardhomeclienttopDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomeclienttopDescUpdatedAt := adguardhomeclienttopMixinFields0[1].Descriptor()
+	// adguardhomeclienttop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomeclienttop.DefaultUpdatedAt = adguardhomeclienttopDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomeclienttop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomeclienttop.UpdateDefaultUpdatedAt = adguardhomeclienttopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomeclienttopDescAccountID is the schema descriptor for account_id field.
+	adguardhomeclienttopDescAccountID := adguardhomeclienttopFields[1].Descriptor()
+	// adguardhomeclienttop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomeclienttop.AccountIDValidator = adguardhomeclienttopDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomeclienttopDescClientIP is the schema descriptor for client_ip field.
+	adguardhomeclienttopDescClientIP := adguardhomeclienttopFields[2].Descriptor()
+	// adguardhomeclienttop.ClientIPValidator is a validator for the "client_ip" field. It is called by the builders before save.
+	adguardhomeclienttop.ClientIPValidator = adguardhomeclienttopDescClientIP.Validators[0].(func(string) error)
+	// adguardhomeclienttopDescCount is the schema descriptor for count field.
+	adguardhomeclienttopDescCount := adguardhomeclienttopFields[3].Descriptor()
+	// adguardhomeclienttop.DefaultCount holds the default value on creation for the count field.
+	adguardhomeclienttop.DefaultCount = adguardhomeclienttopDescCount.Default.(int64)
+	// adguardhomeclienttopDescCountAPIValue is the schema descriptor for count_api_value field.
+	adguardhomeclienttopDescCountAPIValue := adguardhomeclienttopFields[4].Descriptor()
+	// adguardhomeclienttop.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
+	adguardhomeclienttop.DefaultCountAPIValue = adguardhomeclienttopDescCountAPIValue.Default.(int64)
+	// adguardhomeclienttopDescID is the schema descriptor for id field.
+	adguardhomeclienttopDescID := adguardhomeclienttopFields[0].Descriptor()
+	// adguardhomeclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomeclienttop.IDValidator = adguardhomeclienttopDescID.Validators[0].(func(uint64) error)
+	adguardhomednsqueryMixin := schema.AdGuardHomeDnsQuery{}.Mixin()
+	adguardhomednsqueryMixinFields0 := adguardhomednsqueryMixin[0].Fields()
+	_ = adguardhomednsqueryMixinFields0
+	adguardhomednsqueryFields := schema.AdGuardHomeDnsQuery{}.Fields()
+	_ = adguardhomednsqueryFields
+	// adguardhomednsqueryDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomednsqueryDescCreatedAt := adguardhomednsqueryMixinFields0[0].Descriptor()
+	// adguardhomednsquery.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomednsquery.DefaultCreatedAt = adguardhomednsqueryDescCreatedAt.Default.(func() time.Time)
+	// adguardhomednsqueryDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomednsqueryDescUpdatedAt := adguardhomednsqueryMixinFields0[1].Descriptor()
+	// adguardhomednsquery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomednsquery.DefaultUpdatedAt = adguardhomednsqueryDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomednsquery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomednsquery.UpdateDefaultUpdatedAt = adguardhomednsqueryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomednsqueryDescAccountID is the schema descriptor for account_id field.
+	adguardhomednsqueryDescAccountID := adguardhomednsqueryFields[1].Descriptor()
+	// adguardhomednsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomednsquery.AccountIDValidator = adguardhomednsqueryDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomednsqueryDescDate is the schema descriptor for date field.
+	adguardhomednsqueryDescDate := adguardhomednsqueryFields[2].Descriptor()
+	// adguardhomednsquery.DefaultDate holds the default value on creation for the date field.
+	adguardhomednsquery.DefaultDate = adguardhomednsqueryDescDate.Default.(func() time.Time)
+	// adguardhomednsqueryDescCount is the schema descriptor for count field.
+	adguardhomednsqueryDescCount := adguardhomednsqueryFields[3].Descriptor()
+	// adguardhomednsquery.DefaultCount holds the default value on creation for the count field.
+	adguardhomednsquery.DefaultCount = adguardhomednsqueryDescCount.Default.(int64)
+	// adguardhomednsqueryDescCountAPIValue is the schema descriptor for count_api_value field.
+	adguardhomednsqueryDescCountAPIValue := adguardhomednsqueryFields[4].Descriptor()
+	// adguardhomednsquery.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
+	adguardhomednsquery.DefaultCountAPIValue = adguardhomednsqueryDescCountAPIValue.Default.(int64)
+	// adguardhomednsqueryDescCountDailyDelta is the schema descriptor for count_daily_delta field.
+	adguardhomednsqueryDescCountDailyDelta := adguardhomednsqueryFields[5].Descriptor()
+	// adguardhomednsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
+	adguardhomednsquery.DefaultCountDailyDelta = adguardhomednsqueryDescCountDailyDelta.Default.(int64)
+	// adguardhomednsqueryDescID is the schema descriptor for id field.
+	adguardhomednsqueryDescID := adguardhomednsqueryFields[0].Descriptor()
+	// adguardhomednsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomednsquery.IDValidator = adguardhomednsqueryDescID.Validators[0].(func(uint64) error)
+	adguardhomedomaintopMixin := schema.AdGuardHomeDomainTop{}.Mixin()
+	adguardhomedomaintopMixinFields0 := adguardhomedomaintopMixin[0].Fields()
+	_ = adguardhomedomaintopMixinFields0
+	adguardhomedomaintopFields := schema.AdGuardHomeDomainTop{}.Fields()
+	_ = adguardhomedomaintopFields
+	// adguardhomedomaintopDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomedomaintopDescCreatedAt := adguardhomedomaintopMixinFields0[0].Descriptor()
+	// adguardhomedomaintop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomedomaintop.DefaultCreatedAt = adguardhomedomaintopDescCreatedAt.Default.(func() time.Time)
+	// adguardhomedomaintopDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomedomaintopDescUpdatedAt := adguardhomedomaintopMixinFields0[1].Descriptor()
+	// adguardhomedomaintop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomedomaintop.DefaultUpdatedAt = adguardhomedomaintopDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomedomaintop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomedomaintop.UpdateDefaultUpdatedAt = adguardhomedomaintopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomedomaintopDescAccountID is the schema descriptor for account_id field.
+	adguardhomedomaintopDescAccountID := adguardhomedomaintopFields[1].Descriptor()
+	// adguardhomedomaintop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomedomaintop.AccountIDValidator = adguardhomedomaintopDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomedomaintopDescDomain is the schema descriptor for domain field.
+	adguardhomedomaintopDescDomain := adguardhomedomaintopFields[2].Descriptor()
+	// adguardhomedomaintop.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	adguardhomedomaintop.DomainValidator = adguardhomedomaintopDescDomain.Validators[0].(func(string) error)
+	// adguardhomedomaintopDescCount is the schema descriptor for count field.
+	adguardhomedomaintopDescCount := adguardhomedomaintopFields[3].Descriptor()
+	// adguardhomedomaintop.DefaultCount holds the default value on creation for the count field.
+	adguardhomedomaintop.DefaultCount = adguardhomedomaintopDescCount.Default.(int64)
+	// adguardhomedomaintopDescCountAPIValue is the schema descriptor for count_api_value field.
+	adguardhomedomaintopDescCountAPIValue := adguardhomedomaintopFields[4].Descriptor()
+	// adguardhomedomaintop.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
+	adguardhomedomaintop.DefaultCountAPIValue = adguardhomedomaintopDescCountAPIValue.Default.(int64)
+	// adguardhomedomaintopDescID is the schema descriptor for id field.
+	adguardhomedomaintopDescID := adguardhomedomaintopFields[0].Descriptor()
+	// adguardhomedomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomedomaintop.IDValidator = adguardhomedomaintopDescID.Validators[0].(func(uint64) error)
 	dnsdnscacheMixin := schema.DnsDnsCache{}.Mixin()
 	dnsdnscacheMixinFields0 := dnsdnscacheMixin[0].Fields()
 	_ = dnsdnscacheMixinFields0

@@ -7,6 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -88,6 +92,10 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			account.Table:                  account.ValidColumn,
+			adguardhomeaccount.Table:       adguardhomeaccount.ValidColumn,
+			adguardhomeclienttop.Table:     adguardhomeclienttop.ValidColumn,
+			adguardhomednsquery.Table:      adguardhomednsquery.ValidColumn,
+			adguardhomedomaintop.Table:     adguardhomedomaintop.ValidColumn,
 			dnsdnscache.Table:              dnsdnscache.ValidColumn,
 			dnsdnscachetotal.Table:         dnsdnscachetotal.ValidColumn,
 			homepagewanstat.Table:          homepagewanstat.ValidColumn,

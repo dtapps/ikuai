@@ -5,6 +5,10 @@ package ent
 import (
 	"context"
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -39,6 +43,82 @@ func (q *AccountQuery) Last(ctx context.Context) (*Account, error) {
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
 func (q *AccountQuery) Find(ctx context.Context) ([]*Account, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *AdGuardHomeAccountQuery) Take(ctx context.Context) (*AdGuardHomeAccount, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *AdGuardHomeAccountQuery) Last(ctx context.Context) (*AdGuardHomeAccount, error) {
+	return q.Order(adguardhomeaccount.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *AdGuardHomeAccountQuery) Find(ctx context.Context) ([]*AdGuardHomeAccount, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *AdGuardHomeClientTopQuery) Take(ctx context.Context) (*AdGuardHomeClientTop, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *AdGuardHomeClientTopQuery) Last(ctx context.Context) (*AdGuardHomeClientTop, error) {
+	return q.Order(adguardhomeclienttop.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *AdGuardHomeClientTopQuery) Find(ctx context.Context) ([]*AdGuardHomeClientTop, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *AdGuardHomeDnsQueryQuery) Take(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *AdGuardHomeDnsQueryQuery) Last(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
+	return q.Order(adguardhomednsquery.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *AdGuardHomeDnsQueryQuery) Find(ctx context.Context) ([]*AdGuardHomeDnsQuery, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *AdGuardHomeDomainTopQuery) Take(ctx context.Context) (*AdGuardHomeDomainTop, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *AdGuardHomeDomainTopQuery) Last(ctx context.Context) (*AdGuardHomeDomainTop, error) {
+	return q.Order(adguardhomedomaintop.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *AdGuardHomeDomainTopQuery) Find(ctx context.Context) ([]*AdGuardHomeDomainTop, error) {
 	return q.All(ctx)
 }
 

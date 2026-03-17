@@ -20,6 +20,54 @@ func (f AccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountMutation", m)
 }
 
+// The AdGuardHomeAccountFunc type is an adapter to allow the use of ordinary
+// function as AdGuardHomeAccount mutator.
+type AdGuardHomeAccountFunc func(context.Context, *ent.AdGuardHomeAccountMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdGuardHomeAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdGuardHomeAccountMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeAccountMutation", m)
+}
+
+// The AdGuardHomeClientTopFunc type is an adapter to allow the use of ordinary
+// function as AdGuardHomeClientTop mutator.
+type AdGuardHomeClientTopFunc func(context.Context, *ent.AdGuardHomeClientTopMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdGuardHomeClientTopFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdGuardHomeClientTopMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeClientTopMutation", m)
+}
+
+// The AdGuardHomeDnsQueryFunc type is an adapter to allow the use of ordinary
+// function as AdGuardHomeDnsQuery mutator.
+type AdGuardHomeDnsQueryFunc func(context.Context, *ent.AdGuardHomeDnsQueryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdGuardHomeDnsQueryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdGuardHomeDnsQueryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeDnsQueryMutation", m)
+}
+
+// The AdGuardHomeDomainTopFunc type is an adapter to allow the use of ordinary
+// function as AdGuardHomeDomainTop mutator.
+type AdGuardHomeDomainTopFunc func(context.Context, *ent.AdGuardHomeDomainTopMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdGuardHomeDomainTopFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdGuardHomeDomainTopMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeDomainTopMutation", m)
+}
+
 // The DnsDnsCacheFunc type is an adapter to allow the use of ordinary
 // function as DnsDnsCache mutator.
 type DnsDnsCacheFunc func(context.Context, *ent.DnsDnsCacheMutation) (ent.Value, error)

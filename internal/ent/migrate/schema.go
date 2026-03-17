@@ -26,6 +26,177 @@ var (
 		Columns:    AccountColumns,
 		PrimaryKey: []*schema.Column{AccountColumns[0]},
 	}
+	// AdguardhomeAccountColumns holds the columns for the "adguardhome_account" table.
+	AdguardhomeAccountColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "name", Type: field.TypeString, Size: 64, Comment: "设备名称/备注，如：总部-电信, 分店-联通"},
+		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://adguardhome.example.com"},
+		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
+		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+	}
+	// AdguardhomeAccountTable holds the schema information for the "adguardhome_account" table.
+	AdguardhomeAccountTable = &schema.Table{
+		Name:       "adguardhome_account",
+		Comment:    "AdGuardHome账号",
+		Columns:    AdguardhomeAccountColumns,
+		PrimaryKey: []*schema.Column{AdguardhomeAccountColumns[0]},
+	}
+	// AdguardhomeClientTopColumns holds the columns for the "adguardhome_client_top" table.
+	AdguardhomeClientTopColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
+		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// AdguardhomeClientTopTable holds the schema information for the "adguardhome_client_top" table.
+	AdguardhomeClientTopTable = &schema.Table{
+		Name:       "adguardhome_client_top",
+		Comment:    "AdGuardHome 客户端Top",
+		Columns:    AdguardhomeClientTopColumns,
+		PrimaryKey: []*schema.Column{AdguardhomeClientTopColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "adguardhome_client_top_adguardhome_account_client_tops",
+				Columns:    []*schema.Column{AdguardhomeClientTopColumns[6]},
+				RefColumns: []*schema.Column{AdguardhomeAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adguardhomeclienttop_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeClientTopColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomeclienttop_client_ip",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeClientTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomeclienttop_account_id_client_ip",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeClientTopColumns[6], AdguardhomeClientTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
+	}
+	// AdguardhomeDNSQueryColumns holds the columns for the "adguardhome_dns_query" table.
+	AdguardhomeDNSQueryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
+		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// AdguardhomeDNSQueryTable holds the schema information for the "adguardhome_dns_query" table.
+	AdguardhomeDNSQueryTable = &schema.Table{
+		Name:       "adguardhome_dns_query",
+		Comment:    "AdGuardHome DNS查询次数",
+		Columns:    AdguardhomeDNSQueryColumns,
+		PrimaryKey: []*schema.Column{AdguardhomeDNSQueryColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "adguardhome_dns_query_adguardhome_account_dns_queries",
+				Columns:    []*schema.Column{AdguardhomeDNSQueryColumns[7]},
+				RefColumns: []*schema.Column{AdguardhomeAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adguardhomednsquery_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomednsquery_date",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomednsquery_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[7], AdguardhomeDNSQueryColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
+	}
+	// AdguardhomeDomainTopColumns holds the columns for the "adguardhome_domain_top" table.
+	AdguardhomeDomainTopColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "domain", Type: field.TypeString, Comment: "域名"},
+		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// AdguardhomeDomainTopTable holds the schema information for the "adguardhome_domain_top" table.
+	AdguardhomeDomainTopTable = &schema.Table{
+		Name:       "adguardhome_domain_top",
+		Comment:    "AdGuardHome 域名Top",
+		Columns:    AdguardhomeDomainTopColumns,
+		PrimaryKey: []*schema.Column{AdguardhomeDomainTopColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "adguardhome_domain_top_adguardhome_account_domain_tops",
+				Columns:    []*schema.Column{AdguardhomeDomainTopColumns[6]},
+				RefColumns: []*schema.Column{AdguardhomeAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adguardhomedomaintop_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDomainTopColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomedomaintop_domain",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDomainTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomedomaintop_account_id_domain",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDomainTopColumns[6], AdguardhomeDomainTopColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
+	}
 	// DNSDNSCacheColumns holds the columns for the "dns_dns_cache" table.
 	DNSDNSCacheColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -750,6 +921,10 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AccountTable,
+		AdguardhomeAccountTable,
+		AdguardhomeClientTopTable,
+		AdguardhomeDNSQueryTable,
+		AdguardhomeDomainTopTable,
 		DNSDNSCacheTable,
 		DNSDNSCacheTotalTable,
 		HomepageWanStatTable,
@@ -770,6 +945,21 @@ var (
 func init() {
 	AccountTable.Annotation = &entsql.Annotation{
 		Table: "account",
+	}
+	AdguardhomeAccountTable.Annotation = &entsql.Annotation{
+		Table: "adguardhome_account",
+	}
+	AdguardhomeClientTopTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
+	AdguardhomeClientTopTable.Annotation = &entsql.Annotation{
+		Table: "adguardhome_client_top",
+	}
+	AdguardhomeDNSQueryTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
+	AdguardhomeDNSQueryTable.Annotation = &entsql.Annotation{
+		Table: "adguardhome_dns_query",
+	}
+	AdguardhomeDomainTopTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
+	AdguardhomeDomainTopTable.Annotation = &entsql.Annotation{
+		Table: "adguardhome_domain_top",
 	}
 	DNSDNSCacheTable.ForeignKeys[0].RefTable = AccountTable
 	DNSDNSCacheTable.Annotation = &entsql.Annotation{

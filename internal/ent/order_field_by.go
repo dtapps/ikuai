@@ -4,6 +4,10 @@ package ent
 
 import (
 	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/dnsdnscache"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/homepagewanstat"
@@ -193,6 +197,656 @@ func (q *AccountQuery) OrderByRemarkDesc() *AccountQuery {
 //	    All(ctx)
 func (q *AccountQuery) OrderByRemarkAsc() *AccountQuery {
 	return q.Order(Asc(account.FieldRemark))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByIDDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByIDAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldID))
+}
+
+// OrderByNameDesc 按字段 name 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByNameDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByNameDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldName))
+}
+
+// OrderByNameAsc 按字段 name 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByNameAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByNameAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldName))
+}
+
+// OrderByBaseURLDesc 按字段 base_url 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByBaseURLDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByBaseURLDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldBaseURL))
+}
+
+// OrderByBaseURLAsc 按字段 base_url 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByBaseURLAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByBaseURLAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldBaseURL))
+}
+
+// OrderByUsernameDesc 按字段 username 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByUsernameDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByUsernameDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldUsername))
+}
+
+// OrderByUsernameAsc 按字段 username 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByUsernameAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByUsernameAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldUsername))
+}
+
+// OrderByPasswordDesc 按字段 password 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByPasswordDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByPasswordDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldPassword))
+}
+
+// OrderByPasswordAsc 按字段 password 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByPasswordAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByPasswordAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldPassword))
+}
+
+// OrderByIsOnlineDesc 按字段 is_online 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByIsOnlineDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByIsOnlineDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldIsOnline))
+}
+
+// OrderByIsOnlineAsc 按字段 is_online 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByIsOnlineAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByIsOnlineAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldIsOnline))
+}
+
+// OrderByRemarkDesc 按字段 remark 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByRemarkDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByRemarkDesc() *AdGuardHomeAccountQuery {
+	return q.Order(Desc(adguardhomeaccount.FieldRemark))
+}
+
+// OrderByRemarkAsc 按字段 remark 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeAccount.Query().
+//	    OrderByRemarkAsc().
+//	    All(ctx)
+func (q *AdGuardHomeAccountQuery) OrderByRemarkAsc() *AdGuardHomeAccountQuery {
+	return q.Order(Asc(adguardhomeaccount.FieldRemark))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByIDDesc() *AdGuardHomeClientTopQuery {
+	return q.Order(Desc(adguardhomeclienttop.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByIDAsc() *AdGuardHomeClientTopQuery {
+	return q.Order(Asc(adguardhomeclienttop.FieldID))
+}
+
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByCreatedAtDesc() *AdGuardHomeClientTopQuery {
+	return q.Order(Desc(adguardhomeclienttop.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByCreatedAtAsc() *AdGuardHomeClientTopQuery {
+	return q.Order(Asc(adguardhomeclienttop.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByUpdatedAtDesc() *AdGuardHomeClientTopQuery {
+	return q.Order(Desc(adguardhomeclienttop.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByUpdatedAtAsc() *AdGuardHomeClientTopQuery {
+	return q.Order(Asc(adguardhomeclienttop.FieldUpdatedAt))
+}
+
+// OrderByClientIPDesc 按字段 client_ip 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByClientIPDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByClientIPDesc() *AdGuardHomeClientTopQuery {
+	return q.Order(Desc(adguardhomeclienttop.FieldClientIP))
+}
+
+// OrderByClientIPAsc 按字段 client_ip 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByClientIPAsc().
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByClientIPAsc() *AdGuardHomeClientTopQuery {
+	return q.Order(Asc(adguardhomeclienttop.FieldClientIP))
+}
+
+// OrderByCountDesc 按字段 count 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByCountDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByCountDesc() *AdGuardHomeClientTopQuery {
+	return q.Order(Desc(adguardhomeclienttop.FieldCount))
+}
+
+// OrderByCountAsc 按字段 count 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByCountAsc().
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByCountAsc() *AdGuardHomeClientTopQuery {
+	return q.Order(Asc(adguardhomeclienttop.FieldCount))
+}
+
+// OrderByCountAPIValueDesc 按字段 count_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByCountAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByCountAPIValueDesc() *AdGuardHomeClientTopQuery {
+	return q.Order(Desc(adguardhomeclienttop.FieldCountAPIValue))
+}
+
+// OrderByCountAPIValueAsc 按字段 count_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeClientTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeClientTop.Query().
+//	    OrderByCountAPIValueAsc().
+//	    All(ctx)
+func (q *AdGuardHomeClientTopQuery) OrderByCountAPIValueAsc() *AdGuardHomeClientTopQuery {
+	return q.Order(Asc(adguardhomeclienttop.FieldCountAPIValue))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByIDDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByIDAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldID))
+}
+
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCreatedAtDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCreatedAtAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByUpdatedAtDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByUpdatedAtAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldUpdatedAt))
+}
+
+// OrderByDateDesc 按字段 date 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByDateDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByDateDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldDate))
+}
+
+// OrderByDateAsc 按字段 date 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByDateAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByDateAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldDate))
+}
+
+// OrderByCountDesc 按字段 count 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCountDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCountDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldCount))
+}
+
+// OrderByCountAsc 按字段 count 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCountAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCountAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldCount))
+}
+
+// OrderByCountAPIValueDesc 按字段 count_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCountAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCountAPIValueDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldCountAPIValue))
+}
+
+// OrderByCountAPIValueAsc 按字段 count_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCountAPIValueAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCountAPIValueAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldCountAPIValue))
+}
+
+// OrderByCountDailyDeltaDesc 按字段 count_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCountDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCountDailyDeltaDesc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Desc(adguardhomednsquery.FieldCountDailyDelta))
+}
+
+// OrderByCountDailyDeltaAsc 按字段 count_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDnsQuery.Query().
+//	    OrderByCountDailyDeltaAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDnsQueryQuery) OrderByCountDailyDeltaAsc() *AdGuardHomeDnsQueryQuery {
+	return q.Order(Asc(adguardhomednsquery.FieldCountDailyDelta))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByIDDesc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Desc(adguardhomedomaintop.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByIDAsc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Asc(adguardhomedomaintop.FieldID))
+}
+
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByCreatedAtDesc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Desc(adguardhomedomaintop.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByCreatedAtAsc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Asc(adguardhomedomaintop.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByUpdatedAtDesc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Desc(adguardhomedomaintop.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByUpdatedAtAsc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Asc(adguardhomedomaintop.FieldUpdatedAt))
+}
+
+// OrderByDomainDesc 按字段 domain 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByDomainDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByDomainDesc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Desc(adguardhomedomaintop.FieldDomain))
+}
+
+// OrderByDomainAsc 按字段 domain 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByDomainAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByDomainAsc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Asc(adguardhomedomaintop.FieldDomain))
+}
+
+// OrderByCountDesc 按字段 count 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByCountDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByCountDesc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Desc(adguardhomedomaintop.FieldCount))
+}
+
+// OrderByCountAsc 按字段 count 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByCountAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByCountAsc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Asc(adguardhomedomaintop.FieldCount))
+}
+
+// OrderByCountAPIValueDesc 按字段 count_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByCountAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByCountAPIValueDesc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Desc(adguardhomedomaintop.FieldCountAPIValue))
+}
+
+// OrderByCountAPIValueAsc 按字段 count_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *AdGuardHomeDomainTopQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.AdGuardHomeDomainTop.Query().
+//	    OrderByCountAPIValueAsc().
+//	    All(ctx)
+func (q *AdGuardHomeDomainTopQuery) OrderByCountAPIValueAsc() *AdGuardHomeDomainTopQuery {
+	return q.Order(Asc(adguardhomedomaintop.FieldCountAPIValue))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

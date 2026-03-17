@@ -16,6 +16,14 @@ type Tx struct {
 	config
 	// Account is the client for interacting with the Account builders.
 	Account *AccountClient
+	// AdGuardHomeAccount is the client for interacting with the AdGuardHomeAccount builders.
+	AdGuardHomeAccount *AdGuardHomeAccountClient
+	// AdGuardHomeClientTop is the client for interacting with the AdGuardHomeClientTop builders.
+	AdGuardHomeClientTop *AdGuardHomeClientTopClient
+	// AdGuardHomeDnsQuery is the client for interacting with the AdGuardHomeDnsQuery builders.
+	AdGuardHomeDnsQuery *AdGuardHomeDnsQueryClient
+	// AdGuardHomeDomainTop is the client for interacting with the AdGuardHomeDomainTop builders.
+	AdGuardHomeDomainTop *AdGuardHomeDomainTopClient
 	// DnsDnsCache is the client for interacting with the DnsDnsCache builders.
 	DnsDnsCache *DnsDnsCacheClient
 	// DnsDnsCacheTotal is the client for interacting with the DnsDnsCacheTotal builders.
@@ -176,6 +184,10 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.Account = NewAccountClient(tx.config)
+	tx.AdGuardHomeAccount = NewAdGuardHomeAccountClient(tx.config)
+	tx.AdGuardHomeClientTop = NewAdGuardHomeClientTopClient(tx.config)
+	tx.AdGuardHomeDnsQuery = NewAdGuardHomeDnsQueryClient(tx.config)
+	tx.AdGuardHomeDomainTop = NewAdGuardHomeDomainTopClient(tx.config)
 	tx.DnsDnsCache = NewDnsDnsCacheClient(tx.config)
 	tx.DnsDnsCacheTotal = NewDnsDnsCacheTotalClient(tx.config)
 	tx.HomepageWanStat = NewHomepageWanStatClient(tx.config)

@@ -40,6 +40,130 @@ func (q *AccountQuery) WhereIfFunc(condition bool, predicateFunc func() predicat
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeAccountQuery) WhereIf(condition bool, p predicate.AdGuardHomeAccount) *AdGuardHomeAccountQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeAccountQuery) WhereIfs(condition bool, p ...predicate.AdGuardHomeAccount) *AdGuardHomeAccountQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *AdGuardHomeAccountQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.AdGuardHomeAccount) *AdGuardHomeAccountQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeClientTopQuery) WhereIf(condition bool, p predicate.AdGuardHomeClientTop) *AdGuardHomeClientTopQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeClientTopQuery) WhereIfs(condition bool, p ...predicate.AdGuardHomeClientTop) *AdGuardHomeClientTopQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *AdGuardHomeClientTopQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.AdGuardHomeClientTop) *AdGuardHomeClientTopQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeDnsQueryQuery) WhereIf(condition bool, p predicate.AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeDnsQueryQuery) WhereIfs(condition bool, p ...predicate.AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *AdGuardHomeDnsQueryQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeDomainTopQuery) WhereIf(condition bool, p predicate.AdGuardHomeDomainTop) *AdGuardHomeDomainTopQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *AdGuardHomeDomainTopQuery) WhereIfs(condition bool, p ...predicate.AdGuardHomeDomainTop) *AdGuardHomeDomainTopQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *AdGuardHomeDomainTopQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.AdGuardHomeDomainTop) *AdGuardHomeDomainTopQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
 func (q *DnsDnsCacheQuery) WhereIf(condition bool, p predicate.DnsDnsCache) *DnsDnsCacheQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {

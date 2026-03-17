@@ -1,0 +1,33 @@
+package adguardhome
+
+import (
+	"context"
+	"fmt"
+)
+
+// 仪表盘
+type ControlStats struct {
+	TimeUnits             string             `json:"time_units"`              // 时间单位
+	TopClients            []map[string]int64 `json:"top_clients"`             // 客户端排行
+	TopQueriedDomains     []map[string]int64 `json:"top_queried_domains"`     // 请求域名排行
+	TopBlockedDomains     []map[string]int64 `json:"top_blocked_domains"`     // 被拦截域名排行
+	TopUpstreamsResponses []map[string]int64 `json:"top_upstreams_responses"` // 经常请求的上游服务器
+	DNSQueries            []int64            `json:"dns_queries"`             // 90天 DNS 查询
+	BlockedFiltering      []int64            `json:"blocked_filtering"`       // 90天 已被过滤器拦截
+	ReplacedSafebrowsing  []int64            `json:"replaced_safebrowsing"`   // 90天 被拦截的恶意/钓鱼网站
+	ReplacedParental      []int64            `json:"replaced_parental"`       // 90天 被拦截的成人网站
+}
+
+// 仪表盘
+// /control/stats
+func (c *AdGuardHomeClient) GetControlStats(ctx context.Context) (result *ControlStats, err error) {
+	// 发送请求
+	_, err = c.R().
+		SetResult(&result).
+		SetContext(ctx).
+		Get("control/stats")
+	if err != nil {
+		return nil, fmt.Errorf("get api failed: %v", err)
+	}
+	return result, nil
+}
