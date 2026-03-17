@@ -123,9 +123,11 @@
                 <span class="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
                     <i class="i-heroicons-computer-desktop text-xl"></i>
                 </span>
-                Active Clients
+                活跃客户端
             </h2>
-            <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">Sorting by query intensity</p>
+            <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">
+                根据查询强度排序
+            </p>
         </div>
     </div>
 
@@ -173,7 +175,7 @@
         {{ else }}
         <div class="flex flex-col items-center justify-center py-20 text-slate-600">
             <i class="i-heroicons-inbox text-4xl mb-4 opacity-20"></i>
-            <p class="italic">No client activity recorded in this period</p>
+            <p class="italic">暂未查询到客户端活动记录</p>
         </div>
         {{ end }}
     </div>
@@ -188,9 +190,11 @@
                 <span class="p-2 rounded-lg bg-sky-500/20 text-sky-400">
                     <i class="i-heroicons-globe-alt text-xl"></i>
                 </span>
-                Top Domains
+                域名 Top
             </h2>
-            <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">Global resolution metrics</p>
+            <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">
+                全部域名解析排序
+            </p>
         </div>
     </div>
 
@@ -233,7 +237,7 @@
         {{ else }}
         <div class="flex flex-col items-center justify-center py-20 text-slate-600">
             <i class="i-heroicons-magnifying-glass text-4xl mb-4 opacity-20"></i>
-            <p class="italic">Discovery in progress...</p>
+            <p class="italic">暂未查询到域名</p>
         </div>
         {{ end }}
     </div>
