@@ -5,6 +5,7 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
 	"time"
 
@@ -99,6 +100,45 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 		if currQueryCount != first.QueryCountAPIValue {
 			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
 				SetQueryCountAPIValue(currQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+func DailyDeltaSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount, item smartdns.DailyQueryCountItem) error {
+
+	// 日期
+	day := gotime.SetCurrentParse(item.Day).Time
+	currQueryCount := item.QueryCount
+
+	// 查询前一天记录，计算增长
+	prevDay := day.AddDate(0, 0, -1)
+	var prevQueryCount int64 = 0
+	prev, err := account.QueryDNSQueries().
+		Where(smartdnsdnsquery.DateEQ(prevDay)).
+		Select(
+			smartdnsdnsquery.FieldQueryCountAPIValue,
+		).
+		First(ctx)
+	if err == nil {
+		prevQueryCount = prev.QueryCountAPIValue
+	}
+	dailyDeltaQueryCount := currQueryCount - prevQueryCount
+
+	// 查询记录
+	first, err := account.QueryDNSQueries().
+		Where(smartdnsdnsquery.DateEQ(day)).
+		First(ctx)
+	if err == nil {
+		// 更新记录
+		if dailyDeltaQueryCount != first.QueryCountDailyDelta {
+			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
+				SetQueryCountDailyDelta(dailyDeltaQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err

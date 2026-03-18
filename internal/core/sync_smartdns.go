@@ -3,12 +3,10 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
 	"log/slog"
 
-	"go.dtapp.net/library/utils/gotime"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -122,41 +120,12 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		}
 	}
 	for _, item := range dailyQueryCount.DailyQueryCount {
-
-		// 日期
-		day := gotime.SetCurrentParse(item.Day).Time
-		currQueryCount := item.QueryCount
-
-		// 查询前一天记录，计算增长
-		prevDay := day.AddDate(0, 0, -1)
-		var prevQueryCount int64 = 0
-		prev, err := account.QueryDNSQueries().
-			Where(smartdnsdnsquery.DateEQ(prevDay)).
-			Select(
-				smartdnsdnsquery.FieldQueryCountAPIValue,
-			).
-			First(ctx)
-		if err == nil {
-			prevQueryCount = prev.QueryCountAPIValue
+		err = DailyDeltaSmartDnsDnsQueryItem(ctx, account, item)
+		if err != nil {
+			slog.ErrorContext(ctx, "同步每日查询次数失败",
+				slog.Any("err", err),
+			)
 		}
-		dailyDeltaQueryCount := currQueryCount - prevQueryCount
-
-		// 查询记录
-		first, err := account.QueryDNSQueries().
-			Where(smartdnsdnsquery.DateEQ(day)).
-			First(ctx)
-		if err == nil {
-			// 更新记录
-			if dailyDeltaQueryCount != first.QueryCountDailyDelta {
-				err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
-					SetQueryCountDailyDelta(dailyDeltaQueryCount).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-			}
-		}
-
 	}
 
 	return nil
