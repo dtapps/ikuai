@@ -15,14 +15,12 @@ func CalcSmartDnsClientTopAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-
 	for _, item := range list {
 		err = CalcSmartDnsClientTopItem(ctx, item)
 		if err != nil {
 			return err
 		}
 	}
-
 	return nil
 }
 

@@ -7,6 +7,7 @@ import (
 	"ikuai/internal/core"
 	"ikuai/internal/gin_server"
 	"ikuai/internal/global"
+	"ikuai/internal/helper/gocron_slog"
 	"ikuai/internal/helper/sys_env"
 	"ikuai/internal/initialize"
 	"ikuai/internal/manager/mixed_manager"
@@ -102,19 +103,32 @@ func main() {
 	jobOptions := []gocron.JobOption{
 		gocron.WithSingletonMode(gocron.LimitModeReschedule),
 	}
+	// 立即启动任务
 	if sys_env.GvaEnv.TASK_RUN_IMMEDIATELY {
 		jobOptions = append(
 			jobOptions,
 			gocron.WithStartAt(gocron.WithStartImmediately()),
 		)
 	}
+	// 事件监听
+	jobOptions = append(
+		jobOptions,
+		gocron.WithEventListeners(
+			gocron_slog.PanicPeriodicListener(global.GvaGocronSlog),
+			gocron_slog.BeforePeriodicListener(global.GvaGocronSlog),
+			gocron_slog.AfterPeriodicListener(global.GvaGocronSlog),
+		),
+	)
 
 	global.GvaGoCron.NewJob(
 		gocron.DurationJob(3*time.Minute),
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr3Minute(ctx)
 		}),
-		jobOptions...,
+		append(
+			jobOptions,
+			gocron.WithName("Ikuai-3Minute"),
+		)...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -123,7 +137,10 @@ func main() {
 			core.StartSyncIkuaiOr5MinuteDetection(ctx)
 			core.StartSyncIkuaiOr5Minute(ctx)
 		}),
-		jobOptions...,
+		append(
+			jobOptions,
+			gocron.WithName("Ikuai-5Minute"),
+		)...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -131,7 +148,10 @@ func main() {
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr15Minute(ctx)
 		}),
-		jobOptions...,
+		append(
+			jobOptions,
+			gocron.WithName("Ikuai-15Minute"),
+		)...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -139,7 +159,10 @@ func main() {
 		gocron.NewTask(func() {
 			core.StartSyncSmartDNSOr5Minute(ctx)
 		}),
-		jobOptions...,
+		append(
+			jobOptions,
+			gocron.WithName("SmartDNS-5Minute"),
+		)...,
 	)
 
 	global.GvaGoCron.NewJob(
@@ -147,7 +170,10 @@ func main() {
 		gocron.NewTask(func() {
 			core.StartSyncAdGuardHomeOr5Minute(ctx)
 		}),
-		jobOptions...,
+		append(
+			jobOptions,
+			gocron.WithName("AdGuardHome-5Minute"),
+		)...,
 	)
 
 	// 计算所有指标
@@ -156,7 +182,10 @@ func main() {
 		gocron.NewTask(func() {
 			core.CalcJob(ctx)
 		}),
-		jobOptions...,
+		append(
+			jobOptions,
+			gocron.WithName("Calc-5Minute"),
+		)...,
 	)
 
 	// 等待中断信号进行优雅关闭

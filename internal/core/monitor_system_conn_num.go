@@ -18,14 +18,12 @@ func CalcMonitorSystemConnNumAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-
 	for _, item := range list {
 		err = CalcMonitorSystemConnNumItem(ctx, item)
 		if err != nil {
 			return err
 		}
 	}
-
 	return nil
 }
 

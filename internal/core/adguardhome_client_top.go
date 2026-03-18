@@ -14,14 +14,12 @@ func CalcAdGuardHomeClientTopAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-
 	for _, item := range list {
 		err = CalcAdGuardHomeClientTopItem(ctx, item)
 		if err != nil {
 			return err
 		}
 	}
-
 	return nil
 }
 

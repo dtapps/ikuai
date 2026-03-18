@@ -16,14 +16,12 @@ func CalcAdGuardHomeDnsQueryAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-
 	for _, item := range list {
 		err = CalcAdGuardHomeDnsQueryItem(ctx, item)
 		if err != nil {
 			return err
 		}
 	}
-
 	return nil
 }
 
