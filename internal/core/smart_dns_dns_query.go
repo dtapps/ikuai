@@ -109,7 +109,7 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 	return nil
 }
 
-func DailyDeltaSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount, item smartdns.DailyQueryCountItem) error {
+func IncreasedSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount, item smartdns.DailyQueryCountItem) error {
 
 	// 日期
 	day := gotime.SetCurrentParse(item.Day).Time

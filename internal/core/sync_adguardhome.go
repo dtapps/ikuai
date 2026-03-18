@@ -3,24 +3,18 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
-	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/adguardhome"
 	"log/slog"
 	"slices"
 	"sort"
 	"time"
 
-	"go.dtapp.net/library/utils/gotime"
 	"golang.org/x/sync/errgroup"
 )
 
 func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 	// 查询全部账号
-	accountAll, err := global.GvaEntDb.AdGuardHomeAccount.Query().
+	accountAll, err := coreDb.AdGuardHomeAccount.Query().
 		All(ctx)
 	if err != nil {
 		slog.ErrorContext(ctx, "查询全部账号失败",
@@ -148,135 +142,31 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 		})
 
 		for _, stat := range stats {
-
-			// 日期
-			day := stat.Date
-			currCount := stat.Count
-
-			// 写原始数据（核心）
-			err := coreDb.MonitorMetricRaw.Create().
-				SetTime(time.Now()).
-				SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDnsQuery).
-				SetSubType(monitormetricraw.SubTypeCount).
-				SetIdentifier(gotime.SetCurrent(day).Format()).
-				SetValue(currCount).
-				Exec(ctx)
+			err = SyncAdGuardHomeDnsQueryItem(ctx, account, stat)
 			if err != nil {
-				return err
+				slog.ErrorContext(ctx, "同步 DNS 查询 失败",
+					slog.Any("err", err),
+				)
 			}
-
-			// 查询当天记录
-			first, err := account.QueryDNSQueries().
-				Where(adguardhomednsquery.DateEQ(day)).
-				First(ctx)
-			if err != nil {
-				if !ent.IsNotFound(err) {
-					return err
-				}
-				// 创建当天记录
-				err = global.GvaEntDb.AdGuardHomeDnsQuery.Create().
-					SetAccountID(account.ID).
-					SetDate(day).
-					SetCountAPIValue(currCount).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-			} else {
-				// 更新当天记录
-				if currCount != first.CountAPIValue {
-					err = global.GvaEntDb.AdGuardHomeDnsQuery.UpdateOne(first).
-						SetCountAPIValue(currCount).
-						Exec(ctx)
-					if err != nil {
-						return err
-					}
-				}
-			}
-
 		}
 		for _, stat := range stats {
-
-			// 日期
-			day := stat.Date
-			currCount := stat.Count
-
-			// 查询前一天记录，计算增长
-			prevDay := day.AddDate(0, 0, -1)
-			var prevCount int64 = 0
-			prev, err := account.QueryDNSQueries().
-				Where(adguardhomednsquery.DateEQ(prevDay)).
-				Select(
-					adguardhomednsquery.FieldCountAPIValue,
-				).
-				First(ctx)
-			if err == nil {
-				prevCount = prev.CountAPIValue
+			err = IncreasedAdGuardHomeDnsQueryItem(ctx, account, stat)
+			if err != nil {
+				slog.ErrorContext(ctx, "计算增长 DNS 查询 失败",
+					slog.Any("err", err),
+				)
 			}
-			dailyDeltaCount := currCount - prevCount
-
-			// 查询记录
-			first, err := account.QueryDNSQueries().
-				Where(adguardhomednsquery.DateEQ(day)).
-				First(ctx)
-			if err == nil {
-				// 更新记录
-				if dailyDeltaCount != first.CountDailyDelta {
-					err = global.GvaEntDb.AdGuardHomeDnsQuery.UpdateOne(first).
-						SetCountDailyDelta(dailyDeltaCount).
-						Exec(ctx)
-					if err != nil {
-						return err
-					}
-				}
-			}
-
 		}
 	}
 
 	// 客户端排行
 	for _, item := range controlStats.TopClients {
 		for clientIP, currCount := range item {
-
-			// 写原始数据（核心）
-			err := coreDb.MonitorMetricRaw.Create().
-				SetTime(time.Now()).
-				SetMetricType(monitormetricraw.MetricTypeAdGuardHomeClientTop).
-				SetSubType(monitormetricraw.SubTypeCount).
-				SetIdentifier(clientIP).
-				SetValue(currCount).
-				Exec(ctx)
+			err = SyncAdGuardHomeClientTopItem(ctx, account, clientIP, currCount)
 			if err != nil {
-				return err
-			}
-
-			// 查询客户端IP记录
-			first, err := account.QueryClientTops().
-				Where(adguardhomeclienttop.ClientIPEQ(clientIP)).
-				First(ctx)
-			if err != nil {
-				if !ent.IsNotFound(err) {
-					return err
-				}
-				// 创建客户端IP记录
-				err = coreDb.AdGuardHomeClientTop.Create().
-					SetAccountID(account.ID).
-					SetClientIP(clientIP).
-					SetCountAPIValue(currCount).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-			} else {
-				// 更新客户端IP记录
-				if currCount != first.CountAPIValue {
-					err = coreDb.AdGuardHomeClientTop.UpdateOne(first).
-						SetCountAPIValue(currCount).
-						Exec(ctx)
-					if err != nil {
-						return err
-					}
-				}
+				slog.ErrorContext(ctx, "同步 客户端排行 失败",
+					slog.Any("err", err),
+				)
 			}
 		}
 	}
@@ -284,47 +174,10 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 	// 请求域名排行
 	for _, item := range controlStats.TopQueriedDomains {
 		for domain, currCount := range item {
-
-			// 写原始数据（核心）
-			err := coreDb.MonitorMetricRaw.Create().
-				SetTime(time.Now()).
-				SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDomainTop).
-				SetSubType(monitormetricraw.SubTypeCount).
-				SetIdentifier(domain).
-				SetValue(currCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-
-			// 查询域名记录
-			first, err := account.QueryDomainTops().
-				Where(adguardhomedomaintop.DomainEQ(domain)).
-				First(ctx)
-			if err != nil {
-				if !ent.IsNotFound(err) {
-					return err
-				}
-				// 创建域名记录
-				err = global.GvaEntDb.AdGuardHomeDomainTop.Create().
-					SetAccountID(account.ID).
-					SetDomain(domain).
-					SetCountAPIValue(currCount).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-			} else {
-				// 更新域名记录
-				if currCount != first.CountAPIValue {
-					err = global.GvaEntDb.AdGuardHomeDomainTop.UpdateOne(first).
-						SetCountAPIValue(currCount).
-						Exec(ctx)
-					if err != nil {
-						return err
-					}
-				}
-			}
+			err = SyncAdGuardHomeDomainTopItem(ctx, account, domain, currCount)
+			slog.ErrorContext(ctx, "同步 请求域名排行 失败",
+				slog.Any("err", err),
+			)
 		}
 	}
 

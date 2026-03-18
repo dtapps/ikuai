@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/monitormetricraw"
 	"time"
 )
@@ -53,4 +54,50 @@ func CalcAdGuardHomeClientTopItem(ctx context.Context, item *ent.AdGuardHomeClie
 		SetLastMax(newMax).
 		SetLastTime(now).
 		Exec(ctx)
+}
+
+func SyncAdGuardHomeClientTopItem(ctx context.Context, account *ent.AdGuardHomeAccount, clientIP string, currCount int64) error {
+
+	// 写原始数据（核心）
+	err := coreDb.MonitorMetricRaw.Create().
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeAdGuardHomeClientTop).
+		SetSubType(monitormetricraw.SubTypeCount).
+		SetIdentifier(clientIP).
+		SetValue(currCount).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 查询客户端IP记录
+	first, err := account.QueryClientTops().
+		Where(adguardhomeclienttop.ClientIPEQ(clientIP)).
+		First(ctx)
+	if err != nil {
+		if !ent.IsNotFound(err) {
+			return err
+		}
+		// 创建客户端IP记录
+		err = coreDb.AdGuardHomeClientTop.Create().
+			SetAccountID(account.ID).
+			SetClientIP(clientIP).
+			SetCountAPIValue(currCount).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+	} else {
+		// 更新客户端IP记录
+		if currCount != first.CountAPIValue {
+			err = coreDb.AdGuardHomeClientTop.UpdateOne(first).
+				SetCountAPIValue(currCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }

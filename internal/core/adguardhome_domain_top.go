@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/monitormetricraw"
 	"time"
 )
@@ -53,4 +54,50 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 		SetLastMax(newMax).
 		SetLastTime(now).
 		Exec(ctx)
+}
+
+func SyncAdGuardHomeDomainTopItem(ctx context.Context, account *ent.AdGuardHomeAccount, domain string, currCount int64) error {
+
+	// 写原始数据（核心）
+	err := coreDb.MonitorMetricRaw.Create().
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDomainTop).
+		SetSubType(monitormetricraw.SubTypeCount).
+		SetIdentifier(domain).
+		SetValue(currCount).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 查询域名记录
+	first, err := account.QueryDomainTops().
+		Where(adguardhomedomaintop.DomainEQ(domain)).
+		First(ctx)
+	if err != nil {
+		if !ent.IsNotFound(err) {
+			return err
+		}
+		// 创建域名记录
+		err = coreDb.AdGuardHomeDomainTop.Create().
+			SetAccountID(account.ID).
+			SetDomain(domain).
+			SetCountAPIValue(currCount).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+	} else {
+		// 更新域名记录
+		if currCount != first.CountAPIValue {
+			err = coreDb.AdGuardHomeDomainTop.UpdateOne(first).
+				SetCountAPIValue(currCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }
