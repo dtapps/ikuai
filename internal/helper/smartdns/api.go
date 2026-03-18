@@ -62,14 +62,16 @@ func (c *SmartDNSClient) GetDailyQueryCount(ctx context.Context) (*DailyQueryCou
 	return result, nil
 }
 
+type ClientTopListItem struct {
+	ClientIP       string `json:"client_ip"`
+	QueryCount     int64  `json:"query_count"`
+	TimestampStart int64  `json:"timestamp_start"`
+	TimestampEnd   int64  `json:"timestamp_end"`
+}
+
 // 最多查询客户端
 type ClientTopList struct {
-	ClientTopList []struct {
-		ClientIP       string `json:"client_ip"`
-		QueryCount     int64  `json:"query_count"`
-		TimestampStart int64  `json:"timestamp_start"`
-		TimestampEnd   int64  `json:"timestamp_end"`
-	} `json:"client_top_list"`
+	ClientTopList []ClientTopListItem `json:"client_top_list"`
 }
 
 // 最多查询客户端
