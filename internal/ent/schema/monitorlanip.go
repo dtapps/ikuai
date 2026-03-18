@@ -58,6 +58,11 @@ func (MonitorLanip) Fields() []ent.Field {
 			Comment("IP").
 			Annotations(entsql.WithComments(true)),
 
+		field.String("link_addr").
+			Optional().
+			Comment("连接地址").
+			Annotations(entsql.WithComments(true)),
+
 		field.Enum("ip_version").
 			Values("4", "6").
 			Default("4").

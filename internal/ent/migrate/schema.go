@@ -550,6 +550,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "termname", Type: field.TypeString, Nullable: true, Comment: "名称"},
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP"},
+		{Name: "link_addr", Type: field.TypeString, Nullable: true, Comment: "连接地址"},
 		{Name: "ip_version", Type: field.TypeEnum, Comment: "IP版本", Enums: []string{"4", "6"}, Default: "4"},
 		{Name: "mac", Type: field.TypeString, Comment: "MAC"},
 		{Name: "interface", Type: field.TypeString, Nullable: true, Comment: "连接方式"},
@@ -582,7 +583,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_lanip_account_monitor_lanips",
-				Columns:    []*schema.Column{MonitorLanipColumns[26]},
+				Columns:    []*schema.Column{MonitorLanipColumns[27]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -599,7 +600,7 @@ var (
 			{
 				Name:    "monitorlanip_mac_ip_version",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[6], MonitorLanipColumns[5]},
+				Columns: []*schema.Column{MonitorLanipColumns[7], MonitorLanipColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -607,7 +608,7 @@ var (
 			{
 				Name:    "monitorlanip_account_id_mac_ip_version",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[26], MonitorLanipColumns[6], MonitorLanipColumns[5]},
+				Columns: []*schema.Column{MonitorLanipColumns[27], MonitorLanipColumns[7], MonitorLanipColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},

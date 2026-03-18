@@ -85,6 +85,20 @@ func (_c *MonitorLanipCreate) SetNillableIPAddr(v *string) *MonitorLanipCreate {
 	return _c
 }
 
+// SetLinkAddr sets the "link_addr" field.
+func (_c *MonitorLanipCreate) SetLinkAddr(v string) *MonitorLanipCreate {
+	_c.mutation.SetLinkAddr(v)
+	return _c
+}
+
+// SetNillableLinkAddr sets the "link_addr" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableLinkAddr(v *string) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetLinkAddr(*v)
+	}
+	return _c
+}
+
 // SetIPVersion sets the "ip_version" field.
 func (_c *MonitorLanipCreate) SetIPVersion(v monitorlanip.IPVersion) *MonitorLanipCreate {
 	_c.mutation.SetIPVersion(v)
@@ -583,6 +597,10 @@ func (_c *MonitorLanipCreate) createSpec() (*MonitorLanip, *sqlgraph.CreateSpec)
 		_spec.SetField(monitorlanip.FieldIPAddr, field.TypeString, value)
 		_node.IPAddr = value
 	}
+	if value, ok := _c.mutation.LinkAddr(); ok {
+		_spec.SetField(monitorlanip.FieldLinkAddr, field.TypeString, value)
+		_node.LinkAddr = value
+	}
 	if value, ok := _c.mutation.IPVersion(); ok {
 		_spec.SetField(monitorlanip.FieldIPVersion, field.TypeEnum, value)
 		_node.IPVersion = value
@@ -769,6 +787,24 @@ func (u *MonitorLanipUpsert) UpdateIPAddr() *MonitorLanipUpsert {
 // ClearIPAddr clears the value of the "ip_addr" field.
 func (u *MonitorLanipUpsert) ClearIPAddr() *MonitorLanipUpsert {
 	u.SetNull(monitorlanip.FieldIPAddr)
+	return u
+}
+
+// SetLinkAddr sets the "link_addr" field.
+func (u *MonitorLanipUpsert) SetLinkAddr(v string) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldLinkAddr, v)
+	return u
+}
+
+// UpdateLinkAddr sets the "link_addr" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateLinkAddr() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldLinkAddr)
+	return u
+}
+
+// ClearLinkAddr clears the value of the "link_addr" field.
+func (u *MonitorLanipUpsert) ClearLinkAddr() *MonitorLanipUpsert {
+	u.SetNull(monitorlanip.FieldLinkAddr)
 	return u
 }
 
@@ -1222,6 +1258,27 @@ func (u *MonitorLanipUpsertOne) UpdateIPAddr() *MonitorLanipUpsertOne {
 func (u *MonitorLanipUpsertOne) ClearIPAddr() *MonitorLanipUpsertOne {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.ClearIPAddr()
+	})
+}
+
+// SetLinkAddr sets the "link_addr" field.
+func (u *MonitorLanipUpsertOne) SetLinkAddr(v string) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetLinkAddr(v)
+	})
+}
+
+// UpdateLinkAddr sets the "link_addr" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateLinkAddr() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateLinkAddr()
+	})
+}
+
+// ClearLinkAddr clears the value of the "link_addr" field.
+func (u *MonitorLanipUpsertOne) ClearLinkAddr() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearLinkAddr()
 	})
 }
 
@@ -1899,6 +1956,27 @@ func (u *MonitorLanipUpsertBulk) UpdateIPAddr() *MonitorLanipUpsertBulk {
 func (u *MonitorLanipUpsertBulk) ClearIPAddr() *MonitorLanipUpsertBulk {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.ClearIPAddr()
+	})
+}
+
+// SetLinkAddr sets the "link_addr" field.
+func (u *MonitorLanipUpsertBulk) SetLinkAddr(v string) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetLinkAddr(v)
+	})
+}
+
+// UpdateLinkAddr sets the "link_addr" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateLinkAddr() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateLinkAddr()
+	})
+}
+
+// ClearLinkAddr clears the value of the "link_addr" field.
+func (u *MonitorLanipUpsertBulk) ClearLinkAddr() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearLinkAddr()
 	})
 }
 

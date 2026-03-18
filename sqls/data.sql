@@ -31,8 +31,8 @@ create table adguardhome_client_top
     client_ip       text              not null,
     count           integer default 0 not null,
     count_api_value integer default 0 not null,
-    last_max        integer default 0 not null,
-    last_time       datetime,
+    count_last_max  integer default 0 not null,
+    count_last_time datetime,
     account_id      integer           not null
         constraint adguardhome_client_top_adguardhome_account_client_tops
             references adguardhome_account
@@ -56,10 +56,7 @@ create table adguardhome_dns_query
     updated_at        datetime          not null,
     date              date              not null,
     count             integer default 0 not null,
-    count_api_value   integer default 0 not null,
     count_daily_delta integer default 0 not null,
-    last_max          integer default 0 not null,
-    last_time         datetime,
     account_id        integer           not null
         constraint adguardhome_dns_query_adguardhome_account_dns_queries
             references adguardhome_account
@@ -84,8 +81,8 @@ create table adguardhome_domain_top
     domain          text              not null,
     count           integer default 0 not null,
     count_api_value integer default 0 not null,
-    last_max        integer default 0 not null,
-    last_time       datetime,
+    count_last_max  integer default 0 not null,
+    count_last_time datetime,
     account_id      integer           not null
         constraint adguardhome_domain_top_adguardhome_account_domain_tops
             references adguardhome_account
@@ -109,13 +106,10 @@ create table dns_dns_cache
     updated_at          datetime          not null,
     date                date              not null,
     hit                 integer default 0 not null,
-    hit_api_value       integer default 0 not null,
     hit_daily_delta     integer default 0 not null,
     miss                integer default 0 not null,
-    miss_api_value      integer default 0 not null,
     miss_daily_delta    integer default 0 not null,
     request             integer default 0 not null,
-    request_api_value   integer default 0 not null,
     request_daily_delta integer default 0 not null,
     account_id          integer           not null
         constraint dns_dns_cache_account_dns_dns_caches
@@ -140,10 +134,16 @@ create table dns_dns_cache_total
     updated_at        datetime          not null,
     hit               integer default 0 not null,
     hit_api_value     integer default 0 not null,
+    hit_last_max      integer default 0 not null,
+    hit_last_time     datetime,
     miss              integer default 0 not null,
     miss_api_value    integer default 0 not null,
+    miss_last_max     integer default 0 not null,
+    miss_last_time    datetime,
     request           integer default 0 not null,
     request_api_value integer default 0 not null,
+    request_last_max  integer default 0 not null,
+    request_last_time datetime,
     account_id        integer           not null
         constraint dns_dns_cache_total_account_dns_dns_cache_totals
             references account
@@ -172,6 +172,8 @@ create table homepage_wan_stat
     rtt              real    default 0 not null,
     total            integer default 0 not null,
     total_api_value  integer default 0 not null,
+    total_last_max   integer default 0 not null,
+    total_last_time  datetime,
     account_id       integer           not null
         constraint homepage_wan_stat_account_homepage_wan_stats
             references account
@@ -194,11 +196,14 @@ create table ipv6_stream
     created_at               datetime          not null,
     updated_at               datetime          not null,
     interface                text              not null,
-    conn                     integer default 0 not null,
     total_upload             integer default 0 not null,
     total_upload_api_value   integer default 0 not null,
+    total_upload_last_max    integer default 0 not null,
+    total_upload_last_time   datetime,
     total_download           integer default 0 not null,
     total_download_api_value integer default 0 not null,
+    total_download_last_max  integer default 0 not null,
+    total_download_last_time datetime,
     account_id               integer           not null
         constraint ipv6_stream_account_ipv6_streams
             references account
@@ -226,13 +231,18 @@ create table monitor_app_flow_proto3_list
     proto1_name          text,
     proto2_id            text              not null,
     proto2_name          text,
-    conn_cnt             integer default 0 not null,
     total_up             integer default 0 not null,
     total_up_api_value   integer default 0 not null,
+    total_up_last_max    integer default 0 not null,
+    total_up_last_time   datetime,
     total_down           integer default 0 not null,
     total_down_api_value integer default 0 not null,
+    total_down_last_max  integer default 0 not null,
+    total_down_last_time datetime,
     total                integer default 0 not null,
     total_api_value      integer default 0 not null,
+    total_last_max       integer default 0 not null,
+    total_last_time      datetime,
     account_id           integer           not null
         constraint monitor_app_flow_proto3_list_ac_ee1cd9ecdfd333ade2a30d9ff7c0455c
             references account
@@ -256,11 +266,14 @@ create table monitor_iface_iface_stream
     updated_at           datetime          not null,
     interface            text              not null,
     ip_addr              text,
-    connect_num          integer default 0 not null,
     total_up             integer default 0 not null,
     total_up_api_value   integer default 0 not null,
+    total_up_last_max    integer default 0 not null,
+    total_up_last_time   datetime,
     total_down           integer default 0 not null,
     total_down_api_value integer default 0 not null,
+    total_down_last_max  integer default 0 not null,
+    total_down_last_time datetime,
     account_id           integer           not null
         constraint monitor_iface_iface_stream_account_monitor_iface_iface_streams
             references account
@@ -289,13 +302,18 @@ create table monitor_lanip
     interface             text,
     total_up              integer default 0   not null,
     total_up_api_value    integer default 0   not null,
+    total_up_last_max     integer default 0   not null,
+    total_up_last_time    datetime,
     total_down            integer default 0   not null,
     total_down_api_value  integer default 0   not null,
+    total_down_last_max   integer default 0   not null,
+    total_down_last_time  datetime,
     today_total           integer default 0   not null,
     today_total_api_value integer default 0   not null,
+    today_total_last_max  integer default 0   not null,
+    today_total_last_time datetime,
     uptime                datetime,
     logout_time           datetime,
-    ppptype               text,
     client_type           text,
     client_typeid         integer,
     client_vendor         text,
@@ -303,7 +321,8 @@ create table monitor_lanip
     account_id            integer             not null
         constraint monitor_lanip_account_monitor_lanips
             references account
-            on delete cascade
+            on delete cascade,
+    link_addr             text
 );
 
 create index monitorlanip_account_id_mac_ip_version
@@ -339,10 +358,7 @@ create table monitor_system_conn_num
     updated_at           datetime          not null,
     date                 date              not null,
     conn_num             integer default 0 not null,
-    conn_num_api_value   integer default 0 not null,
     conn_num_daily_delta integer default 0 not null,
-    last_max             integer default 0 not null,
-    last_time            datetime,
     account_id           integer           not null
         constraint monitor_system_conn_num_account_monitor_system_conn_nums
             references account
@@ -366,10 +382,7 @@ create table monitor_system_on_terminal
     updated_at              datetime          not null,
     date                    date              not null,
     on_terminal             integer default 0 not null,
-    on_terminal_api_value   integer default 0 not null,
     on_terminal_daily_delta integer default 0 not null,
-    last_max                integer default 0 not null,
-    last_time               datetime,
     account_id              integer           not null
         constraint monitor_system_on_terminal_account_monitor_system_on_terminals
             references account
@@ -427,16 +440,16 @@ create table smart_dns_account
 
 create table smart_dns_client_top
 (
-    id                    integer           not null
+    id              integer           not null
         primary key autoincrement,
-    created_at            datetime          not null,
-    updated_at            datetime          not null,
-    client_ip             text              not null,
-    query_count           integer default 0 not null,
-    query_count_api_value integer default 0 not null,
-    last_max              integer default 0 not null,
-    last_time             datetime,
-    account_id            integer           not null
+    created_at      datetime          not null,
+    updated_at      datetime          not null,
+    client_ip       text              not null,
+    count           integer default 0 not null,
+    count_api_value integer default 0 not null,
+    count_last_max  integer default 0 not null,
+    count_last_time datetime,
+    account_id      integer           not null
         constraint smart_dns_client_top_smart_dns_account_client_tops
             references smart_dns_account
             on delete cascade
@@ -453,17 +466,14 @@ create index smartdnsclienttop_created_at
 
 create table smart_dns_dns_query
 (
-    id                      integer           not null
+    id                integer           not null
         primary key autoincrement,
-    created_at              datetime          not null,
-    updated_at              datetime          not null,
-    date                    date              not null,
-    query_count             integer default 0 not null,
-    query_count_api_value   integer default 0 not null,
-    query_count_daily_delta integer default 0 not null,
-    last_max                integer default 0 not null,
-    last_time               datetime,
-    account_id              integer           not null
+    created_at        datetime          not null,
+    updated_at        datetime          not null,
+    date              date              not null,
+    count             integer default 0 not null,
+    count_daily_delta integer default 0 not null,
+    account_id        integer           not null
         constraint smart_dns_dns_query_smart_dns_account_dns_queries
             references smart_dns_account
             on delete cascade
@@ -480,16 +490,16 @@ create index smartdnsdnsquery_date
 
 create table smart_dns_domain_top
 (
-    id                    integer           not null
+    id              integer           not null
         primary key autoincrement,
-    created_at            datetime          not null,
-    updated_at            datetime          not null,
-    domain                text              not null,
-    query_count           integer default 0 not null,
-    query_count_api_value integer default 0 not null,
-    last_max              integer default 0 not null,
-    last_time             datetime,
-    account_id            integer           not null
+    created_at      datetime          not null,
+    updated_at      datetime          not null,
+    domain          text              not null,
+    count           integer default 0 not null,
+    count_api_value integer default 0 not null,
+    count_last_max  integer default 0 not null,
+    count_last_time datetime,
+    account_id      integer           not null
         constraint smart_dns_domain_top_smart_dns_account_domain_tops
             references smart_dns_account
             on delete cascade

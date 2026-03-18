@@ -50,7 +50,7 @@ func CalcMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.MonitorAppF
 	totalUpDelta, totalUpNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		fmt.Sprintf("%s-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID),
+		fmt.Sprintf("%d-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID),
 		monitormetricraw.MetricTypeMonitorAppFlowProto3List,
 		monitormetricraw.SubTypeTotalUp,
 		item.TotalUpLastTime,
@@ -62,7 +62,7 @@ func CalcMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.MonitorAppF
 	totalDownDelta, totalDownNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		fmt.Sprintf("%s-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID),
+		fmt.Sprintf("%d-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID),
 		monitormetricraw.MetricTypeMonitorAppFlowProto3List,
 		monitormetricraw.SubTypeTotalDown,
 		item.TotalDownLastTime,
@@ -74,7 +74,7 @@ func CalcMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.MonitorAppF
 	totalDelta, totalNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		fmt.Sprintf("%s-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID),
+		fmt.Sprintf("%d-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID),
 		monitormetricraw.MetricTypeMonitorAppFlowProto3List,
 		monitormetricraw.SubTypeTotal,
 		item.TotalLastTime,
@@ -115,7 +115,7 @@ func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account,
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeMonitorAppFlowProto3List).
 		SetSubType(monitormetricraw.SubTypeTotalUp).
-		SetIdentifier(fmt.Sprintf("%s-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)).
+		SetIdentifier(fmt.Sprintf("%d-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)).
 		SetValue(currTotalUp).
 		Exec(ctx)
 	if err != nil {
@@ -126,7 +126,7 @@ func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account,
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeMonitorAppFlowProto3List).
 		SetSubType(monitormetricraw.SubTypeTotalDown).
-		SetIdentifier(fmt.Sprintf("%s-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)).
+		SetIdentifier(fmt.Sprintf("%d-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)).
 		SetValue(currTotalDown).
 		Exec(ctx)
 	if err != nil {
@@ -137,7 +137,7 @@ func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account,
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeMonitorAppFlowProto3List).
 		SetSubType(monitormetricraw.SubTypeTotal).
-		SetIdentifier(fmt.Sprintf("%s-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)).
+		SetIdentifier(fmt.Sprintf("%d-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)).
 		SetValue(currTotal).
 		Exec(ctx)
 	if err != nil {

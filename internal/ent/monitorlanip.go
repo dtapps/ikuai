@@ -29,6 +29,8 @@ type MonitorLanip struct {
 	Termname string `json:"termname,omitempty"`
 	// IP
 	IPAddr string `json:"ip_addr,omitempty"`
+	// 连接地址
+	LinkAddr string `json:"link_addr,omitempty"`
 	// IP版本
 	IPVersion monitorlanip.IPVersion `json:"ip_version,omitempty"`
 	// MAC
@@ -104,7 +106,7 @@ func (*MonitorLanip) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case monitorlanip.FieldID, monitorlanip.FieldAccountID, monitorlanip.FieldTotalUp, monitorlanip.FieldTotalUpAPIValue, monitorlanip.FieldTotalUpLastMax, monitorlanip.FieldTotalDown, monitorlanip.FieldTotalDownAPIValue, monitorlanip.FieldTotalDownLastMax, monitorlanip.FieldTodayTotal, monitorlanip.FieldTodayTotalAPIValue, monitorlanip.FieldTodayTotalLastMax, monitorlanip.FieldClientTypeid:
 			values[i] = new(sql.NullInt64)
-		case monitorlanip.FieldTermname, monitorlanip.FieldIPAddr, monitorlanip.FieldIPVersion, monitorlanip.FieldMAC, monitorlanip.FieldInterface, monitorlanip.FieldClientType, monitorlanip.FieldClientVendor, monitorlanip.FieldClientModel:
+		case monitorlanip.FieldTermname, monitorlanip.FieldIPAddr, monitorlanip.FieldLinkAddr, monitorlanip.FieldIPVersion, monitorlanip.FieldMAC, monitorlanip.FieldInterface, monitorlanip.FieldClientType, monitorlanip.FieldClientVendor, monitorlanip.FieldClientModel:
 			values[i] = new(sql.NullString)
 		case monitorlanip.FieldCreatedAt, monitorlanip.FieldUpdatedAt, monitorlanip.FieldTotalUpLastTime, monitorlanip.FieldTotalDownLastTime, monitorlanip.FieldTodayTotalLastTime, monitorlanip.FieldUptime, monitorlanip.FieldLogoutTime:
 			values[i] = new(sql.NullTime)
@@ -158,6 +160,12 @@ func (_m *MonitorLanip) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field ip_addr", values[i])
 			} else if value.Valid {
 				_m.IPAddr = value.String
+			}
+		case monitorlanip.FieldLinkAddr:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field link_addr", values[i])
+			} else if value.Valid {
+				_m.LinkAddr = value.String
 			}
 		case monitorlanip.FieldIPVersion:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -340,6 +348,9 @@ func (_m *MonitorLanip) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("ip_addr=")
 	builder.WriteString(_m.IPAddr)
+	builder.WriteString(", ")
+	builder.WriteString("link_addr=")
+	builder.WriteString(_m.LinkAddr)
 	builder.WriteString(", ")
 	builder.WriteString("ip_version=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IPVersion))

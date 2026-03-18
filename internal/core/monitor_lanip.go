@@ -103,6 +103,7 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 
 	currTtermname := item.Termname
 	currIPAddr := item.IPAddr
+	currLinkAddr := item.LinkAddr
 	currMac := item.Mac
 	currInterface := item.Interface
 	currTotalUp := item.TotalUp
@@ -163,6 +164,7 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 			SetAccountID(account.ID).
 			SetTermname(currTtermname).
 			SetIPAddr(currIPAddr).
+			SetLinkAddr(currLinkAddr).
 			SetIPVersion(currIPVersion).
 			SetMAC(currMac).
 			SetInterface(currInterface).
@@ -183,6 +185,7 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 		err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
 			SetTermname(currTtermname).
 			SetIPAddr(currIPAddr).
+			SetLinkAddr(currLinkAddr).
 			SetInterface(currInterface).
 			SetTotalUpAPIValue(currTotalUp).
 			SetTotalDownAPIValue(currTotalDown).

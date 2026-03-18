@@ -80,6 +80,11 @@ func IPAddr(v string) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldIPAddr, v))
 }
 
+// LinkAddr applies equality check predicate on the "link_addr" field. It's identical to LinkAddrEQ.
+func LinkAddr(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldLinkAddr, v))
+}
+
 // MAC applies equality check predicate on the "mac" field. It's identical to MACEQ.
 func MAC(v string) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldMAC, v))
@@ -428,6 +433,81 @@ func IPAddrEqualFold(v string) predicate.MonitorLanip {
 // IPAddrContainsFold applies the ContainsFold predicate on the "ip_addr" field.
 func IPAddrContainsFold(v string) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldContainsFold(FieldIPAddr, v))
+}
+
+// LinkAddrEQ applies the EQ predicate on the "link_addr" field.
+func LinkAddrEQ(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldLinkAddr, v))
+}
+
+// LinkAddrNEQ applies the NEQ predicate on the "link_addr" field.
+func LinkAddrNEQ(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldLinkAddr, v))
+}
+
+// LinkAddrIn applies the In predicate on the "link_addr" field.
+func LinkAddrIn(vs ...string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldLinkAddr, vs...))
+}
+
+// LinkAddrNotIn applies the NotIn predicate on the "link_addr" field.
+func LinkAddrNotIn(vs ...string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldLinkAddr, vs...))
+}
+
+// LinkAddrGT applies the GT predicate on the "link_addr" field.
+func LinkAddrGT(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldLinkAddr, v))
+}
+
+// LinkAddrGTE applies the GTE predicate on the "link_addr" field.
+func LinkAddrGTE(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldLinkAddr, v))
+}
+
+// LinkAddrLT applies the LT predicate on the "link_addr" field.
+func LinkAddrLT(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldLinkAddr, v))
+}
+
+// LinkAddrLTE applies the LTE predicate on the "link_addr" field.
+func LinkAddrLTE(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldLinkAddr, v))
+}
+
+// LinkAddrContains applies the Contains predicate on the "link_addr" field.
+func LinkAddrContains(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldContains(FieldLinkAddr, v))
+}
+
+// LinkAddrHasPrefix applies the HasPrefix predicate on the "link_addr" field.
+func LinkAddrHasPrefix(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldHasPrefix(FieldLinkAddr, v))
+}
+
+// LinkAddrHasSuffix applies the HasSuffix predicate on the "link_addr" field.
+func LinkAddrHasSuffix(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldHasSuffix(FieldLinkAddr, v))
+}
+
+// LinkAddrIsNil applies the IsNil predicate on the "link_addr" field.
+func LinkAddrIsNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIsNull(FieldLinkAddr))
+}
+
+// LinkAddrNotNil applies the NotNil predicate on the "link_addr" field.
+func LinkAddrNotNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotNull(FieldLinkAddr))
+}
+
+// LinkAddrEqualFold applies the EqualFold predicate on the "link_addr" field.
+func LinkAddrEqualFold(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEqualFold(FieldLinkAddr, v))
+}
+
+// LinkAddrContainsFold applies the ContainsFold predicate on the "link_addr" field.
+func LinkAddrContainsFold(v string) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldContainsFold(FieldLinkAddr, v))
 }
 
 // IPVersionEQ applies the EQ predicate on the "ip_version" field.

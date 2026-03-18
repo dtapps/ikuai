@@ -13563,6 +13563,7 @@ type MonitorLanipMutation struct {
 	updated_at               *time.Time
 	termname                 *string
 	ip_addr                  *string
+	link_addr                *string
 	ip_version               *monitorlanip.IPVersion
 	mac                      *string
 	_interface               *string
@@ -13910,6 +13911,55 @@ func (m *MonitorLanipMutation) IPAddrCleared() bool {
 func (m *MonitorLanipMutation) ResetIPAddr() {
 	m.ip_addr = nil
 	delete(m.clearedFields, monitorlanip.FieldIPAddr)
+}
+
+// SetLinkAddr sets the "link_addr" field.
+func (m *MonitorLanipMutation) SetLinkAddr(s string) {
+	m.link_addr = &s
+}
+
+// LinkAddr returns the value of the "link_addr" field in the mutation.
+func (m *MonitorLanipMutation) LinkAddr() (r string, exists bool) {
+	v := m.link_addr
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLinkAddr returns the old "link_addr" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldLinkAddr(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLinkAddr is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLinkAddr requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLinkAddr: %w", err)
+	}
+	return oldValue.LinkAddr, nil
+}
+
+// ClearLinkAddr clears the value of the "link_addr" field.
+func (m *MonitorLanipMutation) ClearLinkAddr() {
+	m.link_addr = nil
+	m.clearedFields[monitorlanip.FieldLinkAddr] = struct{}{}
+}
+
+// LinkAddrCleared returns if the "link_addr" field was cleared in this mutation.
+func (m *MonitorLanipMutation) LinkAddrCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldLinkAddr]
+	return ok
+}
+
+// ResetLinkAddr resets all changes to the "link_addr" field.
+func (m *MonitorLanipMutation) ResetLinkAddr() {
+	m.link_addr = nil
+	delete(m.clearedFields, monitorlanip.FieldLinkAddr)
 }
 
 // SetIPVersion sets the "ip_version" field.
@@ -15060,7 +15110,7 @@ func (m *MonitorLanipMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorLanipMutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 27)
 	if m.created_at != nil {
 		fields = append(fields, monitorlanip.FieldCreatedAt)
 	}
@@ -15075,6 +15125,9 @@ func (m *MonitorLanipMutation) Fields() []string {
 	}
 	if m.ip_addr != nil {
 		fields = append(fields, monitorlanip.FieldIPAddr)
+	}
+	if m.link_addr != nil {
+		fields = append(fields, monitorlanip.FieldLinkAddr)
 	}
 	if m.ip_version != nil {
 		fields = append(fields, monitorlanip.FieldIPVersion)
@@ -15157,6 +15210,8 @@ func (m *MonitorLanipMutation) Field(name string) (ent.Value, bool) {
 		return m.Termname()
 	case monitorlanip.FieldIPAddr:
 		return m.IPAddr()
+	case monitorlanip.FieldLinkAddr:
+		return m.LinkAddr()
 	case monitorlanip.FieldIPVersion:
 		return m.IPVersion()
 	case monitorlanip.FieldMAC:
@@ -15218,6 +15273,8 @@ func (m *MonitorLanipMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldTermname(ctx)
 	case monitorlanip.FieldIPAddr:
 		return m.OldIPAddr(ctx)
+	case monitorlanip.FieldLinkAddr:
+		return m.OldLinkAddr(ctx)
 	case monitorlanip.FieldIPVersion:
 		return m.OldIPVersion(ctx)
 	case monitorlanip.FieldMAC:
@@ -15303,6 +15360,13 @@ func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIPAddr(v)
+		return nil
+	case monitorlanip.FieldLinkAddr:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLinkAddr(v)
 		return nil
 	case monitorlanip.FieldIPVersion:
 		v, ok := value.(monitorlanip.IPVersion)
@@ -15610,6 +15674,9 @@ func (m *MonitorLanipMutation) ClearedFields() []string {
 	if m.FieldCleared(monitorlanip.FieldIPAddr) {
 		fields = append(fields, monitorlanip.FieldIPAddr)
 	}
+	if m.FieldCleared(monitorlanip.FieldLinkAddr) {
+		fields = append(fields, monitorlanip.FieldLinkAddr)
+	}
 	if m.FieldCleared(monitorlanip.FieldInterface) {
 		fields = append(fields, monitorlanip.FieldInterface)
 	}
@@ -15659,6 +15726,9 @@ func (m *MonitorLanipMutation) ClearField(name string) error {
 		return nil
 	case monitorlanip.FieldIPAddr:
 		m.ClearIPAddr()
+		return nil
+	case monitorlanip.FieldLinkAddr:
+		m.ClearLinkAddr()
 		return nil
 	case monitorlanip.FieldInterface:
 		m.ClearInterface()
@@ -15712,6 +15782,9 @@ func (m *MonitorLanipMutation) ResetField(name string) error {
 		return nil
 	case monitorlanip.FieldIPAddr:
 		m.ResetIPAddr()
+		return nil
+	case monitorlanip.FieldLinkAddr:
+		m.ResetLinkAddr()
 		return nil
 	case monitorlanip.FieldIPVersion:
 		m.ResetIPVersion()

@@ -69,6 +69,26 @@ func (_u *MonitorLanipUpdate) ClearIPAddr() *MonitorLanipUpdate {
 	return _u
 }
 
+// SetLinkAddr sets the "link_addr" field.
+func (_u *MonitorLanipUpdate) SetLinkAddr(v string) *MonitorLanipUpdate {
+	_u.mutation.SetLinkAddr(v)
+	return _u
+}
+
+// SetNillableLinkAddr sets the "link_addr" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableLinkAddr(v *string) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetLinkAddr(*v)
+	}
+	return _u
+}
+
+// ClearLinkAddr clears the value of the "link_addr" field.
+func (_u *MonitorLanipUpdate) ClearLinkAddr() *MonitorLanipUpdate {
+	_u.mutation.ClearLinkAddr()
+	return _u
+}
+
 // SetInterface sets the "interface" field.
 func (_u *MonitorLanipUpdate) SetInterface(v string) *MonitorLanipUpdate {
 	_u.mutation.SetInterface(v)
@@ -547,6 +567,12 @@ func (_u *MonitorLanipUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.IPAddrCleared() {
 		_spec.ClearField(monitorlanip.FieldIPAddr, field.TypeString)
 	}
+	if value, ok := _u.mutation.LinkAddr(); ok {
+		_spec.SetField(monitorlanip.FieldLinkAddr, field.TypeString, value)
+	}
+	if _u.mutation.LinkAddrCleared() {
+		_spec.ClearField(monitorlanip.FieldLinkAddr, field.TypeString)
+	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(monitorlanip.FieldInterface, field.TypeString, value)
 	}
@@ -723,6 +749,26 @@ func (_u *MonitorLanipUpdateOne) SetNillableIPAddr(v *string) *MonitorLanipUpdat
 // ClearIPAddr clears the value of the "ip_addr" field.
 func (_u *MonitorLanipUpdateOne) ClearIPAddr() *MonitorLanipUpdateOne {
 	_u.mutation.ClearIPAddr()
+	return _u
+}
+
+// SetLinkAddr sets the "link_addr" field.
+func (_u *MonitorLanipUpdateOne) SetLinkAddr(v string) *MonitorLanipUpdateOne {
+	_u.mutation.SetLinkAddr(v)
+	return _u
+}
+
+// SetNillableLinkAddr sets the "link_addr" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableLinkAddr(v *string) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetLinkAddr(*v)
+	}
+	return _u
+}
+
+// ClearLinkAddr clears the value of the "link_addr" field.
+func (_u *MonitorLanipUpdateOne) ClearLinkAddr() *MonitorLanipUpdateOne {
+	_u.mutation.ClearLinkAddr()
 	return _u
 }
 
@@ -1233,6 +1279,12 @@ func (_u *MonitorLanipUpdateOne) sqlSave(ctx context.Context) (_node *MonitorLan
 	}
 	if _u.mutation.IPAddrCleared() {
 		_spec.ClearField(monitorlanip.FieldIPAddr, field.TypeString)
+	}
+	if value, ok := _u.mutation.LinkAddr(); ok {
+		_spec.SetField(monitorlanip.FieldLinkAddr, field.TypeString, value)
+	}
+	if _u.mutation.LinkAddrCleared() {
+		_spec.ClearField(monitorlanip.FieldLinkAddr, field.TypeString)
 	}
 	if value, ok := _u.mutation.Interface(); ok {
 		_spec.SetField(monitorlanip.FieldInterface, field.TypeString, value)

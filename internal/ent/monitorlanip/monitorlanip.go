@@ -25,6 +25,8 @@ const (
 	FieldTermname = "termname"
 	// FieldIPAddr holds the string denoting the ip_addr field in the database.
 	FieldIPAddr = "ip_addr"
+	// FieldLinkAddr holds the string denoting the link_addr field in the database.
+	FieldLinkAddr = "link_addr"
 	// FieldIPVersion holds the string denoting the ip_version field in the database.
 	FieldIPVersion = "ip_version"
 	// FieldMAC holds the string denoting the mac field in the database.
@@ -88,6 +90,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldTermname,
 	FieldIPAddr,
+	FieldLinkAddr,
 	FieldIPVersion,
 	FieldMAC,
 	FieldInterface,
@@ -211,6 +214,11 @@ func ByTermname(opts ...sql.OrderTermOption) OrderOption {
 // ByIPAddr orders the results by the ip_addr field.
 func ByIPAddr(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIPAddr, opts...).ToFunc()
+}
+
+// ByLinkAddr orders the results by the link_addr field.
+func ByLinkAddr(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLinkAddr, opts...).ToFunc()
 }
 
 // ByIPVersion orders the results by the ip_version field.

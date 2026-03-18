@@ -3275,6 +3275,31 @@ func (q *MonitorLanipQuery) OrderByIPAddrAsc() *MonitorLanipQuery {
 	return q.Order(Asc(monitorlanip.FieldIPAddr))
 }
 
+// OrderByLinkAddrDesc 按字段 link_addr 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByLinkAddrDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByLinkAddrDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldLinkAddr))
+}
+
+// OrderByLinkAddrAsc 按字段 link_addr 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByLinkAddrAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByLinkAddrAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldLinkAddr))
+}
+
 // OrderByIPVersionDesc 按字段 ip_version 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
