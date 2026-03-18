@@ -1,7 +1,6 @@
 package core
 
 import (
-	"cmp"
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/adguardhomeclienttop"
@@ -157,7 +156,7 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 			// 写原始数据（核心）
 			err := coreDb.MonitorMetricRaw.Create().
 				SetTime(time.Now()).
-				SetMetricType(monitormetricraw.MetricTypeAdguardhomeDNSQuery).
+				SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDnsQuery).
 				SetSubType(monitormetricraw.SubTypeCount).
 				SetIdentifier(gotime.SetCurrent(day).Format()).
 				SetValue(currCount).
@@ -208,11 +207,11 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 			prev, err := account.QueryDNSQueries().
 				Where(adguardhomednsquery.DateEQ(prevDay)).
 				Select(
-					adguardhomednsquery.FieldCount,
+					adguardhomednsquery.FieldCountAPIValue,
 				).
 				First(ctx)
 			if err == nil {
-				prevCount = prev.Count
+				prevCount = prev.CountAPIValue
 			}
 			dailyDeltaCount := currCount - prevCount
 
@@ -222,14 +221,13 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 				First(ctx)
 			if err == nil {
 				// 更新记录
-				if cmp.Compare(first.CountDailyDelta, dailyDeltaCount) == 0 {
-					continue
-				}
-				err = global.GvaEntDb.AdGuardHomeDnsQuery.UpdateOne(first).
-					SetCountDailyDelta(dailyDeltaCount).
-					Exec(ctx)
-				if err != nil {
-					return err
+				if dailyDeltaCount != first.CountDailyDelta {
+					err = global.GvaEntDb.AdGuardHomeDnsQuery.UpdateOne(first).
+						SetCountDailyDelta(dailyDeltaCount).
+						Exec(ctx)
+					if err != nil {
+						return err
+					}
 				}
 			}
 
@@ -243,7 +241,7 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 			// 写原始数据（核心）
 			err := coreDb.MonitorMetricRaw.Create().
 				SetTime(time.Now()).
-				SetMetricType(monitormetricraw.MetricTypeAdguardhomeClientTop).
+				SetMetricType(monitormetricraw.MetricTypeAdGuardHomeClientTop).
 				SetSubType(monitormetricraw.SubTypeCount).
 				SetIdentifier(clientIP).
 				SetValue(currCount).
@@ -290,7 +288,7 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 			// 写原始数据（核心）
 			err := coreDb.MonitorMetricRaw.Create().
 				SetTime(time.Now()).
-				SetMetricType(monitormetricraw.MetricTypeAdguardhomeDomainTop).
+				SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDomainTop).
 				SetSubType(monitormetricraw.SubTypeCount).
 				SetIdentifier(domain).
 				SetValue(currCount).

@@ -24,6 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldOnTerminal holds the string denoting the on_terminal field in the database.
 	FieldOnTerminal = "on_terminal"
+	// FieldOnTerminalAPIValue holds the string denoting the on_terminal_api_value field in the database.
+	FieldOnTerminalAPIValue = "on_terminal_api_value"
 	// FieldOnTerminalDailyDelta holds the string denoting the on_terminal_daily_delta field in the database.
 	FieldOnTerminalDailyDelta = "on_terminal_daily_delta"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -47,6 +49,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldOnTerminal,
+	FieldOnTerminalAPIValue,
 	FieldOnTerminalDailyDelta,
 }
 
@@ -73,6 +76,8 @@ var (
 	DefaultDate func() time.Time
 	// DefaultOnTerminal holds the default value on creation for the "on_terminal" field.
 	DefaultOnTerminal int64
+	// DefaultOnTerminalAPIValue holds the default value on creation for the "on_terminal_api_value" field.
+	DefaultOnTerminalAPIValue int64
 	// DefaultOnTerminalDailyDelta holds the default value on creation for the "on_terminal_daily_delta" field.
 	DefaultOnTerminalDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -110,6 +115,11 @@ func ByDate(opts ...sql.OrderTermOption) OrderOption {
 // ByOnTerminal orders the results by the on_terminal field.
 func ByOnTerminal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOnTerminal, opts...).ToFunc()
+}
+
+// ByOnTerminalAPIValue orders the results by the on_terminal_api_value field.
+func ByOnTerminalAPIValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOnTerminalAPIValue, opts...).ToFunc()
 }
 
 // ByOnTerminalDailyDelta orders the results by the on_terminal_daily_delta field.

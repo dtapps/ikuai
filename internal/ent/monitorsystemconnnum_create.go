@@ -85,6 +85,20 @@ func (_c *MonitorSystemConnNumCreate) SetNillableConnNum(v *int64) *MonitorSyste
 	return _c
 }
 
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (_c *MonitorSystemConnNumCreate) SetConnNumAPIValue(v int64) *MonitorSystemConnNumCreate {
+	_c.mutation.SetConnNumAPIValue(v)
+	return _c
+}
+
+// SetNillableConnNumAPIValue sets the "conn_num_api_value" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableConnNumAPIValue(v *int64) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetConnNumAPIValue(*v)
+	}
+	return _c
+}
+
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (_c *MonitorSystemConnNumCreate) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetConnNumDailyDelta(v)
@@ -161,6 +175,10 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 		v := monitorsystemconnnum.DefaultConnNum
 		_c.mutation.SetConnNum(v)
 	}
+	if _, ok := _c.mutation.ConnNumAPIValue(); !ok {
+		v := monitorsystemconnnum.DefaultConnNumAPIValue
+		_c.mutation.SetConnNumAPIValue(v)
+	}
 	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
 		v := monitorsystemconnnum.DefaultConnNumDailyDelta
 		_c.mutation.SetConnNumDailyDelta(v)
@@ -188,6 +206,9 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 	}
 	if _, ok := _c.mutation.ConnNum(); !ok {
 		return &ValidationError{Name: "conn_num", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num"`)}
+	}
+	if _, ok := _c.mutation.ConnNumAPIValue(); !ok {
+		return &ValidationError{Name: "conn_num_api_value", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num_api_value"`)}
 	}
 	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
 		return &ValidationError{Name: "conn_num_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num_daily_delta"`)}
@@ -248,6 +269,10 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 	if value, ok := _c.mutation.ConnNum(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 		_node.ConnNum = value
+	}
+	if value, ok := _c.mutation.ConnNumAPIValue(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
+		_node.ConnNumAPIValue = value
 	}
 	if value, ok := _c.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
@@ -337,6 +362,24 @@ func (u *MonitorSystemConnNumUpsert) UpdateConnNum() *MonitorSystemConnNumUpsert
 // AddConnNum adds v to the "conn_num" field.
 func (u *MonitorSystemConnNumUpsert) AddConnNum(v int64) *MonitorSystemConnNumUpsert {
 	u.Add(monitorsystemconnnum.FieldConnNum, v)
+	return u
+}
+
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (u *MonitorSystemConnNumUpsert) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldConnNumAPIValue, v)
+	return u
+}
+
+// UpdateConnNumAPIValue sets the "conn_num_api_value" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsert) UpdateConnNumAPIValue() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldConnNumAPIValue)
+	return u
+}
+
+// AddConnNumAPIValue adds v to the "conn_num_api_value" field.
+func (u *MonitorSystemConnNumUpsert) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpsert {
+	u.Add(monitorsystemconnnum.FieldConnNumAPIValue, v)
 	return u
 }
 
@@ -436,6 +479,27 @@ func (u *MonitorSystemConnNumUpsertOne) AddConnNum(v int64) *MonitorSystemConnNu
 func (u *MonitorSystemConnNumUpsertOne) UpdateConnNum() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNum()
+	})
+}
+
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (u *MonitorSystemConnNumUpsertOne) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetConnNumAPIValue(v)
+	})
+}
+
+// AddConnNumAPIValue adds v to the "conn_num_api_value" field.
+func (u *MonitorSystemConnNumUpsertOne) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.AddConnNumAPIValue(v)
+	})
+}
+
+// UpdateConnNumAPIValue sets the "conn_num_api_value" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertOne) UpdateConnNumAPIValue() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateConnNumAPIValue()
 	})
 }
 
@@ -704,6 +768,27 @@ func (u *MonitorSystemConnNumUpsertBulk) AddConnNum(v int64) *MonitorSystemConnN
 func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNum() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNum()
+	})
+}
+
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (u *MonitorSystemConnNumUpsertBulk) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetConnNumAPIValue(v)
+	})
+}
+
+// AddConnNumAPIValue adds v to the "conn_num_api_value" field.
+func (u *MonitorSystemConnNumUpsertBulk) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.AddConnNumAPIValue(v)
+	})
+}
+
+// UpdateConnNumAPIValue sets the "conn_num_api_value" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNumAPIValue() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateConnNumAPIValue()
 	})
 }
 

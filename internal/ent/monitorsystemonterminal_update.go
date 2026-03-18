@@ -49,6 +49,27 @@ func (_u *MonitorSystemOnTerminalUpdate) AddOnTerminal(v int64) *MonitorSystemOn
 	return _u
 }
 
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (_u *MonitorSystemOnTerminalUpdate) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.ResetOnTerminalAPIValue()
+	_u.mutation.SetOnTerminalAPIValue(v)
+	return _u
+}
+
+// SetNillableOnTerminalAPIValue sets the "on_terminal_api_value" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdate) SetNillableOnTerminalAPIValue(v *int64) *MonitorSystemOnTerminalUpdate {
+	if v != nil {
+		_u.SetOnTerminalAPIValue(*v)
+	}
+	return _u
+}
+
+// AddOnTerminalAPIValue adds value to the "on_terminal_api_value" field.
+func (_u *MonitorSystemOnTerminalUpdate) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.AddOnTerminalAPIValue(v)
+	return _u
+}
+
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (_u *MonitorSystemOnTerminalUpdate) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdate {
 	_u.mutation.ResetOnTerminalDailyDelta()
@@ -146,6 +167,12 @@ func (_u *MonitorSystemOnTerminalUpdate) sqlSave(ctx context.Context) (_node int
 	if value, ok := _u.mutation.AddedOnTerminal(); ok {
 		_spec.AddField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.OnTerminalAPIValue(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedOnTerminalAPIValue(); ok {
+		_spec.AddField(monitorsystemonterminal.FieldOnTerminalAPIValue, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.OnTerminalDailyDelta(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
 	}
@@ -192,6 +219,27 @@ func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableOnTerminal(v *int64) *Mon
 // AddOnTerminal adds value to the "on_terminal" field.
 func (_u *MonitorSystemOnTerminalUpdateOne) AddOnTerminal(v int64) *MonitorSystemOnTerminalUpdateOne {
 	_u.mutation.AddOnTerminal(v)
+	return _u
+}
+
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.ResetOnTerminalAPIValue()
+	_u.mutation.SetOnTerminalAPIValue(v)
+	return _u
+}
+
+// SetNillableOnTerminalAPIValue sets the "on_terminal_api_value" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableOnTerminalAPIValue(v *int64) *MonitorSystemOnTerminalUpdateOne {
+	if v != nil {
+		_u.SetOnTerminalAPIValue(*v)
+	}
+	return _u
+}
+
+// AddOnTerminalAPIValue adds value to the "on_terminal_api_value" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.AddOnTerminalAPIValue(v)
 	return _u
 }
 
@@ -321,6 +369,12 @@ func (_u *MonitorSystemOnTerminalUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.AddedOnTerminal(); ok {
 		_spec.AddField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.OnTerminalAPIValue(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedOnTerminalAPIValue(); ok {
+		_spec.AddField(monitorsystemonterminal.FieldOnTerminalAPIValue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.OnTerminalDailyDelta(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)

@@ -47,12 +47,15 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 
 		field.Enum("metric_type").
 			Values(
-				"adguardhome_client_top",
-				"adguardhome_dns_query",
-				"adguardhome_domain_top",
-				"smart_dns_client_top",
-				"smart_dns_dns_query",
-				"smart_dns_domain_top",
+				"AdGuardHomeClientTop",
+				"AdGuardHomeDnsQuery",
+				"AdGuardHomeDomainTop",
+				"SmartDnsClientTop",
+				"SmartDnsDnsQuery",
+				"SmartDnsDomainTop",
+				"MonitorSystemConnNum",
+				"MonitorSystemOnTerminal",
+				// "MonitorSystemRateStat",
 			).
 			Immutable().
 			Comment("业务逻辑表名").
@@ -60,8 +63,10 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 
 		field.Enum("sub_type").
 			Values(
-				"count",
-				"query_count",
+				"Count",
+				"QueryCount",
+				"ConnNum",
+				"OnTerminal",
 			).
 			Immutable().
 			Comment("具体的列名").

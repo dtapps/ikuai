@@ -80,6 +80,11 @@ func ConnNum(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNum, v))
 }
 
+// ConnNumAPIValue applies equality check predicate on the "conn_num_api_value" field. It's identical to ConnNumAPIValueEQ.
+func ConnNumAPIValue(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumAPIValue, v))
+}
+
 // ConnNumDailyDelta applies equality check predicate on the "conn_num_daily_delta" field. It's identical to ConnNumDailyDeltaEQ.
 func ConnNumDailyDelta(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumDailyDelta, v))
@@ -263,6 +268,46 @@ func ConnNumLT(v int64) predicate.MonitorSystemConnNum {
 // ConnNumLTE applies the LTE predicate on the "conn_num" field.
 func ConnNumLTE(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldConnNum, v))
+}
+
+// ConnNumAPIValueEQ applies the EQ predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueEQ(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumAPIValue, v))
+}
+
+// ConnNumAPIValueNEQ applies the NEQ predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueNEQ(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNEQ(FieldConnNumAPIValue, v))
+}
+
+// ConnNumAPIValueIn applies the In predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueIn(vs ...int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIn(FieldConnNumAPIValue, vs...))
+}
+
+// ConnNumAPIValueNotIn applies the NotIn predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueNotIn(vs ...int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotIn(FieldConnNumAPIValue, vs...))
+}
+
+// ConnNumAPIValueGT applies the GT predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueGT(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGT(FieldConnNumAPIValue, v))
+}
+
+// ConnNumAPIValueGTE applies the GTE predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueGTE(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGTE(FieldConnNumAPIValue, v))
+}
+
+// ConnNumAPIValueLT applies the LT predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueLT(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLT(FieldConnNumAPIValue, v))
+}
+
+// ConnNumAPIValueLTE applies the LTE predicate on the "conn_num_api_value" field.
+func ConnNumAPIValueLTE(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldConnNumAPIValue, v))
 }
 
 // ConnNumDailyDeltaEQ applies the EQ predicate on the "conn_num_daily_delta" field.

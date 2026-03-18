@@ -638,8 +638,12 @@ func init() {
 	monitorsystemconnnumDescConnNum := monitorsystemconnnumFields[3].Descriptor()
 	// monitorsystemconnnum.DefaultConnNum holds the default value on creation for the conn_num field.
 	monitorsystemconnnum.DefaultConnNum = monitorsystemconnnumDescConnNum.Default.(int64)
+	// monitorsystemconnnumDescConnNumAPIValue is the schema descriptor for conn_num_api_value field.
+	monitorsystemconnnumDescConnNumAPIValue := monitorsystemconnnumFields[4].Descriptor()
+	// monitorsystemconnnum.DefaultConnNumAPIValue holds the default value on creation for the conn_num_api_value field.
+	monitorsystemconnnum.DefaultConnNumAPIValue = monitorsystemconnnumDescConnNumAPIValue.Default.(int64)
 	// monitorsystemconnnumDescConnNumDailyDelta is the schema descriptor for conn_num_daily_delta field.
-	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[4].Descriptor()
+	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[5].Descriptor()
 	// monitorsystemconnnum.DefaultConnNumDailyDelta holds the default value on creation for the conn_num_daily_delta field.
 	monitorsystemconnnum.DefaultConnNumDailyDelta = monitorsystemconnnumDescConnNumDailyDelta.Default.(int64)
 	// monitorsystemconnnumDescID is the schema descriptor for id field.
@@ -673,8 +677,12 @@ func init() {
 	monitorsystemonterminalDescOnTerminal := monitorsystemonterminalFields[3].Descriptor()
 	// monitorsystemonterminal.DefaultOnTerminal holds the default value on creation for the on_terminal field.
 	monitorsystemonterminal.DefaultOnTerminal = monitorsystemonterminalDescOnTerminal.Default.(int64)
+	// monitorsystemonterminalDescOnTerminalAPIValue is the schema descriptor for on_terminal_api_value field.
+	monitorsystemonterminalDescOnTerminalAPIValue := monitorsystemonterminalFields[4].Descriptor()
+	// monitorsystemonterminal.DefaultOnTerminalAPIValue holds the default value on creation for the on_terminal_api_value field.
+	monitorsystemonterminal.DefaultOnTerminalAPIValue = monitorsystemonterminalDescOnTerminalAPIValue.Default.(int64)
 	// monitorsystemonterminalDescOnTerminalDailyDelta is the schema descriptor for on_terminal_daily_delta field.
-	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[4].Descriptor()
+	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[5].Descriptor()
 	// monitorsystemonterminal.DefaultOnTerminalDailyDelta holds the default value on creation for the on_terminal_daily_delta field.
 	monitorsystemonterminal.DefaultOnTerminalDailyDelta = monitorsystemonterminalDescOnTerminalDailyDelta.Default.(int64)
 	// monitorsystemonterminalDescID is the schema descriptor for id field.

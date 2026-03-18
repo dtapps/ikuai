@@ -29,6 +29,8 @@ type MonitorSystemConnNum struct {
 	Date time.Time `json:"date,omitempty"`
 	// 连接数
 	ConnNum int64 `json:"conn_num,omitempty"`
+	// 连接数（API返回值）
+	ConnNumAPIValue int64 `json:"conn_num_api_value,omitempty"`
 	// 连接数（日增长量；相比前一天的 conn_num 变化，可为负）
 	ConnNumDailyDelta int64 `json:"conn_num_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -62,7 +64,7 @@ func (*MonitorSystemConnNum) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum, monitorsystemconnnum.FieldConnNumDailyDelta:
+		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum, monitorsystemconnnum.FieldConnNumAPIValue, monitorsystemconnnum.FieldConnNumDailyDelta:
 			values[i] = new(sql.NullInt64)
 		case monitorsystemconnnum.FieldCreatedAt, monitorsystemconnnum.FieldUpdatedAt, monitorsystemconnnum.FieldDate:
 			values[i] = new(sql.NullTime)
@@ -116,6 +118,12 @@ func (_m *MonitorSystemConnNum) assignValues(columns []string, values []any) err
 				return fmt.Errorf("unexpected type %T for field conn_num", values[i])
 			} else if value.Valid {
 				_m.ConnNum = value.Int64
+			}
+		case monitorsystemconnnum.FieldConnNumAPIValue:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field conn_num_api_value", values[i])
+			} else if value.Valid {
+				_m.ConnNumAPIValue = value.Int64
 			}
 		case monitorsystemconnnum.FieldConnNumDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -178,6 +186,9 @@ func (_m *MonitorSystemConnNum) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("conn_num=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ConnNum))
+	builder.WriteString(", ")
+	builder.WriteString("conn_num_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnNumAPIValue))
 	builder.WriteString(", ")
 	builder.WriteString("conn_num_daily_delta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ConnNumDailyDelta))

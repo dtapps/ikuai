@@ -64,12 +64,14 @@ type MetricType string
 
 // MetricType values.
 const (
-	MetricTypeAdguardhomeClientTop MetricType = "adguardhome_client_top"
-	MetricTypeAdguardhomeDNSQuery  MetricType = "adguardhome_dns_query"
-	MetricTypeAdguardhomeDomainTop MetricType = "adguardhome_domain_top"
-	MetricTypeSmartDNSClientTop    MetricType = "smart_dns_client_top"
-	MetricTypeSmartDNSDNSQuery     MetricType = "smart_dns_dns_query"
-	MetricTypeSmartDNSDomainTop    MetricType = "smart_dns_domain_top"
+	MetricTypeAdGuardHomeClientTop    MetricType = "AdGuardHomeClientTop"
+	MetricTypeAdGuardHomeDnsQuery     MetricType = "AdGuardHomeDnsQuery"
+	MetricTypeAdGuardHomeDomainTop    MetricType = "AdGuardHomeDomainTop"
+	MetricTypeSmartDnsClientTop       MetricType = "SmartDnsClientTop"
+	MetricTypeSmartDnsDnsQuery        MetricType = "SmartDnsDnsQuery"
+	MetricTypeSmartDnsDomainTop       MetricType = "SmartDnsDomainTop"
+	MetricTypeMonitorSystemConnNum    MetricType = "MonitorSystemConnNum"
+	MetricTypeMonitorSystemOnTerminal MetricType = "MonitorSystemOnTerminal"
 )
 
 func (mt MetricType) String() string {
@@ -79,7 +81,7 @@ func (mt MetricType) String() string {
 // MetricTypeValidator is a validator for the "metric_type" field enum values. It is called by the builders before save.
 func MetricTypeValidator(mt MetricType) error {
 	switch mt {
-	case MetricTypeAdguardhomeClientTop, MetricTypeAdguardhomeDNSQuery, MetricTypeAdguardhomeDomainTop, MetricTypeSmartDNSClientTop, MetricTypeSmartDNSDNSQuery, MetricTypeSmartDNSDomainTop:
+	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeMonitorSystemConnNum, MetricTypeMonitorSystemOnTerminal:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for metric_type field: %q", mt)
@@ -91,8 +93,10 @@ type SubType string
 
 // SubType values.
 const (
-	SubTypeCount      SubType = "count"
-	SubTypeQueryCount SubType = "query_count"
+	SubTypeCount      SubType = "Count"
+	SubTypeQueryCount SubType = "QueryCount"
+	SubTypeConnNum    SubType = "ConnNum"
+	SubTypeOnTerminal SubType = "OnTerminal"
 )
 
 func (st SubType) String() string {
@@ -102,7 +106,7 @@ func (st SubType) String() string {
 // SubTypeValidator is a validator for the "sub_type" field enum values. It is called by the builders before save.
 func SubTypeValidator(st SubType) error {
 	switch st {
-	case SubTypeCount, SubTypeQueryCount:
+	case SubTypeCount, SubTypeQueryCount, SubTypeConnNum, SubTypeOnTerminal:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for sub_type field: %q", st)

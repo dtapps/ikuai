@@ -157,7 +157,7 @@ func CalcAdGuardHomeClientTop(ctx context.Context, item *ent.AdGuardHomeClientTo
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.ClientIP,
-		monitormetricraw.MetricTypeAdguardhomeClientTop,
+		monitormetricraw.MetricTypeAdGuardHomeClientTop,
 		item.LastTime,
 		item.LastMax,
 	)
@@ -188,7 +188,7 @@ func CalcAdGuardHomeDnsQuery(ctx context.Context, item *ent.AdGuardHomeDnsQuery)
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
 		gotime.SetCurrent(item.Date).Format(),
-		monitormetricraw.MetricTypeAdguardhomeDNSQuery,
+		monitormetricraw.MetricTypeAdGuardHomeDnsQuery,
 		item.LastTime,
 		item.LastMax,
 	)
@@ -219,7 +219,7 @@ func CalcAdGuardHomeDomainTop(ctx context.Context, item *ent.AdGuardHomeDomainTo
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.Domain,
-		monitormetricraw.MetricTypeAdguardhomeDomainTop,
+		monitormetricraw.MetricTypeAdGuardHomeDomainTop,
 		item.LastTime,
 		item.LastMax,
 	)
@@ -250,7 +250,7 @@ func CalcSmartDnsClientTop(ctx context.Context, item *ent.SmartDnsClientTop) err
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.ClientIP,
-		monitormetricraw.MetricTypeSmartDNSClientTop,
+		monitormetricraw.MetricTypeSmartDnsClientTop,
 		item.LastTime,
 		item.LastMax,
 	)
@@ -281,7 +281,7 @@ func CalcSmartDnsDnsQuery(ctx context.Context, item *ent.SmartDnsDnsQuery) error
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
 		gotime.SetCurrent(item.Date).Format(),
-		monitormetricraw.MetricTypeSmartDNSDNSQuery,
+		monitormetricraw.MetricTypeSmartDnsDnsQuery,
 		item.LastTime,
 		item.LastMax,
 	)
@@ -312,7 +312,7 @@ func CalcSmartDnsDomainTop(ctx context.Context, item *ent.SmartDnsDomainTop) err
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.Domain,
-		monitormetricraw.MetricTypeSmartDNSDomainTop,
+		monitormetricraw.MetricTypeSmartDnsDomainTop,
 		item.LastTime,
 		item.LastMax,
 	)

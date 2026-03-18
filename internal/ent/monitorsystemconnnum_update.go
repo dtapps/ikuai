@@ -49,6 +49,27 @@ func (_u *MonitorSystemConnNumUpdate) AddConnNum(v int64) *MonitorSystemConnNumU
 	return _u
 }
 
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (_u *MonitorSystemConnNumUpdate) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpdate {
+	_u.mutation.ResetConnNumAPIValue()
+	_u.mutation.SetConnNumAPIValue(v)
+	return _u
+}
+
+// SetNillableConnNumAPIValue sets the "conn_num_api_value" field if the given value is not nil.
+func (_u *MonitorSystemConnNumUpdate) SetNillableConnNumAPIValue(v *int64) *MonitorSystemConnNumUpdate {
+	if v != nil {
+		_u.SetConnNumAPIValue(*v)
+	}
+	return _u
+}
+
+// AddConnNumAPIValue adds value to the "conn_num_api_value" field.
+func (_u *MonitorSystemConnNumUpdate) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpdate {
+	_u.mutation.AddConnNumAPIValue(v)
+	return _u
+}
+
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (_u *MonitorSystemConnNumUpdate) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.ResetConnNumDailyDelta()
@@ -146,6 +167,12 @@ func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.AddedConnNum(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.ConnNumAPIValue(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedConnNumAPIValue(); ok {
+		_spec.AddField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
+	}
 	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
 	}
@@ -192,6 +219,27 @@ func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNum(v *int64) *MonitorSy
 // AddConnNum adds value to the "conn_num" field.
 func (_u *MonitorSystemConnNumUpdateOne) AddConnNum(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.AddConnNum(v)
+	return _u
+}
+
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (_u *MonitorSystemConnNumUpdateOne) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpdateOne {
+	_u.mutation.ResetConnNumAPIValue()
+	_u.mutation.SetConnNumAPIValue(v)
+	return _u
+}
+
+// SetNillableConnNumAPIValue sets the "conn_num_api_value" field if the given value is not nil.
+func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNumAPIValue(v *int64) *MonitorSystemConnNumUpdateOne {
+	if v != nil {
+		_u.SetConnNumAPIValue(*v)
+	}
+	return _u
+}
+
+// AddConnNumAPIValue adds value to the "conn_num_api_value" field.
+func (_u *MonitorSystemConnNumUpdateOne) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpdateOne {
+	_u.mutation.AddConnNumAPIValue(v)
 	return _u
 }
 
@@ -321,6 +369,12 @@ func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *Mo
 	}
 	if value, ok := _u.mutation.AddedConnNum(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.ConnNumAPIValue(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedConnNumAPIValue(); ok {
+		_spec.AddField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)

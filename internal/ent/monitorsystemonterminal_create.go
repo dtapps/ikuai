@@ -85,6 +85,20 @@ func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminal(v *int64) *Monito
 	return _c
 }
 
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (_c *MonitorSystemOnTerminalCreate) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalCreate {
+	_c.mutation.SetOnTerminalAPIValue(v)
+	return _c
+}
+
+// SetNillableOnTerminalAPIValue sets the "on_terminal_api_value" field if the given value is not nil.
+func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminalAPIValue(v *int64) *MonitorSystemOnTerminalCreate {
+	if v != nil {
+		_c.SetOnTerminalAPIValue(*v)
+	}
+	return _c
+}
+
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (_c *MonitorSystemOnTerminalCreate) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetOnTerminalDailyDelta(v)
@@ -161,6 +175,10 @@ func (_c *MonitorSystemOnTerminalCreate) defaults() {
 		v := monitorsystemonterminal.DefaultOnTerminal
 		_c.mutation.SetOnTerminal(v)
 	}
+	if _, ok := _c.mutation.OnTerminalAPIValue(); !ok {
+		v := monitorsystemonterminal.DefaultOnTerminalAPIValue
+		_c.mutation.SetOnTerminalAPIValue(v)
+	}
 	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
 		v := monitorsystemonterminal.DefaultOnTerminalDailyDelta
 		_c.mutation.SetOnTerminalDailyDelta(v)
@@ -188,6 +206,9 @@ func (_c *MonitorSystemOnTerminalCreate) check() error {
 	}
 	if _, ok := _c.mutation.OnTerminal(); !ok {
 		return &ValidationError{Name: "on_terminal", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal"`)}
+	}
+	if _, ok := _c.mutation.OnTerminalAPIValue(); !ok {
+		return &ValidationError{Name: "on_terminal_api_value", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal_api_value"`)}
 	}
 	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
 		return &ValidationError{Name: "on_terminal_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal_daily_delta"`)}
@@ -248,6 +269,10 @@ func (_c *MonitorSystemOnTerminalCreate) createSpec() (*MonitorSystemOnTerminal,
 	if value, ok := _c.mutation.OnTerminal(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
 		_node.OnTerminal = value
+	}
+	if value, ok := _c.mutation.OnTerminalAPIValue(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldOnTerminalAPIValue, field.TypeInt64, value)
+		_node.OnTerminalAPIValue = value
 	}
 	if value, ok := _c.mutation.OnTerminalDailyDelta(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
@@ -337,6 +362,24 @@ func (u *MonitorSystemOnTerminalUpsert) UpdateOnTerminal() *MonitorSystemOnTermi
 // AddOnTerminal adds v to the "on_terminal" field.
 func (u *MonitorSystemOnTerminalUpsert) AddOnTerminal(v int64) *MonitorSystemOnTerminalUpsert {
 	u.Add(monitorsystemonterminal.FieldOnTerminal, v)
+	return u
+}
+
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (u *MonitorSystemOnTerminalUpsert) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsert {
+	u.Set(monitorsystemonterminal.FieldOnTerminalAPIValue, v)
+	return u
+}
+
+// UpdateOnTerminalAPIValue sets the "on_terminal_api_value" field to the value that was provided on create.
+func (u *MonitorSystemOnTerminalUpsert) UpdateOnTerminalAPIValue() *MonitorSystemOnTerminalUpsert {
+	u.SetExcluded(monitorsystemonterminal.FieldOnTerminalAPIValue)
+	return u
+}
+
+// AddOnTerminalAPIValue adds v to the "on_terminal_api_value" field.
+func (u *MonitorSystemOnTerminalUpsert) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsert {
+	u.Add(monitorsystemonterminal.FieldOnTerminalAPIValue, v)
 	return u
 }
 
@@ -436,6 +479,27 @@ func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminal(v int64) *MonitorSystem
 func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminal() *MonitorSystemOnTerminalUpsertOne {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminal()
+	})
+}
+
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (u *MonitorSystemOnTerminalUpsertOne) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.SetOnTerminalAPIValue(v)
+	})
+}
+
+// AddOnTerminalAPIValue adds v to the "on_terminal_api_value" field.
+func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.AddOnTerminalAPIValue(v)
+	})
+}
+
+// UpdateOnTerminalAPIValue sets the "on_terminal_api_value" field to the value that was provided on create.
+func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminalAPIValue() *MonitorSystemOnTerminalUpsertOne {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.UpdateOnTerminalAPIValue()
 	})
 }
 
@@ -704,6 +768,27 @@ func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminal(v int64) *MonitorSyste
 func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminal() *MonitorSystemOnTerminalUpsertBulk {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminal()
+	})
+}
+
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (u *MonitorSystemOnTerminalUpsertBulk) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.SetOnTerminalAPIValue(v)
+	})
+}
+
+// AddOnTerminalAPIValue adds v to the "on_terminal_api_value" field.
+func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.AddOnTerminalAPIValue(v)
+	})
+}
+
+// UpdateOnTerminalAPIValue sets the "on_terminal_api_value" field to the value that was provided on create.
+func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminalAPIValue() *MonitorSystemOnTerminalUpsertBulk {
+	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
+		s.UpdateOnTerminalAPIValue()
 	})
 }
 

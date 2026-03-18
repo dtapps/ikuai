@@ -80,6 +80,11 @@ func OnTerminal(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminal, v))
 }
 
+// OnTerminalAPIValue applies equality check predicate on the "on_terminal_api_value" field. It's identical to OnTerminalAPIValueEQ.
+func OnTerminalAPIValue(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalAPIValue, v))
+}
+
 // OnTerminalDailyDelta applies equality check predicate on the "on_terminal_daily_delta" field. It's identical to OnTerminalDailyDeltaEQ.
 func OnTerminalDailyDelta(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalDailyDelta, v))
@@ -263,6 +268,46 @@ func OnTerminalLT(v int64) predicate.MonitorSystemOnTerminal {
 // OnTerminalLTE applies the LTE predicate on the "on_terminal" field.
 func OnTerminalLTE(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminal, v))
+}
+
+// OnTerminalAPIValueEQ applies the EQ predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueEQ(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalAPIValue, v))
+}
+
+// OnTerminalAPIValueNEQ applies the NEQ predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueNEQ(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNEQ(FieldOnTerminalAPIValue, v))
+}
+
+// OnTerminalAPIValueIn applies the In predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueIn(vs ...int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldIn(FieldOnTerminalAPIValue, vs...))
+}
+
+// OnTerminalAPIValueNotIn applies the NotIn predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueNotIn(vs ...int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldOnTerminalAPIValue, vs...))
+}
+
+// OnTerminalAPIValueGT applies the GT predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueGT(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldGT(FieldOnTerminalAPIValue, v))
+}
+
+// OnTerminalAPIValueGTE applies the GTE predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueGTE(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldGTE(FieldOnTerminalAPIValue, v))
+}
+
+// OnTerminalAPIValueLT applies the LT predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueLT(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldLT(FieldOnTerminalAPIValue, v))
+}
+
+// OnTerminalAPIValueLTE applies the LTE predicate on the "on_terminal_api_value" field.
+func OnTerminalAPIValueLTE(v int64) predicate.MonitorSystemOnTerminal {
+	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminalAPIValue, v))
 }
 
 // OnTerminalDailyDeltaEQ applies the EQ predicate on the "on_terminal_daily_delta" field.

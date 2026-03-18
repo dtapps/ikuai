@@ -3525,6 +3525,31 @@ func (q *MonitorSystemConnNumQuery) OrderByConnNumAsc() *MonitorSystemConnNumQue
 	return q.Order(Asc(monitorsystemconnnum.FieldConnNum))
 }
 
+// OrderByConnNumAPIValueDesc 按字段 conn_num_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByConnNumAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByConnNumAPIValueDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldConnNumAPIValue))
+}
+
+// OrderByConnNumAPIValueAsc 按字段 conn_num_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByConnNumAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByConnNumAPIValueAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldConnNumAPIValue))
+}
+
 // OrderByConnNumDailyDeltaDesc 按字段 conn_num_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -3673,6 +3698,31 @@ func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDesc() *MonitorSystemOnT
 //	    All(ctx)
 func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalAsc() *MonitorSystemOnTerminalQuery {
 	return q.Order(Asc(monitorsystemonterminal.FieldOnTerminal))
+}
+
+// OrderByOnTerminalAPIValueDesc 按字段 on_terminal_api_value 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByOnTerminalAPIValueDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalAPIValueDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldOnTerminalAPIValue))
+}
+
+// OrderByOnTerminalAPIValueAsc 按字段 on_terminal_api_value 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByOnTerminalAPIValueAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalAPIValueAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldOnTerminalAPIValue))
 }
 
 // OrderByOnTerminalDailyDeltaDesc 按字段 on_terminal_daily_delta 降序排列查询结果。

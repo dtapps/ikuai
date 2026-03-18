@@ -24,6 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldConnNum holds the string denoting the conn_num field in the database.
 	FieldConnNum = "conn_num"
+	// FieldConnNumAPIValue holds the string denoting the conn_num_api_value field in the database.
+	FieldConnNumAPIValue = "conn_num_api_value"
 	// FieldConnNumDailyDelta holds the string denoting the conn_num_daily_delta field in the database.
 	FieldConnNumDailyDelta = "conn_num_daily_delta"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -47,6 +49,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldConnNum,
+	FieldConnNumAPIValue,
 	FieldConnNumDailyDelta,
 }
 
@@ -73,6 +76,8 @@ var (
 	DefaultDate func() time.Time
 	// DefaultConnNum holds the default value on creation for the "conn_num" field.
 	DefaultConnNum int64
+	// DefaultConnNumAPIValue holds the default value on creation for the "conn_num_api_value" field.
+	DefaultConnNumAPIValue int64
 	// DefaultConnNumDailyDelta holds the default value on creation for the "conn_num_daily_delta" field.
 	DefaultConnNumDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -110,6 +115,11 @@ func ByDate(opts ...sql.OrderTermOption) OrderOption {
 // ByConnNum orders the results by the conn_num field.
 func ByConnNum(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConnNum, opts...).ToFunc()
+}
+
+// ByConnNumAPIValue orders the results by the conn_num_api_value field.
+func ByConnNumAPIValue(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConnNumAPIValue, opts...).ToFunc()
 }
 
 // ByConnNumDailyDelta orders the results by the conn_num_daily_delta field.

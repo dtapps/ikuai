@@ -65,6 +65,11 @@ func (MonitorSystemConnNum) Fields() []ent.Field {
 			Default(0).
 			Comment("连接数"),
 
+		field.Int64("conn_num_api_value").
+			Default(0).
+			Comment("连接数（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("conn_num_daily_delta").
 			Default(0).
 			Comment("连接数（日增长量；相比前一天的 conn_num 变化，可为负）").

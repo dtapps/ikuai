@@ -14714,6 +14714,8 @@ type MonitorSystemConnNumMutation struct {
 	date                    *time.Time
 	conn_num                *int64
 	addconn_num             *int64
+	conn_num_api_value      *int64
+	addconn_num_api_value   *int64
 	conn_num_daily_delta    *int64
 	addconn_num_daily_delta *int64
 	clearedFields           map[string]struct{}
@@ -15028,6 +15030,62 @@ func (m *MonitorSystemConnNumMutation) ResetConnNum() {
 	m.addconn_num = nil
 }
 
+// SetConnNumAPIValue sets the "conn_num_api_value" field.
+func (m *MonitorSystemConnNumMutation) SetConnNumAPIValue(i int64) {
+	m.conn_num_api_value = &i
+	m.addconn_num_api_value = nil
+}
+
+// ConnNumAPIValue returns the value of the "conn_num_api_value" field in the mutation.
+func (m *MonitorSystemConnNumMutation) ConnNumAPIValue() (r int64, exists bool) {
+	v := m.conn_num_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnNumAPIValue returns the old "conn_num_api_value" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldConnNumAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnNumAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnNumAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnNumAPIValue: %w", err)
+	}
+	return oldValue.ConnNumAPIValue, nil
+}
+
+// AddConnNumAPIValue adds i to the "conn_num_api_value" field.
+func (m *MonitorSystemConnNumMutation) AddConnNumAPIValue(i int64) {
+	if m.addconn_num_api_value != nil {
+		*m.addconn_num_api_value += i
+	} else {
+		m.addconn_num_api_value = &i
+	}
+}
+
+// AddedConnNumAPIValue returns the value that was added to the "conn_num_api_value" field in this mutation.
+func (m *MonitorSystemConnNumMutation) AddedConnNumAPIValue() (r int64, exists bool) {
+	v := m.addconn_num_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnNumAPIValue resets all changes to the "conn_num_api_value" field.
+func (m *MonitorSystemConnNumMutation) ResetConnNumAPIValue() {
+	m.conn_num_api_value = nil
+	m.addconn_num_api_value = nil
+}
+
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (m *MonitorSystemConnNumMutation) SetConnNumDailyDelta(i int64) {
 	m.conn_num_daily_delta = &i
@@ -15145,7 +15203,7 @@ func (m *MonitorSystemConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
 	}
@@ -15160,6 +15218,9 @@ func (m *MonitorSystemConnNumMutation) Fields() []string {
 	}
 	if m.conn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
+	}
+	if m.conn_num_api_value != nil {
+		fields = append(fields, monitorsystemconnnum.FieldConnNumAPIValue)
 	}
 	if m.conn_num_daily_delta != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
@@ -15182,6 +15243,8 @@ func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case monitorsystemconnnum.FieldConnNum:
 		return m.ConnNum()
+	case monitorsystemconnnum.FieldConnNumAPIValue:
+		return m.ConnNumAPIValue()
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.ConnNumDailyDelta()
 	}
@@ -15203,6 +15266,8 @@ func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string
 		return m.OldDate(ctx)
 	case monitorsystemconnnum.FieldConnNum:
 		return m.OldConnNum(ctx)
+	case monitorsystemconnnum.FieldConnNumAPIValue:
+		return m.OldConnNumAPIValue(ctx)
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.OldConnNumDailyDelta(ctx)
 	}
@@ -15249,6 +15314,13 @@ func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetConnNum(v)
 		return nil
+	case monitorsystemconnnum.FieldConnNumAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnNumAPIValue(v)
+		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
@@ -15267,6 +15339,9 @@ func (m *MonitorSystemConnNumMutation) AddedFields() []string {
 	if m.addconn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
+	if m.addconn_num_api_value != nil {
+		fields = append(fields, monitorsystemconnnum.FieldConnNumAPIValue)
+	}
 	if m.addconn_num_daily_delta != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
 	}
@@ -15280,6 +15355,8 @@ func (m *MonitorSystemConnNumMutation) AddedField(name string) (ent.Value, bool)
 	switch name {
 	case monitorsystemconnnum.FieldConnNum:
 		return m.AddedConnNum()
+	case monitorsystemconnnum.FieldConnNumAPIValue:
+		return m.AddedConnNumAPIValue()
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.AddedConnNumDailyDelta()
 	}
@@ -15297,6 +15374,13 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddConnNum(v)
+		return nil
+	case monitorsystemconnnum.FieldConnNumAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnNumAPIValue(v)
 		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		v, ok := value.(int64)
@@ -15346,6 +15430,9 @@ func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemconnnum.FieldConnNum:
 		m.ResetConnNum()
+		return nil
+	case monitorsystemconnnum.FieldConnNumAPIValue:
+		m.ResetConnNumAPIValue()
 		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		m.ResetConnNumDailyDelta()
@@ -15439,6 +15526,8 @@ type MonitorSystemOnTerminalMutation struct {
 	date                       *time.Time
 	on_terminal                *int64
 	addon_terminal             *int64
+	on_terminal_api_value      *int64
+	addon_terminal_api_value   *int64
 	on_terminal_daily_delta    *int64
 	addon_terminal_daily_delta *int64
 	clearedFields              map[string]struct{}
@@ -15753,6 +15842,62 @@ func (m *MonitorSystemOnTerminalMutation) ResetOnTerminal() {
 	m.addon_terminal = nil
 }
 
+// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
+func (m *MonitorSystemOnTerminalMutation) SetOnTerminalAPIValue(i int64) {
+	m.on_terminal_api_value = &i
+	m.addon_terminal_api_value = nil
+}
+
+// OnTerminalAPIValue returns the value of the "on_terminal_api_value" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) OnTerminalAPIValue() (r int64, exists bool) {
+	v := m.on_terminal_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOnTerminalAPIValue returns the old "on_terminal_api_value" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldOnTerminalAPIValue(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOnTerminalAPIValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOnTerminalAPIValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnTerminalAPIValue: %w", err)
+	}
+	return oldValue.OnTerminalAPIValue, nil
+}
+
+// AddOnTerminalAPIValue adds i to the "on_terminal_api_value" field.
+func (m *MonitorSystemOnTerminalMutation) AddOnTerminalAPIValue(i int64) {
+	if m.addon_terminal_api_value != nil {
+		*m.addon_terminal_api_value += i
+	} else {
+		m.addon_terminal_api_value = &i
+	}
+}
+
+// AddedOnTerminalAPIValue returns the value that was added to the "on_terminal_api_value" field in this mutation.
+func (m *MonitorSystemOnTerminalMutation) AddedOnTerminalAPIValue() (r int64, exists bool) {
+	v := m.addon_terminal_api_value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOnTerminalAPIValue resets all changes to the "on_terminal_api_value" field.
+func (m *MonitorSystemOnTerminalMutation) ResetOnTerminalAPIValue() {
+	m.on_terminal_api_value = nil
+	m.addon_terminal_api_value = nil
+}
+
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (m *MonitorSystemOnTerminalMutation) SetOnTerminalDailyDelta(i int64) {
 	m.on_terminal_daily_delta = &i
@@ -15870,7 +16015,7 @@ func (m *MonitorSystemOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
 	}
@@ -15885,6 +16030,9 @@ func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 	}
 	if m.on_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
+	}
+	if m.on_terminal_api_value != nil {
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminalAPIValue)
 	}
 	if m.on_terminal_daily_delta != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
@@ -15907,6 +16055,8 @@ func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OnTerminal()
+	case monitorsystemonterminal.FieldOnTerminalAPIValue:
+		return m.OnTerminalAPIValue()
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.OnTerminalDailyDelta()
 	}
@@ -15928,6 +16078,8 @@ func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name str
 		return m.OldDate(ctx)
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OldOnTerminal(ctx)
+	case monitorsystemonterminal.FieldOnTerminalAPIValue:
+		return m.OldOnTerminalAPIValue(ctx)
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.OldOnTerminalDailyDelta(ctx)
 	}
@@ -15974,6 +16126,13 @@ func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value)
 		}
 		m.SetOnTerminal(v)
 		return nil
+	case monitorsystemonterminal.FieldOnTerminalAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOnTerminalAPIValue(v)
+		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
@@ -15992,6 +16151,9 @@ func (m *MonitorSystemOnTerminalMutation) AddedFields() []string {
 	if m.addon_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
+	if m.addon_terminal_api_value != nil {
+		fields = append(fields, monitorsystemonterminal.FieldOnTerminalAPIValue)
+	}
 	if m.addon_terminal_daily_delta != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
 	}
@@ -16005,6 +16167,8 @@ func (m *MonitorSystemOnTerminalMutation) AddedField(name string) (ent.Value, bo
 	switch name {
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.AddedOnTerminal()
+	case monitorsystemonterminal.FieldOnTerminalAPIValue:
+		return m.AddedOnTerminalAPIValue()
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.AddedOnTerminalDailyDelta()
 	}
@@ -16022,6 +16186,13 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddOnTerminal(v)
+		return nil
+	case monitorsystemonterminal.FieldOnTerminalAPIValue:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOnTerminalAPIValue(v)
 		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		v, ok := value.(int64)
@@ -16071,6 +16242,9 @@ func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemonterminal.FieldOnTerminal:
 		m.ResetOnTerminal()
+		return nil
+	case monitorsystemonterminal.FieldOnTerminalAPIValue:
+		m.ResetOnTerminalAPIValue()
 		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		m.ResetOnTerminalDailyDelta()

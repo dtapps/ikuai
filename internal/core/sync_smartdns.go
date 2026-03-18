@@ -1,7 +1,6 @@
 package core
 
 import (
-	"cmp"
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/monitormetricraw"
@@ -127,7 +126,7 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		// 写原始数据（核心）
 		err := coreDb.MonitorMetricRaw.Create().
 			SetTime(time.Now()).
-			SetMetricType(monitormetricraw.MetricTypeSmartDNSDNSQuery).
+			SetMetricType(monitormetricraw.MetricTypeSmartDnsDnsQuery).
 			SetSubType(monitormetricraw.SubTypeQueryCount).
 			SetIdentifier(gotime.SetCurrent(day).Format()).
 			SetValue(currQueryCount).
@@ -178,11 +177,11 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		prev, err := account.QueryDNSQueries().
 			Where(smartdnsdnsquery.DateEQ(prevDay)).
 			Select(
-				smartdnsdnsquery.FieldQueryCount,
+				smartdnsdnsquery.FieldQueryCountAPIValue,
 			).
 			First(ctx)
 		if err == nil {
-			prevQueryCount = prev.QueryCount
+			prevQueryCount = prev.QueryCountAPIValue
 		}
 		dailyDeltaQueryCount := currQueryCount - prevQueryCount
 
@@ -192,14 +191,13 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 			First(ctx)
 		if err == nil {
 			// 更新记录
-			if cmp.Compare(first.QueryCountDailyDelta, dailyDeltaQueryCount) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
-				SetQueryCountDailyDelta(dailyDeltaQueryCount).
-				Exec(ctx)
-			if err != nil {
-				return err
+			if dailyDeltaQueryCount != first.QueryCountDailyDelta {
+				err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
+					SetQueryCountDailyDelta(dailyDeltaQueryCount).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
 			}
 		}
 
@@ -227,7 +225,7 @@ func RecordSmartDNSClientTop(ctx context.Context, account *ent.SmartDnsAccount, 
 		// 写原始数据（核心）
 		err := coreDb.MonitorMetricRaw.Create().
 			SetTime(time.Now()).
-			SetMetricType(monitormetricraw.MetricTypeSmartDNSClientTop).
+			SetMetricType(monitormetricraw.MetricTypeSmartDnsClientTop).
 			SetSubType(monitormetricraw.SubTypeQueryCount).
 			SetIdentifier(clientIP).
 			SetValue(currQueryCount).
@@ -292,7 +290,7 @@ func RecordSmartDNSDomainTop(ctx context.Context, account *ent.SmartDnsAccount, 
 		// 写原始数据（核心）
 		err := coreDb.MonitorMetricRaw.Create().
 			SetTime(time.Now()).
-			SetMetricType(monitormetricraw.MetricTypeSmartDNSDomainTop).
+			SetMetricType(monitormetricraw.MetricTypeSmartDnsDomainTop).
 			SetSubType(monitormetricraw.SubTypeQueryCount).
 			SetIdentifier(domain).
 			SetValue(currQueryCount).

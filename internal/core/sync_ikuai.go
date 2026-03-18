@@ -10,6 +10,7 @@ import (
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -19,6 +20,7 @@ import (
 	"log/slog"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
@@ -667,6 +669,18 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 		currConnNum := cast.ToInt64(item.ConnNum)
 
+		// 写原始数据（核心）
+		err := coreDb.MonitorMetricRaw.Create().
+			SetTime(time.Now()).
+			SetMetricType(monitormetricraw.MetricTypeMonitorSystemConnNum).
+			SetSubType(monitormetricraw.SubTypeConnNum).
+			SetIdentifier(gotime.SetCurrent(day).Format()).
+			SetValue(currConnNum).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+
 		// 查询
 		first, err := account.QueryMonitorSystemConnNums().
 			Where(monitorsystemconnnum.DateEQ(day)).
@@ -679,21 +693,20 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			err = global.GvaEntDb.MonitorSystemConnNum.Create().
 				SetAccountID(account.ID).
 				SetDate(day).
-				SetConnNum(currConnNum).
+				SetConnNumAPIValue(currConnNum).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
 		} else {
 			// 更新
-			if cmp.Compare(first.ConnNum, currConnNum) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
-				SetConnNum(currConnNum).
-				Exec(ctx)
-			if err != nil {
-				return err
+			if currConnNum != first.ConnNumAPIValue {
+				err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
+					SetConnNumAPIValue(currConnNum).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -709,11 +722,11 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 		prev, err := account.QueryMonitorSystemConnNums().
 			Where(monitorsystemconnnum.DateEQ(prevDay)).
 			Select(
-				monitorsystemconnnum.FieldConnNum,
+				monitorsystemconnnum.FieldConnNumAPIValue,
 			).
 			First(ctx)
 		if err == nil {
-			prevConnNum = prev.ConnNum
+			prevConnNum = prev.ConnNumAPIValue
 		}
 		dailyDeltaConnNum := currConnNum - prevConnNum
 
@@ -723,14 +736,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			First(ctx)
 		if err == nil {
 			// 更新记录
-			if cmp.Compare(first.ConnNumDailyDelta, dailyDeltaConnNum) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
-				SetConnNumDailyDelta(dailyDeltaConnNum).
-				Exec(ctx)
-			if err != nil {
-				return err
+			if dailyDeltaConnNum != first.ConnNumDailyDelta {
+				err = global.GvaEntDb.MonitorSystemConnNum.UpdateOne(first).
+					SetConnNumDailyDelta(dailyDeltaConnNum).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -740,6 +752,18 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 		// 日期
 		day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 		currOnTerminal := cast.ToInt64(item.OnTerminal)
+
+		// 写原始数据（核心）
+		err := coreDb.MonitorMetricRaw.Create().
+			SetTime(time.Now()).
+			SetMetricType(monitormetricraw.MetricTypeMonitorSystemOnTerminal).
+			SetSubType(monitormetricraw.SubTypeOnTerminal).
+			SetIdentifier(gotime.SetCurrent(day).Format()).
+			SetValue(currOnTerminal).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
 
 		// 查询
 		first, err := account.QueryMonitorSystemOnTerminals().
@@ -753,21 +777,20 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			err = global.GvaEntDb.MonitorSystemOnTerminal.Create().
 				SetAccountID(account.ID).
 				SetDate(day).
-				SetOnTerminal(currOnTerminal).
+				SetOnTerminalAPIValue(currOnTerminal).
 				Exec(ctx)
 			if err != nil {
 				return err
 			}
 		} else {
 			// 更新
-			if cmp.Compare(first.OnTerminal, currOnTerminal) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
-				SetOnTerminal(currOnTerminal).
-				Exec(ctx)
-			if err != nil {
-				return err
+			if currOnTerminal != first.OnTerminalAPIValue {
+				err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
+					SetOnTerminalAPIValue(currOnTerminal).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
 			}
 		}
 	}
@@ -783,11 +806,11 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 		prev, err := account.QueryMonitorSystemOnTerminals().
 			Where(monitorsystemonterminal.DateEQ(prevDay)).
 			Select(
-				monitorsystemonterminal.FieldOnTerminal,
+				monitorsystemonterminal.FieldOnTerminalAPIValue,
 			).
 			First(ctx)
 		if err == nil {
-			prevOnTerminal = prev.OnTerminal
+			prevOnTerminal = prev.OnTerminalAPIValue
 		}
 		dailyDeltaOnTerminal := currOnTerminal - prevOnTerminal
 
@@ -797,14 +820,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 			First(ctx)
 		if err == nil {
 			// 更新记录
-			if cmp.Compare(first.OnTerminalDailyDelta, dailyDeltaOnTerminal) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
-				SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
-				Exec(ctx)
-			if err != nil {
-				return err
+			if dailyDeltaOnTerminal != first.OnTerminalDailyDelta {
+				err = global.GvaEntDb.MonitorSystemOnTerminal.UpdateOne(first).
+					SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
+					Exec(ctx)
+				if err != nil {
+					return err
+				}
 			}
 		}
 	}

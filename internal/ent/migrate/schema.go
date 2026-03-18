@@ -596,8 +596,8 @@ var (
 	MonitorMetricRawColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"adguardhome_client_top", "adguardhome_dns_query", "adguardhome_domain_top", "smart_dns_client_top", "smart_dns_dns_query", "smart_dns_domain_top"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"count", "query_count"}},
+		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "MonitorSystemConnNum", "MonitorSystemOnTerminal"}},
+		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "QueryCount", "ConnNum", "OnTerminal"}},
 		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
 		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
 	}
@@ -625,6 +625,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
+		{Name: "conn_num_api_value", Type: field.TypeInt64, Comment: "连接数（API返回值）", Default: 0},
 		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -637,7 +638,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
-				Columns:    []*schema.Column{MonitorSystemConnNumColumns[6]},
+				Columns:    []*schema.Column{MonitorSystemConnNumColumns[7]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -662,7 +663,7 @@ var (
 			{
 				Name:    "monitorsystemconnnum_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemConnNumColumns[6], MonitorSystemConnNumColumns[3]},
+				Columns: []*schema.Column{MonitorSystemConnNumColumns[7], MonitorSystemConnNumColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -676,6 +677,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
+		{Name: "on_terminal_api_value", Type: field.TypeInt64, Comment: "在线终端数（API返回值）", Default: 0},
 		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -688,7 +690,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
-				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[6]},
+				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[7]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -713,7 +715,7 @@ var (
 			{
 				Name:    "monitorsystemonterminal_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[6], MonitorSystemOnTerminalColumns[3]},
+				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[7], MonitorSystemOnTerminalColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
