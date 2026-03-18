@@ -28,10 +28,10 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 	now := time.Now()
 
 	// 初始化
-	if item.LastTime.IsZero() {
+	if item.CountLastTime.IsZero() {
 		return coreDb.SmartDnsDomainTop.UpdateOne(item).
-			SetLastMax(item.QueryCountAPIValue).
-			SetLastTime(now).
+			SetCountLastMax(item.CountAPIValue).
+			SetCountLastTime(now).
 			Exec(ctx)
 	}
 
@@ -41,8 +41,8 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 		item.AccountID,
 		item.Domain,
 		monitormetricraw.MetricTypeSmartDnsDomainTop,
-		item.LastTime,
-		item.LastMax,
+		item.CountLastTime,
+		item.CountLastMax,
 	)
 	if err != nil {
 		return err
@@ -50,9 +50,9 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 
 	// 更新
 	return coreDb.SmartDnsDomainTop.UpdateOne(item).
-		AddQueryCount(delta).
-		SetLastMax(newMax).
-		SetLastTime(now).
+		AddCount(delta).
+		SetCountLastMax(newMax).
+		SetCountLastTime(now).
 		Exec(ctx)
 }
 
@@ -87,16 +87,16 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		err = coreDb.SmartDnsDomainTop.Create().
 			SetAccountID(account.ID).
 			SetDomain(domain).
-			SetQueryCountAPIValue(currQueryCount).
+			SetCountAPIValue(currQueryCount).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
 	} else {
 		// 更新域名记录
-		if currQueryCount != first.QueryCountAPIValue {
+		if currQueryCount != first.CountAPIValue {
 			err = coreDb.SmartDnsDomainTop.UpdateOne(first).
-				SetQueryCountAPIValue(currQueryCount).
+				SetCountAPIValue(currQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err

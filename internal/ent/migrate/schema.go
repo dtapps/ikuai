@@ -51,8 +51,8 @@ var (
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
 		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
 		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// AdguardhomeClientTopTable holds the schema information for the "adguardhome_client_top" table.
@@ -105,8 +105,8 @@ var (
 		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
 		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// AdguardhomeDNSQueryTable holds the schema information for the "adguardhome_dns_query" table.
@@ -158,8 +158,8 @@ var (
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
 		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
 		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// AdguardhomeDomainTopTable holds the schema information for the "adguardhome_domain_top" table.
@@ -265,12 +265,16 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
 		{Name: "hit_api_value", Type: field.TypeInt64, Comment: "命中缓存（API返回值）", Default: 0},
+		{Name: "hit_last_max", Type: field.TypeInt64, Comment: "命中缓存（历史最大值）", Default: 0},
+		{Name: "hit_last_time", Type: field.TypeTime, Nullable: true, Comment: "命中缓存（上次计算时间）"},
 		{Name: "miss", Type: field.TypeInt64, Comment: "未命中缓存", Default: 0},
 		{Name: "miss_api_value", Type: field.TypeInt64, Comment: "未命中缓存（API返回值）", Default: 0},
+		{Name: "miss_last_max", Type: field.TypeInt64, Comment: "未命中缓存（历史最大值）", Default: 0},
+		{Name: "miss_last_time", Type: field.TypeTime, Nullable: true, Comment: "未命中缓存（上次计算时间）"},
 		{Name: "request", Type: field.TypeInt64, Comment: "请求次数", Default: 0},
 		{Name: "request_api_value", Type: field.TypeInt64, Comment: "请求次数（API返回值）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "request_last_max", Type: field.TypeInt64, Comment: "请求次数（历史最大值）", Default: 0},
+		{Name: "request_last_time", Type: field.TypeTime, Nullable: true, Comment: "请求次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// DNSDNSCacheTotalTable holds the schema information for the "dns_dns_cache_total" table.
@@ -282,7 +286,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_total_account_dns_dns_cache_totals",
-				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[11]},
+				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[15]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -626,10 +630,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
-		{Name: "conn_num_api_value", Type: field.TypeInt64, Comment: "连接数（API返回值）", Default: 0},
 		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorSystemConnNumTable holds the schema information for the "monitor_system_conn_num" table.
@@ -641,7 +642,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
-				Columns:    []*schema.Column{MonitorSystemConnNumColumns[9]},
+				Columns:    []*schema.Column{MonitorSystemConnNumColumns[6]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -666,7 +667,7 @@ var (
 			{
 				Name:    "monitorsystemconnnum_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemConnNumColumns[9], MonitorSystemConnNumColumns[3]},
+				Columns: []*schema.Column{MonitorSystemConnNumColumns[6], MonitorSystemConnNumColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -680,10 +681,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
-		{Name: "on_terminal_api_value", Type: field.TypeInt64, Comment: "在线终端数（API返回值）", Default: 0},
 		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorSystemOnTerminalTable holds the schema information for the "monitor_system_on_terminal" table.
@@ -695,7 +693,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
-				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[9]},
+				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[6]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -720,7 +718,7 @@ var (
 			{
 				Name:    "monitorsystemonterminal_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[9], MonitorSystemOnTerminalColumns[3]},
+				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[6], MonitorSystemOnTerminalColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -805,10 +803,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
-		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSClientTopTable holds the schema information for the "smart_dns_client_top" table.
@@ -858,11 +856,11 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "query_count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 query_count 变化，可为负）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.
@@ -912,10 +910,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
-		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
-		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
+		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDomainTopTable holds the schema information for the "smart_dns_domain_top" table.

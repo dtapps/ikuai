@@ -65,24 +65,9 @@ func (MonitorSystemOnTerminal) Fields() []ent.Field {
 			Default(0).
 			Comment("在线终端数"),
 
-		field.Int64("on_terminal_api_value").
-			Default(0).
-			Comment("在线终端数（API返回值）").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("on_terminal_daily_delta").
 			Default(0).
 			Comment("在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）").
-			Annotations(entsql.WithComments(true)),
-
-		field.Int64("last_max").
-			Default(0).
-			Comment("历史最大值").
-			Annotations(entsql.WithComments(true)),
-
-		field.Time("last_time").
-			Optional().
-			Comment("上次计算时间").
 			Annotations(entsql.WithComments(true)),
 	}
 }

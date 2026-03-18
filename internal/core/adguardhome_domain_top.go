@@ -27,10 +27,10 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 	now := time.Now()
 
 	// 初始化
-	if item.LastTime.IsZero() {
+	if item.CountLastTime.IsZero() {
 		return coreDb.AdGuardHomeDomainTop.UpdateOne(item).
-			SetLastMax(item.CountAPIValue).
-			SetLastTime(now).
+			SetCountLastMax(item.CountAPIValue).
+			SetCountLastTime(now).
 			Exec(ctx)
 	}
 
@@ -40,8 +40,8 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 		item.AccountID,
 		item.Domain,
 		monitormetricraw.MetricTypeAdGuardHomeDomainTop,
-		item.LastTime,
-		item.LastMax,
+		item.CountLastTime,
+		item.CountLastMax,
 	)
 	if err != nil {
 		return err
@@ -50,8 +50,8 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 	// 更新
 	return coreDb.AdGuardHomeDomainTop.UpdateOne(item).
 		AddCount(delta).
-		SetLastMax(newMax).
-		SetLastTime(now).
+		SetCountLastMax(newMax).
+		SetCountLastTime(now).
 		Exec(ctx)
 }
 

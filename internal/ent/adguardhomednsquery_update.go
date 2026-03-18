@@ -92,44 +92,44 @@ func (_u *AdGuardHomeDnsQueryUpdate) AddCountDailyDelta(v int64) *AdGuardHomeDns
 	return _u
 }
 
-// SetLastMax sets the "last_max" field.
-func (_u *AdGuardHomeDnsQueryUpdate) SetLastMax(v int64) *AdGuardHomeDnsQueryUpdate {
-	_u.mutation.ResetLastMax()
-	_u.mutation.SetLastMax(v)
+// SetCountLastMax sets the "count_last_max" field.
+func (_u *AdGuardHomeDnsQueryUpdate) SetCountLastMax(v int64) *AdGuardHomeDnsQueryUpdate {
+	_u.mutation.ResetCountLastMax()
+	_u.mutation.SetCountLastMax(v)
 	return _u
 }
 
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_u *AdGuardHomeDnsQueryUpdate) SetNillableLastMax(v *int64) *AdGuardHomeDnsQueryUpdate {
+// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
+func (_u *AdGuardHomeDnsQueryUpdate) SetNillableCountLastMax(v *int64) *AdGuardHomeDnsQueryUpdate {
 	if v != nil {
-		_u.SetLastMax(*v)
+		_u.SetCountLastMax(*v)
 	}
 	return _u
 }
 
-// AddLastMax adds value to the "last_max" field.
-func (_u *AdGuardHomeDnsQueryUpdate) AddLastMax(v int64) *AdGuardHomeDnsQueryUpdate {
-	_u.mutation.AddLastMax(v)
+// AddCountLastMax adds value to the "count_last_max" field.
+func (_u *AdGuardHomeDnsQueryUpdate) AddCountLastMax(v int64) *AdGuardHomeDnsQueryUpdate {
+	_u.mutation.AddCountLastMax(v)
 	return _u
 }
 
-// SetLastTime sets the "last_time" field.
-func (_u *AdGuardHomeDnsQueryUpdate) SetLastTime(v time.Time) *AdGuardHomeDnsQueryUpdate {
-	_u.mutation.SetLastTime(v)
+// SetCountLastTime sets the "count_last_time" field.
+func (_u *AdGuardHomeDnsQueryUpdate) SetCountLastTime(v time.Time) *AdGuardHomeDnsQueryUpdate {
+	_u.mutation.SetCountLastTime(v)
 	return _u
 }
 
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_u *AdGuardHomeDnsQueryUpdate) SetNillableLastTime(v *time.Time) *AdGuardHomeDnsQueryUpdate {
+// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
+func (_u *AdGuardHomeDnsQueryUpdate) SetNillableCountLastTime(v *time.Time) *AdGuardHomeDnsQueryUpdate {
 	if v != nil {
-		_u.SetLastTime(*v)
+		_u.SetCountLastTime(*v)
 	}
 	return _u
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (_u *AdGuardHomeDnsQueryUpdate) ClearLastTime() *AdGuardHomeDnsQueryUpdate {
-	_u.mutation.ClearLastTime()
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (_u *AdGuardHomeDnsQueryUpdate) ClearCountLastTime() *AdGuardHomeDnsQueryUpdate {
+	_u.mutation.ClearCountLastTime()
 	return _u
 }
 
@@ -221,17 +221,17 @@ func (_u *AdGuardHomeDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, er
 	if value, ok := _u.mutation.AddedCountDailyDelta(); ok {
 		_spec.AddField(adguardhomednsquery.FieldCountDailyDelta, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastMax(); ok {
-		_spec.SetField(adguardhomednsquery.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.CountLastMax(); ok {
+		_spec.SetField(adguardhomednsquery.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedLastMax(); ok {
-		_spec.AddField(adguardhomednsquery.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCountLastMax(); ok {
+		_spec.AddField(adguardhomednsquery.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastTime(); ok {
-		_spec.SetField(adguardhomednsquery.FieldLastTime, field.TypeTime, value)
+	if value, ok := _u.mutation.CountLastTime(); ok {
+		_spec.SetField(adguardhomednsquery.FieldCountLastTime, field.TypeTime, value)
 	}
-	if _u.mutation.LastTimeCleared() {
-		_spec.ClearField(adguardhomednsquery.FieldLastTime, field.TypeTime)
+	if _u.mutation.CountLastTimeCleared() {
+		_spec.ClearField(adguardhomednsquery.FieldCountLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -318,44 +318,44 @@ func (_u *AdGuardHomeDnsQueryUpdateOne) AddCountDailyDelta(v int64) *AdGuardHome
 	return _u
 }
 
-// SetLastMax sets the "last_max" field.
-func (_u *AdGuardHomeDnsQueryUpdateOne) SetLastMax(v int64) *AdGuardHomeDnsQueryUpdateOne {
-	_u.mutation.ResetLastMax()
-	_u.mutation.SetLastMax(v)
+// SetCountLastMax sets the "count_last_max" field.
+func (_u *AdGuardHomeDnsQueryUpdateOne) SetCountLastMax(v int64) *AdGuardHomeDnsQueryUpdateOne {
+	_u.mutation.ResetCountLastMax()
+	_u.mutation.SetCountLastMax(v)
 	return _u
 }
 
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_u *AdGuardHomeDnsQueryUpdateOne) SetNillableLastMax(v *int64) *AdGuardHomeDnsQueryUpdateOne {
+// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
+func (_u *AdGuardHomeDnsQueryUpdateOne) SetNillableCountLastMax(v *int64) *AdGuardHomeDnsQueryUpdateOne {
 	if v != nil {
-		_u.SetLastMax(*v)
+		_u.SetCountLastMax(*v)
 	}
 	return _u
 }
 
-// AddLastMax adds value to the "last_max" field.
-func (_u *AdGuardHomeDnsQueryUpdateOne) AddLastMax(v int64) *AdGuardHomeDnsQueryUpdateOne {
-	_u.mutation.AddLastMax(v)
+// AddCountLastMax adds value to the "count_last_max" field.
+func (_u *AdGuardHomeDnsQueryUpdateOne) AddCountLastMax(v int64) *AdGuardHomeDnsQueryUpdateOne {
+	_u.mutation.AddCountLastMax(v)
 	return _u
 }
 
-// SetLastTime sets the "last_time" field.
-func (_u *AdGuardHomeDnsQueryUpdateOne) SetLastTime(v time.Time) *AdGuardHomeDnsQueryUpdateOne {
-	_u.mutation.SetLastTime(v)
+// SetCountLastTime sets the "count_last_time" field.
+func (_u *AdGuardHomeDnsQueryUpdateOne) SetCountLastTime(v time.Time) *AdGuardHomeDnsQueryUpdateOne {
+	_u.mutation.SetCountLastTime(v)
 	return _u
 }
 
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_u *AdGuardHomeDnsQueryUpdateOne) SetNillableLastTime(v *time.Time) *AdGuardHomeDnsQueryUpdateOne {
+// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
+func (_u *AdGuardHomeDnsQueryUpdateOne) SetNillableCountLastTime(v *time.Time) *AdGuardHomeDnsQueryUpdateOne {
 	if v != nil {
-		_u.SetLastTime(*v)
+		_u.SetCountLastTime(*v)
 	}
 	return _u
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (_u *AdGuardHomeDnsQueryUpdateOne) ClearLastTime() *AdGuardHomeDnsQueryUpdateOne {
-	_u.mutation.ClearLastTime()
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (_u *AdGuardHomeDnsQueryUpdateOne) ClearCountLastTime() *AdGuardHomeDnsQueryUpdateOne {
+	_u.mutation.ClearCountLastTime()
 	return _u
 }
 
@@ -477,17 +477,17 @@ func (_u *AdGuardHomeDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *AdG
 	if value, ok := _u.mutation.AddedCountDailyDelta(); ok {
 		_spec.AddField(adguardhomednsquery.FieldCountDailyDelta, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastMax(); ok {
-		_spec.SetField(adguardhomednsquery.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.CountLastMax(); ok {
+		_spec.SetField(adguardhomednsquery.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedLastMax(); ok {
-		_spec.AddField(adguardhomednsquery.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCountLastMax(); ok {
+		_spec.AddField(adguardhomednsquery.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastTime(); ok {
-		_spec.SetField(adguardhomednsquery.FieldLastTime, field.TypeTime, value)
+	if value, ok := _u.mutation.CountLastTime(); ok {
+		_spec.SetField(adguardhomednsquery.FieldCountLastTime, field.TypeTime, value)
 	}
-	if _u.mutation.LastTimeCleared() {
-		_spec.ClearField(adguardhomednsquery.FieldLastTime, field.TypeTime)
+	if _u.mutation.CountLastTimeCleared() {
+		_spec.ClearField(adguardhomednsquery.FieldCountLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AdGuardHomeDnsQuery{config: _u.config}

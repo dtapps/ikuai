@@ -93,9 +93,9 @@ func MonitorSmartDNS(c *gin.Context) {
 					smartdnsdnsquery.FieldCreatedAt,
 					smartdnsdnsquery.FieldUpdatedAt,
 					smartdnsdnsquery.FieldDate,
-					sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCount), smartdnsdnsquery.FieldQueryCount),
-					sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountAPIValue), smartdnsdnsquery.FieldQueryCountAPIValue),
-					sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountDailyDelta), smartdnsdnsquery.FieldQueryCountDailyDelta),
+					sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
+					sql.As(sql.Sum(smartdnsdnsquery.FieldCountAPIValue), smartdnsdnsquery.FieldCountAPIValue),
+					sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
 				).
 					GroupBy(smartdnsdnsquery.FieldDate)
 			}).
@@ -117,9 +117,9 @@ func MonitorSmartDNS(c *gin.Context) {
 		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
 		Modify(func(s *sql.Selector) {
 			s.Select(
-				sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCount), smartdnsdnsquery.FieldQueryCount),
-				sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountAPIValue), smartdnsdnsquery.FieldQueryCountAPIValue),
-				sql.As(sql.Sum(smartdnsdnsquery.FieldQueryCountDailyDelta), smartdnsdnsquery.FieldQueryCountDailyDelta),
+				sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
+				sql.As(sql.Sum(smartdnsdnsquery.FieldCountAPIValue), smartdnsdnsquery.FieldCountAPIValue),
+				sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
 			)
 		}).
 		Select().
@@ -195,7 +195,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// SmartDNS 客户端Top
 			allClientTop, err := global.GvaEntDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsclienttop.FieldQueryCountAPIValue)).
+				Order(ent.Desc(smartdnsclienttop.FieldCountAPIValue)).
 				Paginate(c, requestParams.Page, requestParams.PageSize)
 			if err != nil {
 				c.String(http.StatusInternalServerError, err.Error())
@@ -219,21 +219,21 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// 查询出最大查询次数
 			maxQueryCount, err := global.GvaEntDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsclienttop.FieldQueryCount)).
-				Select(smartdnsclienttop.FieldQueryCount).
+				Order(ent.Desc(smartdnsclienttop.FieldCount)).
+				Select(smartdnsclienttop.FieldCount).
 				First(c)
 			if err == nil {
-				pageData.MaxQueryCount = maxQueryCount.QueryCount
+				pageData.MaxCount = maxQueryCount.Count
 			}
 
 			// 查询出最大查询次数（API返回值）
 			maxQueryCountApi, err := global.GvaEntDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsclienttop.FieldQueryCountAPIValue)).
-				Select(smartdnsclienttop.FieldQueryCountAPIValue).
+				Order(ent.Desc(smartdnsclienttop.FieldCountAPIValue)).
+				Select(smartdnsclienttop.FieldCountAPIValue).
 				First(c)
 			if err == nil {
-				pageData.MaxQueryCountAPIValue = maxQueryCountApi.QueryCountAPIValue
+				pageData.MaxCountAPIValue = maxQueryCountApi.CountAPIValue
 			}
 		}
 
@@ -241,7 +241,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// SmartDNS 域名Top
 			allDomainTop, err := global.GvaEntDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsdomaintop.FieldQueryCountAPIValue)).
+				Order(ent.Desc(smartdnsdomaintop.FieldCountAPIValue)).
 				Paginate(c, requestParams.Page, requestParams.PageSize)
 			if err != nil {
 				c.String(http.StatusInternalServerError, err.Error())
@@ -265,21 +265,21 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// 查询出最大查询次数
 			maxQueryCount, err := global.GvaEntDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsdomaintop.FieldQueryCount)).
-				Select(smartdnsdomaintop.FieldQueryCount).
+				Order(ent.Desc(smartdnsdomaintop.FieldCount)).
+				Select(smartdnsdomaintop.FieldCount).
 				First(c)
 			if err == nil {
-				pageData.MaxQueryCount = maxQueryCount.QueryCount
+				pageData.MaxCount = maxQueryCount.Count
 			}
 
 			// 查询出最大查询次数（API返回值）
 			maxQueryCountApi, err := global.GvaEntDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsdomaintop.FieldQueryCountAPIValue)).
-				Select(smartdnsdomaintop.FieldQueryCountAPIValue).
+				Order(ent.Desc(smartdnsdomaintop.FieldCountAPIValue)).
+				Select(smartdnsdomaintop.FieldCountAPIValue).
 				First(c)
 			if err == nil {
-				pageData.MaxQueryCountAPIValue = maxQueryCountApi.QueryCountAPIValue
+				pageData.MaxCountAPIValue = maxQueryCountApi.CountAPIValue
 			}
 		}
 	} else {
@@ -298,7 +298,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// 查询当前页数据
 			var allSmartDnsClientTop []*ent.SmartDnsClientTop
 			err = global.GvaEntDb.SmartDnsClientTop.Query().
-				Order(ent.Desc(smartdnsclienttop.FieldQueryCountAPIValue)).
+				Order(ent.Desc(smartdnsclienttop.FieldCountAPIValue)).
 				Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 				Limit(int(requestParams.PageSize)).
 				Modify(func(s *sql.Selector) {
@@ -309,8 +309,8 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 						smartdnsclienttop.FieldCreatedAt,
 						smartdnsclienttop.FieldUpdatedAt,
 						smartdnsclienttop.FieldClientIP,
-						sql.As(sql.Sum(smartdnsclienttop.FieldQueryCount), smartdnsclienttop.FieldQueryCount),
-						sql.As(sql.Sum(smartdnsclienttop.FieldQueryCountAPIValue), smartdnsclienttop.FieldQueryCountAPIValue),
+						sql.As(sql.Sum(smartdnsclienttop.FieldCount), smartdnsclienttop.FieldCount),
+						sql.As(sql.Sum(smartdnsclienttop.FieldCountAPIValue), smartdnsclienttop.FieldCountAPIValue),
 					).
 						GroupBy(smartdnsclienttop.FieldClientIP)
 				}).
@@ -340,21 +340,21 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			err = global.GvaEntDb.SmartDnsClientTop.Query().
 				Modify(func(s *sql.Selector) {
 					subQuery := sql.Select(
-						sql.As(sql.Sum(smartdnsclienttop.FieldQueryCount), "total_"+smartdnsclienttop.FieldQueryCount),
-						sql.As(sql.Sum(smartdnsclienttop.FieldQueryCountAPIValue), "total_"+smartdnsclienttop.FieldQueryCountAPIValue),
+						sql.As(sql.Sum(smartdnsclienttop.FieldCount), "total_"+smartdnsclienttop.FieldCount),
+						sql.As(sql.Sum(smartdnsclienttop.FieldCountAPIValue), "total_"+smartdnsclienttop.FieldCountAPIValue),
 					).
 						From(sql.Table(smartdnsclienttop.Table)).
 						GroupBy(smartdnsclienttop.FieldClientIP)
 
 					s.Select(
-						sql.As(sql.Max("total_"+smartdnsclienttop.FieldQueryCount), smartdnsclienttop.FieldQueryCount),
-						sql.As(sql.Max("total_"+smartdnsclienttop.FieldQueryCountAPIValue), smartdnsclienttop.FieldQueryCountAPIValue),
+						sql.As(sql.Max("total_"+smartdnsclienttop.FieldCount), smartdnsclienttop.FieldCount),
+						sql.As(sql.Max("total_"+smartdnsclienttop.FieldCountAPIValue), smartdnsclienttop.FieldCountAPIValue),
 					).From(subQuery.As("aggregated_results"))
 				}).
 				Scan(c, &maxStats)
 			if err == nil && len(maxStats) > 0 {
-				pageData.MaxQueryCount = maxStats[0].QueryCount
-				pageData.MaxQueryCountAPIValue = maxStats[0].QueryCountAPIValue
+				pageData.MaxCount = maxStats[0].Count
+				pageData.MaxCountAPIValue = maxStats[0].CountAPIValue
 			}
 
 		}
@@ -374,7 +374,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// 查询当前页数据
 			var allSmartDnsDomainTop []*ent.SmartDnsDomainTop
 			err = global.GvaEntDb.SmartDnsDomainTop.Query().
-				Order(ent.Desc(smartdnsdomaintop.FieldQueryCountAPIValue)).
+				Order(ent.Desc(smartdnsdomaintop.FieldCountAPIValue)).
 				Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 				Limit(int(requestParams.PageSize)).
 				Modify(func(s *sql.Selector) {
@@ -385,8 +385,8 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 						smartdnsdomaintop.FieldCreatedAt,
 						smartdnsdomaintop.FieldUpdatedAt,
 						smartdnsdomaintop.FieldDomain,
-						sql.As(sql.Sum(smartdnsdomaintop.FieldQueryCount), smartdnsdomaintop.FieldQueryCount),
-						sql.As(sql.Sum(smartdnsdomaintop.FieldQueryCountAPIValue), smartdnsdomaintop.FieldQueryCountAPIValue),
+						sql.As(sql.Sum(smartdnsdomaintop.FieldCount), smartdnsdomaintop.FieldCount),
+						sql.As(sql.Sum(smartdnsdomaintop.FieldCountAPIValue), smartdnsdomaintop.FieldCountAPIValue),
 					).
 						GroupBy(smartdnsdomaintop.FieldDomain)
 				}).
@@ -416,21 +416,21 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			err = global.GvaEntDb.SmartDnsDomainTop.Query().
 				Modify(func(s *sql.Selector) {
 					subQuery := sql.Select(
-						sql.As(sql.Sum(smartdnsdomaintop.FieldQueryCount), "total_"+smartdnsdomaintop.FieldQueryCount),
-						sql.As(sql.Sum(smartdnsdomaintop.FieldQueryCountAPIValue), "total_"+smartdnsdomaintop.FieldQueryCountAPIValue),
+						sql.As(sql.Sum(smartdnsdomaintop.FieldCount), "total_"+smartdnsdomaintop.FieldCount),
+						sql.As(sql.Sum(smartdnsdomaintop.FieldCountAPIValue), "total_"+smartdnsdomaintop.FieldCountAPIValue),
 					).
 						From(sql.Table(smartdnsdomaintop.Table)).
 						GroupBy(smartdnsdomaintop.FieldDomain)
 
 					s.Select(
-						sql.As(sql.Max("total_"+smartdnsdomaintop.FieldQueryCount), smartdnsdomaintop.FieldQueryCount),
-						sql.As(sql.Max("total_"+smartdnsdomaintop.FieldQueryCountAPIValue), smartdnsdomaintop.FieldQueryCountAPIValue),
+						sql.As(sql.Max("total_"+smartdnsdomaintop.FieldCount), smartdnsdomaintop.FieldCount),
+						sql.As(sql.Max("total_"+smartdnsdomaintop.FieldCountAPIValue), smartdnsdomaintop.FieldCountAPIValue),
 					).From(subQuery.As("aggregated_results"))
 				}).
 				Scan(c, &maxStats)
 			if err == nil && len(maxStats) > 0 {
-				pageData.MaxQueryCount = maxStats[0].QueryCount
-				pageData.MaxQueryCountAPIValue = maxStats[0].QueryCountAPIValue
+				pageData.MaxCount = maxStats[0].Count
+				pageData.MaxCountAPIValue = maxStats[0].CountAPIValue
 			}
 
 		}

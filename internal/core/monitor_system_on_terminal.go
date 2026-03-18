@@ -12,53 +12,6 @@ import (
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func CalcMonitorSystemOnTerminalAll(ctx context.Context) error {
-	list, err := coreDb.MonitorSystemOnTerminal.Query().
-		All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, item := range list {
-		err = CalcMonitorSystemOnTerminalItem(ctx, item)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func CalcMonitorSystemOnTerminalItem(ctx context.Context, item *ent.MonitorSystemOnTerminal) error {
-	now := time.Now()
-
-	// 初始化
-	if item.LastTime.IsZero() {
-		return coreDb.MonitorSystemOnTerminal.UpdateOne(item).
-			SetLastMax(item.OnTerminalAPIValue).
-			SetLastTime(now).
-			Exec(ctx)
-	}
-
-	// 计算新增数据
-	delta, newMax, err := CalcDeltaFromRaw(
-		ctx,
-		item.AccountID,
-		gotime.SetCurrent(item.Date).Format(),
-		monitormetricraw.MetricTypeMonitorSystemOnTerminal,
-		item.LastTime,
-		item.LastMax,
-	)
-	if err != nil {
-		return err
-	}
-
-	// 更新
-	return coreDb.MonitorSystemOnTerminal.UpdateOne(item).
-		AddOnTerminal(delta).
-		SetLastMax(newMax).
-		SetLastTime(now).
-		Exec(ctx)
-}
-
 func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, item ikuai.LoadMonitoringItemOnTerminal) error {
 
 	// 日期
@@ -90,16 +43,15 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 		err = coreDb.MonitorSystemOnTerminal.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
-			SetOnTerminalAPIValue(currOnTerminal).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
 	} else {
 		// 更新
-		if currOnTerminal != first.OnTerminalAPIValue {
+		if currOnTerminal != first.OnTerminal {
 			err = coreDb.MonitorSystemOnTerminal.UpdateOne(first).
-				SetOnTerminalAPIValue(currOnTerminal).
+				SetOnTerminal(currOnTerminal).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -122,11 +74,11 @@ func IncreasedMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Acco
 	prev, err := account.QueryMonitorSystemOnTerminals().
 		Where(monitorsystemonterminal.DateEQ(prevDay)).
 		Select(
-			monitorsystemonterminal.FieldOnTerminalAPIValue,
+			monitorsystemonterminal.FieldOnTerminal,
 		).
 		First(ctx)
 	if err == nil {
-		prevOnTerminal = prev.OnTerminalAPIValue
+		prevOnTerminal = prev.OnTerminal
 	}
 	dailyDeltaOnTerminal := currOnTerminal - prevOnTerminal
 

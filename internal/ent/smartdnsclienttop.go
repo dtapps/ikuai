@@ -28,13 +28,13 @@ type SmartDnsClientTop struct {
 	// 客户端IP
 	ClientIP string `json:"client_ip,omitempty"`
 	// 查询次数
-	QueryCount int64 `json:"query_count,omitempty"`
+	Count int64 `json:"count,omitempty"`
 	// 查询次数（API返回值）
-	QueryCountAPIValue int64 `json:"query_count_api_value,omitempty"`
-	// 历史最大值
-	LastMax int64 `json:"last_max,omitempty"`
-	// 上次计算时间
-	LastTime time.Time `json:"last_time,omitempty"`
+	CountAPIValue int64 `json:"count_api_value,omitempty"`
+	// 查询次数（历史最大值）
+	CountLastMax int64 `json:"count_last_max,omitempty"`
+	// 查询次数（上次计算时间）
+	CountLastTime time.Time `json:"count_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SmartDnsClientTopQuery when eager-loading is set.
 	Edges        SmartDnsClientTopEdges `json:"edges"`
@@ -66,11 +66,11 @@ func (*SmartDnsClientTop) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsclienttop.FieldID, smartdnsclienttop.FieldAccountID, smartdnsclienttop.FieldQueryCount, smartdnsclienttop.FieldQueryCountAPIValue, smartdnsclienttop.FieldLastMax:
+		case smartdnsclienttop.FieldID, smartdnsclienttop.FieldAccountID, smartdnsclienttop.FieldCount, smartdnsclienttop.FieldCountAPIValue, smartdnsclienttop.FieldCountLastMax:
 			values[i] = new(sql.NullInt64)
 		case smartdnsclienttop.FieldClientIP:
 			values[i] = new(sql.NullString)
-		case smartdnsclienttop.FieldCreatedAt, smartdnsclienttop.FieldUpdatedAt, smartdnsclienttop.FieldLastTime:
+		case smartdnsclienttop.FieldCreatedAt, smartdnsclienttop.FieldUpdatedAt, smartdnsclienttop.FieldCountLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -117,29 +117,29 @@ func (_m *SmartDnsClientTop) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.ClientIP = value.String
 			}
-		case smartdnsclienttop.FieldQueryCount:
+		case smartdnsclienttop.FieldCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field query_count", values[i])
+				return fmt.Errorf("unexpected type %T for field count", values[i])
 			} else if value.Valid {
-				_m.QueryCount = value.Int64
+				_m.Count = value.Int64
 			}
-		case smartdnsclienttop.FieldQueryCountAPIValue:
+		case smartdnsclienttop.FieldCountAPIValue:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field query_count_api_value", values[i])
+				return fmt.Errorf("unexpected type %T for field count_api_value", values[i])
 			} else if value.Valid {
-				_m.QueryCountAPIValue = value.Int64
+				_m.CountAPIValue = value.Int64
 			}
-		case smartdnsclienttop.FieldLastMax:
+		case smartdnsclienttop.FieldCountLastMax:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_max", values[i])
+				return fmt.Errorf("unexpected type %T for field count_last_max", values[i])
 			} else if value.Valid {
-				_m.LastMax = value.Int64
+				_m.CountLastMax = value.Int64
 			}
-		case smartdnsclienttop.FieldLastTime:
+		case smartdnsclienttop.FieldCountLastTime:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field last_time", values[i])
+				return fmt.Errorf("unexpected type %T for field count_last_time", values[i])
 			} else if value.Valid {
-				_m.LastTime = value.Time
+				_m.CountLastTime = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -194,17 +194,17 @@ func (_m *SmartDnsClientTop) String() string {
 	builder.WriteString("client_ip=")
 	builder.WriteString(_m.ClientIP)
 	builder.WriteString(", ")
-	builder.WriteString("query_count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.QueryCount))
+	builder.WriteString("count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Count))
 	builder.WriteString(", ")
-	builder.WriteString("query_count_api_value=")
-	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountAPIValue))
+	builder.WriteString("count_api_value=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CountAPIValue))
 	builder.WriteString(", ")
-	builder.WriteString("last_max=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastMax))
+	builder.WriteString("count_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CountLastMax))
 	builder.WriteString(", ")
-	builder.WriteString("last_time=")
-	builder.WriteString(_m.LastTime.Format(time.ANSIC))
+	builder.WriteString("count_last_time=")
+	builder.WriteString(_m.CountLastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

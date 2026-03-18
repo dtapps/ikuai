@@ -54,24 +54,24 @@ func (SmartDnsClientTop) Fields() []ent.Field {
 			Comment("客户端IP").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("query_count").
+		field.Int64("count").
 			Default(0).
 			Comment("查询次数").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("query_count_api_value").
+		field.Int64("count_api_value").
 			Default(0).
 			Comment("查询次数（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_max").
+		field.Int64("count_last_max").
 			Default(0).
-			Comment("历史最大值").
+			Comment("查询次数（历史最大值）").
 			Annotations(entsql.WithComments(true)),
 
-		field.Time("last_time").
+		field.Time("count_last_time").
 			Optional().
-			Comment("上次计算时间").
+			Comment("查询次数（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 	}
 }

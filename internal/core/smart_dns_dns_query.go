@@ -30,10 +30,10 @@ func CalcSmartDnsDnsQueryItem(ctx context.Context, item *ent.SmartDnsDnsQuery) e
 	now := time.Now()
 
 	// 初始化
-	if item.LastTime.IsZero() {
+	if item.CountLastTime.IsZero() {
 		return coreDb.SmartDnsDnsQuery.UpdateOne(item).
-			SetLastMax(item.QueryCountAPIValue).
-			SetLastTime(now).
+			SetCountLastMax(item.CountAPIValue).
+			SetCountLastTime(now).
 			Exec(ctx)
 	}
 
@@ -43,8 +43,8 @@ func CalcSmartDnsDnsQueryItem(ctx context.Context, item *ent.SmartDnsDnsQuery) e
 		item.AccountID,
 		gotime.SetCurrent(item.Date).Format(),
 		monitormetricraw.MetricTypeSmartDnsDnsQuery,
-		item.LastTime,
-		item.LastMax,
+		item.CountLastTime,
+		item.CountLastMax,
 	)
 	if err != nil {
 		return err
@@ -52,9 +52,9 @@ func CalcSmartDnsDnsQueryItem(ctx context.Context, item *ent.SmartDnsDnsQuery) e
 
 	// 更新
 	return coreDb.SmartDnsDnsQuery.UpdateOne(item).
-		AddQueryCount(delta).
-		SetLastMax(newMax).
-		SetLastTime(now).
+		AddCount(delta).
+		SetCountLastMax(newMax).
+		SetCountLastTime(now).
 		Exec(ctx)
 }
 
@@ -89,16 +89,16 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 		err = coreDb.SmartDnsDnsQuery.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
-			SetQueryCountAPIValue(currQueryCount).
+			SetCountAPIValue(currQueryCount).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
 	} else {
 		// 更新当天记录
-		if currQueryCount != first.QueryCountAPIValue {
+		if currQueryCount != first.CountAPIValue {
 			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
-				SetQueryCountAPIValue(currQueryCount).
+				SetCountAPIValue(currQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -121,11 +121,11 @@ func IncreasedSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAcc
 	prev, err := account.QueryDNSQueries().
 		Where(smartdnsdnsquery.DateEQ(prevDay)).
 		Select(
-			smartdnsdnsquery.FieldQueryCountAPIValue,
+			smartdnsdnsquery.FieldCountAPIValue,
 		).
 		First(ctx)
 	if err == nil {
-		prevQueryCount = prev.QueryCountAPIValue
+		prevQueryCount = prev.CountAPIValue
 	}
 	dailyDeltaQueryCount := currQueryCount - prevQueryCount
 
@@ -135,9 +135,9 @@ func IncreasedSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAcc
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		if dailyDeltaQueryCount != first.QueryCountDailyDelta {
+		if dailyDeltaQueryCount != first.CountDailyDelta {
 			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
-				SetQueryCountDailyDelta(dailyDeltaQueryCount).
+				SetCountDailyDelta(dailyDeltaQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err

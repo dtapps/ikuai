@@ -85,20 +85,6 @@ func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminal(v *int64) *Monito
 	return _c
 }
 
-// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
-func (_c *MonitorSystemOnTerminalCreate) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalCreate {
-	_c.mutation.SetOnTerminalAPIValue(v)
-	return _c
-}
-
-// SetNillableOnTerminalAPIValue sets the "on_terminal_api_value" field if the given value is not nil.
-func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminalAPIValue(v *int64) *MonitorSystemOnTerminalCreate {
-	if v != nil {
-		_c.SetOnTerminalAPIValue(*v)
-	}
-	return _c
-}
-
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (_c *MonitorSystemOnTerminalCreate) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalCreate {
 	_c.mutation.SetOnTerminalDailyDelta(v)
@@ -109,34 +95,6 @@ func (_c *MonitorSystemOnTerminalCreate) SetOnTerminalDailyDelta(v int64) *Monit
 func (_c *MonitorSystemOnTerminalCreate) SetNillableOnTerminalDailyDelta(v *int64) *MonitorSystemOnTerminalCreate {
 	if v != nil {
 		_c.SetOnTerminalDailyDelta(*v)
-	}
-	return _c
-}
-
-// SetLastMax sets the "last_max" field.
-func (_c *MonitorSystemOnTerminalCreate) SetLastMax(v int64) *MonitorSystemOnTerminalCreate {
-	_c.mutation.SetLastMax(v)
-	return _c
-}
-
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_c *MonitorSystemOnTerminalCreate) SetNillableLastMax(v *int64) *MonitorSystemOnTerminalCreate {
-	if v != nil {
-		_c.SetLastMax(*v)
-	}
-	return _c
-}
-
-// SetLastTime sets the "last_time" field.
-func (_c *MonitorSystemOnTerminalCreate) SetLastTime(v time.Time) *MonitorSystemOnTerminalCreate {
-	_c.mutation.SetLastTime(v)
-	return _c
-}
-
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_c *MonitorSystemOnTerminalCreate) SetNillableLastTime(v *time.Time) *MonitorSystemOnTerminalCreate {
-	if v != nil {
-		_c.SetLastTime(*v)
 	}
 	return _c
 }
@@ -203,17 +161,9 @@ func (_c *MonitorSystemOnTerminalCreate) defaults() {
 		v := monitorsystemonterminal.DefaultOnTerminal
 		_c.mutation.SetOnTerminal(v)
 	}
-	if _, ok := _c.mutation.OnTerminalAPIValue(); !ok {
-		v := monitorsystemonterminal.DefaultOnTerminalAPIValue
-		_c.mutation.SetOnTerminalAPIValue(v)
-	}
 	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
 		v := monitorsystemonterminal.DefaultOnTerminalDailyDelta
 		_c.mutation.SetOnTerminalDailyDelta(v)
-	}
-	if _, ok := _c.mutation.LastMax(); !ok {
-		v := monitorsystemonterminal.DefaultLastMax
-		_c.mutation.SetLastMax(v)
 	}
 }
 
@@ -239,14 +189,8 @@ func (_c *MonitorSystemOnTerminalCreate) check() error {
 	if _, ok := _c.mutation.OnTerminal(); !ok {
 		return &ValidationError{Name: "on_terminal", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal"`)}
 	}
-	if _, ok := _c.mutation.OnTerminalAPIValue(); !ok {
-		return &ValidationError{Name: "on_terminal_api_value", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal_api_value"`)}
-	}
 	if _, ok := _c.mutation.OnTerminalDailyDelta(); !ok {
 		return &ValidationError{Name: "on_terminal_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.on_terminal_daily_delta"`)}
-	}
-	if _, ok := _c.mutation.LastMax(); !ok {
-		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "MonitorSystemOnTerminal.last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemonterminal.IDValidator(v); err != nil {
@@ -305,21 +249,9 @@ func (_c *MonitorSystemOnTerminalCreate) createSpec() (*MonitorSystemOnTerminal,
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminal, field.TypeInt64, value)
 		_node.OnTerminal = value
 	}
-	if value, ok := _c.mutation.OnTerminalAPIValue(); ok {
-		_spec.SetField(monitorsystemonterminal.FieldOnTerminalAPIValue, field.TypeInt64, value)
-		_node.OnTerminalAPIValue = value
-	}
 	if value, ok := _c.mutation.OnTerminalDailyDelta(); ok {
 		_spec.SetField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
 		_node.OnTerminalDailyDelta = value
-	}
-	if value, ok := _c.mutation.LastMax(); ok {
-		_spec.SetField(monitorsystemonterminal.FieldLastMax, field.TypeInt64, value)
-		_node.LastMax = value
-	}
-	if value, ok := _c.mutation.LastTime(); ok {
-		_spec.SetField(monitorsystemonterminal.FieldLastTime, field.TypeTime, value)
-		_node.LastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -408,24 +340,6 @@ func (u *MonitorSystemOnTerminalUpsert) AddOnTerminal(v int64) *MonitorSystemOnT
 	return u
 }
 
-// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
-func (u *MonitorSystemOnTerminalUpsert) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsert {
-	u.Set(monitorsystemonterminal.FieldOnTerminalAPIValue, v)
-	return u
-}
-
-// UpdateOnTerminalAPIValue sets the "on_terminal_api_value" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsert) UpdateOnTerminalAPIValue() *MonitorSystemOnTerminalUpsert {
-	u.SetExcluded(monitorsystemonterminal.FieldOnTerminalAPIValue)
-	return u
-}
-
-// AddOnTerminalAPIValue adds v to the "on_terminal_api_value" field.
-func (u *MonitorSystemOnTerminalUpsert) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsert {
-	u.Add(monitorsystemonterminal.FieldOnTerminalAPIValue, v)
-	return u
-}
-
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (u *MonitorSystemOnTerminalUpsert) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsert {
 	u.Set(monitorsystemonterminal.FieldOnTerminalDailyDelta, v)
@@ -441,42 +355,6 @@ func (u *MonitorSystemOnTerminalUpsert) UpdateOnTerminalDailyDelta() *MonitorSys
 // AddOnTerminalDailyDelta adds v to the "on_terminal_daily_delta" field.
 func (u *MonitorSystemOnTerminalUpsert) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsert {
 	u.Add(monitorsystemonterminal.FieldOnTerminalDailyDelta, v)
-	return u
-}
-
-// SetLastMax sets the "last_max" field.
-func (u *MonitorSystemOnTerminalUpsert) SetLastMax(v int64) *MonitorSystemOnTerminalUpsert {
-	u.Set(monitorsystemonterminal.FieldLastMax, v)
-	return u
-}
-
-// UpdateLastMax sets the "last_max" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsert) UpdateLastMax() *MonitorSystemOnTerminalUpsert {
-	u.SetExcluded(monitorsystemonterminal.FieldLastMax)
-	return u
-}
-
-// AddLastMax adds v to the "last_max" field.
-func (u *MonitorSystemOnTerminalUpsert) AddLastMax(v int64) *MonitorSystemOnTerminalUpsert {
-	u.Add(monitorsystemonterminal.FieldLastMax, v)
-	return u
-}
-
-// SetLastTime sets the "last_time" field.
-func (u *MonitorSystemOnTerminalUpsert) SetLastTime(v time.Time) *MonitorSystemOnTerminalUpsert {
-	u.Set(monitorsystemonterminal.FieldLastTime, v)
-	return u
-}
-
-// UpdateLastTime sets the "last_time" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsert) UpdateLastTime() *MonitorSystemOnTerminalUpsert {
-	u.SetExcluded(monitorsystemonterminal.FieldLastTime)
-	return u
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (u *MonitorSystemOnTerminalUpsert) ClearLastTime() *MonitorSystemOnTerminalUpsert {
-	u.SetNull(monitorsystemonterminal.FieldLastTime)
 	return u
 }
 
@@ -561,27 +439,6 @@ func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminal() *MonitorSystemOnTe
 	})
 }
 
-// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
-func (u *MonitorSystemOnTerminalUpsertOne) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetOnTerminalAPIValue(v)
-	})
-}
-
-// AddOnTerminalAPIValue adds v to the "on_terminal_api_value" field.
-func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.AddOnTerminalAPIValue(v)
-	})
-}
-
-// UpdateOnTerminalAPIValue sets the "on_terminal_api_value" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminalAPIValue() *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateOnTerminalAPIValue()
-	})
-}
-
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (u *MonitorSystemOnTerminalUpsertOne) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsertOne {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
@@ -600,48 +457,6 @@ func (u *MonitorSystemOnTerminalUpsertOne) AddOnTerminalDailyDelta(v int64) *Mon
 func (u *MonitorSystemOnTerminalUpsertOne) UpdateOnTerminalDailyDelta() *MonitorSystemOnTerminalUpsertOne {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminalDailyDelta()
-	})
-}
-
-// SetLastMax sets the "last_max" field.
-func (u *MonitorSystemOnTerminalUpsertOne) SetLastMax(v int64) *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetLastMax(v)
-	})
-}
-
-// AddLastMax adds v to the "last_max" field.
-func (u *MonitorSystemOnTerminalUpsertOne) AddLastMax(v int64) *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.AddLastMax(v)
-	})
-}
-
-// UpdateLastMax sets the "last_max" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertOne) UpdateLastMax() *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateLastMax()
-	})
-}
-
-// SetLastTime sets the "last_time" field.
-func (u *MonitorSystemOnTerminalUpsertOne) SetLastTime(v time.Time) *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetLastTime(v)
-	})
-}
-
-// UpdateLastTime sets the "last_time" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertOne) UpdateLastTime() *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateLastTime()
-	})
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (u *MonitorSystemOnTerminalUpsertOne) ClearLastTime() *MonitorSystemOnTerminalUpsertOne {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.ClearLastTime()
 	})
 }
 
@@ -892,27 +707,6 @@ func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminal() *MonitorSystemOnT
 	})
 }
 
-// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) SetOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetOnTerminalAPIValue(v)
-	})
-}
-
-// AddOnTerminalAPIValue adds v to the "on_terminal_api_value" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminalAPIValue(v int64) *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.AddOnTerminalAPIValue(v)
-	})
-}
-
-// UpdateOnTerminalAPIValue sets the "on_terminal_api_value" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminalAPIValue() *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateOnTerminalAPIValue()
-	})
-}
-
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (u *MonitorSystemOnTerminalUpsertBulk) SetOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpsertBulk {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
@@ -931,48 +725,6 @@ func (u *MonitorSystemOnTerminalUpsertBulk) AddOnTerminalDailyDelta(v int64) *Mo
 func (u *MonitorSystemOnTerminalUpsertBulk) UpdateOnTerminalDailyDelta() *MonitorSystemOnTerminalUpsertBulk {
 	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
 		s.UpdateOnTerminalDailyDelta()
-	})
-}
-
-// SetLastMax sets the "last_max" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) SetLastMax(v int64) *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetLastMax(v)
-	})
-}
-
-// AddLastMax adds v to the "last_max" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) AddLastMax(v int64) *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.AddLastMax(v)
-	})
-}
-
-// UpdateLastMax sets the "last_max" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertBulk) UpdateLastMax() *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateLastMax()
-	})
-}
-
-// SetLastTime sets the "last_time" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) SetLastTime(v time.Time) *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.SetLastTime(v)
-	})
-}
-
-// UpdateLastTime sets the "last_time" field to the value that was provided on create.
-func (u *MonitorSystemOnTerminalUpsertBulk) UpdateLastTime() *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.UpdateLastTime()
-	})
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (u *MonitorSystemOnTerminalUpsertBulk) ClearLastTime() *MonitorSystemOnTerminalUpsertBulk {
-	return u.Update(func(s *MonitorSystemOnTerminalUpsert) {
-		s.ClearLastTime()
 	})
 }
 

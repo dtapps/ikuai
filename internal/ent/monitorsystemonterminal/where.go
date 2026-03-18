@@ -80,24 +80,9 @@ func OnTerminal(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminal, v))
 }
 
-// OnTerminalAPIValue applies equality check predicate on the "on_terminal_api_value" field. It's identical to OnTerminalAPIValueEQ.
-func OnTerminalAPIValue(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalAPIValue, v))
-}
-
 // OnTerminalDailyDelta applies equality check predicate on the "on_terminal_daily_delta" field. It's identical to OnTerminalDailyDeltaEQ.
 func OnTerminalDailyDelta(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalDailyDelta, v))
-}
-
-// LastMax applies equality check predicate on the "last_max" field. It's identical to LastMaxEQ.
-func LastMax(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldLastMax, v))
-}
-
-// LastTime applies equality check predicate on the "last_time" field. It's identical to LastTimeEQ.
-func LastTime(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldLastTime, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -280,46 +265,6 @@ func OnTerminalLTE(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminal, v))
 }
 
-// OnTerminalAPIValueEQ applies the EQ predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueEQ(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalAPIValue, v))
-}
-
-// OnTerminalAPIValueNEQ applies the NEQ predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueNEQ(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNEQ(FieldOnTerminalAPIValue, v))
-}
-
-// OnTerminalAPIValueIn applies the In predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueIn(vs ...int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIn(FieldOnTerminalAPIValue, vs...))
-}
-
-// OnTerminalAPIValueNotIn applies the NotIn predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueNotIn(vs ...int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldOnTerminalAPIValue, vs...))
-}
-
-// OnTerminalAPIValueGT applies the GT predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueGT(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGT(FieldOnTerminalAPIValue, v))
-}
-
-// OnTerminalAPIValueGTE applies the GTE predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueGTE(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGTE(FieldOnTerminalAPIValue, v))
-}
-
-// OnTerminalAPIValueLT applies the LT predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueLT(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLT(FieldOnTerminalAPIValue, v))
-}
-
-// OnTerminalAPIValueLTE applies the LTE predicate on the "on_terminal_api_value" field.
-func OnTerminalAPIValueLTE(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminalAPIValue, v))
-}
-
 // OnTerminalDailyDeltaEQ applies the EQ predicate on the "on_terminal_daily_delta" field.
 func OnTerminalDailyDeltaEQ(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldOnTerminalDailyDelta, v))
@@ -358,96 +303,6 @@ func OnTerminalDailyDeltaLT(v int64) predicate.MonitorSystemOnTerminal {
 // OnTerminalDailyDeltaLTE applies the LTE predicate on the "on_terminal_daily_delta" field.
 func OnTerminalDailyDeltaLTE(v int64) predicate.MonitorSystemOnTerminal {
 	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldOnTerminalDailyDelta, v))
-}
-
-// LastMaxEQ applies the EQ predicate on the "last_max" field.
-func LastMaxEQ(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldLastMax, v))
-}
-
-// LastMaxNEQ applies the NEQ predicate on the "last_max" field.
-func LastMaxNEQ(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNEQ(FieldLastMax, v))
-}
-
-// LastMaxIn applies the In predicate on the "last_max" field.
-func LastMaxIn(vs ...int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIn(FieldLastMax, vs...))
-}
-
-// LastMaxNotIn applies the NotIn predicate on the "last_max" field.
-func LastMaxNotIn(vs ...int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldLastMax, vs...))
-}
-
-// LastMaxGT applies the GT predicate on the "last_max" field.
-func LastMaxGT(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGT(FieldLastMax, v))
-}
-
-// LastMaxGTE applies the GTE predicate on the "last_max" field.
-func LastMaxGTE(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGTE(FieldLastMax, v))
-}
-
-// LastMaxLT applies the LT predicate on the "last_max" field.
-func LastMaxLT(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLT(FieldLastMax, v))
-}
-
-// LastMaxLTE applies the LTE predicate on the "last_max" field.
-func LastMaxLTE(v int64) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldLastMax, v))
-}
-
-// LastTimeEQ applies the EQ predicate on the "last_time" field.
-func LastTimeEQ(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldEQ(FieldLastTime, v))
-}
-
-// LastTimeNEQ applies the NEQ predicate on the "last_time" field.
-func LastTimeNEQ(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNEQ(FieldLastTime, v))
-}
-
-// LastTimeIn applies the In predicate on the "last_time" field.
-func LastTimeIn(vs ...time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIn(FieldLastTime, vs...))
-}
-
-// LastTimeNotIn applies the NotIn predicate on the "last_time" field.
-func LastTimeNotIn(vs ...time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotIn(FieldLastTime, vs...))
-}
-
-// LastTimeGT applies the GT predicate on the "last_time" field.
-func LastTimeGT(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGT(FieldLastTime, v))
-}
-
-// LastTimeGTE applies the GTE predicate on the "last_time" field.
-func LastTimeGTE(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldGTE(FieldLastTime, v))
-}
-
-// LastTimeLT applies the LT predicate on the "last_time" field.
-func LastTimeLT(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLT(FieldLastTime, v))
-}
-
-// LastTimeLTE applies the LTE predicate on the "last_time" field.
-func LastTimeLTE(v time.Time) predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldLTE(FieldLastTime, v))
-}
-
-// LastTimeIsNil applies the IsNil predicate on the "last_time" field.
-func LastTimeIsNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldIsNull(FieldLastTime))
-}
-
-// LastTimeNotNil applies the NotNil predicate on the "last_time" field.
-func LastTimeNotNil() predicate.MonitorSystemOnTerminal {
-	return predicate.MonitorSystemOnTerminal(sql.FieldNotNull(FieldLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

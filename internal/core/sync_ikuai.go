@@ -665,9 +665,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 				slog.Any("err", err),
 			)
 		}
-	}
-	for _, item := range loadMonitoring.ConnNum {
-		err := IncreasedMonitorSystemConnNumItem(ctx, account, item)
+		err = IncreasedMonitorSystemConnNumItem(ctx, account, item)
 		if err != nil {
 			slog.ErrorContext(ctx, "计算增长 网络连接数 失败",
 				slog.Any("err", err),
@@ -682,9 +680,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 				slog.Any("err", err),
 			)
 		}
-	}
-	for _, item := range loadMonitoring.OnTerminal {
-		err := SyncMonitorSystemOnTerminalItem(ctx, account, item)
+		err = IncreasedMonitorSystemOnTerminalItem(ctx, account, item)
 		if err != nil {
 			slog.ErrorContext(ctx, "计算增长 在线终端 失败",
 				slog.Any("err", err),

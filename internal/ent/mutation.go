@@ -2425,9 +2425,9 @@ type AdGuardHomeClientTopMutation struct {
 	addcount           *int64
 	count_api_value    *int64
 	addcount_api_value *int64
-	last_max           *int64
-	addlast_max        *int64
-	last_time          *time.Time
+	count_last_max     *int64
+	addcount_last_max  *int64
+	count_last_time    *time.Time
 	clearedFields      map[string]struct{}
 	account            *uint64
 	clearedaccount     bool
@@ -2796,109 +2796,109 @@ func (m *AdGuardHomeClientTopMutation) ResetCountAPIValue() {
 	m.addcount_api_value = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *AdGuardHomeClientTopMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetCountLastMax sets the "count_last_max" field.
+func (m *AdGuardHomeClientTopMutation) SetCountLastMax(i int64) {
+	m.count_last_max = &i
+	m.addcount_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *AdGuardHomeClientTopMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// CountLastMax returns the value of the "count_last_max" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) CountLastMax() (r int64, exists bool) {
+	v := m.count_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the AdGuardHomeClientTop entity.
+// OldCountLastMax returns the old "count_last_max" field's value of the AdGuardHomeClientTop entity.
 // If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdGuardHomeClientTopMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *AdGuardHomeClientTopMutation) OldCountLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldCountLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.CountLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *AdGuardHomeClientTopMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddCountLastMax adds i to the "count_last_max" field.
+func (m *AdGuardHomeClientTopMutation) AddCountLastMax(i int64) {
+	if m.addcount_last_max != nil {
+		*m.addcount_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addcount_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *AdGuardHomeClientTopMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedCountLastMax returns the value that was added to the "count_last_max" field in this mutation.
+func (m *AdGuardHomeClientTopMutation) AddedCountLastMax() (r int64, exists bool) {
+	v := m.addcount_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *AdGuardHomeClientTopMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetCountLastMax resets all changes to the "count_last_max" field.
+func (m *AdGuardHomeClientTopMutation) ResetCountLastMax() {
+	m.count_last_max = nil
+	m.addcount_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *AdGuardHomeClientTopMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetCountLastTime sets the "count_last_time" field.
+func (m *AdGuardHomeClientTopMutation) SetCountLastTime(t time.Time) {
+	m.count_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *AdGuardHomeClientTopMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// CountLastTime returns the value of the "count_last_time" field in the mutation.
+func (m *AdGuardHomeClientTopMutation) CountLastTime() (r time.Time, exists bool) {
+	v := m.count_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the AdGuardHomeClientTop entity.
+// OldCountLastTime returns the old "count_last_time" field's value of the AdGuardHomeClientTop entity.
 // If the AdGuardHomeClientTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdGuardHomeClientTopMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *AdGuardHomeClientTopMutation) OldCountLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldCountLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.CountLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *AdGuardHomeClientTopMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[adguardhomeclienttop.FieldLastTime] = struct{}{}
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (m *AdGuardHomeClientTopMutation) ClearCountLastTime() {
+	m.count_last_time = nil
+	m.clearedFields[adguardhomeclienttop.FieldCountLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *AdGuardHomeClientTopMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[adguardhomeclienttop.FieldLastTime]
+// CountLastTimeCleared returns if the "count_last_time" field was cleared in this mutation.
+func (m *AdGuardHomeClientTopMutation) CountLastTimeCleared() bool {
+	_, ok := m.clearedFields[adguardhomeclienttop.FieldCountLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *AdGuardHomeClientTopMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, adguardhomeclienttop.FieldLastTime)
+// ResetCountLastTime resets all changes to the "count_last_time" field.
+func (m *AdGuardHomeClientTopMutation) ResetCountLastTime() {
+	m.count_last_time = nil
+	delete(m.clearedFields, adguardhomeclienttop.FieldCountLastTime)
 }
 
 // ClearAccount clears the "account" edge to the AdGuardHomeAccount entity.
@@ -2981,11 +2981,11 @@ func (m *AdGuardHomeClientTopMutation) Fields() []string {
 	if m.count_api_value != nil {
 		fields = append(fields, adguardhomeclienttop.FieldCountAPIValue)
 	}
-	if m.last_max != nil {
-		fields = append(fields, adguardhomeclienttop.FieldLastMax)
+	if m.count_last_max != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCountLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, adguardhomeclienttop.FieldLastTime)
+	if m.count_last_time != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -3007,10 +3007,10 @@ func (m *AdGuardHomeClientTopMutation) Field(name string) (ent.Value, bool) {
 		return m.Count()
 	case adguardhomeclienttop.FieldCountAPIValue:
 		return m.CountAPIValue()
-	case adguardhomeclienttop.FieldLastMax:
-		return m.LastMax()
-	case adguardhomeclienttop.FieldLastTime:
-		return m.LastTime()
+	case adguardhomeclienttop.FieldCountLastMax:
+		return m.CountLastMax()
+	case adguardhomeclienttop.FieldCountLastTime:
+		return m.CountLastTime()
 	}
 	return nil, false
 }
@@ -3032,10 +3032,10 @@ func (m *AdGuardHomeClientTopMutation) OldField(ctx context.Context, name string
 		return m.OldCount(ctx)
 	case adguardhomeclienttop.FieldCountAPIValue:
 		return m.OldCountAPIValue(ctx)
-	case adguardhomeclienttop.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case adguardhomeclienttop.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case adguardhomeclienttop.FieldCountLastMax:
+		return m.OldCountLastMax(ctx)
+	case adguardhomeclienttop.FieldCountLastTime:
+		return m.OldCountLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdGuardHomeClientTop field %s", name)
 }
@@ -3087,19 +3087,19 @@ func (m *AdGuardHomeClientTopMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetCountAPIValue(v)
 		return nil
-	case adguardhomeclienttop.FieldLastMax:
+	case adguardhomeclienttop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetCountLastMax(v)
 		return nil
-	case adguardhomeclienttop.FieldLastTime:
+	case adguardhomeclienttop.FieldCountLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetCountLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeClientTop field %s", name)
@@ -3115,8 +3115,8 @@ func (m *AdGuardHomeClientTopMutation) AddedFields() []string {
 	if m.addcount_api_value != nil {
 		fields = append(fields, adguardhomeclienttop.FieldCountAPIValue)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, adguardhomeclienttop.FieldLastMax)
+	if m.addcount_last_max != nil {
+		fields = append(fields, adguardhomeclienttop.FieldCountLastMax)
 	}
 	return fields
 }
@@ -3130,8 +3130,8 @@ func (m *AdGuardHomeClientTopMutation) AddedField(name string) (ent.Value, bool)
 		return m.AddedCount()
 	case adguardhomeclienttop.FieldCountAPIValue:
 		return m.AddedCountAPIValue()
-	case adguardhomeclienttop.FieldLastMax:
-		return m.AddedLastMax()
+	case adguardhomeclienttop.FieldCountLastMax:
+		return m.AddedCountLastMax()
 	}
 	return nil, false
 }
@@ -3155,12 +3155,12 @@ func (m *AdGuardHomeClientTopMutation) AddField(name string, value ent.Value) er
 		}
 		m.AddCountAPIValue(v)
 		return nil
-	case adguardhomeclienttop.FieldLastMax:
+	case adguardhomeclienttop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddCountLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeClientTop numeric field %s", name)
@@ -3170,8 +3170,8 @@ func (m *AdGuardHomeClientTopMutation) AddField(name string, value ent.Value) er
 // mutation.
 func (m *AdGuardHomeClientTopMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(adguardhomeclienttop.FieldLastTime) {
-		fields = append(fields, adguardhomeclienttop.FieldLastTime)
+	if m.FieldCleared(adguardhomeclienttop.FieldCountLastTime) {
+		fields = append(fields, adguardhomeclienttop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -3187,8 +3187,8 @@ func (m *AdGuardHomeClientTopMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *AdGuardHomeClientTopMutation) ClearField(name string) error {
 	switch name {
-	case adguardhomeclienttop.FieldLastTime:
-		m.ClearLastTime()
+	case adguardhomeclienttop.FieldCountLastTime:
+		m.ClearCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeClientTop nullable field %s", name)
@@ -3216,11 +3216,11 @@ func (m *AdGuardHomeClientTopMutation) ResetField(name string) error {
 	case adguardhomeclienttop.FieldCountAPIValue:
 		m.ResetCountAPIValue()
 		return nil
-	case adguardhomeclienttop.FieldLastMax:
-		m.ResetLastMax()
+	case adguardhomeclienttop.FieldCountLastMax:
+		m.ResetCountLastMax()
 		return nil
-	case adguardhomeclienttop.FieldLastTime:
-		m.ResetLastTime()
+	case adguardhomeclienttop.FieldCountLastTime:
+		m.ResetCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeClientTop field %s", name)
@@ -3315,9 +3315,9 @@ type AdGuardHomeDnsQueryMutation struct {
 	addcount_api_value   *int64
 	count_daily_delta    *int64
 	addcount_daily_delta *int64
-	last_max             *int64
-	addlast_max          *int64
-	last_time            *time.Time
+	count_last_max       *int64
+	addcount_last_max    *int64
+	count_last_time      *time.Time
 	clearedFields        map[string]struct{}
 	account              *uint64
 	clearedaccount       bool
@@ -3742,109 +3742,109 @@ func (m *AdGuardHomeDnsQueryMutation) ResetCountDailyDelta() {
 	m.addcount_daily_delta = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *AdGuardHomeDnsQueryMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetCountLastMax sets the "count_last_max" field.
+func (m *AdGuardHomeDnsQueryMutation) SetCountLastMax(i int64) {
+	m.count_last_max = &i
+	m.addcount_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *AdGuardHomeDnsQueryMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// CountLastMax returns the value of the "count_last_max" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) CountLastMax() (r int64, exists bool) {
+	v := m.count_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the AdGuardHomeDnsQuery entity.
+// OldCountLastMax returns the old "count_last_max" field's value of the AdGuardHomeDnsQuery entity.
 // If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdGuardHomeDnsQueryMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *AdGuardHomeDnsQueryMutation) OldCountLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldCountLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.CountLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *AdGuardHomeDnsQueryMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddCountLastMax adds i to the "count_last_max" field.
+func (m *AdGuardHomeDnsQueryMutation) AddCountLastMax(i int64) {
+	if m.addcount_last_max != nil {
+		*m.addcount_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addcount_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *AdGuardHomeDnsQueryMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedCountLastMax returns the value that was added to the "count_last_max" field in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) AddedCountLastMax() (r int64, exists bool) {
+	v := m.addcount_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *AdGuardHomeDnsQueryMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetCountLastMax resets all changes to the "count_last_max" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetCountLastMax() {
+	m.count_last_max = nil
+	m.addcount_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *AdGuardHomeDnsQueryMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetCountLastTime sets the "count_last_time" field.
+func (m *AdGuardHomeDnsQueryMutation) SetCountLastTime(t time.Time) {
+	m.count_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *AdGuardHomeDnsQueryMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// CountLastTime returns the value of the "count_last_time" field in the mutation.
+func (m *AdGuardHomeDnsQueryMutation) CountLastTime() (r time.Time, exists bool) {
+	v := m.count_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the AdGuardHomeDnsQuery entity.
+// OldCountLastTime returns the old "count_last_time" field's value of the AdGuardHomeDnsQuery entity.
 // If the AdGuardHomeDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdGuardHomeDnsQueryMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *AdGuardHomeDnsQueryMutation) OldCountLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldCountLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.CountLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *AdGuardHomeDnsQueryMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[adguardhomednsquery.FieldLastTime] = struct{}{}
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (m *AdGuardHomeDnsQueryMutation) ClearCountLastTime() {
+	m.count_last_time = nil
+	m.clearedFields[adguardhomednsquery.FieldCountLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *AdGuardHomeDnsQueryMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[adguardhomednsquery.FieldLastTime]
+// CountLastTimeCleared returns if the "count_last_time" field was cleared in this mutation.
+func (m *AdGuardHomeDnsQueryMutation) CountLastTimeCleared() bool {
+	_, ok := m.clearedFields[adguardhomednsquery.FieldCountLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *AdGuardHomeDnsQueryMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, adguardhomednsquery.FieldLastTime)
+// ResetCountLastTime resets all changes to the "count_last_time" field.
+func (m *AdGuardHomeDnsQueryMutation) ResetCountLastTime() {
+	m.count_last_time = nil
+	delete(m.clearedFields, adguardhomednsquery.FieldCountLastTime)
 }
 
 // ClearAccount clears the "account" edge to the AdGuardHomeAccount entity.
@@ -3930,11 +3930,11 @@ func (m *AdGuardHomeDnsQueryMutation) Fields() []string {
 	if m.count_daily_delta != nil {
 		fields = append(fields, adguardhomednsquery.FieldCountDailyDelta)
 	}
-	if m.last_max != nil {
-		fields = append(fields, adguardhomednsquery.FieldLastMax)
+	if m.count_last_max != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, adguardhomednsquery.FieldLastTime)
+	if m.count_last_time != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountLastTime)
 	}
 	return fields
 }
@@ -3958,10 +3958,10 @@ func (m *AdGuardHomeDnsQueryMutation) Field(name string) (ent.Value, bool) {
 		return m.CountAPIValue()
 	case adguardhomednsquery.FieldCountDailyDelta:
 		return m.CountDailyDelta()
-	case adguardhomednsquery.FieldLastMax:
-		return m.LastMax()
-	case adguardhomednsquery.FieldLastTime:
-		return m.LastTime()
+	case adguardhomednsquery.FieldCountLastMax:
+		return m.CountLastMax()
+	case adguardhomednsquery.FieldCountLastTime:
+		return m.CountLastTime()
 	}
 	return nil, false
 }
@@ -3985,10 +3985,10 @@ func (m *AdGuardHomeDnsQueryMutation) OldField(ctx context.Context, name string)
 		return m.OldCountAPIValue(ctx)
 	case adguardhomednsquery.FieldCountDailyDelta:
 		return m.OldCountDailyDelta(ctx)
-	case adguardhomednsquery.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case adguardhomednsquery.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case adguardhomednsquery.FieldCountLastMax:
+		return m.OldCountLastMax(ctx)
+	case adguardhomednsquery.FieldCountLastTime:
+		return m.OldCountLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdGuardHomeDnsQuery field %s", name)
 }
@@ -4047,19 +4047,19 @@ func (m *AdGuardHomeDnsQueryMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetCountDailyDelta(v)
 		return nil
-	case adguardhomednsquery.FieldLastMax:
+	case adguardhomednsquery.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetCountLastMax(v)
 		return nil
-	case adguardhomednsquery.FieldLastTime:
+	case adguardhomednsquery.FieldCountLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetCountLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDnsQuery field %s", name)
@@ -4078,8 +4078,8 @@ func (m *AdGuardHomeDnsQueryMutation) AddedFields() []string {
 	if m.addcount_daily_delta != nil {
 		fields = append(fields, adguardhomednsquery.FieldCountDailyDelta)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, adguardhomednsquery.FieldLastMax)
+	if m.addcount_last_max != nil {
+		fields = append(fields, adguardhomednsquery.FieldCountLastMax)
 	}
 	return fields
 }
@@ -4095,8 +4095,8 @@ func (m *AdGuardHomeDnsQueryMutation) AddedField(name string) (ent.Value, bool) 
 		return m.AddedCountAPIValue()
 	case adguardhomednsquery.FieldCountDailyDelta:
 		return m.AddedCountDailyDelta()
-	case adguardhomednsquery.FieldLastMax:
-		return m.AddedLastMax()
+	case adguardhomednsquery.FieldCountLastMax:
+		return m.AddedCountLastMax()
 	}
 	return nil, false
 }
@@ -4127,12 +4127,12 @@ func (m *AdGuardHomeDnsQueryMutation) AddField(name string, value ent.Value) err
 		}
 		m.AddCountDailyDelta(v)
 		return nil
-	case adguardhomednsquery.FieldLastMax:
+	case adguardhomednsquery.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddCountLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDnsQuery numeric field %s", name)
@@ -4142,8 +4142,8 @@ func (m *AdGuardHomeDnsQueryMutation) AddField(name string, value ent.Value) err
 // mutation.
 func (m *AdGuardHomeDnsQueryMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(adguardhomednsquery.FieldLastTime) {
-		fields = append(fields, adguardhomednsquery.FieldLastTime)
+	if m.FieldCleared(adguardhomednsquery.FieldCountLastTime) {
+		fields = append(fields, adguardhomednsquery.FieldCountLastTime)
 	}
 	return fields
 }
@@ -4159,8 +4159,8 @@ func (m *AdGuardHomeDnsQueryMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *AdGuardHomeDnsQueryMutation) ClearField(name string) error {
 	switch name {
-	case adguardhomednsquery.FieldLastTime:
-		m.ClearLastTime()
+	case adguardhomednsquery.FieldCountLastTime:
+		m.ClearCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDnsQuery nullable field %s", name)
@@ -4191,11 +4191,11 @@ func (m *AdGuardHomeDnsQueryMutation) ResetField(name string) error {
 	case adguardhomednsquery.FieldCountDailyDelta:
 		m.ResetCountDailyDelta()
 		return nil
-	case adguardhomednsquery.FieldLastMax:
-		m.ResetLastMax()
+	case adguardhomednsquery.FieldCountLastMax:
+		m.ResetCountLastMax()
 		return nil
-	case adguardhomednsquery.FieldLastTime:
-		m.ResetLastTime()
+	case adguardhomednsquery.FieldCountLastTime:
+		m.ResetCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDnsQuery field %s", name)
@@ -4288,9 +4288,9 @@ type AdGuardHomeDomainTopMutation struct {
 	addcount           *int64
 	count_api_value    *int64
 	addcount_api_value *int64
-	last_max           *int64
-	addlast_max        *int64
-	last_time          *time.Time
+	count_last_max     *int64
+	addcount_last_max  *int64
+	count_last_time    *time.Time
 	clearedFields      map[string]struct{}
 	account            *uint64
 	clearedaccount     bool
@@ -4659,109 +4659,109 @@ func (m *AdGuardHomeDomainTopMutation) ResetCountAPIValue() {
 	m.addcount_api_value = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *AdGuardHomeDomainTopMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetCountLastMax sets the "count_last_max" field.
+func (m *AdGuardHomeDomainTopMutation) SetCountLastMax(i int64) {
+	m.count_last_max = &i
+	m.addcount_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *AdGuardHomeDomainTopMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// CountLastMax returns the value of the "count_last_max" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) CountLastMax() (r int64, exists bool) {
+	v := m.count_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the AdGuardHomeDomainTop entity.
+// OldCountLastMax returns the old "count_last_max" field's value of the AdGuardHomeDomainTop entity.
 // If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdGuardHomeDomainTopMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *AdGuardHomeDomainTopMutation) OldCountLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldCountLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.CountLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *AdGuardHomeDomainTopMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddCountLastMax adds i to the "count_last_max" field.
+func (m *AdGuardHomeDomainTopMutation) AddCountLastMax(i int64) {
+	if m.addcount_last_max != nil {
+		*m.addcount_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addcount_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *AdGuardHomeDomainTopMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedCountLastMax returns the value that was added to the "count_last_max" field in this mutation.
+func (m *AdGuardHomeDomainTopMutation) AddedCountLastMax() (r int64, exists bool) {
+	v := m.addcount_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *AdGuardHomeDomainTopMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetCountLastMax resets all changes to the "count_last_max" field.
+func (m *AdGuardHomeDomainTopMutation) ResetCountLastMax() {
+	m.count_last_max = nil
+	m.addcount_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *AdGuardHomeDomainTopMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetCountLastTime sets the "count_last_time" field.
+func (m *AdGuardHomeDomainTopMutation) SetCountLastTime(t time.Time) {
+	m.count_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *AdGuardHomeDomainTopMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// CountLastTime returns the value of the "count_last_time" field in the mutation.
+func (m *AdGuardHomeDomainTopMutation) CountLastTime() (r time.Time, exists bool) {
+	v := m.count_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the AdGuardHomeDomainTop entity.
+// OldCountLastTime returns the old "count_last_time" field's value of the AdGuardHomeDomainTop entity.
 // If the AdGuardHomeDomainTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AdGuardHomeDomainTopMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *AdGuardHomeDomainTopMutation) OldCountLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldCountLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.CountLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *AdGuardHomeDomainTopMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[adguardhomedomaintop.FieldLastTime] = struct{}{}
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (m *AdGuardHomeDomainTopMutation) ClearCountLastTime() {
+	m.count_last_time = nil
+	m.clearedFields[adguardhomedomaintop.FieldCountLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *AdGuardHomeDomainTopMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[adguardhomedomaintop.FieldLastTime]
+// CountLastTimeCleared returns if the "count_last_time" field was cleared in this mutation.
+func (m *AdGuardHomeDomainTopMutation) CountLastTimeCleared() bool {
+	_, ok := m.clearedFields[adguardhomedomaintop.FieldCountLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *AdGuardHomeDomainTopMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, adguardhomedomaintop.FieldLastTime)
+// ResetCountLastTime resets all changes to the "count_last_time" field.
+func (m *AdGuardHomeDomainTopMutation) ResetCountLastTime() {
+	m.count_last_time = nil
+	delete(m.clearedFields, adguardhomedomaintop.FieldCountLastTime)
 }
 
 // ClearAccount clears the "account" edge to the AdGuardHomeAccount entity.
@@ -4844,11 +4844,11 @@ func (m *AdGuardHomeDomainTopMutation) Fields() []string {
 	if m.count_api_value != nil {
 		fields = append(fields, adguardhomedomaintop.FieldCountAPIValue)
 	}
-	if m.last_max != nil {
-		fields = append(fields, adguardhomedomaintop.FieldLastMax)
+	if m.count_last_max != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCountLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, adguardhomedomaintop.FieldLastTime)
+	if m.count_last_time != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -4870,10 +4870,10 @@ func (m *AdGuardHomeDomainTopMutation) Field(name string) (ent.Value, bool) {
 		return m.Count()
 	case adguardhomedomaintop.FieldCountAPIValue:
 		return m.CountAPIValue()
-	case adguardhomedomaintop.FieldLastMax:
-		return m.LastMax()
-	case adguardhomedomaintop.FieldLastTime:
-		return m.LastTime()
+	case adguardhomedomaintop.FieldCountLastMax:
+		return m.CountLastMax()
+	case adguardhomedomaintop.FieldCountLastTime:
+		return m.CountLastTime()
 	}
 	return nil, false
 }
@@ -4895,10 +4895,10 @@ func (m *AdGuardHomeDomainTopMutation) OldField(ctx context.Context, name string
 		return m.OldCount(ctx)
 	case adguardhomedomaintop.FieldCountAPIValue:
 		return m.OldCountAPIValue(ctx)
-	case adguardhomedomaintop.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case adguardhomedomaintop.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case adguardhomedomaintop.FieldCountLastMax:
+		return m.OldCountLastMax(ctx)
+	case adguardhomedomaintop.FieldCountLastTime:
+		return m.OldCountLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdGuardHomeDomainTop field %s", name)
 }
@@ -4950,19 +4950,19 @@ func (m *AdGuardHomeDomainTopMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetCountAPIValue(v)
 		return nil
-	case adguardhomedomaintop.FieldLastMax:
+	case adguardhomedomaintop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetCountLastMax(v)
 		return nil
-	case adguardhomedomaintop.FieldLastTime:
+	case adguardhomedomaintop.FieldCountLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetCountLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDomainTop field %s", name)
@@ -4978,8 +4978,8 @@ func (m *AdGuardHomeDomainTopMutation) AddedFields() []string {
 	if m.addcount_api_value != nil {
 		fields = append(fields, adguardhomedomaintop.FieldCountAPIValue)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, adguardhomedomaintop.FieldLastMax)
+	if m.addcount_last_max != nil {
+		fields = append(fields, adguardhomedomaintop.FieldCountLastMax)
 	}
 	return fields
 }
@@ -4993,8 +4993,8 @@ func (m *AdGuardHomeDomainTopMutation) AddedField(name string) (ent.Value, bool)
 		return m.AddedCount()
 	case adguardhomedomaintop.FieldCountAPIValue:
 		return m.AddedCountAPIValue()
-	case adguardhomedomaintop.FieldLastMax:
-		return m.AddedLastMax()
+	case adguardhomedomaintop.FieldCountLastMax:
+		return m.AddedCountLastMax()
 	}
 	return nil, false
 }
@@ -5018,12 +5018,12 @@ func (m *AdGuardHomeDomainTopMutation) AddField(name string, value ent.Value) er
 		}
 		m.AddCountAPIValue(v)
 		return nil
-	case adguardhomedomaintop.FieldLastMax:
+	case adguardhomedomaintop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddCountLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDomainTop numeric field %s", name)
@@ -5033,8 +5033,8 @@ func (m *AdGuardHomeDomainTopMutation) AddField(name string, value ent.Value) er
 // mutation.
 func (m *AdGuardHomeDomainTopMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(adguardhomedomaintop.FieldLastTime) {
-		fields = append(fields, adguardhomedomaintop.FieldLastTime)
+	if m.FieldCleared(adguardhomedomaintop.FieldCountLastTime) {
+		fields = append(fields, adguardhomedomaintop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -5050,8 +5050,8 @@ func (m *AdGuardHomeDomainTopMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *AdGuardHomeDomainTopMutation) ClearField(name string) error {
 	switch name {
-	case adguardhomedomaintop.FieldLastTime:
-		m.ClearLastTime()
+	case adguardhomedomaintop.FieldCountLastTime:
+		m.ClearCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDomainTop nullable field %s", name)
@@ -5079,11 +5079,11 @@ func (m *AdGuardHomeDomainTopMutation) ResetField(name string) error {
 	case adguardhomedomaintop.FieldCountAPIValue:
 		m.ResetCountAPIValue()
 		return nil
-	case adguardhomedomaintop.FieldLastMax:
-		m.ResetLastMax()
+	case adguardhomedomaintop.FieldCountLastMax:
+		m.ResetCountLastMax()
 		return nil
-	case adguardhomedomaintop.FieldLastTime:
-		m.ResetLastTime()
+	case adguardhomedomaintop.FieldCountLastTime:
+		m.ResetCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown AdGuardHomeDomainTop field %s", name)
@@ -6248,17 +6248,23 @@ type DnsDnsCacheTotalMutation struct {
 	addhit               *int64
 	hit_api_value        *int64
 	addhit_api_value     *int64
+	hit_last_max         *int64
+	addhit_last_max      *int64
+	hit_last_time        *time.Time
 	miss                 *int64
 	addmiss              *int64
 	miss_api_value       *int64
 	addmiss_api_value    *int64
+	miss_last_max        *int64
+	addmiss_last_max     *int64
+	miss_last_time       *time.Time
 	request              *int64
 	addrequest           *int64
 	request_api_value    *int64
 	addrequest_api_value *int64
-	last_max             *int64
-	addlast_max          *int64
-	last_time            *time.Time
+	request_last_max     *int64
+	addrequest_last_max  *int64
+	request_last_time    *time.Time
 	clearedFields        map[string]struct{}
 	account              *uint64
 	clearedaccount       bool
@@ -6591,6 +6597,111 @@ func (m *DnsDnsCacheTotalMutation) ResetHitAPIValue() {
 	m.addhit_api_value = nil
 }
 
+// SetHitLastMax sets the "hit_last_max" field.
+func (m *DnsDnsCacheTotalMutation) SetHitLastMax(i int64) {
+	m.hit_last_max = &i
+	m.addhit_last_max = nil
+}
+
+// HitLastMax returns the value of the "hit_last_max" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) HitLastMax() (r int64, exists bool) {
+	v := m.hit_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHitLastMax returns the old "hit_last_max" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldHitLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHitLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHitLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHitLastMax: %w", err)
+	}
+	return oldValue.HitLastMax, nil
+}
+
+// AddHitLastMax adds i to the "hit_last_max" field.
+func (m *DnsDnsCacheTotalMutation) AddHitLastMax(i int64) {
+	if m.addhit_last_max != nil {
+		*m.addhit_last_max += i
+	} else {
+		m.addhit_last_max = &i
+	}
+}
+
+// AddedHitLastMax returns the value that was added to the "hit_last_max" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedHitLastMax() (r int64, exists bool) {
+	v := m.addhit_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetHitLastMax resets all changes to the "hit_last_max" field.
+func (m *DnsDnsCacheTotalMutation) ResetHitLastMax() {
+	m.hit_last_max = nil
+	m.addhit_last_max = nil
+}
+
+// SetHitLastTime sets the "hit_last_time" field.
+func (m *DnsDnsCacheTotalMutation) SetHitLastTime(t time.Time) {
+	m.hit_last_time = &t
+}
+
+// HitLastTime returns the value of the "hit_last_time" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) HitLastTime() (r time.Time, exists bool) {
+	v := m.hit_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHitLastTime returns the old "hit_last_time" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldHitLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHitLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHitLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHitLastTime: %w", err)
+	}
+	return oldValue.HitLastTime, nil
+}
+
+// ClearHitLastTime clears the value of the "hit_last_time" field.
+func (m *DnsDnsCacheTotalMutation) ClearHitLastTime() {
+	m.hit_last_time = nil
+	m.clearedFields[dnsdnscachetotal.FieldHitLastTime] = struct{}{}
+}
+
+// HitLastTimeCleared returns if the "hit_last_time" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) HitLastTimeCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldHitLastTime]
+	return ok
+}
+
+// ResetHitLastTime resets all changes to the "hit_last_time" field.
+func (m *DnsDnsCacheTotalMutation) ResetHitLastTime() {
+	m.hit_last_time = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldHitLastTime)
+}
+
 // SetMiss sets the "miss" field.
 func (m *DnsDnsCacheTotalMutation) SetMiss(i int64) {
 	m.miss = &i
@@ -6701,6 +6812,111 @@ func (m *DnsDnsCacheTotalMutation) AddedMissAPIValue() (r int64, exists bool) {
 func (m *DnsDnsCacheTotalMutation) ResetMissAPIValue() {
 	m.miss_api_value = nil
 	m.addmiss_api_value = nil
+}
+
+// SetMissLastMax sets the "miss_last_max" field.
+func (m *DnsDnsCacheTotalMutation) SetMissLastMax(i int64) {
+	m.miss_last_max = &i
+	m.addmiss_last_max = nil
+}
+
+// MissLastMax returns the value of the "miss_last_max" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) MissLastMax() (r int64, exists bool) {
+	v := m.miss_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMissLastMax returns the old "miss_last_max" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldMissLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMissLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMissLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMissLastMax: %w", err)
+	}
+	return oldValue.MissLastMax, nil
+}
+
+// AddMissLastMax adds i to the "miss_last_max" field.
+func (m *DnsDnsCacheTotalMutation) AddMissLastMax(i int64) {
+	if m.addmiss_last_max != nil {
+		*m.addmiss_last_max += i
+	} else {
+		m.addmiss_last_max = &i
+	}
+}
+
+// AddedMissLastMax returns the value that was added to the "miss_last_max" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedMissLastMax() (r int64, exists bool) {
+	v := m.addmiss_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMissLastMax resets all changes to the "miss_last_max" field.
+func (m *DnsDnsCacheTotalMutation) ResetMissLastMax() {
+	m.miss_last_max = nil
+	m.addmiss_last_max = nil
+}
+
+// SetMissLastTime sets the "miss_last_time" field.
+func (m *DnsDnsCacheTotalMutation) SetMissLastTime(t time.Time) {
+	m.miss_last_time = &t
+}
+
+// MissLastTime returns the value of the "miss_last_time" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) MissLastTime() (r time.Time, exists bool) {
+	v := m.miss_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMissLastTime returns the old "miss_last_time" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldMissLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMissLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMissLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMissLastTime: %w", err)
+	}
+	return oldValue.MissLastTime, nil
+}
+
+// ClearMissLastTime clears the value of the "miss_last_time" field.
+func (m *DnsDnsCacheTotalMutation) ClearMissLastTime() {
+	m.miss_last_time = nil
+	m.clearedFields[dnsdnscachetotal.FieldMissLastTime] = struct{}{}
+}
+
+// MissLastTimeCleared returns if the "miss_last_time" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) MissLastTimeCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldMissLastTime]
+	return ok
+}
+
+// ResetMissLastTime resets all changes to the "miss_last_time" field.
+func (m *DnsDnsCacheTotalMutation) ResetMissLastTime() {
+	m.miss_last_time = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldMissLastTime)
 }
 
 // SetRequest sets the "request" field.
@@ -6815,109 +7031,109 @@ func (m *DnsDnsCacheTotalMutation) ResetRequestAPIValue() {
 	m.addrequest_api_value = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *DnsDnsCacheTotalMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetRequestLastMax sets the "request_last_max" field.
+func (m *DnsDnsCacheTotalMutation) SetRequestLastMax(i int64) {
+	m.request_last_max = &i
+	m.addrequest_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// RequestLastMax returns the value of the "request_last_max" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) RequestLastMax() (r int64, exists bool) {
+	v := m.request_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the DnsDnsCacheTotal entity.
+// OldRequestLastMax returns the old "request_last_max" field's value of the DnsDnsCacheTotal entity.
 // If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *DnsDnsCacheTotalMutation) OldRequestLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldRequestLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldRequestLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldRequestLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.RequestLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *DnsDnsCacheTotalMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddRequestLastMax adds i to the "request_last_max" field.
+func (m *DnsDnsCacheTotalMutation) AddRequestLastMax(i int64) {
+	if m.addrequest_last_max != nil {
+		*m.addrequest_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addrequest_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedRequestLastMax returns the value that was added to the "request_last_max" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedRequestLastMax() (r int64, exists bool) {
+	v := m.addrequest_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *DnsDnsCacheTotalMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetRequestLastMax resets all changes to the "request_last_max" field.
+func (m *DnsDnsCacheTotalMutation) ResetRequestLastMax() {
+	m.request_last_max = nil
+	m.addrequest_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *DnsDnsCacheTotalMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetRequestLastTime sets the "request_last_time" field.
+func (m *DnsDnsCacheTotalMutation) SetRequestLastTime(t time.Time) {
+	m.request_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// RequestLastTime returns the value of the "request_last_time" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) RequestLastTime() (r time.Time, exists bool) {
+	v := m.request_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the DnsDnsCacheTotal entity.
+// OldRequestLastTime returns the old "request_last_time" field's value of the DnsDnsCacheTotal entity.
 // If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *DnsDnsCacheTotalMutation) OldRequestLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldRequestLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldRequestLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldRequestLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.RequestLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *DnsDnsCacheTotalMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[dnsdnscachetotal.FieldLastTime] = struct{}{}
+// ClearRequestLastTime clears the value of the "request_last_time" field.
+func (m *DnsDnsCacheTotalMutation) ClearRequestLastTime() {
+	m.request_last_time = nil
+	m.clearedFields[dnsdnscachetotal.FieldRequestLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[dnsdnscachetotal.FieldLastTime]
+// RequestLastTimeCleared returns if the "request_last_time" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) RequestLastTimeCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldRequestLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *DnsDnsCacheTotalMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, dnsdnscachetotal.FieldLastTime)
+// ResetRequestLastTime resets all changes to the "request_last_time" field.
+func (m *DnsDnsCacheTotalMutation) ResetRequestLastTime() {
+	m.request_last_time = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldRequestLastTime)
 }
 
 // ClearAccount clears the "account" edge to the Account entity.
@@ -6981,7 +7197,7 @@ func (m *DnsDnsCacheTotalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheTotalMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
 	}
@@ -6997,11 +7213,23 @@ func (m *DnsDnsCacheTotalMutation) Fields() []string {
 	if m.hit_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHitAPIValue)
 	}
+	if m.hit_last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldHitLastMax)
+	}
+	if m.hit_last_time != nil {
+		fields = append(fields, dnsdnscachetotal.FieldHitLastTime)
+	}
 	if m.miss != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
 	if m.miss_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMissAPIValue)
+	}
+	if m.miss_last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldMissLastMax)
+	}
+	if m.miss_last_time != nil {
+		fields = append(fields, dnsdnscachetotal.FieldMissLastTime)
 	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
@@ -7009,11 +7237,11 @@ func (m *DnsDnsCacheTotalMutation) Fields() []string {
 	if m.request_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
 	}
-	if m.last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastMax)
+	if m.request_last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldRequestLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastTime)
+	if m.request_last_time != nil {
+		fields = append(fields, dnsdnscachetotal.FieldRequestLastTime)
 	}
 	return fields
 }
@@ -7033,18 +7261,26 @@ func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
 		return m.Hit()
 	case dnsdnscachetotal.FieldHitAPIValue:
 		return m.HitAPIValue()
+	case dnsdnscachetotal.FieldHitLastMax:
+		return m.HitLastMax()
+	case dnsdnscachetotal.FieldHitLastTime:
+		return m.HitLastTime()
 	case dnsdnscachetotal.FieldMiss:
 		return m.Miss()
 	case dnsdnscachetotal.FieldMissAPIValue:
 		return m.MissAPIValue()
+	case dnsdnscachetotal.FieldMissLastMax:
+		return m.MissLastMax()
+	case dnsdnscachetotal.FieldMissLastTime:
+		return m.MissLastTime()
 	case dnsdnscachetotal.FieldRequest:
 		return m.Request()
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.RequestAPIValue()
-	case dnsdnscachetotal.FieldLastMax:
-		return m.LastMax()
-	case dnsdnscachetotal.FieldLastTime:
-		return m.LastTime()
+	case dnsdnscachetotal.FieldRequestLastMax:
+		return m.RequestLastMax()
+	case dnsdnscachetotal.FieldRequestLastTime:
+		return m.RequestLastTime()
 	}
 	return nil, false
 }
@@ -7064,18 +7300,26 @@ func (m *DnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (e
 		return m.OldHit(ctx)
 	case dnsdnscachetotal.FieldHitAPIValue:
 		return m.OldHitAPIValue(ctx)
+	case dnsdnscachetotal.FieldHitLastMax:
+		return m.OldHitLastMax(ctx)
+	case dnsdnscachetotal.FieldHitLastTime:
+		return m.OldHitLastTime(ctx)
 	case dnsdnscachetotal.FieldMiss:
 		return m.OldMiss(ctx)
 	case dnsdnscachetotal.FieldMissAPIValue:
 		return m.OldMissAPIValue(ctx)
+	case dnsdnscachetotal.FieldMissLastMax:
+		return m.OldMissLastMax(ctx)
+	case dnsdnscachetotal.FieldMissLastTime:
+		return m.OldMissLastTime(ctx)
 	case dnsdnscachetotal.FieldRequest:
 		return m.OldRequest(ctx)
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.OldRequestAPIValue(ctx)
-	case dnsdnscachetotal.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case dnsdnscachetotal.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case dnsdnscachetotal.FieldRequestLastMax:
+		return m.OldRequestLastMax(ctx)
+	case dnsdnscachetotal.FieldRequestLastTime:
+		return m.OldRequestLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
 }
@@ -7120,6 +7364,20 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetHitAPIValue(v)
 		return nil
+	case dnsdnscachetotal.FieldHitLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHitLastMax(v)
+		return nil
+	case dnsdnscachetotal.FieldHitLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHitLastTime(v)
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -7133,6 +7391,20 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMissAPIValue(v)
+		return nil
+	case dnsdnscachetotal.FieldMissLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMissLastMax(v)
+		return nil
+	case dnsdnscachetotal.FieldMissLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMissLastTime(v)
 		return nil
 	case dnsdnscachetotal.FieldRequest:
 		v, ok := value.(int64)
@@ -7148,19 +7420,19 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetRequestAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldLastMax:
+	case dnsdnscachetotal.FieldRequestLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetRequestLastMax(v)
 		return nil
-	case dnsdnscachetotal.FieldLastTime:
+	case dnsdnscachetotal.FieldRequestLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetRequestLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
@@ -7176,11 +7448,17 @@ func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
 	if m.addhit_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldHitAPIValue)
 	}
+	if m.addhit_last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldHitLastMax)
+	}
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMiss)
 	}
 	if m.addmiss_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldMissAPIValue)
+	}
+	if m.addmiss_last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldMissLastMax)
 	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequest)
@@ -7188,8 +7466,8 @@ func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
 	if m.addrequest_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldLastMax)
+	if m.addrequest_last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldRequestLastMax)
 	}
 	return fields
 }
@@ -7203,16 +7481,20 @@ func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedHit()
 	case dnsdnscachetotal.FieldHitAPIValue:
 		return m.AddedHitAPIValue()
+	case dnsdnscachetotal.FieldHitLastMax:
+		return m.AddedHitLastMax()
 	case dnsdnscachetotal.FieldMiss:
 		return m.AddedMiss()
 	case dnsdnscachetotal.FieldMissAPIValue:
 		return m.AddedMissAPIValue()
+	case dnsdnscachetotal.FieldMissLastMax:
+		return m.AddedMissLastMax()
 	case dnsdnscachetotal.FieldRequest:
 		return m.AddedRequest()
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.AddedRequestAPIValue()
-	case dnsdnscachetotal.FieldLastMax:
-		return m.AddedLastMax()
+	case dnsdnscachetotal.FieldRequestLastMax:
+		return m.AddedRequestLastMax()
 	}
 	return nil, false
 }
@@ -7236,6 +7518,13 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddHitAPIValue(v)
 		return nil
+	case dnsdnscachetotal.FieldHitLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHitLastMax(v)
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
@@ -7249,6 +7538,13 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMissAPIValue(v)
+		return nil
+	case dnsdnscachetotal.FieldMissLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMissLastMax(v)
 		return nil
 	case dnsdnscachetotal.FieldRequest:
 		v, ok := value.(int64)
@@ -7264,12 +7560,12 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddRequestAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldLastMax:
+	case dnsdnscachetotal.FieldRequestLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddRequestLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal numeric field %s", name)
@@ -7279,8 +7575,14 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 // mutation.
 func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(dnsdnscachetotal.FieldLastTime) {
-		fields = append(fields, dnsdnscachetotal.FieldLastTime)
+	if m.FieldCleared(dnsdnscachetotal.FieldHitLastTime) {
+		fields = append(fields, dnsdnscachetotal.FieldHitLastTime)
+	}
+	if m.FieldCleared(dnsdnscachetotal.FieldMissLastTime) {
+		fields = append(fields, dnsdnscachetotal.FieldMissLastTime)
+	}
+	if m.FieldCleared(dnsdnscachetotal.FieldRequestLastTime) {
+		fields = append(fields, dnsdnscachetotal.FieldRequestLastTime)
 	}
 	return fields
 }
@@ -7296,8 +7598,14 @@ func (m *DnsDnsCacheTotalMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
 	switch name {
-	case dnsdnscachetotal.FieldLastTime:
-		m.ClearLastTime()
+	case dnsdnscachetotal.FieldHitLastTime:
+		m.ClearHitLastTime()
+		return nil
+	case dnsdnscachetotal.FieldMissLastTime:
+		m.ClearMissLastTime()
+		return nil
+	case dnsdnscachetotal.FieldRequestLastTime:
+		m.ClearRequestLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
@@ -7322,11 +7630,23 @@ func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
 	case dnsdnscachetotal.FieldHitAPIValue:
 		m.ResetHitAPIValue()
 		return nil
+	case dnsdnscachetotal.FieldHitLastMax:
+		m.ResetHitLastMax()
+		return nil
+	case dnsdnscachetotal.FieldHitLastTime:
+		m.ResetHitLastTime()
+		return nil
 	case dnsdnscachetotal.FieldMiss:
 		m.ResetMiss()
 		return nil
 	case dnsdnscachetotal.FieldMissAPIValue:
 		m.ResetMissAPIValue()
+		return nil
+	case dnsdnscachetotal.FieldMissLastMax:
+		m.ResetMissLastMax()
+		return nil
+	case dnsdnscachetotal.FieldMissLastTime:
+		m.ResetMissLastTime()
 		return nil
 	case dnsdnscachetotal.FieldRequest:
 		m.ResetRequest()
@@ -7334,11 +7654,11 @@ func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		m.ResetRequestAPIValue()
 		return nil
-	case dnsdnscachetotal.FieldLastMax:
-		m.ResetLastMax()
+	case dnsdnscachetotal.FieldRequestLastMax:
+		m.ResetRequestLastMax()
 		return nil
-	case dnsdnscachetotal.FieldLastTime:
-		m.ResetLastTime()
+	case dnsdnscachetotal.FieldRequestLastTime:
+		m.ResetRequestLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
@@ -14757,13 +15077,8 @@ type MonitorSystemConnNumMutation struct {
 	date                    *time.Time
 	conn_num                *int64
 	addconn_num             *int64
-	conn_num_api_value      *int64
-	addconn_num_api_value   *int64
 	conn_num_daily_delta    *int64
 	addconn_num_daily_delta *int64
-	last_max                *int64
-	addlast_max             *int64
-	last_time               *time.Time
 	clearedFields           map[string]struct{}
 	account                 *uint64
 	clearedaccount          bool
@@ -15076,62 +15391,6 @@ func (m *MonitorSystemConnNumMutation) ResetConnNum() {
 	m.addconn_num = nil
 }
 
-// SetConnNumAPIValue sets the "conn_num_api_value" field.
-func (m *MonitorSystemConnNumMutation) SetConnNumAPIValue(i int64) {
-	m.conn_num_api_value = &i
-	m.addconn_num_api_value = nil
-}
-
-// ConnNumAPIValue returns the value of the "conn_num_api_value" field in the mutation.
-func (m *MonitorSystemConnNumMutation) ConnNumAPIValue() (r int64, exists bool) {
-	v := m.conn_num_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnNumAPIValue returns the old "conn_num_api_value" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldConnNumAPIValue(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnNumAPIValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnNumAPIValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnNumAPIValue: %w", err)
-	}
-	return oldValue.ConnNumAPIValue, nil
-}
-
-// AddConnNumAPIValue adds i to the "conn_num_api_value" field.
-func (m *MonitorSystemConnNumMutation) AddConnNumAPIValue(i int64) {
-	if m.addconn_num_api_value != nil {
-		*m.addconn_num_api_value += i
-	} else {
-		m.addconn_num_api_value = &i
-	}
-}
-
-// AddedConnNumAPIValue returns the value that was added to the "conn_num_api_value" field in this mutation.
-func (m *MonitorSystemConnNumMutation) AddedConnNumAPIValue() (r int64, exists bool) {
-	v := m.addconn_num_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnNumAPIValue resets all changes to the "conn_num_api_value" field.
-func (m *MonitorSystemConnNumMutation) ResetConnNumAPIValue() {
-	m.conn_num_api_value = nil
-	m.addconn_num_api_value = nil
-}
-
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (m *MonitorSystemConnNumMutation) SetConnNumDailyDelta(i int64) {
 	m.conn_num_daily_delta = &i
@@ -15186,111 +15445,6 @@ func (m *MonitorSystemConnNumMutation) AddedConnNumDailyDelta() (r int64, exists
 func (m *MonitorSystemConnNumMutation) ResetConnNumDailyDelta() {
 	m.conn_num_daily_delta = nil
 	m.addconn_num_daily_delta = nil
-}
-
-// SetLastMax sets the "last_max" field.
-func (m *MonitorSystemConnNumMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
-}
-
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *MonitorSystemConnNumMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastMax returns the old "last_max" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldLastMax(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
-	}
-	return oldValue.LastMax, nil
-}
-
-// AddLastMax adds i to the "last_max" field.
-func (m *MonitorSystemConnNumMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
-	} else {
-		m.addlast_max = &i
-	}
-}
-
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *MonitorSystemConnNumMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *MonitorSystemConnNumMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
-}
-
-// SetLastTime sets the "last_time" field.
-func (m *MonitorSystemConnNumMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
-}
-
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *MonitorSystemConnNumMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastTime returns the old "last_time" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
-	}
-	return oldValue.LastTime, nil
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (m *MonitorSystemConnNumMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[monitorsystemconnnum.FieldLastTime] = struct{}{}
-}
-
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorsystemconnnum.FieldLastTime]
-	return ok
-}
-
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *MonitorSystemConnNumMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, monitorsystemconnnum.FieldLastTime)
 }
 
 // ClearAccount clears the "account" edge to the Account entity.
@@ -15354,7 +15508,7 @@ func (m *MonitorSystemConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
 	}
@@ -15370,17 +15524,8 @@ func (m *MonitorSystemConnNumMutation) Fields() []string {
 	if m.conn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
-	if m.conn_num_api_value != nil {
-		fields = append(fields, monitorsystemconnnum.FieldConnNumAPIValue)
-	}
 	if m.conn_num_daily_delta != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
-	}
-	if m.last_max != nil {
-		fields = append(fields, monitorsystemconnnum.FieldLastMax)
-	}
-	if m.last_time != nil {
-		fields = append(fields, monitorsystemconnnum.FieldLastTime)
 	}
 	return fields
 }
@@ -15400,14 +15545,8 @@ func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case monitorsystemconnnum.FieldConnNum:
 		return m.ConnNum()
-	case monitorsystemconnnum.FieldConnNumAPIValue:
-		return m.ConnNumAPIValue()
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.ConnNumDailyDelta()
-	case monitorsystemconnnum.FieldLastMax:
-		return m.LastMax()
-	case monitorsystemconnnum.FieldLastTime:
-		return m.LastTime()
 	}
 	return nil, false
 }
@@ -15427,14 +15566,8 @@ func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string
 		return m.OldDate(ctx)
 	case monitorsystemconnnum.FieldConnNum:
 		return m.OldConnNum(ctx)
-	case monitorsystemconnnum.FieldConnNumAPIValue:
-		return m.OldConnNumAPIValue(ctx)
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.OldConnNumDailyDelta(ctx)
-	case monitorsystemconnnum.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case monitorsystemconnnum.FieldLastTime:
-		return m.OldLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
@@ -15479,33 +15612,12 @@ func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetConnNum(v)
 		return nil
-	case monitorsystemconnnum.FieldConnNumAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnNumAPIValue(v)
-		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetConnNumDailyDelta(v)
-		return nil
-	case monitorsystemconnnum.FieldLastMax:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastMax(v)
-		return nil
-	case monitorsystemconnnum.FieldLastTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
@@ -15518,14 +15630,8 @@ func (m *MonitorSystemConnNumMutation) AddedFields() []string {
 	if m.addconn_num != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNum)
 	}
-	if m.addconn_num_api_value != nil {
-		fields = append(fields, monitorsystemconnnum.FieldConnNumAPIValue)
-	}
 	if m.addconn_num_daily_delta != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
-	}
-	if m.addlast_max != nil {
-		fields = append(fields, monitorsystemconnnum.FieldLastMax)
 	}
 	return fields
 }
@@ -15537,12 +15643,8 @@ func (m *MonitorSystemConnNumMutation) AddedField(name string) (ent.Value, bool)
 	switch name {
 	case monitorsystemconnnum.FieldConnNum:
 		return m.AddedConnNum()
-	case monitorsystemconnnum.FieldConnNumAPIValue:
-		return m.AddedConnNumAPIValue()
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.AddedConnNumDailyDelta()
-	case monitorsystemconnnum.FieldLastMax:
-		return m.AddedLastMax()
 	}
 	return nil, false
 }
@@ -15559,26 +15661,12 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 		}
 		m.AddConnNum(v)
 		return nil
-	case monitorsystemconnnum.FieldConnNumAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnNumAPIValue(v)
-		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddConnNumDailyDelta(v)
-		return nil
-	case monitorsystemconnnum.FieldLastMax:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum numeric field %s", name)
@@ -15587,11 +15675,7 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemConnNumMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(monitorsystemconnnum.FieldLastTime) {
-		fields = append(fields, monitorsystemconnnum.FieldLastTime)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -15604,11 +15688,6 @@ func (m *MonitorSystemConnNumMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
-	switch name {
-	case monitorsystemconnnum.FieldLastTime:
-		m.ClearLastTime()
-		return nil
-	}
 	return fmt.Errorf("unknown MonitorSystemConnNum nullable field %s", name)
 }
 
@@ -15631,17 +15710,8 @@ func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 	case monitorsystemconnnum.FieldConnNum:
 		m.ResetConnNum()
 		return nil
-	case monitorsystemconnnum.FieldConnNumAPIValue:
-		m.ResetConnNumAPIValue()
-		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		m.ResetConnNumDailyDelta()
-		return nil
-	case monitorsystemconnnum.FieldLastMax:
-		m.ResetLastMax()
-		return nil
-	case monitorsystemconnnum.FieldLastTime:
-		m.ResetLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
@@ -15732,13 +15802,8 @@ type MonitorSystemOnTerminalMutation struct {
 	date                       *time.Time
 	on_terminal                *int64
 	addon_terminal             *int64
-	on_terminal_api_value      *int64
-	addon_terminal_api_value   *int64
 	on_terminal_daily_delta    *int64
 	addon_terminal_daily_delta *int64
-	last_max                   *int64
-	addlast_max                *int64
-	last_time                  *time.Time
 	clearedFields              map[string]struct{}
 	account                    *uint64
 	clearedaccount             bool
@@ -16051,62 +16116,6 @@ func (m *MonitorSystemOnTerminalMutation) ResetOnTerminal() {
 	m.addon_terminal = nil
 }
 
-// SetOnTerminalAPIValue sets the "on_terminal_api_value" field.
-func (m *MonitorSystemOnTerminalMutation) SetOnTerminalAPIValue(i int64) {
-	m.on_terminal_api_value = &i
-	m.addon_terminal_api_value = nil
-}
-
-// OnTerminalAPIValue returns the value of the "on_terminal_api_value" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) OnTerminalAPIValue() (r int64, exists bool) {
-	v := m.on_terminal_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnTerminalAPIValue returns the old "on_terminal_api_value" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldOnTerminalAPIValue(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnTerminalAPIValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnTerminalAPIValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnTerminalAPIValue: %w", err)
-	}
-	return oldValue.OnTerminalAPIValue, nil
-}
-
-// AddOnTerminalAPIValue adds i to the "on_terminal_api_value" field.
-func (m *MonitorSystemOnTerminalMutation) AddOnTerminalAPIValue(i int64) {
-	if m.addon_terminal_api_value != nil {
-		*m.addon_terminal_api_value += i
-	} else {
-		m.addon_terminal_api_value = &i
-	}
-}
-
-// AddedOnTerminalAPIValue returns the value that was added to the "on_terminal_api_value" field in this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedOnTerminalAPIValue() (r int64, exists bool) {
-	v := m.addon_terminal_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOnTerminalAPIValue resets all changes to the "on_terminal_api_value" field.
-func (m *MonitorSystemOnTerminalMutation) ResetOnTerminalAPIValue() {
-	m.on_terminal_api_value = nil
-	m.addon_terminal_api_value = nil
-}
-
 // SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
 func (m *MonitorSystemOnTerminalMutation) SetOnTerminalDailyDelta(i int64) {
 	m.on_terminal_daily_delta = &i
@@ -16161,111 +16170,6 @@ func (m *MonitorSystemOnTerminalMutation) AddedOnTerminalDailyDelta() (r int64, 
 func (m *MonitorSystemOnTerminalMutation) ResetOnTerminalDailyDelta() {
 	m.on_terminal_daily_delta = nil
 	m.addon_terminal_daily_delta = nil
-}
-
-// SetLastMax sets the "last_max" field.
-func (m *MonitorSystemOnTerminalMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
-}
-
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastMax returns the old "last_max" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldLastMax(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
-	}
-	return oldValue.LastMax, nil
-}
-
-// AddLastMax adds i to the "last_max" field.
-func (m *MonitorSystemOnTerminalMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
-	} else {
-		m.addlast_max = &i
-	}
-}
-
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *MonitorSystemOnTerminalMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
-}
-
-// SetLastTime sets the "last_time" field.
-func (m *MonitorSystemOnTerminalMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
-}
-
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastTime returns the old "last_time" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
-	}
-	return oldValue.LastTime, nil
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (m *MonitorSystemOnTerminalMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[monitorsystemonterminal.FieldLastTime] = struct{}{}
-}
-
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorsystemonterminal.FieldLastTime]
-	return ok
-}
-
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *MonitorSystemOnTerminalMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, monitorsystemonterminal.FieldLastTime)
 }
 
 // ClearAccount clears the "account" edge to the Account entity.
@@ -16329,7 +16233,7 @@ func (m *MonitorSystemOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
 	}
@@ -16345,17 +16249,8 @@ func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 	if m.on_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
-	if m.on_terminal_api_value != nil {
-		fields = append(fields, monitorsystemonterminal.FieldOnTerminalAPIValue)
-	}
 	if m.on_terminal_daily_delta != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
-	}
-	if m.last_max != nil {
-		fields = append(fields, monitorsystemonterminal.FieldLastMax)
-	}
-	if m.last_time != nil {
-		fields = append(fields, monitorsystemonterminal.FieldLastTime)
 	}
 	return fields
 }
@@ -16375,14 +16270,8 @@ func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OnTerminal()
-	case monitorsystemonterminal.FieldOnTerminalAPIValue:
-		return m.OnTerminalAPIValue()
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.OnTerminalDailyDelta()
-	case monitorsystemonterminal.FieldLastMax:
-		return m.LastMax()
-	case monitorsystemonterminal.FieldLastTime:
-		return m.LastTime()
 	}
 	return nil, false
 }
@@ -16402,14 +16291,8 @@ func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name str
 		return m.OldDate(ctx)
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.OldOnTerminal(ctx)
-	case monitorsystemonterminal.FieldOnTerminalAPIValue:
-		return m.OldOnTerminalAPIValue(ctx)
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.OldOnTerminalDailyDelta(ctx)
-	case monitorsystemonterminal.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case monitorsystemonterminal.FieldLastTime:
-		return m.OldLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
@@ -16454,33 +16337,12 @@ func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value)
 		}
 		m.SetOnTerminal(v)
 		return nil
-	case monitorsystemonterminal.FieldOnTerminalAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnTerminalAPIValue(v)
-		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOnTerminalDailyDelta(v)
-		return nil
-	case monitorsystemonterminal.FieldLastMax:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastMax(v)
-		return nil
-	case monitorsystemonterminal.FieldLastTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
@@ -16493,14 +16355,8 @@ func (m *MonitorSystemOnTerminalMutation) AddedFields() []string {
 	if m.addon_terminal != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
 	}
-	if m.addon_terminal_api_value != nil {
-		fields = append(fields, monitorsystemonterminal.FieldOnTerminalAPIValue)
-	}
 	if m.addon_terminal_daily_delta != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
-	}
-	if m.addlast_max != nil {
-		fields = append(fields, monitorsystemonterminal.FieldLastMax)
 	}
 	return fields
 }
@@ -16512,12 +16368,8 @@ func (m *MonitorSystemOnTerminalMutation) AddedField(name string) (ent.Value, bo
 	switch name {
 	case monitorsystemonterminal.FieldOnTerminal:
 		return m.AddedOnTerminal()
-	case monitorsystemonterminal.FieldOnTerminalAPIValue:
-		return m.AddedOnTerminalAPIValue()
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.AddedOnTerminalDailyDelta()
-	case monitorsystemonterminal.FieldLastMax:
-		return m.AddedLastMax()
 	}
 	return nil, false
 }
@@ -16534,26 +16386,12 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 		}
 		m.AddOnTerminal(v)
 		return nil
-	case monitorsystemonterminal.FieldOnTerminalAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOnTerminalAPIValue(v)
-		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddOnTerminalDailyDelta(v)
-		return nil
-	case monitorsystemonterminal.FieldLastMax:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal numeric field %s", name)
@@ -16562,11 +16400,7 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemOnTerminalMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(monitorsystemonterminal.FieldLastTime) {
-		fields = append(fields, monitorsystemonterminal.FieldLastTime)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -16579,11 +16413,6 @@ func (m *MonitorSystemOnTerminalMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
-	switch name {
-	case monitorsystemonterminal.FieldLastTime:
-		m.ClearLastTime()
-		return nil
-	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal nullable field %s", name)
 }
 
@@ -16606,17 +16435,8 @@ func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 	case monitorsystemonterminal.FieldOnTerminal:
 		m.ResetOnTerminal()
 		return nil
-	case monitorsystemonterminal.FieldOnTerminalAPIValue:
-		m.ResetOnTerminalAPIValue()
-		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		m.ResetOnTerminalDailyDelta()
-		return nil
-	case monitorsystemonterminal.FieldLastMax:
-		m.ResetLastMax()
-		return nil
-	case monitorsystemonterminal.FieldLastTime:
-		m.ResetLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
@@ -18655,25 +18475,25 @@ func (m *SmartDnsAccountMutation) ResetEdge(name string) error {
 // SmartDnsClientTopMutation represents an operation that mutates the SmartDnsClientTop nodes in the graph.
 type SmartDnsClientTopMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *uint64
-	created_at               *time.Time
-	updated_at               *time.Time
-	client_ip                *string
-	query_count              *int64
-	addquery_count           *int64
-	query_count_api_value    *int64
-	addquery_count_api_value *int64
-	last_max                 *int64
-	addlast_max              *int64
-	last_time                *time.Time
-	clearedFields            map[string]struct{}
-	account                  *uint64
-	clearedaccount           bool
-	done                     bool
-	oldValue                 func(context.Context) (*SmartDnsClientTop, error)
-	predicates               []predicate.SmartDnsClientTop
+	op                 Op
+	typ                string
+	id                 *uint64
+	created_at         *time.Time
+	updated_at         *time.Time
+	client_ip          *string
+	count              *int64
+	addcount           *int64
+	count_api_value    *int64
+	addcount_api_value *int64
+	count_last_max     *int64
+	addcount_last_max  *int64
+	count_last_time    *time.Time
+	clearedFields      map[string]struct{}
+	account            *uint64
+	clearedaccount     bool
+	done               bool
+	oldValue           func(context.Context) (*SmartDnsClientTop, error)
+	predicates         []predicate.SmartDnsClientTop
 }
 
 var _ ent.Mutation = (*SmartDnsClientTopMutation)(nil)
@@ -18924,221 +18744,221 @@ func (m *SmartDnsClientTopMutation) ResetClientIP() {
 	m.client_ip = nil
 }
 
-// SetQueryCount sets the "query_count" field.
-func (m *SmartDnsClientTopMutation) SetQueryCount(i int64) {
-	m.query_count = &i
-	m.addquery_count = nil
+// SetCount sets the "count" field.
+func (m *SmartDnsClientTopMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
 }
 
-// QueryCount returns the value of the "query_count" field in the mutation.
-func (m *SmartDnsClientTopMutation) QueryCount() (r int64, exists bool) {
-	v := m.query_count
+// Count returns the value of the "count" field in the mutation.
+func (m *SmartDnsClientTopMutation) Count() (r int64, exists bool) {
+	v := m.count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCount returns the old "query_count" field's value of the SmartDnsClientTop entity.
+// OldCount returns the old "count" field's value of the SmartDnsClientTop entity.
 // If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldQueryCount(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsClientTopMutation) OldCount(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCount is only allowed on UpdateOne operations")
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCount requires an ID field in the mutation")
+		return v, errors.New("OldCount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCount: %w", err)
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
 	}
-	return oldValue.QueryCount, nil
+	return oldValue.Count, nil
 }
 
-// AddQueryCount adds i to the "query_count" field.
-func (m *SmartDnsClientTopMutation) AddQueryCount(i int64) {
-	if m.addquery_count != nil {
-		*m.addquery_count += i
+// AddCount adds i to the "count" field.
+func (m *SmartDnsClientTopMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
 	} else {
-		m.addquery_count = &i
+		m.addcount = &i
 	}
 }
 
-// AddedQueryCount returns the value that was added to the "query_count" field in this mutation.
-func (m *SmartDnsClientTopMutation) AddedQueryCount() (r int64, exists bool) {
-	v := m.addquery_count
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *SmartDnsClientTopMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCount resets all changes to the "query_count" field.
-func (m *SmartDnsClientTopMutation) ResetQueryCount() {
-	m.query_count = nil
-	m.addquery_count = nil
+// ResetCount resets all changes to the "count" field.
+func (m *SmartDnsClientTopMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
 }
 
-// SetQueryCountAPIValue sets the "query_count_api_value" field.
-func (m *SmartDnsClientTopMutation) SetQueryCountAPIValue(i int64) {
-	m.query_count_api_value = &i
-	m.addquery_count_api_value = nil
+// SetCountAPIValue sets the "count_api_value" field.
+func (m *SmartDnsClientTopMutation) SetCountAPIValue(i int64) {
+	m.count_api_value = &i
+	m.addcount_api_value = nil
 }
 
-// QueryCountAPIValue returns the value of the "query_count_api_value" field in the mutation.
-func (m *SmartDnsClientTopMutation) QueryCountAPIValue() (r int64, exists bool) {
-	v := m.query_count_api_value
+// CountAPIValue returns the value of the "count_api_value" field in the mutation.
+func (m *SmartDnsClientTopMutation) CountAPIValue() (r int64, exists bool) {
+	v := m.count_api_value
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCountAPIValue returns the old "query_count_api_value" field's value of the SmartDnsClientTop entity.
+// OldCountAPIValue returns the old "count_api_value" field's value of the SmartDnsClientTop entity.
 // If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldQueryCountAPIValue(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsClientTopMutation) OldCountAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCountAPIValue is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountAPIValue is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCountAPIValue requires an ID field in the mutation")
+		return v, errors.New("OldCountAPIValue requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCountAPIValue: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountAPIValue: %w", err)
 	}
-	return oldValue.QueryCountAPIValue, nil
+	return oldValue.CountAPIValue, nil
 }
 
-// AddQueryCountAPIValue adds i to the "query_count_api_value" field.
-func (m *SmartDnsClientTopMutation) AddQueryCountAPIValue(i int64) {
-	if m.addquery_count_api_value != nil {
-		*m.addquery_count_api_value += i
+// AddCountAPIValue adds i to the "count_api_value" field.
+func (m *SmartDnsClientTopMutation) AddCountAPIValue(i int64) {
+	if m.addcount_api_value != nil {
+		*m.addcount_api_value += i
 	} else {
-		m.addquery_count_api_value = &i
+		m.addcount_api_value = &i
 	}
 }
 
-// AddedQueryCountAPIValue returns the value that was added to the "query_count_api_value" field in this mutation.
-func (m *SmartDnsClientTopMutation) AddedQueryCountAPIValue() (r int64, exists bool) {
-	v := m.addquery_count_api_value
+// AddedCountAPIValue returns the value that was added to the "count_api_value" field in this mutation.
+func (m *SmartDnsClientTopMutation) AddedCountAPIValue() (r int64, exists bool) {
+	v := m.addcount_api_value
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCountAPIValue resets all changes to the "query_count_api_value" field.
-func (m *SmartDnsClientTopMutation) ResetQueryCountAPIValue() {
-	m.query_count_api_value = nil
-	m.addquery_count_api_value = nil
+// ResetCountAPIValue resets all changes to the "count_api_value" field.
+func (m *SmartDnsClientTopMutation) ResetCountAPIValue() {
+	m.count_api_value = nil
+	m.addcount_api_value = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *SmartDnsClientTopMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetCountLastMax sets the "count_last_max" field.
+func (m *SmartDnsClientTopMutation) SetCountLastMax(i int64) {
+	m.count_last_max = &i
+	m.addcount_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *SmartDnsClientTopMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// CountLastMax returns the value of the "count_last_max" field in the mutation.
+func (m *SmartDnsClientTopMutation) CountLastMax() (r int64, exists bool) {
+	v := m.count_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the SmartDnsClientTop entity.
+// OldCountLastMax returns the old "count_last_max" field's value of the SmartDnsClientTop entity.
 // If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsClientTopMutation) OldCountLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldCountLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.CountLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *SmartDnsClientTopMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddCountLastMax adds i to the "count_last_max" field.
+func (m *SmartDnsClientTopMutation) AddCountLastMax(i int64) {
+	if m.addcount_last_max != nil {
+		*m.addcount_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addcount_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *SmartDnsClientTopMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedCountLastMax returns the value that was added to the "count_last_max" field in this mutation.
+func (m *SmartDnsClientTopMutation) AddedCountLastMax() (r int64, exists bool) {
+	v := m.addcount_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *SmartDnsClientTopMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetCountLastMax resets all changes to the "count_last_max" field.
+func (m *SmartDnsClientTopMutation) ResetCountLastMax() {
+	m.count_last_max = nil
+	m.addcount_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *SmartDnsClientTopMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetCountLastTime sets the "count_last_time" field.
+func (m *SmartDnsClientTopMutation) SetCountLastTime(t time.Time) {
+	m.count_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *SmartDnsClientTopMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// CountLastTime returns the value of the "count_last_time" field in the mutation.
+func (m *SmartDnsClientTopMutation) CountLastTime() (r time.Time, exists bool) {
+	v := m.count_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the SmartDnsClientTop entity.
+// OldCountLastTime returns the old "count_last_time" field's value of the SmartDnsClientTop entity.
 // If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *SmartDnsClientTopMutation) OldCountLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldCountLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.CountLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *SmartDnsClientTopMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[smartdnsclienttop.FieldLastTime] = struct{}{}
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (m *SmartDnsClientTopMutation) ClearCountLastTime() {
+	m.count_last_time = nil
+	m.clearedFields[smartdnsclienttop.FieldCountLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *SmartDnsClientTopMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[smartdnsclienttop.FieldLastTime]
+// CountLastTimeCleared returns if the "count_last_time" field was cleared in this mutation.
+func (m *SmartDnsClientTopMutation) CountLastTimeCleared() bool {
+	_, ok := m.clearedFields[smartdnsclienttop.FieldCountLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *SmartDnsClientTopMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, smartdnsclienttop.FieldLastTime)
+// ResetCountLastTime resets all changes to the "count_last_time" field.
+func (m *SmartDnsClientTopMutation) ResetCountLastTime() {
+	m.count_last_time = nil
+	delete(m.clearedFields, smartdnsclienttop.FieldCountLastTime)
 }
 
 // ClearAccount clears the "account" edge to the SmartDnsAccount entity.
@@ -19215,17 +19035,17 @@ func (m *SmartDnsClientTopMutation) Fields() []string {
 	if m.client_ip != nil {
 		fields = append(fields, smartdnsclienttop.FieldClientIP)
 	}
-	if m.query_count != nil {
-		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	if m.count != nil {
+		fields = append(fields, smartdnsclienttop.FieldCount)
 	}
-	if m.query_count_api_value != nil {
-		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
+	if m.count_api_value != nil {
+		fields = append(fields, smartdnsclienttop.FieldCountAPIValue)
 	}
-	if m.last_max != nil {
-		fields = append(fields, smartdnsclienttop.FieldLastMax)
+	if m.count_last_max != nil {
+		fields = append(fields, smartdnsclienttop.FieldCountLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, smartdnsclienttop.FieldLastTime)
+	if m.count_last_time != nil {
+		fields = append(fields, smartdnsclienttop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -19243,14 +19063,14 @@ func (m *SmartDnsClientTopMutation) Field(name string) (ent.Value, bool) {
 		return m.AccountID()
 	case smartdnsclienttop.FieldClientIP:
 		return m.ClientIP()
-	case smartdnsclienttop.FieldQueryCount:
-		return m.QueryCount()
-	case smartdnsclienttop.FieldQueryCountAPIValue:
-		return m.QueryCountAPIValue()
-	case smartdnsclienttop.FieldLastMax:
-		return m.LastMax()
-	case smartdnsclienttop.FieldLastTime:
-		return m.LastTime()
+	case smartdnsclienttop.FieldCount:
+		return m.Count()
+	case smartdnsclienttop.FieldCountAPIValue:
+		return m.CountAPIValue()
+	case smartdnsclienttop.FieldCountLastMax:
+		return m.CountLastMax()
+	case smartdnsclienttop.FieldCountLastTime:
+		return m.CountLastTime()
 	}
 	return nil, false
 }
@@ -19268,14 +19088,14 @@ func (m *SmartDnsClientTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldAccountID(ctx)
 	case smartdnsclienttop.FieldClientIP:
 		return m.OldClientIP(ctx)
-	case smartdnsclienttop.FieldQueryCount:
-		return m.OldQueryCount(ctx)
-	case smartdnsclienttop.FieldQueryCountAPIValue:
-		return m.OldQueryCountAPIValue(ctx)
-	case smartdnsclienttop.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case smartdnsclienttop.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case smartdnsclienttop.FieldCount:
+		return m.OldCount(ctx)
+	case smartdnsclienttop.FieldCountAPIValue:
+		return m.OldCountAPIValue(ctx)
+	case smartdnsclienttop.FieldCountLastMax:
+		return m.OldCountLastMax(ctx)
+	case smartdnsclienttop.FieldCountLastTime:
+		return m.OldCountLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown SmartDnsClientTop field %s", name)
 }
@@ -19313,33 +19133,33 @@ func (m *SmartDnsClientTopMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetClientIP(v)
 		return nil
-	case smartdnsclienttop.FieldQueryCount:
+	case smartdnsclienttop.FieldCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCount(v)
+		m.SetCount(v)
 		return nil
-	case smartdnsclienttop.FieldQueryCountAPIValue:
+	case smartdnsclienttop.FieldCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCountAPIValue(v)
+		m.SetCountAPIValue(v)
 		return nil
-	case smartdnsclienttop.FieldLastMax:
+	case smartdnsclienttop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetCountLastMax(v)
 		return nil
-	case smartdnsclienttop.FieldLastTime:
+	case smartdnsclienttop.FieldCountLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetCountLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsClientTop field %s", name)
@@ -19349,14 +19169,14 @@ func (m *SmartDnsClientTopMutation) SetField(name string, value ent.Value) error
 // this mutation.
 func (m *SmartDnsClientTopMutation) AddedFields() []string {
 	var fields []string
-	if m.addquery_count != nil {
-		fields = append(fields, smartdnsclienttop.FieldQueryCount)
+	if m.addcount != nil {
+		fields = append(fields, smartdnsclienttop.FieldCount)
 	}
-	if m.addquery_count_api_value != nil {
-		fields = append(fields, smartdnsclienttop.FieldQueryCountAPIValue)
+	if m.addcount_api_value != nil {
+		fields = append(fields, smartdnsclienttop.FieldCountAPIValue)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, smartdnsclienttop.FieldLastMax)
+	if m.addcount_last_max != nil {
+		fields = append(fields, smartdnsclienttop.FieldCountLastMax)
 	}
 	return fields
 }
@@ -19366,12 +19186,12 @@ func (m *SmartDnsClientTopMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *SmartDnsClientTopMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case smartdnsclienttop.FieldQueryCount:
-		return m.AddedQueryCount()
-	case smartdnsclienttop.FieldQueryCountAPIValue:
-		return m.AddedQueryCountAPIValue()
-	case smartdnsclienttop.FieldLastMax:
-		return m.AddedLastMax()
+	case smartdnsclienttop.FieldCount:
+		return m.AddedCount()
+	case smartdnsclienttop.FieldCountAPIValue:
+		return m.AddedCountAPIValue()
+	case smartdnsclienttop.FieldCountLastMax:
+		return m.AddedCountLastMax()
 	}
 	return nil, false
 }
@@ -19381,26 +19201,26 @@ func (m *SmartDnsClientTopMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case smartdnsclienttop.FieldQueryCount:
+	case smartdnsclienttop.FieldCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCount(v)
+		m.AddCount(v)
 		return nil
-	case smartdnsclienttop.FieldQueryCountAPIValue:
+	case smartdnsclienttop.FieldCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCountAPIValue(v)
+		m.AddCountAPIValue(v)
 		return nil
-	case smartdnsclienttop.FieldLastMax:
+	case smartdnsclienttop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddCountLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsClientTop numeric field %s", name)
@@ -19410,8 +19230,8 @@ func (m *SmartDnsClientTopMutation) AddField(name string, value ent.Value) error
 // mutation.
 func (m *SmartDnsClientTopMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(smartdnsclienttop.FieldLastTime) {
-		fields = append(fields, smartdnsclienttop.FieldLastTime)
+	if m.FieldCleared(smartdnsclienttop.FieldCountLastTime) {
+		fields = append(fields, smartdnsclienttop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -19427,8 +19247,8 @@ func (m *SmartDnsClientTopMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *SmartDnsClientTopMutation) ClearField(name string) error {
 	switch name {
-	case smartdnsclienttop.FieldLastTime:
-		m.ClearLastTime()
+	case smartdnsclienttop.FieldCountLastTime:
+		m.ClearCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsClientTop nullable field %s", name)
@@ -19450,17 +19270,17 @@ func (m *SmartDnsClientTopMutation) ResetField(name string) error {
 	case smartdnsclienttop.FieldClientIP:
 		m.ResetClientIP()
 		return nil
-	case smartdnsclienttop.FieldQueryCount:
-		m.ResetQueryCount()
+	case smartdnsclienttop.FieldCount:
+		m.ResetCount()
 		return nil
-	case smartdnsclienttop.FieldQueryCountAPIValue:
-		m.ResetQueryCountAPIValue()
+	case smartdnsclienttop.FieldCountAPIValue:
+		m.ResetCountAPIValue()
 		return nil
-	case smartdnsclienttop.FieldLastMax:
-		m.ResetLastMax()
+	case smartdnsclienttop.FieldCountLastMax:
+		m.ResetCountLastMax()
 		return nil
-	case smartdnsclienttop.FieldLastTime:
-		m.ResetLastTime()
+	case smartdnsclienttop.FieldCountLastTime:
+		m.ResetCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsClientTop field %s", name)
@@ -19543,27 +19363,27 @@ func (m *SmartDnsClientTopMutation) ResetEdge(name string) error {
 // SmartDnsDnsQueryMutation represents an operation that mutates the SmartDnsDnsQuery nodes in the graph.
 type SmartDnsDnsQueryMutation struct {
 	config
-	op                         Op
-	typ                        string
-	id                         *uint64
-	created_at                 *time.Time
-	updated_at                 *time.Time
-	date                       *time.Time
-	query_count                *int64
-	addquery_count             *int64
-	query_count_api_value      *int64
-	addquery_count_api_value   *int64
-	query_count_daily_delta    *int64
-	addquery_count_daily_delta *int64
-	last_max                   *int64
-	addlast_max                *int64
-	last_time                  *time.Time
-	clearedFields              map[string]struct{}
-	account                    *uint64
-	clearedaccount             bool
-	done                       bool
-	oldValue                   func(context.Context) (*SmartDnsDnsQuery, error)
-	predicates                 []predicate.SmartDnsDnsQuery
+	op                   Op
+	typ                  string
+	id                   *uint64
+	created_at           *time.Time
+	updated_at           *time.Time
+	date                 *time.Time
+	count                *int64
+	addcount             *int64
+	count_api_value      *int64
+	addcount_api_value   *int64
+	count_daily_delta    *int64
+	addcount_daily_delta *int64
+	count_last_max       *int64
+	addcount_last_max    *int64
+	count_last_time      *time.Time
+	clearedFields        map[string]struct{}
+	account              *uint64
+	clearedaccount       bool
+	done                 bool
+	oldValue             func(context.Context) (*SmartDnsDnsQuery, error)
+	predicates           []predicate.SmartDnsDnsQuery
 }
 
 var _ ent.Mutation = (*SmartDnsDnsQueryMutation)(nil)
@@ -19814,277 +19634,277 @@ func (m *SmartDnsDnsQueryMutation) ResetDate() {
 	m.date = nil
 }
 
-// SetQueryCount sets the "query_count" field.
-func (m *SmartDnsDnsQueryMutation) SetQueryCount(i int64) {
-	m.query_count = &i
-	m.addquery_count = nil
+// SetCount sets the "count" field.
+func (m *SmartDnsDnsQueryMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
 }
 
-// QueryCount returns the value of the "query_count" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) QueryCount() (r int64, exists bool) {
-	v := m.query_count
+// Count returns the value of the "count" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) Count() (r int64, exists bool) {
+	v := m.count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCount returns the old "query_count" field's value of the SmartDnsDnsQuery entity.
+// OldCount returns the old "count" field's value of the SmartDnsDnsQuery entity.
 // If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldQueryCount(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDnsQueryMutation) OldCount(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCount is only allowed on UpdateOne operations")
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCount requires an ID field in the mutation")
+		return v, errors.New("OldCount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCount: %w", err)
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
 	}
-	return oldValue.QueryCount, nil
+	return oldValue.Count, nil
 }
 
-// AddQueryCount adds i to the "query_count" field.
-func (m *SmartDnsDnsQueryMutation) AddQueryCount(i int64) {
-	if m.addquery_count != nil {
-		*m.addquery_count += i
+// AddCount adds i to the "count" field.
+func (m *SmartDnsDnsQueryMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
 	} else {
-		m.addquery_count = &i
+		m.addcount = &i
 	}
 }
 
-// AddedQueryCount returns the value that was added to the "query_count" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedQueryCount() (r int64, exists bool) {
-	v := m.addquery_count
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCount resets all changes to the "query_count" field.
-func (m *SmartDnsDnsQueryMutation) ResetQueryCount() {
-	m.query_count = nil
-	m.addquery_count = nil
+// ResetCount resets all changes to the "count" field.
+func (m *SmartDnsDnsQueryMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
 }
 
-// SetQueryCountAPIValue sets the "query_count_api_value" field.
-func (m *SmartDnsDnsQueryMutation) SetQueryCountAPIValue(i int64) {
-	m.query_count_api_value = &i
-	m.addquery_count_api_value = nil
+// SetCountAPIValue sets the "count_api_value" field.
+func (m *SmartDnsDnsQueryMutation) SetCountAPIValue(i int64) {
+	m.count_api_value = &i
+	m.addcount_api_value = nil
 }
 
-// QueryCountAPIValue returns the value of the "query_count_api_value" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) QueryCountAPIValue() (r int64, exists bool) {
-	v := m.query_count_api_value
+// CountAPIValue returns the value of the "count_api_value" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) CountAPIValue() (r int64, exists bool) {
+	v := m.count_api_value
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCountAPIValue returns the old "query_count_api_value" field's value of the SmartDnsDnsQuery entity.
+// OldCountAPIValue returns the old "count_api_value" field's value of the SmartDnsDnsQuery entity.
 // If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldQueryCountAPIValue(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDnsQueryMutation) OldCountAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCountAPIValue is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountAPIValue is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCountAPIValue requires an ID field in the mutation")
+		return v, errors.New("OldCountAPIValue requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCountAPIValue: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountAPIValue: %w", err)
 	}
-	return oldValue.QueryCountAPIValue, nil
+	return oldValue.CountAPIValue, nil
 }
 
-// AddQueryCountAPIValue adds i to the "query_count_api_value" field.
-func (m *SmartDnsDnsQueryMutation) AddQueryCountAPIValue(i int64) {
-	if m.addquery_count_api_value != nil {
-		*m.addquery_count_api_value += i
+// AddCountAPIValue adds i to the "count_api_value" field.
+func (m *SmartDnsDnsQueryMutation) AddCountAPIValue(i int64) {
+	if m.addcount_api_value != nil {
+		*m.addcount_api_value += i
 	} else {
-		m.addquery_count_api_value = &i
+		m.addcount_api_value = &i
 	}
 }
 
-// AddedQueryCountAPIValue returns the value that was added to the "query_count_api_value" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedQueryCountAPIValue() (r int64, exists bool) {
-	v := m.addquery_count_api_value
+// AddedCountAPIValue returns the value that was added to the "count_api_value" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedCountAPIValue() (r int64, exists bool) {
+	v := m.addcount_api_value
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCountAPIValue resets all changes to the "query_count_api_value" field.
-func (m *SmartDnsDnsQueryMutation) ResetQueryCountAPIValue() {
-	m.query_count_api_value = nil
-	m.addquery_count_api_value = nil
+// ResetCountAPIValue resets all changes to the "count_api_value" field.
+func (m *SmartDnsDnsQueryMutation) ResetCountAPIValue() {
+	m.count_api_value = nil
+	m.addcount_api_value = nil
 }
 
-// SetQueryCountDailyDelta sets the "query_count_daily_delta" field.
-func (m *SmartDnsDnsQueryMutation) SetQueryCountDailyDelta(i int64) {
-	m.query_count_daily_delta = &i
-	m.addquery_count_daily_delta = nil
+// SetCountDailyDelta sets the "count_daily_delta" field.
+func (m *SmartDnsDnsQueryMutation) SetCountDailyDelta(i int64) {
+	m.count_daily_delta = &i
+	m.addcount_daily_delta = nil
 }
 
-// QueryCountDailyDelta returns the value of the "query_count_daily_delta" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) QueryCountDailyDelta() (r int64, exists bool) {
-	v := m.query_count_daily_delta
+// CountDailyDelta returns the value of the "count_daily_delta" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) CountDailyDelta() (r int64, exists bool) {
+	v := m.count_daily_delta
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCountDailyDelta returns the old "query_count_daily_delta" field's value of the SmartDnsDnsQuery entity.
+// OldCountDailyDelta returns the old "count_daily_delta" field's value of the SmartDnsDnsQuery entity.
 // If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldQueryCountDailyDelta(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDnsQueryMutation) OldCountDailyDelta(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCountDailyDelta is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountDailyDelta is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCountDailyDelta requires an ID field in the mutation")
+		return v, errors.New("OldCountDailyDelta requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCountDailyDelta: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountDailyDelta: %w", err)
 	}
-	return oldValue.QueryCountDailyDelta, nil
+	return oldValue.CountDailyDelta, nil
 }
 
-// AddQueryCountDailyDelta adds i to the "query_count_daily_delta" field.
-func (m *SmartDnsDnsQueryMutation) AddQueryCountDailyDelta(i int64) {
-	if m.addquery_count_daily_delta != nil {
-		*m.addquery_count_daily_delta += i
+// AddCountDailyDelta adds i to the "count_daily_delta" field.
+func (m *SmartDnsDnsQueryMutation) AddCountDailyDelta(i int64) {
+	if m.addcount_daily_delta != nil {
+		*m.addcount_daily_delta += i
 	} else {
-		m.addquery_count_daily_delta = &i
+		m.addcount_daily_delta = &i
 	}
 }
 
-// AddedQueryCountDailyDelta returns the value that was added to the "query_count_daily_delta" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedQueryCountDailyDelta() (r int64, exists bool) {
-	v := m.addquery_count_daily_delta
+// AddedCountDailyDelta returns the value that was added to the "count_daily_delta" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedCountDailyDelta() (r int64, exists bool) {
+	v := m.addcount_daily_delta
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCountDailyDelta resets all changes to the "query_count_daily_delta" field.
-func (m *SmartDnsDnsQueryMutation) ResetQueryCountDailyDelta() {
-	m.query_count_daily_delta = nil
-	m.addquery_count_daily_delta = nil
+// ResetCountDailyDelta resets all changes to the "count_daily_delta" field.
+func (m *SmartDnsDnsQueryMutation) ResetCountDailyDelta() {
+	m.count_daily_delta = nil
+	m.addcount_daily_delta = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *SmartDnsDnsQueryMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetCountLastMax sets the "count_last_max" field.
+func (m *SmartDnsDnsQueryMutation) SetCountLastMax(i int64) {
+	m.count_last_max = &i
+	m.addcount_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// CountLastMax returns the value of the "count_last_max" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) CountLastMax() (r int64, exists bool) {
+	v := m.count_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the SmartDnsDnsQuery entity.
+// OldCountLastMax returns the old "count_last_max" field's value of the SmartDnsDnsQuery entity.
 // If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDnsQueryMutation) OldCountLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldCountLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.CountLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *SmartDnsDnsQueryMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddCountLastMax adds i to the "count_last_max" field.
+func (m *SmartDnsDnsQueryMutation) AddCountLastMax(i int64) {
+	if m.addcount_last_max != nil {
+		*m.addcount_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addcount_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *SmartDnsDnsQueryMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedCountLastMax returns the value that was added to the "count_last_max" field in this mutation.
+func (m *SmartDnsDnsQueryMutation) AddedCountLastMax() (r int64, exists bool) {
+	v := m.addcount_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *SmartDnsDnsQueryMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetCountLastMax resets all changes to the "count_last_max" field.
+func (m *SmartDnsDnsQueryMutation) ResetCountLastMax() {
+	m.count_last_max = nil
+	m.addcount_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *SmartDnsDnsQueryMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetCountLastTime sets the "count_last_time" field.
+func (m *SmartDnsDnsQueryMutation) SetCountLastTime(t time.Time) {
+	m.count_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *SmartDnsDnsQueryMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// CountLastTime returns the value of the "count_last_time" field in the mutation.
+func (m *SmartDnsDnsQueryMutation) CountLastTime() (r time.Time, exists bool) {
+	v := m.count_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the SmartDnsDnsQuery entity.
+// OldCountLastTime returns the old "count_last_time" field's value of the SmartDnsDnsQuery entity.
 // If the SmartDnsDnsQuery object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDnsQueryMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *SmartDnsDnsQueryMutation) OldCountLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldCountLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.CountLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *SmartDnsDnsQueryMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[smartdnsdnsquery.FieldLastTime] = struct{}{}
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (m *SmartDnsDnsQueryMutation) ClearCountLastTime() {
+	m.count_last_time = nil
+	m.clearedFields[smartdnsdnsquery.FieldCountLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *SmartDnsDnsQueryMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[smartdnsdnsquery.FieldLastTime]
+// CountLastTimeCleared returns if the "count_last_time" field was cleared in this mutation.
+func (m *SmartDnsDnsQueryMutation) CountLastTimeCleared() bool {
+	_, ok := m.clearedFields[smartdnsdnsquery.FieldCountLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *SmartDnsDnsQueryMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, smartdnsdnsquery.FieldLastTime)
+// ResetCountLastTime resets all changes to the "count_last_time" field.
+func (m *SmartDnsDnsQueryMutation) ResetCountLastTime() {
+	m.count_last_time = nil
+	delete(m.clearedFields, smartdnsdnsquery.FieldCountLastTime)
 }
 
 // ClearAccount clears the "account" edge to the SmartDnsAccount entity.
@@ -20161,20 +19981,20 @@ func (m *SmartDnsDnsQueryMutation) Fields() []string {
 	if m.date != nil {
 		fields = append(fields, smartdnsdnsquery.FieldDate)
 	}
-	if m.query_count != nil {
-		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
+	if m.count != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCount)
 	}
-	if m.query_count_api_value != nil {
-		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
+	if m.count_api_value != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountAPIValue)
 	}
-	if m.query_count_daily_delta != nil {
-		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
+	if m.count_daily_delta != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountDailyDelta)
 	}
-	if m.last_max != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastMax)
+	if m.count_last_max != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastTime)
+	if m.count_last_time != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountLastTime)
 	}
 	return fields
 }
@@ -20192,16 +20012,16 @@ func (m *SmartDnsDnsQueryMutation) Field(name string) (ent.Value, bool) {
 		return m.AccountID()
 	case smartdnsdnsquery.FieldDate:
 		return m.Date()
-	case smartdnsdnsquery.FieldQueryCount:
-		return m.QueryCount()
-	case smartdnsdnsquery.FieldQueryCountAPIValue:
-		return m.QueryCountAPIValue()
-	case smartdnsdnsquery.FieldQueryCountDailyDelta:
-		return m.QueryCountDailyDelta()
-	case smartdnsdnsquery.FieldLastMax:
-		return m.LastMax()
-	case smartdnsdnsquery.FieldLastTime:
-		return m.LastTime()
+	case smartdnsdnsquery.FieldCount:
+		return m.Count()
+	case smartdnsdnsquery.FieldCountAPIValue:
+		return m.CountAPIValue()
+	case smartdnsdnsquery.FieldCountDailyDelta:
+		return m.CountDailyDelta()
+	case smartdnsdnsquery.FieldCountLastMax:
+		return m.CountLastMax()
+	case smartdnsdnsquery.FieldCountLastTime:
+		return m.CountLastTime()
 	}
 	return nil, false
 }
@@ -20219,16 +20039,16 @@ func (m *SmartDnsDnsQueryMutation) OldField(ctx context.Context, name string) (e
 		return m.OldAccountID(ctx)
 	case smartdnsdnsquery.FieldDate:
 		return m.OldDate(ctx)
-	case smartdnsdnsquery.FieldQueryCount:
-		return m.OldQueryCount(ctx)
-	case smartdnsdnsquery.FieldQueryCountAPIValue:
-		return m.OldQueryCountAPIValue(ctx)
-	case smartdnsdnsquery.FieldQueryCountDailyDelta:
-		return m.OldQueryCountDailyDelta(ctx)
-	case smartdnsdnsquery.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case smartdnsdnsquery.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case smartdnsdnsquery.FieldCount:
+		return m.OldCount(ctx)
+	case smartdnsdnsquery.FieldCountAPIValue:
+		return m.OldCountAPIValue(ctx)
+	case smartdnsdnsquery.FieldCountDailyDelta:
+		return m.OldCountDailyDelta(ctx)
+	case smartdnsdnsquery.FieldCountLastMax:
+		return m.OldCountLastMax(ctx)
+	case smartdnsdnsquery.FieldCountLastTime:
+		return m.OldCountLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown SmartDnsDnsQuery field %s", name)
 }
@@ -20266,40 +20086,40 @@ func (m *SmartDnsDnsQueryMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetDate(v)
 		return nil
-	case smartdnsdnsquery.FieldQueryCount:
+	case smartdnsdnsquery.FieldCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCount(v)
+		m.SetCount(v)
 		return nil
-	case smartdnsdnsquery.FieldQueryCountAPIValue:
+	case smartdnsdnsquery.FieldCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCountAPIValue(v)
+		m.SetCountAPIValue(v)
 		return nil
-	case smartdnsdnsquery.FieldQueryCountDailyDelta:
+	case smartdnsdnsquery.FieldCountDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCountDailyDelta(v)
+		m.SetCountDailyDelta(v)
 		return nil
-	case smartdnsdnsquery.FieldLastMax:
+	case smartdnsdnsquery.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetCountLastMax(v)
 		return nil
-	case smartdnsdnsquery.FieldLastTime:
+	case smartdnsdnsquery.FieldCountLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetCountLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery field %s", name)
@@ -20309,17 +20129,17 @@ func (m *SmartDnsDnsQueryMutation) SetField(name string, value ent.Value) error 
 // this mutation.
 func (m *SmartDnsDnsQueryMutation) AddedFields() []string {
 	var fields []string
-	if m.addquery_count != nil {
-		fields = append(fields, smartdnsdnsquery.FieldQueryCount)
+	if m.addcount != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCount)
 	}
-	if m.addquery_count_api_value != nil {
-		fields = append(fields, smartdnsdnsquery.FieldQueryCountAPIValue)
+	if m.addcount_api_value != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountAPIValue)
 	}
-	if m.addquery_count_daily_delta != nil {
-		fields = append(fields, smartdnsdnsquery.FieldQueryCountDailyDelta)
+	if m.addcount_daily_delta != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountDailyDelta)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, smartdnsdnsquery.FieldLastMax)
+	if m.addcount_last_max != nil {
+		fields = append(fields, smartdnsdnsquery.FieldCountLastMax)
 	}
 	return fields
 }
@@ -20329,14 +20149,14 @@ func (m *SmartDnsDnsQueryMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *SmartDnsDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case smartdnsdnsquery.FieldQueryCount:
-		return m.AddedQueryCount()
-	case smartdnsdnsquery.FieldQueryCountAPIValue:
-		return m.AddedQueryCountAPIValue()
-	case smartdnsdnsquery.FieldQueryCountDailyDelta:
-		return m.AddedQueryCountDailyDelta()
-	case smartdnsdnsquery.FieldLastMax:
-		return m.AddedLastMax()
+	case smartdnsdnsquery.FieldCount:
+		return m.AddedCount()
+	case smartdnsdnsquery.FieldCountAPIValue:
+		return m.AddedCountAPIValue()
+	case smartdnsdnsquery.FieldCountDailyDelta:
+		return m.AddedCountDailyDelta()
+	case smartdnsdnsquery.FieldCountLastMax:
+		return m.AddedCountLastMax()
 	}
 	return nil, false
 }
@@ -20346,33 +20166,33 @@ func (m *SmartDnsDnsQueryMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case smartdnsdnsquery.FieldQueryCount:
+	case smartdnsdnsquery.FieldCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCount(v)
+		m.AddCount(v)
 		return nil
-	case smartdnsdnsquery.FieldQueryCountAPIValue:
+	case smartdnsdnsquery.FieldCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCountAPIValue(v)
+		m.AddCountAPIValue(v)
 		return nil
-	case smartdnsdnsquery.FieldQueryCountDailyDelta:
+	case smartdnsdnsquery.FieldCountDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCountDailyDelta(v)
+		m.AddCountDailyDelta(v)
 		return nil
-	case smartdnsdnsquery.FieldLastMax:
+	case smartdnsdnsquery.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddCountLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery numeric field %s", name)
@@ -20382,8 +20202,8 @@ func (m *SmartDnsDnsQueryMutation) AddField(name string, value ent.Value) error 
 // mutation.
 func (m *SmartDnsDnsQueryMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(smartdnsdnsquery.FieldLastTime) {
-		fields = append(fields, smartdnsdnsquery.FieldLastTime)
+	if m.FieldCleared(smartdnsdnsquery.FieldCountLastTime) {
+		fields = append(fields, smartdnsdnsquery.FieldCountLastTime)
 	}
 	return fields
 }
@@ -20399,8 +20219,8 @@ func (m *SmartDnsDnsQueryMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *SmartDnsDnsQueryMutation) ClearField(name string) error {
 	switch name {
-	case smartdnsdnsquery.FieldLastTime:
-		m.ClearLastTime()
+	case smartdnsdnsquery.FieldCountLastTime:
+		m.ClearCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery nullable field %s", name)
@@ -20422,20 +20242,20 @@ func (m *SmartDnsDnsQueryMutation) ResetField(name string) error {
 	case smartdnsdnsquery.FieldDate:
 		m.ResetDate()
 		return nil
-	case smartdnsdnsquery.FieldQueryCount:
-		m.ResetQueryCount()
+	case smartdnsdnsquery.FieldCount:
+		m.ResetCount()
 		return nil
-	case smartdnsdnsquery.FieldQueryCountAPIValue:
-		m.ResetQueryCountAPIValue()
+	case smartdnsdnsquery.FieldCountAPIValue:
+		m.ResetCountAPIValue()
 		return nil
-	case smartdnsdnsquery.FieldQueryCountDailyDelta:
-		m.ResetQueryCountDailyDelta()
+	case smartdnsdnsquery.FieldCountDailyDelta:
+		m.ResetCountDailyDelta()
 		return nil
-	case smartdnsdnsquery.FieldLastMax:
-		m.ResetLastMax()
+	case smartdnsdnsquery.FieldCountLastMax:
+		m.ResetCountLastMax()
 		return nil
-	case smartdnsdnsquery.FieldLastTime:
-		m.ResetLastTime()
+	case smartdnsdnsquery.FieldCountLastTime:
+		m.ResetCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDnsQuery field %s", name)
@@ -20518,25 +20338,25 @@ func (m *SmartDnsDnsQueryMutation) ResetEdge(name string) error {
 // SmartDnsDomainTopMutation represents an operation that mutates the SmartDnsDomainTop nodes in the graph.
 type SmartDnsDomainTopMutation struct {
 	config
-	op                       Op
-	typ                      string
-	id                       *uint64
-	created_at               *time.Time
-	updated_at               *time.Time
-	domain                   *string
-	query_count              *int64
-	addquery_count           *int64
-	query_count_api_value    *int64
-	addquery_count_api_value *int64
-	last_max                 *int64
-	addlast_max              *int64
-	last_time                *time.Time
-	clearedFields            map[string]struct{}
-	account                  *uint64
-	clearedaccount           bool
-	done                     bool
-	oldValue                 func(context.Context) (*SmartDnsDomainTop, error)
-	predicates               []predicate.SmartDnsDomainTop
+	op                 Op
+	typ                string
+	id                 *uint64
+	created_at         *time.Time
+	updated_at         *time.Time
+	domain             *string
+	count              *int64
+	addcount           *int64
+	count_api_value    *int64
+	addcount_api_value *int64
+	count_last_max     *int64
+	addcount_last_max  *int64
+	count_last_time    *time.Time
+	clearedFields      map[string]struct{}
+	account            *uint64
+	clearedaccount     bool
+	done               bool
+	oldValue           func(context.Context) (*SmartDnsDomainTop, error)
+	predicates         []predicate.SmartDnsDomainTop
 }
 
 var _ ent.Mutation = (*SmartDnsDomainTopMutation)(nil)
@@ -20787,221 +20607,221 @@ func (m *SmartDnsDomainTopMutation) ResetDomain() {
 	m.domain = nil
 }
 
-// SetQueryCount sets the "query_count" field.
-func (m *SmartDnsDomainTopMutation) SetQueryCount(i int64) {
-	m.query_count = &i
-	m.addquery_count = nil
+// SetCount sets the "count" field.
+func (m *SmartDnsDomainTopMutation) SetCount(i int64) {
+	m.count = &i
+	m.addcount = nil
 }
 
-// QueryCount returns the value of the "query_count" field in the mutation.
-func (m *SmartDnsDomainTopMutation) QueryCount() (r int64, exists bool) {
-	v := m.query_count
+// Count returns the value of the "count" field in the mutation.
+func (m *SmartDnsDomainTopMutation) Count() (r int64, exists bool) {
+	v := m.count
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCount returns the old "query_count" field's value of the SmartDnsDomainTop entity.
+// OldCount returns the old "count" field's value of the SmartDnsDomainTop entity.
 // If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldQueryCount(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDomainTopMutation) OldCount(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCount is only allowed on UpdateOne operations")
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCount requires an ID field in the mutation")
+		return v, errors.New("OldCount requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCount: %w", err)
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
 	}
-	return oldValue.QueryCount, nil
+	return oldValue.Count, nil
 }
 
-// AddQueryCount adds i to the "query_count" field.
-func (m *SmartDnsDomainTopMutation) AddQueryCount(i int64) {
-	if m.addquery_count != nil {
-		*m.addquery_count += i
+// AddCount adds i to the "count" field.
+func (m *SmartDnsDomainTopMutation) AddCount(i int64) {
+	if m.addcount != nil {
+		*m.addcount += i
 	} else {
-		m.addquery_count = &i
+		m.addcount = &i
 	}
 }
 
-// AddedQueryCount returns the value that was added to the "query_count" field in this mutation.
-func (m *SmartDnsDomainTopMutation) AddedQueryCount() (r int64, exists bool) {
-	v := m.addquery_count
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedCount() (r int64, exists bool) {
+	v := m.addcount
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCount resets all changes to the "query_count" field.
-func (m *SmartDnsDomainTopMutation) ResetQueryCount() {
-	m.query_count = nil
-	m.addquery_count = nil
+// ResetCount resets all changes to the "count" field.
+func (m *SmartDnsDomainTopMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
 }
 
-// SetQueryCountAPIValue sets the "query_count_api_value" field.
-func (m *SmartDnsDomainTopMutation) SetQueryCountAPIValue(i int64) {
-	m.query_count_api_value = &i
-	m.addquery_count_api_value = nil
+// SetCountAPIValue sets the "count_api_value" field.
+func (m *SmartDnsDomainTopMutation) SetCountAPIValue(i int64) {
+	m.count_api_value = &i
+	m.addcount_api_value = nil
 }
 
-// QueryCountAPIValue returns the value of the "query_count_api_value" field in the mutation.
-func (m *SmartDnsDomainTopMutation) QueryCountAPIValue() (r int64, exists bool) {
-	v := m.query_count_api_value
+// CountAPIValue returns the value of the "count_api_value" field in the mutation.
+func (m *SmartDnsDomainTopMutation) CountAPIValue() (r int64, exists bool) {
+	v := m.count_api_value
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldQueryCountAPIValue returns the old "query_count_api_value" field's value of the SmartDnsDomainTop entity.
+// OldCountAPIValue returns the old "count_api_value" field's value of the SmartDnsDomainTop entity.
 // If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldQueryCountAPIValue(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDomainTopMutation) OldCountAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldQueryCountAPIValue is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountAPIValue is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldQueryCountAPIValue requires an ID field in the mutation")
+		return v, errors.New("OldCountAPIValue requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldQueryCountAPIValue: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountAPIValue: %w", err)
 	}
-	return oldValue.QueryCountAPIValue, nil
+	return oldValue.CountAPIValue, nil
 }
 
-// AddQueryCountAPIValue adds i to the "query_count_api_value" field.
-func (m *SmartDnsDomainTopMutation) AddQueryCountAPIValue(i int64) {
-	if m.addquery_count_api_value != nil {
-		*m.addquery_count_api_value += i
+// AddCountAPIValue adds i to the "count_api_value" field.
+func (m *SmartDnsDomainTopMutation) AddCountAPIValue(i int64) {
+	if m.addcount_api_value != nil {
+		*m.addcount_api_value += i
 	} else {
-		m.addquery_count_api_value = &i
+		m.addcount_api_value = &i
 	}
 }
 
-// AddedQueryCountAPIValue returns the value that was added to the "query_count_api_value" field in this mutation.
-func (m *SmartDnsDomainTopMutation) AddedQueryCountAPIValue() (r int64, exists bool) {
-	v := m.addquery_count_api_value
+// AddedCountAPIValue returns the value that was added to the "count_api_value" field in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedCountAPIValue() (r int64, exists bool) {
+	v := m.addcount_api_value
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetQueryCountAPIValue resets all changes to the "query_count_api_value" field.
-func (m *SmartDnsDomainTopMutation) ResetQueryCountAPIValue() {
-	m.query_count_api_value = nil
-	m.addquery_count_api_value = nil
+// ResetCountAPIValue resets all changes to the "count_api_value" field.
+func (m *SmartDnsDomainTopMutation) ResetCountAPIValue() {
+	m.count_api_value = nil
+	m.addcount_api_value = nil
 }
 
-// SetLastMax sets the "last_max" field.
-func (m *SmartDnsDomainTopMutation) SetLastMax(i int64) {
-	m.last_max = &i
-	m.addlast_max = nil
+// SetCountLastMax sets the "count_last_max" field.
+func (m *SmartDnsDomainTopMutation) SetCountLastMax(i int64) {
+	m.count_last_max = &i
+	m.addcount_last_max = nil
 }
 
-// LastMax returns the value of the "last_max" field in the mutation.
-func (m *SmartDnsDomainTopMutation) LastMax() (r int64, exists bool) {
-	v := m.last_max
+// CountLastMax returns the value of the "count_last_max" field in the mutation.
+func (m *SmartDnsDomainTopMutation) CountLastMax() (r int64, exists bool) {
+	v := m.count_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastMax returns the old "last_max" field's value of the SmartDnsDomainTop entity.
+// OldCountLastMax returns the old "count_last_max" field's value of the SmartDnsDomainTop entity.
 // If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+func (m *SmartDnsDomainTopMutation) OldCountLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastMax is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastMax requires an ID field in the mutation")
+		return v, errors.New("OldCountLastMax requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastMax: %w", err)
 	}
-	return oldValue.LastMax, nil
+	return oldValue.CountLastMax, nil
 }
 
-// AddLastMax adds i to the "last_max" field.
-func (m *SmartDnsDomainTopMutation) AddLastMax(i int64) {
-	if m.addlast_max != nil {
-		*m.addlast_max += i
+// AddCountLastMax adds i to the "count_last_max" field.
+func (m *SmartDnsDomainTopMutation) AddCountLastMax(i int64) {
+	if m.addcount_last_max != nil {
+		*m.addcount_last_max += i
 	} else {
-		m.addlast_max = &i
+		m.addcount_last_max = &i
 	}
 }
 
-// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
-func (m *SmartDnsDomainTopMutation) AddedLastMax() (r int64, exists bool) {
-	v := m.addlast_max
+// AddedCountLastMax returns the value that was added to the "count_last_max" field in this mutation.
+func (m *SmartDnsDomainTopMutation) AddedCountLastMax() (r int64, exists bool) {
+	v := m.addcount_last_max
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetLastMax resets all changes to the "last_max" field.
-func (m *SmartDnsDomainTopMutation) ResetLastMax() {
-	m.last_max = nil
-	m.addlast_max = nil
+// ResetCountLastMax resets all changes to the "count_last_max" field.
+func (m *SmartDnsDomainTopMutation) ResetCountLastMax() {
+	m.count_last_max = nil
+	m.addcount_last_max = nil
 }
 
-// SetLastTime sets the "last_time" field.
-func (m *SmartDnsDomainTopMutation) SetLastTime(t time.Time) {
-	m.last_time = &t
+// SetCountLastTime sets the "count_last_time" field.
+func (m *SmartDnsDomainTopMutation) SetCountLastTime(t time.Time) {
+	m.count_last_time = &t
 }
 
-// LastTime returns the value of the "last_time" field in the mutation.
-func (m *SmartDnsDomainTopMutation) LastTime() (r time.Time, exists bool) {
-	v := m.last_time
+// CountLastTime returns the value of the "count_last_time" field in the mutation.
+func (m *SmartDnsDomainTopMutation) CountLastTime() (r time.Time, exists bool) {
+	v := m.count_last_time
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLastTime returns the old "last_time" field's value of the SmartDnsDomainTop entity.
+// OldCountLastTime returns the old "count_last_time" field's value of the SmartDnsDomainTop entity.
 // If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *SmartDnsDomainTopMutation) OldCountLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+		return v, errors.New("OldCountLastTime is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastTime requires an ID field in the mutation")
+		return v, errors.New("OldCountLastTime requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+		return v, fmt.Errorf("querying old value for OldCountLastTime: %w", err)
 	}
-	return oldValue.LastTime, nil
+	return oldValue.CountLastTime, nil
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (m *SmartDnsDomainTopMutation) ClearLastTime() {
-	m.last_time = nil
-	m.clearedFields[smartdnsdomaintop.FieldLastTime] = struct{}{}
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (m *SmartDnsDomainTopMutation) ClearCountLastTime() {
+	m.count_last_time = nil
+	m.clearedFields[smartdnsdomaintop.FieldCountLastTime] = struct{}{}
 }
 
-// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
-func (m *SmartDnsDomainTopMutation) LastTimeCleared() bool {
-	_, ok := m.clearedFields[smartdnsdomaintop.FieldLastTime]
+// CountLastTimeCleared returns if the "count_last_time" field was cleared in this mutation.
+func (m *SmartDnsDomainTopMutation) CountLastTimeCleared() bool {
+	_, ok := m.clearedFields[smartdnsdomaintop.FieldCountLastTime]
 	return ok
 }
 
-// ResetLastTime resets all changes to the "last_time" field.
-func (m *SmartDnsDomainTopMutation) ResetLastTime() {
-	m.last_time = nil
-	delete(m.clearedFields, smartdnsdomaintop.FieldLastTime)
+// ResetCountLastTime resets all changes to the "count_last_time" field.
+func (m *SmartDnsDomainTopMutation) ResetCountLastTime() {
+	m.count_last_time = nil
+	delete(m.clearedFields, smartdnsdomaintop.FieldCountLastTime)
 }
 
 // ClearAccount clears the "account" edge to the SmartDnsAccount entity.
@@ -21078,17 +20898,17 @@ func (m *SmartDnsDomainTopMutation) Fields() []string {
 	if m.domain != nil {
 		fields = append(fields, smartdnsdomaintop.FieldDomain)
 	}
-	if m.query_count != nil {
-		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	if m.count != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCount)
 	}
-	if m.query_count_api_value != nil {
-		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
+	if m.count_api_value != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCountAPIValue)
 	}
-	if m.last_max != nil {
-		fields = append(fields, smartdnsdomaintop.FieldLastMax)
+	if m.count_last_max != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCountLastMax)
 	}
-	if m.last_time != nil {
-		fields = append(fields, smartdnsdomaintop.FieldLastTime)
+	if m.count_last_time != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -21106,14 +20926,14 @@ func (m *SmartDnsDomainTopMutation) Field(name string) (ent.Value, bool) {
 		return m.AccountID()
 	case smartdnsdomaintop.FieldDomain:
 		return m.Domain()
-	case smartdnsdomaintop.FieldQueryCount:
-		return m.QueryCount()
-	case smartdnsdomaintop.FieldQueryCountAPIValue:
-		return m.QueryCountAPIValue()
-	case smartdnsdomaintop.FieldLastMax:
-		return m.LastMax()
-	case smartdnsdomaintop.FieldLastTime:
-		return m.LastTime()
+	case smartdnsdomaintop.FieldCount:
+		return m.Count()
+	case smartdnsdomaintop.FieldCountAPIValue:
+		return m.CountAPIValue()
+	case smartdnsdomaintop.FieldCountLastMax:
+		return m.CountLastMax()
+	case smartdnsdomaintop.FieldCountLastTime:
+		return m.CountLastTime()
 	}
 	return nil, false
 }
@@ -21131,14 +20951,14 @@ func (m *SmartDnsDomainTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldAccountID(ctx)
 	case smartdnsdomaintop.FieldDomain:
 		return m.OldDomain(ctx)
-	case smartdnsdomaintop.FieldQueryCount:
-		return m.OldQueryCount(ctx)
-	case smartdnsdomaintop.FieldQueryCountAPIValue:
-		return m.OldQueryCountAPIValue(ctx)
-	case smartdnsdomaintop.FieldLastMax:
-		return m.OldLastMax(ctx)
-	case smartdnsdomaintop.FieldLastTime:
-		return m.OldLastTime(ctx)
+	case smartdnsdomaintop.FieldCount:
+		return m.OldCount(ctx)
+	case smartdnsdomaintop.FieldCountAPIValue:
+		return m.OldCountAPIValue(ctx)
+	case smartdnsdomaintop.FieldCountLastMax:
+		return m.OldCountLastMax(ctx)
+	case smartdnsdomaintop.FieldCountLastTime:
+		return m.OldCountLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
 }
@@ -21176,33 +20996,33 @@ func (m *SmartDnsDomainTopMutation) SetField(name string, value ent.Value) error
 		}
 		m.SetDomain(v)
 		return nil
-	case smartdnsdomaintop.FieldQueryCount:
+	case smartdnsdomaintop.FieldCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCount(v)
+		m.SetCount(v)
 		return nil
-	case smartdnsdomaintop.FieldQueryCountAPIValue:
+	case smartdnsdomaintop.FieldCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetQueryCountAPIValue(v)
+		m.SetCountAPIValue(v)
 		return nil
-	case smartdnsdomaintop.FieldLastMax:
+	case smartdnsdomaintop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastMax(v)
+		m.SetCountLastMax(v)
 		return nil
-	case smartdnsdomaintop.FieldLastTime:
+	case smartdnsdomaintop.FieldCountLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLastTime(v)
+		m.SetCountLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
@@ -21212,14 +21032,14 @@ func (m *SmartDnsDomainTopMutation) SetField(name string, value ent.Value) error
 // this mutation.
 func (m *SmartDnsDomainTopMutation) AddedFields() []string {
 	var fields []string
-	if m.addquery_count != nil {
-		fields = append(fields, smartdnsdomaintop.FieldQueryCount)
+	if m.addcount != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCount)
 	}
-	if m.addquery_count_api_value != nil {
-		fields = append(fields, smartdnsdomaintop.FieldQueryCountAPIValue)
+	if m.addcount_api_value != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCountAPIValue)
 	}
-	if m.addlast_max != nil {
-		fields = append(fields, smartdnsdomaintop.FieldLastMax)
+	if m.addcount_last_max != nil {
+		fields = append(fields, smartdnsdomaintop.FieldCountLastMax)
 	}
 	return fields
 }
@@ -21229,12 +21049,12 @@ func (m *SmartDnsDomainTopMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *SmartDnsDomainTopMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case smartdnsdomaintop.FieldQueryCount:
-		return m.AddedQueryCount()
-	case smartdnsdomaintop.FieldQueryCountAPIValue:
-		return m.AddedQueryCountAPIValue()
-	case smartdnsdomaintop.FieldLastMax:
-		return m.AddedLastMax()
+	case smartdnsdomaintop.FieldCount:
+		return m.AddedCount()
+	case smartdnsdomaintop.FieldCountAPIValue:
+		return m.AddedCountAPIValue()
+	case smartdnsdomaintop.FieldCountLastMax:
+		return m.AddedCountLastMax()
 	}
 	return nil, false
 }
@@ -21244,26 +21064,26 @@ func (m *SmartDnsDomainTopMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case smartdnsdomaintop.FieldQueryCount:
+	case smartdnsdomaintop.FieldCount:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCount(v)
+		m.AddCount(v)
 		return nil
-	case smartdnsdomaintop.FieldQueryCountAPIValue:
+	case smartdnsdomaintop.FieldCountAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddQueryCountAPIValue(v)
+		m.AddCountAPIValue(v)
 		return nil
-	case smartdnsdomaintop.FieldLastMax:
+	case smartdnsdomaintop.FieldCountLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddLastMax(v)
+		m.AddCountLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDomainTop numeric field %s", name)
@@ -21273,8 +21093,8 @@ func (m *SmartDnsDomainTopMutation) AddField(name string, value ent.Value) error
 // mutation.
 func (m *SmartDnsDomainTopMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(smartdnsdomaintop.FieldLastTime) {
-		fields = append(fields, smartdnsdomaintop.FieldLastTime)
+	if m.FieldCleared(smartdnsdomaintop.FieldCountLastTime) {
+		fields = append(fields, smartdnsdomaintop.FieldCountLastTime)
 	}
 	return fields
 }
@@ -21290,8 +21110,8 @@ func (m *SmartDnsDomainTopMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *SmartDnsDomainTopMutation) ClearField(name string) error {
 	switch name {
-	case smartdnsdomaintop.FieldLastTime:
-		m.ClearLastTime()
+	case smartdnsdomaintop.FieldCountLastTime:
+		m.ClearCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDomainTop nullable field %s", name)
@@ -21313,17 +21133,17 @@ func (m *SmartDnsDomainTopMutation) ResetField(name string) error {
 	case smartdnsdomaintop.FieldDomain:
 		m.ResetDomain()
 		return nil
-	case smartdnsdomaintop.FieldQueryCount:
-		m.ResetQueryCount()
+	case smartdnsdomaintop.FieldCount:
+		m.ResetCount()
 		return nil
-	case smartdnsdomaintop.FieldQueryCountAPIValue:
-		m.ResetQueryCountAPIValue()
+	case smartdnsdomaintop.FieldCountAPIValue:
+		m.ResetCountAPIValue()
 		return nil
-	case smartdnsdomaintop.FieldLastMax:
-		m.ResetLastMax()
+	case smartdnsdomaintop.FieldCountLastMax:
+		m.ResetCountLastMax()
 		return nil
-	case smartdnsdomaintop.FieldLastTime:
-		m.ResetLastTime()
+	case smartdnsdomaintop.FieldCountLastTime:
+		m.ResetCountLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDomainTop field %s", name)

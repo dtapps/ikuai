@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/predicate"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -50,27 +49,6 @@ func (_u *MonitorSystemConnNumUpdate) AddConnNum(v int64) *MonitorSystemConnNumU
 	return _u
 }
 
-// SetConnNumAPIValue sets the "conn_num_api_value" field.
-func (_u *MonitorSystemConnNumUpdate) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpdate {
-	_u.mutation.ResetConnNumAPIValue()
-	_u.mutation.SetConnNumAPIValue(v)
-	return _u
-}
-
-// SetNillableConnNumAPIValue sets the "conn_num_api_value" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdate) SetNillableConnNumAPIValue(v *int64) *MonitorSystemConnNumUpdate {
-	if v != nil {
-		_u.SetConnNumAPIValue(*v)
-	}
-	return _u
-}
-
-// AddConnNumAPIValue adds value to the "conn_num_api_value" field.
-func (_u *MonitorSystemConnNumUpdate) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpdate {
-	_u.mutation.AddConnNumAPIValue(v)
-	return _u
-}
-
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (_u *MonitorSystemConnNumUpdate) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.ResetConnNumDailyDelta()
@@ -89,47 +67,6 @@ func (_u *MonitorSystemConnNumUpdate) SetNillableConnNumDailyDelta(v *int64) *Mo
 // AddConnNumDailyDelta adds value to the "conn_num_daily_delta" field.
 func (_u *MonitorSystemConnNumUpdate) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdate {
 	_u.mutation.AddConnNumDailyDelta(v)
-	return _u
-}
-
-// SetLastMax sets the "last_max" field.
-func (_u *MonitorSystemConnNumUpdate) SetLastMax(v int64) *MonitorSystemConnNumUpdate {
-	_u.mutation.ResetLastMax()
-	_u.mutation.SetLastMax(v)
-	return _u
-}
-
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdate) SetNillableLastMax(v *int64) *MonitorSystemConnNumUpdate {
-	if v != nil {
-		_u.SetLastMax(*v)
-	}
-	return _u
-}
-
-// AddLastMax adds value to the "last_max" field.
-func (_u *MonitorSystemConnNumUpdate) AddLastMax(v int64) *MonitorSystemConnNumUpdate {
-	_u.mutation.AddLastMax(v)
-	return _u
-}
-
-// SetLastTime sets the "last_time" field.
-func (_u *MonitorSystemConnNumUpdate) SetLastTime(v time.Time) *MonitorSystemConnNumUpdate {
-	_u.mutation.SetLastTime(v)
-	return _u
-}
-
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdate) SetNillableLastTime(v *time.Time) *MonitorSystemConnNumUpdate {
-	if v != nil {
-		_u.SetLastTime(*v)
-	}
-	return _u
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (_u *MonitorSystemConnNumUpdate) ClearLastTime() *MonitorSystemConnNumUpdate {
-	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -209,29 +146,11 @@ func (_u *MonitorSystemConnNumUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.AddedConnNum(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.ConnNumAPIValue(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedConnNumAPIValue(); ok {
-		_spec.AddField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedConnNumDailyDelta(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastMax(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastMax(); ok {
-		_spec.AddField(monitorsystemconnnum.FieldLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastTime(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldLastTime, field.TypeTime, value)
-	}
-	if _u.mutation.LastTimeCleared() {
-		_spec.ClearField(monitorsystemconnnum.FieldLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -276,27 +195,6 @@ func (_u *MonitorSystemConnNumUpdateOne) AddConnNum(v int64) *MonitorSystemConnN
 	return _u
 }
 
-// SetConnNumAPIValue sets the "conn_num_api_value" field.
-func (_u *MonitorSystemConnNumUpdateOne) SetConnNumAPIValue(v int64) *MonitorSystemConnNumUpdateOne {
-	_u.mutation.ResetConnNumAPIValue()
-	_u.mutation.SetConnNumAPIValue(v)
-	return _u
-}
-
-// SetNillableConnNumAPIValue sets the "conn_num_api_value" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNumAPIValue(v *int64) *MonitorSystemConnNumUpdateOne {
-	if v != nil {
-		_u.SetConnNumAPIValue(*v)
-	}
-	return _u
-}
-
-// AddConnNumAPIValue adds value to the "conn_num_api_value" field.
-func (_u *MonitorSystemConnNumUpdateOne) AddConnNumAPIValue(v int64) *MonitorSystemConnNumUpdateOne {
-	_u.mutation.AddConnNumAPIValue(v)
-	return _u
-}
-
 // SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
 func (_u *MonitorSystemConnNumUpdateOne) SetConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.ResetConnNumDailyDelta()
@@ -315,47 +213,6 @@ func (_u *MonitorSystemConnNumUpdateOne) SetNillableConnNumDailyDelta(v *int64) 
 // AddConnNumDailyDelta adds value to the "conn_num_daily_delta" field.
 func (_u *MonitorSystemConnNumUpdateOne) AddConnNumDailyDelta(v int64) *MonitorSystemConnNumUpdateOne {
 	_u.mutation.AddConnNumDailyDelta(v)
-	return _u
-}
-
-// SetLastMax sets the "last_max" field.
-func (_u *MonitorSystemConnNumUpdateOne) SetLastMax(v int64) *MonitorSystemConnNumUpdateOne {
-	_u.mutation.ResetLastMax()
-	_u.mutation.SetLastMax(v)
-	return _u
-}
-
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdateOne) SetNillableLastMax(v *int64) *MonitorSystemConnNumUpdateOne {
-	if v != nil {
-		_u.SetLastMax(*v)
-	}
-	return _u
-}
-
-// AddLastMax adds value to the "last_max" field.
-func (_u *MonitorSystemConnNumUpdateOne) AddLastMax(v int64) *MonitorSystemConnNumUpdateOne {
-	_u.mutation.AddLastMax(v)
-	return _u
-}
-
-// SetLastTime sets the "last_time" field.
-func (_u *MonitorSystemConnNumUpdateOne) SetLastTime(v time.Time) *MonitorSystemConnNumUpdateOne {
-	_u.mutation.SetLastTime(v)
-	return _u
-}
-
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_u *MonitorSystemConnNumUpdateOne) SetNillableLastTime(v *time.Time) *MonitorSystemConnNumUpdateOne {
-	if v != nil {
-		_u.SetLastTime(*v)
-	}
-	return _u
-}
-
-// ClearLastTime clears the value of the "last_time" field.
-func (_u *MonitorSystemConnNumUpdateOne) ClearLastTime() *MonitorSystemConnNumUpdateOne {
-	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -465,29 +322,11 @@ func (_u *MonitorSystemConnNumUpdateOne) sqlSave(ctx context.Context) (_node *Mo
 	if value, ok := _u.mutation.AddedConnNum(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNum, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.ConnNumAPIValue(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedConnNumAPIValue(); ok {
-		_spec.AddField(monitorsystemconnnum.FieldConnNumAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedConnNumDailyDelta(); ok {
 		_spec.AddField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastMax(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedLastMax(); ok {
-		_spec.AddField(monitorsystemconnnum.FieldLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.LastTime(); ok {
-		_spec.SetField(monitorsystemconnnum.FieldLastTime, field.TypeTime, value)
-	}
-	if _u.mutation.LastTimeCleared() {
-		_spec.ClearField(monitorsystemconnnum.FieldLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorSystemConnNum{config: _u.config}

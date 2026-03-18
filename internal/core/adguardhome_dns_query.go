@@ -29,10 +29,10 @@ func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQu
 	now := time.Now()
 
 	// 初始化
-	if item.LastTime.IsZero() {
+	if item.CountLastTime.IsZero() {
 		return coreDb.AdGuardHomeDnsQuery.UpdateOne(item).
-			SetLastMax(item.CountAPIValue).
-			SetLastTime(now).
+			SetCountLastMax(item.CountAPIValue).
+			SetCountLastTime(now).
 			Exec(ctx)
 	}
 
@@ -42,8 +42,8 @@ func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQu
 		item.AccountID,
 		gotime.SetCurrent(item.Date).Format(),
 		monitormetricraw.MetricTypeAdGuardHomeDnsQuery,
-		item.LastTime,
-		item.LastMax,
+		item.CountLastTime,
+		item.CountLastMax,
 	)
 	if err != nil {
 		return err
@@ -52,8 +52,8 @@ func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQu
 	// 更新
 	return coreDb.AdGuardHomeDnsQuery.UpdateOne(item).
 		AddCount(delta).
-		SetLastMax(newMax).
-		SetLastTime(now).
+		SetCountLastMax(newMax).
+		SetCountLastTime(now).
 		Exec(ctx)
 }
 

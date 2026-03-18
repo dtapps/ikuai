@@ -29,18 +29,26 @@ type DnsDnsCacheTotal struct {
 	Hit int64 `json:"hit,omitempty"`
 	// 命中缓存（API返回值）
 	HitAPIValue int64 `json:"hit_api_value,omitempty"`
+	// 命中缓存（历史最大值）
+	HitLastMax int64 `json:"hit_last_max,omitempty"`
+	// 命中缓存（上次计算时间）
+	HitLastTime time.Time `json:"hit_last_time,omitempty"`
 	// 未命中缓存
 	Miss int64 `json:"miss,omitempty"`
 	// 未命中缓存（API返回值）
 	MissAPIValue int64 `json:"miss_api_value,omitempty"`
+	// 未命中缓存（历史最大值）
+	MissLastMax int64 `json:"miss_last_max,omitempty"`
+	// 未命中缓存（上次计算时间）
+	MissLastTime time.Time `json:"miss_last_time,omitempty"`
 	// 请求次数
 	Request int64 `json:"request,omitempty"`
 	// 请求次数（API返回值）
 	RequestAPIValue int64 `json:"request_api_value,omitempty"`
-	// 历史最大值
-	LastMax int64 `json:"last_max,omitempty"`
-	// 上次计算时间
-	LastTime time.Time `json:"last_time,omitempty"`
+	// 请求次数（历史最大值）
+	RequestLastMax int64 `json:"request_last_max,omitempty"`
+	// 请求次数（上次计算时间）
+	RequestLastTime time.Time `json:"request_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the DnsDnsCacheTotalQuery when eager-loading is set.
 	Edges        DnsDnsCacheTotalEdges `json:"edges"`
@@ -72,9 +80,9 @@ func (*DnsDnsCacheTotal) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case dnsdnscachetotal.FieldID, dnsdnscachetotal.FieldAccountID, dnsdnscachetotal.FieldHit, dnsdnscachetotal.FieldHitAPIValue, dnsdnscachetotal.FieldMiss, dnsdnscachetotal.FieldMissAPIValue, dnsdnscachetotal.FieldRequest, dnsdnscachetotal.FieldRequestAPIValue, dnsdnscachetotal.FieldLastMax:
+		case dnsdnscachetotal.FieldID, dnsdnscachetotal.FieldAccountID, dnsdnscachetotal.FieldHit, dnsdnscachetotal.FieldHitAPIValue, dnsdnscachetotal.FieldHitLastMax, dnsdnscachetotal.FieldMiss, dnsdnscachetotal.FieldMissAPIValue, dnsdnscachetotal.FieldMissLastMax, dnsdnscachetotal.FieldRequest, dnsdnscachetotal.FieldRequestAPIValue, dnsdnscachetotal.FieldRequestLastMax:
 			values[i] = new(sql.NullInt64)
-		case dnsdnscachetotal.FieldCreatedAt, dnsdnscachetotal.FieldUpdatedAt, dnsdnscachetotal.FieldLastTime:
+		case dnsdnscachetotal.FieldCreatedAt, dnsdnscachetotal.FieldUpdatedAt, dnsdnscachetotal.FieldHitLastTime, dnsdnscachetotal.FieldMissLastTime, dnsdnscachetotal.FieldRequestLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -127,6 +135,18 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.HitAPIValue = value.Int64
 			}
+		case dnsdnscachetotal.FieldHitLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field hit_last_max", values[i])
+			} else if value.Valid {
+				_m.HitLastMax = value.Int64
+			}
+		case dnsdnscachetotal.FieldHitLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field hit_last_time", values[i])
+			} else if value.Valid {
+				_m.HitLastTime = value.Time
+			}
 		case dnsdnscachetotal.FieldMiss:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field miss", values[i])
@@ -138,6 +158,18 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field miss_api_value", values[i])
 			} else if value.Valid {
 				_m.MissAPIValue = value.Int64
+			}
+		case dnsdnscachetotal.FieldMissLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field miss_last_max", values[i])
+			} else if value.Valid {
+				_m.MissLastMax = value.Int64
+			}
+		case dnsdnscachetotal.FieldMissLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field miss_last_time", values[i])
+			} else if value.Valid {
+				_m.MissLastTime = value.Time
 			}
 		case dnsdnscachetotal.FieldRequest:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -151,17 +183,17 @@ func (_m *DnsDnsCacheTotal) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.RequestAPIValue = value.Int64
 			}
-		case dnsdnscachetotal.FieldLastMax:
+		case dnsdnscachetotal.FieldRequestLastMax:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field last_max", values[i])
+				return fmt.Errorf("unexpected type %T for field request_last_max", values[i])
 			} else if value.Valid {
-				_m.LastMax = value.Int64
+				_m.RequestLastMax = value.Int64
 			}
-		case dnsdnscachetotal.FieldLastTime:
+		case dnsdnscachetotal.FieldRequestLastTime:
 			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field last_time", values[i])
+				return fmt.Errorf("unexpected type %T for field request_last_time", values[i])
 			} else if value.Valid {
-				_m.LastTime = value.Time
+				_m.RequestLastTime = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -219,11 +251,23 @@ func (_m *DnsDnsCacheTotal) String() string {
 	builder.WriteString("hit_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.HitAPIValue))
 	builder.WriteString(", ")
+	builder.WriteString("hit_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.HitLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("hit_last_time=")
+	builder.WriteString(_m.HitLastTime.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("miss=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Miss))
 	builder.WriteString(", ")
 	builder.WriteString("miss_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MissAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("miss_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MissLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("miss_last_time=")
+	builder.WriteString(_m.MissLastTime.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("request=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Request))
@@ -231,11 +275,11 @@ func (_m *DnsDnsCacheTotal) String() string {
 	builder.WriteString("request_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RequestAPIValue))
 	builder.WriteString(", ")
-	builder.WriteString("last_max=")
-	builder.WriteString(fmt.Sprintf("%v", _m.LastMax))
+	builder.WriteString("request_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RequestLastMax))
 	builder.WriteString(", ")
-	builder.WriteString("last_time=")
-	builder.WriteString(_m.LastTime.Format(time.ANSIC))
+	builder.WriteString("request_last_time=")
+	builder.WriteString(_m.RequestLastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -58,6 +58,16 @@ func (DnsDnsCacheTotal) Fields() []ent.Field {
 			Comment("命中缓存（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
+		field.Int64("hit_last_max").
+			Default(0).
+			Comment("命中缓存（历史最大值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("hit_last_time").
+			Optional().
+			Comment("命中缓存（上次计算时间）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("miss").
 			Default(0).
 			Comment("未命中缓存").
@@ -66,6 +76,16 @@ func (DnsDnsCacheTotal) Fields() []ent.Field {
 		field.Int64("miss_api_value").
 			Default(0).
 			Comment("未命中缓存（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("miss_last_max").
+			Default(0).
+			Comment("未命中缓存（历史最大值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("miss_last_time").
+			Optional().
+			Comment("未命中缓存（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("request").
@@ -78,14 +98,14 @@ func (DnsDnsCacheTotal) Fields() []ent.Field {
 			Comment("请求次数（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("last_max").
+		field.Int64("request_last_max").
 			Default(0).
-			Comment("历史最大值").
+			Comment("请求次数（历史最大值）").
 			Annotations(entsql.WithComments(true)),
 
-		field.Time("last_time").
+		field.Time("request_last_time").
 			Optional().
-			Comment("上次计算时间").
+			Comment("请求次数（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 	}
 }

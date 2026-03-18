@@ -24,18 +24,26 @@ const (
 	FieldHit = "hit"
 	// FieldHitAPIValue holds the string denoting the hit_api_value field in the database.
 	FieldHitAPIValue = "hit_api_value"
+	// FieldHitLastMax holds the string denoting the hit_last_max field in the database.
+	FieldHitLastMax = "hit_last_max"
+	// FieldHitLastTime holds the string denoting the hit_last_time field in the database.
+	FieldHitLastTime = "hit_last_time"
 	// FieldMiss holds the string denoting the miss field in the database.
 	FieldMiss = "miss"
 	// FieldMissAPIValue holds the string denoting the miss_api_value field in the database.
 	FieldMissAPIValue = "miss_api_value"
+	// FieldMissLastMax holds the string denoting the miss_last_max field in the database.
+	FieldMissLastMax = "miss_last_max"
+	// FieldMissLastTime holds the string denoting the miss_last_time field in the database.
+	FieldMissLastTime = "miss_last_time"
 	// FieldRequest holds the string denoting the request field in the database.
 	FieldRequest = "request"
 	// FieldRequestAPIValue holds the string denoting the request_api_value field in the database.
 	FieldRequestAPIValue = "request_api_value"
-	// FieldLastMax holds the string denoting the last_max field in the database.
-	FieldLastMax = "last_max"
-	// FieldLastTime holds the string denoting the last_time field in the database.
-	FieldLastTime = "last_time"
+	// FieldRequestLastMax holds the string denoting the request_last_max field in the database.
+	FieldRequestLastMax = "request_last_max"
+	// FieldRequestLastTime holds the string denoting the request_last_time field in the database.
+	FieldRequestLastTime = "request_last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the dnsdnscachetotal in the database.
@@ -57,12 +65,16 @@ var Columns = []string{
 	FieldAccountID,
 	FieldHit,
 	FieldHitAPIValue,
+	FieldHitLastMax,
+	FieldHitLastTime,
 	FieldMiss,
 	FieldMissAPIValue,
+	FieldMissLastMax,
+	FieldMissLastTime,
 	FieldRequest,
 	FieldRequestAPIValue,
-	FieldLastMax,
-	FieldLastTime,
+	FieldRequestLastMax,
+	FieldRequestLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -88,16 +100,20 @@ var (
 	DefaultHit int64
 	// DefaultHitAPIValue holds the default value on creation for the "hit_api_value" field.
 	DefaultHitAPIValue int64
+	// DefaultHitLastMax holds the default value on creation for the "hit_last_max" field.
+	DefaultHitLastMax int64
 	// DefaultMiss holds the default value on creation for the "miss" field.
 	DefaultMiss int64
 	// DefaultMissAPIValue holds the default value on creation for the "miss_api_value" field.
 	DefaultMissAPIValue int64
+	// DefaultMissLastMax holds the default value on creation for the "miss_last_max" field.
+	DefaultMissLastMax int64
 	// DefaultRequest holds the default value on creation for the "request" field.
 	DefaultRequest int64
 	// DefaultRequestAPIValue holds the default value on creation for the "request_api_value" field.
 	DefaultRequestAPIValue int64
-	// DefaultLastMax holds the default value on creation for the "last_max" field.
-	DefaultLastMax int64
+	// DefaultRequestLastMax holds the default value on creation for the "request_last_max" field.
+	DefaultRequestLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -135,6 +151,16 @@ func ByHitAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHitAPIValue, opts...).ToFunc()
 }
 
+// ByHitLastMax orders the results by the hit_last_max field.
+func ByHitLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHitLastMax, opts...).ToFunc()
+}
+
+// ByHitLastTime orders the results by the hit_last_time field.
+func ByHitLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldHitLastTime, opts...).ToFunc()
+}
+
 // ByMiss orders the results by the miss field.
 func ByMiss(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMiss, opts...).ToFunc()
@@ -143,6 +169,16 @@ func ByMiss(opts ...sql.OrderTermOption) OrderOption {
 // ByMissAPIValue orders the results by the miss_api_value field.
 func ByMissAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMissAPIValue, opts...).ToFunc()
+}
+
+// ByMissLastMax orders the results by the miss_last_max field.
+func ByMissLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMissLastMax, opts...).ToFunc()
+}
+
+// ByMissLastTime orders the results by the miss_last_time field.
+func ByMissLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMissLastTime, opts...).ToFunc()
 }
 
 // ByRequest orders the results by the request field.
@@ -155,14 +191,14 @@ func ByRequestAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequestAPIValue, opts...).ToFunc()
 }
 
-// ByLastMax orders the results by the last_max field.
-func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastMax, opts...).ToFunc()
+// ByRequestLastMax orders the results by the request_last_max field.
+func ByRequestLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequestLastMax, opts...).ToFunc()
 }
 
-// ByLastTime orders the results by the last_time field.
-func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
+// ByRequestLastTime orders the results by the request_last_time field.
+func ByRequestLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequestLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

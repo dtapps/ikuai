@@ -80,6 +80,16 @@ func HitAPIValue(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldHitAPIValue, v))
 }
 
+// HitLastMax applies equality check predicate on the "hit_last_max" field. It's identical to HitLastMaxEQ.
+func HitLastMax(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldHitLastMax, v))
+}
+
+// HitLastTime applies equality check predicate on the "hit_last_time" field. It's identical to HitLastTimeEQ.
+func HitLastTime(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldHitLastTime, v))
+}
+
 // Miss applies equality check predicate on the "miss" field. It's identical to MissEQ.
 func Miss(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMiss, v))
@@ -88,6 +98,16 @@ func Miss(v int64) predicate.DnsDnsCacheTotal {
 // MissAPIValue applies equality check predicate on the "miss_api_value" field. It's identical to MissAPIValueEQ.
 func MissAPIValue(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMissAPIValue, v))
+}
+
+// MissLastMax applies equality check predicate on the "miss_last_max" field. It's identical to MissLastMaxEQ.
+func MissLastMax(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMissLastMax, v))
+}
+
+// MissLastTime applies equality check predicate on the "miss_last_time" field. It's identical to MissLastTimeEQ.
+func MissLastTime(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMissLastTime, v))
 }
 
 // Request applies equality check predicate on the "request" field. It's identical to RequestEQ.
@@ -100,14 +120,14 @@ func RequestAPIValue(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequestAPIValue, v))
 }
 
-// LastMax applies equality check predicate on the "last_max" field. It's identical to LastMaxEQ.
-func LastMax(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastMax, v))
+// RequestLastMax applies equality check predicate on the "request_last_max" field. It's identical to RequestLastMaxEQ.
+func RequestLastMax(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequestLastMax, v))
 }
 
-// LastTime applies equality check predicate on the "last_time" field. It's identical to LastTimeEQ.
-func LastTime(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastTime, v))
+// RequestLastTime applies equality check predicate on the "request_last_time" field. It's identical to RequestLastTimeEQ.
+func RequestLastTime(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequestLastTime, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -290,6 +310,96 @@ func HitAPIValueLTE(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldHitAPIValue, v))
 }
 
+// HitLastMaxEQ applies the EQ predicate on the "hit_last_max" field.
+func HitLastMaxEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldHitLastMax, v))
+}
+
+// HitLastMaxNEQ applies the NEQ predicate on the "hit_last_max" field.
+func HitLastMaxNEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldHitLastMax, v))
+}
+
+// HitLastMaxIn applies the In predicate on the "hit_last_max" field.
+func HitLastMaxIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldHitLastMax, vs...))
+}
+
+// HitLastMaxNotIn applies the NotIn predicate on the "hit_last_max" field.
+func HitLastMaxNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldHitLastMax, vs...))
+}
+
+// HitLastMaxGT applies the GT predicate on the "hit_last_max" field.
+func HitLastMaxGT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldHitLastMax, v))
+}
+
+// HitLastMaxGTE applies the GTE predicate on the "hit_last_max" field.
+func HitLastMaxGTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldHitLastMax, v))
+}
+
+// HitLastMaxLT applies the LT predicate on the "hit_last_max" field.
+func HitLastMaxLT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldHitLastMax, v))
+}
+
+// HitLastMaxLTE applies the LTE predicate on the "hit_last_max" field.
+func HitLastMaxLTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldHitLastMax, v))
+}
+
+// HitLastTimeEQ applies the EQ predicate on the "hit_last_time" field.
+func HitLastTimeEQ(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldHitLastTime, v))
+}
+
+// HitLastTimeNEQ applies the NEQ predicate on the "hit_last_time" field.
+func HitLastTimeNEQ(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldHitLastTime, v))
+}
+
+// HitLastTimeIn applies the In predicate on the "hit_last_time" field.
+func HitLastTimeIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldHitLastTime, vs...))
+}
+
+// HitLastTimeNotIn applies the NotIn predicate on the "hit_last_time" field.
+func HitLastTimeNotIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldHitLastTime, vs...))
+}
+
+// HitLastTimeGT applies the GT predicate on the "hit_last_time" field.
+func HitLastTimeGT(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldHitLastTime, v))
+}
+
+// HitLastTimeGTE applies the GTE predicate on the "hit_last_time" field.
+func HitLastTimeGTE(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldHitLastTime, v))
+}
+
+// HitLastTimeLT applies the LT predicate on the "hit_last_time" field.
+func HitLastTimeLT(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldHitLastTime, v))
+}
+
+// HitLastTimeLTE applies the LTE predicate on the "hit_last_time" field.
+func HitLastTimeLTE(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldHitLastTime, v))
+}
+
+// HitLastTimeIsNil applies the IsNil predicate on the "hit_last_time" field.
+func HitLastTimeIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldHitLastTime))
+}
+
+// HitLastTimeNotNil applies the NotNil predicate on the "hit_last_time" field.
+func HitLastTimeNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldHitLastTime))
+}
+
 // MissEQ applies the EQ predicate on the "miss" field.
 func MissEQ(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMiss, v))
@@ -368,6 +478,96 @@ func MissAPIValueLT(v int64) predicate.DnsDnsCacheTotal {
 // MissAPIValueLTE applies the LTE predicate on the "miss_api_value" field.
 func MissAPIValueLTE(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldMissAPIValue, v))
+}
+
+// MissLastMaxEQ applies the EQ predicate on the "miss_last_max" field.
+func MissLastMaxEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMissLastMax, v))
+}
+
+// MissLastMaxNEQ applies the NEQ predicate on the "miss_last_max" field.
+func MissLastMaxNEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldMissLastMax, v))
+}
+
+// MissLastMaxIn applies the In predicate on the "miss_last_max" field.
+func MissLastMaxIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldMissLastMax, vs...))
+}
+
+// MissLastMaxNotIn applies the NotIn predicate on the "miss_last_max" field.
+func MissLastMaxNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldMissLastMax, vs...))
+}
+
+// MissLastMaxGT applies the GT predicate on the "miss_last_max" field.
+func MissLastMaxGT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldMissLastMax, v))
+}
+
+// MissLastMaxGTE applies the GTE predicate on the "miss_last_max" field.
+func MissLastMaxGTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldMissLastMax, v))
+}
+
+// MissLastMaxLT applies the LT predicate on the "miss_last_max" field.
+func MissLastMaxLT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldMissLastMax, v))
+}
+
+// MissLastMaxLTE applies the LTE predicate on the "miss_last_max" field.
+func MissLastMaxLTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldMissLastMax, v))
+}
+
+// MissLastTimeEQ applies the EQ predicate on the "miss_last_time" field.
+func MissLastTimeEQ(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldMissLastTime, v))
+}
+
+// MissLastTimeNEQ applies the NEQ predicate on the "miss_last_time" field.
+func MissLastTimeNEQ(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldMissLastTime, v))
+}
+
+// MissLastTimeIn applies the In predicate on the "miss_last_time" field.
+func MissLastTimeIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldMissLastTime, vs...))
+}
+
+// MissLastTimeNotIn applies the NotIn predicate on the "miss_last_time" field.
+func MissLastTimeNotIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldMissLastTime, vs...))
+}
+
+// MissLastTimeGT applies the GT predicate on the "miss_last_time" field.
+func MissLastTimeGT(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldMissLastTime, v))
+}
+
+// MissLastTimeGTE applies the GTE predicate on the "miss_last_time" field.
+func MissLastTimeGTE(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldMissLastTime, v))
+}
+
+// MissLastTimeLT applies the LT predicate on the "miss_last_time" field.
+func MissLastTimeLT(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldMissLastTime, v))
+}
+
+// MissLastTimeLTE applies the LTE predicate on the "miss_last_time" field.
+func MissLastTimeLTE(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldMissLastTime, v))
+}
+
+// MissLastTimeIsNil applies the IsNil predicate on the "miss_last_time" field.
+func MissLastTimeIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldMissLastTime))
+}
+
+// MissLastTimeNotNil applies the NotNil predicate on the "miss_last_time" field.
+func MissLastTimeNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldMissLastTime))
 }
 
 // RequestEQ applies the EQ predicate on the "request" field.
@@ -450,94 +650,94 @@ func RequestAPIValueLTE(v int64) predicate.DnsDnsCacheTotal {
 	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldRequestAPIValue, v))
 }
 
-// LastMaxEQ applies the EQ predicate on the "last_max" field.
-func LastMaxEQ(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastMax, v))
+// RequestLastMaxEQ applies the EQ predicate on the "request_last_max" field.
+func RequestLastMaxEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequestLastMax, v))
 }
 
-// LastMaxNEQ applies the NEQ predicate on the "last_max" field.
-func LastMaxNEQ(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldLastMax, v))
+// RequestLastMaxNEQ applies the NEQ predicate on the "request_last_max" field.
+func RequestLastMaxNEQ(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldRequestLastMax, v))
 }
 
-// LastMaxIn applies the In predicate on the "last_max" field.
-func LastMaxIn(vs ...int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldLastMax, vs...))
+// RequestLastMaxIn applies the In predicate on the "request_last_max" field.
+func RequestLastMaxIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldRequestLastMax, vs...))
 }
 
-// LastMaxNotIn applies the NotIn predicate on the "last_max" field.
-func LastMaxNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldLastMax, vs...))
+// RequestLastMaxNotIn applies the NotIn predicate on the "request_last_max" field.
+func RequestLastMaxNotIn(vs ...int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldRequestLastMax, vs...))
 }
 
-// LastMaxGT applies the GT predicate on the "last_max" field.
-func LastMaxGT(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldLastMax, v))
+// RequestLastMaxGT applies the GT predicate on the "request_last_max" field.
+func RequestLastMaxGT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldRequestLastMax, v))
 }
 
-// LastMaxGTE applies the GTE predicate on the "last_max" field.
-func LastMaxGTE(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldLastMax, v))
+// RequestLastMaxGTE applies the GTE predicate on the "request_last_max" field.
+func RequestLastMaxGTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldRequestLastMax, v))
 }
 
-// LastMaxLT applies the LT predicate on the "last_max" field.
-func LastMaxLT(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldLastMax, v))
+// RequestLastMaxLT applies the LT predicate on the "request_last_max" field.
+func RequestLastMaxLT(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldRequestLastMax, v))
 }
 
-// LastMaxLTE applies the LTE predicate on the "last_max" field.
-func LastMaxLTE(v int64) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldLastMax, v))
+// RequestLastMaxLTE applies the LTE predicate on the "request_last_max" field.
+func RequestLastMaxLTE(v int64) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldRequestLastMax, v))
 }
 
-// LastTimeEQ applies the EQ predicate on the "last_time" field.
-func LastTimeEQ(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldLastTime, v))
+// RequestLastTimeEQ applies the EQ predicate on the "request_last_time" field.
+func RequestLastTimeEQ(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldEQ(FieldRequestLastTime, v))
 }
 
-// LastTimeNEQ applies the NEQ predicate on the "last_time" field.
-func LastTimeNEQ(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldLastTime, v))
+// RequestLastTimeNEQ applies the NEQ predicate on the "request_last_time" field.
+func RequestLastTimeNEQ(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNEQ(FieldRequestLastTime, v))
 }
 
-// LastTimeIn applies the In predicate on the "last_time" field.
-func LastTimeIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldLastTime, vs...))
+// RequestLastTimeIn applies the In predicate on the "request_last_time" field.
+func RequestLastTimeIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIn(FieldRequestLastTime, vs...))
 }
 
-// LastTimeNotIn applies the NotIn predicate on the "last_time" field.
-func LastTimeNotIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldLastTime, vs...))
+// RequestLastTimeNotIn applies the NotIn predicate on the "request_last_time" field.
+func RequestLastTimeNotIn(vs ...time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotIn(FieldRequestLastTime, vs...))
 }
 
-// LastTimeGT applies the GT predicate on the "last_time" field.
-func LastTimeGT(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldLastTime, v))
+// RequestLastTimeGT applies the GT predicate on the "request_last_time" field.
+func RequestLastTimeGT(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGT(FieldRequestLastTime, v))
 }
 
-// LastTimeGTE applies the GTE predicate on the "last_time" field.
-func LastTimeGTE(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldLastTime, v))
+// RequestLastTimeGTE applies the GTE predicate on the "request_last_time" field.
+func RequestLastTimeGTE(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldGTE(FieldRequestLastTime, v))
 }
 
-// LastTimeLT applies the LT predicate on the "last_time" field.
-func LastTimeLT(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldLastTime, v))
+// RequestLastTimeLT applies the LT predicate on the "request_last_time" field.
+func RequestLastTimeLT(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLT(FieldRequestLastTime, v))
 }
 
-// LastTimeLTE applies the LTE predicate on the "last_time" field.
-func LastTimeLTE(v time.Time) predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldLastTime, v))
+// RequestLastTimeLTE applies the LTE predicate on the "request_last_time" field.
+func RequestLastTimeLTE(v time.Time) predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldLTE(FieldRequestLastTime, v))
 }
 
-// LastTimeIsNil applies the IsNil predicate on the "last_time" field.
-func LastTimeIsNil() predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldLastTime))
+// RequestLastTimeIsNil applies the IsNil predicate on the "request_last_time" field.
+func RequestLastTimeIsNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldIsNull(FieldRequestLastTime))
 }
 
-// LastTimeNotNil applies the NotNil predicate on the "last_time" field.
-func LastTimeNotNil() predicate.DnsDnsCacheTotal {
-	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldLastTime))
+// RequestLastTimeNotNil applies the NotNil predicate on the "request_last_time" field.
+func RequestLastTimeNotNil() predicate.DnsDnsCacheTotal {
+	return predicate.DnsDnsCacheTotal(sql.FieldNotNull(FieldRequestLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

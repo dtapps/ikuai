@@ -148,8 +148,6 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 					slog.Any("err", err),
 				)
 			}
-		}
-		for _, stat := range stats {
 			err = IncreasedAdGuardHomeDnsQueryItem(ctx, account, stat)
 			if err != nil {
 				slog.ErrorContext(ctx, "计算增长 DNS 查询 失败",

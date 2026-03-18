@@ -90,14 +90,14 @@ func CountDailyDelta(v int64) predicate.AdGuardHomeDnsQuery {
 	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldCountDailyDelta, v))
 }
 
-// LastMax applies equality check predicate on the "last_max" field. It's identical to LastMaxEQ.
-func LastMax(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldLastMax, v))
+// CountLastMax applies equality check predicate on the "count_last_max" field. It's identical to CountLastMaxEQ.
+func CountLastMax(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldCountLastMax, v))
 }
 
-// LastTime applies equality check predicate on the "last_time" field. It's identical to LastTimeEQ.
-func LastTime(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldLastTime, v))
+// CountLastTime applies equality check predicate on the "count_last_time" field. It's identical to CountLastTimeEQ.
+func CountLastTime(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldCountLastTime, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -360,94 +360,94 @@ func CountDailyDeltaLTE(v int64) predicate.AdGuardHomeDnsQuery {
 	return predicate.AdGuardHomeDnsQuery(sql.FieldLTE(FieldCountDailyDelta, v))
 }
 
-// LastMaxEQ applies the EQ predicate on the "last_max" field.
-func LastMaxEQ(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldLastMax, v))
+// CountLastMaxEQ applies the EQ predicate on the "count_last_max" field.
+func CountLastMaxEQ(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldCountLastMax, v))
 }
 
-// LastMaxNEQ applies the NEQ predicate on the "last_max" field.
-func LastMaxNEQ(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldNEQ(FieldLastMax, v))
+// CountLastMaxNEQ applies the NEQ predicate on the "count_last_max" field.
+func CountLastMaxNEQ(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldNEQ(FieldCountLastMax, v))
 }
 
-// LastMaxIn applies the In predicate on the "last_max" field.
-func LastMaxIn(vs ...int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldIn(FieldLastMax, vs...))
+// CountLastMaxIn applies the In predicate on the "count_last_max" field.
+func CountLastMaxIn(vs ...int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldIn(FieldCountLastMax, vs...))
 }
 
-// LastMaxNotIn applies the NotIn predicate on the "last_max" field.
-func LastMaxNotIn(vs ...int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldNotIn(FieldLastMax, vs...))
+// CountLastMaxNotIn applies the NotIn predicate on the "count_last_max" field.
+func CountLastMaxNotIn(vs ...int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldNotIn(FieldCountLastMax, vs...))
 }
 
-// LastMaxGT applies the GT predicate on the "last_max" field.
-func LastMaxGT(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldGT(FieldLastMax, v))
+// CountLastMaxGT applies the GT predicate on the "count_last_max" field.
+func CountLastMaxGT(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldGT(FieldCountLastMax, v))
 }
 
-// LastMaxGTE applies the GTE predicate on the "last_max" field.
-func LastMaxGTE(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldGTE(FieldLastMax, v))
+// CountLastMaxGTE applies the GTE predicate on the "count_last_max" field.
+func CountLastMaxGTE(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldGTE(FieldCountLastMax, v))
 }
 
-// LastMaxLT applies the LT predicate on the "last_max" field.
-func LastMaxLT(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldLT(FieldLastMax, v))
+// CountLastMaxLT applies the LT predicate on the "count_last_max" field.
+func CountLastMaxLT(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldLT(FieldCountLastMax, v))
 }
 
-// LastMaxLTE applies the LTE predicate on the "last_max" field.
-func LastMaxLTE(v int64) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldLTE(FieldLastMax, v))
+// CountLastMaxLTE applies the LTE predicate on the "count_last_max" field.
+func CountLastMaxLTE(v int64) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldLTE(FieldCountLastMax, v))
 }
 
-// LastTimeEQ applies the EQ predicate on the "last_time" field.
-func LastTimeEQ(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldLastTime, v))
+// CountLastTimeEQ applies the EQ predicate on the "count_last_time" field.
+func CountLastTimeEQ(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldEQ(FieldCountLastTime, v))
 }
 
-// LastTimeNEQ applies the NEQ predicate on the "last_time" field.
-func LastTimeNEQ(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldNEQ(FieldLastTime, v))
+// CountLastTimeNEQ applies the NEQ predicate on the "count_last_time" field.
+func CountLastTimeNEQ(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldNEQ(FieldCountLastTime, v))
 }
 
-// LastTimeIn applies the In predicate on the "last_time" field.
-func LastTimeIn(vs ...time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldIn(FieldLastTime, vs...))
+// CountLastTimeIn applies the In predicate on the "count_last_time" field.
+func CountLastTimeIn(vs ...time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldIn(FieldCountLastTime, vs...))
 }
 
-// LastTimeNotIn applies the NotIn predicate on the "last_time" field.
-func LastTimeNotIn(vs ...time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldNotIn(FieldLastTime, vs...))
+// CountLastTimeNotIn applies the NotIn predicate on the "count_last_time" field.
+func CountLastTimeNotIn(vs ...time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldNotIn(FieldCountLastTime, vs...))
 }
 
-// LastTimeGT applies the GT predicate on the "last_time" field.
-func LastTimeGT(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldGT(FieldLastTime, v))
+// CountLastTimeGT applies the GT predicate on the "count_last_time" field.
+func CountLastTimeGT(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldGT(FieldCountLastTime, v))
 }
 
-// LastTimeGTE applies the GTE predicate on the "last_time" field.
-func LastTimeGTE(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldGTE(FieldLastTime, v))
+// CountLastTimeGTE applies the GTE predicate on the "count_last_time" field.
+func CountLastTimeGTE(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldGTE(FieldCountLastTime, v))
 }
 
-// LastTimeLT applies the LT predicate on the "last_time" field.
-func LastTimeLT(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldLT(FieldLastTime, v))
+// CountLastTimeLT applies the LT predicate on the "count_last_time" field.
+func CountLastTimeLT(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldLT(FieldCountLastTime, v))
 }
 
-// LastTimeLTE applies the LTE predicate on the "last_time" field.
-func LastTimeLTE(v time.Time) predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldLTE(FieldLastTime, v))
+// CountLastTimeLTE applies the LTE predicate on the "count_last_time" field.
+func CountLastTimeLTE(v time.Time) predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldLTE(FieldCountLastTime, v))
 }
 
-// LastTimeIsNil applies the IsNil predicate on the "last_time" field.
-func LastTimeIsNil() predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldIsNull(FieldLastTime))
+// CountLastTimeIsNil applies the IsNil predicate on the "count_last_time" field.
+func CountLastTimeIsNil() predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldIsNull(FieldCountLastTime))
 }
 
-// LastTimeNotNil applies the NotNil predicate on the "last_time" field.
-func LastTimeNotNil() predicate.AdGuardHomeDnsQuery {
-	return predicate.AdGuardHomeDnsQuery(sql.FieldNotNull(FieldLastTime))
+// CountLastTimeNotNil applies the NotNil predicate on the "count_last_time" field.
+func CountLastTimeNotNil() predicate.AdGuardHomeDnsQuery {
+	return predicate.AdGuardHomeDnsQuery(sql.FieldNotNull(FieldCountLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

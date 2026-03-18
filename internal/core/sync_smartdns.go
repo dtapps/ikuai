@@ -117,8 +117,6 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 				slog.Any("err", err),
 			)
 		}
-	}
-	for _, item := range dailyQueryCount.DailyQueryCount {
 		err = IncreasedSmartDnsDnsQueryItem(ctx, account, item)
 		if err != nil {
 			slog.ErrorContext(ctx, "计算增长 每日查询次数 失败",

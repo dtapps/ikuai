@@ -26,10 +26,10 @@ const (
 	FieldCount = "count"
 	// FieldCountAPIValue holds the string denoting the count_api_value field in the database.
 	FieldCountAPIValue = "count_api_value"
-	// FieldLastMax holds the string denoting the last_max field in the database.
-	FieldLastMax = "last_max"
-	// FieldLastTime holds the string denoting the last_time field in the database.
-	FieldLastTime = "last_time"
+	// FieldCountLastMax holds the string denoting the count_last_max field in the database.
+	FieldCountLastMax = "count_last_max"
+	// FieldCountLastTime holds the string denoting the count_last_time field in the database.
+	FieldCountLastTime = "count_last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the adguardhomedomaintop in the database.
@@ -52,8 +52,8 @@ var Columns = []string{
 	FieldDomain,
 	FieldCount,
 	FieldCountAPIValue,
-	FieldLastMax,
-	FieldLastTime,
+	FieldCountLastMax,
+	FieldCountLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -81,8 +81,8 @@ var (
 	DefaultCount int64
 	// DefaultCountAPIValue holds the default value on creation for the "count_api_value" field.
 	DefaultCountAPIValue int64
-	// DefaultLastMax holds the default value on creation for the "last_max" field.
-	DefaultLastMax int64
+	// DefaultCountLastMax holds the default value on creation for the "count_last_max" field.
+	DefaultCountLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -125,14 +125,14 @@ func ByCountAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCountAPIValue, opts...).ToFunc()
 }
 
-// ByLastMax orders the results by the last_max field.
-func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastMax, opts...).ToFunc()
+// ByCountLastMax orders the results by the count_last_max field.
+func ByCountLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCountLastMax, opts...).ToFunc()
 }
 
-// ByLastTime orders the results by the last_time field.
-func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
+// ByCountLastTime orders the results by the count_last_time field.
+func ByCountLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCountLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

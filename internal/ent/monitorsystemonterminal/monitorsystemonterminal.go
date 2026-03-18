@@ -24,14 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldOnTerminal holds the string denoting the on_terminal field in the database.
 	FieldOnTerminal = "on_terminal"
-	// FieldOnTerminalAPIValue holds the string denoting the on_terminal_api_value field in the database.
-	FieldOnTerminalAPIValue = "on_terminal_api_value"
 	// FieldOnTerminalDailyDelta holds the string denoting the on_terminal_daily_delta field in the database.
 	FieldOnTerminalDailyDelta = "on_terminal_daily_delta"
-	// FieldLastMax holds the string denoting the last_max field in the database.
-	FieldLastMax = "last_max"
-	// FieldLastTime holds the string denoting the last_time field in the database.
-	FieldLastTime = "last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorsystemonterminal in the database.
@@ -53,10 +47,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldOnTerminal,
-	FieldOnTerminalAPIValue,
 	FieldOnTerminalDailyDelta,
-	FieldLastMax,
-	FieldLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -82,12 +73,8 @@ var (
 	DefaultDate func() time.Time
 	// DefaultOnTerminal holds the default value on creation for the "on_terminal" field.
 	DefaultOnTerminal int64
-	// DefaultOnTerminalAPIValue holds the default value on creation for the "on_terminal_api_value" field.
-	DefaultOnTerminalAPIValue int64
 	// DefaultOnTerminalDailyDelta holds the default value on creation for the "on_terminal_daily_delta" field.
 	DefaultOnTerminalDailyDelta int64
-	// DefaultLastMax holds the default value on creation for the "last_max" field.
-	DefaultLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -125,24 +112,9 @@ func ByOnTerminal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOnTerminal, opts...).ToFunc()
 }
 
-// ByOnTerminalAPIValue orders the results by the on_terminal_api_value field.
-func ByOnTerminalAPIValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldOnTerminalAPIValue, opts...).ToFunc()
-}
-
 // ByOnTerminalDailyDelta orders the results by the on_terminal_daily_delta field.
 func ByOnTerminalDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOnTerminalDailyDelta, opts...).ToFunc()
-}
-
-// ByLastMax orders the results by the last_max field.
-func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastMax, opts...).ToFunc()
-}
-
-// ByLastTime orders the results by the last_time field.
-func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

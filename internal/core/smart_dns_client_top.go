@@ -28,10 +28,10 @@ func CalcSmartDnsClientTopItem(ctx context.Context, item *ent.SmartDnsClientTop)
 	now := time.Now()
 
 	// 初始化
-	if item.LastTime.IsZero() {
+	if item.CountLastTime.IsZero() {
 		return coreDb.SmartDnsClientTop.UpdateOne(item).
-			SetLastMax(item.QueryCountAPIValue).
-			SetLastTime(now).
+			SetCountLastMax(item.CountAPIValue).
+			SetCountLastTime(now).
 			Exec(ctx)
 	}
 
@@ -41,8 +41,8 @@ func CalcSmartDnsClientTopItem(ctx context.Context, item *ent.SmartDnsClientTop)
 		item.AccountID,
 		item.ClientIP,
 		monitormetricraw.MetricTypeSmartDnsClientTop,
-		item.LastTime,
-		item.LastMax,
+		item.CountLastTime,
+		item.CountLastMax,
 	)
 	if err != nil {
 		return err
@@ -50,9 +50,9 @@ func CalcSmartDnsClientTopItem(ctx context.Context, item *ent.SmartDnsClientTop)
 
 	// 更新
 	return coreDb.SmartDnsClientTop.UpdateOne(item).
-		AddQueryCount(delta).
-		SetLastMax(newMax).
-		SetLastTime(now).
+		AddCount(delta).
+		SetCountLastMax(newMax).
+		SetCountLastTime(now).
 		Exec(ctx)
 }
 
@@ -87,16 +87,16 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		err = coreDb.SmartDnsClientTop.Create().
 			SetAccountID(account.ID).
 			SetClientIP(clientIP).
-			SetQueryCountAPIValue(currQueryCount).
+			SetCountAPIValue(currQueryCount).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
 	} else {
 		// 更新客户端IP记录
-		if currQueryCount != first.QueryCountAPIValue {
+		if currQueryCount != first.CountAPIValue {
 			err = coreDb.SmartDnsClientTop.UpdateOne(first).
-				SetQueryCountAPIValue(currQueryCount).
+				SetCountAPIValue(currQueryCount).
 				Exec(ctx)
 			if err != nil {
 				return err

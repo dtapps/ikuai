@@ -29,86 +29,86 @@ func (_u *SmartDnsClientTopUpdate) Where(ps ...predicate.SmartDnsClientTop) *Sma
 	return _u
 }
 
-// SetQueryCount sets the "query_count" field.
-func (_u *SmartDnsClientTopUpdate) SetQueryCount(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.ResetQueryCount()
-	_u.mutation.SetQueryCount(v)
+// SetCount sets the "count" field.
+func (_u *SmartDnsClientTopUpdate) SetCount(v int64) *SmartDnsClientTopUpdate {
+	_u.mutation.ResetCount()
+	_u.mutation.SetCount(v)
 	return _u
 }
 
-// SetNillableQueryCount sets the "query_count" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdate) SetNillableQueryCount(v *int64) *SmartDnsClientTopUpdate {
+// SetNillableCount sets the "count" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdate) SetNillableCount(v *int64) *SmartDnsClientTopUpdate {
 	if v != nil {
-		_u.SetQueryCount(*v)
+		_u.SetCount(*v)
 	}
 	return _u
 }
 
-// AddQueryCount adds value to the "query_count" field.
-func (_u *SmartDnsClientTopUpdate) AddQueryCount(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.AddQueryCount(v)
+// AddCount adds value to the "count" field.
+func (_u *SmartDnsClientTopUpdate) AddCount(v int64) *SmartDnsClientTopUpdate {
+	_u.mutation.AddCount(v)
 	return _u
 }
 
-// SetQueryCountAPIValue sets the "query_count_api_value" field.
-func (_u *SmartDnsClientTopUpdate) SetQueryCountAPIValue(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.ResetQueryCountAPIValue()
-	_u.mutation.SetQueryCountAPIValue(v)
+// SetCountAPIValue sets the "count_api_value" field.
+func (_u *SmartDnsClientTopUpdate) SetCountAPIValue(v int64) *SmartDnsClientTopUpdate {
+	_u.mutation.ResetCountAPIValue()
+	_u.mutation.SetCountAPIValue(v)
 	return _u
 }
 
-// SetNillableQueryCountAPIValue sets the "query_count_api_value" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdate) SetNillableQueryCountAPIValue(v *int64) *SmartDnsClientTopUpdate {
+// SetNillableCountAPIValue sets the "count_api_value" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdate) SetNillableCountAPIValue(v *int64) *SmartDnsClientTopUpdate {
 	if v != nil {
-		_u.SetQueryCountAPIValue(*v)
+		_u.SetCountAPIValue(*v)
 	}
 	return _u
 }
 
-// AddQueryCountAPIValue adds value to the "query_count_api_value" field.
-func (_u *SmartDnsClientTopUpdate) AddQueryCountAPIValue(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.AddQueryCountAPIValue(v)
+// AddCountAPIValue adds value to the "count_api_value" field.
+func (_u *SmartDnsClientTopUpdate) AddCountAPIValue(v int64) *SmartDnsClientTopUpdate {
+	_u.mutation.AddCountAPIValue(v)
 	return _u
 }
 
-// SetLastMax sets the "last_max" field.
-func (_u *SmartDnsClientTopUpdate) SetLastMax(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.ResetLastMax()
-	_u.mutation.SetLastMax(v)
+// SetCountLastMax sets the "count_last_max" field.
+func (_u *SmartDnsClientTopUpdate) SetCountLastMax(v int64) *SmartDnsClientTopUpdate {
+	_u.mutation.ResetCountLastMax()
+	_u.mutation.SetCountLastMax(v)
 	return _u
 }
 
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdate) SetNillableLastMax(v *int64) *SmartDnsClientTopUpdate {
+// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdate) SetNillableCountLastMax(v *int64) *SmartDnsClientTopUpdate {
 	if v != nil {
-		_u.SetLastMax(*v)
+		_u.SetCountLastMax(*v)
 	}
 	return _u
 }
 
-// AddLastMax adds value to the "last_max" field.
-func (_u *SmartDnsClientTopUpdate) AddLastMax(v int64) *SmartDnsClientTopUpdate {
-	_u.mutation.AddLastMax(v)
+// AddCountLastMax adds value to the "count_last_max" field.
+func (_u *SmartDnsClientTopUpdate) AddCountLastMax(v int64) *SmartDnsClientTopUpdate {
+	_u.mutation.AddCountLastMax(v)
 	return _u
 }
 
-// SetLastTime sets the "last_time" field.
-func (_u *SmartDnsClientTopUpdate) SetLastTime(v time.Time) *SmartDnsClientTopUpdate {
-	_u.mutation.SetLastTime(v)
+// SetCountLastTime sets the "count_last_time" field.
+func (_u *SmartDnsClientTopUpdate) SetCountLastTime(v time.Time) *SmartDnsClientTopUpdate {
+	_u.mutation.SetCountLastTime(v)
 	return _u
 }
 
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdate) SetNillableLastTime(v *time.Time) *SmartDnsClientTopUpdate {
+// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdate) SetNillableCountLastTime(v *time.Time) *SmartDnsClientTopUpdate {
 	if v != nil {
-		_u.SetLastTime(*v)
+		_u.SetCountLastTime(*v)
 	}
 	return _u
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (_u *SmartDnsClientTopUpdate) ClearLastTime() *SmartDnsClientTopUpdate {
-	_u.mutation.ClearLastTime()
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (_u *SmartDnsClientTopUpdate) ClearCountLastTime() *SmartDnsClientTopUpdate {
+	_u.mutation.ClearCountLastTime()
 	return _u
 }
 
@@ -182,29 +182,29 @@ func (_u *SmartDnsClientTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.QueryCount(); ok {
-		_spec.SetField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
+	if value, ok := _u.mutation.Count(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedQueryCount(); ok {
-		_spec.AddField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCount(); ok {
+		_spec.AddField(smartdnsclienttop.FieldCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
-		_spec.SetField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)
+	if value, ok := _u.mutation.CountAPIValue(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCountAPIValue, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
-		_spec.AddField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCountAPIValue(); ok {
+		_spec.AddField(smartdnsclienttop.FieldCountAPIValue, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastMax(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.CountLastMax(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedLastMax(); ok {
-		_spec.AddField(smartdnsclienttop.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCountLastMax(); ok {
+		_spec.AddField(smartdnsclienttop.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastTime(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastTime, field.TypeTime, value)
+	if value, ok := _u.mutation.CountLastTime(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCountLastTime, field.TypeTime, value)
 	}
-	if _u.mutation.LastTimeCleared() {
-		_spec.ClearField(smartdnsclienttop.FieldLastTime, field.TypeTime)
+	if _u.mutation.CountLastTimeCleared() {
+		_spec.ClearField(smartdnsclienttop.FieldCountLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -228,86 +228,86 @@ type SmartDnsClientTopUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
-// SetQueryCount sets the "query_count" field.
-func (_u *SmartDnsClientTopUpdateOne) SetQueryCount(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.ResetQueryCount()
-	_u.mutation.SetQueryCount(v)
+// SetCount sets the "count" field.
+func (_u *SmartDnsClientTopUpdateOne) SetCount(v int64) *SmartDnsClientTopUpdateOne {
+	_u.mutation.ResetCount()
+	_u.mutation.SetCount(v)
 	return _u
 }
 
-// SetNillableQueryCount sets the "query_count" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdateOne) SetNillableQueryCount(v *int64) *SmartDnsClientTopUpdateOne {
+// SetNillableCount sets the "count" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdateOne) SetNillableCount(v *int64) *SmartDnsClientTopUpdateOne {
 	if v != nil {
-		_u.SetQueryCount(*v)
+		_u.SetCount(*v)
 	}
 	return _u
 }
 
-// AddQueryCount adds value to the "query_count" field.
-func (_u *SmartDnsClientTopUpdateOne) AddQueryCount(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.AddQueryCount(v)
+// AddCount adds value to the "count" field.
+func (_u *SmartDnsClientTopUpdateOne) AddCount(v int64) *SmartDnsClientTopUpdateOne {
+	_u.mutation.AddCount(v)
 	return _u
 }
 
-// SetQueryCountAPIValue sets the "query_count_api_value" field.
-func (_u *SmartDnsClientTopUpdateOne) SetQueryCountAPIValue(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.ResetQueryCountAPIValue()
-	_u.mutation.SetQueryCountAPIValue(v)
+// SetCountAPIValue sets the "count_api_value" field.
+func (_u *SmartDnsClientTopUpdateOne) SetCountAPIValue(v int64) *SmartDnsClientTopUpdateOne {
+	_u.mutation.ResetCountAPIValue()
+	_u.mutation.SetCountAPIValue(v)
 	return _u
 }
 
-// SetNillableQueryCountAPIValue sets the "query_count_api_value" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdateOne) SetNillableQueryCountAPIValue(v *int64) *SmartDnsClientTopUpdateOne {
+// SetNillableCountAPIValue sets the "count_api_value" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdateOne) SetNillableCountAPIValue(v *int64) *SmartDnsClientTopUpdateOne {
 	if v != nil {
-		_u.SetQueryCountAPIValue(*v)
+		_u.SetCountAPIValue(*v)
 	}
 	return _u
 }
 
-// AddQueryCountAPIValue adds value to the "query_count_api_value" field.
-func (_u *SmartDnsClientTopUpdateOne) AddQueryCountAPIValue(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.AddQueryCountAPIValue(v)
+// AddCountAPIValue adds value to the "count_api_value" field.
+func (_u *SmartDnsClientTopUpdateOne) AddCountAPIValue(v int64) *SmartDnsClientTopUpdateOne {
+	_u.mutation.AddCountAPIValue(v)
 	return _u
 }
 
-// SetLastMax sets the "last_max" field.
-func (_u *SmartDnsClientTopUpdateOne) SetLastMax(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.ResetLastMax()
-	_u.mutation.SetLastMax(v)
+// SetCountLastMax sets the "count_last_max" field.
+func (_u *SmartDnsClientTopUpdateOne) SetCountLastMax(v int64) *SmartDnsClientTopUpdateOne {
+	_u.mutation.ResetCountLastMax()
+	_u.mutation.SetCountLastMax(v)
 	return _u
 }
 
-// SetNillableLastMax sets the "last_max" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdateOne) SetNillableLastMax(v *int64) *SmartDnsClientTopUpdateOne {
+// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdateOne) SetNillableCountLastMax(v *int64) *SmartDnsClientTopUpdateOne {
 	if v != nil {
-		_u.SetLastMax(*v)
+		_u.SetCountLastMax(*v)
 	}
 	return _u
 }
 
-// AddLastMax adds value to the "last_max" field.
-func (_u *SmartDnsClientTopUpdateOne) AddLastMax(v int64) *SmartDnsClientTopUpdateOne {
-	_u.mutation.AddLastMax(v)
+// AddCountLastMax adds value to the "count_last_max" field.
+func (_u *SmartDnsClientTopUpdateOne) AddCountLastMax(v int64) *SmartDnsClientTopUpdateOne {
+	_u.mutation.AddCountLastMax(v)
 	return _u
 }
 
-// SetLastTime sets the "last_time" field.
-func (_u *SmartDnsClientTopUpdateOne) SetLastTime(v time.Time) *SmartDnsClientTopUpdateOne {
-	_u.mutation.SetLastTime(v)
+// SetCountLastTime sets the "count_last_time" field.
+func (_u *SmartDnsClientTopUpdateOne) SetCountLastTime(v time.Time) *SmartDnsClientTopUpdateOne {
+	_u.mutation.SetCountLastTime(v)
 	return _u
 }
 
-// SetNillableLastTime sets the "last_time" field if the given value is not nil.
-func (_u *SmartDnsClientTopUpdateOne) SetNillableLastTime(v *time.Time) *SmartDnsClientTopUpdateOne {
+// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
+func (_u *SmartDnsClientTopUpdateOne) SetNillableCountLastTime(v *time.Time) *SmartDnsClientTopUpdateOne {
 	if v != nil {
-		_u.SetLastTime(*v)
+		_u.SetCountLastTime(*v)
 	}
 	return _u
 }
 
-// ClearLastTime clears the value of the "last_time" field.
-func (_u *SmartDnsClientTopUpdateOne) ClearLastTime() *SmartDnsClientTopUpdateOne {
-	_u.mutation.ClearLastTime()
+// ClearCountLastTime clears the value of the "count_last_time" field.
+func (_u *SmartDnsClientTopUpdateOne) ClearCountLastTime() *SmartDnsClientTopUpdateOne {
+	_u.mutation.ClearCountLastTime()
 	return _u
 }
 
@@ -411,29 +411,29 @@ func (_u *SmartDnsClientTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(smartdnsclienttop.FieldUpdatedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.QueryCount(); ok {
-		_spec.SetField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
+	if value, ok := _u.mutation.Count(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedQueryCount(); ok {
-		_spec.AddField(smartdnsclienttop.FieldQueryCount, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCount(); ok {
+		_spec.AddField(smartdnsclienttop.FieldCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.QueryCountAPIValue(); ok {
-		_spec.SetField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)
+	if value, ok := _u.mutation.CountAPIValue(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCountAPIValue, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
-		_spec.AddField(smartdnsclienttop.FieldQueryCountAPIValue, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCountAPIValue(); ok {
+		_spec.AddField(smartdnsclienttop.FieldCountAPIValue, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastMax(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.CountLastMax(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.AddedLastMax(); ok {
-		_spec.AddField(smartdnsclienttop.FieldLastMax, field.TypeInt64, value)
+	if value, ok := _u.mutation.AddedCountLastMax(); ok {
+		_spec.AddField(smartdnsclienttop.FieldCountLastMax, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.LastTime(); ok {
-		_spec.SetField(smartdnsclienttop.FieldLastTime, field.TypeTime, value)
+	if value, ok := _u.mutation.CountLastTime(); ok {
+		_spec.SetField(smartdnsclienttop.FieldCountLastTime, field.TypeTime, value)
 	}
-	if _u.mutation.LastTimeCleared() {
-		_spec.ClearField(smartdnsclienttop.FieldLastTime, field.TypeTime)
+	if _u.mutation.CountLastTimeCleared() {
+		_spec.ClearField(smartdnsclienttop.FieldCountLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SmartDnsClientTop{config: _u.config}
