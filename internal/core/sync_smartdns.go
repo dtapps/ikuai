@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
 	"log/slog"
 
@@ -12,7 +11,7 @@ import (
 
 func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 	// 查询全部账号
-	accountAll, err := global.GvaEntDb.SmartDnsAccount.Query().
+	accountAll, err := coreDb.SmartDnsAccount.Query().
 		All(ctx)
 	if err != nil {
 		slog.ErrorContext(ctx, "查询全部账号失败",
