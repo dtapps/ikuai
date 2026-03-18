@@ -33,13 +33,15 @@ func (c *SmartDNSClient) GetHourlyQueryCount(ctx context.Context) (*HourlyQueryC
 	return result, nil
 }
 
+type DailyQueryCountItem struct {
+	Day        string `json:"day"`
+	QueryCount int64  `json:"query_count"`
+}
+
 // 每日查询次数
 type DailyQueryCount struct {
-	DailyQueryCount []struct {
-		Day        string `json:"day"`
-		QueryCount int64  `json:"query_count"`
-	} `json:"daily_query_count"`
-	QueryTimestamp int64 `json:"query_timestamp"`
+	DailyQueryCount []DailyQueryCountItem `json:"daily_query_count"`
+	QueryTimestamp  int64                 `json:"query_timestamp"`
 }
 
 // 每日查询次数

@@ -4,6 +4,8 @@ import (
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/monitormetricraw"
+	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/helper/smartdns"
 	"time"
 
 	"go.dtapp.net/library/utils/gotime"
@@ -55,4 +57,54 @@ func CalcSmartDnsDnsQueryItem(ctx context.Context, item *ent.SmartDnsDnsQuery) e
 		SetLastMax(newMax).
 		SetLastTime(now).
 		Exec(ctx)
+}
+
+func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount, item smartdns.DailyQueryCountItem) error {
+
+	// 日期
+	day := gotime.SetCurrentParse(item.Day).Time
+	currQueryCount := item.QueryCount
+
+	// 写原始数据（核心）
+	err := coreDb.MonitorMetricRaw.Create().
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeSmartDnsDnsQuery).
+		SetSubType(monitormetricraw.SubTypeQueryCount).
+		SetIdentifier(gotime.SetCurrent(day).Format()).
+		SetValue(currQueryCount).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
+
+	// 查询当天记录
+	first, err := account.QueryDNSQueries().
+		Where(smartdnsdnsquery.DateEQ(day)).
+		First(ctx)
+	if err != nil {
+		if !ent.IsNotFound(err) {
+			return err
+		}
+		// 创建当天记录
+		err = coreDb.SmartDnsDnsQuery.Create().
+			SetAccountID(account.ID).
+			SetDate(day).
+			SetQueryCountAPIValue(currQueryCount).
+			Exec(ctx)
+		if err != nil {
+			return err
+		}
+	} else {
+		// 更新当天记录
+		if currQueryCount != first.QueryCountAPIValue {
+			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
+				SetQueryCountAPIValue(currQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }

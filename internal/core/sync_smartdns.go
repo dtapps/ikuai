@@ -118,52 +118,12 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		return err
 	}
 	for _, item := range dailyQueryCount.DailyQueryCount {
-
-		// 日期
-		day := gotime.SetCurrentParse(item.Day).Time
-		currQueryCount := item.QueryCount
-
-		// 写原始数据（核心）
-		err := coreDb.MonitorMetricRaw.Create().
-			SetTime(time.Now()).
-			SetMetricType(monitormetricraw.MetricTypeSmartDnsDnsQuery).
-			SetSubType(monitormetricraw.SubTypeQueryCount).
-			SetIdentifier(gotime.SetCurrent(day).Format()).
-			SetValue(currQueryCount).
-			Exec(ctx)
+		err = SyncSmartDnsDnsQueryItem(ctx, account, item)
 		if err != nil {
-			return err
+			slog.ErrorContext(ctx, "同步每日查询次数失败",
+				slog.Any("err", err),
+			)
 		}
-
-		// 查询当天记录
-		first, err := account.QueryDNSQueries().
-			Where(smartdnsdnsquery.DateEQ(day)).
-			First(ctx)
-		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建当天记录
-			err = global.GvaEntDb.SmartDnsDnsQuery.Create().
-				SetAccountID(account.ID).
-				SetDate(day).
-				SetQueryCountAPIValue(currQueryCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-		} else {
-			// 更新当天记录
-			if currQueryCount != first.QueryCountAPIValue {
-				err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
-					SetQueryCountAPIValue(currQueryCount).
-					Exec(ctx)
-				if err != nil {
-					return err
-				}
-			}
-		}
-
 	}
 	for _, item := range dailyQueryCount.DailyQueryCount {
 
