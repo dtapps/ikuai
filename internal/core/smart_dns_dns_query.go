@@ -5,7 +5,6 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsdnsquery"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
 	"time"
 
@@ -137,7 +136,7 @@ func DailyDeltaSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAc
 	if err == nil {
 		// 更新记录
 		if dailyDeltaQueryCount != first.QueryCountDailyDelta {
-			err = global.GvaEntDb.SmartDnsDnsQuery.UpdateOne(first).
+			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
 				SetQueryCountDailyDelta(dailyDeltaQueryCount).
 				Exec(ctx)
 			if err != nil {

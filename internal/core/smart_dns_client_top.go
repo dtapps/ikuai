@@ -5,7 +5,6 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/smartdns"
 	"time"
 
@@ -89,7 +88,7 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 			return err
 		}
 		// 创建客户端IP记录
-		err = global.GvaEntDb.SmartDnsClientTop.Create().
+		err = coreDb.SmartDnsClientTop.Create().
 			SetAccountID(account.ID).
 			SetClientIP(clientIP).
 			SetQueryCountAPIValue(currQueryCount).
@@ -102,7 +101,7 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 	} else {
 		// 更新客户端IP记录
 		if currQueryCount != first.QueryCountAPIValue && first.TimestampStart.Equal(currTimestampStart) && first.TimestampEnd.Equal(currTimestampEnd) {
-			err = global.GvaEntDb.SmartDnsClientTop.UpdateOne(first).
+			err = coreDb.SmartDnsClientTop.UpdateOne(first).
 				SetQueryCountAPIValue(currQueryCount).
 				SetTimestampStart(currTimestampStart).
 				SetTimestampEnd(currTimestampEnd).
