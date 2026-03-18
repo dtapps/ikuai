@@ -30,6 +30,7 @@ func CalcSmartDnsClientTopItem(ctx context.Context, item *ent.SmartDnsClientTop)
 	// 初始化
 	if item.CountLastTime.IsZero() {
 		return coreDb.SmartDnsClientTop.UpdateOne(item).
+			SetCount(item.CountAPIValue).
 			SetCountLastMax(item.CountAPIValue).
 			SetCountLastTime(now).
 			Exec(ctx)

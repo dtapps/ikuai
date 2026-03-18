@@ -34,10 +34,13 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 	// 初始化
 	if item.HitLastTime.IsZero() || item.MissLastTime.IsZero() || item.RequestLastTime.IsZero() {
 		return coreDb.DnsDnsCacheTotal.UpdateOne(item).
+			SetHit(item.HitAPIValue).
 			SetHitLastMax(item.HitAPIValue).
 			SetHitLastTime(now).
+			SetMiss(item.MissAPIValue).
 			SetMissLastMax(item.MissAPIValue).
 			SetMissLastTime(now).
+			SetRequest(item.RequestAPIValue).
 			SetRequestLastMax(item.RequestAPIValue).
 			SetRequestLastTime(now).
 			Exec(ctx)

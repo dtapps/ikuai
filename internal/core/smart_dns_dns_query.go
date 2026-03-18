@@ -32,6 +32,7 @@ func CalcSmartDnsDnsQueryItem(ctx context.Context, item *ent.SmartDnsDnsQuery) e
 	// 初始化
 	if item.CountLastTime.IsZero() {
 		return coreDb.SmartDnsDnsQuery.UpdateOne(item).
+			SetCount(item.CountAPIValue).
 			SetCountLastMax(item.CountAPIValue).
 			SetCountLastTime(now).
 			Exec(ctx)

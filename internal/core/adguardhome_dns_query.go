@@ -31,6 +31,7 @@ func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQu
 	// 初始化
 	if item.CountLastTime.IsZero() {
 		return coreDb.AdGuardHomeDnsQuery.UpdateOne(item).
+			SetCount(item.CountAPIValue).
 			SetCountLastMax(item.CountAPIValue).
 			SetCountLastTime(now).
 			Exec(ctx)

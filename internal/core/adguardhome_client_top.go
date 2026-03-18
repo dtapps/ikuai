@@ -29,6 +29,7 @@ func CalcAdGuardHomeClientTopItem(ctx context.Context, item *ent.AdGuardHomeClie
 	// 初始化
 	if item.CountLastTime.IsZero() {
 		return coreDb.AdGuardHomeClientTop.UpdateOne(item).
+			SetCount(item.CountAPIValue).
 			SetCountLastMax(item.CountAPIValue).
 			SetCountLastTime(now).
 			Exec(ctx)
