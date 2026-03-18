@@ -150,6 +150,15 @@ func main() {
 		jobOptions...,
 	)
 
+	// 计算所有指标
+	global.GvaGoCron.NewJob(
+		gocron.DurationJob(5*time.Minute),
+		gocron.NewTask(func() {
+			core.CalcJob(ctx)
+		}),
+		jobOptions...,
+	)
+
 	// 等待中断信号进行优雅关闭
 	waitForShutdown()
 }

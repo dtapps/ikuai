@@ -63,6 +63,16 @@ func (AdGuardHomeDomainTop) Fields() []ent.Field {
 			Default(0).
 			Comment("查询次数（API返回值）").
 			Annotations(entsql.WithComments(true)),
+
+		field.Int64("last_max").
+			Default(0).
+			Comment("历史最大值").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("last_time").
+			Optional().
+			Comment("上次计算时间").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

@@ -56,7 +56,6 @@ func (_u *MonitorDailyMetricsUpdate) Mutation() *MonitorDailyMetricsMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *MonitorDailyMetricsUpdate) Save(ctx context.Context) (int, error) {
-	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -82,14 +81,6 @@ func (_u *MonitorDailyMetricsUpdate) ExecX(ctx context.Context) {
 	}
 }
 
-// defaults sets the default values of the builder before save.
-func (_u *MonitorDailyMetricsUpdate) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := monitordailymetrics.UpdateDefaultUpdatedAt()
-		_u.mutation.SetUpdatedAt(v)
-	}
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *MonitorDailyMetricsUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *MonitorDailyMetricsUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -104,9 +95,6 @@ func (_u *MonitorDailyMetricsUpdate) sqlSave(ctx context.Context) (_node int, er
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(monitordailymetrics.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.IncrementalValue(); ok {
 		_spec.SetField(monitordailymetrics.FieldIncrementalValue, field.TypeInt64, value)
@@ -177,7 +165,6 @@ func (_u *MonitorDailyMetricsUpdateOne) Select(field string, fields ...string) *
 
 // Save executes the query and returns the updated MonitorDailyMetrics entity.
 func (_u *MonitorDailyMetricsUpdateOne) Save(ctx context.Context) (*MonitorDailyMetrics, error) {
-	_u.defaults()
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -200,14 +187,6 @@ func (_u *MonitorDailyMetricsUpdateOne) Exec(ctx context.Context) error {
 func (_u *MonitorDailyMetricsUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
-	}
-}
-
-// defaults sets the default values of the builder before save.
-func (_u *MonitorDailyMetricsUpdateOne) defaults() {
-	if _, ok := _u.mutation.UpdatedAt(); !ok {
-		v := monitordailymetrics.UpdateDefaultUpdatedAt()
-		_u.mutation.SetUpdatedAt(v)
 	}
 }
 
@@ -242,9 +221,6 @@ func (_u *MonitorDailyMetricsUpdateOne) sqlSave(ctx context.Context) (_node *Mon
 				ps[i](selector)
 			}
 		}
-	}
-	if value, ok := _u.mutation.UpdatedAt(); ok {
-		_spec.SetField(monitordailymetrics.FieldUpdatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.IncrementalValue(); ok {
 		_spec.SetField(monitordailymetrics.FieldIncrementalValue, field.TypeInt64, value)

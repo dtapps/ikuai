@@ -31,6 +31,10 @@ type AdGuardHomeDomainTop struct {
 	Count int64 `json:"count,omitempty"`
 	// 查询次数（API返回值）
 	CountAPIValue int64 `json:"count_api_value,omitempty"`
+	// 历史最大值
+	LastMax int64 `json:"last_max,omitempty"`
+	// 上次计算时间
+	LastTime time.Time `json:"last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AdGuardHomeDomainTopQuery when eager-loading is set.
 	Edges        AdGuardHomeDomainTopEdges `json:"edges"`
@@ -62,11 +66,11 @@ func (*AdGuardHomeDomainTop) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case adguardhomedomaintop.FieldID, adguardhomedomaintop.FieldAccountID, adguardhomedomaintop.FieldCount, adguardhomedomaintop.FieldCountAPIValue:
+		case adguardhomedomaintop.FieldID, adguardhomedomaintop.FieldAccountID, adguardhomedomaintop.FieldCount, adguardhomedomaintop.FieldCountAPIValue, adguardhomedomaintop.FieldLastMax:
 			values[i] = new(sql.NullInt64)
 		case adguardhomedomaintop.FieldDomain:
 			values[i] = new(sql.NullString)
-		case adguardhomedomaintop.FieldCreatedAt, adguardhomedomaintop.FieldUpdatedAt:
+		case adguardhomedomaintop.FieldCreatedAt, adguardhomedomaintop.FieldUpdatedAt, adguardhomedomaintop.FieldLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -124,6 +128,18 @@ func (_m *AdGuardHomeDomainTop) assignValues(columns []string, values []any) err
 				return fmt.Errorf("unexpected type %T for field count_api_value", values[i])
 			} else if value.Valid {
 				_m.CountAPIValue = value.Int64
+			}
+		case adguardhomedomaintop.FieldLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_max", values[i])
+			} else if value.Valid {
+				_m.LastMax = value.Int64
+			}
+		case adguardhomedomaintop.FieldLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_time", values[i])
+			} else if value.Valid {
+				_m.LastTime = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -183,6 +199,12 @@ func (_m *AdGuardHomeDomainTop) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("count_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CountAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastMax))
+	builder.WriteString(", ")
+	builder.WriteString("last_time=")
+	builder.WriteString(_m.LastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

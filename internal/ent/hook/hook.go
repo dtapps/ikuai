@@ -164,6 +164,18 @@ func (f MonitorLanipFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorLanipMutation", m)
 }
 
+// The MonitorMetricRawFunc type is an adapter to allow the use of ordinary
+// function as MonitorMetricRaw mutator.
+type MonitorMetricRawFunc func(context.Context, *ent.MonitorMetricRawMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorMetricRawFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorMetricRawMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorMetricRawMutation", m)
+}
+
 // The MonitorSystemConnNumFunc type is an adapter to allow the use of ordinary
 // function as MonitorSystemConnNum mutator.
 type MonitorSystemConnNumFunc func(context.Context, *ent.MonitorSystemConnNumMutation) (ent.Value, error)

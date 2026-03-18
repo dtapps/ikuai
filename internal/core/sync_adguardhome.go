@@ -7,6 +7,7 @@ import (
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/adguardhome"
 	"log/slog"
@@ -14,6 +15,7 @@ import (
 	"sort"
 	"time"
 
+	"go.dtapp.net/library/utils/gotime"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -152,6 +154,18 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 			day := stat.Date
 			currCount := stat.Count
 
+			// 写原始数据（核心）
+			err := coreDb.MonitorMetricRaw.Create().
+				SetTime(time.Now()).
+				SetMetricType(monitormetricraw.MetricTypeAdguardhomeDNSQuery).
+				SetSubType(monitormetricraw.SubTypeCount).
+				SetIdentifier(gotime.SetCurrent(day).Format()).
+				SetValue(currCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+
 			// 查询当天记录
 			first, err := account.QueryDNSQueries().
 				Where(adguardhomednsquery.DateEQ(day)).
@@ -164,36 +178,20 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 				err = global.GvaEntDb.AdGuardHomeDnsQuery.Create().
 					SetAccountID(account.ID).
 					SetDate(day).
-					SetCount(currCount).
 					SetCountAPIValue(currCount).
 					Exec(ctx)
 				if err != nil {
 					return err
 				}
 			} else {
-
-				// 计算增量
-				deltaCount := int64(0)
-				if currCount < first.CountAPIValue {
-					// 检测到重置（重启/内存回收/跨天）
-					deltaCount = currCount
-				} else {
-					// 正常增量
-					deltaCount = currCount - first.CountAPIValue
-				}
-				newCount := first.Count + deltaCount
-
 				// 更新当天记录
-				if cmp.Compare(first.Count, newCount) == 0 &&
-					cmp.Compare(first.CountAPIValue, currCount) == 0 {
-					continue
-				}
-				err = global.GvaEntDb.AdGuardHomeDnsQuery.UpdateOne(first).
-					SetCount(newCount).
-					SetCountAPIValue(currCount).
-					Exec(ctx)
-				if err != nil {
-					return err
+				if currCount != first.CountAPIValue {
+					err = global.GvaEntDb.AdGuardHomeDnsQuery.UpdateOne(first).
+						SetCountAPIValue(currCount).
+						Exec(ctx)
+					if err != nil {
+						return err
+					}
 				}
 			}
 
@@ -242,6 +240,18 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 	for _, item := range controlStats.TopClients {
 		for clientIP, currCount := range item {
 
+			// 写原始数据（核心）
+			err := coreDb.MonitorMetricRaw.Create().
+				SetTime(time.Now()).
+				SetMetricType(monitormetricraw.MetricTypeAdguardhomeClientTop).
+				SetSubType(monitormetricraw.SubTypeCount).
+				SetIdentifier(clientIP).
+				SetValue(currCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
+
 			// 查询客户端IP记录
 			first, err := account.QueryClientTops().
 				Where(adguardhomeclienttop.ClientIPEQ(clientIP)).
@@ -251,39 +261,23 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 					return err
 				}
 				// 创建客户端IP记录
-				err = global.GvaEntDb.AdGuardHomeClientTop.Create().
+				err = coreDb.AdGuardHomeClientTop.Create().
 					SetAccountID(account.ID).
 					SetClientIP(clientIP).
-					SetCount(currCount).
 					SetCountAPIValue(currCount).
 					Exec(ctx)
 				if err != nil {
 					return err
 				}
 			} else {
-
-				// 计算增量
-				deltaCount := int64(0)
-				if currCount < first.CountAPIValue {
-					// 检测到重置（重启/内存回收/跨天）
-					deltaCount = currCount
-				} else {
-					// 正常增量
-					deltaCount = currCount - first.CountAPIValue
-				}
-				newCount := first.Count + deltaCount
-
 				// 更新客户端IP记录
-				if cmp.Compare(first.Count, newCount) == 0 &&
-					cmp.Compare(first.CountAPIValue, currCount) == 0 {
-					continue
-				}
-				err = global.GvaEntDb.AdGuardHomeClientTop.UpdateOne(first).
-					SetCount(newCount).
-					SetCountAPIValue(currCount).
-					Exec(ctx)
-				if err != nil {
-					return err
+				if currCount != first.CountAPIValue {
+					err = coreDb.AdGuardHomeClientTop.UpdateOne(first).
+						SetCountAPIValue(currCount).
+						Exec(ctx)
+					if err != nil {
+						return err
+					}
 				}
 			}
 		}
@@ -292,6 +286,18 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 	// 请求域名排行
 	for _, item := range controlStats.TopQueriedDomains {
 		for domain, currCount := range item {
+
+			// 写原始数据（核心）
+			err := coreDb.MonitorMetricRaw.Create().
+				SetTime(time.Now()).
+				SetMetricType(monitormetricraw.MetricTypeAdguardhomeDomainTop).
+				SetSubType(monitormetricraw.SubTypeCount).
+				SetIdentifier(domain).
+				SetValue(currCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 
 			// 查询域名记录
 			first, err := account.QueryDomainTops().
@@ -305,36 +311,20 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 				err = global.GvaEntDb.AdGuardHomeDomainTop.Create().
 					SetAccountID(account.ID).
 					SetDomain(domain).
-					SetCount(currCount).
 					SetCountAPIValue(currCount).
 					Exec(ctx)
 				if err != nil {
 					return err
 				}
 			} else {
-
-				// 计算增量
-				deltaCount := int64(0)
-				if currCount < first.CountAPIValue {
-					// 检测到重置（重启/内存回收/跨天）
-					deltaCount = currCount
-				} else {
-					// 正常增量
-					deltaCount = currCount - first.CountAPIValue
-				}
-				newCount := first.Count + deltaCount
-
-				// 更新当天记录
-				if cmp.Compare(first.Count, newCount) == 0 &&
-					cmp.Compare(first.CountAPIValue, currCount) == 0 {
-					continue
-				}
-				err = global.GvaEntDb.AdGuardHomeDomainTop.UpdateOne(first).
-					SetCount(newCount).
-					SetCountAPIValue(currCount).
-					Exec(ctx)
-				if err != nil {
-					return err
+				// 更新域名记录
+				if currCount != first.CountAPIValue {
+					err = global.GvaEntDb.AdGuardHomeDomainTop.UpdateOne(first).
+						SetCountAPIValue(currCount).
+						Exec(ctx)
+					if err != nil {
+						return err
+					}
 				}
 			}
 		}

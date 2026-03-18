@@ -45,6 +45,9 @@ type MonitorIfaceIfaceStream func(*sql.Selector)
 // MonitorLanip is the predicate function for monitorlanip builders.
 type MonitorLanip func(*sql.Selector)
 
+// MonitorMetricRaw is the predicate function for monitormetricraw builders.
+type MonitorMetricRaw func(*sql.Selector)
+
 // MonitorSystemConnNum is the predicate function for monitorsystemconnnum builders.
 type MonitorSystemConnNum func(*sql.Selector)
 

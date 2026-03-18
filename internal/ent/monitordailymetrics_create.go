@@ -22,34 +22,6 @@ type MonitorDailyMetricsCreate struct {
 	conflict []sql.ConflictOption
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *MonitorDailyMetricsCreate) SetCreatedAt(v time.Time) *MonitorDailyMetricsCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_c *MonitorDailyMetricsCreate) SetNillableCreatedAt(v *time.Time) *MonitorDailyMetricsCreate {
-	if v != nil {
-		_c.SetCreatedAt(*v)
-	}
-	return _c
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (_c *MonitorDailyMetricsCreate) SetUpdatedAt(v time.Time) *MonitorDailyMetricsCreate {
-	_c.mutation.SetUpdatedAt(v)
-	return _c
-}
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (_c *MonitorDailyMetricsCreate) SetNillableUpdatedAt(v *time.Time) *MonitorDailyMetricsCreate {
-	if v != nil {
-		_c.SetUpdatedAt(*v)
-	}
-	return _c
-}
-
 // SetDate sets the "date" field.
 func (_c *MonitorDailyMetricsCreate) SetDate(v time.Time) *MonitorDailyMetricsCreate {
 	_c.mutation.SetDate(v)
@@ -137,14 +109,6 @@ func (_c *MonitorDailyMetricsCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *MonitorDailyMetricsCreate) defaults() {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		v := monitordailymetrics.DefaultCreatedAt()
-		_c.mutation.SetCreatedAt(v)
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		v := monitordailymetrics.DefaultUpdatedAt()
-		_c.mutation.SetUpdatedAt(v)
-	}
 	if _, ok := _c.mutation.Date(); !ok {
 		v := monitordailymetrics.DefaultDate()
 		_c.mutation.SetDate(v)
@@ -157,12 +121,6 @@ func (_c *MonitorDailyMetricsCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorDailyMetricsCreate) check() error {
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorDailyMetrics.created_at"`)}
-	}
-	if _, ok := _c.mutation.UpdatedAt(); !ok {
-		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "MonitorDailyMetrics.updated_at"`)}
-	}
 	if _, ok := _c.mutation.Date(); !ok {
 		return &ValidationError{Name: "date", err: errors.New(`ent: missing required field "MonitorDailyMetrics.date"`)}
 	}
@@ -231,14 +189,6 @@ func (_c *MonitorDailyMetricsCreate) createSpec() (*MonitorDailyMetrics, *sqlgra
 		_node.ID = id
 		_spec.ID.Value = id
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(monitordailymetrics.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
-	if value, ok := _c.mutation.UpdatedAt(); ok {
-		_spec.SetField(monitordailymetrics.FieldUpdatedAt, field.TypeTime, value)
-		_node.UpdatedAt = value
-	}
 	if value, ok := _c.mutation.Date(); ok {
 		_spec.SetField(monitordailymetrics.FieldDate, field.TypeTime, value)
 		_node.Date = value
@@ -266,7 +216,7 @@ func (_c *MonitorDailyMetricsCreate) createSpec() (*MonitorDailyMetrics, *sqlgra
 // of the `INSERT` statement. For example:
 //
 //	client.MonitorDailyMetrics.Create().
-//		SetCreatedAt(v).
+//		SetDate(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -275,7 +225,7 @@ func (_c *MonitorDailyMetricsCreate) createSpec() (*MonitorDailyMetrics, *sqlgra
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorDailyMetricsUpsert) {
-//			SetCreatedAt(v+v).
+//			SetDate(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorDailyMetricsCreate) OnConflict(opts ...sql.ConflictOption) *MonitorDailyMetricsUpsertOne {
@@ -345,12 +295,6 @@ func (u *MonitorDailyMetricsUpsertOne) UpdateNewValues() *MonitorDailyMetricsUps
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(monitordailymetrics.FieldID)
-		}
-		if _, exists := u.create.mutation.CreatedAt(); exists {
-			s.SetIgnore(monitordailymetrics.FieldCreatedAt)
-		}
-		if _, exists := u.create.mutation.UpdatedAt(); exists {
-			s.SetIgnore(monitordailymetrics.FieldUpdatedAt)
 		}
 		if _, exists := u.create.mutation.Date(); exists {
 			s.SetIgnore(monitordailymetrics.FieldDate)
@@ -551,7 +495,7 @@ func (_c *MonitorDailyMetricsCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorDailyMetricsUpsert) {
-//			SetCreatedAt(v+v).
+//			SetDate(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorDailyMetricsCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorDailyMetricsUpsertBulk {
@@ -597,12 +541,6 @@ func (u *MonitorDailyMetricsUpsertBulk) UpdateNewValues() *MonitorDailyMetricsUp
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(monitordailymetrics.FieldID)
-			}
-			if _, exists := b.mutation.CreatedAt(); exists {
-				s.SetIgnore(monitordailymetrics.FieldCreatedAt)
-			}
-			if _, exists := b.mutation.UpdatedAt(); exists {
-				s.SetIgnore(monitordailymetrics.FieldUpdatedAt)
 			}
 			if _, exists := b.mutation.Date(); exists {
 				s.SetIgnore(monitordailymetrics.FieldDate)

@@ -31,6 +31,10 @@ type SmartDnsClientTop struct {
 	QueryCount int64 `json:"query_count,omitempty"`
 	// 查询次数（API返回值）
 	QueryCountAPIValue int64 `json:"query_count_api_value,omitempty"`
+	// 历史最大值
+	LastMax int64 `json:"last_max,omitempty"`
+	// 上次计算时间
+	LastTime time.Time `json:"last_time,omitempty"`
 	// 开始时间
 	TimestampStart time.Time `json:"timestamp_start,omitempty"`
 	// 结束时间
@@ -66,11 +70,11 @@ func (*SmartDnsClientTop) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsclienttop.FieldID, smartdnsclienttop.FieldAccountID, smartdnsclienttop.FieldQueryCount, smartdnsclienttop.FieldQueryCountAPIValue:
+		case smartdnsclienttop.FieldID, smartdnsclienttop.FieldAccountID, smartdnsclienttop.FieldQueryCount, smartdnsclienttop.FieldQueryCountAPIValue, smartdnsclienttop.FieldLastMax:
 			values[i] = new(sql.NullInt64)
 		case smartdnsclienttop.FieldClientIP:
 			values[i] = new(sql.NullString)
-		case smartdnsclienttop.FieldCreatedAt, smartdnsclienttop.FieldUpdatedAt, smartdnsclienttop.FieldTimestampStart, smartdnsclienttop.FieldTimestampEnd:
+		case smartdnsclienttop.FieldCreatedAt, smartdnsclienttop.FieldUpdatedAt, smartdnsclienttop.FieldLastTime, smartdnsclienttop.FieldTimestampStart, smartdnsclienttop.FieldTimestampEnd:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -128,6 +132,18 @@ func (_m *SmartDnsClientTop) assignValues(columns []string, values []any) error 
 				return fmt.Errorf("unexpected type %T for field query_count_api_value", values[i])
 			} else if value.Valid {
 				_m.QueryCountAPIValue = value.Int64
+			}
+		case smartdnsclienttop.FieldLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_max", values[i])
+			} else if value.Valid {
+				_m.LastMax = value.Int64
+			}
+		case smartdnsclienttop.FieldLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_time", values[i])
+			} else if value.Valid {
+				_m.LastTime = value.Time
 			}
 		case smartdnsclienttop.FieldTimestampStart:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -199,6 +215,12 @@ func (_m *SmartDnsClientTop) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("query_count_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastMax))
+	builder.WriteString(", ")
+	builder.WriteString("last_time=")
+	builder.WriteString(_m.LastTime.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("timestamp_start=")
 	builder.WriteString(_m.TimestampStart.Format(time.ANSIC))

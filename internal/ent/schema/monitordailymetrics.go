@@ -1,7 +1,6 @@
 package schema
 
 import (
-	"ikuai/internal/ent/schema/schemamixin"
 	"time"
 
 	"entgo.io/ent"
@@ -28,9 +27,7 @@ func (MonitorDailyMetrics) Annotations() []schema.Annotation {
 
 // Mixin of the MonitorDailyMetrics.
 func (MonitorDailyMetrics) Mixin() []ent.Mixin {
-	return []ent.Mixin{
-		schemamixin.AtMixin{},
-	}
+	return []ent.Mixin{}
 }
 
 // Fields of the MonitorDailyMetrics.

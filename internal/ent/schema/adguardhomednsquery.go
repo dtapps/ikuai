@@ -75,6 +75,16 @@ func (AdGuardHomeDnsQuery) Fields() []ent.Field {
 			Default(0).
 			Comment("查询次数（日增长量；相比前一天的 count 变化，可为负）").
 			Annotations(entsql.WithComments(true)),
+
+		field.Int64("last_max").
+			Default(0).
+			Comment("历史最大值").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("last_time").
+			Optional().
+			Comment("上次计算时间").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 

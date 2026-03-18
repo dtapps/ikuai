@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsdnsquery"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -88,6 +89,47 @@ func (_u *SmartDnsDnsQueryUpdate) SetNillableQueryCountDailyDelta(v *int64) *Sma
 // AddQueryCountDailyDelta adds value to the "query_count_daily_delta" field.
 func (_u *SmartDnsDnsQueryUpdate) AddQueryCountDailyDelta(v int64) *SmartDnsDnsQueryUpdate {
 	_u.mutation.AddQueryCountDailyDelta(v)
+	return _u
+}
+
+// SetLastMax sets the "last_max" field.
+func (_u *SmartDnsDnsQueryUpdate) SetLastMax(v int64) *SmartDnsDnsQueryUpdate {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *SmartDnsDnsQueryUpdate) SetNillableLastMax(v *int64) *SmartDnsDnsQueryUpdate {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *SmartDnsDnsQueryUpdate) AddLastMax(v int64) *SmartDnsDnsQueryUpdate {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *SmartDnsDnsQueryUpdate) SetLastTime(v time.Time) *SmartDnsDnsQueryUpdate {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *SmartDnsDnsQueryUpdate) SetNillableLastTime(v *time.Time) *SmartDnsDnsQueryUpdate {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *SmartDnsDnsQueryUpdate) ClearLastTime() *SmartDnsDnsQueryUpdate {
+	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -179,6 +221,18 @@ func (_u *SmartDnsDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.AddedQueryCountDailyDelta(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldQueryCountDailyDelta, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(smartdnsdnsquery.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(smartdnsdnsquery.FieldLastTime, field.TypeTime)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -261,6 +315,47 @@ func (_u *SmartDnsDnsQueryUpdateOne) SetNillableQueryCountDailyDelta(v *int64) *
 // AddQueryCountDailyDelta adds value to the "query_count_daily_delta" field.
 func (_u *SmartDnsDnsQueryUpdateOne) AddQueryCountDailyDelta(v int64) *SmartDnsDnsQueryUpdateOne {
 	_u.mutation.AddQueryCountDailyDelta(v)
+	return _u
+}
+
+// SetLastMax sets the "last_max" field.
+func (_u *SmartDnsDnsQueryUpdateOne) SetLastMax(v int64) *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *SmartDnsDnsQueryUpdateOne) SetNillableLastMax(v *int64) *SmartDnsDnsQueryUpdateOne {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *SmartDnsDnsQueryUpdateOne) AddLastMax(v int64) *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *SmartDnsDnsQueryUpdateOne) SetLastTime(v time.Time) *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *SmartDnsDnsQueryUpdateOne) SetNillableLastTime(v *time.Time) *SmartDnsDnsQueryUpdateOne {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *SmartDnsDnsQueryUpdateOne) ClearLastTime() *SmartDnsDnsQueryUpdateOne {
+	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -381,6 +476,18 @@ func (_u *SmartDnsDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *SmartD
 	}
 	if value, ok := _u.mutation.AddedQueryCountDailyDelta(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldQueryCountDailyDelta, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(smartdnsdnsquery.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(smartdnsdnsquery.FieldLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SmartDnsDnsQuery{config: _u.config}

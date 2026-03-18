@@ -17,6 +17,7 @@ import (
 	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -279,6 +280,26 @@ func (q *MonitorLanipQuery) OrderIf(condition bool, o monitorlanip.OrderOption) 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
 func (q *MonitorLanipQuery) OrderIfs(condition bool, o ...monitorlanip.OrderOption) *MonitorLanipQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *MonitorMetricRawQuery) OrderIf(condition bool, o monitormetricraw.OrderOption) *MonitorMetricRawQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *MonitorMetricRawQuery) OrderIfs(condition bool, o ...monitormetricraw.OrderOption) *MonitorMetricRawQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)

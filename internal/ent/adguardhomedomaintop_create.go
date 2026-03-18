@@ -91,6 +91,34 @@ func (_c *AdGuardHomeDomainTopCreate) SetNillableCountAPIValue(v *int64) *AdGuar
 	return _c
 }
 
+// SetLastMax sets the "last_max" field.
+func (_c *AdGuardHomeDomainTopCreate) SetLastMax(v int64) *AdGuardHomeDomainTopCreate {
+	_c.mutation.SetLastMax(v)
+	return _c
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_c *AdGuardHomeDomainTopCreate) SetNillableLastMax(v *int64) *AdGuardHomeDomainTopCreate {
+	if v != nil {
+		_c.SetLastMax(*v)
+	}
+	return _c
+}
+
+// SetLastTime sets the "last_time" field.
+func (_c *AdGuardHomeDomainTopCreate) SetLastTime(v time.Time) *AdGuardHomeDomainTopCreate {
+	_c.mutation.SetLastTime(v)
+	return _c
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_c *AdGuardHomeDomainTopCreate) SetNillableLastTime(v *time.Time) *AdGuardHomeDomainTopCreate {
+	if v != nil {
+		_c.SetLastTime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AdGuardHomeDomainTopCreate) SetID(v uint64) *AdGuardHomeDomainTopCreate {
 	_c.mutation.SetID(v)
@@ -153,6 +181,10 @@ func (_c *AdGuardHomeDomainTopCreate) defaults() {
 		v := adguardhomedomaintop.DefaultCountAPIValue
 		_c.mutation.SetCountAPIValue(v)
 	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		v := adguardhomedomaintop.DefaultLastMax
+		_c.mutation.SetLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -184,6 +216,9 @@ func (_c *AdGuardHomeDomainTopCreate) check() error {
 	}
 	if _, ok := _c.mutation.CountAPIValue(); !ok {
 		return &ValidationError{Name: "count_api_value", err: errors.New(`ent: missing required field "AdGuardHomeDomainTop.count_api_value"`)}
+	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "AdGuardHomeDomainTop.last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := adguardhomedomaintop.IDValidator(v); err != nil {
@@ -245,6 +280,14 @@ func (_c *AdGuardHomeDomainTopCreate) createSpec() (*AdGuardHomeDomainTop, *sqlg
 	if value, ok := _c.mutation.CountAPIValue(); ok {
 		_spec.SetField(adguardhomedomaintop.FieldCountAPIValue, field.TypeInt64, value)
 		_node.CountAPIValue = value
+	}
+	if value, ok := _c.mutation.LastMax(); ok {
+		_spec.SetField(adguardhomedomaintop.FieldLastMax, field.TypeInt64, value)
+		_node.LastMax = value
+	}
+	if value, ok := _c.mutation.LastTime(); ok {
+		_spec.SetField(adguardhomedomaintop.FieldLastTime, field.TypeTime, value)
+		_node.LastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -351,6 +394,42 @@ func (u *AdGuardHomeDomainTopUpsert) AddCountAPIValue(v int64) *AdGuardHomeDomai
 	return u
 }
 
+// SetLastMax sets the "last_max" field.
+func (u *AdGuardHomeDomainTopUpsert) SetLastMax(v int64) *AdGuardHomeDomainTopUpsert {
+	u.Set(adguardhomedomaintop.FieldLastMax, v)
+	return u
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *AdGuardHomeDomainTopUpsert) UpdateLastMax() *AdGuardHomeDomainTopUpsert {
+	u.SetExcluded(adguardhomedomaintop.FieldLastMax)
+	return u
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *AdGuardHomeDomainTopUpsert) AddLastMax(v int64) *AdGuardHomeDomainTopUpsert {
+	u.Add(adguardhomedomaintop.FieldLastMax, v)
+	return u
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *AdGuardHomeDomainTopUpsert) SetLastTime(v time.Time) *AdGuardHomeDomainTopUpsert {
+	u.Set(adguardhomedomaintop.FieldLastTime, v)
+	return u
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *AdGuardHomeDomainTopUpsert) UpdateLastTime() *AdGuardHomeDomainTopUpsert {
+	u.SetExcluded(adguardhomedomaintop.FieldLastTime)
+	return u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *AdGuardHomeDomainTopUpsert) ClearLastTime() *AdGuardHomeDomainTopUpsert {
+	u.SetNull(adguardhomedomaintop.FieldLastTime)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -450,6 +529,48 @@ func (u *AdGuardHomeDomainTopUpsertOne) AddCountAPIValue(v int64) *AdGuardHomeDo
 func (u *AdGuardHomeDomainTopUpsertOne) UpdateCountAPIValue() *AdGuardHomeDomainTopUpsertOne {
 	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
 		s.UpdateCountAPIValue()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *AdGuardHomeDomainTopUpsertOne) SetLastMax(v int64) *AdGuardHomeDomainTopUpsertOne {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *AdGuardHomeDomainTopUpsertOne) AddLastMax(v int64) *AdGuardHomeDomainTopUpsertOne {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *AdGuardHomeDomainTopUpsertOne) UpdateLastMax() *AdGuardHomeDomainTopUpsertOne {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *AdGuardHomeDomainTopUpsertOne) SetLastTime(v time.Time) *AdGuardHomeDomainTopUpsertOne {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *AdGuardHomeDomainTopUpsertOne) UpdateLastTime() *AdGuardHomeDomainTopUpsertOne {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *AdGuardHomeDomainTopUpsertOne) ClearLastTime() *AdGuardHomeDomainTopUpsertOne {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.ClearLastTime()
 	})
 }
 
@@ -718,6 +839,48 @@ func (u *AdGuardHomeDomainTopUpsertBulk) AddCountAPIValue(v int64) *AdGuardHomeD
 func (u *AdGuardHomeDomainTopUpsertBulk) UpdateCountAPIValue() *AdGuardHomeDomainTopUpsertBulk {
 	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
 		s.UpdateCountAPIValue()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *AdGuardHomeDomainTopUpsertBulk) SetLastMax(v int64) *AdGuardHomeDomainTopUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *AdGuardHomeDomainTopUpsertBulk) AddLastMax(v int64) *AdGuardHomeDomainTopUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *AdGuardHomeDomainTopUpsertBulk) UpdateLastMax() *AdGuardHomeDomainTopUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *AdGuardHomeDomainTopUpsertBulk) SetLastTime(v time.Time) *AdGuardHomeDomainTopUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *AdGuardHomeDomainTopUpsertBulk) UpdateLastTime() *AdGuardHomeDomainTopUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *AdGuardHomeDomainTopUpsertBulk) ClearLastTime() *AdGuardHomeDomainTopUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDomainTopUpsert) {
+		s.ClearLastTime()
 	})
 }
 

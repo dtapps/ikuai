@@ -71,6 +71,47 @@ func (_u *SmartDnsDomainTopUpdate) AddQueryCountAPIValue(v int64) *SmartDnsDomai
 	return _u
 }
 
+// SetLastMax sets the "last_max" field.
+func (_u *SmartDnsDomainTopUpdate) SetLastMax(v int64) *SmartDnsDomainTopUpdate {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *SmartDnsDomainTopUpdate) SetNillableLastMax(v *int64) *SmartDnsDomainTopUpdate {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *SmartDnsDomainTopUpdate) AddLastMax(v int64) *SmartDnsDomainTopUpdate {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *SmartDnsDomainTopUpdate) SetLastTime(v time.Time) *SmartDnsDomainTopUpdate {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *SmartDnsDomainTopUpdate) SetNillableLastTime(v *time.Time) *SmartDnsDomainTopUpdate {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *SmartDnsDomainTopUpdate) ClearLastTime() *SmartDnsDomainTopUpdate {
+	_u.mutation.ClearLastTime()
+	return _u
+}
+
 // SetTimestampStart sets the "timestamp_start" field.
 func (_u *SmartDnsDomainTopUpdate) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpdate {
 	_u.mutation.SetTimestampStart(v)
@@ -181,6 +222,18 @@ func (_u *SmartDnsDomainTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(smartdnsdomaintop.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(smartdnsdomaintop.FieldLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TimestampStart(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
 	}
@@ -248,6 +301,47 @@ func (_u *SmartDnsDomainTopUpdateOne) SetNillableQueryCountAPIValue(v *int64) *S
 // AddQueryCountAPIValue adds value to the "query_count_api_value" field.
 func (_u *SmartDnsDomainTopUpdateOne) AddQueryCountAPIValue(v int64) *SmartDnsDomainTopUpdateOne {
 	_u.mutation.AddQueryCountAPIValue(v)
+	return _u
+}
+
+// SetLastMax sets the "last_max" field.
+func (_u *SmartDnsDomainTopUpdateOne) SetLastMax(v int64) *SmartDnsDomainTopUpdateOne {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *SmartDnsDomainTopUpdateOne) SetNillableLastMax(v *int64) *SmartDnsDomainTopUpdateOne {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *SmartDnsDomainTopUpdateOne) AddLastMax(v int64) *SmartDnsDomainTopUpdateOne {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *SmartDnsDomainTopUpdateOne) SetLastTime(v time.Time) *SmartDnsDomainTopUpdateOne {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *SmartDnsDomainTopUpdateOne) SetNillableLastTime(v *time.Time) *SmartDnsDomainTopUpdateOne {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *SmartDnsDomainTopUpdateOne) ClearLastTime() *SmartDnsDomainTopUpdateOne {
+	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -390,6 +484,18 @@ func (_u *SmartDnsDomainTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	}
 	if value, ok := _u.mutation.AddedQueryCountAPIValue(); ok {
 		_spec.AddField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(smartdnsdomaintop.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(smartdnsdomaintop.FieldLastTime, field.TypeTime)
 	}
 	if value, ok := _u.mutation.TimestampStart(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)

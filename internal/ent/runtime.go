@@ -16,6 +16,7 @@ import (
 	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -170,6 +171,10 @@ func init() {
 	adguardhomeclienttopDescCountAPIValue := adguardhomeclienttopFields[4].Descriptor()
 	// adguardhomeclienttop.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
 	adguardhomeclienttop.DefaultCountAPIValue = adguardhomeclienttopDescCountAPIValue.Default.(int64)
+	// adguardhomeclienttopDescLastMax is the schema descriptor for last_max field.
+	adguardhomeclienttopDescLastMax := adguardhomeclienttopFields[5].Descriptor()
+	// adguardhomeclienttop.DefaultLastMax holds the default value on creation for the last_max field.
+	adguardhomeclienttop.DefaultLastMax = adguardhomeclienttopDescLastMax.Default.(int64)
 	// adguardhomeclienttopDescID is the schema descriptor for id field.
 	adguardhomeclienttopDescID := adguardhomeclienttopFields[0].Descriptor()
 	// adguardhomeclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -209,6 +214,10 @@ func init() {
 	adguardhomednsqueryDescCountDailyDelta := adguardhomednsqueryFields[5].Descriptor()
 	// adguardhomednsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
 	adguardhomednsquery.DefaultCountDailyDelta = adguardhomednsqueryDescCountDailyDelta.Default.(int64)
+	// adguardhomednsqueryDescLastMax is the schema descriptor for last_max field.
+	adguardhomednsqueryDescLastMax := adguardhomednsqueryFields[6].Descriptor()
+	// adguardhomednsquery.DefaultLastMax holds the default value on creation for the last_max field.
+	adguardhomednsquery.DefaultLastMax = adguardhomednsqueryDescLastMax.Default.(int64)
 	// adguardhomednsqueryDescID is the schema descriptor for id field.
 	adguardhomednsqueryDescID := adguardhomednsqueryFields[0].Descriptor()
 	// adguardhomednsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -244,6 +253,10 @@ func init() {
 	adguardhomedomaintopDescCountAPIValue := adguardhomedomaintopFields[4].Descriptor()
 	// adguardhomedomaintop.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
 	adguardhomedomaintop.DefaultCountAPIValue = adguardhomedomaintopDescCountAPIValue.Default.(int64)
+	// adguardhomedomaintopDescLastMax is the schema descriptor for last_max field.
+	adguardhomedomaintopDescLastMax := adguardhomedomaintopFields[5].Descriptor()
+	// adguardhomedomaintop.DefaultLastMax holds the default value on creation for the last_max field.
+	adguardhomedomaintop.DefaultLastMax = adguardhomedomaintopDescLastMax.Default.(int64)
 	// adguardhomedomaintopDescID is the schema descriptor for id field.
 	adguardhomedomaintopDescID := adguardhomedomaintopFields[0].Descriptor()
 	// adguardhomedomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -487,21 +500,8 @@ func init() {
 	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
 	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorappflowproto3list.IDValidator = monitorappflowproto3listDescID.Validators[0].(func(uint64) error)
-	monitordailymetricsMixin := schema.MonitorDailyMetrics{}.Mixin()
-	monitordailymetricsMixinFields0 := monitordailymetricsMixin[0].Fields()
-	_ = monitordailymetricsMixinFields0
 	monitordailymetricsFields := schema.MonitorDailyMetrics{}.Fields()
 	_ = monitordailymetricsFields
-	// monitordailymetricsDescCreatedAt is the schema descriptor for created_at field.
-	monitordailymetricsDescCreatedAt := monitordailymetricsMixinFields0[0].Descriptor()
-	// monitordailymetrics.DefaultCreatedAt holds the default value on creation for the created_at field.
-	monitordailymetrics.DefaultCreatedAt = monitordailymetricsDescCreatedAt.Default.(func() time.Time)
-	// monitordailymetricsDescUpdatedAt is the schema descriptor for updated_at field.
-	monitordailymetricsDescUpdatedAt := monitordailymetricsMixinFields0[1].Descriptor()
-	// monitordailymetrics.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	monitordailymetrics.DefaultUpdatedAt = monitordailymetricsDescUpdatedAt.Default.(func() time.Time)
-	// monitordailymetrics.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	monitordailymetrics.UpdateDefaultUpdatedAt = monitordailymetricsDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// monitordailymetricsDescDate is the schema descriptor for date field.
 	monitordailymetricsDescDate := monitordailymetricsFields[1].Descriptor()
 	// monitordailymetrics.DefaultDate holds the default value on creation for the date field.
@@ -612,6 +612,24 @@ func init() {
 	monitorlanipDescID := monitorlanipFields[0].Descriptor()
 	// monitorlanip.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorlanip.IDValidator = monitorlanipDescID.Validators[0].(func(uint64) error)
+	monitormetricrawFields := schema.MonitorMetricRaw{}.Fields()
+	_ = monitormetricrawFields
+	// monitormetricrawDescTime is the schema descriptor for time field.
+	monitormetricrawDescTime := monitormetricrawFields[1].Descriptor()
+	// monitormetricraw.DefaultTime holds the default value on creation for the time field.
+	monitormetricraw.DefaultTime = monitormetricrawDescTime.Default.(func() time.Time)
+	// monitormetricrawDescIdentifier is the schema descriptor for identifier field.
+	monitormetricrawDescIdentifier := monitormetricrawFields[4].Descriptor()
+	// monitormetricraw.IdentifierValidator is a validator for the "identifier" field. It is called by the builders before save.
+	monitormetricraw.IdentifierValidator = monitormetricrawDescIdentifier.Validators[0].(func(string) error)
+	// monitormetricrawDescValue is the schema descriptor for value field.
+	monitormetricrawDescValue := monitormetricrawFields[5].Descriptor()
+	// monitormetricraw.DefaultValue holds the default value on creation for the value field.
+	monitormetricraw.DefaultValue = monitormetricrawDescValue.Default.(int64)
+	// monitormetricrawDescID is the schema descriptor for id field.
+	monitormetricrawDescID := monitormetricrawFields[0].Descriptor()
+	// monitormetricraw.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitormetricraw.IDValidator = monitormetricrawDescID.Validators[0].(func(uint64) error)
 	monitorsystemconnnumMixin := schema.MonitorSystemConnNum{}.Mixin()
 	monitorsystemconnnumMixinFields0 := monitorsystemconnnumMixin[0].Fields()
 	_ = monitorsystemconnnumMixinFields0
@@ -818,6 +836,10 @@ func init() {
 	smartdnsclienttopDescQueryCountAPIValue := smartdnsclienttopFields[4].Descriptor()
 	// smartdnsclienttop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
 	smartdnsclienttop.DefaultQueryCountAPIValue = smartdnsclienttopDescQueryCountAPIValue.Default.(int64)
+	// smartdnsclienttopDescLastMax is the schema descriptor for last_max field.
+	smartdnsclienttopDescLastMax := smartdnsclienttopFields[5].Descriptor()
+	// smartdnsclienttop.DefaultLastMax holds the default value on creation for the last_max field.
+	smartdnsclienttop.DefaultLastMax = smartdnsclienttopDescLastMax.Default.(int64)
 	// smartdnsclienttopDescID is the schema descriptor for id field.
 	smartdnsclienttopDescID := smartdnsclienttopFields[0].Descriptor()
 	// smartdnsclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -857,6 +879,10 @@ func init() {
 	smartdnsdnsqueryDescQueryCountDailyDelta := smartdnsdnsqueryFields[5].Descriptor()
 	// smartdnsdnsquery.DefaultQueryCountDailyDelta holds the default value on creation for the query_count_daily_delta field.
 	smartdnsdnsquery.DefaultQueryCountDailyDelta = smartdnsdnsqueryDescQueryCountDailyDelta.Default.(int64)
+	// smartdnsdnsqueryDescLastMax is the schema descriptor for last_max field.
+	smartdnsdnsqueryDescLastMax := smartdnsdnsqueryFields[6].Descriptor()
+	// smartdnsdnsquery.DefaultLastMax holds the default value on creation for the last_max field.
+	smartdnsdnsquery.DefaultLastMax = smartdnsdnsqueryDescLastMax.Default.(int64)
 	// smartdnsdnsqueryDescID is the schema descriptor for id field.
 	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
 	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -892,6 +918,10 @@ func init() {
 	smartdnsdomaintopDescQueryCountAPIValue := smartdnsdomaintopFields[4].Descriptor()
 	// smartdnsdomaintop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
 	smartdnsdomaintop.DefaultQueryCountAPIValue = smartdnsdomaintopDescQueryCountAPIValue.Default.(int64)
+	// smartdnsdomaintopDescLastMax is the schema descriptor for last_max field.
+	smartdnsdomaintopDescLastMax := smartdnsdomaintopFields[5].Descriptor()
+	// smartdnsdomaintop.DefaultLastMax holds the default value on creation for the last_max field.
+	smartdnsdomaintop.DefaultLastMax = smartdnsdomaintopDescLastMax.Default.(int64)
 	// smartdnsdomaintopDescID is the schema descriptor for id field.
 	smartdnsdomaintopDescID := smartdnsdomaintopFields[0].Descriptor()
 	// smartdnsdomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.

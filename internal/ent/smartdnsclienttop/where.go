@@ -85,6 +85,16 @@ func QueryCountAPIValue(v int64) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldQueryCountAPIValue, v))
 }
 
+// LastMax applies equality check predicate on the "last_max" field. It's identical to LastMaxEQ.
+func LastMax(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldLastMax, v))
+}
+
+// LastTime applies equality check predicate on the "last_time" field. It's identical to LastTimeEQ.
+func LastTime(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldLastTime, v))
+}
+
 // TimestampStart applies equality check predicate on the "timestamp_start" field. It's identical to TimestampStartEQ.
 func TimestampStart(v time.Time) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldTimestampStart, v))
@@ -338,6 +348,96 @@ func QueryCountAPIValueLT(v int64) predicate.SmartDnsClientTop {
 // QueryCountAPIValueLTE applies the LTE predicate on the "query_count_api_value" field.
 func QueryCountAPIValueLTE(v int64) predicate.SmartDnsClientTop {
 	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldQueryCountAPIValue, v))
+}
+
+// LastMaxEQ applies the EQ predicate on the "last_max" field.
+func LastMaxEQ(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldLastMax, v))
+}
+
+// LastMaxNEQ applies the NEQ predicate on the "last_max" field.
+func LastMaxNEQ(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldNEQ(FieldLastMax, v))
+}
+
+// LastMaxIn applies the In predicate on the "last_max" field.
+func LastMaxIn(vs ...int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldIn(FieldLastMax, vs...))
+}
+
+// LastMaxNotIn applies the NotIn predicate on the "last_max" field.
+func LastMaxNotIn(vs ...int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldNotIn(FieldLastMax, vs...))
+}
+
+// LastMaxGT applies the GT predicate on the "last_max" field.
+func LastMaxGT(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldGT(FieldLastMax, v))
+}
+
+// LastMaxGTE applies the GTE predicate on the "last_max" field.
+func LastMaxGTE(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldGTE(FieldLastMax, v))
+}
+
+// LastMaxLT applies the LT predicate on the "last_max" field.
+func LastMaxLT(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldLT(FieldLastMax, v))
+}
+
+// LastMaxLTE applies the LTE predicate on the "last_max" field.
+func LastMaxLTE(v int64) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldLastMax, v))
+}
+
+// LastTimeEQ applies the EQ predicate on the "last_time" field.
+func LastTimeEQ(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldEQ(FieldLastTime, v))
+}
+
+// LastTimeNEQ applies the NEQ predicate on the "last_time" field.
+func LastTimeNEQ(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldNEQ(FieldLastTime, v))
+}
+
+// LastTimeIn applies the In predicate on the "last_time" field.
+func LastTimeIn(vs ...time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldIn(FieldLastTime, vs...))
+}
+
+// LastTimeNotIn applies the NotIn predicate on the "last_time" field.
+func LastTimeNotIn(vs ...time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldNotIn(FieldLastTime, vs...))
+}
+
+// LastTimeGT applies the GT predicate on the "last_time" field.
+func LastTimeGT(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldGT(FieldLastTime, v))
+}
+
+// LastTimeGTE applies the GTE predicate on the "last_time" field.
+func LastTimeGTE(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldGTE(FieldLastTime, v))
+}
+
+// LastTimeLT applies the LT predicate on the "last_time" field.
+func LastTimeLT(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldLT(FieldLastTime, v))
+}
+
+// LastTimeLTE applies the LTE predicate on the "last_time" field.
+func LastTimeLTE(v time.Time) predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldLTE(FieldLastTime, v))
+}
+
+// LastTimeIsNil applies the IsNil predicate on the "last_time" field.
+func LastTimeIsNil() predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldIsNull(FieldLastTime))
+}
+
+// LastTimeNotNil applies the NotNil predicate on the "last_time" field.
+func LastTimeNotNil() predicate.SmartDnsClientTop {
+	return predicate.SmartDnsClientTop(sql.FieldNotNull(FieldLastTime))
 }
 
 // TimestampStartEQ applies the EQ predicate on the "timestamp_start" field.

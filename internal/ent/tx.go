@@ -40,6 +40,8 @@ type Tx struct {
 	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
 	// MonitorLanip is the client for interacting with the MonitorLanip builders.
 	MonitorLanip *MonitorLanipClient
+	// MonitorMetricRaw is the client for interacting with the MonitorMetricRaw builders.
+	MonitorMetricRaw *MonitorMetricRawClient
 	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
@@ -198,6 +200,7 @@ func (tx *Tx) init() {
 	tx.MonitorDailyMetrics = NewMonitorDailyMetricsClient(tx.config)
 	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
 	tx.MonitorLanip = NewMonitorLanipClient(tx.config)
+	tx.MonitorMetricRaw = NewMonitorMetricRawClient(tx.config)
 	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
 	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
 	tx.MonitorSystemRateStat = NewMonitorSystemRateStatClient(tx.config)

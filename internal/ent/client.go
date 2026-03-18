@@ -24,6 +24,7 @@ import (
 	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -71,6 +72,8 @@ type Client struct {
 	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
 	// MonitorLanip is the client for interacting with the MonitorLanip builders.
 	MonitorLanip *MonitorLanipClient
+	// MonitorMetricRaw is the client for interacting with the MonitorMetricRaw builders.
+	MonitorMetricRaw *MonitorMetricRawClient
 	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
 	MonitorSystemConnNum *MonitorSystemConnNumClient
 	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
@@ -109,6 +112,7 @@ func (c *Client) init() {
 	c.MonitorDailyMetrics = NewMonitorDailyMetricsClient(c.config)
 	c.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(c.config)
 	c.MonitorLanip = NewMonitorLanipClient(c.config)
+	c.MonitorMetricRaw = NewMonitorMetricRawClient(c.config)
 	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
 	c.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(c.config)
 	c.MonitorSystemRateStat = NewMonitorSystemRateStatClient(c.config)
@@ -221,6 +225,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MonitorDailyMetrics:      NewMonitorDailyMetricsClient(cfg),
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
 		MonitorLanip:             NewMonitorLanipClient(cfg),
+		MonitorMetricRaw:         NewMonitorMetricRawClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
 		MonitorSystemRateStat:    NewMonitorSystemRateStatClient(cfg),
@@ -260,6 +265,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MonitorDailyMetrics:      NewMonitorDailyMetricsClient(cfg),
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
 		MonitorLanip:             NewMonitorLanipClient(cfg),
+		MonitorMetricRaw:         NewMonitorMetricRawClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
 		MonitorSystemOnTerminal:  NewMonitorSystemOnTerminalClient(cfg),
 		MonitorSystemRateStat:    NewMonitorSystemRateStatClient(cfg),
@@ -299,9 +305,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
 		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
 		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorDailyMetrics,
-		c.MonitorIfaceIfaceStream, c.MonitorLanip, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
-		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.MonitorIfaceIfaceStream, c.MonitorLanip, c.MonitorMetricRaw,
+		c.MonitorSystemConnNum, c.MonitorSystemOnTerminal, c.MonitorSystemRateStat,
+		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
+		c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -314,9 +321,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
 		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
 		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorDailyMetrics,
-		c.MonitorIfaceIfaceStream, c.MonitorLanip, c.MonitorSystemConnNum,
-		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
-		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.MonitorIfaceIfaceStream, c.MonitorLanip, c.MonitorMetricRaw,
+		c.MonitorSystemConnNum, c.MonitorSystemOnTerminal, c.MonitorSystemRateStat,
+		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
+		c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -351,6 +359,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.MonitorIfaceIfaceStream.mutate(ctx, m)
 	case *MonitorLanipMutation:
 		return c.MonitorLanip.mutate(ctx, m)
+	case *MonitorMetricRawMutation:
+		return c.MonitorMetricRaw.mutate(ctx, m)
 	case *MonitorSystemConnNumMutation:
 		return c.MonitorSystemConnNum.mutate(ctx, m)
 	case *MonitorSystemOnTerminalMutation:
@@ -2467,6 +2477,139 @@ func (c *MonitorLanipClient) mutate(ctx context.Context, m *MonitorLanipMutation
 	}
 }
 
+// MonitorMetricRawClient is a client for the MonitorMetricRaw schema.
+type MonitorMetricRawClient struct {
+	config
+}
+
+// NewMonitorMetricRawClient returns a client for the MonitorMetricRaw from the given config.
+func NewMonitorMetricRawClient(c config) *MonitorMetricRawClient {
+	return &MonitorMetricRawClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitormetricraw.Hooks(f(g(h())))`.
+func (c *MonitorMetricRawClient) Use(hooks ...Hook) {
+	c.hooks.MonitorMetricRaw = append(c.hooks.MonitorMetricRaw, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitormetricraw.Intercept(f(g(h())))`.
+func (c *MonitorMetricRawClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorMetricRaw = append(c.inters.MonitorMetricRaw, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorMetricRaw entity.
+func (c *MonitorMetricRawClient) Create() *MonitorMetricRawCreate {
+	mutation := newMonitorMetricRawMutation(c.config, OpCreate)
+	return &MonitorMetricRawCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorMetricRaw entities.
+func (c *MonitorMetricRawClient) CreateBulk(builders ...*MonitorMetricRawCreate) *MonitorMetricRawCreateBulk {
+	return &MonitorMetricRawCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorMetricRawClient) MapCreateBulk(slice any, setFunc func(*MonitorMetricRawCreate, int)) *MonitorMetricRawCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorMetricRawCreateBulk{err: fmt.Errorf("calling to MonitorMetricRawClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorMetricRawCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorMetricRawCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorMetricRaw.
+func (c *MonitorMetricRawClient) Update() *MonitorMetricRawUpdate {
+	mutation := newMonitorMetricRawMutation(c.config, OpUpdate)
+	return &MonitorMetricRawUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorMetricRawClient) UpdateOne(_m *MonitorMetricRaw) *MonitorMetricRawUpdateOne {
+	mutation := newMonitorMetricRawMutation(c.config, OpUpdateOne, withMonitorMetricRaw(_m))
+	return &MonitorMetricRawUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorMetricRawClient) UpdateOneID(id uint64) *MonitorMetricRawUpdateOne {
+	mutation := newMonitorMetricRawMutation(c.config, OpUpdateOne, withMonitorMetricRawID(id))
+	return &MonitorMetricRawUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorMetricRaw.
+func (c *MonitorMetricRawClient) Delete() *MonitorMetricRawDelete {
+	mutation := newMonitorMetricRawMutation(c.config, OpDelete)
+	return &MonitorMetricRawDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorMetricRawClient) DeleteOne(_m *MonitorMetricRaw) *MonitorMetricRawDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorMetricRawClient) DeleteOneID(id uint64) *MonitorMetricRawDeleteOne {
+	builder := c.Delete().Where(monitormetricraw.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorMetricRawDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorMetricRaw.
+func (c *MonitorMetricRawClient) Query() *MonitorMetricRawQuery {
+	return &MonitorMetricRawQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorMetricRaw},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorMetricRaw entity by its id.
+func (c *MonitorMetricRawClient) Get(ctx context.Context, id uint64) (*MonitorMetricRaw, error) {
+	return c.Query().Where(monitormetricraw.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorMetricRawClient) GetX(ctx context.Context, id uint64) *MonitorMetricRaw {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorMetricRawClient) Hooks() []Hook {
+	return c.hooks.MonitorMetricRaw
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorMetricRawClient) Interceptors() []Interceptor {
+	return c.inters.MonitorMetricRaw
+}
+
+func (c *MonitorMetricRawClient) mutate(ctx context.Context, m *MonitorMetricRawMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorMetricRawCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorMetricRawUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorMetricRawUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorMetricRawDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorMetricRaw mutation op: %q", m.Op())
+	}
+}
+
 // MonitorSystemConnNumClient is a client for the MonitorSystemConnNum schema.
 type MonitorSystemConnNumClient struct {
 	config
@@ -3548,7 +3691,7 @@ type (
 		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
 		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
 		Ipv6Stream, MonitorAppFlowProto3List, MonitorDailyMetrics,
-		MonitorIfaceIfaceStream, MonitorLanip, MonitorSystemConnNum,
+		MonitorIfaceIfaceStream, MonitorLanip, MonitorMetricRaw, MonitorSystemConnNum,
 		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
 		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Hook
 	}
@@ -3556,7 +3699,7 @@ type (
 		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
 		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
 		Ipv6Stream, MonitorAppFlowProto3List, MonitorDailyMetrics,
-		MonitorIfaceIfaceStream, MonitorLanip, MonitorSystemConnNum,
+		MonitorIfaceIfaceStream, MonitorLanip, MonitorMetricRaw, MonitorSystemConnNum,
 		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
 		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Interceptor
 	}

@@ -264,12 +264,12 @@ func (_q *MonitorDailyMetricsQuery) Clone() *MonitorDailyMetricsQuery {
 // Example:
 //
 //	var v []struct {
-//		CreatedAt time.Time `json:"created_at,omitempty"`
+//		Date time.Time `json:"date,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.MonitorDailyMetrics.Query().
-//		GroupBy(monitordailymetrics.FieldCreatedAt).
+//		GroupBy(monitordailymetrics.FieldDate).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *MonitorDailyMetricsQuery) GroupBy(field string, fields ...string) *MonitorDailyMetricsGroupBy {
@@ -287,11 +287,11 @@ func (_q *MonitorDailyMetricsQuery) GroupBy(field string, fields ...string) *Mon
 // Example:
 //
 //	var v []struct {
-//		CreatedAt time.Time `json:"created_at,omitempty"`
+//		Date time.Time `json:"date,omitempty"`
 //	}
 //
 //	client.MonitorDailyMetrics.Query().
-//		Select(monitordailymetrics.FieldCreatedAt).
+//		Select(monitordailymetrics.FieldDate).
 //		Scan(ctx, &v)
 func (_q *MonitorDailyMetricsQuery) Select(fields ...string) *MonitorDailyMetricsSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -19,6 +19,7 @@ import (
 	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/monitorsystemratestat"
@@ -105,6 +106,7 @@ func checkColumn(t, c string) error {
 			monitordailymetrics.Table:      monitordailymetrics.ValidColumn,
 			monitorifaceifacestream.Table:  monitorifaceifacestream.ValidColumn,
 			monitorlanip.Table:             monitorlanip.ValidColumn,
+			monitormetricraw.Table:         monitormetricraw.ValidColumn,
 			monitorsystemconnnum.Table:     monitorsystemconnnum.ValidColumn,
 			monitorsystemonterminal.Table:  monitorsystemonterminal.ValidColumn,
 			monitorsystemratestat.Table:    monitorsystemratestat.ValidColumn,

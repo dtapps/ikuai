@@ -113,6 +113,34 @@ func (_c *AdGuardHomeDnsQueryCreate) SetNillableCountDailyDelta(v *int64) *AdGua
 	return _c
 }
 
+// SetLastMax sets the "last_max" field.
+func (_c *AdGuardHomeDnsQueryCreate) SetLastMax(v int64) *AdGuardHomeDnsQueryCreate {
+	_c.mutation.SetLastMax(v)
+	return _c
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_c *AdGuardHomeDnsQueryCreate) SetNillableLastMax(v *int64) *AdGuardHomeDnsQueryCreate {
+	if v != nil {
+		_c.SetLastMax(*v)
+	}
+	return _c
+}
+
+// SetLastTime sets the "last_time" field.
+func (_c *AdGuardHomeDnsQueryCreate) SetLastTime(v time.Time) *AdGuardHomeDnsQueryCreate {
+	_c.mutation.SetLastTime(v)
+	return _c
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_c *AdGuardHomeDnsQueryCreate) SetNillableLastTime(v *time.Time) *AdGuardHomeDnsQueryCreate {
+	if v != nil {
+		_c.SetLastTime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AdGuardHomeDnsQueryCreate) SetID(v uint64) *AdGuardHomeDnsQueryCreate {
 	_c.mutation.SetID(v)
@@ -183,6 +211,10 @@ func (_c *AdGuardHomeDnsQueryCreate) defaults() {
 		v := adguardhomednsquery.DefaultCountDailyDelta
 		_c.mutation.SetCountDailyDelta(v)
 	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		v := adguardhomednsquery.DefaultLastMax
+		_c.mutation.SetLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -212,6 +244,9 @@ func (_c *AdGuardHomeDnsQueryCreate) check() error {
 	}
 	if _, ok := _c.mutation.CountDailyDelta(); !ok {
 		return &ValidationError{Name: "count_daily_delta", err: errors.New(`ent: missing required field "AdGuardHomeDnsQuery.count_daily_delta"`)}
+	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "AdGuardHomeDnsQuery.last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := adguardhomednsquery.IDValidator(v); err != nil {
@@ -277,6 +312,14 @@ func (_c *AdGuardHomeDnsQueryCreate) createSpec() (*AdGuardHomeDnsQuery, *sqlgra
 	if value, ok := _c.mutation.CountDailyDelta(); ok {
 		_spec.SetField(adguardhomednsquery.FieldCountDailyDelta, field.TypeInt64, value)
 		_node.CountDailyDelta = value
+	}
+	if value, ok := _c.mutation.LastMax(); ok {
+		_spec.SetField(adguardhomednsquery.FieldLastMax, field.TypeInt64, value)
+		_node.LastMax = value
+	}
+	if value, ok := _c.mutation.LastTime(); ok {
+		_spec.SetField(adguardhomednsquery.FieldLastTime, field.TypeTime, value)
+		_node.LastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -401,6 +444,42 @@ func (u *AdGuardHomeDnsQueryUpsert) AddCountDailyDelta(v int64) *AdGuardHomeDnsQ
 	return u
 }
 
+// SetLastMax sets the "last_max" field.
+func (u *AdGuardHomeDnsQueryUpsert) SetLastMax(v int64) *AdGuardHomeDnsQueryUpsert {
+	u.Set(adguardhomednsquery.FieldLastMax, v)
+	return u
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *AdGuardHomeDnsQueryUpsert) UpdateLastMax() *AdGuardHomeDnsQueryUpsert {
+	u.SetExcluded(adguardhomednsquery.FieldLastMax)
+	return u
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *AdGuardHomeDnsQueryUpsert) AddLastMax(v int64) *AdGuardHomeDnsQueryUpsert {
+	u.Add(adguardhomednsquery.FieldLastMax, v)
+	return u
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *AdGuardHomeDnsQueryUpsert) SetLastTime(v time.Time) *AdGuardHomeDnsQueryUpsert {
+	u.Set(adguardhomednsquery.FieldLastTime, v)
+	return u
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *AdGuardHomeDnsQueryUpsert) UpdateLastTime() *AdGuardHomeDnsQueryUpsert {
+	u.SetExcluded(adguardhomednsquery.FieldLastTime)
+	return u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *AdGuardHomeDnsQueryUpsert) ClearLastTime() *AdGuardHomeDnsQueryUpsert {
+	u.SetNull(adguardhomednsquery.FieldLastTime)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -521,6 +600,48 @@ func (u *AdGuardHomeDnsQueryUpsertOne) AddCountDailyDelta(v int64) *AdGuardHomeD
 func (u *AdGuardHomeDnsQueryUpsertOne) UpdateCountDailyDelta() *AdGuardHomeDnsQueryUpsertOne {
 	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
 		s.UpdateCountDailyDelta()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *AdGuardHomeDnsQueryUpsertOne) SetLastMax(v int64) *AdGuardHomeDnsQueryUpsertOne {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *AdGuardHomeDnsQueryUpsertOne) AddLastMax(v int64) *AdGuardHomeDnsQueryUpsertOne {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *AdGuardHomeDnsQueryUpsertOne) UpdateLastMax() *AdGuardHomeDnsQueryUpsertOne {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *AdGuardHomeDnsQueryUpsertOne) SetLastTime(v time.Time) *AdGuardHomeDnsQueryUpsertOne {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *AdGuardHomeDnsQueryUpsertOne) UpdateLastTime() *AdGuardHomeDnsQueryUpsertOne {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *AdGuardHomeDnsQueryUpsertOne) ClearLastTime() *AdGuardHomeDnsQueryUpsertOne {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.ClearLastTime()
 	})
 }
 
@@ -810,6 +931,48 @@ func (u *AdGuardHomeDnsQueryUpsertBulk) AddCountDailyDelta(v int64) *AdGuardHome
 func (u *AdGuardHomeDnsQueryUpsertBulk) UpdateCountDailyDelta() *AdGuardHomeDnsQueryUpsertBulk {
 	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
 		s.UpdateCountDailyDelta()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *AdGuardHomeDnsQueryUpsertBulk) SetLastMax(v int64) *AdGuardHomeDnsQueryUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *AdGuardHomeDnsQueryUpsertBulk) AddLastMax(v int64) *AdGuardHomeDnsQueryUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *AdGuardHomeDnsQueryUpsertBulk) UpdateLastMax() *AdGuardHomeDnsQueryUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *AdGuardHomeDnsQueryUpsertBulk) SetLastTime(v time.Time) *AdGuardHomeDnsQueryUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *AdGuardHomeDnsQueryUpsertBulk) UpdateLastTime() *AdGuardHomeDnsQueryUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *AdGuardHomeDnsQueryUpsertBulk) ClearLastTime() *AdGuardHomeDnsQueryUpsertBulk {
+	return u.Update(func(s *AdGuardHomeDnsQueryUpsert) {
+		s.ClearLastTime()
 	})
 }
 

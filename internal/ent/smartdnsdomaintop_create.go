@@ -91,6 +91,34 @@ func (_c *SmartDnsDomainTopCreate) SetNillableQueryCountAPIValue(v *int64) *Smar
 	return _c
 }
 
+// SetLastMax sets the "last_max" field.
+func (_c *SmartDnsDomainTopCreate) SetLastMax(v int64) *SmartDnsDomainTopCreate {
+	_c.mutation.SetLastMax(v)
+	return _c
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_c *SmartDnsDomainTopCreate) SetNillableLastMax(v *int64) *SmartDnsDomainTopCreate {
+	if v != nil {
+		_c.SetLastMax(*v)
+	}
+	return _c
+}
+
+// SetLastTime sets the "last_time" field.
+func (_c *SmartDnsDomainTopCreate) SetLastTime(v time.Time) *SmartDnsDomainTopCreate {
+	_c.mutation.SetLastTime(v)
+	return _c
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_c *SmartDnsDomainTopCreate) SetNillableLastTime(v *time.Time) *SmartDnsDomainTopCreate {
+	if v != nil {
+		_c.SetLastTime(*v)
+	}
+	return _c
+}
+
 // SetTimestampStart sets the "timestamp_start" field.
 func (_c *SmartDnsDomainTopCreate) SetTimestampStart(v time.Time) *SmartDnsDomainTopCreate {
 	_c.mutation.SetTimestampStart(v)
@@ -165,6 +193,10 @@ func (_c *SmartDnsDomainTopCreate) defaults() {
 		v := smartdnsdomaintop.DefaultQueryCountAPIValue
 		_c.mutation.SetQueryCountAPIValue(v)
 	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		v := smartdnsdomaintop.DefaultLastMax
+		_c.mutation.SetLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -196,6 +228,9 @@ func (_c *SmartDnsDomainTopCreate) check() error {
 	}
 	if _, ok := _c.mutation.QueryCountAPIValue(); !ok {
 		return &ValidationError{Name: "query_count_api_value", err: errors.New(`ent: missing required field "SmartDnsDomainTop.query_count_api_value"`)}
+	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "SmartDnsDomainTop.last_max"`)}
 	}
 	if _, ok := _c.mutation.TimestampStart(); !ok {
 		return &ValidationError{Name: "timestamp_start", err: errors.New(`ent: missing required field "SmartDnsDomainTop.timestamp_start"`)}
@@ -263,6 +298,14 @@ func (_c *SmartDnsDomainTopCreate) createSpec() (*SmartDnsDomainTop, *sqlgraph.C
 	if value, ok := _c.mutation.QueryCountAPIValue(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldQueryCountAPIValue, field.TypeInt64, value)
 		_node.QueryCountAPIValue = value
+	}
+	if value, ok := _c.mutation.LastMax(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastMax, field.TypeInt64, value)
+		_node.LastMax = value
+	}
+	if value, ok := _c.mutation.LastTime(); ok {
+		_spec.SetField(smartdnsdomaintop.FieldLastTime, field.TypeTime, value)
+		_node.LastTime = value
 	}
 	if value, ok := _c.mutation.TimestampStart(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
@@ -374,6 +417,42 @@ func (u *SmartDnsDomainTopUpsert) UpdateQueryCountAPIValue() *SmartDnsDomainTopU
 // AddQueryCountAPIValue adds v to the "query_count_api_value" field.
 func (u *SmartDnsDomainTopUpsert) AddQueryCountAPIValue(v int64) *SmartDnsDomainTopUpsert {
 	u.Add(smartdnsdomaintop.FieldQueryCountAPIValue, v)
+	return u
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *SmartDnsDomainTopUpsert) SetLastMax(v int64) *SmartDnsDomainTopUpsert {
+	u.Set(smartdnsdomaintop.FieldLastMax, v)
+	return u
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsert) UpdateLastMax() *SmartDnsDomainTopUpsert {
+	u.SetExcluded(smartdnsdomaintop.FieldLastMax)
+	return u
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *SmartDnsDomainTopUpsert) AddLastMax(v int64) *SmartDnsDomainTopUpsert {
+	u.Add(smartdnsdomaintop.FieldLastMax, v)
+	return u
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *SmartDnsDomainTopUpsert) SetLastTime(v time.Time) *SmartDnsDomainTopUpsert {
+	u.Set(smartdnsdomaintop.FieldLastTime, v)
+	return u
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsert) UpdateLastTime() *SmartDnsDomainTopUpsert {
+	u.SetExcluded(smartdnsdomaintop.FieldLastTime)
+	return u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *SmartDnsDomainTopUpsert) ClearLastTime() *SmartDnsDomainTopUpsert {
+	u.SetNull(smartdnsdomaintop.FieldLastTime)
 	return u
 }
 
@@ -500,6 +579,48 @@ func (u *SmartDnsDomainTopUpsertOne) AddQueryCountAPIValue(v int64) *SmartDnsDom
 func (u *SmartDnsDomainTopUpsertOne) UpdateQueryCountAPIValue() *SmartDnsDomainTopUpsertOne {
 	return u.Update(func(s *SmartDnsDomainTopUpsert) {
 		s.UpdateQueryCountAPIValue()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *SmartDnsDomainTopUpsertOne) SetLastMax(v int64) *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *SmartDnsDomainTopUpsertOne) AddLastMax(v int64) *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsertOne) UpdateLastMax() *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *SmartDnsDomainTopUpsertOne) SetLastTime(v time.Time) *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsertOne) UpdateLastTime() *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *SmartDnsDomainTopUpsertOne) ClearLastTime() *SmartDnsDomainTopUpsertOne {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.ClearLastTime()
 	})
 }
 
@@ -796,6 +917,48 @@ func (u *SmartDnsDomainTopUpsertBulk) AddQueryCountAPIValue(v int64) *SmartDnsDo
 func (u *SmartDnsDomainTopUpsertBulk) UpdateQueryCountAPIValue() *SmartDnsDomainTopUpsertBulk {
 	return u.Update(func(s *SmartDnsDomainTopUpsert) {
 		s.UpdateQueryCountAPIValue()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *SmartDnsDomainTopUpsertBulk) SetLastMax(v int64) *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *SmartDnsDomainTopUpsertBulk) AddLastMax(v int64) *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsertBulk) UpdateLastMax() *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *SmartDnsDomainTopUpsertBulk) SetLastTime(v time.Time) *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *SmartDnsDomainTopUpsertBulk) UpdateLastTime() *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *SmartDnsDomainTopUpsertBulk) ClearLastTime() *SmartDnsDomainTopUpsertBulk {
+	return u.Update(func(s *SmartDnsDomainTopUpsert) {
+		s.ClearLastTime()
 	})
 }
 

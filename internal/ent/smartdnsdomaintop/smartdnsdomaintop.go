@@ -26,6 +26,10 @@ const (
 	FieldQueryCount = "query_count"
 	// FieldQueryCountAPIValue holds the string denoting the query_count_api_value field in the database.
 	FieldQueryCountAPIValue = "query_count_api_value"
+	// FieldLastMax holds the string denoting the last_max field in the database.
+	FieldLastMax = "last_max"
+	// FieldLastTime holds the string denoting the last_time field in the database.
+	FieldLastTime = "last_time"
 	// FieldTimestampStart holds the string denoting the timestamp_start field in the database.
 	FieldTimestampStart = "timestamp_start"
 	// FieldTimestampEnd holds the string denoting the timestamp_end field in the database.
@@ -52,6 +56,8 @@ var Columns = []string{
 	FieldDomain,
 	FieldQueryCount,
 	FieldQueryCountAPIValue,
+	FieldLastMax,
+	FieldLastTime,
 	FieldTimestampStart,
 	FieldTimestampEnd,
 }
@@ -81,6 +87,8 @@ var (
 	DefaultQueryCount int64
 	// DefaultQueryCountAPIValue holds the default value on creation for the "query_count_api_value" field.
 	DefaultQueryCountAPIValue int64
+	// DefaultLastMax holds the default value on creation for the "last_max" field.
+	DefaultLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -121,6 +129,16 @@ func ByQueryCount(opts ...sql.OrderTermOption) OrderOption {
 // ByQueryCountAPIValue orders the results by the query_count_api_value field.
 func ByQueryCountAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldQueryCountAPIValue, opts...).ToFunc()
+}
+
+// ByLastMax orders the results by the last_max field.
+func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastMax, opts...).ToFunc()
+}
+
+// ByLastTime orders the results by the last_time field.
+func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
 }
 
 // ByTimestampStart orders the results by the timestamp_start field.

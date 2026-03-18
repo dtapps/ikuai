@@ -113,6 +113,34 @@ func (_c *SmartDnsDnsQueryCreate) SetNillableQueryCountDailyDelta(v *int64) *Sma
 	return _c
 }
 
+// SetLastMax sets the "last_max" field.
+func (_c *SmartDnsDnsQueryCreate) SetLastMax(v int64) *SmartDnsDnsQueryCreate {
+	_c.mutation.SetLastMax(v)
+	return _c
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_c *SmartDnsDnsQueryCreate) SetNillableLastMax(v *int64) *SmartDnsDnsQueryCreate {
+	if v != nil {
+		_c.SetLastMax(*v)
+	}
+	return _c
+}
+
+// SetLastTime sets the "last_time" field.
+func (_c *SmartDnsDnsQueryCreate) SetLastTime(v time.Time) *SmartDnsDnsQueryCreate {
+	_c.mutation.SetLastTime(v)
+	return _c
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_c *SmartDnsDnsQueryCreate) SetNillableLastTime(v *time.Time) *SmartDnsDnsQueryCreate {
+	if v != nil {
+		_c.SetLastTime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SmartDnsDnsQueryCreate) SetID(v uint64) *SmartDnsDnsQueryCreate {
 	_c.mutation.SetID(v)
@@ -183,6 +211,10 @@ func (_c *SmartDnsDnsQueryCreate) defaults() {
 		v := smartdnsdnsquery.DefaultQueryCountDailyDelta
 		_c.mutation.SetQueryCountDailyDelta(v)
 	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		v := smartdnsdnsquery.DefaultLastMax
+		_c.mutation.SetLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -212,6 +244,9 @@ func (_c *SmartDnsDnsQueryCreate) check() error {
 	}
 	if _, ok := _c.mutation.QueryCountDailyDelta(); !ok {
 		return &ValidationError{Name: "query_count_daily_delta", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.query_count_daily_delta"`)}
+	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := smartdnsdnsquery.IDValidator(v); err != nil {
@@ -277,6 +312,14 @@ func (_c *SmartDnsDnsQueryCreate) createSpec() (*SmartDnsDnsQuery, *sqlgraph.Cre
 	if value, ok := _c.mutation.QueryCountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldQueryCountDailyDelta, field.TypeInt64, value)
 		_node.QueryCountDailyDelta = value
+	}
+	if value, ok := _c.mutation.LastMax(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldLastMax, field.TypeInt64, value)
+		_node.LastMax = value
+	}
+	if value, ok := _c.mutation.LastTime(); ok {
+		_spec.SetField(smartdnsdnsquery.FieldLastTime, field.TypeTime, value)
+		_node.LastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -401,6 +444,42 @@ func (u *SmartDnsDnsQueryUpsert) AddQueryCountDailyDelta(v int64) *SmartDnsDnsQu
 	return u
 }
 
+// SetLastMax sets the "last_max" field.
+func (u *SmartDnsDnsQueryUpsert) SetLastMax(v int64) *SmartDnsDnsQueryUpsert {
+	u.Set(smartdnsdnsquery.FieldLastMax, v)
+	return u
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsert) UpdateLastMax() *SmartDnsDnsQueryUpsert {
+	u.SetExcluded(smartdnsdnsquery.FieldLastMax)
+	return u
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *SmartDnsDnsQueryUpsert) AddLastMax(v int64) *SmartDnsDnsQueryUpsert {
+	u.Add(smartdnsdnsquery.FieldLastMax, v)
+	return u
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *SmartDnsDnsQueryUpsert) SetLastTime(v time.Time) *SmartDnsDnsQueryUpsert {
+	u.Set(smartdnsdnsquery.FieldLastTime, v)
+	return u
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsert) UpdateLastTime() *SmartDnsDnsQueryUpsert {
+	u.SetExcluded(smartdnsdnsquery.FieldLastTime)
+	return u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *SmartDnsDnsQueryUpsert) ClearLastTime() *SmartDnsDnsQueryUpsert {
+	u.SetNull(smartdnsdnsquery.FieldLastTime)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -521,6 +600,48 @@ func (u *SmartDnsDnsQueryUpsertOne) AddQueryCountDailyDelta(v int64) *SmartDnsDn
 func (u *SmartDnsDnsQueryUpsertOne) UpdateQueryCountDailyDelta() *SmartDnsDnsQueryUpsertOne {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.UpdateQueryCountDailyDelta()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *SmartDnsDnsQueryUpsertOne) SetLastMax(v int64) *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *SmartDnsDnsQueryUpsertOne) AddLastMax(v int64) *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsertOne) UpdateLastMax() *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *SmartDnsDnsQueryUpsertOne) SetLastTime(v time.Time) *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsertOne) UpdateLastTime() *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *SmartDnsDnsQueryUpsertOne) ClearLastTime() *SmartDnsDnsQueryUpsertOne {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.ClearLastTime()
 	})
 }
 
@@ -810,6 +931,48 @@ func (u *SmartDnsDnsQueryUpsertBulk) AddQueryCountDailyDelta(v int64) *SmartDnsD
 func (u *SmartDnsDnsQueryUpsertBulk) UpdateQueryCountDailyDelta() *SmartDnsDnsQueryUpsertBulk {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.UpdateQueryCountDailyDelta()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *SmartDnsDnsQueryUpsertBulk) SetLastMax(v int64) *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *SmartDnsDnsQueryUpsertBulk) AddLastMax(v int64) *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsertBulk) UpdateLastMax() *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *SmartDnsDnsQueryUpsertBulk) SetLastTime(v time.Time) *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *SmartDnsDnsQueryUpsertBulk) UpdateLastTime() *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *SmartDnsDnsQueryUpsertBulk) ClearLastTime() *SmartDnsDnsQueryUpsertBulk {
+	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
+		s.ClearLastTime()
 	})
 }
 
