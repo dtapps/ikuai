@@ -29,14 +29,8 @@ type SmartDnsDnsQuery struct {
 	Date time.Time `json:"date,omitempty"`
 	// 查询次数
 	Count int64 `json:"count,omitempty"`
-	// 查询次数（API返回值）
-	CountAPIValue int64 `json:"count_api_value,omitempty"`
 	// 查询次数（日增长量；相比前一天的 count 变化，可为负）
 	CountDailyDelta int64 `json:"count_daily_delta,omitempty"`
-	// 查询次数（历史最大值）
-	CountLastMax int64 `json:"count_last_max,omitempty"`
-	// 查询次数（上次计算时间）
-	CountLastTime time.Time `json:"count_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SmartDnsDnsQueryQuery when eager-loading is set.
 	Edges        SmartDnsDnsQueryEdges `json:"edges"`
@@ -68,9 +62,9 @@ func (*SmartDnsDnsQuery) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldCount, smartdnsdnsquery.FieldCountAPIValue, smartdnsdnsquery.FieldCountDailyDelta, smartdnsdnsquery.FieldCountLastMax:
+		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldCount, smartdnsdnsquery.FieldCountDailyDelta:
 			values[i] = new(sql.NullInt64)
-		case smartdnsdnsquery.FieldCreatedAt, smartdnsdnsquery.FieldUpdatedAt, smartdnsdnsquery.FieldDate, smartdnsdnsquery.FieldCountLastTime:
+		case smartdnsdnsquery.FieldCreatedAt, smartdnsdnsquery.FieldUpdatedAt, smartdnsdnsquery.FieldDate:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -123,29 +117,11 @@ func (_m *SmartDnsDnsQuery) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Count = value.Int64
 			}
-		case smartdnsdnsquery.FieldCountAPIValue:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field count_api_value", values[i])
-			} else if value.Valid {
-				_m.CountAPIValue = value.Int64
-			}
 		case smartdnsdnsquery.FieldCountDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field count_daily_delta", values[i])
 			} else if value.Valid {
 				_m.CountDailyDelta = value.Int64
-			}
-		case smartdnsdnsquery.FieldCountLastMax:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field count_last_max", values[i])
-			} else if value.Valid {
-				_m.CountLastMax = value.Int64
-			}
-		case smartdnsdnsquery.FieldCountLastTime:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field count_last_time", values[i])
-			} else if value.Valid {
-				_m.CountLastTime = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -203,17 +179,8 @@ func (_m *SmartDnsDnsQuery) String() string {
 	builder.WriteString("count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Count))
 	builder.WriteString(", ")
-	builder.WriteString("count_api_value=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CountAPIValue))
-	builder.WriteString(", ")
 	builder.WriteString("count_daily_delta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CountDailyDelta))
-	builder.WriteString(", ")
-	builder.WriteString("count_last_max=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CountLastMax))
-	builder.WriteString(", ")
-	builder.WriteString("count_last_time=")
-	builder.WriteString(_m.CountLastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

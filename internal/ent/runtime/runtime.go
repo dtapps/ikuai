@@ -205,18 +205,10 @@ func init() {
 	adguardhomednsqueryDescCount := adguardhomednsqueryFields[3].Descriptor()
 	// adguardhomednsquery.DefaultCount holds the default value on creation for the count field.
 	adguardhomednsquery.DefaultCount = adguardhomednsqueryDescCount.Default.(int64)
-	// adguardhomednsqueryDescCountAPIValue is the schema descriptor for count_api_value field.
-	adguardhomednsqueryDescCountAPIValue := adguardhomednsqueryFields[4].Descriptor()
-	// adguardhomednsquery.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
-	adguardhomednsquery.DefaultCountAPIValue = adguardhomednsqueryDescCountAPIValue.Default.(int64)
 	// adguardhomednsqueryDescCountDailyDelta is the schema descriptor for count_daily_delta field.
-	adguardhomednsqueryDescCountDailyDelta := adguardhomednsqueryFields[5].Descriptor()
+	adguardhomednsqueryDescCountDailyDelta := adguardhomednsqueryFields[4].Descriptor()
 	// adguardhomednsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
 	adguardhomednsquery.DefaultCountDailyDelta = adguardhomednsqueryDescCountDailyDelta.Default.(int64)
-	// adguardhomednsqueryDescCountLastMax is the schema descriptor for count_last_max field.
-	adguardhomednsqueryDescCountLastMax := adguardhomednsqueryFields[6].Descriptor()
-	// adguardhomednsquery.DefaultCountLastMax holds the default value on creation for the count_last_max field.
-	adguardhomednsquery.DefaultCountLastMax = adguardhomednsqueryDescCountLastMax.Default.(int64)
 	// adguardhomednsqueryDescID is the schema descriptor for id field.
 	adguardhomednsqueryDescID := adguardhomednsqueryFields[0].Descriptor()
 	// adguardhomednsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -865,18 +857,10 @@ func init() {
 	smartdnsdnsqueryDescCount := smartdnsdnsqueryFields[3].Descriptor()
 	// smartdnsdnsquery.DefaultCount holds the default value on creation for the count field.
 	smartdnsdnsquery.DefaultCount = smartdnsdnsqueryDescCount.Default.(int64)
-	// smartdnsdnsqueryDescCountAPIValue is the schema descriptor for count_api_value field.
-	smartdnsdnsqueryDescCountAPIValue := smartdnsdnsqueryFields[4].Descriptor()
-	// smartdnsdnsquery.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
-	smartdnsdnsquery.DefaultCountAPIValue = smartdnsdnsqueryDescCountAPIValue.Default.(int64)
 	// smartdnsdnsqueryDescCountDailyDelta is the schema descriptor for count_daily_delta field.
-	smartdnsdnsqueryDescCountDailyDelta := smartdnsdnsqueryFields[5].Descriptor()
+	smartdnsdnsqueryDescCountDailyDelta := smartdnsdnsqueryFields[4].Descriptor()
 	// smartdnsdnsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
 	smartdnsdnsquery.DefaultCountDailyDelta = smartdnsdnsqueryDescCountDailyDelta.Default.(int64)
-	// smartdnsdnsqueryDescCountLastMax is the schema descriptor for count_last_max field.
-	smartdnsdnsqueryDescCountLastMax := smartdnsdnsqueryFields[6].Descriptor()
-	// smartdnsdnsquery.DefaultCountLastMax holds the default value on creation for the count_last_max field.
-	smartdnsdnsquery.DefaultCountLastMax = smartdnsdnsqueryDescCountLastMax.Default.(int64)
 	// smartdnsdnsqueryDescID is the schema descriptor for id field.
 	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
 	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.

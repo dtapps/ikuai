@@ -95,7 +95,6 @@ func MonitorAdGuardHome(c *gin.Context) {
 					adguardhomednsquery.FieldUpdatedAt,
 					adguardhomednsquery.FieldDate,
 					sql.As(sql.Sum(adguardhomednsquery.FieldCount), adguardhomednsquery.FieldCount),
-					sql.As(sql.Sum(adguardhomednsquery.FieldCountAPIValue), adguardhomednsquery.FieldCountAPIValue),
 					sql.As(sql.Sum(adguardhomednsquery.FieldCountDailyDelta), adguardhomednsquery.FieldCountDailyDelta),
 				).
 					GroupBy(adguardhomednsquery.FieldDate)
@@ -119,7 +118,6 @@ func MonitorAdGuardHome(c *gin.Context) {
 		Modify(func(s *sql.Selector) {
 			s.Select(
 				sql.As(sql.Sum(adguardhomednsquery.FieldCount), adguardhomednsquery.FieldCount),
-				sql.As(sql.Sum(adguardhomednsquery.FieldCountAPIValue), adguardhomednsquery.FieldCountAPIValue),
 				sql.As(sql.Sum(adguardhomednsquery.FieldCountDailyDelta), adguardhomednsquery.FieldCountDailyDelta),
 			)
 		}).

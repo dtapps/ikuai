@@ -36,7 +36,7 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 	}
 
 	// 计算新增数据
-	delta, newMax, err := CalcDeltaFromRaw(
+	countDelta, countNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Domain,
@@ -51,8 +51,8 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 
 	// 更新
 	return coreDb.AdGuardHomeDomainTop.UpdateOne(item).
-		AddCount(delta).
-		SetCountLastMax(newMax).
+		AddCount(countDelta).
+		SetCountLastMax(countNewMax).
 		SetCountLastTime(now).
 		Exec(ctx)
 }

@@ -85,20 +85,6 @@ func (_c *SmartDnsDnsQueryCreate) SetNillableCount(v *int64) *SmartDnsDnsQueryCr
 	return _c
 }
 
-// SetCountAPIValue sets the "count_api_value" field.
-func (_c *SmartDnsDnsQueryCreate) SetCountAPIValue(v int64) *SmartDnsDnsQueryCreate {
-	_c.mutation.SetCountAPIValue(v)
-	return _c
-}
-
-// SetNillableCountAPIValue sets the "count_api_value" field if the given value is not nil.
-func (_c *SmartDnsDnsQueryCreate) SetNillableCountAPIValue(v *int64) *SmartDnsDnsQueryCreate {
-	if v != nil {
-		_c.SetCountAPIValue(*v)
-	}
-	return _c
-}
-
 // SetCountDailyDelta sets the "count_daily_delta" field.
 func (_c *SmartDnsDnsQueryCreate) SetCountDailyDelta(v int64) *SmartDnsDnsQueryCreate {
 	_c.mutation.SetCountDailyDelta(v)
@@ -109,34 +95,6 @@ func (_c *SmartDnsDnsQueryCreate) SetCountDailyDelta(v int64) *SmartDnsDnsQueryC
 func (_c *SmartDnsDnsQueryCreate) SetNillableCountDailyDelta(v *int64) *SmartDnsDnsQueryCreate {
 	if v != nil {
 		_c.SetCountDailyDelta(*v)
-	}
-	return _c
-}
-
-// SetCountLastMax sets the "count_last_max" field.
-func (_c *SmartDnsDnsQueryCreate) SetCountLastMax(v int64) *SmartDnsDnsQueryCreate {
-	_c.mutation.SetCountLastMax(v)
-	return _c
-}
-
-// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
-func (_c *SmartDnsDnsQueryCreate) SetNillableCountLastMax(v *int64) *SmartDnsDnsQueryCreate {
-	if v != nil {
-		_c.SetCountLastMax(*v)
-	}
-	return _c
-}
-
-// SetCountLastTime sets the "count_last_time" field.
-func (_c *SmartDnsDnsQueryCreate) SetCountLastTime(v time.Time) *SmartDnsDnsQueryCreate {
-	_c.mutation.SetCountLastTime(v)
-	return _c
-}
-
-// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
-func (_c *SmartDnsDnsQueryCreate) SetNillableCountLastTime(v *time.Time) *SmartDnsDnsQueryCreate {
-	if v != nil {
-		_c.SetCountLastTime(*v)
 	}
 	return _c
 }
@@ -203,17 +161,9 @@ func (_c *SmartDnsDnsQueryCreate) defaults() {
 		v := smartdnsdnsquery.DefaultCount
 		_c.mutation.SetCount(v)
 	}
-	if _, ok := _c.mutation.CountAPIValue(); !ok {
-		v := smartdnsdnsquery.DefaultCountAPIValue
-		_c.mutation.SetCountAPIValue(v)
-	}
 	if _, ok := _c.mutation.CountDailyDelta(); !ok {
 		v := smartdnsdnsquery.DefaultCountDailyDelta
 		_c.mutation.SetCountDailyDelta(v)
-	}
-	if _, ok := _c.mutation.CountLastMax(); !ok {
-		v := smartdnsdnsquery.DefaultCountLastMax
-		_c.mutation.SetCountLastMax(v)
 	}
 }
 
@@ -239,14 +189,8 @@ func (_c *SmartDnsDnsQueryCreate) check() error {
 	if _, ok := _c.mutation.Count(); !ok {
 		return &ValidationError{Name: "count", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.count"`)}
 	}
-	if _, ok := _c.mutation.CountAPIValue(); !ok {
-		return &ValidationError{Name: "count_api_value", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.count_api_value"`)}
-	}
 	if _, ok := _c.mutation.CountDailyDelta(); !ok {
 		return &ValidationError{Name: "count_daily_delta", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.count_daily_delta"`)}
-	}
-	if _, ok := _c.mutation.CountLastMax(); !ok {
-		return &ValidationError{Name: "count_last_max", err: errors.New(`ent: missing required field "SmartDnsDnsQuery.count_last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := smartdnsdnsquery.IDValidator(v); err != nil {
@@ -305,21 +249,9 @@ func (_c *SmartDnsDnsQueryCreate) createSpec() (*SmartDnsDnsQuery, *sqlgraph.Cre
 		_spec.SetField(smartdnsdnsquery.FieldCount, field.TypeInt64, value)
 		_node.Count = value
 	}
-	if value, ok := _c.mutation.CountAPIValue(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountAPIValue, field.TypeInt64, value)
-		_node.CountAPIValue = value
-	}
 	if value, ok := _c.mutation.CountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldCountDailyDelta, field.TypeInt64, value)
 		_node.CountDailyDelta = value
-	}
-	if value, ok := _c.mutation.CountLastMax(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountLastMax, field.TypeInt64, value)
-		_node.CountLastMax = value
-	}
-	if value, ok := _c.mutation.CountLastTime(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountLastTime, field.TypeTime, value)
-		_node.CountLastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -408,24 +340,6 @@ func (u *SmartDnsDnsQueryUpsert) AddCount(v int64) *SmartDnsDnsQueryUpsert {
 	return u
 }
 
-// SetCountAPIValue sets the "count_api_value" field.
-func (u *SmartDnsDnsQueryUpsert) SetCountAPIValue(v int64) *SmartDnsDnsQueryUpsert {
-	u.Set(smartdnsdnsquery.FieldCountAPIValue, v)
-	return u
-}
-
-// UpdateCountAPIValue sets the "count_api_value" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsert) UpdateCountAPIValue() *SmartDnsDnsQueryUpsert {
-	u.SetExcluded(smartdnsdnsquery.FieldCountAPIValue)
-	return u
-}
-
-// AddCountAPIValue adds v to the "count_api_value" field.
-func (u *SmartDnsDnsQueryUpsert) AddCountAPIValue(v int64) *SmartDnsDnsQueryUpsert {
-	u.Add(smartdnsdnsquery.FieldCountAPIValue, v)
-	return u
-}
-
 // SetCountDailyDelta sets the "count_daily_delta" field.
 func (u *SmartDnsDnsQueryUpsert) SetCountDailyDelta(v int64) *SmartDnsDnsQueryUpsert {
 	u.Set(smartdnsdnsquery.FieldCountDailyDelta, v)
@@ -441,42 +355,6 @@ func (u *SmartDnsDnsQueryUpsert) UpdateCountDailyDelta() *SmartDnsDnsQueryUpsert
 // AddCountDailyDelta adds v to the "count_daily_delta" field.
 func (u *SmartDnsDnsQueryUpsert) AddCountDailyDelta(v int64) *SmartDnsDnsQueryUpsert {
 	u.Add(smartdnsdnsquery.FieldCountDailyDelta, v)
-	return u
-}
-
-// SetCountLastMax sets the "count_last_max" field.
-func (u *SmartDnsDnsQueryUpsert) SetCountLastMax(v int64) *SmartDnsDnsQueryUpsert {
-	u.Set(smartdnsdnsquery.FieldCountLastMax, v)
-	return u
-}
-
-// UpdateCountLastMax sets the "count_last_max" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsert) UpdateCountLastMax() *SmartDnsDnsQueryUpsert {
-	u.SetExcluded(smartdnsdnsquery.FieldCountLastMax)
-	return u
-}
-
-// AddCountLastMax adds v to the "count_last_max" field.
-func (u *SmartDnsDnsQueryUpsert) AddCountLastMax(v int64) *SmartDnsDnsQueryUpsert {
-	u.Add(smartdnsdnsquery.FieldCountLastMax, v)
-	return u
-}
-
-// SetCountLastTime sets the "count_last_time" field.
-func (u *SmartDnsDnsQueryUpsert) SetCountLastTime(v time.Time) *SmartDnsDnsQueryUpsert {
-	u.Set(smartdnsdnsquery.FieldCountLastTime, v)
-	return u
-}
-
-// UpdateCountLastTime sets the "count_last_time" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsert) UpdateCountLastTime() *SmartDnsDnsQueryUpsert {
-	u.SetExcluded(smartdnsdnsquery.FieldCountLastTime)
-	return u
-}
-
-// ClearCountLastTime clears the value of the "count_last_time" field.
-func (u *SmartDnsDnsQueryUpsert) ClearCountLastTime() *SmartDnsDnsQueryUpsert {
-	u.SetNull(smartdnsdnsquery.FieldCountLastTime)
 	return u
 }
 
@@ -561,27 +439,6 @@ func (u *SmartDnsDnsQueryUpsertOne) UpdateCount() *SmartDnsDnsQueryUpsertOne {
 	})
 }
 
-// SetCountAPIValue sets the "count_api_value" field.
-func (u *SmartDnsDnsQueryUpsertOne) SetCountAPIValue(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetCountAPIValue(v)
-	})
-}
-
-// AddCountAPIValue adds v to the "count_api_value" field.
-func (u *SmartDnsDnsQueryUpsertOne) AddCountAPIValue(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddCountAPIValue(v)
-	})
-}
-
-// UpdateCountAPIValue sets the "count_api_value" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertOne) UpdateCountAPIValue() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateCountAPIValue()
-	})
-}
-
 // SetCountDailyDelta sets the "count_daily_delta" field.
 func (u *SmartDnsDnsQueryUpsertOne) SetCountDailyDelta(v int64) *SmartDnsDnsQueryUpsertOne {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
@@ -600,48 +457,6 @@ func (u *SmartDnsDnsQueryUpsertOne) AddCountDailyDelta(v int64) *SmartDnsDnsQuer
 func (u *SmartDnsDnsQueryUpsertOne) UpdateCountDailyDelta() *SmartDnsDnsQueryUpsertOne {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.UpdateCountDailyDelta()
-	})
-}
-
-// SetCountLastMax sets the "count_last_max" field.
-func (u *SmartDnsDnsQueryUpsertOne) SetCountLastMax(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetCountLastMax(v)
-	})
-}
-
-// AddCountLastMax adds v to the "count_last_max" field.
-func (u *SmartDnsDnsQueryUpsertOne) AddCountLastMax(v int64) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddCountLastMax(v)
-	})
-}
-
-// UpdateCountLastMax sets the "count_last_max" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertOne) UpdateCountLastMax() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateCountLastMax()
-	})
-}
-
-// SetCountLastTime sets the "count_last_time" field.
-func (u *SmartDnsDnsQueryUpsertOne) SetCountLastTime(v time.Time) *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetCountLastTime(v)
-	})
-}
-
-// UpdateCountLastTime sets the "count_last_time" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertOne) UpdateCountLastTime() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateCountLastTime()
-	})
-}
-
-// ClearCountLastTime clears the value of the "count_last_time" field.
-func (u *SmartDnsDnsQueryUpsertOne) ClearCountLastTime() *SmartDnsDnsQueryUpsertOne {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.ClearCountLastTime()
 	})
 }
 
@@ -892,27 +707,6 @@ func (u *SmartDnsDnsQueryUpsertBulk) UpdateCount() *SmartDnsDnsQueryUpsertBulk {
 	})
 }
 
-// SetCountAPIValue sets the "count_api_value" field.
-func (u *SmartDnsDnsQueryUpsertBulk) SetCountAPIValue(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetCountAPIValue(v)
-	})
-}
-
-// AddCountAPIValue adds v to the "count_api_value" field.
-func (u *SmartDnsDnsQueryUpsertBulk) AddCountAPIValue(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddCountAPIValue(v)
-	})
-}
-
-// UpdateCountAPIValue sets the "count_api_value" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertBulk) UpdateCountAPIValue() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateCountAPIValue()
-	})
-}
-
 // SetCountDailyDelta sets the "count_daily_delta" field.
 func (u *SmartDnsDnsQueryUpsertBulk) SetCountDailyDelta(v int64) *SmartDnsDnsQueryUpsertBulk {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
@@ -931,48 +725,6 @@ func (u *SmartDnsDnsQueryUpsertBulk) AddCountDailyDelta(v int64) *SmartDnsDnsQue
 func (u *SmartDnsDnsQueryUpsertBulk) UpdateCountDailyDelta() *SmartDnsDnsQueryUpsertBulk {
 	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
 		s.UpdateCountDailyDelta()
-	})
-}
-
-// SetCountLastMax sets the "count_last_max" field.
-func (u *SmartDnsDnsQueryUpsertBulk) SetCountLastMax(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetCountLastMax(v)
-	})
-}
-
-// AddCountLastMax adds v to the "count_last_max" field.
-func (u *SmartDnsDnsQueryUpsertBulk) AddCountLastMax(v int64) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.AddCountLastMax(v)
-	})
-}
-
-// UpdateCountLastMax sets the "count_last_max" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertBulk) UpdateCountLastMax() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateCountLastMax()
-	})
-}
-
-// SetCountLastTime sets the "count_last_time" field.
-func (u *SmartDnsDnsQueryUpsertBulk) SetCountLastTime(v time.Time) *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.SetCountLastTime(v)
-	})
-}
-
-// UpdateCountLastTime sets the "count_last_time" field to the value that was provided on create.
-func (u *SmartDnsDnsQueryUpsertBulk) UpdateCountLastTime() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.UpdateCountLastTime()
-	})
-}
-
-// ClearCountLastTime clears the value of the "count_last_time" field.
-func (u *SmartDnsDnsQueryUpsertBulk) ClearCountLastTime() *SmartDnsDnsQueryUpsertBulk {
-	return u.Update(func(s *SmartDnsDnsQueryUpsert) {
-		s.ClearCountLastTime()
 	})
 }
 

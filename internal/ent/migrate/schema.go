@@ -103,10 +103,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
-		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
-		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// AdguardhomeDNSQueryTable holds the schema information for the "adguardhome_dns_query" table.
@@ -118,7 +115,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "adguardhome_dns_query_adguardhome_account_dns_queries",
-				Columns:    []*schema.Column{AdguardhomeDNSQueryColumns[9]},
+				Columns:    []*schema.Column{AdguardhomeDNSQueryColumns[6]},
 				RefColumns: []*schema.Column{AdguardhomeAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -143,7 +140,7 @@ var (
 			{
 				Name:    "adguardhomednsquery_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[9], AdguardhomeDNSQueryColumns[3]},
+				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[6], AdguardhomeDNSQueryColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -857,10 +854,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
-		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
-		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.
@@ -872,7 +866,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_dns_query_smart_dns_account_dns_queries",
-				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[9]},
+				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[6]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -897,7 +891,7 @@ var (
 			{
 				Name:    "smartdnsdnsquery_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{SmartDNSDNSQueryColumns[9], SmartDNSDNSQueryColumns[3]},
+				Columns: []*schema.Column{SmartDNSDNSQueryColumns[6], SmartDNSDNSQueryColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},

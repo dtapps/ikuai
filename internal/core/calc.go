@@ -10,11 +10,9 @@ import (
 // CalcJob 计算所有指标
 func CalcJob(ctx context.Context) {
 	CalcAdGuardHomeClientTopAll(ctx)
-	CalcAdGuardHomeDnsQueryAll(ctx)
 	CalcAdGuardHomeDomainTopAll(ctx)
 	CalcDnsDnsCacheTotalAll(ctx)
 	CalcSmartDnsClientTopAll(ctx)
-	CalcSmartDnsDnsQueryAll(ctx)
 	CalcSmartDnsDomainTopAll(ctx)
 }
 

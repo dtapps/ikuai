@@ -66,24 +66,9 @@ func (SmartDnsDnsQuery) Fields() []ent.Field {
 			Comment("查询次数").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("count_api_value").
-			Default(0).
-			Comment("查询次数（API返回值）").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("count_daily_delta").
 			Default(0).
 			Comment("查询次数（日增长量；相比前一天的 count 变化，可为负）").
-			Annotations(entsql.WithComments(true)),
-
-		field.Int64("count_last_max").
-			Default(0).
-			Comment("查询次数（历史最大值）").
-			Annotations(entsql.WithComments(true)),
-
-		field.Time("count_last_time").
-			Optional().
-			Comment("查询次数（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 	}
 }

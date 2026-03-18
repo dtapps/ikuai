@@ -37,7 +37,7 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 	}
 
 	// 计算新增数据
-	delta, newMax, err := CalcDeltaFromRaw(
+	countDelta, countNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Domain,
@@ -52,8 +52,8 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 
 	// 更新
 	return coreDb.SmartDnsDomainTop.UpdateOne(item).
-		AddCount(delta).
-		SetCountLastMax(newMax).
+		AddCount(countDelta).
+		SetCountLastMax(countNewMax).
 		SetCountLastTime(now).
 		Exec(ctx)
 }

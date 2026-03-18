@@ -700,31 +700,6 @@ func (q *AdGuardHomeDnsQueryQuery) OrderByCountAsc() *AdGuardHomeDnsQueryQuery {
 	return q.Order(Asc(adguardhomednsquery.FieldCount))
 }
 
-// OrderByCountAPIValueDesc 按字段 count_api_value 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.AdGuardHomeDnsQuery.Query().
-//	    OrderByCountAPIValueDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AdGuardHomeDnsQueryQuery) OrderByCountAPIValueDesc() *AdGuardHomeDnsQueryQuery {
-	return q.Order(Desc(adguardhomednsquery.FieldCountAPIValue))
-}
-
-// OrderByCountAPIValueAsc 按字段 count_api_value 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.AdGuardHomeDnsQuery.Query().
-//	    OrderByCountAPIValueAsc().
-//	    All(ctx)
-func (q *AdGuardHomeDnsQueryQuery) OrderByCountAPIValueAsc() *AdGuardHomeDnsQueryQuery {
-	return q.Order(Asc(adguardhomednsquery.FieldCountAPIValue))
-}
-
 // OrderByCountDailyDeltaDesc 按字段 count_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -748,56 +723,6 @@ func (q *AdGuardHomeDnsQueryQuery) OrderByCountDailyDeltaDesc() *AdGuardHomeDnsQ
 //	    All(ctx)
 func (q *AdGuardHomeDnsQueryQuery) OrderByCountDailyDeltaAsc() *AdGuardHomeDnsQueryQuery {
 	return q.Order(Asc(adguardhomednsquery.FieldCountDailyDelta))
-}
-
-// OrderByCountLastMaxDesc 按字段 count_last_max 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.AdGuardHomeDnsQuery.Query().
-//	    OrderByCountLastMaxDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AdGuardHomeDnsQueryQuery) OrderByCountLastMaxDesc() *AdGuardHomeDnsQueryQuery {
-	return q.Order(Desc(adguardhomednsquery.FieldCountLastMax))
-}
-
-// OrderByCountLastMaxAsc 按字段 count_last_max 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.AdGuardHomeDnsQuery.Query().
-//	    OrderByCountLastMaxAsc().
-//	    All(ctx)
-func (q *AdGuardHomeDnsQueryQuery) OrderByCountLastMaxAsc() *AdGuardHomeDnsQueryQuery {
-	return q.Order(Asc(adguardhomednsquery.FieldCountLastMax))
-}
-
-// OrderByCountLastTimeDesc 按字段 count_last_time 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.AdGuardHomeDnsQuery.Query().
-//	    OrderByCountLastTimeDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AdGuardHomeDnsQueryQuery) OrderByCountLastTimeDesc() *AdGuardHomeDnsQueryQuery {
-	return q.Order(Desc(adguardhomednsquery.FieldCountLastTime))
-}
-
-// OrderByCountLastTimeAsc 按字段 count_last_time 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AdGuardHomeDnsQueryQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.AdGuardHomeDnsQuery.Query().
-//	    OrderByCountLastTimeAsc().
-//	    All(ctx)
-func (q *AdGuardHomeDnsQueryQuery) OrderByCountLastTimeAsc() *AdGuardHomeDnsQueryQuery {
-	return q.Order(Asc(adguardhomednsquery.FieldCountLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -4575,31 +4500,6 @@ func (q *SmartDnsDnsQueryQuery) OrderByCountAsc() *SmartDnsDnsQueryQuery {
 	return q.Order(Asc(smartdnsdnsquery.FieldCount))
 }
 
-// OrderByCountAPIValueDesc 按字段 count_api_value 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByCountAPIValueDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByCountAPIValueDesc() *SmartDnsDnsQueryQuery {
-	return q.Order(Desc(smartdnsdnsquery.FieldCountAPIValue))
-}
-
-// OrderByCountAPIValueAsc 按字段 count_api_value 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByCountAPIValueAsc().
-//	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByCountAPIValueAsc() *SmartDnsDnsQueryQuery {
-	return q.Order(Asc(smartdnsdnsquery.FieldCountAPIValue))
-}
-
 // OrderByCountDailyDeltaDesc 按字段 count_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -4623,56 +4523,6 @@ func (q *SmartDnsDnsQueryQuery) OrderByCountDailyDeltaDesc() *SmartDnsDnsQueryQu
 //	    All(ctx)
 func (q *SmartDnsDnsQueryQuery) OrderByCountDailyDeltaAsc() *SmartDnsDnsQueryQuery {
 	return q.Order(Asc(smartdnsdnsquery.FieldCountDailyDelta))
-}
-
-// OrderByCountLastMaxDesc 按字段 count_last_max 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByCountLastMaxDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByCountLastMaxDesc() *SmartDnsDnsQueryQuery {
-	return q.Order(Desc(smartdnsdnsquery.FieldCountLastMax))
-}
-
-// OrderByCountLastMaxAsc 按字段 count_last_max 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByCountLastMaxAsc().
-//	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByCountLastMaxAsc() *SmartDnsDnsQueryQuery {
-	return q.Order(Asc(smartdnsdnsquery.FieldCountLastMax))
-}
-
-// OrderByCountLastTimeDesc 按字段 count_last_time 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByCountLastTimeDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByCountLastTimeDesc() *SmartDnsDnsQueryQuery {
-	return q.Order(Desc(smartdnsdnsquery.FieldCountLastTime))
-}
-
-// OrderByCountLastTimeAsc 按字段 count_last_time 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *SmartDnsDnsQueryQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.SmartDnsDnsQuery.Query().
-//	    OrderByCountLastTimeAsc().
-//	    All(ctx)
-func (q *SmartDnsDnsQueryQuery) OrderByCountLastTimeAsc() *SmartDnsDnsQueryQuery {
-	return q.Order(Asc(smartdnsdnsquery.FieldCountLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

@@ -24,14 +24,8 @@ const (
 	FieldDate = "date"
 	// FieldCount holds the string denoting the count field in the database.
 	FieldCount = "count"
-	// FieldCountAPIValue holds the string denoting the count_api_value field in the database.
-	FieldCountAPIValue = "count_api_value"
 	// FieldCountDailyDelta holds the string denoting the count_daily_delta field in the database.
 	FieldCountDailyDelta = "count_daily_delta"
-	// FieldCountLastMax holds the string denoting the count_last_max field in the database.
-	FieldCountLastMax = "count_last_max"
-	// FieldCountLastTime holds the string denoting the count_last_time field in the database.
-	FieldCountLastTime = "count_last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the adguardhomednsquery in the database.
@@ -53,10 +47,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldCount,
-	FieldCountAPIValue,
 	FieldCountDailyDelta,
-	FieldCountLastMax,
-	FieldCountLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -82,12 +73,8 @@ var (
 	DefaultDate func() time.Time
 	// DefaultCount holds the default value on creation for the "count" field.
 	DefaultCount int64
-	// DefaultCountAPIValue holds the default value on creation for the "count_api_value" field.
-	DefaultCountAPIValue int64
 	// DefaultCountDailyDelta holds the default value on creation for the "count_daily_delta" field.
 	DefaultCountDailyDelta int64
-	// DefaultCountLastMax holds the default value on creation for the "count_last_max" field.
-	DefaultCountLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -125,24 +112,9 @@ func ByCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCount, opts...).ToFunc()
 }
 
-// ByCountAPIValue orders the results by the count_api_value field.
-func ByCountAPIValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCountAPIValue, opts...).ToFunc()
-}
-
 // ByCountDailyDelta orders the results by the count_daily_delta field.
 func ByCountDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCountDailyDelta, opts...).ToFunc()
-}
-
-// ByCountLastMax orders the results by the count_last_max field.
-func ByCountLastMax(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCountLastMax, opts...).ToFunc()
-}
-
-// ByCountLastTime orders the results by the count_last_time field.
-func ByCountLastTime(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCountLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

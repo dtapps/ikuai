@@ -10,55 +10,6 @@ import (
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func CalcAdGuardHomeDnsQueryAll(ctx context.Context) error {
-	list, err := coreDb.AdGuardHomeDnsQuery.Query().
-		All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, item := range list {
-		err = CalcAdGuardHomeDnsQueryItem(ctx, item)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQuery) error {
-	now := time.Now()
-
-	// 初始化
-	if item.CountLastTime.IsZero() {
-		return coreDb.AdGuardHomeDnsQuery.UpdateOne(item).
-			SetCount(item.CountAPIValue).
-			SetCountLastMax(item.CountAPIValue).
-			SetCountLastTime(now).
-			Exec(ctx)
-	}
-
-	// 计算新增数据
-	delta, newMax, err := CalcDeltaFromRaw(
-		ctx,
-		item.AccountID,
-		gotime.SetCurrent(item.Date).Format(),
-		monitormetricraw.MetricTypeAdGuardHomeDnsQuery,
-		monitormetricraw.SubTypeCount,
-		item.CountLastTime,
-		item.CountLastMax,
-	)
-	if err != nil {
-		return err
-	}
-
-	// 更新
-	return coreDb.AdGuardHomeDnsQuery.UpdateOne(item).
-		AddCount(delta).
-		SetCountLastMax(newMax).
-		SetCountLastTime(now).
-		Exec(ctx)
-}
-
 func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAccount, item DailyStat) error {
 
 	// 日期
@@ -90,16 +41,16 @@ func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAc
 		err = coreDb.AdGuardHomeDnsQuery.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
-			SetCountAPIValue(currCount).
+			SetCount(currCount).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
 	} else {
 		// 更新当天记录
-		if currCount != first.CountAPIValue {
+		if currCount != first.Count {
 			err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
-				SetCountAPIValue(currCount).
+				SetCount(currCount).
 				Exec(ctx)
 			if err != nil {
 				return err
@@ -122,11 +73,11 @@ func IncreasedAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardH
 	prev, err := account.QueryDNSQueries().
 		Where(adguardhomednsquery.DateEQ(prevDay)).
 		Select(
-			adguardhomednsquery.FieldCountAPIValue,
+			adguardhomednsquery.FieldCount,
 		).
 		First(ctx)
 	if err == nil {
-		prevCount = prev.CountAPIValue
+		prevCount = prev.Count
 	}
 	dailyDeltaCount := currCount - prevCount
 

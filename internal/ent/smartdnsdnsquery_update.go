@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsdnsquery"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -50,27 +49,6 @@ func (_u *SmartDnsDnsQueryUpdate) AddCount(v int64) *SmartDnsDnsQueryUpdate {
 	return _u
 }
 
-// SetCountAPIValue sets the "count_api_value" field.
-func (_u *SmartDnsDnsQueryUpdate) SetCountAPIValue(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.ResetCountAPIValue()
-	_u.mutation.SetCountAPIValue(v)
-	return _u
-}
-
-// SetNillableCountAPIValue sets the "count_api_value" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdate) SetNillableCountAPIValue(v *int64) *SmartDnsDnsQueryUpdate {
-	if v != nil {
-		_u.SetCountAPIValue(*v)
-	}
-	return _u
-}
-
-// AddCountAPIValue adds value to the "count_api_value" field.
-func (_u *SmartDnsDnsQueryUpdate) AddCountAPIValue(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.AddCountAPIValue(v)
-	return _u
-}
-
 // SetCountDailyDelta sets the "count_daily_delta" field.
 func (_u *SmartDnsDnsQueryUpdate) SetCountDailyDelta(v int64) *SmartDnsDnsQueryUpdate {
 	_u.mutation.ResetCountDailyDelta()
@@ -89,47 +67,6 @@ func (_u *SmartDnsDnsQueryUpdate) SetNillableCountDailyDelta(v *int64) *SmartDns
 // AddCountDailyDelta adds value to the "count_daily_delta" field.
 func (_u *SmartDnsDnsQueryUpdate) AddCountDailyDelta(v int64) *SmartDnsDnsQueryUpdate {
 	_u.mutation.AddCountDailyDelta(v)
-	return _u
-}
-
-// SetCountLastMax sets the "count_last_max" field.
-func (_u *SmartDnsDnsQueryUpdate) SetCountLastMax(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.ResetCountLastMax()
-	_u.mutation.SetCountLastMax(v)
-	return _u
-}
-
-// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdate) SetNillableCountLastMax(v *int64) *SmartDnsDnsQueryUpdate {
-	if v != nil {
-		_u.SetCountLastMax(*v)
-	}
-	return _u
-}
-
-// AddCountLastMax adds value to the "count_last_max" field.
-func (_u *SmartDnsDnsQueryUpdate) AddCountLastMax(v int64) *SmartDnsDnsQueryUpdate {
-	_u.mutation.AddCountLastMax(v)
-	return _u
-}
-
-// SetCountLastTime sets the "count_last_time" field.
-func (_u *SmartDnsDnsQueryUpdate) SetCountLastTime(v time.Time) *SmartDnsDnsQueryUpdate {
-	_u.mutation.SetCountLastTime(v)
-	return _u
-}
-
-// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdate) SetNillableCountLastTime(v *time.Time) *SmartDnsDnsQueryUpdate {
-	if v != nil {
-		_u.SetCountLastTime(*v)
-	}
-	return _u
-}
-
-// ClearCountLastTime clears the value of the "count_last_time" field.
-func (_u *SmartDnsDnsQueryUpdate) ClearCountLastTime() *SmartDnsDnsQueryUpdate {
-	_u.mutation.ClearCountLastTime()
 	return _u
 }
 
@@ -209,29 +146,11 @@ func (_u *SmartDnsDnsQueryUpdate) sqlSave(ctx context.Context) (_node int, err e
 	if value, ok := _u.mutation.AddedCount(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.CountAPIValue(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedCountAPIValue(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldCountAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.CountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldCountDailyDelta, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedCountDailyDelta(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldCountDailyDelta, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CountLastMax(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedCountLastMax(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldCountLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CountLastTime(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountLastTime, field.TypeTime, value)
-	}
-	if _u.mutation.CountLastTimeCleared() {
-		_spec.ClearField(smartdnsdnsquery.FieldCountLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -276,27 +195,6 @@ func (_u *SmartDnsDnsQueryUpdateOne) AddCount(v int64) *SmartDnsDnsQueryUpdateOn
 	return _u
 }
 
-// SetCountAPIValue sets the "count_api_value" field.
-func (_u *SmartDnsDnsQueryUpdateOne) SetCountAPIValue(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.ResetCountAPIValue()
-	_u.mutation.SetCountAPIValue(v)
-	return _u
-}
-
-// SetNillableCountAPIValue sets the "count_api_value" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdateOne) SetNillableCountAPIValue(v *int64) *SmartDnsDnsQueryUpdateOne {
-	if v != nil {
-		_u.SetCountAPIValue(*v)
-	}
-	return _u
-}
-
-// AddCountAPIValue adds value to the "count_api_value" field.
-func (_u *SmartDnsDnsQueryUpdateOne) AddCountAPIValue(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.AddCountAPIValue(v)
-	return _u
-}
-
 // SetCountDailyDelta sets the "count_daily_delta" field.
 func (_u *SmartDnsDnsQueryUpdateOne) SetCountDailyDelta(v int64) *SmartDnsDnsQueryUpdateOne {
 	_u.mutation.ResetCountDailyDelta()
@@ -315,47 +213,6 @@ func (_u *SmartDnsDnsQueryUpdateOne) SetNillableCountDailyDelta(v *int64) *Smart
 // AddCountDailyDelta adds value to the "count_daily_delta" field.
 func (_u *SmartDnsDnsQueryUpdateOne) AddCountDailyDelta(v int64) *SmartDnsDnsQueryUpdateOne {
 	_u.mutation.AddCountDailyDelta(v)
-	return _u
-}
-
-// SetCountLastMax sets the "count_last_max" field.
-func (_u *SmartDnsDnsQueryUpdateOne) SetCountLastMax(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.ResetCountLastMax()
-	_u.mutation.SetCountLastMax(v)
-	return _u
-}
-
-// SetNillableCountLastMax sets the "count_last_max" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdateOne) SetNillableCountLastMax(v *int64) *SmartDnsDnsQueryUpdateOne {
-	if v != nil {
-		_u.SetCountLastMax(*v)
-	}
-	return _u
-}
-
-// AddCountLastMax adds value to the "count_last_max" field.
-func (_u *SmartDnsDnsQueryUpdateOne) AddCountLastMax(v int64) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.AddCountLastMax(v)
-	return _u
-}
-
-// SetCountLastTime sets the "count_last_time" field.
-func (_u *SmartDnsDnsQueryUpdateOne) SetCountLastTime(v time.Time) *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.SetCountLastTime(v)
-	return _u
-}
-
-// SetNillableCountLastTime sets the "count_last_time" field if the given value is not nil.
-func (_u *SmartDnsDnsQueryUpdateOne) SetNillableCountLastTime(v *time.Time) *SmartDnsDnsQueryUpdateOne {
-	if v != nil {
-		_u.SetCountLastTime(*v)
-	}
-	return _u
-}
-
-// ClearCountLastTime clears the value of the "count_last_time" field.
-func (_u *SmartDnsDnsQueryUpdateOne) ClearCountLastTime() *SmartDnsDnsQueryUpdateOne {
-	_u.mutation.ClearCountLastTime()
 	return _u
 }
 
@@ -465,29 +322,11 @@ func (_u *SmartDnsDnsQueryUpdateOne) sqlSave(ctx context.Context) (_node *SmartD
 	if value, ok := _u.mutation.AddedCount(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldCount, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.CountAPIValue(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedCountAPIValue(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldCountAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.CountDailyDelta(); ok {
 		_spec.SetField(smartdnsdnsquery.FieldCountDailyDelta, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.AddedCountDailyDelta(); ok {
 		_spec.AddField(smartdnsdnsquery.FieldCountDailyDelta, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CountLastMax(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedCountLastMax(); ok {
-		_spec.AddField(smartdnsdnsquery.FieldCountLastMax, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.CountLastTime(); ok {
-		_spec.SetField(smartdnsdnsquery.FieldCountLastTime, field.TypeTime, value)
-	}
-	if _u.mutation.CountLastTimeCleared() {
-		_spec.ClearField(smartdnsdnsquery.FieldCountLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SmartDnsDnsQuery{config: _u.config}

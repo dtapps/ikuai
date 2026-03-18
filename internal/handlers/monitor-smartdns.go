@@ -94,7 +94,6 @@ func MonitorSmartDNS(c *gin.Context) {
 					smartdnsdnsquery.FieldUpdatedAt,
 					smartdnsdnsquery.FieldDate,
 					sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
-					sql.As(sql.Sum(smartdnsdnsquery.FieldCountAPIValue), smartdnsdnsquery.FieldCountAPIValue),
 					sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
 				).
 					GroupBy(smartdnsdnsquery.FieldDate)
@@ -118,7 +117,6 @@ func MonitorSmartDNS(c *gin.Context) {
 		Modify(func(s *sql.Selector) {
 			s.Select(
 				sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
-				sql.As(sql.Sum(smartdnsdnsquery.FieldCountAPIValue), smartdnsdnsquery.FieldCountAPIValue),
 				sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
 			)
 		}).
