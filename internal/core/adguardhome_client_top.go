@@ -72,7 +72,7 @@ func SyncAdGuardHomeClientTopItem(ctx context.Context, account *ent.AdGuardHomeA
 		return err
 	}
 
-	// 查询客户端IP记录
+	// 查询记录
 	first, err := account.QueryClientTops().
 		Where(adguardhomeclienttop.ClientIPEQ(clientIP)).
 		First(ctx)
@@ -80,7 +80,7 @@ func SyncAdGuardHomeClientTopItem(ctx context.Context, account *ent.AdGuardHomeA
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建客户端IP记录
+		// 创建记录
 		err = coreDb.AdGuardHomeClientTop.Create().
 			SetAccountID(account.ID).
 			SetClientIP(clientIP).
@@ -90,15 +90,15 @@ func SyncAdGuardHomeClientTopItem(ctx context.Context, account *ent.AdGuardHomeA
 			return err
 		}
 	} else {
-		// 更新客户端IP记录
-		if currCount != first.CountAPIValue {
-			err = coreDb.AdGuardHomeClientTop.UpdateOne(first).
-				SetCountAPIValue(currCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currCount != first.CountAPIValue {
+		err = coreDb.AdGuardHomeClientTop.UpdateOne(first).
+			SetCountAPIValue(currCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

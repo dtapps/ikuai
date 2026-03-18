@@ -29,7 +29,7 @@ func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAc
 		return err
 	}
 
-	// 查询当天记录
+	// 查询记录
 	first, err := account.QueryDNSQueries().
 		Where(adguardhomednsquery.DateEQ(day)).
 		First(ctx)
@@ -37,7 +37,7 @@ func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAc
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建当天记录
+		// 创建记录
 		err = coreDb.AdGuardHomeDnsQuery.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
@@ -47,15 +47,15 @@ func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAc
 			return err
 		}
 	} else {
-		// 更新当天记录
-		if currCount != first.Count {
-			err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
-				SetCount(currCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currCount != first.Count {
+		err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
+			SetCount(currCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil
@@ -87,14 +87,14 @@ func IncreasedAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardH
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		if dailyDeltaCount != first.CountDailyDelta {
-			err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
-				SetCountDailyDelta(dailyDeltaCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// if dailyDeltaCount != first.CountDailyDelta {
+		err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
+			SetCountDailyDelta(dailyDeltaCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

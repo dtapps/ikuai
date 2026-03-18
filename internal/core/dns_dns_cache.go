@@ -4,7 +4,6 @@ import (
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 
 	"github.com/spf13/cast"
@@ -39,7 +38,7 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 			return err
 		}
 		// 创建记录
-		err = global.GvaEntDb.DnsDnsCache.Create().
+		err = coreDb.DnsDnsCache.Create().
 			SetAccountID(account.ID).
 			SetDate(dateTime).
 			SetHit(currHit).
@@ -51,16 +50,16 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 		}
 	} else {
 		// 更新记录
-		if currHit != first.Hit || currMiss != first.Miss || currRequest != first.Request {
-			err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
-				SetHit(currHit).
-				SetMiss(currMiss).
-				SetRequest(currRequest).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// if currHit != first.Hit || currMiss != first.Miss || currRequest != first.Request {
+		err = coreDb.DnsDnsCache.UpdateOne(first).
+			SetHit(currHit).
+			SetMiss(currMiss).
+			SetRequest(currRequest).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil
@@ -113,16 +112,16 @@ func IncreasedDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ik
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		if dailyDeltaHit != first.HitDailyDelta || dailyDeltaMiss != first.MissDailyDelta || dailyDeltaRequest != first.RequestDailyDelta {
-			err = global.GvaEntDb.DnsDnsCache.UpdateOne(first).
-				SetHitDailyDelta(dailyDeltaHit).
-				SetMissDailyDelta(dailyDeltaMiss).
-				SetRequestDailyDelta(dailyDeltaRequest).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// if dailyDeltaHit != first.HitDailyDelta || dailyDeltaMiss != first.MissDailyDelta || dailyDeltaRequest != first.RequestDailyDelta {
+		err = coreDb.DnsDnsCache.UpdateOne(first).
+			SetHitDailyDelta(dailyDeltaHit).
+			SetMissDailyDelta(dailyDeltaMiss).
+			SetRequestDailyDelta(dailyDeltaRequest).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

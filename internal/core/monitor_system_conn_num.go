@@ -16,7 +16,7 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 	day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 	currConnNum := cast.ToInt64(item.ConnNum)
 
-	// 查询
+	// 查询记录
 	first, err := account.QueryMonitorSystemConnNums().
 		Where(monitorsystemconnnum.DateEQ(day)).
 		First(ctx)
@@ -24,7 +24,7 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建
+		// 创建记录
 		err = coreDb.MonitorSystemConnNum.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
@@ -34,15 +34,15 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 			return err
 		}
 	} else {
-		// 更新
-		if currConnNum != first.ConnNum {
-			err = coreDb.MonitorSystemConnNum.UpdateOne(first).
-				SetConnNum(currConnNum).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currConnNum != first.ConnNum {
+		err = coreDb.MonitorSystemConnNum.UpdateOne(first).
+			SetConnNum(currConnNum).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil
@@ -74,14 +74,14 @@ func IncreasedMonitorSystemConnNumItem(ctx context.Context, account *ent.Account
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		if dailyDeltaConnNum != first.ConnNumDailyDelta {
-			err = coreDb.MonitorSystemConnNum.UpdateOne(first).
-				SetConnNumDailyDelta(dailyDeltaConnNum).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// if dailyDeltaConnNum != first.ConnNumDailyDelta {
+		err = coreDb.MonitorSystemConnNum.UpdateOne(first).
+			SetConnNumDailyDelta(dailyDeltaConnNum).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

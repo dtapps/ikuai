@@ -5,7 +5,6 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 	"time"
 
@@ -108,7 +107,7 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 		return err
 	}
 
-	// 查询
+	// 查询记录
 	first, err := account.QueryMonitorIfaceIfaceStreams().
 		Where(monitorifaceifacestream.InterfaceEQ(item.Interface)).
 		First(ctx)
@@ -116,51 +115,23 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建
-		err = global.GvaEntDb.MonitorIfaceIfaceStream.Create().
+		// 创建记录
+		err = coreDb.MonitorIfaceIfaceStream.Create().
 			SetAccountID(account.ID).
 			SetInterface(item.Interface).
 			SetIPAddr(item.IpAddr).
-			SetTotalUp(currTotalUp).             // 记录永久累计值
-			SetTotalUpAPIValue(currTotalUp).     // 记录原始参考值
-			SetTotalDown(currTotalDown).         // 记录永久累计值
-			SetTotalDownAPIValue(currTotalDown). // 记录原始参考值
+			SetTotalUpAPIValue(currTotalUp).
+			SetTotalDownAPIValue(currTotalDown).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
-
 	} else {
-
-		// 计算增量
-		var deltaTotalUp int64
-		if currTotalUp < first.TotalUpAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalUp = currTotalUp
-		} else {
-			// 正常增量
-			deltaTotalUp = currTotalUp - first.TotalUpAPIValue
-		}
-
-		var deltaTotalDown int64
-		if currTotalDown < first.TotalDownAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalDown = currTotalDown
-		} else {
-			// 正常增量
-			deltaTotalDown = currTotalDown - first.TotalDownAPIValue
-		}
-
-		newTotalUp := first.TotalUp + deltaTotalUp
-		newTotalDown := first.TotalDown + deltaTotalDown
-
-		// 更新
-		err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
+		// 更新记录
+		err = coreDb.MonitorIfaceIfaceStream.UpdateOne(first).
 			SetIPAddr(item.IpAddr).
-			SetTotalUp(newTotalUp).              // 更新永久累计值
-			SetTotalUpAPIValue(currTotalUp).     // 更新原始参考值
-			SetTotalDown(newTotalDown).          // 更新永久累计值
-			SetTotalDownAPIValue(currTotalDown). // 更新原始参考值
+			SetTotalUpAPIValue(currTotalUp).
+			SetTotalDownAPIValue(currTotalDown).
 			Exec(ctx)
 		if err != nil {
 			return err

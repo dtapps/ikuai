@@ -77,7 +77,7 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		return err
 	}
 
-	// 查询客户端IP记录
+	// 查询记录
 	first, err := account.QueryClientTops().
 		Where(smartdnsclienttop.ClientIPEQ(clientIP)).
 		First(ctx)
@@ -85,7 +85,7 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建客户端IP记录
+		// 创建记录
 		err = coreDb.SmartDnsClientTop.Create().
 			SetAccountID(account.ID).
 			SetClientIP(clientIP).
@@ -95,15 +95,15 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 			return err
 		}
 	} else {
-		// 更新客户端IP记录
-		if currQueryCount != first.CountAPIValue {
-			err = coreDb.SmartDnsClientTop.UpdateOne(first).
-				SetCountAPIValue(currQueryCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currQueryCount != first.CountAPIValue {
+		err = coreDb.SmartDnsClientTop.UpdateOne(first).
+			SetCountAPIValue(currQueryCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

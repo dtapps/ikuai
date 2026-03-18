@@ -72,7 +72,7 @@ func SyncAdGuardHomeDomainTopItem(ctx context.Context, account *ent.AdGuardHomeA
 		return err
 	}
 
-	// 查询域名记录
+	// 查询记录
 	first, err := account.QueryDomainTops().
 		Where(adguardhomedomaintop.DomainEQ(domain)).
 		First(ctx)
@@ -80,7 +80,7 @@ func SyncAdGuardHomeDomainTopItem(ctx context.Context, account *ent.AdGuardHomeA
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建域名记录
+		// 创建记录
 		err = coreDb.AdGuardHomeDomainTop.Create().
 			SetAccountID(account.ID).
 			SetDomain(domain).
@@ -90,15 +90,15 @@ func SyncAdGuardHomeDomainTopItem(ctx context.Context, account *ent.AdGuardHomeA
 			return err
 		}
 	} else {
-		// 更新域名记录
-		if currCount != first.CountAPIValue {
-			err = coreDb.AdGuardHomeDomainTop.UpdateOne(first).
-				SetCountAPIValue(currCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currCount != first.CountAPIValue {
+		err = coreDb.AdGuardHomeDomainTop.UpdateOne(first).
+			SetCountAPIValue(currCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

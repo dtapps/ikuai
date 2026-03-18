@@ -77,7 +77,7 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		return err
 	}
 
-	// 查询域名记录
+	// 查询记录
 	first, err := account.QueryDomainTops().
 		Where(smartdnsdomaintop.DomainEQ(domain)).
 		First(ctx)
@@ -85,7 +85,7 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建域名记录
+		// 创建记录
 		err = coreDb.SmartDnsDomainTop.Create().
 			SetAccountID(account.ID).
 			SetDomain(domain).
@@ -95,15 +95,15 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 			return err
 		}
 	} else {
-		// 更新域名记录
-		if currQueryCount != first.CountAPIValue {
-			err = coreDb.SmartDnsDomainTop.UpdateOne(first).
-				SetCountAPIValue(currQueryCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currQueryCount != first.CountAPIValue {
+		err = coreDb.SmartDnsDomainTop.UpdateOne(first).
+			SetCountAPIValue(currQueryCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

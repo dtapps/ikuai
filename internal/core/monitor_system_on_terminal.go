@@ -16,7 +16,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 	day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 	currOnTerminal := cast.ToInt64(item.OnTerminal)
 
-	// 查询
+	// 查询记录
 	first, err := account.QueryMonitorSystemOnTerminals().
 		Where(monitorsystemonterminal.DateEQ(day)).
 		First(ctx)
@@ -24,7 +24,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建
+		// 创建记录
 		err = coreDb.MonitorSystemOnTerminal.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
@@ -34,15 +34,15 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 			return err
 		}
 	} else {
-		// 更新
-		if currOnTerminal != first.OnTerminal {
-			err = coreDb.MonitorSystemOnTerminal.UpdateOne(first).
-				SetOnTerminal(currOnTerminal).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currOnTerminal != first.OnTerminal {
+		err = coreDb.MonitorSystemOnTerminal.UpdateOne(first).
+			SetOnTerminal(currOnTerminal).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil
@@ -74,14 +74,14 @@ func IncreasedMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Acco
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		if dailyDeltaOnTerminal != first.OnTerminalDailyDelta {
-			err = coreDb.MonitorSystemOnTerminal.UpdateOne(first).
-				SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// if dailyDeltaOnTerminal != first.OnTerminalDailyDelta {
+		err = coreDb.MonitorSystemOnTerminal.UpdateOne(first).
+			SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil

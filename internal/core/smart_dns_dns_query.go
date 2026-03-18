@@ -30,7 +30,7 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 		return err
 	}
 
-	// 查询当天记录
+	// 查询记录
 	first, err := account.QueryDNSQueries().
 		Where(smartdnsdnsquery.DateEQ(day)).
 		First(ctx)
@@ -38,7 +38,7 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 		if !ent.IsNotFound(err) {
 			return err
 		}
-		// 创建当天记录
+		// 创建记录
 		err = coreDb.SmartDnsDnsQuery.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
@@ -48,15 +48,15 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 			return err
 		}
 	} else {
-		// 更新当天记录
-		if currQueryCount != first.Count {
-			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
-				SetCount(currQueryCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// 更新记录
+		// if currQueryCount != first.Count {
+		err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
+			SetCount(currQueryCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil
@@ -88,14 +88,14 @@ func IncreasedSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAcc
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		if dailyDeltaQueryCount != first.CountDailyDelta {
-			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
-				SetCountDailyDelta(dailyDeltaQueryCount).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+		// if dailyDeltaQueryCount != first.CountDailyDelta {
+		err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
+			SetCountDailyDelta(dailyDeltaQueryCount).
+			Exec(ctx)
+		if err != nil {
+			return err
 		}
+		// }
 	}
 
 	return nil
