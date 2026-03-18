@@ -627,6 +627,8 @@ var (
 		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
 		{Name: "conn_num_api_value", Type: field.TypeInt64, Comment: "连接数（API返回值）", Default: 0},
 		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
+		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
+		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorSystemConnNumTable holds the schema information for the "monitor_system_conn_num" table.
@@ -638,7 +640,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
-				Columns:    []*schema.Column{MonitorSystemConnNumColumns[7]},
+				Columns:    []*schema.Column{MonitorSystemConnNumColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -663,7 +665,7 @@ var (
 			{
 				Name:    "monitorsystemconnnum_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemConnNumColumns[7], MonitorSystemConnNumColumns[3]},
+				Columns: []*schema.Column{MonitorSystemConnNumColumns[9], MonitorSystemConnNumColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -679,6 +681,8 @@ var (
 		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
 		{Name: "on_terminal_api_value", Type: field.TypeInt64, Comment: "在线终端数（API返回值）", Default: 0},
 		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
+		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
+		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorSystemOnTerminalTable holds the schema information for the "monitor_system_on_terminal" table.
@@ -690,7 +694,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
-				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[7]},
+				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[9]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -715,7 +719,7 @@ var (
 			{
 				Name:    "monitorsystemonterminal_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[7], MonitorSystemOnTerminalColumns[3]},
+				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[9], MonitorSystemOnTerminalColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},

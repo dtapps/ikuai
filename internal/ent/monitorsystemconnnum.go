@@ -33,6 +33,10 @@ type MonitorSystemConnNum struct {
 	ConnNumAPIValue int64 `json:"conn_num_api_value,omitempty"`
 	// 连接数（日增长量；相比前一天的 conn_num 变化，可为负）
 	ConnNumDailyDelta int64 `json:"conn_num_daily_delta,omitempty"`
+	// 历史最大值
+	LastMax int64 `json:"last_max,omitempty"`
+	// 上次计算时间
+	LastTime time.Time `json:"last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the MonitorSystemConnNumQuery when eager-loading is set.
 	Edges        MonitorSystemConnNumEdges `json:"edges"`
@@ -64,9 +68,9 @@ func (*MonitorSystemConnNum) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum, monitorsystemconnnum.FieldConnNumAPIValue, monitorsystemconnnum.FieldConnNumDailyDelta:
+		case monitorsystemconnnum.FieldID, monitorsystemconnnum.FieldAccountID, monitorsystemconnnum.FieldConnNum, monitorsystemconnnum.FieldConnNumAPIValue, monitorsystemconnnum.FieldConnNumDailyDelta, monitorsystemconnnum.FieldLastMax:
 			values[i] = new(sql.NullInt64)
-		case monitorsystemconnnum.FieldCreatedAt, monitorsystemconnnum.FieldUpdatedAt, monitorsystemconnnum.FieldDate:
+		case monitorsystemconnnum.FieldCreatedAt, monitorsystemconnnum.FieldUpdatedAt, monitorsystemconnnum.FieldDate, monitorsystemconnnum.FieldLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -131,6 +135,18 @@ func (_m *MonitorSystemConnNum) assignValues(columns []string, values []any) err
 			} else if value.Valid {
 				_m.ConnNumDailyDelta = value.Int64
 			}
+		case monitorsystemconnnum.FieldLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field last_max", values[i])
+			} else if value.Valid {
+				_m.LastMax = value.Int64
+			}
+		case monitorsystemconnnum.FieldLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field last_time", values[i])
+			} else if value.Valid {
+				_m.LastTime = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -192,6 +208,12 @@ func (_m *MonitorSystemConnNum) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("conn_num_daily_delta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ConnNumDailyDelta))
+	builder.WriteString(", ")
+	builder.WriteString("last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.LastMax))
+	builder.WriteString(", ")
+	builder.WriteString("last_time=")
+	builder.WriteString(_m.LastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

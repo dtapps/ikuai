@@ -90,6 +90,16 @@ func ConnNumDailyDelta(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldConnNumDailyDelta, v))
 }
 
+// LastMax applies equality check predicate on the "last_max" field. It's identical to LastMaxEQ.
+func LastMax(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldLastMax, v))
+}
+
+// LastTime applies equality check predicate on the "last_time" field. It's identical to LastTimeEQ.
+func LastTime(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldLastTime, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldCreatedAt, v))
@@ -348,6 +358,96 @@ func ConnNumDailyDeltaLT(v int64) predicate.MonitorSystemConnNum {
 // ConnNumDailyDeltaLTE applies the LTE predicate on the "conn_num_daily_delta" field.
 func ConnNumDailyDeltaLTE(v int64) predicate.MonitorSystemConnNum {
 	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldConnNumDailyDelta, v))
+}
+
+// LastMaxEQ applies the EQ predicate on the "last_max" field.
+func LastMaxEQ(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldLastMax, v))
+}
+
+// LastMaxNEQ applies the NEQ predicate on the "last_max" field.
+func LastMaxNEQ(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNEQ(FieldLastMax, v))
+}
+
+// LastMaxIn applies the In predicate on the "last_max" field.
+func LastMaxIn(vs ...int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIn(FieldLastMax, vs...))
+}
+
+// LastMaxNotIn applies the NotIn predicate on the "last_max" field.
+func LastMaxNotIn(vs ...int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotIn(FieldLastMax, vs...))
+}
+
+// LastMaxGT applies the GT predicate on the "last_max" field.
+func LastMaxGT(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGT(FieldLastMax, v))
+}
+
+// LastMaxGTE applies the GTE predicate on the "last_max" field.
+func LastMaxGTE(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGTE(FieldLastMax, v))
+}
+
+// LastMaxLT applies the LT predicate on the "last_max" field.
+func LastMaxLT(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLT(FieldLastMax, v))
+}
+
+// LastMaxLTE applies the LTE predicate on the "last_max" field.
+func LastMaxLTE(v int64) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldLastMax, v))
+}
+
+// LastTimeEQ applies the EQ predicate on the "last_time" field.
+func LastTimeEQ(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldEQ(FieldLastTime, v))
+}
+
+// LastTimeNEQ applies the NEQ predicate on the "last_time" field.
+func LastTimeNEQ(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNEQ(FieldLastTime, v))
+}
+
+// LastTimeIn applies the In predicate on the "last_time" field.
+func LastTimeIn(vs ...time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIn(FieldLastTime, vs...))
+}
+
+// LastTimeNotIn applies the NotIn predicate on the "last_time" field.
+func LastTimeNotIn(vs ...time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotIn(FieldLastTime, vs...))
+}
+
+// LastTimeGT applies the GT predicate on the "last_time" field.
+func LastTimeGT(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGT(FieldLastTime, v))
+}
+
+// LastTimeGTE applies the GTE predicate on the "last_time" field.
+func LastTimeGTE(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldGTE(FieldLastTime, v))
+}
+
+// LastTimeLT applies the LT predicate on the "last_time" field.
+func LastTimeLT(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLT(FieldLastTime, v))
+}
+
+// LastTimeLTE applies the LTE predicate on the "last_time" field.
+func LastTimeLTE(v time.Time) predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldLTE(FieldLastTime, v))
+}
+
+// LastTimeIsNil applies the IsNil predicate on the "last_time" field.
+func LastTimeIsNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldIsNull(FieldLastTime))
+}
+
+// LastTimeNotNil applies the NotNil predicate on the "last_time" field.
+func LastTimeNotNil() predicate.MonitorSystemConnNum {
+	return predicate.MonitorSystemConnNum(sql.FieldNotNull(FieldLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

@@ -646,6 +646,10 @@ func init() {
 	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[5].Descriptor()
 	// monitorsystemconnnum.DefaultConnNumDailyDelta holds the default value on creation for the conn_num_daily_delta field.
 	monitorsystemconnnum.DefaultConnNumDailyDelta = monitorsystemconnnumDescConnNumDailyDelta.Default.(int64)
+	// monitorsystemconnnumDescLastMax is the schema descriptor for last_max field.
+	monitorsystemconnnumDescLastMax := monitorsystemconnnumFields[6].Descriptor()
+	// monitorsystemconnnum.DefaultLastMax holds the default value on creation for the last_max field.
+	monitorsystemconnnum.DefaultLastMax = monitorsystemconnnumDescLastMax.Default.(int64)
 	// monitorsystemconnnumDescID is the schema descriptor for id field.
 	monitorsystemconnnumDescID := monitorsystemconnnumFields[0].Descriptor()
 	// monitorsystemconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -685,6 +689,10 @@ func init() {
 	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[5].Descriptor()
 	// monitorsystemonterminal.DefaultOnTerminalDailyDelta holds the default value on creation for the on_terminal_daily_delta field.
 	monitorsystemonterminal.DefaultOnTerminalDailyDelta = monitorsystemonterminalDescOnTerminalDailyDelta.Default.(int64)
+	// monitorsystemonterminalDescLastMax is the schema descriptor for last_max field.
+	monitorsystemonterminalDescLastMax := monitorsystemonterminalFields[6].Descriptor()
+	// monitorsystemonterminal.DefaultLastMax holds the default value on creation for the last_max field.
+	monitorsystemonterminal.DefaultLastMax = monitorsystemonterminalDescLastMax.Default.(int64)
 	// monitorsystemonterminalDescID is the schema descriptor for id field.
 	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
 	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.

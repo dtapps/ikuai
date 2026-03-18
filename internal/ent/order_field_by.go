@@ -3575,6 +3575,56 @@ func (q *MonitorSystemConnNumQuery) OrderByConnNumDailyDeltaAsc() *MonitorSystem
 	return q.Order(Asc(monitorsystemconnnum.FieldConnNumDailyDelta))
 }
 
+// OrderByLastMaxDesc 按字段 last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByLastMaxDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldLastMax))
+}
+
+// OrderByLastMaxAsc 按字段 last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByLastMaxAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldLastMax))
+}
+
+// OrderByLastTimeDesc 按字段 last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByLastTimeDesc() *MonitorSystemConnNumQuery {
+	return q.Order(Desc(monitorsystemconnnum.FieldLastTime))
+}
+
+// OrderByLastTimeAsc 按字段 last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemConnNumQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemConnNum.Query().
+//	    OrderByLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorSystemConnNumQuery) OrderByLastTimeAsc() *MonitorSystemConnNumQuery {
+	return q.Order(Asc(monitorsystemconnnum.FieldLastTime))
+}
+
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
 // 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -3748,6 +3798,56 @@ func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDailyDeltaDesc() *Monito
 //	    All(ctx)
 func (q *MonitorSystemOnTerminalQuery) OrderByOnTerminalDailyDeltaAsc() *MonitorSystemOnTerminalQuery {
 	return q.Order(Asc(monitorsystemonterminal.FieldOnTerminalDailyDelta))
+}
+
+// OrderByLastMaxDesc 按字段 last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByLastMaxDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldLastMax))
+}
+
+// OrderByLastMaxAsc 按字段 last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByLastMaxAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldLastMax))
+}
+
+// OrderByLastTimeDesc 按字段 last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByLastTimeDesc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Desc(monitorsystemonterminal.FieldLastTime))
+}
+
+// OrderByLastTimeAsc 按字段 last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorSystemOnTerminalQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorSystemOnTerminal.Query().
+//	    OrderByLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorSystemOnTerminalQuery) OrderByLastTimeAsc() *MonitorSystemOnTerminalQuery {
+	return q.Order(Asc(monitorsystemonterminal.FieldLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

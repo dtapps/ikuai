@@ -113,6 +113,34 @@ func (_c *MonitorSystemConnNumCreate) SetNillableConnNumDailyDelta(v *int64) *Mo
 	return _c
 }
 
+// SetLastMax sets the "last_max" field.
+func (_c *MonitorSystemConnNumCreate) SetLastMax(v int64) *MonitorSystemConnNumCreate {
+	_c.mutation.SetLastMax(v)
+	return _c
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableLastMax(v *int64) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetLastMax(*v)
+	}
+	return _c
+}
+
+// SetLastTime sets the "last_time" field.
+func (_c *MonitorSystemConnNumCreate) SetLastTime(v time.Time) *MonitorSystemConnNumCreate {
+	_c.mutation.SetLastTime(v)
+	return _c
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_c *MonitorSystemConnNumCreate) SetNillableLastTime(v *time.Time) *MonitorSystemConnNumCreate {
+	if v != nil {
+		_c.SetLastTime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *MonitorSystemConnNumCreate) SetID(v uint64) *MonitorSystemConnNumCreate {
 	_c.mutation.SetID(v)
@@ -183,6 +211,10 @@ func (_c *MonitorSystemConnNumCreate) defaults() {
 		v := monitorsystemconnnum.DefaultConnNumDailyDelta
 		_c.mutation.SetConnNumDailyDelta(v)
 	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		v := monitorsystemconnnum.DefaultLastMax
+		_c.mutation.SetLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -212,6 +244,9 @@ func (_c *MonitorSystemConnNumCreate) check() error {
 	}
 	if _, ok := _c.mutation.ConnNumDailyDelta(); !ok {
 		return &ValidationError{Name: "conn_num_daily_delta", err: errors.New(`ent: missing required field "MonitorSystemConnNum.conn_num_daily_delta"`)}
+	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "MonitorSystemConnNum.last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorsystemconnnum.IDValidator(v); err != nil {
@@ -277,6 +312,14 @@ func (_c *MonitorSystemConnNumCreate) createSpec() (*MonitorSystemConnNum, *sqlg
 	if value, ok := _c.mutation.ConnNumDailyDelta(); ok {
 		_spec.SetField(monitorsystemconnnum.FieldConnNumDailyDelta, field.TypeInt64, value)
 		_node.ConnNumDailyDelta = value
+	}
+	if value, ok := _c.mutation.LastMax(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldLastMax, field.TypeInt64, value)
+		_node.LastMax = value
+	}
+	if value, ok := _c.mutation.LastTime(); ok {
+		_spec.SetField(monitorsystemconnnum.FieldLastTime, field.TypeTime, value)
+		_node.LastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -401,6 +444,42 @@ func (u *MonitorSystemConnNumUpsert) AddConnNumDailyDelta(v int64) *MonitorSyste
 	return u
 }
 
+// SetLastMax sets the "last_max" field.
+func (u *MonitorSystemConnNumUpsert) SetLastMax(v int64) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldLastMax, v)
+	return u
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsert) UpdateLastMax() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldLastMax)
+	return u
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *MonitorSystemConnNumUpsert) AddLastMax(v int64) *MonitorSystemConnNumUpsert {
+	u.Add(monitorsystemconnnum.FieldLastMax, v)
+	return u
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *MonitorSystemConnNumUpsert) SetLastTime(v time.Time) *MonitorSystemConnNumUpsert {
+	u.Set(monitorsystemconnnum.FieldLastTime, v)
+	return u
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsert) UpdateLastTime() *MonitorSystemConnNumUpsert {
+	u.SetExcluded(monitorsystemconnnum.FieldLastTime)
+	return u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *MonitorSystemConnNumUpsert) ClearLastTime() *MonitorSystemConnNumUpsert {
+	u.SetNull(monitorsystemconnnum.FieldLastTime)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -521,6 +600,48 @@ func (u *MonitorSystemConnNumUpsertOne) AddConnNumDailyDelta(v int64) *MonitorSy
 func (u *MonitorSystemConnNumUpsertOne) UpdateConnNumDailyDelta() *MonitorSystemConnNumUpsertOne {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNumDailyDelta()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *MonitorSystemConnNumUpsertOne) SetLastMax(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *MonitorSystemConnNumUpsertOne) AddLastMax(v int64) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertOne) UpdateLastMax() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *MonitorSystemConnNumUpsertOne) SetLastTime(v time.Time) *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertOne) UpdateLastTime() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *MonitorSystemConnNumUpsertOne) ClearLastTime() *MonitorSystemConnNumUpsertOne {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.ClearLastTime()
 	})
 }
 
@@ -810,6 +931,48 @@ func (u *MonitorSystemConnNumUpsertBulk) AddConnNumDailyDelta(v int64) *MonitorS
 func (u *MonitorSystemConnNumUpsertBulk) UpdateConnNumDailyDelta() *MonitorSystemConnNumUpsertBulk {
 	return u.Update(func(s *MonitorSystemConnNumUpsert) {
 		s.UpdateConnNumDailyDelta()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *MonitorSystemConnNumUpsertBulk) SetLastMax(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *MonitorSystemConnNumUpsertBulk) AddLastMax(v int64) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertBulk) UpdateLastMax() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *MonitorSystemConnNumUpsertBulk) SetLastTime(v time.Time) *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *MonitorSystemConnNumUpsertBulk) UpdateLastTime() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *MonitorSystemConnNumUpsertBulk) ClearLastTime() *MonitorSystemConnNumUpsertBulk {
+	return u.Update(func(s *MonitorSystemConnNumUpsert) {
+		s.ClearLastTime()
 	})
 }
 

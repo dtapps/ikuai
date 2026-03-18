@@ -14718,6 +14718,9 @@ type MonitorSystemConnNumMutation struct {
 	addconn_num_api_value   *int64
 	conn_num_daily_delta    *int64
 	addconn_num_daily_delta *int64
+	last_max                *int64
+	addlast_max             *int64
+	last_time               *time.Time
 	clearedFields           map[string]struct{}
 	account                 *uint64
 	clearedaccount          bool
@@ -15142,6 +15145,111 @@ func (m *MonitorSystemConnNumMutation) ResetConnNumDailyDelta() {
 	m.addconn_num_daily_delta = nil
 }
 
+// SetLastMax sets the "last_max" field.
+func (m *MonitorSystemConnNumMutation) SetLastMax(i int64) {
+	m.last_max = &i
+	m.addlast_max = nil
+}
+
+// LastMax returns the value of the "last_max" field in the mutation.
+func (m *MonitorSystemConnNumMutation) LastMax() (r int64, exists bool) {
+	v := m.last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastMax returns the old "last_max" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+	}
+	return oldValue.LastMax, nil
+}
+
+// AddLastMax adds i to the "last_max" field.
+func (m *MonitorSystemConnNumMutation) AddLastMax(i int64) {
+	if m.addlast_max != nil {
+		*m.addlast_max += i
+	} else {
+		m.addlast_max = &i
+	}
+}
+
+// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
+func (m *MonitorSystemConnNumMutation) AddedLastMax() (r int64, exists bool) {
+	v := m.addlast_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastMax resets all changes to the "last_max" field.
+func (m *MonitorSystemConnNumMutation) ResetLastMax() {
+	m.last_max = nil
+	m.addlast_max = nil
+}
+
+// SetLastTime sets the "last_time" field.
+func (m *MonitorSystemConnNumMutation) SetLastTime(t time.Time) {
+	m.last_time = &t
+}
+
+// LastTime returns the value of the "last_time" field in the mutation.
+func (m *MonitorSystemConnNumMutation) LastTime() (r time.Time, exists bool) {
+	v := m.last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTime returns the old "last_time" field's value of the MonitorSystemConnNum entity.
+// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemConnNumMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+	}
+	return oldValue.LastTime, nil
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (m *MonitorSystemConnNumMutation) ClearLastTime() {
+	m.last_time = nil
+	m.clearedFields[monitorsystemconnnum.FieldLastTime] = struct{}{}
+}
+
+// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
+func (m *MonitorSystemConnNumMutation) LastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorsystemconnnum.FieldLastTime]
+	return ok
+}
+
+// ResetLastTime resets all changes to the "last_time" field.
+func (m *MonitorSystemConnNumMutation) ResetLastTime() {
+	m.last_time = nil
+	delete(m.clearedFields, monitorsystemconnnum.FieldLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorSystemConnNumMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -15203,7 +15311,7 @@ func (m *MonitorSystemConnNumMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
 	}
@@ -15224,6 +15332,12 @@ func (m *MonitorSystemConnNumMutation) Fields() []string {
 	}
 	if m.conn_num_daily_delta != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
+	}
+	if m.last_max != nil {
+		fields = append(fields, monitorsystemconnnum.FieldLastMax)
+	}
+	if m.last_time != nil {
+		fields = append(fields, monitorsystemconnnum.FieldLastTime)
 	}
 	return fields
 }
@@ -15247,6 +15361,10 @@ func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
 		return m.ConnNumAPIValue()
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.ConnNumDailyDelta()
+	case monitorsystemconnnum.FieldLastMax:
+		return m.LastMax()
+	case monitorsystemconnnum.FieldLastTime:
+		return m.LastTime()
 	}
 	return nil, false
 }
@@ -15270,6 +15388,10 @@ func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string
 		return m.OldConnNumAPIValue(ctx)
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.OldConnNumDailyDelta(ctx)
+	case monitorsystemconnnum.FieldLastMax:
+		return m.OldLastMax(ctx)
+	case monitorsystemconnnum.FieldLastTime:
+		return m.OldLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
@@ -15328,6 +15450,20 @@ func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetConnNumDailyDelta(v)
 		return nil
+	case monitorsystemconnnum.FieldLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastMax(v)
+		return nil
+	case monitorsystemconnnum.FieldLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTime(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
 }
@@ -15345,6 +15481,9 @@ func (m *MonitorSystemConnNumMutation) AddedFields() []string {
 	if m.addconn_num_daily_delta != nil {
 		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
 	}
+	if m.addlast_max != nil {
+		fields = append(fields, monitorsystemconnnum.FieldLastMax)
+	}
 	return fields
 }
 
@@ -15359,6 +15498,8 @@ func (m *MonitorSystemConnNumMutation) AddedField(name string) (ent.Value, bool)
 		return m.AddedConnNumAPIValue()
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		return m.AddedConnNumDailyDelta()
+	case monitorsystemconnnum.FieldLastMax:
+		return m.AddedLastMax()
 	}
 	return nil, false
 }
@@ -15389,6 +15530,13 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 		}
 		m.AddConnNumDailyDelta(v)
 		return nil
+	case monitorsystemconnnum.FieldLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastMax(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum numeric field %s", name)
 }
@@ -15396,7 +15544,11 @@ func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) er
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemConnNumMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(monitorsystemconnnum.FieldLastTime) {
+		fields = append(fields, monitorsystemconnnum.FieldLastTime)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -15409,6 +15561,11 @@ func (m *MonitorSystemConnNumMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
+	switch name {
+	case monitorsystemconnnum.FieldLastTime:
+		m.ClearLastTime()
+		return nil
+	}
 	return fmt.Errorf("unknown MonitorSystemConnNum nullable field %s", name)
 }
 
@@ -15436,6 +15593,12 @@ func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemconnnum.FieldConnNumDailyDelta:
 		m.ResetConnNumDailyDelta()
+		return nil
+	case monitorsystemconnnum.FieldLastMax:
+		m.ResetLastMax()
+		return nil
+	case monitorsystemconnnum.FieldLastTime:
+		m.ResetLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
@@ -15530,6 +15693,9 @@ type MonitorSystemOnTerminalMutation struct {
 	addon_terminal_api_value   *int64
 	on_terminal_daily_delta    *int64
 	addon_terminal_daily_delta *int64
+	last_max                   *int64
+	addlast_max                *int64
+	last_time                  *time.Time
 	clearedFields              map[string]struct{}
 	account                    *uint64
 	clearedaccount             bool
@@ -15954,6 +16120,111 @@ func (m *MonitorSystemOnTerminalMutation) ResetOnTerminalDailyDelta() {
 	m.addon_terminal_daily_delta = nil
 }
 
+// SetLastMax sets the "last_max" field.
+func (m *MonitorSystemOnTerminalMutation) SetLastMax(i int64) {
+	m.last_max = &i
+	m.addlast_max = nil
+}
+
+// LastMax returns the value of the "last_max" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) LastMax() (r int64, exists bool) {
+	v := m.last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastMax returns the old "last_max" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+	}
+	return oldValue.LastMax, nil
+}
+
+// AddLastMax adds i to the "last_max" field.
+func (m *MonitorSystemOnTerminalMutation) AddLastMax(i int64) {
+	if m.addlast_max != nil {
+		*m.addlast_max += i
+	} else {
+		m.addlast_max = &i
+	}
+}
+
+// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
+func (m *MonitorSystemOnTerminalMutation) AddedLastMax() (r int64, exists bool) {
+	v := m.addlast_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastMax resets all changes to the "last_max" field.
+func (m *MonitorSystemOnTerminalMutation) ResetLastMax() {
+	m.last_max = nil
+	m.addlast_max = nil
+}
+
+// SetLastTime sets the "last_time" field.
+func (m *MonitorSystemOnTerminalMutation) SetLastTime(t time.Time) {
+	m.last_time = &t
+}
+
+// LastTime returns the value of the "last_time" field in the mutation.
+func (m *MonitorSystemOnTerminalMutation) LastTime() (r time.Time, exists bool) {
+	v := m.last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTime returns the old "last_time" field's value of the MonitorSystemOnTerminal entity.
+// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemOnTerminalMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+	}
+	return oldValue.LastTime, nil
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (m *MonitorSystemOnTerminalMutation) ClearLastTime() {
+	m.last_time = nil
+	m.clearedFields[monitorsystemonterminal.FieldLastTime] = struct{}{}
+}
+
+// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
+func (m *MonitorSystemOnTerminalMutation) LastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorsystemonterminal.FieldLastTime]
+	return ok
+}
+
+// ResetLastTime resets all changes to the "last_time" field.
+func (m *MonitorSystemOnTerminalMutation) ResetLastTime() {
+	m.last_time = nil
+	delete(m.clearedFields, monitorsystemonterminal.FieldLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorSystemOnTerminalMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -16015,7 +16286,7 @@ func (m *MonitorSystemOnTerminalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
 	}
@@ -16036,6 +16307,12 @@ func (m *MonitorSystemOnTerminalMutation) Fields() []string {
 	}
 	if m.on_terminal_daily_delta != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
+	}
+	if m.last_max != nil {
+		fields = append(fields, monitorsystemonterminal.FieldLastMax)
+	}
+	if m.last_time != nil {
+		fields = append(fields, monitorsystemonterminal.FieldLastTime)
 	}
 	return fields
 }
@@ -16059,6 +16336,10 @@ func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
 		return m.OnTerminalAPIValue()
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.OnTerminalDailyDelta()
+	case monitorsystemonterminal.FieldLastMax:
+		return m.LastMax()
+	case monitorsystemonterminal.FieldLastTime:
+		return m.LastTime()
 	}
 	return nil, false
 }
@@ -16082,6 +16363,10 @@ func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name str
 		return m.OldOnTerminalAPIValue(ctx)
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.OldOnTerminalDailyDelta(ctx)
+	case monitorsystemonterminal.FieldLastMax:
+		return m.OldLastMax(ctx)
+	case monitorsystemonterminal.FieldLastTime:
+		return m.OldLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
@@ -16140,6 +16425,20 @@ func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value)
 		}
 		m.SetOnTerminalDailyDelta(v)
 		return nil
+	case monitorsystemonterminal.FieldLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastMax(v)
+		return nil
+	case monitorsystemonterminal.FieldLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTime(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
 }
@@ -16157,6 +16456,9 @@ func (m *MonitorSystemOnTerminalMutation) AddedFields() []string {
 	if m.addon_terminal_daily_delta != nil {
 		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
 	}
+	if m.addlast_max != nil {
+		fields = append(fields, monitorsystemonterminal.FieldLastMax)
+	}
 	return fields
 }
 
@@ -16171,6 +16473,8 @@ func (m *MonitorSystemOnTerminalMutation) AddedField(name string) (ent.Value, bo
 		return m.AddedOnTerminalAPIValue()
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		return m.AddedOnTerminalDailyDelta()
+	case monitorsystemonterminal.FieldLastMax:
+		return m.AddedLastMax()
 	}
 	return nil, false
 }
@@ -16201,6 +16505,13 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 		}
 		m.AddOnTerminalDailyDelta(v)
 		return nil
+	case monitorsystemonterminal.FieldLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastMax(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal numeric field %s", name)
 }
@@ -16208,7 +16519,11 @@ func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value)
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *MonitorSystemOnTerminalMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(monitorsystemonterminal.FieldLastTime) {
+		fields = append(fields, monitorsystemonterminal.FieldLastTime)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -16221,6 +16536,11 @@ func (m *MonitorSystemOnTerminalMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
+	switch name {
+	case monitorsystemonterminal.FieldLastTime:
+		m.ClearLastTime()
+		return nil
+	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal nullable field %s", name)
 }
 
@@ -16248,6 +16568,12 @@ func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
 		return nil
 	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
 		m.ResetOnTerminalDailyDelta()
+		return nil
+	case monitorsystemonterminal.FieldLastMax:
+		m.ResetLastMax()
+		return nil
+	case monitorsystemonterminal.FieldLastTime:
+		m.ResetLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)

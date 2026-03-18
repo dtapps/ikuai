@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/ent/predicate"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -88,6 +89,47 @@ func (_u *MonitorSystemOnTerminalUpdate) SetNillableOnTerminalDailyDelta(v *int6
 // AddOnTerminalDailyDelta adds value to the "on_terminal_daily_delta" field.
 func (_u *MonitorSystemOnTerminalUpdate) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdate {
 	_u.mutation.AddOnTerminalDailyDelta(v)
+	return _u
+}
+
+// SetLastMax sets the "last_max" field.
+func (_u *MonitorSystemOnTerminalUpdate) SetLastMax(v int64) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdate) SetNillableLastMax(v *int64) *MonitorSystemOnTerminalUpdate {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *MonitorSystemOnTerminalUpdate) AddLastMax(v int64) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *MonitorSystemOnTerminalUpdate) SetLastTime(v time.Time) *MonitorSystemOnTerminalUpdate {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdate) SetNillableLastTime(v *time.Time) *MonitorSystemOnTerminalUpdate {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *MonitorSystemOnTerminalUpdate) ClearLastTime() *MonitorSystemOnTerminalUpdate {
+	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -179,6 +221,18 @@ func (_u *MonitorSystemOnTerminalUpdate) sqlSave(ctx context.Context) (_node int
 	if value, ok := _u.mutation.AddedOnTerminalDailyDelta(); ok {
 		_spec.AddField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(monitorsystemonterminal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldLastTime, field.TypeTime)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -261,6 +315,47 @@ func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableOnTerminalDailyDelta(v *i
 // AddOnTerminalDailyDelta adds value to the "on_terminal_daily_delta" field.
 func (_u *MonitorSystemOnTerminalUpdateOne) AddOnTerminalDailyDelta(v int64) *MonitorSystemOnTerminalUpdateOne {
 	_u.mutation.AddOnTerminalDailyDelta(v)
+	return _u
+}
+
+// SetLastMax sets the "last_max" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetLastMax(v int64) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableLastMax(v *int64) *MonitorSystemOnTerminalUpdateOne {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) AddLastMax(v int64) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetLastTime(v time.Time) *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *MonitorSystemOnTerminalUpdateOne) SetNillableLastTime(v *time.Time) *MonitorSystemOnTerminalUpdateOne {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *MonitorSystemOnTerminalUpdateOne) ClearLastTime() *MonitorSystemOnTerminalUpdateOne {
+	_u.mutation.ClearLastTime()
 	return _u
 }
 
@@ -381,6 +476,18 @@ func (_u *MonitorSystemOnTerminalUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.AddedOnTerminalDailyDelta(); ok {
 		_spec.AddField(monitorsystemonterminal.FieldOnTerminalDailyDelta, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(monitorsystemonterminal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(monitorsystemonterminal.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(monitorsystemonterminal.FieldLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorSystemOnTerminal{config: _u.config}

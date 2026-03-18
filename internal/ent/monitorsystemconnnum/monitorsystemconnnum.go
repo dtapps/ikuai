@@ -28,6 +28,10 @@ const (
 	FieldConnNumAPIValue = "conn_num_api_value"
 	// FieldConnNumDailyDelta holds the string denoting the conn_num_daily_delta field in the database.
 	FieldConnNumDailyDelta = "conn_num_daily_delta"
+	// FieldLastMax holds the string denoting the last_max field in the database.
+	FieldLastMax = "last_max"
+	// FieldLastTime holds the string denoting the last_time field in the database.
+	FieldLastTime = "last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorsystemconnnum in the database.
@@ -51,6 +55,8 @@ var Columns = []string{
 	FieldConnNum,
 	FieldConnNumAPIValue,
 	FieldConnNumDailyDelta,
+	FieldLastMax,
+	FieldLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -80,6 +86,8 @@ var (
 	DefaultConnNumAPIValue int64
 	// DefaultConnNumDailyDelta holds the default value on creation for the "conn_num_daily_delta" field.
 	DefaultConnNumDailyDelta int64
+	// DefaultLastMax holds the default value on creation for the "last_max" field.
+	DefaultLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -125,6 +133,16 @@ func ByConnNumAPIValue(opts ...sql.OrderTermOption) OrderOption {
 // ByConnNumDailyDelta orders the results by the conn_num_daily_delta field.
 func ByConnNumDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldConnNumDailyDelta, opts...).ToFunc()
+}
+
+// ByLastMax orders the results by the last_max field.
+func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastMax, opts...).ToFunc()
+}
+
+// ByLastTime orders the results by the last_time field.
+func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.
