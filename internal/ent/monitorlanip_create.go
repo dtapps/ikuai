@@ -147,6 +147,34 @@ func (_c *MonitorLanipCreate) SetNillableTotalUpAPIValue(v *int64) *MonitorLanip
 	return _c
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_c *MonitorLanipCreate) SetTotalUpLastMax(v int64) *MonitorLanipCreate {
+	_c.mutation.SetTotalUpLastMax(v)
+	return _c
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableTotalUpLastMax(v *int64) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetTotalUpLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_c *MonitorLanipCreate) SetTotalUpLastTime(v time.Time) *MonitorLanipCreate {
+	_c.mutation.SetTotalUpLastTime(v)
+	return _c
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableTotalUpLastTime(v *time.Time) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetTotalUpLastTime(*v)
+	}
+	return _c
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_c *MonitorLanipCreate) SetTotalDown(v int64) *MonitorLanipCreate {
 	_c.mutation.SetTotalDown(v)
@@ -175,6 +203,34 @@ func (_c *MonitorLanipCreate) SetNillableTotalDownAPIValue(v *int64) *MonitorLan
 	return _c
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_c *MonitorLanipCreate) SetTotalDownLastMax(v int64) *MonitorLanipCreate {
+	_c.mutation.SetTotalDownLastMax(v)
+	return _c
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableTotalDownLastMax(v *int64) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetTotalDownLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_c *MonitorLanipCreate) SetTotalDownLastTime(v time.Time) *MonitorLanipCreate {
+	_c.mutation.SetTotalDownLastTime(v)
+	return _c
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableTotalDownLastTime(v *time.Time) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetTotalDownLastTime(*v)
+	}
+	return _c
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (_c *MonitorLanipCreate) SetTodayTotal(v int64) *MonitorLanipCreate {
 	_c.mutation.SetTodayTotal(v)
@@ -199,6 +255,34 @@ func (_c *MonitorLanipCreate) SetTodayTotalAPIValue(v int64) *MonitorLanipCreate
 func (_c *MonitorLanipCreate) SetNillableTodayTotalAPIValue(v *int64) *MonitorLanipCreate {
 	if v != nil {
 		_c.SetTodayTotalAPIValue(*v)
+	}
+	return _c
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (_c *MonitorLanipCreate) SetTodayTotalLastMax(v int64) *MonitorLanipCreate {
+	_c.mutation.SetTodayTotalLastMax(v)
+	return _c
+}
+
+// SetNillableTodayTotalLastMax sets the "today_total_last_max" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableTodayTotalLastMax(v *int64) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetTodayTotalLastMax(*v)
+	}
+	return _c
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (_c *MonitorLanipCreate) SetTodayTotalLastTime(v time.Time) *MonitorLanipCreate {
+	_c.mutation.SetTodayTotalLastTime(v)
+	return _c
+}
+
+// SetNillableTodayTotalLastTime sets the "today_total_last_time" field if the given value is not nil.
+func (_c *MonitorLanipCreate) SetNillableTodayTotalLastTime(v *time.Time) *MonitorLanipCreate {
+	if v != nil {
+		_c.SetTodayTotalLastTime(*v)
 	}
 	return _c
 }
@@ -353,6 +437,10 @@ func (_c *MonitorLanipCreate) defaults() {
 		v := monitorlanip.DefaultTotalUpAPIValue
 		_c.mutation.SetTotalUpAPIValue(v)
 	}
+	if _, ok := _c.mutation.TotalUpLastMax(); !ok {
+		v := monitorlanip.DefaultTotalUpLastMax
+		_c.mutation.SetTotalUpLastMax(v)
+	}
 	if _, ok := _c.mutation.TotalDown(); !ok {
 		v := monitorlanip.DefaultTotalDown
 		_c.mutation.SetTotalDown(v)
@@ -361,6 +449,10 @@ func (_c *MonitorLanipCreate) defaults() {
 		v := monitorlanip.DefaultTotalDownAPIValue
 		_c.mutation.SetTotalDownAPIValue(v)
 	}
+	if _, ok := _c.mutation.TotalDownLastMax(); !ok {
+		v := monitorlanip.DefaultTotalDownLastMax
+		_c.mutation.SetTotalDownLastMax(v)
+	}
 	if _, ok := _c.mutation.TodayTotal(); !ok {
 		v := monitorlanip.DefaultTodayTotal
 		_c.mutation.SetTodayTotal(v)
@@ -368,6 +460,10 @@ func (_c *MonitorLanipCreate) defaults() {
 	if _, ok := _c.mutation.TodayTotalAPIValue(); !ok {
 		v := monitorlanip.DefaultTodayTotalAPIValue
 		_c.mutation.SetTodayTotalAPIValue(v)
+	}
+	if _, ok := _c.mutation.TodayTotalLastMax(); !ok {
+		v := monitorlanip.DefaultTodayTotalLastMax
+		_c.mutation.SetTodayTotalLastMax(v)
 	}
 }
 
@@ -409,17 +505,26 @@ func (_c *MonitorLanipCreate) check() error {
 	if _, ok := _c.mutation.TotalUpAPIValue(); !ok {
 		return &ValidationError{Name: "total_up_api_value", err: errors.New(`ent: missing required field "MonitorLanip.total_up_api_value"`)}
 	}
+	if _, ok := _c.mutation.TotalUpLastMax(); !ok {
+		return &ValidationError{Name: "total_up_last_max", err: errors.New(`ent: missing required field "MonitorLanip.total_up_last_max"`)}
+	}
 	if _, ok := _c.mutation.TotalDown(); !ok {
 		return &ValidationError{Name: "total_down", err: errors.New(`ent: missing required field "MonitorLanip.total_down"`)}
 	}
 	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
 		return &ValidationError{Name: "total_down_api_value", err: errors.New(`ent: missing required field "MonitorLanip.total_down_api_value"`)}
 	}
+	if _, ok := _c.mutation.TotalDownLastMax(); !ok {
+		return &ValidationError{Name: "total_down_last_max", err: errors.New(`ent: missing required field "MonitorLanip.total_down_last_max"`)}
+	}
 	if _, ok := _c.mutation.TodayTotal(); !ok {
 		return &ValidationError{Name: "today_total", err: errors.New(`ent: missing required field "MonitorLanip.today_total"`)}
 	}
 	if _, ok := _c.mutation.TodayTotalAPIValue(); !ok {
 		return &ValidationError{Name: "today_total_api_value", err: errors.New(`ent: missing required field "MonitorLanip.today_total_api_value"`)}
+	}
+	if _, ok := _c.mutation.TodayTotalLastMax(); !ok {
+		return &ValidationError{Name: "today_total_last_max", err: errors.New(`ent: missing required field "MonitorLanip.today_total_last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorlanip.IDValidator(v); err != nil {
@@ -498,6 +603,14 @@ func (_c *MonitorLanipCreate) createSpec() (*MonitorLanip, *sqlgraph.CreateSpec)
 		_spec.SetField(monitorlanip.FieldTotalUpAPIValue, field.TypeInt64, value)
 		_node.TotalUpAPIValue = value
 	}
+	if value, ok := _c.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTotalUpLastMax, field.TypeInt64, value)
+		_node.TotalUpLastMax = value
+	}
+	if value, ok := _c.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTotalUpLastTime, field.TypeTime, value)
+		_node.TotalUpLastTime = value
+	}
 	if value, ok := _c.mutation.TotalDown(); ok {
 		_spec.SetField(monitorlanip.FieldTotalDown, field.TypeInt64, value)
 		_node.TotalDown = value
@@ -506,6 +619,14 @@ func (_c *MonitorLanipCreate) createSpec() (*MonitorLanip, *sqlgraph.CreateSpec)
 		_spec.SetField(monitorlanip.FieldTotalDownAPIValue, field.TypeInt64, value)
 		_node.TotalDownAPIValue = value
 	}
+	if value, ok := _c.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTotalDownLastMax, field.TypeInt64, value)
+		_node.TotalDownLastMax = value
+	}
+	if value, ok := _c.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTotalDownLastTime, field.TypeTime, value)
+		_node.TotalDownLastTime = value
+	}
 	if value, ok := _c.mutation.TodayTotal(); ok {
 		_spec.SetField(monitorlanip.FieldTodayTotal, field.TypeInt64, value)
 		_node.TodayTotal = value
@@ -513,6 +634,14 @@ func (_c *MonitorLanipCreate) createSpec() (*MonitorLanip, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.TodayTotalAPIValue(); ok {
 		_spec.SetField(monitorlanip.FieldTodayTotalAPIValue, field.TypeInt64, value)
 		_node.TodayTotalAPIValue = value
+	}
+	if value, ok := _c.mutation.TodayTotalLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTodayTotalLastMax, field.TypeInt64, value)
+		_node.TodayTotalLastMax = value
+	}
+	if value, ok := _c.mutation.TodayTotalLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTodayTotalLastTime, field.TypeTime, value)
+		_node.TodayTotalLastTime = value
 	}
 	if value, ok := _c.mutation.Uptime(); ok {
 		_spec.SetField(monitorlanip.FieldUptime, field.TypeTime, value)
@@ -697,6 +826,42 @@ func (u *MonitorLanipUpsert) AddTotalUpAPIValue(v int64) *MonitorLanipUpsert {
 	return u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (u *MonitorLanipUpsert) SetTotalUpLastMax(v int64) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldTotalUpLastMax, v)
+	return u
+}
+
+// UpdateTotalUpLastMax sets the "total_up_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateTotalUpLastMax() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldTotalUpLastMax)
+	return u
+}
+
+// AddTotalUpLastMax adds v to the "total_up_last_max" field.
+func (u *MonitorLanipUpsert) AddTotalUpLastMax(v int64) *MonitorLanipUpsert {
+	u.Add(monitorlanip.FieldTotalUpLastMax, v)
+	return u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (u *MonitorLanipUpsert) SetTotalUpLastTime(v time.Time) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldTotalUpLastTime, v)
+	return u
+}
+
+// UpdateTotalUpLastTime sets the "total_up_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateTotalUpLastTime() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldTotalUpLastTime)
+	return u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (u *MonitorLanipUpsert) ClearTotalUpLastTime() *MonitorLanipUpsert {
+	u.SetNull(monitorlanip.FieldTotalUpLastTime)
+	return u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorLanipUpsert) SetTotalDown(v int64) *MonitorLanipUpsert {
 	u.Set(monitorlanip.FieldTotalDown, v)
@@ -733,6 +898,42 @@ func (u *MonitorLanipUpsert) AddTotalDownAPIValue(v int64) *MonitorLanipUpsert {
 	return u
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (u *MonitorLanipUpsert) SetTotalDownLastMax(v int64) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldTotalDownLastMax, v)
+	return u
+}
+
+// UpdateTotalDownLastMax sets the "total_down_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateTotalDownLastMax() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldTotalDownLastMax)
+	return u
+}
+
+// AddTotalDownLastMax adds v to the "total_down_last_max" field.
+func (u *MonitorLanipUpsert) AddTotalDownLastMax(v int64) *MonitorLanipUpsert {
+	u.Add(monitorlanip.FieldTotalDownLastMax, v)
+	return u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (u *MonitorLanipUpsert) SetTotalDownLastTime(v time.Time) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldTotalDownLastTime, v)
+	return u
+}
+
+// UpdateTotalDownLastTime sets the "total_down_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateTotalDownLastTime() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldTotalDownLastTime)
+	return u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (u *MonitorLanipUpsert) ClearTotalDownLastTime() *MonitorLanipUpsert {
+	u.SetNull(monitorlanip.FieldTotalDownLastTime)
+	return u
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (u *MonitorLanipUpsert) SetTodayTotal(v int64) *MonitorLanipUpsert {
 	u.Set(monitorlanip.FieldTodayTotal, v)
@@ -766,6 +967,42 @@ func (u *MonitorLanipUpsert) UpdateTodayTotalAPIValue() *MonitorLanipUpsert {
 // AddTodayTotalAPIValue adds v to the "today_total_api_value" field.
 func (u *MonitorLanipUpsert) AddTodayTotalAPIValue(v int64) *MonitorLanipUpsert {
 	u.Add(monitorlanip.FieldTodayTotalAPIValue, v)
+	return u
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (u *MonitorLanipUpsert) SetTodayTotalLastMax(v int64) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldTodayTotalLastMax, v)
+	return u
+}
+
+// UpdateTodayTotalLastMax sets the "today_total_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateTodayTotalLastMax() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldTodayTotalLastMax)
+	return u
+}
+
+// AddTodayTotalLastMax adds v to the "today_total_last_max" field.
+func (u *MonitorLanipUpsert) AddTodayTotalLastMax(v int64) *MonitorLanipUpsert {
+	u.Add(monitorlanip.FieldTodayTotalLastMax, v)
+	return u
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (u *MonitorLanipUpsert) SetTodayTotalLastTime(v time.Time) *MonitorLanipUpsert {
+	u.Set(monitorlanip.FieldTodayTotalLastTime, v)
+	return u
+}
+
+// UpdateTodayTotalLastTime sets the "today_total_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsert) UpdateTodayTotalLastTime() *MonitorLanipUpsert {
+	u.SetExcluded(monitorlanip.FieldTodayTotalLastTime)
+	return u
+}
+
+// ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
+func (u *MonitorLanipUpsert) ClearTodayTotalLastTime() *MonitorLanipUpsert {
+	u.SetNull(monitorlanip.FieldTodayTotalLastTime)
 	return u
 }
 
@@ -1051,6 +1288,48 @@ func (u *MonitorLanipUpsertOne) UpdateTotalUpAPIValue() *MonitorLanipUpsertOne {
 	})
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (u *MonitorLanipUpsertOne) SetTotalUpLastMax(v int64) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalUpLastMax(v)
+	})
+}
+
+// AddTotalUpLastMax adds v to the "total_up_last_max" field.
+func (u *MonitorLanipUpsertOne) AddTotalUpLastMax(v int64) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.AddTotalUpLastMax(v)
+	})
+}
+
+// UpdateTotalUpLastMax sets the "total_up_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateTotalUpLastMax() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalUpLastMax()
+	})
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (u *MonitorLanipUpsertOne) SetTotalUpLastTime(v time.Time) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalUpLastTime(v)
+	})
+}
+
+// UpdateTotalUpLastTime sets the "total_up_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateTotalUpLastTime() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalUpLastTime()
+	})
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (u *MonitorLanipUpsertOne) ClearTotalUpLastTime() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearTotalUpLastTime()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorLanipUpsertOne) SetTotalDown(v int64) *MonitorLanipUpsertOne {
 	return u.Update(func(s *MonitorLanipUpsert) {
@@ -1093,6 +1372,48 @@ func (u *MonitorLanipUpsertOne) UpdateTotalDownAPIValue() *MonitorLanipUpsertOne
 	})
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (u *MonitorLanipUpsertOne) SetTotalDownLastMax(v int64) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalDownLastMax(v)
+	})
+}
+
+// AddTotalDownLastMax adds v to the "total_down_last_max" field.
+func (u *MonitorLanipUpsertOne) AddTotalDownLastMax(v int64) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.AddTotalDownLastMax(v)
+	})
+}
+
+// UpdateTotalDownLastMax sets the "total_down_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateTotalDownLastMax() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalDownLastMax()
+	})
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (u *MonitorLanipUpsertOne) SetTotalDownLastTime(v time.Time) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalDownLastTime(v)
+	})
+}
+
+// UpdateTotalDownLastTime sets the "total_down_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateTotalDownLastTime() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalDownLastTime()
+	})
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (u *MonitorLanipUpsertOne) ClearTotalDownLastTime() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearTotalDownLastTime()
+	})
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (u *MonitorLanipUpsertOne) SetTodayTotal(v int64) *MonitorLanipUpsertOne {
 	return u.Update(func(s *MonitorLanipUpsert) {
@@ -1132,6 +1453,48 @@ func (u *MonitorLanipUpsertOne) AddTodayTotalAPIValue(v int64) *MonitorLanipUpse
 func (u *MonitorLanipUpsertOne) UpdateTodayTotalAPIValue() *MonitorLanipUpsertOne {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.UpdateTodayTotalAPIValue()
+	})
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (u *MonitorLanipUpsertOne) SetTodayTotalLastMax(v int64) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTodayTotalLastMax(v)
+	})
+}
+
+// AddTodayTotalLastMax adds v to the "today_total_last_max" field.
+func (u *MonitorLanipUpsertOne) AddTodayTotalLastMax(v int64) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.AddTodayTotalLastMax(v)
+	})
+}
+
+// UpdateTodayTotalLastMax sets the "today_total_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateTodayTotalLastMax() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTodayTotalLastMax()
+	})
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (u *MonitorLanipUpsertOne) SetTodayTotalLastTime(v time.Time) *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTodayTotalLastTime(v)
+	})
+}
+
+// UpdateTodayTotalLastTime sets the "today_total_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsertOne) UpdateTodayTotalLastTime() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTodayTotalLastTime()
+	})
+}
+
+// ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
+func (u *MonitorLanipUpsertOne) ClearTodayTotalLastTime() *MonitorLanipUpsertOne {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearTodayTotalLastTime()
 	})
 }
 
@@ -1602,6 +1965,48 @@ func (u *MonitorLanipUpsertBulk) UpdateTotalUpAPIValue() *MonitorLanipUpsertBulk
 	})
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (u *MonitorLanipUpsertBulk) SetTotalUpLastMax(v int64) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalUpLastMax(v)
+	})
+}
+
+// AddTotalUpLastMax adds v to the "total_up_last_max" field.
+func (u *MonitorLanipUpsertBulk) AddTotalUpLastMax(v int64) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.AddTotalUpLastMax(v)
+	})
+}
+
+// UpdateTotalUpLastMax sets the "total_up_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateTotalUpLastMax() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalUpLastMax()
+	})
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (u *MonitorLanipUpsertBulk) SetTotalUpLastTime(v time.Time) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalUpLastTime(v)
+	})
+}
+
+// UpdateTotalUpLastTime sets the "total_up_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateTotalUpLastTime() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalUpLastTime()
+	})
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (u *MonitorLanipUpsertBulk) ClearTotalUpLastTime() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearTotalUpLastTime()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorLanipUpsertBulk) SetTotalDown(v int64) *MonitorLanipUpsertBulk {
 	return u.Update(func(s *MonitorLanipUpsert) {
@@ -1644,6 +2049,48 @@ func (u *MonitorLanipUpsertBulk) UpdateTotalDownAPIValue() *MonitorLanipUpsertBu
 	})
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (u *MonitorLanipUpsertBulk) SetTotalDownLastMax(v int64) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalDownLastMax(v)
+	})
+}
+
+// AddTotalDownLastMax adds v to the "total_down_last_max" field.
+func (u *MonitorLanipUpsertBulk) AddTotalDownLastMax(v int64) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.AddTotalDownLastMax(v)
+	})
+}
+
+// UpdateTotalDownLastMax sets the "total_down_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateTotalDownLastMax() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalDownLastMax()
+	})
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (u *MonitorLanipUpsertBulk) SetTotalDownLastTime(v time.Time) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTotalDownLastTime(v)
+	})
+}
+
+// UpdateTotalDownLastTime sets the "total_down_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateTotalDownLastTime() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTotalDownLastTime()
+	})
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (u *MonitorLanipUpsertBulk) ClearTotalDownLastTime() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearTotalDownLastTime()
+	})
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (u *MonitorLanipUpsertBulk) SetTodayTotal(v int64) *MonitorLanipUpsertBulk {
 	return u.Update(func(s *MonitorLanipUpsert) {
@@ -1683,6 +2130,48 @@ func (u *MonitorLanipUpsertBulk) AddTodayTotalAPIValue(v int64) *MonitorLanipUps
 func (u *MonitorLanipUpsertBulk) UpdateTodayTotalAPIValue() *MonitorLanipUpsertBulk {
 	return u.Update(func(s *MonitorLanipUpsert) {
 		s.UpdateTodayTotalAPIValue()
+	})
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (u *MonitorLanipUpsertBulk) SetTodayTotalLastMax(v int64) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTodayTotalLastMax(v)
+	})
+}
+
+// AddTodayTotalLastMax adds v to the "today_total_last_max" field.
+func (u *MonitorLanipUpsertBulk) AddTodayTotalLastMax(v int64) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.AddTodayTotalLastMax(v)
+	})
+}
+
+// UpdateTodayTotalLastMax sets the "today_total_last_max" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateTodayTotalLastMax() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTodayTotalLastMax()
+	})
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (u *MonitorLanipUpsertBulk) SetTodayTotalLastTime(v time.Time) *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.SetTodayTotalLastTime(v)
+	})
+}
+
+// UpdateTodayTotalLastTime sets the "today_total_last_time" field to the value that was provided on create.
+func (u *MonitorLanipUpsertBulk) UpdateTodayTotalLastTime() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.UpdateTodayTotalLastTime()
+	})
+}
+
+// ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
+func (u *MonitorLanipUpsertBulk) ClearTodayTotalLastTime() *MonitorLanipUpsertBulk {
+	return u.Update(func(s *MonitorLanipUpsert) {
+		s.ClearTodayTotalLastTime()
 	})
 }
 

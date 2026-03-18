@@ -10361,14 +10361,23 @@ type MonitorAppFlowProto3ListMutation struct {
 	addtotal_up             *int64
 	total_up_api_value      *int64
 	addtotal_up_api_value   *int64
+	total_up_last_max       *int64
+	addtotal_up_last_max    *int64
+	total_up_last_time      *time.Time
 	total_down              *int64
 	addtotal_down           *int64
 	total_down_api_value    *int64
 	addtotal_down_api_value *int64
+	total_down_last_max     *int64
+	addtotal_down_last_max  *int64
+	total_down_last_time    *time.Time
 	total                   *int64
 	addtotal                *int64
 	total_api_value         *int64
 	addtotal_api_value      *int64
+	total_last_max          *int64
+	addtotal_last_max       *int64
+	total_last_time         *time.Time
 	clearedFields           map[string]struct{}
 	account                 *uint64
 	clearedaccount          bool
@@ -10976,6 +10985,111 @@ func (m *MonitorAppFlowProto3ListMutation) ResetTotalUpAPIValue() {
 	m.addtotal_up_api_value = nil
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalUpLastMax(i int64) {
+	m.total_up_last_max = &i
+	m.addtotal_up_last_max = nil
+}
+
+// TotalUpLastMax returns the value of the "total_up_last_max" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalUpLastMax() (r int64, exists bool) {
+	v := m.total_up_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpLastMax: %w", err)
+	}
+	return oldValue.TotalUpLastMax, nil
+}
+
+// AddTotalUpLastMax adds i to the "total_up_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) AddTotalUpLastMax(i int64) {
+	if m.addtotal_up_last_max != nil {
+		*m.addtotal_up_last_max += i
+	} else {
+		m.addtotal_up_last_max = &i
+	}
+}
+
+// AddedTotalUpLastMax returns the value that was added to the "total_up_last_max" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedTotalUpLastMax() (r int64, exists bool) {
+	v := m.addtotal_up_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalUpLastMax resets all changes to the "total_up_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalUpLastMax() {
+	m.total_up_last_max = nil
+	m.addtotal_up_last_max = nil
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalUpLastTime(t time.Time) {
+	m.total_up_last_time = &t
+}
+
+// TotalUpLastTime returns the value of the "total_up_last_time" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalUpLastTime() (r time.Time, exists bool) {
+	v := m.total_up_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpLastTime: %w", err)
+	}
+	return oldValue.TotalUpLastTime, nil
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearTotalUpLastTime() {
+	m.total_up_last_time = nil
+	m.clearedFields[monitorappflowproto3list.FieldTotalUpLastTime] = struct{}{}
+}
+
+// TotalUpLastTimeCleared returns if the "total_up_last_time" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalUpLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalUpLastTime]
+	return ok
+}
+
+// ResetTotalUpLastTime resets all changes to the "total_up_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalUpLastTime() {
+	m.total_up_last_time = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldTotalUpLastTime)
+}
+
 // SetTotalDown sets the "total_down" field.
 func (m *MonitorAppFlowProto3ListMutation) SetTotalDown(i int64) {
 	m.total_down = &i
@@ -11086,6 +11200,111 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalDownAPIValue() (r int64, ex
 func (m *MonitorAppFlowProto3ListMutation) ResetTotalDownAPIValue() {
 	m.total_down_api_value = nil
 	m.addtotal_down_api_value = nil
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalDownLastMax(i int64) {
+	m.total_down_last_max = &i
+	m.addtotal_down_last_max = nil
+}
+
+// TotalDownLastMax returns the value of the "total_down_last_max" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalDownLastMax() (r int64, exists bool) {
+	v := m.total_down_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownLastMax: %w", err)
+	}
+	return oldValue.TotalDownLastMax, nil
+}
+
+// AddTotalDownLastMax adds i to the "total_down_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) AddTotalDownLastMax(i int64) {
+	if m.addtotal_down_last_max != nil {
+		*m.addtotal_down_last_max += i
+	} else {
+		m.addtotal_down_last_max = &i
+	}
+}
+
+// AddedTotalDownLastMax returns the value that was added to the "total_down_last_max" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedTotalDownLastMax() (r int64, exists bool) {
+	v := m.addtotal_down_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalDownLastMax resets all changes to the "total_down_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalDownLastMax() {
+	m.total_down_last_max = nil
+	m.addtotal_down_last_max = nil
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalDownLastTime(t time.Time) {
+	m.total_down_last_time = &t
+}
+
+// TotalDownLastTime returns the value of the "total_down_last_time" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalDownLastTime() (r time.Time, exists bool) {
+	v := m.total_down_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownLastTime: %w", err)
+	}
+	return oldValue.TotalDownLastTime, nil
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearTotalDownLastTime() {
+	m.total_down_last_time = nil
+	m.clearedFields[monitorappflowproto3list.FieldTotalDownLastTime] = struct{}{}
+}
+
+// TotalDownLastTimeCleared returns if the "total_down_last_time" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalDownLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalDownLastTime]
+	return ok
+}
+
+// ResetTotalDownLastTime resets all changes to the "total_down_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalDownLastTime() {
+	m.total_down_last_time = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldTotalDownLastTime)
 }
 
 // SetTotal sets the "total" field.
@@ -11200,6 +11419,111 @@ func (m *MonitorAppFlowProto3ListMutation) ResetTotalAPIValue() {
 	m.addtotal_api_value = nil
 }
 
+// SetTotalLastMax sets the "total_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalLastMax(i int64) {
+	m.total_last_max = &i
+	m.addtotal_last_max = nil
+}
+
+// TotalLastMax returns the value of the "total_last_max" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalLastMax() (r int64, exists bool) {
+	v := m.total_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalLastMax returns the old "total_last_max" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalLastMax: %w", err)
+	}
+	return oldValue.TotalLastMax, nil
+}
+
+// AddTotalLastMax adds i to the "total_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) AddTotalLastMax(i int64) {
+	if m.addtotal_last_max != nil {
+		*m.addtotal_last_max += i
+	} else {
+		m.addtotal_last_max = &i
+	}
+}
+
+// AddedTotalLastMax returns the value that was added to the "total_last_max" field in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) AddedTotalLastMax() (r int64, exists bool) {
+	v := m.addtotal_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalLastMax resets all changes to the "total_last_max" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalLastMax() {
+	m.total_last_max = nil
+	m.addtotal_last_max = nil
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) SetTotalLastTime(t time.Time) {
+	m.total_last_time = &t
+}
+
+// TotalLastTime returns the value of the "total_last_time" field in the mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalLastTime() (r time.Time, exists bool) {
+	v := m.total_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalLastTime returns the old "total_last_time" field's value of the MonitorAppFlowProto3List entity.
+// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorAppFlowProto3ListMutation) OldTotalLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalLastTime: %w", err)
+	}
+	return oldValue.TotalLastTime, nil
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) ClearTotalLastTime() {
+	m.total_last_time = nil
+	m.clearedFields[monitorappflowproto3list.FieldTotalLastTime] = struct{}{}
+}
+
+// TotalLastTimeCleared returns if the "total_last_time" field was cleared in this mutation.
+func (m *MonitorAppFlowProto3ListMutation) TotalLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalLastTime]
+	return ok
+}
+
+// ResetTotalLastTime resets all changes to the "total_last_time" field.
+func (m *MonitorAppFlowProto3ListMutation) ResetTotalLastTime() {
+	m.total_last_time = nil
+	delete(m.clearedFields, monitorappflowproto3list.FieldTotalLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorAppFlowProto3ListMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -11261,7 +11585,7 @@ func (m *MonitorAppFlowProto3ListMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
 	}
@@ -11295,17 +11619,35 @@ func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
 	if m.total_up_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUpAPIValue)
 	}
+	if m.total_up_last_max != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastMax)
+	}
+	if m.total_up_last_time != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastTime)
+	}
 	if m.total_down != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
 	}
 	if m.total_down_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDownAPIValue)
 	}
+	if m.total_down_last_max != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastMax)
+	}
+	if m.total_down_last_time != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastTime)
+	}
 	if m.total != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotal)
 	}
 	if m.total_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalAPIValue)
+	}
+	if m.total_last_max != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalLastMax)
+	}
+	if m.total_last_time != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalLastTime)
 	}
 	return fields
 }
@@ -11337,14 +11679,26 @@ func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) 
 		return m.TotalUp()
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
+	case monitorappflowproto3list.FieldTotalUpLastMax:
+		return m.TotalUpLastMax()
+	case monitorappflowproto3list.FieldTotalUpLastTime:
+		return m.TotalUpLastTime()
 	case monitorappflowproto3list.FieldTotalDown:
 		return m.TotalDown()
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
+	case monitorappflowproto3list.FieldTotalDownLastMax:
+		return m.TotalDownLastMax()
+	case monitorappflowproto3list.FieldTotalDownLastTime:
+		return m.TotalDownLastTime()
 	case monitorappflowproto3list.FieldTotal:
 		return m.Total()
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		return m.TotalAPIValue()
+	case monitorappflowproto3list.FieldTotalLastMax:
+		return m.TotalLastMax()
+	case monitorappflowproto3list.FieldTotalLastTime:
+		return m.TotalLastTime()
 	}
 	return nil, false
 }
@@ -11376,14 +11730,26 @@ func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name st
 		return m.OldTotalUp(ctx)
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
+	case monitorappflowproto3list.FieldTotalUpLastMax:
+		return m.OldTotalUpLastMax(ctx)
+	case monitorappflowproto3list.FieldTotalUpLastTime:
+		return m.OldTotalUpLastTime(ctx)
 	case monitorappflowproto3list.FieldTotalDown:
 		return m.OldTotalDown(ctx)
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
+	case monitorappflowproto3list.FieldTotalDownLastMax:
+		return m.OldTotalDownLastMax(ctx)
+	case monitorappflowproto3list.FieldTotalDownLastTime:
+		return m.OldTotalDownLastTime(ctx)
 	case monitorappflowproto3list.FieldTotal:
 		return m.OldTotal(ctx)
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		return m.OldTotalAPIValue(ctx)
+	case monitorappflowproto3list.FieldTotalLastMax:
+		return m.OldTotalLastMax(ctx)
+	case monitorappflowproto3list.FieldTotalLastTime:
+		return m.OldTotalLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
 }
@@ -11470,6 +11836,20 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetTotalUpAPIValue(v)
 		return nil
+	case monitorappflowproto3list.FieldTotalUpLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpLastMax(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalUpLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpLastTime(v)
+		return nil
 	case monitorappflowproto3list.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
@@ -11484,6 +11864,20 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		}
 		m.SetTotalDownAPIValue(v)
 		return nil
+	case monitorappflowproto3list.FieldTotalDownLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownLastMax(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalDownLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownLastTime(v)
+		return nil
 	case monitorappflowproto3list.FieldTotal:
 		v, ok := value.(int64)
 		if !ok {
@@ -11497,6 +11891,20 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalAPIValue(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalLastMax(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
@@ -11515,17 +11923,26 @@ func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
 	if m.addtotal_up_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalUpAPIValue)
 	}
+	if m.addtotal_up_last_max != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastMax)
+	}
 	if m.addtotal_down != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
 	}
 	if m.addtotal_down_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalDownAPIValue)
 	}
+	if m.addtotal_down_last_max != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastMax)
+	}
 	if m.addtotal != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotal)
 	}
 	if m.addtotal_api_value != nil {
 		fields = append(fields, monitorappflowproto3list.FieldTotalAPIValue)
+	}
+	if m.addtotal_last_max != nil {
+		fields = append(fields, monitorappflowproto3list.FieldTotalLastMax)
 	}
 	return fields
 }
@@ -11541,14 +11958,20 @@ func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, b
 		return m.AddedTotalUp()
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
+	case monitorappflowproto3list.FieldTotalUpLastMax:
+		return m.AddedTotalUpLastMax()
 	case monitorappflowproto3list.FieldTotalDown:
 		return m.AddedTotalDown()
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
+	case monitorappflowproto3list.FieldTotalDownLastMax:
+		return m.AddedTotalDownLastMax()
 	case monitorappflowproto3list.FieldTotal:
 		return m.AddedTotal()
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		return m.AddedTotalAPIValue()
+	case monitorappflowproto3list.FieldTotalLastMax:
+		return m.AddedTotalLastMax()
 	}
 	return nil, false
 }
@@ -11579,6 +12002,13 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 		}
 		m.AddTotalUpAPIValue(v)
 		return nil
+	case monitorappflowproto3list.FieldTotalUpLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUpLastMax(v)
+		return nil
 	case monitorappflowproto3list.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
@@ -11593,6 +12023,13 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 		}
 		m.AddTotalDownAPIValue(v)
 		return nil
+	case monitorappflowproto3list.FieldTotalDownLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDownLastMax(v)
+		return nil
 	case monitorappflowproto3list.FieldTotal:
 		v, ok := value.(int64)
 		if !ok {
@@ -11606,6 +12043,13 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalAPIValue(v)
+		return nil
+	case monitorappflowproto3list.FieldTotalLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List numeric field %s", name)
@@ -11623,6 +12067,15 @@ func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(monitorappflowproto3list.FieldProto2Name) {
 		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldTotalUpLastTime) {
+		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastTime)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldTotalDownLastTime) {
+		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastTime)
+	}
+	if m.FieldCleared(monitorappflowproto3list.FieldTotalLastTime) {
+		fields = append(fields, monitorappflowproto3list.FieldTotalLastTime)
 	}
 	return fields
 }
@@ -11646,6 +12099,15 @@ func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
 		return nil
 	case monitorappflowproto3list.FieldProto2Name:
 		m.ClearProto2Name()
+		return nil
+	case monitorappflowproto3list.FieldTotalUpLastTime:
+		m.ClearTotalUpLastTime()
+		return nil
+	case monitorappflowproto3list.FieldTotalDownLastTime:
+		m.ClearTotalDownLastTime()
+		return nil
+	case monitorappflowproto3list.FieldTotalLastTime:
+		m.ClearTotalLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List nullable field %s", name)
@@ -11688,17 +12150,35 @@ func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
 	case monitorappflowproto3list.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
+	case monitorappflowproto3list.FieldTotalUpLastMax:
+		m.ResetTotalUpLastMax()
+		return nil
+	case monitorappflowproto3list.FieldTotalUpLastTime:
+		m.ResetTotalUpLastTime()
+		return nil
 	case monitorappflowproto3list.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
 	case monitorappflowproto3list.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
 		return nil
+	case monitorappflowproto3list.FieldTotalDownLastMax:
+		m.ResetTotalDownLastMax()
+		return nil
+	case monitorappflowproto3list.FieldTotalDownLastTime:
+		m.ResetTotalDownLastTime()
+		return nil
 	case monitorappflowproto3list.FieldTotal:
 		m.ResetTotal()
 		return nil
 	case monitorappflowproto3list.FieldTotalAPIValue:
 		m.ResetTotalAPIValue()
+		return nil
+	case monitorappflowproto3list.FieldTotalLastMax:
+		m.ResetTotalLastMax()
+		return nil
+	case monitorappflowproto3list.FieldTotalLastTime:
+		m.ResetTotalLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
@@ -13090,14 +13570,23 @@ type MonitorLanipMutation struct {
 	addtotal_up              *int64
 	total_up_api_value       *int64
 	addtotal_up_api_value    *int64
+	total_up_last_max        *int64
+	addtotal_up_last_max     *int64
+	total_up_last_time       *time.Time
 	total_down               *int64
 	addtotal_down            *int64
 	total_down_api_value     *int64
 	addtotal_down_api_value  *int64
+	total_down_last_max      *int64
+	addtotal_down_last_max   *int64
+	total_down_last_time     *time.Time
 	today_total              *int64
 	addtoday_total           *int64
 	today_total_api_value    *int64
 	addtoday_total_api_value *int64
+	today_total_last_max     *int64
+	addtoday_total_last_max  *int64
+	today_total_last_time    *time.Time
 	uptime                   *time.Time
 	logout_time              *time.Time
 	client_type              *string
@@ -13656,6 +14145,111 @@ func (m *MonitorLanipMutation) ResetTotalUpAPIValue() {
 	m.addtotal_up_api_value = nil
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (m *MonitorLanipMutation) SetTotalUpLastMax(i int64) {
+	m.total_up_last_max = &i
+	m.addtotal_up_last_max = nil
+}
+
+// TotalUpLastMax returns the value of the "total_up_last_max" field in the mutation.
+func (m *MonitorLanipMutation) TotalUpLastMax() (r int64, exists bool) {
+	v := m.total_up_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpLastMax: %w", err)
+	}
+	return oldValue.TotalUpLastMax, nil
+}
+
+// AddTotalUpLastMax adds i to the "total_up_last_max" field.
+func (m *MonitorLanipMutation) AddTotalUpLastMax(i int64) {
+	if m.addtotal_up_last_max != nil {
+		*m.addtotal_up_last_max += i
+	} else {
+		m.addtotal_up_last_max = &i
+	}
+}
+
+// AddedTotalUpLastMax returns the value that was added to the "total_up_last_max" field in this mutation.
+func (m *MonitorLanipMutation) AddedTotalUpLastMax() (r int64, exists bool) {
+	v := m.addtotal_up_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalUpLastMax resets all changes to the "total_up_last_max" field.
+func (m *MonitorLanipMutation) ResetTotalUpLastMax() {
+	m.total_up_last_max = nil
+	m.addtotal_up_last_max = nil
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (m *MonitorLanipMutation) SetTotalUpLastTime(t time.Time) {
+	m.total_up_last_time = &t
+}
+
+// TotalUpLastTime returns the value of the "total_up_last_time" field in the mutation.
+func (m *MonitorLanipMutation) TotalUpLastTime() (r time.Time, exists bool) {
+	v := m.total_up_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpLastTime: %w", err)
+	}
+	return oldValue.TotalUpLastTime, nil
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (m *MonitorLanipMutation) ClearTotalUpLastTime() {
+	m.total_up_last_time = nil
+	m.clearedFields[monitorlanip.FieldTotalUpLastTime] = struct{}{}
+}
+
+// TotalUpLastTimeCleared returns if the "total_up_last_time" field was cleared in this mutation.
+func (m *MonitorLanipMutation) TotalUpLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldTotalUpLastTime]
+	return ok
+}
+
+// ResetTotalUpLastTime resets all changes to the "total_up_last_time" field.
+func (m *MonitorLanipMutation) ResetTotalUpLastTime() {
+	m.total_up_last_time = nil
+	delete(m.clearedFields, monitorlanip.FieldTotalUpLastTime)
+}
+
 // SetTotalDown sets the "total_down" field.
 func (m *MonitorLanipMutation) SetTotalDown(i int64) {
 	m.total_down = &i
@@ -13768,6 +14362,111 @@ func (m *MonitorLanipMutation) ResetTotalDownAPIValue() {
 	m.addtotal_down_api_value = nil
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (m *MonitorLanipMutation) SetTotalDownLastMax(i int64) {
+	m.total_down_last_max = &i
+	m.addtotal_down_last_max = nil
+}
+
+// TotalDownLastMax returns the value of the "total_down_last_max" field in the mutation.
+func (m *MonitorLanipMutation) TotalDownLastMax() (r int64, exists bool) {
+	v := m.total_down_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownLastMax: %w", err)
+	}
+	return oldValue.TotalDownLastMax, nil
+}
+
+// AddTotalDownLastMax adds i to the "total_down_last_max" field.
+func (m *MonitorLanipMutation) AddTotalDownLastMax(i int64) {
+	if m.addtotal_down_last_max != nil {
+		*m.addtotal_down_last_max += i
+	} else {
+		m.addtotal_down_last_max = &i
+	}
+}
+
+// AddedTotalDownLastMax returns the value that was added to the "total_down_last_max" field in this mutation.
+func (m *MonitorLanipMutation) AddedTotalDownLastMax() (r int64, exists bool) {
+	v := m.addtotal_down_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalDownLastMax resets all changes to the "total_down_last_max" field.
+func (m *MonitorLanipMutation) ResetTotalDownLastMax() {
+	m.total_down_last_max = nil
+	m.addtotal_down_last_max = nil
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (m *MonitorLanipMutation) SetTotalDownLastTime(t time.Time) {
+	m.total_down_last_time = &t
+}
+
+// TotalDownLastTime returns the value of the "total_down_last_time" field in the mutation.
+func (m *MonitorLanipMutation) TotalDownLastTime() (r time.Time, exists bool) {
+	v := m.total_down_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownLastTime: %w", err)
+	}
+	return oldValue.TotalDownLastTime, nil
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (m *MonitorLanipMutation) ClearTotalDownLastTime() {
+	m.total_down_last_time = nil
+	m.clearedFields[monitorlanip.FieldTotalDownLastTime] = struct{}{}
+}
+
+// TotalDownLastTimeCleared returns if the "total_down_last_time" field was cleared in this mutation.
+func (m *MonitorLanipMutation) TotalDownLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldTotalDownLastTime]
+	return ok
+}
+
+// ResetTotalDownLastTime resets all changes to the "total_down_last_time" field.
+func (m *MonitorLanipMutation) ResetTotalDownLastTime() {
+	m.total_down_last_time = nil
+	delete(m.clearedFields, monitorlanip.FieldTotalDownLastTime)
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (m *MonitorLanipMutation) SetTodayTotal(i int64) {
 	m.today_total = &i
@@ -13878,6 +14577,111 @@ func (m *MonitorLanipMutation) AddedTodayTotalAPIValue() (r int64, exists bool) 
 func (m *MonitorLanipMutation) ResetTodayTotalAPIValue() {
 	m.today_total_api_value = nil
 	m.addtoday_total_api_value = nil
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (m *MonitorLanipMutation) SetTodayTotalLastMax(i int64) {
+	m.today_total_last_max = &i
+	m.addtoday_total_last_max = nil
+}
+
+// TodayTotalLastMax returns the value of the "today_total_last_max" field in the mutation.
+func (m *MonitorLanipMutation) TodayTotalLastMax() (r int64, exists bool) {
+	v := m.today_total_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTodayTotalLastMax returns the old "today_total_last_max" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTodayTotalLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTodayTotalLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTodayTotalLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTodayTotalLastMax: %w", err)
+	}
+	return oldValue.TodayTotalLastMax, nil
+}
+
+// AddTodayTotalLastMax adds i to the "today_total_last_max" field.
+func (m *MonitorLanipMutation) AddTodayTotalLastMax(i int64) {
+	if m.addtoday_total_last_max != nil {
+		*m.addtoday_total_last_max += i
+	} else {
+		m.addtoday_total_last_max = &i
+	}
+}
+
+// AddedTodayTotalLastMax returns the value that was added to the "today_total_last_max" field in this mutation.
+func (m *MonitorLanipMutation) AddedTodayTotalLastMax() (r int64, exists bool) {
+	v := m.addtoday_total_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTodayTotalLastMax resets all changes to the "today_total_last_max" field.
+func (m *MonitorLanipMutation) ResetTodayTotalLastMax() {
+	m.today_total_last_max = nil
+	m.addtoday_total_last_max = nil
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (m *MonitorLanipMutation) SetTodayTotalLastTime(t time.Time) {
+	m.today_total_last_time = &t
+}
+
+// TodayTotalLastTime returns the value of the "today_total_last_time" field in the mutation.
+func (m *MonitorLanipMutation) TodayTotalLastTime() (r time.Time, exists bool) {
+	v := m.today_total_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTodayTotalLastTime returns the old "today_total_last_time" field's value of the MonitorLanip entity.
+// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorLanipMutation) OldTodayTotalLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTodayTotalLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTodayTotalLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTodayTotalLastTime: %w", err)
+	}
+	return oldValue.TodayTotalLastTime, nil
+}
+
+// ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
+func (m *MonitorLanipMutation) ClearTodayTotalLastTime() {
+	m.today_total_last_time = nil
+	m.clearedFields[monitorlanip.FieldTodayTotalLastTime] = struct{}{}
+}
+
+// TodayTotalLastTimeCleared returns if the "today_total_last_time" field was cleared in this mutation.
+func (m *MonitorLanipMutation) TodayTotalLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorlanip.FieldTodayTotalLastTime]
+	return ok
+}
+
+// ResetTodayTotalLastTime resets all changes to the "today_total_last_time" field.
+func (m *MonitorLanipMutation) ResetTodayTotalLastTime() {
+	m.today_total_last_time = nil
+	delete(m.clearedFields, monitorlanip.FieldTodayTotalLastTime)
 }
 
 // SetUptime sets the "uptime" field.
@@ -14256,7 +15060,7 @@ func (m *MonitorLanipMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorLanipMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 26)
 	if m.created_at != nil {
 		fields = append(fields, monitorlanip.FieldCreatedAt)
 	}
@@ -14287,17 +15091,35 @@ func (m *MonitorLanipMutation) Fields() []string {
 	if m.total_up_api_value != nil {
 		fields = append(fields, monitorlanip.FieldTotalUpAPIValue)
 	}
+	if m.total_up_last_max != nil {
+		fields = append(fields, monitorlanip.FieldTotalUpLastMax)
+	}
+	if m.total_up_last_time != nil {
+		fields = append(fields, monitorlanip.FieldTotalUpLastTime)
+	}
 	if m.total_down != nil {
 		fields = append(fields, monitorlanip.FieldTotalDown)
 	}
 	if m.total_down_api_value != nil {
 		fields = append(fields, monitorlanip.FieldTotalDownAPIValue)
 	}
+	if m.total_down_last_max != nil {
+		fields = append(fields, monitorlanip.FieldTotalDownLastMax)
+	}
+	if m.total_down_last_time != nil {
+		fields = append(fields, monitorlanip.FieldTotalDownLastTime)
+	}
 	if m.today_total != nil {
 		fields = append(fields, monitorlanip.FieldTodayTotal)
 	}
 	if m.today_total_api_value != nil {
 		fields = append(fields, monitorlanip.FieldTodayTotalAPIValue)
+	}
+	if m.today_total_last_max != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotalLastMax)
+	}
+	if m.today_total_last_time != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotalLastTime)
 	}
 	if m.uptime != nil {
 		fields = append(fields, monitorlanip.FieldUptime)
@@ -14345,14 +15167,26 @@ func (m *MonitorLanipMutation) Field(name string) (ent.Value, bool) {
 		return m.TotalUp()
 	case monitorlanip.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
+	case monitorlanip.FieldTotalUpLastMax:
+		return m.TotalUpLastMax()
+	case monitorlanip.FieldTotalUpLastTime:
+		return m.TotalUpLastTime()
 	case monitorlanip.FieldTotalDown:
 		return m.TotalDown()
 	case monitorlanip.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
+	case monitorlanip.FieldTotalDownLastMax:
+		return m.TotalDownLastMax()
+	case monitorlanip.FieldTotalDownLastTime:
+		return m.TotalDownLastTime()
 	case monitorlanip.FieldTodayTotal:
 		return m.TodayTotal()
 	case monitorlanip.FieldTodayTotalAPIValue:
 		return m.TodayTotalAPIValue()
+	case monitorlanip.FieldTodayTotalLastMax:
+		return m.TodayTotalLastMax()
+	case monitorlanip.FieldTodayTotalLastTime:
+		return m.TodayTotalLastTime()
 	case monitorlanip.FieldUptime:
 		return m.Uptime()
 	case monitorlanip.FieldLogoutTime:
@@ -14394,14 +15228,26 @@ func (m *MonitorLanipMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldTotalUp(ctx)
 	case monitorlanip.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
+	case monitorlanip.FieldTotalUpLastMax:
+		return m.OldTotalUpLastMax(ctx)
+	case monitorlanip.FieldTotalUpLastTime:
+		return m.OldTotalUpLastTime(ctx)
 	case monitorlanip.FieldTotalDown:
 		return m.OldTotalDown(ctx)
 	case monitorlanip.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
+	case monitorlanip.FieldTotalDownLastMax:
+		return m.OldTotalDownLastMax(ctx)
+	case monitorlanip.FieldTotalDownLastTime:
+		return m.OldTotalDownLastTime(ctx)
 	case monitorlanip.FieldTodayTotal:
 		return m.OldTodayTotal(ctx)
 	case monitorlanip.FieldTodayTotalAPIValue:
 		return m.OldTodayTotalAPIValue(ctx)
+	case monitorlanip.FieldTodayTotalLastMax:
+		return m.OldTodayTotalLastMax(ctx)
+	case monitorlanip.FieldTodayTotalLastTime:
+		return m.OldTodayTotalLastTime(ctx)
 	case monitorlanip.FieldUptime:
 		return m.OldUptime(ctx)
 	case monitorlanip.FieldLogoutTime:
@@ -14493,6 +15339,20 @@ func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotalUpAPIValue(v)
 		return nil
+	case monitorlanip.FieldTotalUpLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpLastMax(v)
+		return nil
+	case monitorlanip.FieldTotalUpLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpLastTime(v)
+		return nil
 	case monitorlanip.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
@@ -14507,6 +15367,20 @@ func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotalDownAPIValue(v)
 		return nil
+	case monitorlanip.FieldTotalDownLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownLastMax(v)
+		return nil
+	case monitorlanip.FieldTotalDownLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownLastTime(v)
+		return nil
 	case monitorlanip.FieldTodayTotal:
 		v, ok := value.(int64)
 		if !ok {
@@ -14520,6 +15394,20 @@ func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTodayTotalAPIValue(v)
+		return nil
+	case monitorlanip.FieldTodayTotalLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTodayTotalLastMax(v)
+		return nil
+	case monitorlanip.FieldTodayTotalLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTodayTotalLastTime(v)
 		return nil
 	case monitorlanip.FieldUptime:
 		v, ok := value.(time.Time)
@@ -14577,17 +15465,26 @@ func (m *MonitorLanipMutation) AddedFields() []string {
 	if m.addtotal_up_api_value != nil {
 		fields = append(fields, monitorlanip.FieldTotalUpAPIValue)
 	}
+	if m.addtotal_up_last_max != nil {
+		fields = append(fields, monitorlanip.FieldTotalUpLastMax)
+	}
 	if m.addtotal_down != nil {
 		fields = append(fields, monitorlanip.FieldTotalDown)
 	}
 	if m.addtotal_down_api_value != nil {
 		fields = append(fields, monitorlanip.FieldTotalDownAPIValue)
 	}
+	if m.addtotal_down_last_max != nil {
+		fields = append(fields, monitorlanip.FieldTotalDownLastMax)
+	}
 	if m.addtoday_total != nil {
 		fields = append(fields, monitorlanip.FieldTodayTotal)
 	}
 	if m.addtoday_total_api_value != nil {
 		fields = append(fields, monitorlanip.FieldTodayTotalAPIValue)
+	}
+	if m.addtoday_total_last_max != nil {
+		fields = append(fields, monitorlanip.FieldTodayTotalLastMax)
 	}
 	if m.addclient_typeid != nil {
 		fields = append(fields, monitorlanip.FieldClientTypeid)
@@ -14604,14 +15501,20 @@ func (m *MonitorLanipMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedTotalUp()
 	case monitorlanip.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
+	case monitorlanip.FieldTotalUpLastMax:
+		return m.AddedTotalUpLastMax()
 	case monitorlanip.FieldTotalDown:
 		return m.AddedTotalDown()
 	case monitorlanip.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
+	case monitorlanip.FieldTotalDownLastMax:
+		return m.AddedTotalDownLastMax()
 	case monitorlanip.FieldTodayTotal:
 		return m.AddedTodayTotal()
 	case monitorlanip.FieldTodayTotalAPIValue:
 		return m.AddedTodayTotalAPIValue()
+	case monitorlanip.FieldTodayTotalLastMax:
+		return m.AddedTodayTotalLastMax()
 	case monitorlanip.FieldClientTypeid:
 		return m.AddedClientTypeid()
 	}
@@ -14637,6 +15540,13 @@ func (m *MonitorLanipMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotalUpAPIValue(v)
 		return nil
+	case monitorlanip.FieldTotalUpLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUpLastMax(v)
+		return nil
 	case monitorlanip.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
@@ -14651,6 +15561,13 @@ func (m *MonitorLanipMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotalDownAPIValue(v)
 		return nil
+	case monitorlanip.FieldTotalDownLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDownLastMax(v)
+		return nil
 	case monitorlanip.FieldTodayTotal:
 		v, ok := value.(int64)
 		if !ok {
@@ -14664,6 +15581,13 @@ func (m *MonitorLanipMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTodayTotalAPIValue(v)
+		return nil
+	case monitorlanip.FieldTodayTotalLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTodayTotalLastMax(v)
 		return nil
 	case monitorlanip.FieldClientTypeid:
 		v, ok := value.(int64)
@@ -14688,6 +15612,15 @@ func (m *MonitorLanipMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(monitorlanip.FieldInterface) {
 		fields = append(fields, monitorlanip.FieldInterface)
+	}
+	if m.FieldCleared(monitorlanip.FieldTotalUpLastTime) {
+		fields = append(fields, monitorlanip.FieldTotalUpLastTime)
+	}
+	if m.FieldCleared(monitorlanip.FieldTotalDownLastTime) {
+		fields = append(fields, monitorlanip.FieldTotalDownLastTime)
+	}
+	if m.FieldCleared(monitorlanip.FieldTodayTotalLastTime) {
+		fields = append(fields, monitorlanip.FieldTodayTotalLastTime)
 	}
 	if m.FieldCleared(monitorlanip.FieldUptime) {
 		fields = append(fields, monitorlanip.FieldUptime)
@@ -14729,6 +15662,15 @@ func (m *MonitorLanipMutation) ClearField(name string) error {
 		return nil
 	case monitorlanip.FieldInterface:
 		m.ClearInterface()
+		return nil
+	case monitorlanip.FieldTotalUpLastTime:
+		m.ClearTotalUpLastTime()
+		return nil
+	case monitorlanip.FieldTotalDownLastTime:
+		m.ClearTotalDownLastTime()
+		return nil
+	case monitorlanip.FieldTodayTotalLastTime:
+		m.ClearTodayTotalLastTime()
 		return nil
 	case monitorlanip.FieldUptime:
 		m.ClearUptime()
@@ -14786,17 +15728,35 @@ func (m *MonitorLanipMutation) ResetField(name string) error {
 	case monitorlanip.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
+	case monitorlanip.FieldTotalUpLastMax:
+		m.ResetTotalUpLastMax()
+		return nil
+	case monitorlanip.FieldTotalUpLastTime:
+		m.ResetTotalUpLastTime()
+		return nil
 	case monitorlanip.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
 	case monitorlanip.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
 		return nil
+	case monitorlanip.FieldTotalDownLastMax:
+		m.ResetTotalDownLastMax()
+		return nil
+	case monitorlanip.FieldTotalDownLastTime:
+		m.ResetTotalDownLastTime()
+		return nil
 	case monitorlanip.FieldTodayTotal:
 		m.ResetTodayTotal()
 		return nil
 	case monitorlanip.FieldTodayTotalAPIValue:
 		m.ResetTodayTotalAPIValue()
+		return nil
+	case monitorlanip.FieldTodayTotalLastMax:
+		m.ResetTodayTotalLastMax()
+		return nil
+	case monitorlanip.FieldTodayTotalLastTime:
+		m.ResetTodayTotalLastTime()
 		return nil
 	case monitorlanip.FieldUptime:
 		m.ResetUptime()

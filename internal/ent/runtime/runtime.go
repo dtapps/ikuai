@@ -483,22 +483,34 @@ func init() {
 	monitorappflowproto3listDescTotalUpAPIValue := monitorappflowproto3listFields[9].Descriptor()
 	// monitorappflowproto3list.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
 	monitorappflowproto3list.DefaultTotalUpAPIValue = monitorappflowproto3listDescTotalUpAPIValue.Default.(int64)
+	// monitorappflowproto3listDescTotalUpLastMax is the schema descriptor for total_up_last_max field.
+	monitorappflowproto3listDescTotalUpLastMax := monitorappflowproto3listFields[10].Descriptor()
+	// monitorappflowproto3list.DefaultTotalUpLastMax holds the default value on creation for the total_up_last_max field.
+	monitorappflowproto3list.DefaultTotalUpLastMax = monitorappflowproto3listDescTotalUpLastMax.Default.(int64)
 	// monitorappflowproto3listDescTotalDown is the schema descriptor for total_down field.
-	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[10].Descriptor()
+	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[12].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorappflowproto3list.DefaultTotalDown = monitorappflowproto3listDescTotalDown.Default.(int64)
 	// monitorappflowproto3listDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
-	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[11].Descriptor()
+	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[13].Descriptor()
 	// monitorappflowproto3list.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
 	monitorappflowproto3list.DefaultTotalDownAPIValue = monitorappflowproto3listDescTotalDownAPIValue.Default.(int64)
+	// monitorappflowproto3listDescTotalDownLastMax is the schema descriptor for total_down_last_max field.
+	monitorappflowproto3listDescTotalDownLastMax := monitorappflowproto3listFields[14].Descriptor()
+	// monitorappflowproto3list.DefaultTotalDownLastMax holds the default value on creation for the total_down_last_max field.
+	monitorappflowproto3list.DefaultTotalDownLastMax = monitorappflowproto3listDescTotalDownLastMax.Default.(int64)
 	// monitorappflowproto3listDescTotal is the schema descriptor for total field.
-	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[12].Descriptor()
+	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[16].Descriptor()
 	// monitorappflowproto3list.DefaultTotal holds the default value on creation for the total field.
 	monitorappflowproto3list.DefaultTotal = monitorappflowproto3listDescTotal.Default.(int64)
 	// monitorappflowproto3listDescTotalAPIValue is the schema descriptor for total_api_value field.
-	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[13].Descriptor()
+	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[17].Descriptor()
 	// monitorappflowproto3list.DefaultTotalAPIValue holds the default value on creation for the total_api_value field.
 	monitorappflowproto3list.DefaultTotalAPIValue = monitorappflowproto3listDescTotalAPIValue.Default.(int64)
+	// monitorappflowproto3listDescTotalLastMax is the schema descriptor for total_last_max field.
+	monitorappflowproto3listDescTotalLastMax := monitorappflowproto3listFields[18].Descriptor()
+	// monitorappflowproto3list.DefaultTotalLastMax holds the default value on creation for the total_last_max field.
+	monitorappflowproto3list.DefaultTotalLastMax = monitorappflowproto3listDescTotalLastMax.Default.(int64)
 	// monitorappflowproto3listDescID is the schema descriptor for id field.
 	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
 	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -585,22 +597,34 @@ func init() {
 	monitorlanipDescTotalUpAPIValue := monitorlanipFields[8].Descriptor()
 	// monitorlanip.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
 	monitorlanip.DefaultTotalUpAPIValue = monitorlanipDescTotalUpAPIValue.Default.(int64)
+	// monitorlanipDescTotalUpLastMax is the schema descriptor for total_up_last_max field.
+	monitorlanipDescTotalUpLastMax := monitorlanipFields[9].Descriptor()
+	// monitorlanip.DefaultTotalUpLastMax holds the default value on creation for the total_up_last_max field.
+	monitorlanip.DefaultTotalUpLastMax = monitorlanipDescTotalUpLastMax.Default.(int64)
 	// monitorlanipDescTotalDown is the schema descriptor for total_down field.
-	monitorlanipDescTotalDown := monitorlanipFields[9].Descriptor()
+	monitorlanipDescTotalDown := monitorlanipFields[11].Descriptor()
 	// monitorlanip.DefaultTotalDown holds the default value on creation for the total_down field.
 	monitorlanip.DefaultTotalDown = monitorlanipDescTotalDown.Default.(int64)
 	// monitorlanipDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
-	monitorlanipDescTotalDownAPIValue := monitorlanipFields[10].Descriptor()
+	monitorlanipDescTotalDownAPIValue := monitorlanipFields[12].Descriptor()
 	// monitorlanip.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
 	monitorlanip.DefaultTotalDownAPIValue = monitorlanipDescTotalDownAPIValue.Default.(int64)
+	// monitorlanipDescTotalDownLastMax is the schema descriptor for total_down_last_max field.
+	monitorlanipDescTotalDownLastMax := monitorlanipFields[13].Descriptor()
+	// monitorlanip.DefaultTotalDownLastMax holds the default value on creation for the total_down_last_max field.
+	monitorlanip.DefaultTotalDownLastMax = monitorlanipDescTotalDownLastMax.Default.(int64)
 	// monitorlanipDescTodayTotal is the schema descriptor for today_total field.
-	monitorlanipDescTodayTotal := monitorlanipFields[11].Descriptor()
+	monitorlanipDescTodayTotal := monitorlanipFields[15].Descriptor()
 	// monitorlanip.DefaultTodayTotal holds the default value on creation for the today_total field.
 	monitorlanip.DefaultTodayTotal = monitorlanipDescTodayTotal.Default.(int64)
 	// monitorlanipDescTodayTotalAPIValue is the schema descriptor for today_total_api_value field.
-	monitorlanipDescTodayTotalAPIValue := monitorlanipFields[12].Descriptor()
+	monitorlanipDescTodayTotalAPIValue := monitorlanipFields[16].Descriptor()
 	// monitorlanip.DefaultTodayTotalAPIValue holds the default value on creation for the today_total_api_value field.
 	monitorlanip.DefaultTodayTotalAPIValue = monitorlanipDescTodayTotalAPIValue.Default.(int64)
+	// monitorlanipDescTodayTotalLastMax is the schema descriptor for today_total_last_max field.
+	monitorlanipDescTodayTotalLastMax := monitorlanipFields[17].Descriptor()
+	// monitorlanip.DefaultTodayTotalLastMax holds the default value on creation for the today_total_last_max field.
+	monitorlanip.DefaultTodayTotalLastMax = monitorlanipDescTodayTotalLastMax.Default.(int64)
 	// monitorlanipDescID is the schema descriptor for id field.
 	monitorlanipDescID := monitorlanipFields[0].Descriptor()
 	// monitorlanip.IDValidator is a validator for the "id" field. It is called by the builders before save.

@@ -41,14 +41,26 @@ type MonitorAppFlowProto3List struct {
 	TotalUp int64 `json:"total_up,omitempty"`
 	// 累计上行（API返回值）
 	TotalUpAPIValue int64 `json:"total_up_api_value,omitempty"`
+	// 累计上行（历史最大值）
+	TotalUpLastMax int64 `json:"total_up_last_max,omitempty"`
+	// 累计上行（上次计算时间）
+	TotalUpLastTime time.Time `json:"total_up_last_time,omitempty"`
 	// 累计下行
 	TotalDown int64 `json:"total_down,omitempty"`
 	// 累计下行（API返回值）
 	TotalDownAPIValue int64 `json:"total_down_api_value,omitempty"`
+	// 累计下行（历史最大值）
+	TotalDownLastMax int64 `json:"total_down_last_max,omitempty"`
+	// 累计下行（上次计算时间）
+	TotalDownLastTime time.Time `json:"total_down_last_time,omitempty"`
 	// 累计
 	Total int64 `json:"total,omitempty"`
 	// 累计（API返回值）
 	TotalAPIValue int64 `json:"total_api_value,omitempty"`
+	// 累计（历史最大值）
+	TotalLastMax int64 `json:"total_last_max,omitempty"`
+	// 累计（上次计算时间）
+	TotalLastTime time.Time `json:"total_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the MonitorAppFlowProto3ListQuery when eager-loading is set.
 	Edges        MonitorAppFlowProto3ListEdges `json:"edges"`
@@ -80,11 +92,11 @@ func (*MonitorAppFlowProto3List) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorappflowproto3list.FieldID, monitorappflowproto3list.FieldAccountID, monitorappflowproto3list.FieldAppid, monitorappflowproto3list.FieldTotalUp, monitorappflowproto3list.FieldTotalUpAPIValue, monitorappflowproto3list.FieldTotalDown, monitorappflowproto3list.FieldTotalDownAPIValue, monitorappflowproto3list.FieldTotal, monitorappflowproto3list.FieldTotalAPIValue:
+		case monitorappflowproto3list.FieldID, monitorappflowproto3list.FieldAccountID, monitorappflowproto3list.FieldAppid, monitorappflowproto3list.FieldTotalUp, monitorappflowproto3list.FieldTotalUpAPIValue, monitorappflowproto3list.FieldTotalUpLastMax, monitorappflowproto3list.FieldTotalDown, monitorappflowproto3list.FieldTotalDownAPIValue, monitorappflowproto3list.FieldTotalDownLastMax, monitorappflowproto3list.FieldTotal, monitorappflowproto3list.FieldTotalAPIValue, monitorappflowproto3list.FieldTotalLastMax:
 			values[i] = new(sql.NullInt64)
 		case monitorappflowproto3list.FieldAppname, monitorappflowproto3list.FieldProto1ID, monitorappflowproto3list.FieldProto1Name, monitorappflowproto3list.FieldProto2ID, monitorappflowproto3list.FieldProto2Name:
 			values[i] = new(sql.NullString)
-		case monitorappflowproto3list.FieldCreatedAt, monitorappflowproto3list.FieldUpdatedAt:
+		case monitorappflowproto3list.FieldCreatedAt, monitorappflowproto3list.FieldUpdatedAt, monitorappflowproto3list.FieldTotalUpLastTime, monitorappflowproto3list.FieldTotalDownLastTime, monitorappflowproto3list.FieldTotalLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -173,6 +185,18 @@ func (_m *MonitorAppFlowProto3List) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.TotalUpAPIValue = value.Int64
 			}
+		case monitorappflowproto3list.FieldTotalUpLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_up_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalUpLastMax = value.Int64
+			}
+		case monitorappflowproto3list.FieldTotalUpLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_up_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalUpLastTime = value.Time
+			}
 		case monitorappflowproto3list.FieldTotalDown:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_down", values[i])
@@ -185,6 +209,18 @@ func (_m *MonitorAppFlowProto3List) assignValues(columns []string, values []any)
 			} else if value.Valid {
 				_m.TotalDownAPIValue = value.Int64
 			}
+		case monitorappflowproto3list.FieldTotalDownLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_down_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalDownLastMax = value.Int64
+			}
+		case monitorappflowproto3list.FieldTotalDownLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_down_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalDownLastTime = value.Time
+			}
 		case monitorappflowproto3list.FieldTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total", values[i])
@@ -196,6 +232,18 @@ func (_m *MonitorAppFlowProto3List) assignValues(columns []string, values []any)
 				return fmt.Errorf("unexpected type %T for field total_api_value", values[i])
 			} else if value.Valid {
 				_m.TotalAPIValue = value.Int64
+			}
+		case monitorappflowproto3list.FieldTotalLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalLastMax = value.Int64
+			}
+		case monitorappflowproto3list.FieldTotalLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalLastTime = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -271,17 +319,35 @@ func (_m *MonitorAppFlowProto3List) String() string {
 	builder.WriteString("total_up_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpAPIValue))
 	builder.WriteString(", ")
+	builder.WriteString("total_up_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_up_last_time=")
+	builder.WriteString(_m.TotalUpLastTime.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("total_down=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
 	builder.WriteString(", ")
 	builder.WriteString("total_down_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownAPIValue))
 	builder.WriteString(", ")
+	builder.WriteString("total_down_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_down_last_time=")
+	builder.WriteString(_m.TotalDownLastTime.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("total=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Total))
 	builder.WriteString(", ")
 	builder.WriteString("total_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("total_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_last_time=")
+	builder.WriteString(_m.TotalLastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

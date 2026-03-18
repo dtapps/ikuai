@@ -110,6 +110,16 @@ func TotalUpAPIValue(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpAPIValue, v))
 }
 
+// TotalUpLastMax applies equality check predicate on the "total_up_last_max" field. It's identical to TotalUpLastMaxEQ.
+func TotalUpLastMax(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastTime applies equality check predicate on the "total_up_last_time" field. It's identical to TotalUpLastTimeEQ.
+func TotalUpLastTime(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpLastTime, v))
+}
+
 // TotalDown applies equality check predicate on the "total_down" field. It's identical to TotalDownEQ.
 func TotalDown(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDown, v))
@@ -120,6 +130,16 @@ func TotalDownAPIValue(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownAPIValue, v))
 }
 
+// TotalDownLastMax applies equality check predicate on the "total_down_last_max" field. It's identical to TotalDownLastMaxEQ.
+func TotalDownLastMax(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastTime applies equality check predicate on the "total_down_last_time" field. It's identical to TotalDownLastTimeEQ.
+func TotalDownLastTime(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownLastTime, v))
+}
+
 // Total applies equality check predicate on the "total" field. It's identical to TotalEQ.
 func Total(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotal, v))
@@ -128,6 +148,16 @@ func Total(v int64) predicate.MonitorAppFlowProto3List {
 // TotalAPIValue applies equality check predicate on the "total_api_value" field. It's identical to TotalAPIValueEQ.
 func TotalAPIValue(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalAPIValue, v))
+}
+
+// TotalLastMax applies equality check predicate on the "total_last_max" field. It's identical to TotalLastMaxEQ.
+func TotalLastMax(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalLastMax, v))
+}
+
+// TotalLastTime applies equality check predicate on the "total_last_time" field. It's identical to TotalLastTimeEQ.
+func TotalLastTime(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalLastTime, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -705,6 +735,96 @@ func TotalUpAPIValueLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalUpAPIValue, v))
 }
 
+// TotalUpLastMaxEQ applies the EQ predicate on the "total_up_last_max" field.
+func TotalUpLastMaxEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxNEQ applies the NEQ predicate on the "total_up_last_max" field.
+func TotalUpLastMaxNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxIn applies the In predicate on the "total_up_last_max" field.
+func TotalUpLastMaxIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalUpLastMax, vs...))
+}
+
+// TotalUpLastMaxNotIn applies the NotIn predicate on the "total_up_last_max" field.
+func TotalUpLastMaxNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalUpLastMax, vs...))
+}
+
+// TotalUpLastMaxGT applies the GT predicate on the "total_up_last_max" field.
+func TotalUpLastMaxGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxGTE applies the GTE predicate on the "total_up_last_max" field.
+func TotalUpLastMaxGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxLT applies the LT predicate on the "total_up_last_max" field.
+func TotalUpLastMaxLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxLTE applies the LTE predicate on the "total_up_last_max" field.
+func TotalUpLastMaxLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastTimeEQ applies the EQ predicate on the "total_up_last_time" field.
+func TotalUpLastTimeEQ(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeNEQ applies the NEQ predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNEQ(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeIn applies the In predicate on the "total_up_last_time" field.
+func TotalUpLastTimeIn(vs ...time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalUpLastTime, vs...))
+}
+
+// TotalUpLastTimeNotIn applies the NotIn predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNotIn(vs ...time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalUpLastTime, vs...))
+}
+
+// TotalUpLastTimeGT applies the GT predicate on the "total_up_last_time" field.
+func TotalUpLastTimeGT(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeGTE applies the GTE predicate on the "total_up_last_time" field.
+func TotalUpLastTimeGTE(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeLT applies the LT predicate on the "total_up_last_time" field.
+func TotalUpLastTimeLT(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeLTE applies the LTE predicate on the "total_up_last_time" field.
+func TotalUpLastTimeLTE(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeIsNil applies the IsNil predicate on the "total_up_last_time" field.
+func TotalUpLastTimeIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldTotalUpLastTime))
+}
+
+// TotalUpLastTimeNotNil applies the NotNil predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldTotalUpLastTime))
+}
+
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDown, v))
@@ -785,6 +905,96 @@ func TotalDownAPIValueLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalDownAPIValue, v))
 }
 
+// TotalDownLastMaxEQ applies the EQ predicate on the "total_down_last_max" field.
+func TotalDownLastMaxEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxNEQ applies the NEQ predicate on the "total_down_last_max" field.
+func TotalDownLastMaxNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxIn applies the In predicate on the "total_down_last_max" field.
+func TotalDownLastMaxIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalDownLastMax, vs...))
+}
+
+// TotalDownLastMaxNotIn applies the NotIn predicate on the "total_down_last_max" field.
+func TotalDownLastMaxNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalDownLastMax, vs...))
+}
+
+// TotalDownLastMaxGT applies the GT predicate on the "total_down_last_max" field.
+func TotalDownLastMaxGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxGTE applies the GTE predicate on the "total_down_last_max" field.
+func TotalDownLastMaxGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxLT applies the LT predicate on the "total_down_last_max" field.
+func TotalDownLastMaxLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxLTE applies the LTE predicate on the "total_down_last_max" field.
+func TotalDownLastMaxLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastTimeEQ applies the EQ predicate on the "total_down_last_time" field.
+func TotalDownLastTimeEQ(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeNEQ applies the NEQ predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNEQ(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeIn applies the In predicate on the "total_down_last_time" field.
+func TotalDownLastTimeIn(vs ...time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalDownLastTime, vs...))
+}
+
+// TotalDownLastTimeNotIn applies the NotIn predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNotIn(vs ...time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalDownLastTime, vs...))
+}
+
+// TotalDownLastTimeGT applies the GT predicate on the "total_down_last_time" field.
+func TotalDownLastTimeGT(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeGTE applies the GTE predicate on the "total_down_last_time" field.
+func TotalDownLastTimeGTE(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeLT applies the LT predicate on the "total_down_last_time" field.
+func TotalDownLastTimeLT(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeLTE applies the LTE predicate on the "total_down_last_time" field.
+func TotalDownLastTimeLTE(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeIsNil applies the IsNil predicate on the "total_down_last_time" field.
+func TotalDownLastTimeIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldTotalDownLastTime))
+}
+
+// TotalDownLastTimeNotNil applies the NotNil predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldTotalDownLastTime))
+}
+
 // TotalEQ applies the EQ predicate on the "total" field.
 func TotalEQ(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotal, v))
@@ -863,6 +1073,96 @@ func TotalAPIValueLT(v int64) predicate.MonitorAppFlowProto3List {
 // TotalAPIValueLTE applies the LTE predicate on the "total_api_value" field.
 func TotalAPIValueLTE(v int64) predicate.MonitorAppFlowProto3List {
 	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalAPIValue, v))
+}
+
+// TotalLastMaxEQ applies the EQ predicate on the "total_last_max" field.
+func TotalLastMaxEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxNEQ applies the NEQ predicate on the "total_last_max" field.
+func TotalLastMaxNEQ(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxIn applies the In predicate on the "total_last_max" field.
+func TotalLastMaxIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalLastMax, vs...))
+}
+
+// TotalLastMaxNotIn applies the NotIn predicate on the "total_last_max" field.
+func TotalLastMaxNotIn(vs ...int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalLastMax, vs...))
+}
+
+// TotalLastMaxGT applies the GT predicate on the "total_last_max" field.
+func TotalLastMaxGT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxGTE applies the GTE predicate on the "total_last_max" field.
+func TotalLastMaxGTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxLT applies the LT predicate on the "total_last_max" field.
+func TotalLastMaxLT(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxLTE applies the LTE predicate on the "total_last_max" field.
+func TotalLastMaxLTE(v int64) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalLastMax, v))
+}
+
+// TotalLastTimeEQ applies the EQ predicate on the "total_last_time" field.
+func TotalLastTimeEQ(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldEQ(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeNEQ applies the NEQ predicate on the "total_last_time" field.
+func TotalLastTimeNEQ(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNEQ(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeIn applies the In predicate on the "total_last_time" field.
+func TotalLastTimeIn(vs ...time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIn(FieldTotalLastTime, vs...))
+}
+
+// TotalLastTimeNotIn applies the NotIn predicate on the "total_last_time" field.
+func TotalLastTimeNotIn(vs ...time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotIn(FieldTotalLastTime, vs...))
+}
+
+// TotalLastTimeGT applies the GT predicate on the "total_last_time" field.
+func TotalLastTimeGT(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGT(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeGTE applies the GTE predicate on the "total_last_time" field.
+func TotalLastTimeGTE(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldGTE(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeLT applies the LT predicate on the "total_last_time" field.
+func TotalLastTimeLT(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLT(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeLTE applies the LTE predicate on the "total_last_time" field.
+func TotalLastTimeLTE(v time.Time) predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldLTE(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeIsNil applies the IsNil predicate on the "total_last_time" field.
+func TotalLastTimeIsNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldIsNull(FieldTotalLastTime))
+}
+
+// TotalLastTimeNotNil applies the NotNil predicate on the "total_last_time" field.
+func TotalLastTimeNotNil() predicate.MonitorAppFlowProto3List {
+	return predicate.MonitorAppFlowProto3List(sql.FieldNotNull(FieldTotalLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

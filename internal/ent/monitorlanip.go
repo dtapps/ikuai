@@ -39,14 +39,26 @@ type MonitorLanip struct {
 	TotalUp int64 `json:"total_up,omitempty"`
 	// 累计上行（API返回值）
 	TotalUpAPIValue int64 `json:"total_up_api_value,omitempty"`
+	// 累计上行（历史最大值）
+	TotalUpLastMax int64 `json:"total_up_last_max,omitempty"`
+	// 累计上行（上次计算时间）
+	TotalUpLastTime time.Time `json:"total_up_last_time,omitempty"`
 	// 累计下行
 	TotalDown int64 `json:"total_down,omitempty"`
 	// 累计下行（API返回值）
 	TotalDownAPIValue int64 `json:"total_down_api_value,omitempty"`
+	// 累计下行（历史最大值）
+	TotalDownLastMax int64 `json:"total_down_last_max,omitempty"`
+	// 累计下行（上次计算时间）
+	TotalDownLastTime time.Time `json:"total_down_last_time,omitempty"`
 	// 今日累计
 	TodayTotal int64 `json:"today_total,omitempty"`
 	// 今日累计（API返回值）
 	TodayTotalAPIValue int64 `json:"today_total_api_value,omitempty"`
+	// 今日累计（历史最大值）
+	TodayTotalLastMax int64 `json:"today_total_last_max,omitempty"`
+	// 今日累计（上次计算时间）
+	TodayTotalLastTime time.Time `json:"today_total_last_time,omitempty"`
 	// 连接时间
 	Uptime time.Time `json:"uptime,omitempty"`
 	// 退出时间
@@ -90,11 +102,11 @@ func (*MonitorLanip) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorlanip.FieldID, monitorlanip.FieldAccountID, monitorlanip.FieldTotalUp, monitorlanip.FieldTotalUpAPIValue, monitorlanip.FieldTotalDown, monitorlanip.FieldTotalDownAPIValue, monitorlanip.FieldTodayTotal, monitorlanip.FieldTodayTotalAPIValue, monitorlanip.FieldClientTypeid:
+		case monitorlanip.FieldID, monitorlanip.FieldAccountID, monitorlanip.FieldTotalUp, monitorlanip.FieldTotalUpAPIValue, monitorlanip.FieldTotalUpLastMax, monitorlanip.FieldTotalDown, monitorlanip.FieldTotalDownAPIValue, monitorlanip.FieldTotalDownLastMax, monitorlanip.FieldTodayTotal, monitorlanip.FieldTodayTotalAPIValue, monitorlanip.FieldTodayTotalLastMax, monitorlanip.FieldClientTypeid:
 			values[i] = new(sql.NullInt64)
 		case monitorlanip.FieldTermname, monitorlanip.FieldIPAddr, monitorlanip.FieldIPVersion, monitorlanip.FieldMAC, monitorlanip.FieldInterface, monitorlanip.FieldClientType, monitorlanip.FieldClientVendor, monitorlanip.FieldClientModel:
 			values[i] = new(sql.NullString)
-		case monitorlanip.FieldCreatedAt, monitorlanip.FieldUpdatedAt, monitorlanip.FieldUptime, monitorlanip.FieldLogoutTime:
+		case monitorlanip.FieldCreatedAt, monitorlanip.FieldUpdatedAt, monitorlanip.FieldTotalUpLastTime, monitorlanip.FieldTotalDownLastTime, monitorlanip.FieldTodayTotalLastTime, monitorlanip.FieldUptime, monitorlanip.FieldLogoutTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -177,6 +189,18 @@ func (_m *MonitorLanip) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TotalUpAPIValue = value.Int64
 			}
+		case monitorlanip.FieldTotalUpLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_up_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalUpLastMax = value.Int64
+			}
+		case monitorlanip.FieldTotalUpLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_up_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalUpLastTime = value.Time
+			}
 		case monitorlanip.FieldTotalDown:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_down", values[i])
@@ -189,6 +213,18 @@ func (_m *MonitorLanip) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TotalDownAPIValue = value.Int64
 			}
+		case monitorlanip.FieldTotalDownLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_down_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalDownLastMax = value.Int64
+			}
+		case monitorlanip.FieldTotalDownLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_down_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalDownLastTime = value.Time
+			}
 		case monitorlanip.FieldTodayTotal:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field today_total", values[i])
@@ -200,6 +236,18 @@ func (_m *MonitorLanip) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field today_total_api_value", values[i])
 			} else if value.Valid {
 				_m.TodayTotalAPIValue = value.Int64
+			}
+		case monitorlanip.FieldTodayTotalLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field today_total_last_max", values[i])
+			} else if value.Valid {
+				_m.TodayTotalLastMax = value.Int64
+			}
+		case monitorlanip.FieldTodayTotalLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field today_total_last_time", values[i])
+			} else if value.Valid {
+				_m.TodayTotalLastTime = value.Time
 			}
 		case monitorlanip.FieldUptime:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -308,17 +356,35 @@ func (_m *MonitorLanip) String() string {
 	builder.WriteString("total_up_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpAPIValue))
 	builder.WriteString(", ")
+	builder.WriteString("total_up_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalUpLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_up_last_time=")
+	builder.WriteString(_m.TotalUpLastTime.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("total_down=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDown))
 	builder.WriteString(", ")
 	builder.WriteString("total_down_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownAPIValue))
 	builder.WriteString(", ")
+	builder.WriteString("total_down_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_down_last_time=")
+	builder.WriteString(_m.TotalDownLastTime.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("today_total=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TodayTotal))
 	builder.WriteString(", ")
 	builder.WriteString("today_total_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TodayTotalAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("today_total_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TodayTotalLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("today_total_last_time=")
+	builder.WriteString(_m.TodayTotalLastTime.Format(time.ANSIC))
 	builder.WriteString(", ")
 	builder.WriteString("uptime=")
 	builder.WriteString(_m.Uptime.Format(time.ANSIC))

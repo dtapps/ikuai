@@ -100,6 +100,16 @@ func TotalUpAPIValue(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalUpAPIValue, v))
 }
 
+// TotalUpLastMax applies equality check predicate on the "total_up_last_max" field. It's identical to TotalUpLastMaxEQ.
+func TotalUpLastMax(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastTime applies equality check predicate on the "total_up_last_time" field. It's identical to TotalUpLastTimeEQ.
+func TotalUpLastTime(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalUpLastTime, v))
+}
+
 // TotalDown applies equality check predicate on the "total_down" field. It's identical to TotalDownEQ.
 func TotalDown(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDown, v))
@@ -110,6 +120,16 @@ func TotalDownAPIValue(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDownAPIValue, v))
 }
 
+// TotalDownLastMax applies equality check predicate on the "total_down_last_max" field. It's identical to TotalDownLastMaxEQ.
+func TotalDownLastMax(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastTime applies equality check predicate on the "total_down_last_time" field. It's identical to TotalDownLastTimeEQ.
+func TotalDownLastTime(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDownLastTime, v))
+}
+
 // TodayTotal applies equality check predicate on the "today_total" field. It's identical to TodayTotalEQ.
 func TodayTotal(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotal, v))
@@ -118,6 +138,16 @@ func TodayTotal(v int64) predicate.MonitorLanip {
 // TodayTotalAPIValue applies equality check predicate on the "today_total_api_value" field. It's identical to TodayTotalAPIValueEQ.
 func TodayTotalAPIValue(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotalAPIValue, v))
+}
+
+// TodayTotalLastMax applies equality check predicate on the "today_total_last_max" field. It's identical to TodayTotalLastMaxEQ.
+func TodayTotalLastMax(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastTime applies equality check predicate on the "today_total_last_time" field. It's identical to TodayTotalLastTimeEQ.
+func TodayTotalLastTime(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotalLastTime, v))
 }
 
 // Uptime applies equality check predicate on the "uptime" field. It's identical to UptimeEQ.
@@ -640,6 +670,96 @@ func TotalUpAPIValueLTE(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldLTE(FieldTotalUpAPIValue, v))
 }
 
+// TotalUpLastMaxEQ applies the EQ predicate on the "total_up_last_max" field.
+func TotalUpLastMaxEQ(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxNEQ applies the NEQ predicate on the "total_up_last_max" field.
+func TotalUpLastMaxNEQ(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxIn applies the In predicate on the "total_up_last_max" field.
+func TotalUpLastMaxIn(vs ...int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldTotalUpLastMax, vs...))
+}
+
+// TotalUpLastMaxNotIn applies the NotIn predicate on the "total_up_last_max" field.
+func TotalUpLastMaxNotIn(vs ...int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldTotalUpLastMax, vs...))
+}
+
+// TotalUpLastMaxGT applies the GT predicate on the "total_up_last_max" field.
+func TotalUpLastMaxGT(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxGTE applies the GTE predicate on the "total_up_last_max" field.
+func TotalUpLastMaxGTE(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxLT applies the LT predicate on the "total_up_last_max" field.
+func TotalUpLastMaxLT(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxLTE applies the LTE predicate on the "total_up_last_max" field.
+func TotalUpLastMaxLTE(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastTimeEQ applies the EQ predicate on the "total_up_last_time" field.
+func TotalUpLastTimeEQ(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeNEQ applies the NEQ predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNEQ(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeIn applies the In predicate on the "total_up_last_time" field.
+func TotalUpLastTimeIn(vs ...time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldTotalUpLastTime, vs...))
+}
+
+// TotalUpLastTimeNotIn applies the NotIn predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNotIn(vs ...time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldTotalUpLastTime, vs...))
+}
+
+// TotalUpLastTimeGT applies the GT predicate on the "total_up_last_time" field.
+func TotalUpLastTimeGT(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeGTE applies the GTE predicate on the "total_up_last_time" field.
+func TotalUpLastTimeGTE(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeLT applies the LT predicate on the "total_up_last_time" field.
+func TotalUpLastTimeLT(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeLTE applies the LTE predicate on the "total_up_last_time" field.
+func TotalUpLastTimeLTE(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeIsNil applies the IsNil predicate on the "total_up_last_time" field.
+func TotalUpLastTimeIsNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIsNull(FieldTotalUpLastTime))
+}
+
+// TotalUpLastTimeNotNil applies the NotNil predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNotNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotNull(FieldTotalUpLastTime))
+}
+
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDown, v))
@@ -720,6 +840,96 @@ func TotalDownAPIValueLTE(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldLTE(FieldTotalDownAPIValue, v))
 }
 
+// TotalDownLastMaxEQ applies the EQ predicate on the "total_down_last_max" field.
+func TotalDownLastMaxEQ(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxNEQ applies the NEQ predicate on the "total_down_last_max" field.
+func TotalDownLastMaxNEQ(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxIn applies the In predicate on the "total_down_last_max" field.
+func TotalDownLastMaxIn(vs ...int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldTotalDownLastMax, vs...))
+}
+
+// TotalDownLastMaxNotIn applies the NotIn predicate on the "total_down_last_max" field.
+func TotalDownLastMaxNotIn(vs ...int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldTotalDownLastMax, vs...))
+}
+
+// TotalDownLastMaxGT applies the GT predicate on the "total_down_last_max" field.
+func TotalDownLastMaxGT(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxGTE applies the GTE predicate on the "total_down_last_max" field.
+func TotalDownLastMaxGTE(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxLT applies the LT predicate on the "total_down_last_max" field.
+func TotalDownLastMaxLT(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxLTE applies the LTE predicate on the "total_down_last_max" field.
+func TotalDownLastMaxLTE(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastTimeEQ applies the EQ predicate on the "total_down_last_time" field.
+func TotalDownLastTimeEQ(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeNEQ applies the NEQ predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNEQ(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeIn applies the In predicate on the "total_down_last_time" field.
+func TotalDownLastTimeIn(vs ...time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldTotalDownLastTime, vs...))
+}
+
+// TotalDownLastTimeNotIn applies the NotIn predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNotIn(vs ...time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldTotalDownLastTime, vs...))
+}
+
+// TotalDownLastTimeGT applies the GT predicate on the "total_down_last_time" field.
+func TotalDownLastTimeGT(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeGTE applies the GTE predicate on the "total_down_last_time" field.
+func TotalDownLastTimeGTE(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeLT applies the LT predicate on the "total_down_last_time" field.
+func TotalDownLastTimeLT(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeLTE applies the LTE predicate on the "total_down_last_time" field.
+func TotalDownLastTimeLTE(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeIsNil applies the IsNil predicate on the "total_down_last_time" field.
+func TotalDownLastTimeIsNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIsNull(FieldTotalDownLastTime))
+}
+
+// TotalDownLastTimeNotNil applies the NotNil predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNotNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotNull(FieldTotalDownLastTime))
+}
+
 // TodayTotalEQ applies the EQ predicate on the "today_total" field.
 func TodayTotalEQ(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotal, v))
@@ -798,6 +1008,96 @@ func TodayTotalAPIValueLT(v int64) predicate.MonitorLanip {
 // TodayTotalAPIValueLTE applies the LTE predicate on the "today_total_api_value" field.
 func TodayTotalAPIValueLTE(v int64) predicate.MonitorLanip {
 	return predicate.MonitorLanip(sql.FieldLTE(FieldTodayTotalAPIValue, v))
+}
+
+// TodayTotalLastMaxEQ applies the EQ predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxEQ(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastMaxNEQ applies the NEQ predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxNEQ(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastMaxIn applies the In predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxIn(vs ...int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldTodayTotalLastMax, vs...))
+}
+
+// TodayTotalLastMaxNotIn applies the NotIn predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxNotIn(vs ...int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldTodayTotalLastMax, vs...))
+}
+
+// TodayTotalLastMaxGT applies the GT predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxGT(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastMaxGTE applies the GTE predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxGTE(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastMaxLT applies the LT predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxLT(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastMaxLTE applies the LTE predicate on the "today_total_last_max" field.
+func TodayTotalLastMaxLTE(v int64) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldTodayTotalLastMax, v))
+}
+
+// TodayTotalLastTimeEQ applies the EQ predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeEQ(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldEQ(FieldTodayTotalLastTime, v))
+}
+
+// TodayTotalLastTimeNEQ applies the NEQ predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeNEQ(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNEQ(FieldTodayTotalLastTime, v))
+}
+
+// TodayTotalLastTimeIn applies the In predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeIn(vs ...time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIn(FieldTodayTotalLastTime, vs...))
+}
+
+// TodayTotalLastTimeNotIn applies the NotIn predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeNotIn(vs ...time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotIn(FieldTodayTotalLastTime, vs...))
+}
+
+// TodayTotalLastTimeGT applies the GT predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeGT(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGT(FieldTodayTotalLastTime, v))
+}
+
+// TodayTotalLastTimeGTE applies the GTE predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeGTE(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldGTE(FieldTodayTotalLastTime, v))
+}
+
+// TodayTotalLastTimeLT applies the LT predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeLT(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLT(FieldTodayTotalLastTime, v))
+}
+
+// TodayTotalLastTimeLTE applies the LTE predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeLTE(v time.Time) predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldLTE(FieldTodayTotalLastTime, v))
+}
+
+// TodayTotalLastTimeIsNil applies the IsNil predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeIsNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldIsNull(FieldTodayTotalLastTime))
+}
+
+// TodayTotalLastTimeNotNil applies the NotNil predicate on the "today_total_last_time" field.
+func TodayTotalLastTimeNotNil() predicate.MonitorLanip {
+	return predicate.MonitorLanip(sql.FieldNotNull(FieldTodayTotalLastTime))
 }
 
 // UptimeEQ applies the EQ predicate on the "uptime" field.

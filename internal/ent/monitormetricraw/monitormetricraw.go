@@ -81,16 +81,18 @@ type MetricType string
 
 // MetricType values.
 const (
-	MetricTypeAdGuardHomeClientTop    MetricType = "AdGuardHomeClientTop"
-	MetricTypeAdGuardHomeDnsQuery     MetricType = "AdGuardHomeDnsQuery"
-	MetricTypeAdGuardHomeDomainTop    MetricType = "AdGuardHomeDomainTop"
-	MetricTypeSmartDnsClientTop       MetricType = "SmartDnsClientTop"
-	MetricTypeSmartDnsDnsQuery        MetricType = "SmartDnsDnsQuery"
-	MetricTypeSmartDnsDomainTop       MetricType = "SmartDnsDomainTop"
-	MetricTypeDnsDnsCacheTotal        MetricType = "DnsDnsCacheTotal"
-	MetricTypeHomepageWanStat         MetricType = "HomepageWanStat"
-	MetricTypeIpv6Stream              MetricType = "Ipv6Stream"
-	MetricTypeMonitorIfaceIfaceStream MetricType = "MonitorIfaceIfaceStream"
+	MetricTypeAdGuardHomeClientTop     MetricType = "AdGuardHomeClientTop"
+	MetricTypeAdGuardHomeDnsQuery      MetricType = "AdGuardHomeDnsQuery"
+	MetricTypeAdGuardHomeDomainTop     MetricType = "AdGuardHomeDomainTop"
+	MetricTypeSmartDnsClientTop        MetricType = "SmartDnsClientTop"
+	MetricTypeSmartDnsDnsQuery         MetricType = "SmartDnsDnsQuery"
+	MetricTypeSmartDnsDomainTop        MetricType = "SmartDnsDomainTop"
+	MetricTypeDnsDnsCacheTotal         MetricType = "DnsDnsCacheTotal"
+	MetricTypeHomepageWanStat          MetricType = "HomepageWanStat"
+	MetricTypeIpv6Stream               MetricType = "Ipv6Stream"
+	MetricTypeMonitorIfaceIfaceStream  MetricType = "MonitorIfaceIfaceStream"
+	MetricTypeMonitorAppFlowProto3List MetricType = "MonitorAppFlowProto3List"
+	MetricTypeMonitorLanip             MetricType = "MonitorLanip"
 )
 
 func (mt MetricType) String() string {
@@ -100,7 +102,7 @@ func (mt MetricType) String() string {
 // MetricTypeValidator is a validator for the "metric_type" field enum values. It is called by the builders before save.
 func MetricTypeValidator(mt MetricType) error {
 	switch mt {
-	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeDnsDnsCacheTotal, MetricTypeHomepageWanStat, MetricTypeIpv6Stream, MetricTypeMonitorIfaceIfaceStream:
+	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeDnsDnsCacheTotal, MetricTypeHomepageWanStat, MetricTypeIpv6Stream, MetricTypeMonitorIfaceIfaceStream, MetricTypeMonitorAppFlowProto3List, MetricTypeMonitorLanip:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for metric_type field: %q", mt)
@@ -121,6 +123,7 @@ const (
 	SubTypeTotalDownload SubType = "TotalDownload"
 	SubTypeTotalUp       SubType = "TotalUp"
 	SubTypeTotalDown     SubType = "TotalDown"
+	SubTypeTodayTotal    SubType = "TodayTotal"
 )
 
 func (st SubType) String() string {
@@ -130,7 +133,7 @@ func (st SubType) String() string {
 // SubTypeValidator is a validator for the "sub_type" field enum values. It is called by the builders before save.
 func SubTypeValidator(st SubType) error {
 	switch st {
-	case SubTypeCount, SubTypeHit, SubTypeMiss, SubTypeRequest, SubTypeTotal, SubTypeTotalUpload, SubTypeTotalDownload, SubTypeTotalUp, SubTypeTotalDown:
+	case SubTypeCount, SubTypeHit, SubTypeMiss, SubTypeRequest, SubTypeTotal, SubTypeTotalUpload, SubTypeTotalDownload, SubTypeTotalUp, SubTypeTotalDown, SubTypeTodayTotal:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for sub_type field: %q", st)

@@ -14,7 +14,9 @@ func CalcJob(ctx context.Context) {
 	CalcDnsDnsCacheTotalAll(ctx)
 	CalcHomepageWanStatAll(ctx)
 	CalcIpv6StreamAll(ctx)
+	CalcMonitorLanipAll(ctx)
 	CalcMonitorIfaceIfaceStreamAll(ctx)
+	CalcMonitorAppFlowProto3ListAll(ctx)
 	CalcSmartDnsClientTopAll(ctx)
 	CalcSmartDnsDomainTopAll(ctx)
 }

@@ -35,14 +35,26 @@ const (
 	FieldTotalUp = "total_up"
 	// FieldTotalUpAPIValue holds the string denoting the total_up_api_value field in the database.
 	FieldTotalUpAPIValue = "total_up_api_value"
+	// FieldTotalUpLastMax holds the string denoting the total_up_last_max field in the database.
+	FieldTotalUpLastMax = "total_up_last_max"
+	// FieldTotalUpLastTime holds the string denoting the total_up_last_time field in the database.
+	FieldTotalUpLastTime = "total_up_last_time"
 	// FieldTotalDown holds the string denoting the total_down field in the database.
 	FieldTotalDown = "total_down"
 	// FieldTotalDownAPIValue holds the string denoting the total_down_api_value field in the database.
 	FieldTotalDownAPIValue = "total_down_api_value"
+	// FieldTotalDownLastMax holds the string denoting the total_down_last_max field in the database.
+	FieldTotalDownLastMax = "total_down_last_max"
+	// FieldTotalDownLastTime holds the string denoting the total_down_last_time field in the database.
+	FieldTotalDownLastTime = "total_down_last_time"
 	// FieldTodayTotal holds the string denoting the today_total field in the database.
 	FieldTodayTotal = "today_total"
 	// FieldTodayTotalAPIValue holds the string denoting the today_total_api_value field in the database.
 	FieldTodayTotalAPIValue = "today_total_api_value"
+	// FieldTodayTotalLastMax holds the string denoting the today_total_last_max field in the database.
+	FieldTodayTotalLastMax = "today_total_last_max"
+	// FieldTodayTotalLastTime holds the string denoting the today_total_last_time field in the database.
+	FieldTodayTotalLastTime = "today_total_last_time"
 	// FieldUptime holds the string denoting the uptime field in the database.
 	FieldUptime = "uptime"
 	// FieldLogoutTime holds the string denoting the logout_time field in the database.
@@ -81,10 +93,16 @@ var Columns = []string{
 	FieldInterface,
 	FieldTotalUp,
 	FieldTotalUpAPIValue,
+	FieldTotalUpLastMax,
+	FieldTotalUpLastTime,
 	FieldTotalDown,
 	FieldTotalDownAPIValue,
+	FieldTotalDownLastMax,
+	FieldTotalDownLastTime,
 	FieldTodayTotal,
 	FieldTodayTotalAPIValue,
+	FieldTodayTotalLastMax,
+	FieldTodayTotalLastTime,
 	FieldUptime,
 	FieldLogoutTime,
 	FieldClientType,
@@ -118,14 +136,20 @@ var (
 	DefaultTotalUp int64
 	// DefaultTotalUpAPIValue holds the default value on creation for the "total_up_api_value" field.
 	DefaultTotalUpAPIValue int64
+	// DefaultTotalUpLastMax holds the default value on creation for the "total_up_last_max" field.
+	DefaultTotalUpLastMax int64
 	// DefaultTotalDown holds the default value on creation for the "total_down" field.
 	DefaultTotalDown int64
 	// DefaultTotalDownAPIValue holds the default value on creation for the "total_down_api_value" field.
 	DefaultTotalDownAPIValue int64
+	// DefaultTotalDownLastMax holds the default value on creation for the "total_down_last_max" field.
+	DefaultTotalDownLastMax int64
 	// DefaultTodayTotal holds the default value on creation for the "today_total" field.
 	DefaultTodayTotal int64
 	// DefaultTodayTotalAPIValue holds the default value on creation for the "today_total_api_value" field.
 	DefaultTodayTotalAPIValue int64
+	// DefaultTodayTotalLastMax holds the default value on creation for the "today_total_last_max" field.
+	DefaultTodayTotalLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -214,6 +238,16 @@ func ByTotalUpAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUpAPIValue, opts...).ToFunc()
 }
 
+// ByTotalUpLastMax orders the results by the total_up_last_max field.
+func ByTotalUpLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUpLastMax, opts...).ToFunc()
+}
+
+// ByTotalUpLastTime orders the results by the total_up_last_time field.
+func ByTotalUpLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUpLastTime, opts...).ToFunc()
+}
+
 // ByTotalDown orders the results by the total_down field.
 func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDown, opts...).ToFunc()
@@ -224,6 +258,16 @@ func ByTotalDownAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownAPIValue, opts...).ToFunc()
 }
 
+// ByTotalDownLastMax orders the results by the total_down_last_max field.
+func ByTotalDownLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownLastMax, opts...).ToFunc()
+}
+
+// ByTotalDownLastTime orders the results by the total_down_last_time field.
+func ByTotalDownLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownLastTime, opts...).ToFunc()
+}
+
 // ByTodayTotal orders the results by the today_total field.
 func ByTodayTotal(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTodayTotal, opts...).ToFunc()
@@ -232,6 +276,16 @@ func ByTodayTotal(opts ...sql.OrderTermOption) OrderOption {
 // ByTodayTotalAPIValue orders the results by the today_total_api_value field.
 func ByTodayTotalAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTodayTotalAPIValue, opts...).ToFunc()
+}
+
+// ByTodayTotalLastMax orders the results by the today_total_last_max field.
+func ByTodayTotalLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTodayTotalLastMax, opts...).ToFunc()
+}
+
+// ByTodayTotalLastTime orders the results by the today_total_last_time field.
+func ByTodayTotalLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTodayTotalLastTime, opts...).ToFunc()
 }
 
 // ByUptime orders the results by the uptime field.

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/predicate"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -130,6 +131,47 @@ func (_u *MonitorAppFlowProto3ListUpdate) AddTotalUpAPIValue(v int64) *MonitorAp
 	return _u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdate) SetTotalUpLastMax(v int64) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ResetTotalUpLastMax()
+	_u.mutation.SetTotalUpLastMax(v)
+	return _u
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalUpLastMax(v *int64) *MonitorAppFlowProto3ListUpdate {
+	if v != nil {
+		_u.SetTotalUpLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalUpLastMax adds value to the "total_up_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdate) AddTotalUpLastMax(v int64) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.AddTotalUpLastMax(v)
+	return _u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdate) SetTotalUpLastTime(v time.Time) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.SetTotalUpLastTime(v)
+	return _u
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalUpLastTime(v *time.Time) *MonitorAppFlowProto3ListUpdate {
+	if v != nil {
+		_u.SetTotalUpLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdate) ClearTotalUpLastTime() *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ClearTotalUpLastTime()
+	return _u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetTotalDown(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.ResetTotalDown()
@@ -172,6 +214,47 @@ func (_u *MonitorAppFlowProto3ListUpdate) AddTotalDownAPIValue(v int64) *Monitor
 	return _u
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdate) SetTotalDownLastMax(v int64) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ResetTotalDownLastMax()
+	_u.mutation.SetTotalDownLastMax(v)
+	return _u
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalDownLastMax(v *int64) *MonitorAppFlowProto3ListUpdate {
+	if v != nil {
+		_u.SetTotalDownLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalDownLastMax adds value to the "total_down_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdate) AddTotalDownLastMax(v int64) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.AddTotalDownLastMax(v)
+	return _u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdate) SetTotalDownLastTime(v time.Time) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.SetTotalDownLastTime(v)
+	return _u
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalDownLastTime(v *time.Time) *MonitorAppFlowProto3ListUpdate {
+	if v != nil {
+		_u.SetTotalDownLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdate) ClearTotalDownLastTime() *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ClearTotalDownLastTime()
+	return _u
+}
+
 // SetTotal sets the "total" field.
 func (_u *MonitorAppFlowProto3ListUpdate) SetTotal(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.ResetTotal()
@@ -211,6 +294,47 @@ func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalAPIValue(v *int64) *Mo
 // AddTotalAPIValue adds value to the "total_api_value" field.
 func (_u *MonitorAppFlowProto3ListUpdate) AddTotalAPIValue(v int64) *MonitorAppFlowProto3ListUpdate {
 	_u.mutation.AddTotalAPIValue(v)
+	return _u
+}
+
+// SetTotalLastMax sets the "total_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdate) SetTotalLastMax(v int64) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ResetTotalLastMax()
+	_u.mutation.SetTotalLastMax(v)
+	return _u
+}
+
+// SetNillableTotalLastMax sets the "total_last_max" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalLastMax(v *int64) *MonitorAppFlowProto3ListUpdate {
+	if v != nil {
+		_u.SetTotalLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalLastMax adds value to the "total_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdate) AddTotalLastMax(v int64) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.AddTotalLastMax(v)
+	return _u
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdate) SetTotalLastTime(v time.Time) *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.SetTotalLastTime(v)
+	return _u
+}
+
+// SetNillableTotalLastTime sets the "total_last_time" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdate) SetNillableTotalLastTime(v *time.Time) *MonitorAppFlowProto3ListUpdate {
+	if v != nil {
+		_u.SetTotalLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdate) ClearTotalLastTime() *MonitorAppFlowProto3ListUpdate {
+	_u.mutation.ClearTotalLastTime()
 	return _u
 }
 
@@ -314,6 +438,18 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.AddedTotalUpAPIValue(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUpLastMax(); ok {
+		_spec.AddField(monitorappflowproto3list.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalUpLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalUpLastTimeCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldTotalUpLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TotalDown(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalDown, field.TypeInt64, value)
 	}
@@ -326,6 +462,18 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	if value, ok := _u.mutation.AddedTotalDownAPIValue(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalDownAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownLastMax(); ok {
+		_spec.AddField(monitorappflowproto3list.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalDownLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalDownLastTimeCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldTotalDownLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Total(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotal, field.TypeInt64, value)
 	}
@@ -337,6 +485,18 @@ func (_u *MonitorAppFlowProto3ListUpdate) sqlSave(ctx context.Context) (_node in
 	}
 	if value, ok := _u.mutation.AddedTotalAPIValue(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastMax(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalLastMax(); ok {
+		_spec.AddField(monitorappflowproto3list.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastTime(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalLastTimeCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldTotalLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -462,6 +622,47 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalUpAPIValue(v int64) *Monito
 	return _u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalUpLastMax(v int64) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ResetTotalUpLastMax()
+	_u.mutation.SetTotalUpLastMax(v)
+	return _u
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalUpLastMax(v *int64) *MonitorAppFlowProto3ListUpdateOne {
+	if v != nil {
+		_u.SetTotalUpLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalUpLastMax adds value to the "total_up_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalUpLastMax(v int64) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.AddTotalUpLastMax(v)
+	return _u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalUpLastTime(v time.Time) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.SetTotalUpLastTime(v)
+	return _u
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalUpLastTime(v *time.Time) *MonitorAppFlowProto3ListUpdateOne {
+	if v != nil {
+		_u.SetTotalUpLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) ClearTotalUpLastTime() *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ClearTotalUpLastTime()
+	return _u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalDown(v int64) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.ResetTotalDown()
@@ -504,6 +705,47 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalDownAPIValue(v int64) *Moni
 	return _u
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalDownLastMax(v int64) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ResetTotalDownLastMax()
+	_u.mutation.SetTotalDownLastMax(v)
+	return _u
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalDownLastMax(v *int64) *MonitorAppFlowProto3ListUpdateOne {
+	if v != nil {
+		_u.SetTotalDownLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalDownLastMax adds value to the "total_down_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalDownLastMax(v int64) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.AddTotalDownLastMax(v)
+	return _u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalDownLastTime(v time.Time) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.SetTotalDownLastTime(v)
+	return _u
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalDownLastTime(v *time.Time) *MonitorAppFlowProto3ListUpdateOne {
+	if v != nil {
+		_u.SetTotalDownLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) ClearTotalDownLastTime() *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ClearTotalDownLastTime()
+	return _u
+}
+
 // SetTotal sets the "total" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotal(v int64) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.ResetTotal()
@@ -543,6 +785,47 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalAPIValue(v *int64) 
 // AddTotalAPIValue adds value to the "total_api_value" field.
 func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalAPIValue(v int64) *MonitorAppFlowProto3ListUpdateOne {
 	_u.mutation.AddTotalAPIValue(v)
+	return _u
+}
+
+// SetTotalLastMax sets the "total_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalLastMax(v int64) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ResetTotalLastMax()
+	_u.mutation.SetTotalLastMax(v)
+	return _u
+}
+
+// SetNillableTotalLastMax sets the "total_last_max" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalLastMax(v *int64) *MonitorAppFlowProto3ListUpdateOne {
+	if v != nil {
+		_u.SetTotalLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalLastMax adds value to the "total_last_max" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) AddTotalLastMax(v int64) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.AddTotalLastMax(v)
+	return _u
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetTotalLastTime(v time.Time) *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.SetTotalLastTime(v)
+	return _u
+}
+
+// SetNillableTotalLastTime sets the "total_last_time" field if the given value is not nil.
+func (_u *MonitorAppFlowProto3ListUpdateOne) SetNillableTotalLastTime(v *time.Time) *MonitorAppFlowProto3ListUpdateOne {
+	if v != nil {
+		_u.SetTotalLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (_u *MonitorAppFlowProto3ListUpdateOne) ClearTotalLastTime() *MonitorAppFlowProto3ListUpdateOne {
+	_u.mutation.ClearTotalLastTime()
 	return _u
 }
 
@@ -676,6 +959,18 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	if value, ok := _u.mutation.AddedTotalUpAPIValue(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUpLastMax(); ok {
+		_spec.AddField(monitorappflowproto3list.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalUpLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalUpLastTimeCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldTotalUpLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TotalDown(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotalDown, field.TypeInt64, value)
 	}
@@ -688,6 +983,18 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	if value, ok := _u.mutation.AddedTotalDownAPIValue(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalDownAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownLastMax(); ok {
+		_spec.AddField(monitorappflowproto3list.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalDownLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalDownLastTimeCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldTotalDownLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Total(); ok {
 		_spec.SetField(monitorappflowproto3list.FieldTotal, field.TypeInt64, value)
 	}
@@ -699,6 +1006,18 @@ func (_u *MonitorAppFlowProto3ListUpdateOne) sqlSave(ctx context.Context) (_node
 	}
 	if value, ok := _u.mutation.AddedTotalAPIValue(); ok {
 		_spec.AddField(monitorappflowproto3list.FieldTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastMax(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalLastMax(); ok {
+		_spec.AddField(monitorappflowproto3list.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastTime(); ok {
+		_spec.SetField(monitorappflowproto3list.FieldTotalLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalLastTimeCleared() {
+		_spec.ClearField(monitorappflowproto3list.FieldTotalLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorAppFlowProto3List{config: _u.config}

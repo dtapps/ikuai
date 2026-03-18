@@ -86,6 +86,16 @@ func (MonitorLanip) Fields() []ent.Field {
 			Comment("累计上行（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
+		field.Int64("total_up_last_max").
+			Default(0).
+			Comment("累计上行（历史最大值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("total_up_last_time").
+			Optional().
+			Comment("累计上行（上次计算时间）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("total_down").
 			Default(0).
 			Comment("累计下行").
@@ -96,6 +106,16 @@ func (MonitorLanip) Fields() []ent.Field {
 			Comment("累计下行（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
+		field.Int64("total_down_last_max").
+			Default(0).
+			Comment("累计下行（历史最大值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("total_down_last_time").
+			Optional().
+			Comment("累计下行（上次计算时间）").
+			Annotations(entsql.WithComments(true)),
+
 		field.Int64("today_total").
 			Default(0).
 			Comment("今日累计").
@@ -104,6 +124,16 @@ func (MonitorLanip) Fields() []ent.Field {
 		field.Int64("today_total_api_value").
 			Default(0).
 			Comment("今日累计（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("today_total_last_max").
+			Default(0).
+			Comment("今日累计（历史最大值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("today_total_last_time").
+			Optional().
+			Comment("今日累计（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 
 		field.Time("uptime").

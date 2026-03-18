@@ -1,20 +1,13 @@
 package core
 
 import (
-	"cmp"
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
-	"ikuai/internal/types"
 	"log/slog"
-	"strconv"
-	"strings"
 
-	"github.com/spf13/cast"
-	"go.dtapp.net/library/utils/gotime"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -448,7 +441,6 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 			slog.ErrorContext(ctx, "同步 线路监控 线路监控 失败",
 				slog.Any("err", err),
 			)
-			return err
 		}
 	}
 
@@ -546,32 +538,6 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 // 监控中心 行为洞察 协议列表
 func RecordIkuaiMonitorAppFlowProto3List(ctx context.Context, account *ent.Account, ikuaiClient *ikuai.IKuaiClient) error {
 
-	var buildSig = func(
-		appname string, proto1Name string, proto2Name string,
-		totalUp int64, totalUpAPIValue int64, totalDown int64, totalDownAPIValue int64, total int64, totalAPIValue int64,
-	) string {
-		var b strings.Builder
-		b.Grow(128) // 预分配
-		b.WriteString(appname)
-		b.WriteByte('|')
-		b.WriteString(proto1Name)
-		b.WriteByte('|')
-		b.WriteString(proto2Name)
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(totalUp, 10))
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(totalUpAPIValue, 10))
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(totalDown, 10))
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(totalDownAPIValue, 10))
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(total, 10))
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatInt(totalAPIValue, 10))
-		return b.String()
-	}
-
 	// 协议对照
 	protocolMapping, err := ikuaiClient.GetProtocolMapping(ctx)
 	if err != nil {
@@ -584,114 +550,12 @@ func RecordIkuaiMonitorAppFlowProto3List(ctx context.Context, account *ent.Accou
 		return err
 	}
 	for _, item := range protocolList.Data {
-
-		// 协议名称
-		appname := protocolMapping[cast.ToString(item.AppID)]
-		proto1Name := protocolMapping[item.Proto1Name]
-		proto2Name := protocolMapping[item.Proto2Name]
-
-		currTotalUp := cast.ToInt64(item.TotalUp)
-		currTotalDown := cast.ToInt64(item.TotalDown)
-		currTotal := currTotalUp + currTotalDown
-
-		// 查询
-		first, err := account.QueryMonitorAppFlowProto3Lists().
-			Where(monitorappflowproto3list.AppidEQ(item.AppID)).
-			Where(monitorappflowproto3list.Proto1IDEQ(item.Proto1Name)).
-			Where(monitorappflowproto3list.Proto2IDEQ(item.Proto2Name)).
-			First(ctx)
+		err := SyncMonitorAppFlowProto3ListItem(ctx, account, item, protocolMapping)
 		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建
-			err = global.GvaEntDb.MonitorAppFlowProto3List.Create().
-				SetAccountID(account.ID).
-				SetAppid(item.AppID).
-				SetAppname(appname).
-				SetProto1ID(item.Proto1Name).
-				SetProto1Name(proto1Name).
-				SetProto2ID(item.Proto2Name).
-				SetProto2Name(proto2Name).
-				SetTotalUp(currTotalUp).             // 记录永久累计值
-				SetTotalUpAPIValue(currTotalUp).     // 记录原始参考值
-				SetTotalDown(currTotalDown).         // 记录永久累计值
-				SetTotalDownAPIValue(currTotalDown). // 记录原始参考值
-				SetTotal(currTotal).                 // 记录永久累计值
-				SetTotalAPIValue(currTotal).         // 记录原始参考值
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-			continue
+			slog.ErrorContext(ctx, "同步 协议列表 失败",
+				slog.Any("err", err),
+			)
 		}
-
-		// 计算增量
-		var deltaTotalUp int64
-		if currTotalUp < first.TotalUpAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalUp = currTotalUp
-		} else {
-			// 正常增量
-			deltaTotalUp = currTotalUp - first.TotalUpAPIValue
-		}
-
-		var deltaTotalDown int64
-		if currTotalDown < first.TotalDownAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalDown = currTotalDown
-		} else {
-			// 正常增量
-			deltaTotalDown = currTotalDown - first.TotalDownAPIValue
-		}
-
-		newTotalUp := first.TotalUp + deltaTotalUp
-		newTotalDown := first.TotalDown + deltaTotalDown
-		newTotal := newTotalUp + newTotalDown
-
-		if cmp.Compare(
-			buildSig(
-				first.Appname,
-				first.Proto1Name,
-				first.Proto2Name,
-				first.TotalUp,
-				first.TotalUpAPIValue,
-				first.TotalDown,
-				first.TotalDownAPIValue,
-				newTotal,
-				first.TotalAPIValue,
-			),
-			buildSig(
-				appname,
-				proto1Name,
-				proto2Name,
-				newTotalUp,
-				currTotalUp,
-				newTotalDown,
-				currTotalDown,
-				newTotal,
-				currTotal,
-			),
-		) == 0 {
-			continue
-		}
-
-		// 更新
-		err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
-			SetAppname(appname).
-			SetProto1Name(proto1Name).
-			SetProto2Name(proto2Name).
-			SetTotalUp(newTotalUp).              // 更新永久累计值
-			SetTotalUpAPIValue(currTotalUp).     // 更新原始参考值
-			SetTotalDown(newTotalDown).          // 更新永久累计值
-			SetTotalDownAPIValue(currTotalDown). // 更新原始参考值
-			SetTotal(newTotal).                  // 更新永久累计值
-			SetTotalAPIValue(currTotal).         // 更新原始参考值
-			Exec(ctx)
-		if err != nil {
-			return err
-		}
-
 	}
 
 	return nil
@@ -738,123 +602,12 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 		return err
 	}
 	for _, item := range terminalMonitoringIpv4.Data {
-
-		currTtermname := item.Termname
-		currIPAddr := item.IPAddr
-		currIPVersion := monitorlanip.IPVersion4
-		currMac := item.Mac
-		currInterface := item.Interface
-		currTotalUp := item.TotalUp
-		currTotalDown := item.TotalDown
-		currTodayTotal := item.TodayTotal
-		currUptime := gotime.SetCurrentParse(item.Uptime).Time
-		currClientType := item.ClientType
-		currClientTypeID := item.ClientTypeID
-		currClientVendor := item.ClientVendor
-		currClientModel := types.UnescapeIfNeeded(item.ClientModel)
-
-		// 查询记录
-		first, err := account.QueryMonitorLanips().
-			Where(monitorlanip.MACEQ(currMac)).
-			Where(monitorlanip.IPVersionEQ(currIPVersion)).
-			First(ctx)
+		err := SyncMonitorLanipItem(ctx, account, item, monitorlanip.IPVersion4)
 		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建
-			err = global.GvaEntDb.MonitorLanip.Create().
-				SetAccountID(account.ID).
-				SetTermname(currTtermname).
-				SetIPAddr(currIPAddr).
-				SetIPVersion(currIPVersion).
-				SetMAC(currMac).
-				SetInterface(currInterface).
-				SetTotalUp(currTotalUp).
-				SetTotalUpAPIValue(currTotalUp).
-				SetTotalDown(currTotalDown).
-				SetTotalDownAPIValue(currTotalDown).
-				SetTodayTotal(currTodayTotal).
-				SetTodayTotalAPIValue(currTodayTotal).
-				SetUptime(currUptime).
-				SetClientType(currClientType).
-				SetClientTypeid(currClientTypeID).
-				SetClientVendor(currClientVendor).
-				SetClientModel(currClientModel).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-		} else {
-
-			// 计算增量
-			deltaTotalUp := int64(0)
-			if currTotalUp < first.TotalUpAPIValue {
-				// 检测到重置（重启/内存回收/跨天）
-				deltaTotalUp = currTotalUp
-			} else {
-				// 正常增量
-				deltaTotalUp = currTotalUp - first.TotalUpAPIValue
-			}
-			newTotalUp := first.TotalUp + deltaTotalUp
-
-			deltaTotalDown := int64(0)
-			if currTotalDown < first.TotalDownAPIValue {
-				// 检测到重置（重启/内存回收/跨天）
-				deltaTotalDown = currTotalDown
-			} else {
-				// 正常增量
-				deltaTotalDown = currTotalDown - first.TotalDownAPIValue
-			}
-			newTotalDown := first.TotalDown + deltaTotalDown
-
-			deltaTodayTotal := int64(0)
-			if currTodayTotal < first.TodayTotalAPIValue {
-				// 检测到重置（重启/内存回收/跨天）
-				deltaTodayTotal = currTodayTotal
-			} else {
-				// 正常增量
-				deltaTodayTotal = currTodayTotal - first.TodayTotalAPIValue
-			}
-			newTodayTotal := first.TodayTotal + deltaTodayTotal
-
-			// 更新
-			if cmp.Compare(first.Termname, currTtermname) == 0 &&
-				cmp.Compare(first.IPAddr, currIPAddr) == 0 &&
-				cmp.Compare(first.TotalUp, newTotalUp) == 0 &&
-				cmp.Compare(first.TotalUpAPIValue, currTotalUp) == 0 &&
-				cmp.Compare(first.TotalDown, newTotalDown) == 0 &&
-				cmp.Compare(first.TotalDownAPIValue, currTotalDown) == 0 &&
-				cmp.Compare(first.TodayTotal, newTodayTotal) == 0 &&
-				cmp.Compare(first.TodayTotalAPIValue, currTodayTotal) == 0 &&
-				first.Uptime.Equal(currUptime) &&
-				cmp.Compare(first.ClientType, currClientType) == 0 &&
-				cmp.Compare(first.ClientTypeid, currClientTypeID) == 0 &&
-				cmp.Compare(first.ClientVendor, currClientVendor) == 0 &&
-				cmp.Compare(first.ClientModel, currClientModel) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
-				SetTermname(currTtermname).
-				SetIPAddr(currIPAddr).
-				SetInterface(currInterface).
-				SetTotalUp(newTotalUp).
-				SetTotalUpAPIValue(currTotalUp).
-				SetTotalDown(newTotalDown).
-				SetTotalDownAPIValue(currTotalDown).
-				SetTodayTotal(newTodayTotal).
-				SetTodayTotalAPIValue(currTodayTotal).
-				SetUptime(currUptime).
-				SetClientType(currClientType).
-				SetClientTypeid(currClientTypeID).
-				SetClientVendor(currClientVendor).
-				SetClientModel(currClientModel).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+			slog.ErrorContext(ctx, "同步 终端监控 IPv4 失败",
+				slog.Any("err", err),
+			)
 		}
-
 	}
 
 	// 监控中心 终端监控 IPv6
@@ -863,123 +616,12 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 		return err
 	}
 	for _, item := range terminalMonitoringIpv6.Data {
-
-		currTtermname := item.Termname
-		currIPAddr := item.IPAddr
-		currIPVersion := monitorlanip.IPVersion6
-		currMac := item.Mac
-		currInterface := item.Interface
-		currTotalUp := item.TotalUp
-		currTotalDown := item.TotalDown
-		currTodayTotal := item.TodayTotal
-		currUptime := gotime.SetCurrentParse(item.Uptime).Time
-		currClientType := item.ClientType
-		currClientTypeID := item.ClientTypeID
-		currClientVendor := item.ClientVendor
-		currClientModel := types.UnescapeIfNeeded(item.ClientModel)
-
-		// 查询记录
-		first, err := account.QueryMonitorLanips().
-			Where(monitorlanip.MACEQ(currMac)).
-			Where(monitorlanip.IPVersionEQ(currIPVersion)).
-			First(ctx)
+		err := SyncMonitorLanipItem(ctx, account, item, monitorlanip.IPVersion6)
 		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建
-			err = global.GvaEntDb.MonitorLanip.Create().
-				SetAccountID(account.ID).
-				SetTermname(currTtermname).
-				SetIPAddr(currIPAddr).
-				SetIPVersion(currIPVersion).
-				SetMAC(currMac).
-				SetInterface(currInterface).
-				SetTotalUp(currTotalUp).
-				SetTotalUpAPIValue(currTotalUp).
-				SetTotalDown(currTotalDown).
-				SetTotalDownAPIValue(currTotalDown).
-				SetTodayTotal(currTodayTotal).
-				SetTodayTotalAPIValue(currTodayTotal).
-				SetUptime(currUptime).
-				SetClientType(currClientType).
-				SetClientTypeid(currClientTypeID).
-				SetClientVendor(currClientVendor).
-				SetClientModel(currClientModel).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-		} else {
-
-			// 计算增量
-			deltaTotalUp := int64(0)
-			if currTotalUp < first.TotalUpAPIValue {
-				// 检测到重置（重启/内存回收/跨天）
-				deltaTotalUp = currTotalUp
-			} else {
-				// 正常增量
-				deltaTotalUp = currTotalUp - first.TotalUpAPIValue
-			}
-			newTotalUp := first.TotalUp + deltaTotalUp
-
-			deltaTotalDown := int64(0)
-			if currTotalDown < first.TotalDownAPIValue {
-				// 检测到重置（重启/内存回收/跨天）
-				deltaTotalDown = currTotalDown
-			} else {
-				// 正常增量
-				deltaTotalDown = currTotalDown - first.TotalDownAPIValue
-			}
-			newTotalDown := first.TotalDown + deltaTotalDown
-
-			deltaTodayTotal := int64(0)
-			if currTodayTotal < first.TodayTotalAPIValue {
-				// 检测到重置（重启/内存回收/跨天）
-				deltaTodayTotal = currTodayTotal
-			} else {
-				// 正常增量
-				deltaTodayTotal = currTodayTotal - first.TodayTotalAPIValue
-			}
-			newTodayTotal := first.TodayTotal + deltaTodayTotal
-
-			// 更新
-			if cmp.Compare(first.Termname, currTtermname) == 0 &&
-				cmp.Compare(first.IPAddr, currIPAddr) == 0 &&
-				cmp.Compare(first.TotalUp, newTotalUp) == 0 &&
-				cmp.Compare(first.TotalUpAPIValue, currTotalUp) == 0 &&
-				cmp.Compare(first.TotalDown, newTotalDown) == 0 &&
-				cmp.Compare(first.TotalDownAPIValue, currTotalDown) == 0 &&
-				cmp.Compare(first.TodayTotal, newTodayTotal) == 0 &&
-				cmp.Compare(first.TodayTotalAPIValue, currTodayTotal) == 0 &&
-				first.Uptime.Equal(currUptime) &&
-				cmp.Compare(first.ClientType, currClientType) == 0 &&
-				cmp.Compare(first.ClientTypeid, currClientTypeID) == 0 &&
-				cmp.Compare(first.ClientVendor, currClientVendor) == 0 &&
-				cmp.Compare(first.ClientModel, currClientModel) == 0 {
-				continue
-			}
-			err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
-				SetTermname(currTtermname).
-				SetIPAddr(currIPAddr).
-				SetInterface(currInterface).
-				SetTotalUp(newTotalUp).
-				SetTotalUpAPIValue(currTotalUp).
-				SetTotalDown(newTotalDown).
-				SetTotalDownAPIValue(currTotalDown).
-				SetTodayTotal(newTodayTotal).
-				SetTodayTotalAPIValue(currTodayTotal).
-				SetUptime(currUptime).
-				SetClientType(currClientType).
-				SetClientTypeid(currClientTypeID).
-				SetClientVendor(currClientVendor).
-				SetClientModel(currClientModel).
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
+			slog.ErrorContext(ctx, "同步 终端监控 IPv6 失败",
+				slog.Any("err", err),
+			)
 		}
-
 	}
 
 	return nil

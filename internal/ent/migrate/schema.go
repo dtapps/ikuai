@@ -432,10 +432,16 @@ var (
 		{Name: "proto2_name", Type: field.TypeString, Nullable: true, Comment: "协议2名称"},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
+		{Name: "total_up_last_max", Type: field.TypeInt64, Comment: "累计上行（历史最大值）", Default: 0},
+		{Name: "total_up_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计上行（上次计算时间）"},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
 		{Name: "total_down_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
+		{Name: "total_down_last_max", Type: field.TypeInt64, Comment: "累计下行（历史最大值）", Default: 0},
+		{Name: "total_down_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计下行（上次计算时间）"},
 		{Name: "total", Type: field.TypeInt64, Comment: "累计", Default: 0},
 		{Name: "total_api_value", Type: field.TypeInt64, Comment: "累计（API返回值）", Default: 0},
+		{Name: "total_last_max", Type: field.TypeInt64, Comment: "累计（历史最大值）", Default: 0},
+		{Name: "total_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorAppFlowProto3ListTable holds the schema information for the "monitor_app_flow_proto3_list" table.
@@ -447,7 +453,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
-				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[15]},
+				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[21]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -472,7 +478,7 @@ var (
 			{
 				Name:    "monitorappflowproto3list_account_id_appid_proto1_id_proto2_id",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[15], MonitorAppFlowProto3ListColumns[3], MonitorAppFlowProto3ListColumns[5], MonitorAppFlowProto3ListColumns[7]},
+				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[21], MonitorAppFlowProto3ListColumns[3], MonitorAppFlowProto3ListColumns[5], MonitorAppFlowProto3ListColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -549,10 +555,16 @@ var (
 		{Name: "interface", Type: field.TypeString, Nullable: true, Comment: "连接方式"},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
+		{Name: "total_up_last_max", Type: field.TypeInt64, Comment: "累计上行（历史最大值）", Default: 0},
+		{Name: "total_up_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计上行（上次计算时间）"},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
 		{Name: "total_down_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
+		{Name: "total_down_last_max", Type: field.TypeInt64, Comment: "累计下行（历史最大值）", Default: 0},
+		{Name: "total_down_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计下行（上次计算时间）"},
 		{Name: "today_total", Type: field.TypeInt64, Comment: "今日累计", Default: 0},
 		{Name: "today_total_api_value", Type: field.TypeInt64, Comment: "今日累计（API返回值）", Default: 0},
+		{Name: "today_total_last_max", Type: field.TypeInt64, Comment: "今日累计（历史最大值）", Default: 0},
+		{Name: "today_total_last_time", Type: field.TypeTime, Nullable: true, Comment: "今日累计（上次计算时间）"},
 		{Name: "uptime", Type: field.TypeTime, Nullable: true, Comment: "连接时间"},
 		{Name: "logout_time", Type: field.TypeTime, Nullable: true, Comment: "退出时间"},
 		{Name: "client_type", Type: field.TypeString, Nullable: true, Comment: "客户端类型"},
@@ -570,7 +582,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_lanip_account_monitor_lanips",
-				Columns:    []*schema.Column{MonitorLanipColumns[20]},
+				Columns:    []*schema.Column{MonitorLanipColumns[26]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -595,7 +607,7 @@ var (
 			{
 				Name:    "monitorlanip_account_id_mac_ip_version",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[20], MonitorLanipColumns[6], MonitorLanipColumns[5]},
+				Columns: []*schema.Column{MonitorLanipColumns[26], MonitorLanipColumns[6], MonitorLanipColumns[5]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -608,8 +620,8 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "DnsDnsCacheTotal", "HomepageWanStat", "Ipv6Stream", "MonitorIfaceIfaceStream"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown"}},
+		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "DnsDnsCacheTotal", "HomepageWanStat", "Ipv6Stream", "MonitorIfaceIfaceStream", "MonitorAppFlowProto3List", "MonitorLanip"}},
+		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown", "TodayTotal"}},
 		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
 		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
 	}

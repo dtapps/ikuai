@@ -67,6 +67,8 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"HomepageWanStat",
 				"Ipv6Stream",
 				"MonitorIfaceIfaceStream",
+				"MonitorAppFlowProto3List",
+				"MonitorLanip",
 			).
 			Immutable().
 			Comment("业务逻辑表名").
@@ -83,6 +85,7 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"TotalDownload",
 				"TotalUp",
 				"TotalDown",
+				"TodayTotal",
 			).
 			Immutable().
 			Comment("具体的列名").

@@ -2575,6 +2575,56 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueAsc() *MonitorAppF
 	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpAPIValue))
 }
 
+// OrderByTotalUpLastMaxDesc 按字段 total_up_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalUpLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastMaxDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalUpLastMax))
+}
+
+// OrderByTotalUpLastMaxAsc 按字段 total_up_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalUpLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastMaxAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpLastMax))
+}
+
+// OrderByTotalUpLastTimeDesc 按字段 total_up_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalUpLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastTimeDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalUpLastTime))
+}
+
+// OrderByTotalUpLastTimeAsc 按字段 total_up_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalUpLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastTimeAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpLastTime))
+}
+
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2625,6 +2675,56 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueAsc() *MonitorAp
 	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownAPIValue))
 }
 
+// OrderByTotalDownLastMaxDesc 按字段 total_down_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalDownLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastMaxDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalDownLastMax))
+}
+
+// OrderByTotalDownLastMaxAsc 按字段 total_down_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalDownLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastMaxAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownLastMax))
+}
+
+// OrderByTotalDownLastTimeDesc 按字段 total_down_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalDownLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastTimeDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalDownLastTime))
+}
+
+// OrderByTotalDownLastTimeAsc 按字段 total_down_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalDownLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastTimeAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownLastTime))
+}
+
 // OrderByTotalDesc 按字段 total 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2673,6 +2773,56 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAPIValueDesc() *MonitorAppFl
 //	    All(ctx)
 func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAPIValueAsc() *MonitorAppFlowProto3ListQuery {
 	return q.Order(Asc(monitorappflowproto3list.FieldTotalAPIValue))
+}
+
+// OrderByTotalLastMaxDesc 按字段 total_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastMaxDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalLastMax))
+}
+
+// OrderByTotalLastMaxAsc 按字段 total_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastMaxAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalLastMax))
+}
+
+// OrderByTotalLastTimeDesc 按字段 total_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastTimeDesc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(monitorappflowproto3list.FieldTotalLastTime))
+}
+
+// OrderByTotalLastTimeAsc 按字段 total_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorAppFlowProto3List.Query().
+//	    OrderByTotalLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastTimeAsc() *MonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(monitorappflowproto3list.FieldTotalLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -3250,6 +3400,56 @@ func (q *MonitorLanipQuery) OrderByTotalUpAPIValueAsc() *MonitorLanipQuery {
 	return q.Order(Asc(monitorlanip.FieldTotalUpAPIValue))
 }
 
+// OrderByTotalUpLastMaxDesc 按字段 total_up_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpLastMaxDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalUpLastMax))
+}
+
+// OrderByTotalUpLastMaxAsc 按字段 total_up_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpLastMaxAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalUpLastMax))
+}
+
+// OrderByTotalUpLastTimeDesc 按字段 total_up_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpLastTimeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalUpLastTime))
+}
+
+// OrderByTotalUpLastTimeAsc 按字段 total_up_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalUpLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalUpLastTimeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalUpLastTime))
+}
+
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -3300,6 +3500,56 @@ func (q *MonitorLanipQuery) OrderByTotalDownAPIValueAsc() *MonitorLanipQuery {
 	return q.Order(Asc(monitorlanip.FieldTotalDownAPIValue))
 }
 
+// OrderByTotalDownLastMaxDesc 按字段 total_down_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownLastMaxDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalDownLastMax))
+}
+
+// OrderByTotalDownLastMaxAsc 按字段 total_down_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownLastMaxAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalDownLastMax))
+}
+
+// OrderByTotalDownLastTimeDesc 按字段 total_down_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownLastTimeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTotalDownLastTime))
+}
+
+// OrderByTotalDownLastTimeAsc 按字段 total_down_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTotalDownLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTotalDownLastTimeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTotalDownLastTime))
+}
+
 // OrderByTodayTotalDesc 按字段 today_total 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -3348,6 +3598,56 @@ func (q *MonitorLanipQuery) OrderByTodayTotalAPIValueDesc() *MonitorLanipQuery {
 //	    All(ctx)
 func (q *MonitorLanipQuery) OrderByTodayTotalAPIValueAsc() *MonitorLanipQuery {
 	return q.Order(Asc(monitorlanip.FieldTodayTotalAPIValue))
+}
+
+// OrderByTodayTotalLastMaxDesc 按字段 today_total_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalLastMaxDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTodayTotalLastMax))
+}
+
+// OrderByTodayTotalLastMaxAsc 按字段 today_total_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalLastMaxAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTodayTotalLastMax))
+}
+
+// OrderByTodayTotalLastTimeDesc 按字段 today_total_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalLastTimeDesc() *MonitorLanipQuery {
+	return q.Order(Desc(monitorlanip.FieldTodayTotalLastTime))
+}
+
+// OrderByTodayTotalLastTimeAsc 按字段 today_total_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorLanip.Query().
+//	    OrderByTodayTotalLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorLanipQuery) OrderByTodayTotalLastTimeAsc() *MonitorLanipQuery {
+	return q.Order(Asc(monitorlanip.FieldTodayTotalLastTime))
 }
 
 // OrderByUptimeDesc 按字段 uptime 降序排列查询结果。

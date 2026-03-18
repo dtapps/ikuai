@@ -131,6 +131,47 @@ func (_u *MonitorLanipUpdate) AddTotalUpAPIValue(v int64) *MonitorLanipUpdate {
 	return _u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_u *MonitorLanipUpdate) SetTotalUpLastMax(v int64) *MonitorLanipUpdate {
+	_u.mutation.ResetTotalUpLastMax()
+	_u.mutation.SetTotalUpLastMax(v)
+	return _u
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableTotalUpLastMax(v *int64) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetTotalUpLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalUpLastMax adds value to the "total_up_last_max" field.
+func (_u *MonitorLanipUpdate) AddTotalUpLastMax(v int64) *MonitorLanipUpdate {
+	_u.mutation.AddTotalUpLastMax(v)
+	return _u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_u *MonitorLanipUpdate) SetTotalUpLastTime(v time.Time) *MonitorLanipUpdate {
+	_u.mutation.SetTotalUpLastTime(v)
+	return _u
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableTotalUpLastTime(v *time.Time) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetTotalUpLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (_u *MonitorLanipUpdate) ClearTotalUpLastTime() *MonitorLanipUpdate {
+	_u.mutation.ClearTotalUpLastTime()
+	return _u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_u *MonitorLanipUpdate) SetTotalDown(v int64) *MonitorLanipUpdate {
 	_u.mutation.ResetTotalDown()
@@ -173,6 +214,47 @@ func (_u *MonitorLanipUpdate) AddTotalDownAPIValue(v int64) *MonitorLanipUpdate 
 	return _u
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_u *MonitorLanipUpdate) SetTotalDownLastMax(v int64) *MonitorLanipUpdate {
+	_u.mutation.ResetTotalDownLastMax()
+	_u.mutation.SetTotalDownLastMax(v)
+	return _u
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableTotalDownLastMax(v *int64) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetTotalDownLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalDownLastMax adds value to the "total_down_last_max" field.
+func (_u *MonitorLanipUpdate) AddTotalDownLastMax(v int64) *MonitorLanipUpdate {
+	_u.mutation.AddTotalDownLastMax(v)
+	return _u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_u *MonitorLanipUpdate) SetTotalDownLastTime(v time.Time) *MonitorLanipUpdate {
+	_u.mutation.SetTotalDownLastTime(v)
+	return _u
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableTotalDownLastTime(v *time.Time) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetTotalDownLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (_u *MonitorLanipUpdate) ClearTotalDownLastTime() *MonitorLanipUpdate {
+	_u.mutation.ClearTotalDownLastTime()
+	return _u
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (_u *MonitorLanipUpdate) SetTodayTotal(v int64) *MonitorLanipUpdate {
 	_u.mutation.ResetTodayTotal()
@@ -212,6 +294,47 @@ func (_u *MonitorLanipUpdate) SetNillableTodayTotalAPIValue(v *int64) *MonitorLa
 // AddTodayTotalAPIValue adds value to the "today_total_api_value" field.
 func (_u *MonitorLanipUpdate) AddTodayTotalAPIValue(v int64) *MonitorLanipUpdate {
 	_u.mutation.AddTodayTotalAPIValue(v)
+	return _u
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (_u *MonitorLanipUpdate) SetTodayTotalLastMax(v int64) *MonitorLanipUpdate {
+	_u.mutation.ResetTodayTotalLastMax()
+	_u.mutation.SetTodayTotalLastMax(v)
+	return _u
+}
+
+// SetNillableTodayTotalLastMax sets the "today_total_last_max" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableTodayTotalLastMax(v *int64) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetTodayTotalLastMax(*v)
+	}
+	return _u
+}
+
+// AddTodayTotalLastMax adds value to the "today_total_last_max" field.
+func (_u *MonitorLanipUpdate) AddTodayTotalLastMax(v int64) *MonitorLanipUpdate {
+	_u.mutation.AddTodayTotalLastMax(v)
+	return _u
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (_u *MonitorLanipUpdate) SetTodayTotalLastTime(v time.Time) *MonitorLanipUpdate {
+	_u.mutation.SetTodayTotalLastTime(v)
+	return _u
+}
+
+// SetNillableTodayTotalLastTime sets the "today_total_last_time" field if the given value is not nil.
+func (_u *MonitorLanipUpdate) SetNillableTodayTotalLastTime(v *time.Time) *MonitorLanipUpdate {
+	if v != nil {
+		_u.SetTodayTotalLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
+func (_u *MonitorLanipUpdate) ClearTodayTotalLastTime() *MonitorLanipUpdate {
+	_u.mutation.ClearTodayTotalLastTime()
 	return _u
 }
 
@@ -442,6 +565,18 @@ func (_u *MonitorLanipUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if value, ok := _u.mutation.AddedTotalUpAPIValue(); ok {
 		_spec.AddField(monitorlanip.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUpLastMax(); ok {
+		_spec.AddField(monitorlanip.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTotalUpLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalUpLastTimeCleared() {
+		_spec.ClearField(monitorlanip.FieldTotalUpLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TotalDown(); ok {
 		_spec.SetField(monitorlanip.FieldTotalDown, field.TypeInt64, value)
 	}
@@ -454,6 +589,18 @@ func (_u *MonitorLanipUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if value, ok := _u.mutation.AddedTotalDownAPIValue(); ok {
 		_spec.AddField(monitorlanip.FieldTotalDownAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownLastMax(); ok {
+		_spec.AddField(monitorlanip.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTotalDownLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalDownLastTimeCleared() {
+		_spec.ClearField(monitorlanip.FieldTotalDownLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TodayTotal(); ok {
 		_spec.SetField(monitorlanip.FieldTodayTotal, field.TypeInt64, value)
 	}
@@ -465,6 +612,18 @@ func (_u *MonitorLanipUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.AddedTodayTotalAPIValue(); ok {
 		_spec.AddField(monitorlanip.FieldTodayTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TodayTotalLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTodayTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTodayTotalLastMax(); ok {
+		_spec.AddField(monitorlanip.FieldTodayTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TodayTotalLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTodayTotalLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TodayTotalLastTimeCleared() {
+		_spec.ClearField(monitorlanip.FieldTodayTotalLastTime, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Uptime(); ok {
 		_spec.SetField(monitorlanip.FieldUptime, field.TypeTime, value)
@@ -629,6 +788,47 @@ func (_u *MonitorLanipUpdateOne) AddTotalUpAPIValue(v int64) *MonitorLanipUpdate
 	return _u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_u *MonitorLanipUpdateOne) SetTotalUpLastMax(v int64) *MonitorLanipUpdateOne {
+	_u.mutation.ResetTotalUpLastMax()
+	_u.mutation.SetTotalUpLastMax(v)
+	return _u
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableTotalUpLastMax(v *int64) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetTotalUpLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalUpLastMax adds value to the "total_up_last_max" field.
+func (_u *MonitorLanipUpdateOne) AddTotalUpLastMax(v int64) *MonitorLanipUpdateOne {
+	_u.mutation.AddTotalUpLastMax(v)
+	return _u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_u *MonitorLanipUpdateOne) SetTotalUpLastTime(v time.Time) *MonitorLanipUpdateOne {
+	_u.mutation.SetTotalUpLastTime(v)
+	return _u
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableTotalUpLastTime(v *time.Time) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetTotalUpLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (_u *MonitorLanipUpdateOne) ClearTotalUpLastTime() *MonitorLanipUpdateOne {
+	_u.mutation.ClearTotalUpLastTime()
+	return _u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_u *MonitorLanipUpdateOne) SetTotalDown(v int64) *MonitorLanipUpdateOne {
 	_u.mutation.ResetTotalDown()
@@ -671,6 +871,47 @@ func (_u *MonitorLanipUpdateOne) AddTotalDownAPIValue(v int64) *MonitorLanipUpda
 	return _u
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_u *MonitorLanipUpdateOne) SetTotalDownLastMax(v int64) *MonitorLanipUpdateOne {
+	_u.mutation.ResetTotalDownLastMax()
+	_u.mutation.SetTotalDownLastMax(v)
+	return _u
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableTotalDownLastMax(v *int64) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetTotalDownLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalDownLastMax adds value to the "total_down_last_max" field.
+func (_u *MonitorLanipUpdateOne) AddTotalDownLastMax(v int64) *MonitorLanipUpdateOne {
+	_u.mutation.AddTotalDownLastMax(v)
+	return _u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_u *MonitorLanipUpdateOne) SetTotalDownLastTime(v time.Time) *MonitorLanipUpdateOne {
+	_u.mutation.SetTotalDownLastTime(v)
+	return _u
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableTotalDownLastTime(v *time.Time) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetTotalDownLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (_u *MonitorLanipUpdateOne) ClearTotalDownLastTime() *MonitorLanipUpdateOne {
+	_u.mutation.ClearTotalDownLastTime()
+	return _u
+}
+
 // SetTodayTotal sets the "today_total" field.
 func (_u *MonitorLanipUpdateOne) SetTodayTotal(v int64) *MonitorLanipUpdateOne {
 	_u.mutation.ResetTodayTotal()
@@ -710,6 +951,47 @@ func (_u *MonitorLanipUpdateOne) SetNillableTodayTotalAPIValue(v *int64) *Monito
 // AddTodayTotalAPIValue adds value to the "today_total_api_value" field.
 func (_u *MonitorLanipUpdateOne) AddTodayTotalAPIValue(v int64) *MonitorLanipUpdateOne {
 	_u.mutation.AddTodayTotalAPIValue(v)
+	return _u
+}
+
+// SetTodayTotalLastMax sets the "today_total_last_max" field.
+func (_u *MonitorLanipUpdateOne) SetTodayTotalLastMax(v int64) *MonitorLanipUpdateOne {
+	_u.mutation.ResetTodayTotalLastMax()
+	_u.mutation.SetTodayTotalLastMax(v)
+	return _u
+}
+
+// SetNillableTodayTotalLastMax sets the "today_total_last_max" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableTodayTotalLastMax(v *int64) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetTodayTotalLastMax(*v)
+	}
+	return _u
+}
+
+// AddTodayTotalLastMax adds value to the "today_total_last_max" field.
+func (_u *MonitorLanipUpdateOne) AddTodayTotalLastMax(v int64) *MonitorLanipUpdateOne {
+	_u.mutation.AddTodayTotalLastMax(v)
+	return _u
+}
+
+// SetTodayTotalLastTime sets the "today_total_last_time" field.
+func (_u *MonitorLanipUpdateOne) SetTodayTotalLastTime(v time.Time) *MonitorLanipUpdateOne {
+	_u.mutation.SetTodayTotalLastTime(v)
+	return _u
+}
+
+// SetNillableTodayTotalLastTime sets the "today_total_last_time" field if the given value is not nil.
+func (_u *MonitorLanipUpdateOne) SetNillableTodayTotalLastTime(v *time.Time) *MonitorLanipUpdateOne {
+	if v != nil {
+		_u.SetTodayTotalLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
+func (_u *MonitorLanipUpdateOne) ClearTodayTotalLastTime() *MonitorLanipUpdateOne {
+	_u.mutation.ClearTodayTotalLastTime()
 	return _u
 }
 
@@ -970,6 +1252,18 @@ func (_u *MonitorLanipUpdateOne) sqlSave(ctx context.Context) (_node *MonitorLan
 	if value, ok := _u.mutation.AddedTotalUpAPIValue(); ok {
 		_spec.AddField(monitorlanip.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUpLastMax(); ok {
+		_spec.AddField(monitorlanip.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTotalUpLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalUpLastTimeCleared() {
+		_spec.ClearField(monitorlanip.FieldTotalUpLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TotalDown(); ok {
 		_spec.SetField(monitorlanip.FieldTotalDown, field.TypeInt64, value)
 	}
@@ -982,6 +1276,18 @@ func (_u *MonitorLanipUpdateOne) sqlSave(ctx context.Context) (_node *MonitorLan
 	if value, ok := _u.mutation.AddedTotalDownAPIValue(); ok {
 		_spec.AddField(monitorlanip.FieldTotalDownAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownLastMax(); ok {
+		_spec.AddField(monitorlanip.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTotalDownLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalDownLastTimeCleared() {
+		_spec.ClearField(monitorlanip.FieldTotalDownLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TodayTotal(); ok {
 		_spec.SetField(monitorlanip.FieldTodayTotal, field.TypeInt64, value)
 	}
@@ -993,6 +1299,18 @@ func (_u *MonitorLanipUpdateOne) sqlSave(ctx context.Context) (_node *MonitorLan
 	}
 	if value, ok := _u.mutation.AddedTodayTotalAPIValue(); ok {
 		_spec.AddField(monitorlanip.FieldTodayTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TodayTotalLastMax(); ok {
+		_spec.SetField(monitorlanip.FieldTodayTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTodayTotalLastMax(); ok {
+		_spec.AddField(monitorlanip.FieldTodayTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TodayTotalLastTime(); ok {
+		_spec.SetField(monitorlanip.FieldTodayTotalLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TodayTotalLastTimeCleared() {
+		_spec.ClearField(monitorlanip.FieldTodayTotalLastTime, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Uptime(); ok {
 		_spec.SetField(monitorlanip.FieldUptime, field.TypeTime, value)

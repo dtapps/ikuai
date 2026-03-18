@@ -10,6 +10,97 @@ create table account
     remark    text
 );
 
+create table adguardhome_account
+(
+    id        integer            not null
+        primary key autoincrement,
+    name      text               not null,
+    base_url  text               not null,
+    username  text               not null,
+    password  text               not null,
+    is_online bool default false not null,
+    remark    text
+);
+
+create table adguardhome_client_top
+(
+    id              integer           not null
+        primary key autoincrement,
+    created_at      datetime          not null,
+    updated_at      datetime          not null,
+    client_ip       text              not null,
+    count           integer default 0 not null,
+    count_api_value integer default 0 not null,
+    last_max        integer default 0 not null,
+    last_time       datetime,
+    account_id      integer           not null
+        constraint adguardhome_client_top_adguardhome_account_client_tops
+            references adguardhome_account
+            on delete cascade
+);
+
+create index adguardhomeclienttop_account_id_client_ip
+    on adguardhome_client_top (account_id, client_ip);
+
+create index adguardhomeclienttop_client_ip
+    on adguardhome_client_top (client_ip desc);
+
+create index adguardhomeclienttop_created_at
+    on adguardhome_client_top (created_at desc);
+
+create table adguardhome_dns_query
+(
+    id                integer           not null
+        primary key autoincrement,
+    created_at        datetime          not null,
+    updated_at        datetime          not null,
+    date              date              not null,
+    count             integer default 0 not null,
+    count_api_value   integer default 0 not null,
+    count_daily_delta integer default 0 not null,
+    last_max          integer default 0 not null,
+    last_time         datetime,
+    account_id        integer           not null
+        constraint adguardhome_dns_query_adguardhome_account_dns_queries
+            references adguardhome_account
+            on delete cascade
+);
+
+create index adguardhomednsquery_account_id_date
+    on adguardhome_dns_query (account_id, date);
+
+create index adguardhomednsquery_created_at
+    on adguardhome_dns_query (created_at desc);
+
+create index adguardhomednsquery_date
+    on adguardhome_dns_query (date desc);
+
+create table adguardhome_domain_top
+(
+    id              integer           not null
+        primary key autoincrement,
+    created_at      datetime          not null,
+    updated_at      datetime          not null,
+    domain          text              not null,
+    count           integer default 0 not null,
+    count_api_value integer default 0 not null,
+    last_max        integer default 0 not null,
+    last_time       datetime,
+    account_id      integer           not null
+        constraint adguardhome_domain_top_adguardhome_account_domain_tops
+            references adguardhome_account
+            on delete cascade
+);
+
+create index adguardhomedomaintop_account_id_domain
+    on adguardhome_domain_top (account_id, domain);
+
+create index adguardhomedomaintop_created_at
+    on adguardhome_domain_top (created_at desc);
+
+create index adguardhomedomaintop_domain
+    on adguardhome_domain_top (domain desc);
+
 create table dns_dns_cache
 (
     id                  integer           not null
@@ -224,6 +315,22 @@ create index monitorlanip_created_at
 create index monitorlanip_mac_ip_version
     on monitor_lanip (mac, ip_version);
 
+create table monitor_metric_raw
+(
+    id          integer           not null
+        primary key autoincrement,
+    created_at  datetime          not null,
+    account_id  integer           not null,
+    time        datetime          not null,
+    metric_type text              not null,
+    sub_type    text              not null,
+    identifier  text              not null,
+    value       integer default 0 not null
+);
+
+create index monitormetricraw_account_id_identifier_metric_type_sub_type_time
+    on monitor_metric_raw (account_id, identifier, metric_type, sub_type, time);
+
 create table monitor_system_conn_num
 (
     id                   integer           not null
@@ -232,7 +339,10 @@ create table monitor_system_conn_num
     updated_at           datetime          not null,
     date                 date              not null,
     conn_num             integer default 0 not null,
+    conn_num_api_value   integer default 0 not null,
     conn_num_daily_delta integer default 0 not null,
+    last_max             integer default 0 not null,
+    last_time            datetime,
     account_id           integer           not null
         constraint monitor_system_conn_num_account_monitor_system_conn_nums
             references account
@@ -256,7 +366,10 @@ create table monitor_system_on_terminal
     updated_at              datetime          not null,
     date                    date              not null,
     on_terminal             integer default 0 not null,
+    on_terminal_api_value   integer default 0 not null,
     on_terminal_daily_delta integer default 0 not null,
+    last_max                integer default 0 not null,
+    last_time               datetime,
     account_id              integer           not null
         constraint monitor_system_on_terminal_account_monitor_system_on_terminals
             references account
@@ -321,8 +434,8 @@ create table smart_dns_client_top
     client_ip             text              not null,
     query_count           integer default 0 not null,
     query_count_api_value integer default 0 not null,
-    timestamp_start       datetime          not null,
-    timestamp_end         datetime          not null,
+    last_max              integer default 0 not null,
+    last_time             datetime,
     account_id            integer           not null
         constraint smart_dns_client_top_smart_dns_account_client_tops
             references smart_dns_account
@@ -348,6 +461,8 @@ create table smart_dns_dns_query
     query_count             integer default 0 not null,
     query_count_api_value   integer default 0 not null,
     query_count_daily_delta integer default 0 not null,
+    last_max                integer default 0 not null,
+    last_time               datetime,
     account_id              integer           not null
         constraint smart_dns_dns_query_smart_dns_account_dns_queries
             references smart_dns_account
@@ -372,8 +487,8 @@ create table smart_dns_domain_top
     domain                text              not null,
     query_count           integer default 0 not null,
     query_count_api_value integer default 0 not null,
-    timestamp_start       datetime          not null,
-    timestamp_end         datetime          not null,
+    last_max              integer default 0 not null,
+    last_time             datetime,
     account_id            integer           not null
         constraint smart_dns_domain_top_smart_dns_account_domain_tops
             references smart_dns_account
