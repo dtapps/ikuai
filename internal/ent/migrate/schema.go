@@ -315,8 +315,10 @@ var (
 		{Name: "comment", Type: field.TypeString, Nullable: true, Comment: "备注"},
 		{Name: "isp", Type: field.TypeString, Nullable: true, Comment: "运营商"},
 		{Name: "rtt", Type: field.TypeFloat64, Comment: "延迟 (ms)", Default: 0},
-		{Name: "total", Type: field.TypeInt64, Comment: "累计总流量 (bytes)", Default: 0},
-		{Name: "total_api_value", Type: field.TypeInt64, Comment: "累计总流量 (bytes)（API返回值）", Default: 0},
+		{Name: "total", Type: field.TypeInt64, Comment: "累计总流量", Default: 0},
+		{Name: "total_api_value", Type: field.TypeInt64, Comment: "累计总流量（API返回值）", Default: 0},
+		{Name: "total_last_max", Type: field.TypeInt64, Comment: "累计总流量（历史最大值）", Default: 0},
+		{Name: "total_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计总流量（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// HomepageWanStatTable holds the schema information for the "homepage_wan_stat" table.
@@ -328,7 +330,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "homepage_wan_stat_account_homepage_wan_stats",
-				Columns:    []*schema.Column{HomepageWanStatColumns[16]},
+				Columns:    []*schema.Column{HomepageWanStatColumns[18]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -353,7 +355,7 @@ var (
 			{
 				Name:    "homepagewanstat_account_id_interface",
 				Unique:  false,
-				Columns: []*schema.Column{HomepageWanStatColumns[16], HomepageWanStatColumns[3]},
+				Columns: []*schema.Column{HomepageWanStatColumns[18], HomepageWanStatColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -368,8 +370,12 @@ var (
 		{Name: "interface", Type: field.TypeString, Comment: "线路"},
 		{Name: "total_upload", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_upload_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
+		{Name: "total_upload_last_max", Type: field.TypeInt64, Comment: "累计上行（历史最大值）", Default: 0},
+		{Name: "total_upload_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计上行（上次计算时间）"},
 		{Name: "total_download", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
 		{Name: "total_download_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
+		{Name: "total_download_last_max", Type: field.TypeInt64, Comment: "累计下行（历史最大值）", Default: 0},
+		{Name: "total_download_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计下行（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// Ipv6StreamTable holds the schema information for the "ipv6_stream" table.
@@ -381,7 +387,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ipv6_stream_account_ipv6_streams",
-				Columns:    []*schema.Column{Ipv6StreamColumns[8]},
+				Columns:    []*schema.Column{Ipv6StreamColumns[12]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -406,7 +412,7 @@ var (
 			{
 				Name:    "ipv6stream_account_id_interface",
 				Unique:  false,
-				Columns: []*schema.Column{Ipv6StreamColumns[8], Ipv6StreamColumns[3]},
+				Columns: []*schema.Column{Ipv6StreamColumns[12], Ipv6StreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -482,8 +488,12 @@ var (
 		{Name: "ip_addr", Type: field.TypeString, Nullable: true, Comment: "IP地址"},
 		{Name: "total_up", Type: field.TypeInt64, Comment: "累计上行", Default: 0},
 		{Name: "total_up_api_value", Type: field.TypeInt64, Comment: "累计上行（API返回值）", Default: 0},
+		{Name: "total_up_last_max", Type: field.TypeInt64, Comment: "累计上行（历史最大值）", Default: 0},
+		{Name: "total_up_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计上行（上次计算时间）"},
 		{Name: "total_down", Type: field.TypeInt64, Comment: "累计下行", Default: 0},
 		{Name: "total_down_api_value", Type: field.TypeInt64, Comment: "累计下行（API返回值）", Default: 0},
+		{Name: "total_down_last_max", Type: field.TypeInt64, Comment: "累计下行（历史最大值）", Default: 0},
+		{Name: "total_down_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计下行（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// MonitorIfaceIfaceStreamTable holds the schema information for the "monitor_iface_iface_stream" table.
@@ -495,7 +505,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "monitor_iface_iface_stream_account_monitor_iface_iface_streams",
-				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[9]},
+				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[13]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -520,7 +530,7 @@ var (
 			{
 				Name:    "monitorifaceifacestream_account_id_interface",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[9], MonitorIfaceIfaceStreamColumns[3]},
+				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[13], MonitorIfaceIfaceStreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -598,8 +608,8 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "DnsDnsCacheTotal"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request"}},
+		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "DnsDnsCacheTotal", "HomepageWanStat", "Ipv6Stream", "MonitorIfaceIfaceStream"}},
+		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown"}},
 		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
 		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
 	}

@@ -7512,6 +7512,9 @@ type HomepageWanStatMutation struct {
 	addtotal           *int64
 	total_api_value    *int64
 	addtotal_api_value *int64
+	total_last_max     *int64
+	addtotal_last_max  *int64
+	total_last_time    *time.Time
 	clearedFields      map[string]struct{}
 	account            *uint64
 	clearedaccount     bool
@@ -8377,6 +8380,111 @@ func (m *HomepageWanStatMutation) ResetTotalAPIValue() {
 	m.addtotal_api_value = nil
 }
 
+// SetTotalLastMax sets the "total_last_max" field.
+func (m *HomepageWanStatMutation) SetTotalLastMax(i int64) {
+	m.total_last_max = &i
+	m.addtotal_last_max = nil
+}
+
+// TotalLastMax returns the value of the "total_last_max" field in the mutation.
+func (m *HomepageWanStatMutation) TotalLastMax() (r int64, exists bool) {
+	v := m.total_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalLastMax returns the old "total_last_max" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldTotalLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalLastMax: %w", err)
+	}
+	return oldValue.TotalLastMax, nil
+}
+
+// AddTotalLastMax adds i to the "total_last_max" field.
+func (m *HomepageWanStatMutation) AddTotalLastMax(i int64) {
+	if m.addtotal_last_max != nil {
+		*m.addtotal_last_max += i
+	} else {
+		m.addtotal_last_max = &i
+	}
+}
+
+// AddedTotalLastMax returns the value that was added to the "total_last_max" field in this mutation.
+func (m *HomepageWanStatMutation) AddedTotalLastMax() (r int64, exists bool) {
+	v := m.addtotal_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalLastMax resets all changes to the "total_last_max" field.
+func (m *HomepageWanStatMutation) ResetTotalLastMax() {
+	m.total_last_max = nil
+	m.addtotal_last_max = nil
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (m *HomepageWanStatMutation) SetTotalLastTime(t time.Time) {
+	m.total_last_time = &t
+}
+
+// TotalLastTime returns the value of the "total_last_time" field in the mutation.
+func (m *HomepageWanStatMutation) TotalLastTime() (r time.Time, exists bool) {
+	v := m.total_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalLastTime returns the old "total_last_time" field's value of the HomepageWanStat entity.
+// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *HomepageWanStatMutation) OldTotalLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalLastTime: %w", err)
+	}
+	return oldValue.TotalLastTime, nil
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (m *HomepageWanStatMutation) ClearTotalLastTime() {
+	m.total_last_time = nil
+	m.clearedFields[homepagewanstat.FieldTotalLastTime] = struct{}{}
+}
+
+// TotalLastTimeCleared returns if the "total_last_time" field was cleared in this mutation.
+func (m *HomepageWanStatMutation) TotalLastTimeCleared() bool {
+	_, ok := m.clearedFields[homepagewanstat.FieldTotalLastTime]
+	return ok
+}
+
+// ResetTotalLastTime resets all changes to the "total_last_time" field.
+func (m *HomepageWanStatMutation) ResetTotalLastTime() {
+	m.total_last_time = nil
+	delete(m.clearedFields, homepagewanstat.FieldTotalLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *HomepageWanStatMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -8438,7 +8546,7 @@ func (m *HomepageWanStatMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *HomepageWanStatMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 18)
 	if m.created_at != nil {
 		fields = append(fields, homepagewanstat.FieldCreatedAt)
 	}
@@ -8487,6 +8595,12 @@ func (m *HomepageWanStatMutation) Fields() []string {
 	if m.total_api_value != nil {
 		fields = append(fields, homepagewanstat.FieldTotalAPIValue)
 	}
+	if m.total_last_max != nil {
+		fields = append(fields, homepagewanstat.FieldTotalLastMax)
+	}
+	if m.total_last_time != nil {
+		fields = append(fields, homepagewanstat.FieldTotalLastTime)
+	}
 	return fields
 }
 
@@ -8527,6 +8641,10 @@ func (m *HomepageWanStatMutation) Field(name string) (ent.Value, bool) {
 		return m.Total()
 	case homepagewanstat.FieldTotalAPIValue:
 		return m.TotalAPIValue()
+	case homepagewanstat.FieldTotalLastMax:
+		return m.TotalLastMax()
+	case homepagewanstat.FieldTotalLastTime:
+		return m.TotalLastTime()
 	}
 	return nil, false
 }
@@ -8568,6 +8686,10 @@ func (m *HomepageWanStatMutation) OldField(ctx context.Context, name string) (en
 		return m.OldTotal(ctx)
 	case homepagewanstat.FieldTotalAPIValue:
 		return m.OldTotalAPIValue(ctx)
+	case homepagewanstat.FieldTotalLastMax:
+		return m.OldTotalLastMax(ctx)
+	case homepagewanstat.FieldTotalLastTime:
+		return m.OldTotalLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
@@ -8689,6 +8811,20 @@ func (m *HomepageWanStatMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotalAPIValue(v)
 		return nil
+	case homepagewanstat.FieldTotalLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalLastMax(v)
+		return nil
+	case homepagewanstat.FieldTotalLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalLastTime(v)
+		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat field %s", name)
 }
@@ -8706,6 +8842,9 @@ func (m *HomepageWanStatMutation) AddedFields() []string {
 	if m.addtotal_api_value != nil {
 		fields = append(fields, homepagewanstat.FieldTotalAPIValue)
 	}
+	if m.addtotal_last_max != nil {
+		fields = append(fields, homepagewanstat.FieldTotalLastMax)
+	}
 	return fields
 }
 
@@ -8720,6 +8859,8 @@ func (m *HomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedTotal()
 	case homepagewanstat.FieldTotalAPIValue:
 		return m.AddedTotalAPIValue()
+	case homepagewanstat.FieldTotalLastMax:
+		return m.AddedTotalLastMax()
 	}
 	return nil, false
 }
@@ -8749,6 +8890,13 @@ func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalAPIValue(v)
+		return nil
+	case homepagewanstat.FieldTotalLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalLastMax(v)
 		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat numeric field %s", name)
@@ -8784,6 +8932,9 @@ func (m *HomepageWanStatMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(homepagewanstat.FieldIsp) {
 		fields = append(fields, homepagewanstat.FieldIsp)
+	}
+	if m.FieldCleared(homepagewanstat.FieldTotalLastTime) {
+		fields = append(fields, homepagewanstat.FieldTotalLastTime)
 	}
 	return fields
 }
@@ -8825,6 +8976,9 @@ func (m *HomepageWanStatMutation) ClearField(name string) error {
 		return nil
 	case homepagewanstat.FieldIsp:
 		m.ClearIsp()
+		return nil
+	case homepagewanstat.FieldTotalLastTime:
+		m.ClearTotalLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat nullable field %s", name)
@@ -8881,6 +9035,12 @@ func (m *HomepageWanStatMutation) ResetField(name string) error {
 		return nil
 	case homepagewanstat.FieldTotalAPIValue:
 		m.ResetTotalAPIValue()
+		return nil
+	case homepagewanstat.FieldTotalLastMax:
+		m.ResetTotalLastMax()
+		return nil
+	case homepagewanstat.FieldTotalLastTime:
+		m.ResetTotalLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown HomepageWanStat field %s", name)
@@ -8973,10 +9133,16 @@ type Ipv6StreamMutation struct {
 	addtotal_upload             *int64
 	total_upload_api_value      *int64
 	addtotal_upload_api_value   *int64
+	total_upload_last_max       *int64
+	addtotal_upload_last_max    *int64
+	total_upload_last_time      *time.Time
 	total_download              *int64
 	addtotal_download           *int64
 	total_download_api_value    *int64
 	addtotal_download_api_value *int64
+	total_download_last_max     *int64
+	addtotal_download_last_max  *int64
+	total_download_last_time    *time.Time
 	clearedFields               map[string]struct{}
 	account                     *uint64
 	clearedaccount              bool
@@ -9345,6 +9511,111 @@ func (m *Ipv6StreamMutation) ResetTotalUploadAPIValue() {
 	m.addtotal_upload_api_value = nil
 }
 
+// SetTotalUploadLastMax sets the "total_upload_last_max" field.
+func (m *Ipv6StreamMutation) SetTotalUploadLastMax(i int64) {
+	m.total_upload_last_max = &i
+	m.addtotal_upload_last_max = nil
+}
+
+// TotalUploadLastMax returns the value of the "total_upload_last_max" field in the mutation.
+func (m *Ipv6StreamMutation) TotalUploadLastMax() (r int64, exists bool) {
+	v := m.total_upload_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUploadLastMax returns the old "total_upload_last_max" field's value of the Ipv6Stream entity.
+// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6StreamMutation) OldTotalUploadLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUploadLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUploadLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUploadLastMax: %w", err)
+	}
+	return oldValue.TotalUploadLastMax, nil
+}
+
+// AddTotalUploadLastMax adds i to the "total_upload_last_max" field.
+func (m *Ipv6StreamMutation) AddTotalUploadLastMax(i int64) {
+	if m.addtotal_upload_last_max != nil {
+		*m.addtotal_upload_last_max += i
+	} else {
+		m.addtotal_upload_last_max = &i
+	}
+}
+
+// AddedTotalUploadLastMax returns the value that was added to the "total_upload_last_max" field in this mutation.
+func (m *Ipv6StreamMutation) AddedTotalUploadLastMax() (r int64, exists bool) {
+	v := m.addtotal_upload_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalUploadLastMax resets all changes to the "total_upload_last_max" field.
+func (m *Ipv6StreamMutation) ResetTotalUploadLastMax() {
+	m.total_upload_last_max = nil
+	m.addtotal_upload_last_max = nil
+}
+
+// SetTotalUploadLastTime sets the "total_upload_last_time" field.
+func (m *Ipv6StreamMutation) SetTotalUploadLastTime(t time.Time) {
+	m.total_upload_last_time = &t
+}
+
+// TotalUploadLastTime returns the value of the "total_upload_last_time" field in the mutation.
+func (m *Ipv6StreamMutation) TotalUploadLastTime() (r time.Time, exists bool) {
+	v := m.total_upload_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUploadLastTime returns the old "total_upload_last_time" field's value of the Ipv6Stream entity.
+// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6StreamMutation) OldTotalUploadLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUploadLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUploadLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUploadLastTime: %w", err)
+	}
+	return oldValue.TotalUploadLastTime, nil
+}
+
+// ClearTotalUploadLastTime clears the value of the "total_upload_last_time" field.
+func (m *Ipv6StreamMutation) ClearTotalUploadLastTime() {
+	m.total_upload_last_time = nil
+	m.clearedFields[ipv6stream.FieldTotalUploadLastTime] = struct{}{}
+}
+
+// TotalUploadLastTimeCleared returns if the "total_upload_last_time" field was cleared in this mutation.
+func (m *Ipv6StreamMutation) TotalUploadLastTimeCleared() bool {
+	_, ok := m.clearedFields[ipv6stream.FieldTotalUploadLastTime]
+	return ok
+}
+
+// ResetTotalUploadLastTime resets all changes to the "total_upload_last_time" field.
+func (m *Ipv6StreamMutation) ResetTotalUploadLastTime() {
+	m.total_upload_last_time = nil
+	delete(m.clearedFields, ipv6stream.FieldTotalUploadLastTime)
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (m *Ipv6StreamMutation) SetTotalDownload(i int64) {
 	m.total_download = &i
@@ -9457,6 +9728,111 @@ func (m *Ipv6StreamMutation) ResetTotalDownloadAPIValue() {
 	m.addtotal_download_api_value = nil
 }
 
+// SetTotalDownloadLastMax sets the "total_download_last_max" field.
+func (m *Ipv6StreamMutation) SetTotalDownloadLastMax(i int64) {
+	m.total_download_last_max = &i
+	m.addtotal_download_last_max = nil
+}
+
+// TotalDownloadLastMax returns the value of the "total_download_last_max" field in the mutation.
+func (m *Ipv6StreamMutation) TotalDownloadLastMax() (r int64, exists bool) {
+	v := m.total_download_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownloadLastMax returns the old "total_download_last_max" field's value of the Ipv6Stream entity.
+// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6StreamMutation) OldTotalDownloadLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownloadLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownloadLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownloadLastMax: %w", err)
+	}
+	return oldValue.TotalDownloadLastMax, nil
+}
+
+// AddTotalDownloadLastMax adds i to the "total_download_last_max" field.
+func (m *Ipv6StreamMutation) AddTotalDownloadLastMax(i int64) {
+	if m.addtotal_download_last_max != nil {
+		*m.addtotal_download_last_max += i
+	} else {
+		m.addtotal_download_last_max = &i
+	}
+}
+
+// AddedTotalDownloadLastMax returns the value that was added to the "total_download_last_max" field in this mutation.
+func (m *Ipv6StreamMutation) AddedTotalDownloadLastMax() (r int64, exists bool) {
+	v := m.addtotal_download_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalDownloadLastMax resets all changes to the "total_download_last_max" field.
+func (m *Ipv6StreamMutation) ResetTotalDownloadLastMax() {
+	m.total_download_last_max = nil
+	m.addtotal_download_last_max = nil
+}
+
+// SetTotalDownloadLastTime sets the "total_download_last_time" field.
+func (m *Ipv6StreamMutation) SetTotalDownloadLastTime(t time.Time) {
+	m.total_download_last_time = &t
+}
+
+// TotalDownloadLastTime returns the value of the "total_download_last_time" field in the mutation.
+func (m *Ipv6StreamMutation) TotalDownloadLastTime() (r time.Time, exists bool) {
+	v := m.total_download_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownloadLastTime returns the old "total_download_last_time" field's value of the Ipv6Stream entity.
+// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *Ipv6StreamMutation) OldTotalDownloadLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownloadLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownloadLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownloadLastTime: %w", err)
+	}
+	return oldValue.TotalDownloadLastTime, nil
+}
+
+// ClearTotalDownloadLastTime clears the value of the "total_download_last_time" field.
+func (m *Ipv6StreamMutation) ClearTotalDownloadLastTime() {
+	m.total_download_last_time = nil
+	m.clearedFields[ipv6stream.FieldTotalDownloadLastTime] = struct{}{}
+}
+
+// TotalDownloadLastTimeCleared returns if the "total_download_last_time" field was cleared in this mutation.
+func (m *Ipv6StreamMutation) TotalDownloadLastTimeCleared() bool {
+	_, ok := m.clearedFields[ipv6stream.FieldTotalDownloadLastTime]
+	return ok
+}
+
+// ResetTotalDownloadLastTime resets all changes to the "total_download_last_time" field.
+func (m *Ipv6StreamMutation) ResetTotalDownloadLastTime() {
+	m.total_download_last_time = nil
+	delete(m.clearedFields, ipv6stream.FieldTotalDownloadLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *Ipv6StreamMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -9518,7 +9894,7 @@ func (m *Ipv6StreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Ipv6StreamMutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, ipv6stream.FieldCreatedAt)
 	}
@@ -9537,11 +9913,23 @@ func (m *Ipv6StreamMutation) Fields() []string {
 	if m.total_upload_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalUploadAPIValue)
 	}
+	if m.total_upload_last_max != nil {
+		fields = append(fields, ipv6stream.FieldTotalUploadLastMax)
+	}
+	if m.total_upload_last_time != nil {
+		fields = append(fields, ipv6stream.FieldTotalUploadLastTime)
+	}
 	if m.total_download != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownload)
 	}
 	if m.total_download_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownloadAPIValue)
+	}
+	if m.total_download_last_max != nil {
+		fields = append(fields, ipv6stream.FieldTotalDownloadLastMax)
+	}
+	if m.total_download_last_time != nil {
+		fields = append(fields, ipv6stream.FieldTotalDownloadLastTime)
 	}
 	return fields
 }
@@ -9563,10 +9951,18 @@ func (m *Ipv6StreamMutation) Field(name string) (ent.Value, bool) {
 		return m.TotalUpload()
 	case ipv6stream.FieldTotalUploadAPIValue:
 		return m.TotalUploadAPIValue()
+	case ipv6stream.FieldTotalUploadLastMax:
+		return m.TotalUploadLastMax()
+	case ipv6stream.FieldTotalUploadLastTime:
+		return m.TotalUploadLastTime()
 	case ipv6stream.FieldTotalDownload:
 		return m.TotalDownload()
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		return m.TotalDownloadAPIValue()
+	case ipv6stream.FieldTotalDownloadLastMax:
+		return m.TotalDownloadLastMax()
+	case ipv6stream.FieldTotalDownloadLastTime:
+		return m.TotalDownloadLastTime()
 	}
 	return nil, false
 }
@@ -9588,10 +9984,18 @@ func (m *Ipv6StreamMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldTotalUpload(ctx)
 	case ipv6stream.FieldTotalUploadAPIValue:
 		return m.OldTotalUploadAPIValue(ctx)
+	case ipv6stream.FieldTotalUploadLastMax:
+		return m.OldTotalUploadLastMax(ctx)
+	case ipv6stream.FieldTotalUploadLastTime:
+		return m.OldTotalUploadLastTime(ctx)
 	case ipv6stream.FieldTotalDownload:
 		return m.OldTotalDownload(ctx)
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		return m.OldTotalDownloadAPIValue(ctx)
+	case ipv6stream.FieldTotalDownloadLastMax:
+		return m.OldTotalDownloadLastMax(ctx)
+	case ipv6stream.FieldTotalDownloadLastTime:
+		return m.OldTotalDownloadLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown Ipv6Stream field %s", name)
 }
@@ -9643,6 +10047,20 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTotalUploadAPIValue(v)
 		return nil
+	case ipv6stream.FieldTotalUploadLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUploadLastMax(v)
+		return nil
+	case ipv6stream.FieldTotalUploadLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUploadLastTime(v)
+		return nil
 	case ipv6stream.FieldTotalDownload:
 		v, ok := value.(int64)
 		if !ok {
@@ -9656,6 +10074,20 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownloadAPIValue(v)
+		return nil
+	case ipv6stream.FieldTotalDownloadLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownloadLastMax(v)
+		return nil
+	case ipv6stream.FieldTotalDownloadLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownloadLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Ipv6Stream field %s", name)
@@ -9671,11 +10103,17 @@ func (m *Ipv6StreamMutation) AddedFields() []string {
 	if m.addtotal_upload_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalUploadAPIValue)
 	}
+	if m.addtotal_upload_last_max != nil {
+		fields = append(fields, ipv6stream.FieldTotalUploadLastMax)
+	}
 	if m.addtotal_download != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownload)
 	}
 	if m.addtotal_download_api_value != nil {
 		fields = append(fields, ipv6stream.FieldTotalDownloadAPIValue)
+	}
+	if m.addtotal_download_last_max != nil {
+		fields = append(fields, ipv6stream.FieldTotalDownloadLastMax)
 	}
 	return fields
 }
@@ -9689,10 +10127,14 @@ func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedTotalUpload()
 	case ipv6stream.FieldTotalUploadAPIValue:
 		return m.AddedTotalUploadAPIValue()
+	case ipv6stream.FieldTotalUploadLastMax:
+		return m.AddedTotalUploadLastMax()
 	case ipv6stream.FieldTotalDownload:
 		return m.AddedTotalDownload()
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		return m.AddedTotalDownloadAPIValue()
+	case ipv6stream.FieldTotalDownloadLastMax:
+		return m.AddedTotalDownloadLastMax()
 	}
 	return nil, false
 }
@@ -9716,6 +10158,13 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotalUploadAPIValue(v)
 		return nil
+	case ipv6stream.FieldTotalUploadLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUploadLastMax(v)
+		return nil
 	case ipv6stream.FieldTotalDownload:
 		v, ok := value.(int64)
 		if !ok {
@@ -9730,6 +10179,13 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddTotalDownloadAPIValue(v)
 		return nil
+	case ipv6stream.FieldTotalDownloadLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDownloadLastMax(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Ipv6Stream numeric field %s", name)
 }
@@ -9737,7 +10193,14 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Ipv6StreamMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(ipv6stream.FieldTotalUploadLastTime) {
+		fields = append(fields, ipv6stream.FieldTotalUploadLastTime)
+	}
+	if m.FieldCleared(ipv6stream.FieldTotalDownloadLastTime) {
+		fields = append(fields, ipv6stream.FieldTotalDownloadLastTime)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -9750,6 +10213,14 @@ func (m *Ipv6StreamMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Ipv6StreamMutation) ClearField(name string) error {
+	switch name {
+	case ipv6stream.FieldTotalUploadLastTime:
+		m.ClearTotalUploadLastTime()
+		return nil
+	case ipv6stream.FieldTotalDownloadLastTime:
+		m.ClearTotalDownloadLastTime()
+		return nil
+	}
 	return fmt.Errorf("unknown Ipv6Stream nullable field %s", name)
 }
 
@@ -9775,11 +10246,23 @@ func (m *Ipv6StreamMutation) ResetField(name string) error {
 	case ipv6stream.FieldTotalUploadAPIValue:
 		m.ResetTotalUploadAPIValue()
 		return nil
+	case ipv6stream.FieldTotalUploadLastMax:
+		m.ResetTotalUploadLastMax()
+		return nil
+	case ipv6stream.FieldTotalUploadLastTime:
+		m.ResetTotalUploadLastTime()
+		return nil
 	case ipv6stream.FieldTotalDownload:
 		m.ResetTotalDownload()
 		return nil
 	case ipv6stream.FieldTotalDownloadAPIValue:
 		m.ResetTotalDownloadAPIValue()
+		return nil
+	case ipv6stream.FieldTotalDownloadLastMax:
+		m.ResetTotalDownloadLastMax()
+		return nil
+	case ipv6stream.FieldTotalDownloadLastTime:
+		m.ResetTotalDownloadLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown Ipv6Stream field %s", name)
@@ -11309,10 +11792,16 @@ type MonitorIfaceIfaceStreamMutation struct {
 	addtotal_up             *int64
 	total_up_api_value      *int64
 	addtotal_up_api_value   *int64
+	total_up_last_max       *int64
+	addtotal_up_last_max    *int64
+	total_up_last_time      *time.Time
 	total_down              *int64
 	addtotal_down           *int64
 	total_down_api_value    *int64
 	addtotal_down_api_value *int64
+	total_down_last_max     *int64
+	addtotal_down_last_max  *int64
+	total_down_last_time    *time.Time
 	clearedFields           map[string]struct{}
 	account                 *uint64
 	clearedaccount          bool
@@ -11730,6 +12219,111 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUpAPIValue() {
 	m.addtotal_up_api_value = nil
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (m *MonitorIfaceIfaceStreamMutation) SetTotalUpLastMax(i int64) {
+	m.total_up_last_max = &i
+	m.addtotal_up_last_max = nil
+}
+
+// TotalUpLastMax returns the value of the "total_up_last_max" field in the mutation.
+func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastMax() (r int64, exists bool) {
+	v := m.total_up_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the MonitorIfaceIfaceStream entity.
+// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpLastMax: %w", err)
+	}
+	return oldValue.TotalUpLastMax, nil
+}
+
+// AddTotalUpLastMax adds i to the "total_up_last_max" field.
+func (m *MonitorIfaceIfaceStreamMutation) AddTotalUpLastMax(i int64) {
+	if m.addtotal_up_last_max != nil {
+		*m.addtotal_up_last_max += i
+	} else {
+		m.addtotal_up_last_max = &i
+	}
+}
+
+// AddedTotalUpLastMax returns the value that was added to the "total_up_last_max" field in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUpLastMax() (r int64, exists bool) {
+	v := m.addtotal_up_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalUpLastMax resets all changes to the "total_up_last_max" field.
+func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUpLastMax() {
+	m.total_up_last_max = nil
+	m.addtotal_up_last_max = nil
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (m *MonitorIfaceIfaceStreamMutation) SetTotalUpLastTime(t time.Time) {
+	m.total_up_last_time = &t
+}
+
+// TotalUpLastTime returns the value of the "total_up_last_time" field in the mutation.
+func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastTime() (r time.Time, exists bool) {
+	v := m.total_up_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the MonitorIfaceIfaceStream entity.
+// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalUpLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalUpLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalUpLastTime: %w", err)
+	}
+	return oldValue.TotalUpLastTime, nil
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (m *MonitorIfaceIfaceStreamMutation) ClearTotalUpLastTime() {
+	m.total_up_last_time = nil
+	m.clearedFields[monitorifaceifacestream.FieldTotalUpLastTime] = struct{}{}
+}
+
+// TotalUpLastTimeCleared returns if the "total_up_last_time" field was cleared in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorifaceifacestream.FieldTotalUpLastTime]
+	return ok
+}
+
+// ResetTotalUpLastTime resets all changes to the "total_up_last_time" field.
+func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUpLastTime() {
+	m.total_up_last_time = nil
+	delete(m.clearedFields, monitorifaceifacestream.FieldTotalUpLastTime)
+}
+
 // SetTotalDown sets the "total_down" field.
 func (m *MonitorIfaceIfaceStreamMutation) SetTotalDown(i int64) {
 	m.total_down = &i
@@ -11842,6 +12436,111 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDownAPIValue() {
 	m.addtotal_down_api_value = nil
 }
 
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (m *MonitorIfaceIfaceStreamMutation) SetTotalDownLastMax(i int64) {
+	m.total_down_last_max = &i
+	m.addtotal_down_last_max = nil
+}
+
+// TotalDownLastMax returns the value of the "total_down_last_max" field in the mutation.
+func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastMax() (r int64, exists bool) {
+	v := m.total_down_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the MonitorIfaceIfaceStream entity.
+// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownLastMax: %w", err)
+	}
+	return oldValue.TotalDownLastMax, nil
+}
+
+// AddTotalDownLastMax adds i to the "total_down_last_max" field.
+func (m *MonitorIfaceIfaceStreamMutation) AddTotalDownLastMax(i int64) {
+	if m.addtotal_down_last_max != nil {
+		*m.addtotal_down_last_max += i
+	} else {
+		m.addtotal_down_last_max = &i
+	}
+}
+
+// AddedTotalDownLastMax returns the value that was added to the "total_down_last_max" field in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDownLastMax() (r int64, exists bool) {
+	v := m.addtotal_down_last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalDownLastMax resets all changes to the "total_down_last_max" field.
+func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDownLastMax() {
+	m.total_down_last_max = nil
+	m.addtotal_down_last_max = nil
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (m *MonitorIfaceIfaceStreamMutation) SetTotalDownLastTime(t time.Time) {
+	m.total_down_last_time = &t
+}
+
+// TotalDownLastTime returns the value of the "total_down_last_time" field in the mutation.
+func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastTime() (r time.Time, exists bool) {
+	v := m.total_down_last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the MonitorIfaceIfaceStream entity.
+// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalDownLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalDownLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalDownLastTime: %w", err)
+	}
+	return oldValue.TotalDownLastTime, nil
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (m *MonitorIfaceIfaceStreamMutation) ClearTotalDownLastTime() {
+	m.total_down_last_time = nil
+	m.clearedFields[monitorifaceifacestream.FieldTotalDownLastTime] = struct{}{}
+}
+
+// TotalDownLastTimeCleared returns if the "total_down_last_time" field was cleared in this mutation.
+func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastTimeCleared() bool {
+	_, ok := m.clearedFields[monitorifaceifacestream.FieldTotalDownLastTime]
+	return ok
+}
+
+// ResetTotalDownLastTime resets all changes to the "total_down_last_time" field.
+func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDownLastTime() {
+	m.total_down_last_time = nil
+	delete(m.clearedFields, monitorifaceifacestream.FieldTotalDownLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *MonitorIfaceIfaceStreamMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -11903,7 +12602,7 @@ func (m *MonitorIfaceIfaceStreamMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
 	}
@@ -11925,11 +12624,23 @@ func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
 	if m.total_up_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUpAPIValue)
 	}
+	if m.total_up_last_max != nil {
+		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastMax)
+	}
+	if m.total_up_last_time != nil {
+		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastTime)
+	}
 	if m.total_down != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
 	}
 	if m.total_down_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDownAPIValue)
+	}
+	if m.total_down_last_max != nil {
+		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastMax)
+	}
+	if m.total_down_last_time != nil {
+		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastTime)
 	}
 	return fields
 }
@@ -11953,10 +12664,18 @@ func (m *MonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
 		return m.TotalUp()
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
+	case monitorifaceifacestream.FieldTotalUpLastMax:
+		return m.TotalUpLastMax()
+	case monitorifaceifacestream.FieldTotalUpLastTime:
+		return m.TotalUpLastTime()
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.TotalDown()
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
+	case monitorifaceifacestream.FieldTotalDownLastMax:
+		return m.TotalDownLastMax()
+	case monitorifaceifacestream.FieldTotalDownLastTime:
+		return m.TotalDownLastTime()
 	}
 	return nil, false
 }
@@ -11980,10 +12699,18 @@ func (m *MonitorIfaceIfaceStreamMutation) OldField(ctx context.Context, name str
 		return m.OldTotalUp(ctx)
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
+	case monitorifaceifacestream.FieldTotalUpLastMax:
+		return m.OldTotalUpLastMax(ctx)
+	case monitorifaceifacestream.FieldTotalUpLastTime:
+		return m.OldTotalUpLastTime(ctx)
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.OldTotalDown(ctx)
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
+	case monitorifaceifacestream.FieldTotalDownLastMax:
+		return m.OldTotalDownLastMax(ctx)
+	case monitorifaceifacestream.FieldTotalDownLastTime:
+		return m.OldTotalDownLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
 }
@@ -12042,6 +12769,20 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 		}
 		m.SetTotalUpAPIValue(v)
 		return nil
+	case monitorifaceifacestream.FieldTotalUpLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpLastMax(v)
+		return nil
+	case monitorifaceifacestream.FieldTotalUpLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalUpLastTime(v)
+		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
@@ -12055,6 +12796,20 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownAPIValue(v)
+		return nil
+	case monitorifaceifacestream.FieldTotalDownLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownLastMax(v)
+		return nil
+	case monitorifaceifacestream.FieldTotalDownLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalDownLastTime(v)
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
@@ -12070,11 +12825,17 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
 	if m.addtotal_up_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalUpAPIValue)
 	}
+	if m.addtotal_up_last_max != nil {
+		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastMax)
+	}
 	if m.addtotal_down != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
 	}
 	if m.addtotal_down_api_value != nil {
 		fields = append(fields, monitorifaceifacestream.FieldTotalDownAPIValue)
+	}
+	if m.addtotal_down_last_max != nil {
+		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastMax)
 	}
 	return fields
 }
@@ -12088,10 +12849,14 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bo
 		return m.AddedTotalUp()
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
+	case monitorifaceifacestream.FieldTotalUpLastMax:
+		return m.AddedTotalUpLastMax()
 	case monitorifaceifacestream.FieldTotalDown:
 		return m.AddedTotalDown()
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
+	case monitorifaceifacestream.FieldTotalDownLastMax:
+		return m.AddedTotalDownLastMax()
 	}
 	return nil, false
 }
@@ -12115,6 +12880,13 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 		}
 		m.AddTotalUpAPIValue(v)
 		return nil
+	case monitorifaceifacestream.FieldTotalUpLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalUpLastMax(v)
+		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
@@ -12129,6 +12901,13 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 		}
 		m.AddTotalDownAPIValue(v)
 		return nil
+	case monitorifaceifacestream.FieldTotalDownLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalDownLastMax(v)
+		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream numeric field %s", name)
 }
@@ -12139,6 +12918,12 @@ func (m *MonitorIfaceIfaceStreamMutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(monitorifaceifacestream.FieldIPAddr) {
 		fields = append(fields, monitorifaceifacestream.FieldIPAddr)
+	}
+	if m.FieldCleared(monitorifaceifacestream.FieldTotalUpLastTime) {
+		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastTime)
+	}
+	if m.FieldCleared(monitorifaceifacestream.FieldTotalDownLastTime) {
+		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastTime)
 	}
 	return fields
 }
@@ -12156,6 +12941,12 @@ func (m *MonitorIfaceIfaceStreamMutation) ClearField(name string) error {
 	switch name {
 	case monitorifaceifacestream.FieldIPAddr:
 		m.ClearIPAddr()
+		return nil
+	case monitorifaceifacestream.FieldTotalUpLastTime:
+		m.ClearTotalUpLastTime()
+		return nil
+	case monitorifaceifacestream.FieldTotalDownLastTime:
+		m.ClearTotalDownLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream nullable field %s", name)
@@ -12186,11 +12977,23 @@ func (m *MonitorIfaceIfaceStreamMutation) ResetField(name string) error {
 	case monitorifaceifacestream.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
+	case monitorifaceifacestream.FieldTotalUpLastMax:
+		m.ResetTotalUpLastMax()
+		return nil
+	case monitorifaceifacestream.FieldTotalUpLastTime:
+		m.ResetTotalUpLastTime()
+		return nil
 	case monitorifaceifacestream.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
 	case monitorifaceifacestream.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
+		return nil
+	case monitorifaceifacestream.FieldTotalDownLastMax:
+		m.ResetTotalDownLastMax()
+		return nil
+	case monitorifaceifacestream.FieldTotalDownLastTime:
+		m.ResetTotalDownLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)

@@ -135,6 +135,16 @@ func TotalAPIValue(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalAPIValue, v))
 }
 
+// TotalLastMax applies equality check predicate on the "total_last_max" field. It's identical to TotalLastMaxEQ.
+func TotalLastMax(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalLastMax, v))
+}
+
+// TotalLastTime applies equality check predicate on the "total_last_time" field. It's identical to TotalLastTimeEQ.
+func TotalLastTime(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalLastTime, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldEQ(FieldCreatedAt, v))
@@ -1093,6 +1103,96 @@ func TotalAPIValueLT(v int64) predicate.HomepageWanStat {
 // TotalAPIValueLTE applies the LTE predicate on the "total_api_value" field.
 func TotalAPIValueLTE(v int64) predicate.HomepageWanStat {
 	return predicate.HomepageWanStat(sql.FieldLTE(FieldTotalAPIValue, v))
+}
+
+// TotalLastMaxEQ applies the EQ predicate on the "total_last_max" field.
+func TotalLastMaxEQ(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxNEQ applies the NEQ predicate on the "total_last_max" field.
+func TotalLastMaxNEQ(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNEQ(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxIn applies the In predicate on the "total_last_max" field.
+func TotalLastMaxIn(vs ...int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldIn(FieldTotalLastMax, vs...))
+}
+
+// TotalLastMaxNotIn applies the NotIn predicate on the "total_last_max" field.
+func TotalLastMaxNotIn(vs ...int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNotIn(FieldTotalLastMax, vs...))
+}
+
+// TotalLastMaxGT applies the GT predicate on the "total_last_max" field.
+func TotalLastMaxGT(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldGT(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxGTE applies the GTE predicate on the "total_last_max" field.
+func TotalLastMaxGTE(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldGTE(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxLT applies the LT predicate on the "total_last_max" field.
+func TotalLastMaxLT(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldLT(FieldTotalLastMax, v))
+}
+
+// TotalLastMaxLTE applies the LTE predicate on the "total_last_max" field.
+func TotalLastMaxLTE(v int64) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldLTE(FieldTotalLastMax, v))
+}
+
+// TotalLastTimeEQ applies the EQ predicate on the "total_last_time" field.
+func TotalLastTimeEQ(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldEQ(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeNEQ applies the NEQ predicate on the "total_last_time" field.
+func TotalLastTimeNEQ(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNEQ(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeIn applies the In predicate on the "total_last_time" field.
+func TotalLastTimeIn(vs ...time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldIn(FieldTotalLastTime, vs...))
+}
+
+// TotalLastTimeNotIn applies the NotIn predicate on the "total_last_time" field.
+func TotalLastTimeNotIn(vs ...time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNotIn(FieldTotalLastTime, vs...))
+}
+
+// TotalLastTimeGT applies the GT predicate on the "total_last_time" field.
+func TotalLastTimeGT(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldGT(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeGTE applies the GTE predicate on the "total_last_time" field.
+func TotalLastTimeGTE(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldGTE(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeLT applies the LT predicate on the "total_last_time" field.
+func TotalLastTimeLT(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldLT(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeLTE applies the LTE predicate on the "total_last_time" field.
+func TotalLastTimeLTE(v time.Time) predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldLTE(FieldTotalLastTime, v))
+}
+
+// TotalLastTimeIsNil applies the IsNil predicate on the "total_last_time" field.
+func TotalLastTimeIsNil() predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldIsNull(FieldTotalLastTime))
+}
+
+// TotalLastTimeNotNil applies the NotNil predicate on the "total_last_time" field.
+func TotalLastTimeNotNil() predicate.HomepageWanStat {
+	return predicate.HomepageWanStat(sql.FieldNotNull(FieldTotalLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

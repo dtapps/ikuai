@@ -26,10 +26,18 @@ const (
 	FieldTotalUpload = "total_upload"
 	// FieldTotalUploadAPIValue holds the string denoting the total_upload_api_value field in the database.
 	FieldTotalUploadAPIValue = "total_upload_api_value"
+	// FieldTotalUploadLastMax holds the string denoting the total_upload_last_max field in the database.
+	FieldTotalUploadLastMax = "total_upload_last_max"
+	// FieldTotalUploadLastTime holds the string denoting the total_upload_last_time field in the database.
+	FieldTotalUploadLastTime = "total_upload_last_time"
 	// FieldTotalDownload holds the string denoting the total_download field in the database.
 	FieldTotalDownload = "total_download"
 	// FieldTotalDownloadAPIValue holds the string denoting the total_download_api_value field in the database.
 	FieldTotalDownloadAPIValue = "total_download_api_value"
+	// FieldTotalDownloadLastMax holds the string denoting the total_download_last_max field in the database.
+	FieldTotalDownloadLastMax = "total_download_last_max"
+	// FieldTotalDownloadLastTime holds the string denoting the total_download_last_time field in the database.
+	FieldTotalDownloadLastTime = "total_download_last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the ipv6stream in the database.
@@ -52,8 +60,12 @@ var Columns = []string{
 	FieldInterface,
 	FieldTotalUpload,
 	FieldTotalUploadAPIValue,
+	FieldTotalUploadLastMax,
+	FieldTotalUploadLastTime,
 	FieldTotalDownload,
 	FieldTotalDownloadAPIValue,
+	FieldTotalDownloadLastMax,
+	FieldTotalDownloadLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -81,10 +93,14 @@ var (
 	DefaultTotalUpload int64
 	// DefaultTotalUploadAPIValue holds the default value on creation for the "total_upload_api_value" field.
 	DefaultTotalUploadAPIValue int64
+	// DefaultTotalUploadLastMax holds the default value on creation for the "total_upload_last_max" field.
+	DefaultTotalUploadLastMax int64
 	// DefaultTotalDownload holds the default value on creation for the "total_download" field.
 	DefaultTotalDownload int64
 	// DefaultTotalDownloadAPIValue holds the default value on creation for the "total_download_api_value" field.
 	DefaultTotalDownloadAPIValue int64
+	// DefaultTotalDownloadLastMax holds the default value on creation for the "total_download_last_max" field.
+	DefaultTotalDownloadLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -127,6 +143,16 @@ func ByTotalUploadAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUploadAPIValue, opts...).ToFunc()
 }
 
+// ByTotalUploadLastMax orders the results by the total_upload_last_max field.
+func ByTotalUploadLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUploadLastMax, opts...).ToFunc()
+}
+
+// ByTotalUploadLastTime orders the results by the total_upload_last_time field.
+func ByTotalUploadLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUploadLastTime, opts...).ToFunc()
+}
+
 // ByTotalDownload orders the results by the total_download field.
 func ByTotalDownload(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownload, opts...).ToFunc()
@@ -135,6 +161,16 @@ func ByTotalDownload(opts ...sql.OrderTermOption) OrderOption {
 // ByTotalDownloadAPIValue orders the results by the total_download_api_value field.
 func ByTotalDownloadAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownloadAPIValue, opts...).ToFunc()
+}
+
+// ByTotalDownloadLastMax orders the results by the total_download_last_max field.
+func ByTotalDownloadLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownloadLastMax, opts...).ToFunc()
+}
+
+// ByTotalDownloadLastTime orders the results by the total_download_last_time field.
+func ByTotalDownloadLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownloadLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

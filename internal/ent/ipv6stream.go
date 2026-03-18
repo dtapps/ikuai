@@ -31,10 +31,18 @@ type Ipv6Stream struct {
 	TotalUpload int64 `json:"total_upload,omitempty"`
 	// 累计上行（API返回值）
 	TotalUploadAPIValue int64 `json:"total_upload_api_value,omitempty"`
+	// 累计上行（历史最大值）
+	TotalUploadLastMax int64 `json:"total_upload_last_max,omitempty"`
+	// 累计上行（上次计算时间）
+	TotalUploadLastTime time.Time `json:"total_upload_last_time,omitempty"`
 	// 累计下行
 	TotalDownload int64 `json:"total_download,omitempty"`
 	// 累计下行（API返回值）
 	TotalDownloadAPIValue int64 `json:"total_download_api_value,omitempty"`
+	// 累计下行（历史最大值）
+	TotalDownloadLastMax int64 `json:"total_download_last_max,omitempty"`
+	// 累计下行（上次计算时间）
+	TotalDownloadLastTime time.Time `json:"total_download_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the Ipv6StreamQuery when eager-loading is set.
 	Edges        Ipv6StreamEdges `json:"edges"`
@@ -66,11 +74,11 @@ func (*Ipv6Stream) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldTotalUpload, ipv6stream.FieldTotalUploadAPIValue, ipv6stream.FieldTotalDownload, ipv6stream.FieldTotalDownloadAPIValue:
+		case ipv6stream.FieldID, ipv6stream.FieldAccountID, ipv6stream.FieldTotalUpload, ipv6stream.FieldTotalUploadAPIValue, ipv6stream.FieldTotalUploadLastMax, ipv6stream.FieldTotalDownload, ipv6stream.FieldTotalDownloadAPIValue, ipv6stream.FieldTotalDownloadLastMax:
 			values[i] = new(sql.NullInt64)
 		case ipv6stream.FieldInterface:
 			values[i] = new(sql.NullString)
-		case ipv6stream.FieldCreatedAt, ipv6stream.FieldUpdatedAt:
+		case ipv6stream.FieldCreatedAt, ipv6stream.FieldUpdatedAt, ipv6stream.FieldTotalUploadLastTime, ipv6stream.FieldTotalDownloadLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -129,6 +137,18 @@ func (_m *Ipv6Stream) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TotalUploadAPIValue = value.Int64
 			}
+		case ipv6stream.FieldTotalUploadLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_upload_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalUploadLastMax = value.Int64
+			}
+		case ipv6stream.FieldTotalUploadLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_upload_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalUploadLastTime = value.Time
+			}
 		case ipv6stream.FieldTotalDownload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_download", values[i])
@@ -140,6 +160,18 @@ func (_m *Ipv6Stream) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field total_download_api_value", values[i])
 			} else if value.Valid {
 				_m.TotalDownloadAPIValue = value.Int64
+			}
+		case ipv6stream.FieldTotalDownloadLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_download_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalDownloadLastMax = value.Int64
+			}
+		case ipv6stream.FieldTotalDownloadLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_download_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalDownloadLastTime = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -200,11 +232,23 @@ func (_m *Ipv6Stream) String() string {
 	builder.WriteString("total_upload_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalUploadAPIValue))
 	builder.WriteString(", ")
+	builder.WriteString("total_upload_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalUploadLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_upload_last_time=")
+	builder.WriteString(_m.TotalUploadLastTime.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("total_download=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownload))
 	builder.WriteString(", ")
 	builder.WriteString("total_download_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownloadAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("total_download_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalDownloadLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_download_last_time=")
+	builder.WriteString(_m.TotalDownloadLastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

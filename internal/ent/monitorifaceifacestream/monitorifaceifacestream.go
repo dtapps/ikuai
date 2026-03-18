@@ -28,10 +28,18 @@ const (
 	FieldTotalUp = "total_up"
 	// FieldTotalUpAPIValue holds the string denoting the total_up_api_value field in the database.
 	FieldTotalUpAPIValue = "total_up_api_value"
+	// FieldTotalUpLastMax holds the string denoting the total_up_last_max field in the database.
+	FieldTotalUpLastMax = "total_up_last_max"
+	// FieldTotalUpLastTime holds the string denoting the total_up_last_time field in the database.
+	FieldTotalUpLastTime = "total_up_last_time"
 	// FieldTotalDown holds the string denoting the total_down field in the database.
 	FieldTotalDown = "total_down"
 	// FieldTotalDownAPIValue holds the string denoting the total_down_api_value field in the database.
 	FieldTotalDownAPIValue = "total_down_api_value"
+	// FieldTotalDownLastMax holds the string denoting the total_down_last_max field in the database.
+	FieldTotalDownLastMax = "total_down_last_max"
+	// FieldTotalDownLastTime holds the string denoting the total_down_last_time field in the database.
+	FieldTotalDownLastTime = "total_down_last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the monitorifaceifacestream in the database.
@@ -55,8 +63,12 @@ var Columns = []string{
 	FieldIPAddr,
 	FieldTotalUp,
 	FieldTotalUpAPIValue,
+	FieldTotalUpLastMax,
+	FieldTotalUpLastTime,
 	FieldTotalDown,
 	FieldTotalDownAPIValue,
+	FieldTotalDownLastMax,
+	FieldTotalDownLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -84,10 +96,14 @@ var (
 	DefaultTotalUp int64
 	// DefaultTotalUpAPIValue holds the default value on creation for the "total_up_api_value" field.
 	DefaultTotalUpAPIValue int64
+	// DefaultTotalUpLastMax holds the default value on creation for the "total_up_last_max" field.
+	DefaultTotalUpLastMax int64
 	// DefaultTotalDown holds the default value on creation for the "total_down" field.
 	DefaultTotalDown int64
 	// DefaultTotalDownAPIValue holds the default value on creation for the "total_down_api_value" field.
 	DefaultTotalDownAPIValue int64
+	// DefaultTotalDownLastMax holds the default value on creation for the "total_down_last_max" field.
+	DefaultTotalDownLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -135,6 +151,16 @@ func ByTotalUpAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalUpAPIValue, opts...).ToFunc()
 }
 
+// ByTotalUpLastMax orders the results by the total_up_last_max field.
+func ByTotalUpLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUpLastMax, opts...).ToFunc()
+}
+
+// ByTotalUpLastTime orders the results by the total_up_last_time field.
+func ByTotalUpLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalUpLastTime, opts...).ToFunc()
+}
+
 // ByTotalDown orders the results by the total_down field.
 func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDown, opts...).ToFunc()
@@ -143,6 +169,16 @@ func ByTotalDown(opts ...sql.OrderTermOption) OrderOption {
 // ByTotalDownAPIValue orders the results by the total_down_api_value field.
 func ByTotalDownAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalDownAPIValue, opts...).ToFunc()
+}
+
+// ByTotalDownLastMax orders the results by the total_down_last_max field.
+func ByTotalDownLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownLastMax, opts...).ToFunc()
+}
+
+// ByTotalDownLastTime orders the results by the total_down_last_time field.
+func ByTotalDownLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalDownLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

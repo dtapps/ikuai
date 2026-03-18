@@ -1950,6 +1950,56 @@ func (q *HomepageWanStatQuery) OrderByTotalAPIValueAsc() *HomepageWanStatQuery {
 	return q.Order(Asc(homepagewanstat.FieldTotalAPIValue))
 }
 
+// OrderByTotalLastMaxDesc 按字段 total_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.HomepageWanStat.Query().
+//	    OrderByTotalLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *HomepageWanStatQuery) OrderByTotalLastMaxDesc() *HomepageWanStatQuery {
+	return q.Order(Desc(homepagewanstat.FieldTotalLastMax))
+}
+
+// OrderByTotalLastMaxAsc 按字段 total_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.HomepageWanStat.Query().
+//	    OrderByTotalLastMaxAsc().
+//	    All(ctx)
+func (q *HomepageWanStatQuery) OrderByTotalLastMaxAsc() *HomepageWanStatQuery {
+	return q.Order(Asc(homepagewanstat.FieldTotalLastMax))
+}
+
+// OrderByTotalLastTimeDesc 按字段 total_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.HomepageWanStat.Query().
+//	    OrderByTotalLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *HomepageWanStatQuery) OrderByTotalLastTimeDesc() *HomepageWanStatQuery {
+	return q.Order(Desc(homepagewanstat.FieldTotalLastTime))
+}
+
+// OrderByTotalLastTimeAsc 按字段 total_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.HomepageWanStat.Query().
+//	    OrderByTotalLastTimeAsc().
+//	    All(ctx)
+func (q *HomepageWanStatQuery) OrderByTotalLastTimeAsc() *HomepageWanStatQuery {
+	return q.Order(Asc(homepagewanstat.FieldTotalLastTime))
+}
+
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
 // 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2100,6 +2150,56 @@ func (q *Ipv6StreamQuery) OrderByTotalUploadAPIValueAsc() *Ipv6StreamQuery {
 	return q.Order(Asc(ipv6stream.FieldTotalUploadAPIValue))
 }
 
+// OrderByTotalUploadLastMaxDesc 按字段 total_upload_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalUploadLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalUploadLastMaxDesc() *Ipv6StreamQuery {
+	return q.Order(Desc(ipv6stream.FieldTotalUploadLastMax))
+}
+
+// OrderByTotalUploadLastMaxAsc 按字段 total_upload_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalUploadLastMaxAsc().
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalUploadLastMaxAsc() *Ipv6StreamQuery {
+	return q.Order(Asc(ipv6stream.FieldTotalUploadLastMax))
+}
+
+// OrderByTotalUploadLastTimeDesc 按字段 total_upload_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalUploadLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalUploadLastTimeDesc() *Ipv6StreamQuery {
+	return q.Order(Desc(ipv6stream.FieldTotalUploadLastTime))
+}
+
+// OrderByTotalUploadLastTimeAsc 按字段 total_upload_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalUploadLastTimeAsc().
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalUploadLastTimeAsc() *Ipv6StreamQuery {
+	return q.Order(Asc(ipv6stream.FieldTotalUploadLastTime))
+}
+
 // OrderByTotalDownloadDesc 按字段 total_download 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2148,6 +2248,56 @@ func (q *Ipv6StreamQuery) OrderByTotalDownloadAPIValueDesc() *Ipv6StreamQuery {
 //	    All(ctx)
 func (q *Ipv6StreamQuery) OrderByTotalDownloadAPIValueAsc() *Ipv6StreamQuery {
 	return q.Order(Asc(ipv6stream.FieldTotalDownloadAPIValue))
+}
+
+// OrderByTotalDownloadLastMaxDesc 按字段 total_download_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalDownloadLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalDownloadLastMaxDesc() *Ipv6StreamQuery {
+	return q.Order(Desc(ipv6stream.FieldTotalDownloadLastMax))
+}
+
+// OrderByTotalDownloadLastMaxAsc 按字段 total_download_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalDownloadLastMaxAsc().
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalDownloadLastMaxAsc() *Ipv6StreamQuery {
+	return q.Order(Asc(ipv6stream.FieldTotalDownloadLastMax))
+}
+
+// OrderByTotalDownloadLastTimeDesc 按字段 total_download_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalDownloadLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalDownloadLastTimeDesc() *Ipv6StreamQuery {
+	return q.Order(Desc(ipv6stream.FieldTotalDownloadLastTime))
+}
+
+// OrderByTotalDownloadLastTimeAsc 按字段 total_download_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.Ipv6Stream.Query().
+//	    OrderByTotalDownloadLastTimeAsc().
+//	    All(ctx)
+func (q *Ipv6StreamQuery) OrderByTotalDownloadLastTimeAsc() *Ipv6StreamQuery {
+	return q.Order(Asc(ipv6stream.FieldTotalDownloadLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -2700,6 +2850,56 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueAsc() *MonitorIface
 	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpAPIValue))
 }
 
+// OrderByTotalUpLastMaxDesc 按字段 total_up_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalUpLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastMaxDesc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(monitorifaceifacestream.FieldTotalUpLastMax))
+}
+
+// OrderByTotalUpLastMaxAsc 按字段 total_up_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalUpLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastMaxAsc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpLastMax))
+}
+
+// OrderByTotalUpLastTimeDesc 按字段 total_up_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalUpLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastTimeDesc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(monitorifaceifacestream.FieldTotalUpLastTime))
+}
+
+// OrderByTotalUpLastTimeAsc 按字段 total_up_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalUpLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastTimeAsc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpLastTime))
+}
+
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
@@ -2748,6 +2948,56 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueDesc() *MonitorIf
 //	    All(ctx)
 func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueAsc() *MonitorIfaceIfaceStreamQuery {
 	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownAPIValue))
+}
+
+// OrderByTotalDownLastMaxDesc 按字段 total_down_last_max 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalDownLastMaxDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastMaxDesc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(monitorifaceifacestream.FieldTotalDownLastMax))
+}
+
+// OrderByTotalDownLastMaxAsc 按字段 total_down_last_max 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalDownLastMaxAsc().
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastMaxAsc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownLastMax))
+}
+
+// OrderByTotalDownLastTimeDesc 按字段 total_down_last_time 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalDownLastTimeDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastTimeDesc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(monitorifaceifacestream.FieldTotalDownLastTime))
+}
+
+// OrderByTotalDownLastTimeAsc 按字段 total_down_last_time 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	    OrderByTotalDownLastTimeAsc().
+//	    All(ctx)
+func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastTimeAsc() *MonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

@@ -46,6 +46,10 @@ const (
 	FieldTotal = "total"
 	// FieldTotalAPIValue holds the string denoting the total_api_value field in the database.
 	FieldTotalAPIValue = "total_api_value"
+	// FieldTotalLastMax holds the string denoting the total_last_max field in the database.
+	FieldTotalLastMax = "total_last_max"
+	// FieldTotalLastTime holds the string denoting the total_last_time field in the database.
+	FieldTotalLastTime = "total_last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the homepagewanstat in the database.
@@ -78,6 +82,8 @@ var Columns = []string{
 	FieldRtt,
 	FieldTotal,
 	FieldTotalAPIValue,
+	FieldTotalLastMax,
+	FieldTotalLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -107,6 +113,8 @@ var (
 	DefaultTotal int64
 	// DefaultTotalAPIValue holds the default value on creation for the "total_api_value" field.
 	DefaultTotalAPIValue int64
+	// DefaultTotalLastMax holds the default value on creation for the "total_last_max" field.
+	DefaultTotalLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -197,6 +205,16 @@ func ByTotal(opts ...sql.OrderTermOption) OrderOption {
 // ByTotalAPIValue orders the results by the total_api_value field.
 func ByTotalAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTotalAPIValue, opts...).ToFunc()
+}
+
+// ByTotalLastMax orders the results by the total_last_max field.
+func ByTotalLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalLastMax, opts...).ToFunc()
+}
+
+// ByTotalLastTime orders the results by the total_last_time field.
+func ByTotalLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTotalLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

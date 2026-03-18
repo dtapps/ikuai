@@ -85,6 +85,16 @@ func TotalUploadAPIValue(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadAPIValue, v))
 }
 
+// TotalUploadLastMax applies equality check predicate on the "total_upload_last_max" field. It's identical to TotalUploadLastMaxEQ.
+func TotalUploadLastMax(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastTime applies equality check predicate on the "total_upload_last_time" field. It's identical to TotalUploadLastTimeEQ.
+func TotalUploadLastTime(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadLastTime, v))
+}
+
 // TotalDownload applies equality check predicate on the "total_download" field. It's identical to TotalDownloadEQ.
 func TotalDownload(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownload, v))
@@ -93,6 +103,16 @@ func TotalDownload(v int64) predicate.Ipv6Stream {
 // TotalDownloadAPIValue applies equality check predicate on the "total_download_api_value" field. It's identical to TotalDownloadAPIValueEQ.
 func TotalDownloadAPIValue(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadLastMax applies equality check predicate on the "total_download_last_max" field. It's identical to TotalDownloadLastMaxEQ.
+func TotalDownloadLastMax(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastTime applies equality check predicate on the "total_download_last_time" field. It's identical to TotalDownloadLastTimeEQ.
+func TotalDownloadLastTime(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadLastTime, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -340,6 +360,96 @@ func TotalUploadAPIValueLTE(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalUploadAPIValue, v))
 }
 
+// TotalUploadLastMaxEQ applies the EQ predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastMaxNEQ applies the NEQ predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxNEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastMaxIn applies the In predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldTotalUploadLastMax, vs...))
+}
+
+// TotalUploadLastMaxNotIn applies the NotIn predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxNotIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldTotalUploadLastMax, vs...))
+}
+
+// TotalUploadLastMaxGT applies the GT predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxGT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastMaxGTE applies the GTE predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxGTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastMaxLT applies the LT predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxLT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastMaxLTE applies the LTE predicate on the "total_upload_last_max" field.
+func TotalUploadLastMaxLTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalUploadLastMax, v))
+}
+
+// TotalUploadLastTimeEQ applies the EQ predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeEQ(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalUploadLastTime, v))
+}
+
+// TotalUploadLastTimeNEQ applies the NEQ predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeNEQ(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldTotalUploadLastTime, v))
+}
+
+// TotalUploadLastTimeIn applies the In predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeIn(vs ...time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldTotalUploadLastTime, vs...))
+}
+
+// TotalUploadLastTimeNotIn applies the NotIn predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeNotIn(vs ...time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldTotalUploadLastTime, vs...))
+}
+
+// TotalUploadLastTimeGT applies the GT predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeGT(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldTotalUploadLastTime, v))
+}
+
+// TotalUploadLastTimeGTE applies the GTE predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeGTE(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldTotalUploadLastTime, v))
+}
+
+// TotalUploadLastTimeLT applies the LT predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeLT(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldTotalUploadLastTime, v))
+}
+
+// TotalUploadLastTimeLTE applies the LTE predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeLTE(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalUploadLastTime, v))
+}
+
+// TotalUploadLastTimeIsNil applies the IsNil predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeIsNil() predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIsNull(FieldTotalUploadLastTime))
+}
+
+// TotalUploadLastTimeNotNil applies the NotNil predicate on the "total_upload_last_time" field.
+func TotalUploadLastTimeNotNil() predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotNull(FieldTotalUploadLastTime))
+}
+
 // TotalDownloadEQ applies the EQ predicate on the "total_download" field.
 func TotalDownloadEQ(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownload, v))
@@ -418,6 +528,96 @@ func TotalDownloadAPIValueLT(v int64) predicate.Ipv6Stream {
 // TotalDownloadAPIValueLTE applies the LTE predicate on the "total_download_api_value" field.
 func TotalDownloadAPIValueLTE(v int64) predicate.Ipv6Stream {
 	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalDownloadAPIValue, v))
+}
+
+// TotalDownloadLastMaxEQ applies the EQ predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastMaxNEQ applies the NEQ predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxNEQ(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastMaxIn applies the In predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldTotalDownloadLastMax, vs...))
+}
+
+// TotalDownloadLastMaxNotIn applies the NotIn predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxNotIn(vs ...int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldTotalDownloadLastMax, vs...))
+}
+
+// TotalDownloadLastMaxGT applies the GT predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxGT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastMaxGTE applies the GTE predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxGTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastMaxLT applies the LT predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxLT(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastMaxLTE applies the LTE predicate on the "total_download_last_max" field.
+func TotalDownloadLastMaxLTE(v int64) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalDownloadLastMax, v))
+}
+
+// TotalDownloadLastTimeEQ applies the EQ predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeEQ(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldEQ(FieldTotalDownloadLastTime, v))
+}
+
+// TotalDownloadLastTimeNEQ applies the NEQ predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeNEQ(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNEQ(FieldTotalDownloadLastTime, v))
+}
+
+// TotalDownloadLastTimeIn applies the In predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeIn(vs ...time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIn(FieldTotalDownloadLastTime, vs...))
+}
+
+// TotalDownloadLastTimeNotIn applies the NotIn predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeNotIn(vs ...time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotIn(FieldTotalDownloadLastTime, vs...))
+}
+
+// TotalDownloadLastTimeGT applies the GT predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeGT(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGT(FieldTotalDownloadLastTime, v))
+}
+
+// TotalDownloadLastTimeGTE applies the GTE predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeGTE(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldGTE(FieldTotalDownloadLastTime, v))
+}
+
+// TotalDownloadLastTimeLT applies the LT predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeLT(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLT(FieldTotalDownloadLastTime, v))
+}
+
+// TotalDownloadLastTimeLTE applies the LTE predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeLTE(v time.Time) predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldLTE(FieldTotalDownloadLastTime, v))
+}
+
+// TotalDownloadLastTimeIsNil applies the IsNil predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeIsNil() predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldIsNull(FieldTotalDownloadLastTime))
+}
+
+// TotalDownloadLastTimeNotNil applies the NotNil predicate on the "total_download_last_time" field.
+func TotalDownloadLastTimeNotNil() predicate.Ipv6Stream {
+	return predicate.Ipv6Stream(sql.FieldNotNull(FieldTotalDownloadLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

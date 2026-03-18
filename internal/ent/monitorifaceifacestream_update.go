@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/predicate"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -90,6 +91,47 @@ func (_u *MonitorIfaceIfaceStreamUpdate) AddTotalUpAPIValue(v int64) *MonitorIfa
 	return _u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.ResetTotalUpLastMax()
+	_u.mutation.SetTotalUpLastMax(v)
+	return _u
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableTotalUpLastMax(v *int64) *MonitorIfaceIfaceStreamUpdate {
+	if v != nil {
+		_u.SetTotalUpLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalUpLastMax adds value to the "total_up_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) AddTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.AddTotalUpLastMax(v)
+	return _u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalUpLastTime(v time.Time) *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.SetTotalUpLastTime(v)
+	return _u
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableTotalUpLastTime(v *time.Time) *MonitorIfaceIfaceStreamUpdate {
+	if v != nil {
+		_u.SetTotalUpLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) ClearTotalUpLastTime() *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.ClearTotalUpLastTime()
+	return _u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpdate {
 	_u.mutation.ResetTotalDown()
@@ -129,6 +171,47 @@ func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableTotalDownAPIValue(v *int64) 
 // AddTotalDownAPIValue adds value to the "total_down_api_value" field.
 func (_u *MonitorIfaceIfaceStreamUpdate) AddTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpdate {
 	_u.mutation.AddTotalDownAPIValue(v)
+	return _u
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.ResetTotalDownLastMax()
+	_u.mutation.SetTotalDownLastMax(v)
+	return _u
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableTotalDownLastMax(v *int64) *MonitorIfaceIfaceStreamUpdate {
+	if v != nil {
+		_u.SetTotalDownLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalDownLastMax adds value to the "total_down_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) AddTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.AddTotalDownLastMax(v)
+	return _u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetTotalDownLastTime(v time.Time) *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.SetTotalDownLastTime(v)
+	return _u
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdate) SetNillableTotalDownLastTime(v *time.Time) *MonitorIfaceIfaceStreamUpdate {
+	if v != nil {
+		_u.SetTotalDownLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdate) ClearTotalDownLastTime() *MonitorIfaceIfaceStreamUpdate {
+	_u.mutation.ClearTotalDownLastTime()
 	return _u
 }
 
@@ -220,6 +303,18 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 	if value, ok := _u.mutation.AddedTotalUpAPIValue(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUpLastMax(); ok {
+		_spec.AddField(monitorifaceifacestream.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalUpLastTimeCleared() {
+		_spec.ClearField(monitorifaceifacestream.FieldTotalUpLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TotalDown(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
 	}
@@ -231,6 +326,18 @@ func (_u *MonitorIfaceIfaceStreamUpdate) sqlSave(ctx context.Context) (_node int
 	}
 	if value, ok := _u.mutation.AddedTotalDownAPIValue(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalDownAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownLastMax(); ok {
+		_spec.AddField(monitorifaceifacestream.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalDownLastTimeCleared() {
+		_spec.ClearField(monitorifaceifacestream.FieldTotalDownLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -316,6 +423,47 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) AddTotalUpAPIValue(v int64) *Monitor
 	return _u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.ResetTotalUpLastMax()
+	_u.mutation.SetTotalUpLastMax(v)
+	return _u
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableTotalUpLastMax(v *int64) *MonitorIfaceIfaceStreamUpdateOne {
+	if v != nil {
+		_u.SetTotalUpLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalUpLastMax adds value to the "total_up_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) AddTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.AddTotalUpLastMax(v)
+	return _u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetTotalUpLastTime(v time.Time) *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.SetTotalUpLastTime(v)
+	return _u
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableTotalUpLastTime(v *time.Time) *MonitorIfaceIfaceStreamUpdateOne {
+	if v != nil {
+		_u.SetTotalUpLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) ClearTotalUpLastTime() *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.ClearTotalUpLastTime()
+	return _u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpdateOne {
 	_u.mutation.ResetTotalDown()
@@ -355,6 +503,47 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableTotalDownAPIValue(v *int6
 // AddTotalDownAPIValue adds value to the "total_down_api_value" field.
 func (_u *MonitorIfaceIfaceStreamUpdateOne) AddTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpdateOne {
 	_u.mutation.AddTotalDownAPIValue(v)
+	return _u
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.ResetTotalDownLastMax()
+	_u.mutation.SetTotalDownLastMax(v)
+	return _u
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableTotalDownLastMax(v *int64) *MonitorIfaceIfaceStreamUpdateOne {
+	if v != nil {
+		_u.SetTotalDownLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalDownLastMax adds value to the "total_down_last_max" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) AddTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.AddTotalDownLastMax(v)
+	return _u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetTotalDownLastTime(v time.Time) *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.SetTotalDownLastTime(v)
+	return _u
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) SetNillableTotalDownLastTime(v *time.Time) *MonitorIfaceIfaceStreamUpdateOne {
+	if v != nil {
+		_u.SetTotalDownLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (_u *MonitorIfaceIfaceStreamUpdateOne) ClearTotalDownLastTime() *MonitorIfaceIfaceStreamUpdateOne {
+	_u.mutation.ClearTotalDownLastTime()
 	return _u
 }
 
@@ -476,6 +665,18 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 	if value, ok := _u.mutation.AddedTotalUpAPIValue(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalUpAPIValue, field.TypeInt64, value)
 	}
+	if value, ok := _u.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalUpLastMax(); ok {
+		_spec.AddField(monitorifaceifacestream.FieldTotalUpLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalUpLastTimeCleared() {
+		_spec.ClearField(monitorifaceifacestream.FieldTotalUpLastTime, field.TypeTime)
+	}
 	if value, ok := _u.mutation.TotalDown(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
 	}
@@ -487,6 +688,18 @@ func (_u *MonitorIfaceIfaceStreamUpdateOne) sqlSave(ctx context.Context) (_node 
 	}
 	if value, ok := _u.mutation.AddedTotalDownAPIValue(); ok {
 		_spec.AddField(monitorifaceifacestream.FieldTotalDownAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalDownLastMax(); ok {
+		_spec.AddField(monitorifaceifacestream.FieldTotalDownLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalDownLastTimeCleared() {
+		_spec.ClearField(monitorifaceifacestream.FieldTotalDownLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorIfaceIfaceStream{config: _u.config}

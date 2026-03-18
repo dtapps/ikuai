@@ -106,12 +106,22 @@ func (HomepageWanStat) Fields() []ent.Field {
 
 		field.Int64("total").
 			Default(0).
-			Comment("累计总流量 (bytes)").
+			Comment("累计总流量").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("total_api_value").
 			Default(0).
-			Comment("累计总流量 (bytes)（API返回值）").
+			Comment("累计总流量（API返回值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("total_last_max").
+			Default(0).
+			Comment("累计总流量（历史最大值）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Time("total_last_time").
+			Optional().
+			Comment("累计总流量（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 	}
 }

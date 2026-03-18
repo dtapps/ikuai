@@ -4,10 +4,7 @@ import (
 	"cmp"
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemratestat"
 	"ikuai/internal/global"
@@ -426,69 +423,11 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 			return err
 		}
 
-		currRtt := cast.ToFloat64(wanInfo.WanStat.Rtt)
-		currTotal := wanInfo.WanStat.Total
-
-		// 查询
-		first, err := account.QueryHomepageWanStats().
-			Where(homepagewanstat.InterfaceEQ(wanInfo.WanStat.Interface)).
-			First(ctx)
+		err = SyncHomepageWanStatItem(ctx, account, *wanInfo)
 		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建
-			err = global.GvaEntDb.HomepageWanStat.Create().
-				SetAccountID(account.ID).
-				SetInterface(wanInfo.WanStat.Interface).
-				SetParentInterface(wanInfo.WanStat.ParentInterface).
-				SetIPAddr(wanInfo.WanStat.IpAddr).
-				SetGateway(wanInfo.WanStat.Gateway).
-				SetInternet(wanInfo.WanStat.Internet).
-				SetAutoSwitch(wanInfo.WanStat.AutoSwitch).
-				SetResult(wanInfo.WanStat.Result).
-				SetErrmsg(wanInfo.WanStat.Errmsg).
-				SetComment(wanInfo.WanStat.Comment).
-				SetIsp(wanInfo.WanStat.Isp).
-				SetRtt(currRtt).
-				SetTotal(currTotal).         // 记录永久累计值
-				SetTotalAPIValue(currTotal). // 记录原始参考值
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-			continue
-		}
-
-		// 计算增量
-		var deltaTotal int64
-		if currTotal < first.TotalAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotal = currTotal
-		} else {
-			// 正常增量
-			deltaTotal = currTotal - first.TotalAPIValue
-		}
-
-		newTotal := first.Total + deltaTotal
-
-		// 更新
-		err = global.GvaEntDb.HomepageWanStat.UpdateOne(first).
-			SetParentInterface(wanInfo.WanStat.ParentInterface).
-			SetIPAddr(wanInfo.WanStat.IpAddr).
-			SetGateway(wanInfo.WanStat.Gateway).
-			SetInternet(wanInfo.WanStat.Internet).
-			SetAutoSwitch(wanInfo.WanStat.AutoSwitch).
-			SetResult(wanInfo.WanStat.Result).
-			SetErrmsg(wanInfo.WanStat.Errmsg).
-			SetComment(wanInfo.WanStat.Comment).
-			SetIsp(wanInfo.WanStat.Isp).
-			SetRtt(currRtt).
-			SetTotal(newTotal).          // 更新永久累计值
-			SetTotalAPIValue(currTotal). // 更新原始参考值
-			Exec(ctx)
-		if err != nil {
-			return err
+			slog.ErrorContext(ctx, "同步 WAN信息 失败",
+				slog.Any("err", err),
+			)
 		}
 
 	}
@@ -505,68 +444,13 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 		return err
 	}
 	for _, item := range lineMonitoring.IfaceStream {
-
-		currTotalUp := cast.ToInt64(item.TotalUp)
-		currTotalDown := cast.ToInt64(item.TotalDown)
-
-		// 查询
-		first, err := account.QueryMonitorIfaceIfaceStreams().
-			Where(monitorifaceifacestream.InterfaceEQ(item.Interface)).
-			First(ctx)
+		err := SyncMonitorIfaceIfaceStreamItem(ctx, account, item)
 		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建
-			err = global.GvaEntDb.MonitorIfaceIfaceStream.Create().
-				SetAccountID(account.ID).
-				SetInterface(item.Interface).
-				SetIPAddr(item.IpAddr).
-				SetTotalUp(currTotalUp).             // 记录永久累计值
-				SetTotalUpAPIValue(currTotalUp).     // 记录原始参考值
-				SetTotalDown(currTotalDown).         // 记录永久累计值
-				SetTotalDownAPIValue(currTotalDown). // 记录原始参考值
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-			continue
-		}
-
-		// 计算增量
-		var deltaTotalUp int64
-		if currTotalUp < first.TotalUpAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalUp = currTotalUp
-		} else {
-			// 正常增量
-			deltaTotalUp = currTotalUp - first.TotalUpAPIValue
-		}
-
-		var deltaTotalDown int64
-		if currTotalDown < first.TotalDownAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalDown = currTotalDown
-		} else {
-			// 正常增量
-			deltaTotalDown = currTotalDown - first.TotalDownAPIValue
-		}
-
-		newTotalUp := first.TotalUp + deltaTotalUp
-		newTotalDown := first.TotalDown + deltaTotalDown
-
-		// 更新
-		err = global.GvaEntDb.MonitorIfaceIfaceStream.UpdateOne(first).
-			SetIPAddr(item.IpAddr).
-			SetTotalUp(newTotalUp).              // 更新永久累计值
-			SetTotalUpAPIValue(currTotalUp).     // 更新原始参考值
-			SetTotalDown(newTotalDown).          // 更新永久累计值
-			SetTotalDownAPIValue(currTotalDown). // 更新原始参考值
-			Exec(ctx)
-		if err != nil {
+			slog.ErrorContext(ctx, "同步 线路监控 线路监控 失败",
+				slog.Any("err", err),
+			)
 			return err
 		}
-
 	}
 
 	return nil
@@ -581,66 +465,12 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 		return err
 	}
 	for _, item := range ipv6LineMonitoring.Data {
-
-		currTotalUpload := cast.ToInt64(item.TotalUpload)
-		currTotalDownload := cast.ToInt64(item.TotalDownload)
-
-		// 查询
-		first, err := account.QueryIpv6Streams().
-			Where(ipv6stream.InterfaceEQ(item.Interface)).
-			First(ctx)
+		err := SyncIpv6StreamItem(ctx, account, item)
 		if err != nil {
-			if !ent.IsNotFound(err) {
-				return err
-			}
-			// 创建
-			err = global.GvaEntDb.Ipv6Stream.Create().
-				SetAccountID(account.ID).
-				SetInterface(item.Interface).
-				SetTotalUpload(currTotalUpload).             // 记录永久累计值
-				SetTotalUploadAPIValue(currTotalUpload).     // 记录原始参考值
-				SetTotalDownload(currTotalDownload).         // 记录永久累计值
-				SetTotalDownloadAPIValue(currTotalDownload). // 记录原始参考值
-				Exec(ctx)
-			if err != nil {
-				return err
-			}
-			continue
+			slog.ErrorContext(ctx, "同步 IPv6线路详情 失败",
+				slog.Any("err", err),
+			)
 		}
-
-		// 计算增量
-		var deltaTotalUpload int64
-		if currTotalUpload < first.TotalUploadAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalUpload = currTotalUpload
-		} else {
-			// 正常增量
-			deltaTotalUpload = currTotalUpload - first.TotalUploadAPIValue
-		}
-
-		var deltaTotalDownload int64
-		if currTotalDownload < first.TotalDownloadAPIValue {
-			// 检测到重置（重启/内存回收/跨天）
-			deltaTotalDownload = currTotalDownload
-		} else {
-			// 正常增量
-			deltaTotalDownload = currTotalDownload - first.TotalDownloadAPIValue
-		}
-
-		newTotalUpload := first.TotalUpload + deltaTotalUpload
-		newTotalDownload := first.TotalDownload + deltaTotalDownload
-
-		// 更新
-		err = global.GvaEntDb.Ipv6Stream.UpdateOne(first).
-			SetTotalUpload(newTotalUpload).              // 更新永久累计值
-			SetTotalUploadAPIValue(currTotalUpload).     // 更新原始参考值
-			SetTotalDownload(newTotalDownload).          // 更新永久累计值
-			SetTotalDownloadAPIValue(currTotalDownload). // 更新原始参考值
-			Exec(ctx)
-		if err != nil {
-			return err
-		}
-
 	}
 
 	return nil

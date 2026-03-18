@@ -90,6 +90,16 @@ func TotalUpAPIValue(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpAPIValue, v))
 }
 
+// TotalUpLastMax applies equality check predicate on the "total_up_last_max" field. It's identical to TotalUpLastMaxEQ.
+func TotalUpLastMax(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastTime applies equality check predicate on the "total_up_last_time" field. It's identical to TotalUpLastTimeEQ.
+func TotalUpLastTime(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpLastTime, v))
+}
+
 // TotalDown applies equality check predicate on the "total_down" field. It's identical to TotalDownEQ.
 func TotalDown(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDown, v))
@@ -98,6 +108,16 @@ func TotalDown(v int64) predicate.MonitorIfaceIfaceStream {
 // TotalDownAPIValue applies equality check predicate on the "total_down_api_value" field. It's identical to TotalDownAPIValueEQ.
 func TotalDownAPIValue(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownLastMax applies equality check predicate on the "total_down_last_max" field. It's identical to TotalDownLastMaxEQ.
+func TotalDownLastMax(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastTime applies equality check predicate on the "total_down_last_time" field. It's identical to TotalDownLastTimeEQ.
+func TotalDownLastTime(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownLastTime, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -420,6 +440,96 @@ func TotalUpAPIValueLTE(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalUpAPIValue, v))
 }
 
+// TotalUpLastMaxEQ applies the EQ predicate on the "total_up_last_max" field.
+func TotalUpLastMaxEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxNEQ applies the NEQ predicate on the "total_up_last_max" field.
+func TotalUpLastMaxNEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxIn applies the In predicate on the "total_up_last_max" field.
+func TotalUpLastMaxIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldTotalUpLastMax, vs...))
+}
+
+// TotalUpLastMaxNotIn applies the NotIn predicate on the "total_up_last_max" field.
+func TotalUpLastMaxNotIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldTotalUpLastMax, vs...))
+}
+
+// TotalUpLastMaxGT applies the GT predicate on the "total_up_last_max" field.
+func TotalUpLastMaxGT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxGTE applies the GTE predicate on the "total_up_last_max" field.
+func TotalUpLastMaxGTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxLT applies the LT predicate on the "total_up_last_max" field.
+func TotalUpLastMaxLT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastMaxLTE applies the LTE predicate on the "total_up_last_max" field.
+func TotalUpLastMaxLTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalUpLastMax, v))
+}
+
+// TotalUpLastTimeEQ applies the EQ predicate on the "total_up_last_time" field.
+func TotalUpLastTimeEQ(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeNEQ applies the NEQ predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNEQ(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeIn applies the In predicate on the "total_up_last_time" field.
+func TotalUpLastTimeIn(vs ...time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldTotalUpLastTime, vs...))
+}
+
+// TotalUpLastTimeNotIn applies the NotIn predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNotIn(vs ...time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldTotalUpLastTime, vs...))
+}
+
+// TotalUpLastTimeGT applies the GT predicate on the "total_up_last_time" field.
+func TotalUpLastTimeGT(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeGTE applies the GTE predicate on the "total_up_last_time" field.
+func TotalUpLastTimeGTE(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeLT applies the LT predicate on the "total_up_last_time" field.
+func TotalUpLastTimeLT(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeLTE applies the LTE predicate on the "total_up_last_time" field.
+func TotalUpLastTimeLTE(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalUpLastTime, v))
+}
+
+// TotalUpLastTimeIsNil applies the IsNil predicate on the "total_up_last_time" field.
+func TotalUpLastTimeIsNil() predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIsNull(FieldTotalUpLastTime))
+}
+
+// TotalUpLastTimeNotNil applies the NotNil predicate on the "total_up_last_time" field.
+func TotalUpLastTimeNotNil() predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldTotalUpLastTime))
+}
+
 // TotalDownEQ applies the EQ predicate on the "total_down" field.
 func TotalDownEQ(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDown, v))
@@ -498,6 +608,96 @@ func TotalDownAPIValueLT(v int64) predicate.MonitorIfaceIfaceStream {
 // TotalDownAPIValueLTE applies the LTE predicate on the "total_down_api_value" field.
 func TotalDownAPIValueLTE(v int64) predicate.MonitorIfaceIfaceStream {
 	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalDownAPIValue, v))
+}
+
+// TotalDownLastMaxEQ applies the EQ predicate on the "total_down_last_max" field.
+func TotalDownLastMaxEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxNEQ applies the NEQ predicate on the "total_down_last_max" field.
+func TotalDownLastMaxNEQ(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxIn applies the In predicate on the "total_down_last_max" field.
+func TotalDownLastMaxIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldTotalDownLastMax, vs...))
+}
+
+// TotalDownLastMaxNotIn applies the NotIn predicate on the "total_down_last_max" field.
+func TotalDownLastMaxNotIn(vs ...int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldTotalDownLastMax, vs...))
+}
+
+// TotalDownLastMaxGT applies the GT predicate on the "total_down_last_max" field.
+func TotalDownLastMaxGT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxGTE applies the GTE predicate on the "total_down_last_max" field.
+func TotalDownLastMaxGTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxLT applies the LT predicate on the "total_down_last_max" field.
+func TotalDownLastMaxLT(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastMaxLTE applies the LTE predicate on the "total_down_last_max" field.
+func TotalDownLastMaxLTE(v int64) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalDownLastMax, v))
+}
+
+// TotalDownLastTimeEQ applies the EQ predicate on the "total_down_last_time" field.
+func TotalDownLastTimeEQ(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldEQ(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeNEQ applies the NEQ predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNEQ(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNEQ(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeIn applies the In predicate on the "total_down_last_time" field.
+func TotalDownLastTimeIn(vs ...time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIn(FieldTotalDownLastTime, vs...))
+}
+
+// TotalDownLastTimeNotIn applies the NotIn predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNotIn(vs ...time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotIn(FieldTotalDownLastTime, vs...))
+}
+
+// TotalDownLastTimeGT applies the GT predicate on the "total_down_last_time" field.
+func TotalDownLastTimeGT(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGT(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeGTE applies the GTE predicate on the "total_down_last_time" field.
+func TotalDownLastTimeGTE(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldGTE(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeLT applies the LT predicate on the "total_down_last_time" field.
+func TotalDownLastTimeLT(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLT(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeLTE applies the LTE predicate on the "total_down_last_time" field.
+func TotalDownLastTimeLTE(v time.Time) predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldLTE(FieldTotalDownLastTime, v))
+}
+
+// TotalDownLastTimeIsNil applies the IsNil predicate on the "total_down_last_time" field.
+func TotalDownLastTimeIsNil() predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldIsNull(FieldTotalDownLastTime))
+}
+
+// TotalDownLastTimeNotNil applies the NotNil predicate on the "total_down_last_time" field.
+func TotalDownLastTimeNotNil() predicate.MonitorIfaceIfaceStream {
+	return predicate.MonitorIfaceIfaceStream(sql.FieldNotNull(FieldTotalDownLastTime))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

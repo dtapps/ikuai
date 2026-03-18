@@ -64,6 +64,9 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"SmartDnsDnsQuery",
 				"SmartDnsDomainTop",
 				"DnsDnsCacheTotal",
+				"HomepageWanStat",
+				"Ipv6Stream",
+				"MonitorIfaceIfaceStream",
 			).
 			Immutable().
 			Comment("业务逻辑表名").
@@ -75,6 +78,11 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"Hit",
 				"Miss",
 				"Request",
+				"Total",
+				"TotalUpload",
+				"TotalDownload",
+				"TotalUp",
+				"TotalDown",
 			).
 			Immutable().
 			Comment("具体的列名").

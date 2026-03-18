@@ -47,10 +47,14 @@ type HomepageWanStat struct {
 	Isp string `json:"isp,omitempty"`
 	// 延迟 (ms)
 	Rtt float64 `json:"rtt,omitempty"`
-	// 累计总流量 (bytes)
+	// 累计总流量
 	Total int64 `json:"total,omitempty"`
-	// 累计总流量 (bytes)（API返回值）
+	// 累计总流量（API返回值）
 	TotalAPIValue int64 `json:"total_api_value,omitempty"`
+	// 累计总流量（历史最大值）
+	TotalLastMax int64 `json:"total_last_max,omitempty"`
+	// 累计总流量（上次计算时间）
+	TotalLastTime time.Time `json:"total_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the HomepageWanStatQuery when eager-loading is set.
 	Edges        HomepageWanStatEdges `json:"edges"`
@@ -84,11 +88,11 @@ func (*HomepageWanStat) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case homepagewanstat.FieldRtt:
 			values[i] = new(sql.NullFloat64)
-		case homepagewanstat.FieldID, homepagewanstat.FieldAccountID, homepagewanstat.FieldTotal, homepagewanstat.FieldTotalAPIValue:
+		case homepagewanstat.FieldID, homepagewanstat.FieldAccountID, homepagewanstat.FieldTotal, homepagewanstat.FieldTotalAPIValue, homepagewanstat.FieldTotalLastMax:
 			values[i] = new(sql.NullInt64)
 		case homepagewanstat.FieldInterface, homepagewanstat.FieldParentInterface, homepagewanstat.FieldIPAddr, homepagewanstat.FieldGateway, homepagewanstat.FieldInternet, homepagewanstat.FieldAutoSwitch, homepagewanstat.FieldResult, homepagewanstat.FieldErrmsg, homepagewanstat.FieldComment, homepagewanstat.FieldIsp:
 			values[i] = new(sql.NullString)
-		case homepagewanstat.FieldCreatedAt, homepagewanstat.FieldUpdatedAt:
+		case homepagewanstat.FieldCreatedAt, homepagewanstat.FieldUpdatedAt, homepagewanstat.FieldTotalLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -207,6 +211,18 @@ func (_m *HomepageWanStat) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.TotalAPIValue = value.Int64
 			}
+		case homepagewanstat.FieldTotalLastMax:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field total_last_max", values[i])
+			} else if value.Valid {
+				_m.TotalLastMax = value.Int64
+			}
+		case homepagewanstat.FieldTotalLastTime:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field total_last_time", values[i])
+			} else if value.Valid {
+				_m.TotalLastTime = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -295,6 +311,12 @@ func (_m *HomepageWanStat) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("total_api_value=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TotalAPIValue))
+	builder.WriteString(", ")
+	builder.WriteString("total_last_max=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TotalLastMax))
+	builder.WriteString(", ")
+	builder.WriteString("total_last_time=")
+	builder.WriteString(_m.TotalLastTime.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

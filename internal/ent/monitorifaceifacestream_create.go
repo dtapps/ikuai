@@ -105,6 +105,34 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalUpAPIValue(v *int64) *M
 	return _c
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetTotalUpLastMax(v)
+	return _c
+}
+
+// SetNillableTotalUpLastMax sets the "total_up_last_max" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalUpLastMax(v *int64) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetTotalUpLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetTotalUpLastTime(v time.Time) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetTotalUpLastTime(v)
+	return _c
+}
+
+// SetNillableTotalUpLastTime sets the "total_up_last_time" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalUpLastTime(v *time.Time) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetTotalUpLastTime(*v)
+	}
+	return _c
+}
+
 // SetTotalDown sets the "total_down" field.
 func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDown(v int64) *MonitorIfaceIfaceStreamCreate {
 	_c.mutation.SetTotalDown(v)
@@ -129,6 +157,34 @@ func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDownAPIValue(v int64) *MonitorI
 func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalDownAPIValue(v *int64) *MonitorIfaceIfaceStreamCreate {
 	if v != nil {
 		_c.SetTotalDownAPIValue(*v)
+	}
+	return _c
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetTotalDownLastMax(v)
+	return _c
+}
+
+// SetNillableTotalDownLastMax sets the "total_down_last_max" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalDownLastMax(v *int64) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetTotalDownLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (_c *MonitorIfaceIfaceStreamCreate) SetTotalDownLastTime(v time.Time) *MonitorIfaceIfaceStreamCreate {
+	_c.mutation.SetTotalDownLastTime(v)
+	return _c
+}
+
+// SetNillableTotalDownLastTime sets the "total_down_last_time" field if the given value is not nil.
+func (_c *MonitorIfaceIfaceStreamCreate) SetNillableTotalDownLastTime(v *time.Time) *MonitorIfaceIfaceStreamCreate {
+	if v != nil {
+		_c.SetTotalDownLastTime(*v)
 	}
 	return _c
 }
@@ -195,6 +251,10 @@ func (_c *MonitorIfaceIfaceStreamCreate) defaults() {
 		v := monitorifaceifacestream.DefaultTotalUpAPIValue
 		_c.mutation.SetTotalUpAPIValue(v)
 	}
+	if _, ok := _c.mutation.TotalUpLastMax(); !ok {
+		v := monitorifaceifacestream.DefaultTotalUpLastMax
+		_c.mutation.SetTotalUpLastMax(v)
+	}
 	if _, ok := _c.mutation.TotalDown(); !ok {
 		v := monitorifaceifacestream.DefaultTotalDown
 		_c.mutation.SetTotalDown(v)
@@ -202,6 +262,10 @@ func (_c *MonitorIfaceIfaceStreamCreate) defaults() {
 	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
 		v := monitorifaceifacestream.DefaultTotalDownAPIValue
 		_c.mutation.SetTotalDownAPIValue(v)
+	}
+	if _, ok := _c.mutation.TotalDownLastMax(); !ok {
+		v := monitorifaceifacestream.DefaultTotalDownLastMax
+		_c.mutation.SetTotalDownLastMax(v)
 	}
 }
 
@@ -235,11 +299,17 @@ func (_c *MonitorIfaceIfaceStreamCreate) check() error {
 	if _, ok := _c.mutation.TotalUpAPIValue(); !ok {
 		return &ValidationError{Name: "total_up_api_value", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_up_api_value"`)}
 	}
+	if _, ok := _c.mutation.TotalUpLastMax(); !ok {
+		return &ValidationError{Name: "total_up_last_max", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_up_last_max"`)}
+	}
 	if _, ok := _c.mutation.TotalDown(); !ok {
 		return &ValidationError{Name: "total_down", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_down"`)}
 	}
 	if _, ok := _c.mutation.TotalDownAPIValue(); !ok {
 		return &ValidationError{Name: "total_down_api_value", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_down_api_value"`)}
+	}
+	if _, ok := _c.mutation.TotalDownLastMax(); !ok {
+		return &ValidationError{Name: "total_down_last_max", err: errors.New(`ent: missing required field "MonitorIfaceIfaceStream.total_down_last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := monitorifaceifacestream.IDValidator(v); err != nil {
@@ -306,6 +376,14 @@ func (_c *MonitorIfaceIfaceStreamCreate) createSpec() (*MonitorIfaceIfaceStream,
 		_spec.SetField(monitorifaceifacestream.FieldTotalUpAPIValue, field.TypeInt64, value)
 		_node.TotalUpAPIValue = value
 	}
+	if value, ok := _c.mutation.TotalUpLastMax(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpLastMax, field.TypeInt64, value)
+		_node.TotalUpLastMax = value
+	}
+	if value, ok := _c.mutation.TotalUpLastTime(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalUpLastTime, field.TypeTime, value)
+		_node.TotalUpLastTime = value
+	}
 	if value, ok := _c.mutation.TotalDown(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDown, field.TypeInt64, value)
 		_node.TotalDown = value
@@ -313,6 +391,14 @@ func (_c *MonitorIfaceIfaceStreamCreate) createSpec() (*MonitorIfaceIfaceStream,
 	if value, ok := _c.mutation.TotalDownAPIValue(); ok {
 		_spec.SetField(monitorifaceifacestream.FieldTotalDownAPIValue, field.TypeInt64, value)
 		_node.TotalDownAPIValue = value
+	}
+	if value, ok := _c.mutation.TotalDownLastMax(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownLastMax, field.TypeInt64, value)
+		_node.TotalDownLastMax = value
+	}
+	if value, ok := _c.mutation.TotalDownLastTime(); ok {
+		_spec.SetField(monitorifaceifacestream.FieldTotalDownLastTime, field.TypeTime, value)
+		_node.TotalDownLastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -437,6 +523,42 @@ func (u *MonitorIfaceIfaceStreamUpsert) AddTotalUpAPIValue(v int64) *MonitorIfac
 	return u
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldTotalUpLastMax, v)
+	return u
+}
+
+// UpdateTotalUpLastMax sets the "total_up_last_max" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalUpLastMax() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldTotalUpLastMax)
+	return u
+}
+
+// AddTotalUpLastMax adds v to the "total_up_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsert) AddTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Add(monitorifaceifacestream.FieldTotalUpLastMax, v)
+	return u
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetTotalUpLastTime(v time.Time) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldTotalUpLastTime, v)
+	return u
+}
+
+// UpdateTotalUpLastTime sets the "total_up_last_time" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalUpLastTime() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldTotalUpLastTime)
+	return u
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsert) ClearTotalUpLastTime() *MonitorIfaceIfaceStreamUpsert {
+	u.SetNull(monitorifaceifacestream.FieldTotalUpLastTime)
+	return u
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsert) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Set(monitorifaceifacestream.FieldTotalDown, v)
@@ -470,6 +592,42 @@ func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalDownAPIValue() *MonitorIfaceI
 // AddTotalDownAPIValue adds v to the "total_down_api_value" field.
 func (u *MonitorIfaceIfaceStreamUpsert) AddTotalDownAPIValue(v int64) *MonitorIfaceIfaceStreamUpsert {
 	u.Add(monitorifaceifacestream.FieldTotalDownAPIValue, v)
+	return u
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldTotalDownLastMax, v)
+	return u
+}
+
+// UpdateTotalDownLastMax sets the "total_down_last_max" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalDownLastMax() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldTotalDownLastMax)
+	return u
+}
+
+// AddTotalDownLastMax adds v to the "total_down_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsert) AddTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpsert {
+	u.Add(monitorifaceifacestream.FieldTotalDownLastMax, v)
+	return u
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsert) SetTotalDownLastTime(v time.Time) *MonitorIfaceIfaceStreamUpsert {
+	u.Set(monitorifaceifacestream.FieldTotalDownLastTime, v)
+	return u
+}
+
+// UpdateTotalDownLastTime sets the "total_down_last_time" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsert) UpdateTotalDownLastTime() *MonitorIfaceIfaceStreamUpsert {
+	u.SetExcluded(monitorifaceifacestream.FieldTotalDownLastTime)
+	return u
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsert) ClearTotalDownLastTime() *MonitorIfaceIfaceStreamUpsert {
+	u.SetNull(monitorifaceifacestream.FieldTotalDownLastTime)
 	return u
 }
 
@@ -596,6 +754,48 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalUpAPIValue() *MonitorIface
 	})
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalUpLastMax(v)
+	})
+}
+
+// AddTotalUpLastMax adds v to the "total_up_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) AddTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalUpLastMax(v)
+	})
+}
+
+// UpdateTotalUpLastMax sets the "total_up_last_max" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalUpLastMax() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalUpLastMax()
+	})
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalUpLastTime(v time.Time) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalUpLastTime(v)
+	})
+}
+
+// UpdateTotalUpLastTime sets the "total_up_last_time" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalUpLastTime() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalUpLastTime()
+	})
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) ClearTotalUpLastTime() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.ClearTotalUpLastTime()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -635,6 +835,48 @@ func (u *MonitorIfaceIfaceStreamUpsertOne) AddTotalDownAPIValue(v int64) *Monito
 func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalDownAPIValue() *MonitorIfaceIfaceStreamUpsertOne {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.UpdateTotalDownAPIValue()
+	})
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalDownLastMax(v)
+	})
+}
+
+// AddTotalDownLastMax adds v to the "total_down_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) AddTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalDownLastMax(v)
+	})
+}
+
+// UpdateTotalDownLastMax sets the "total_down_last_max" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalDownLastMax() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalDownLastMax()
+	})
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) SetTotalDownLastTime(v time.Time) *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalDownLastTime(v)
+	})
+}
+
+// UpdateTotalDownLastTime sets the "total_down_last_time" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertOne) UpdateTotalDownLastTime() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalDownLastTime()
+	})
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertOne) ClearTotalDownLastTime() *MonitorIfaceIfaceStreamUpsertOne {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.ClearTotalDownLastTime()
 	})
 }
 
@@ -927,6 +1169,48 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalUpAPIValue() *MonitorIfac
 	})
 }
 
+// SetTotalUpLastMax sets the "total_up_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalUpLastMax(v)
+	})
+}
+
+// AddTotalUpLastMax adds v to the "total_up_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) AddTotalUpLastMax(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalUpLastMax(v)
+	})
+}
+
+// UpdateTotalUpLastMax sets the "total_up_last_max" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalUpLastMax() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalUpLastMax()
+	})
+}
+
+// SetTotalUpLastTime sets the "total_up_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalUpLastTime(v time.Time) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalUpLastTime(v)
+	})
+}
+
+// UpdateTotalUpLastTime sets the "total_up_last_time" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalUpLastTime() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalUpLastTime()
+	})
+}
+
+// ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearTotalUpLastTime() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.ClearTotalUpLastTime()
+	})
+}
+
 // SetTotalDown sets the "total_down" field.
 func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalDown(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
@@ -966,6 +1250,48 @@ func (u *MonitorIfaceIfaceStreamUpsertBulk) AddTotalDownAPIValue(v int64) *Monit
 func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalDownAPIValue() *MonitorIfaceIfaceStreamUpsertBulk {
 	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
 		s.UpdateTotalDownAPIValue()
+	})
+}
+
+// SetTotalDownLastMax sets the "total_down_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalDownLastMax(v)
+	})
+}
+
+// AddTotalDownLastMax adds v to the "total_down_last_max" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) AddTotalDownLastMax(v int64) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.AddTotalDownLastMax(v)
+	})
+}
+
+// UpdateTotalDownLastMax sets the "total_down_last_max" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalDownLastMax() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalDownLastMax()
+	})
+}
+
+// SetTotalDownLastTime sets the "total_down_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) SetTotalDownLastTime(v time.Time) *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.SetTotalDownLastTime(v)
+	})
+}
+
+// UpdateTotalDownLastTime sets the "total_down_last_time" field to the value that was provided on create.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) UpdateTotalDownLastTime() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.UpdateTotalDownLastTime()
+	})
+}
+
+// ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
+func (u *MonitorIfaceIfaceStreamUpsertBulk) ClearTotalDownLastTime() *MonitorIfaceIfaceStreamUpsertBulk {
+	return u.Update(func(s *MonitorIfaceIfaceStreamUpsert) {
+		s.ClearTotalDownLastTime()
 	})
 }
 

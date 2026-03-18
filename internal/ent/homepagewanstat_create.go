@@ -231,6 +231,34 @@ func (_c *HomepageWanStatCreate) SetNillableTotalAPIValue(v *int64) *HomepageWan
 	return _c
 }
 
+// SetTotalLastMax sets the "total_last_max" field.
+func (_c *HomepageWanStatCreate) SetTotalLastMax(v int64) *HomepageWanStatCreate {
+	_c.mutation.SetTotalLastMax(v)
+	return _c
+}
+
+// SetNillableTotalLastMax sets the "total_last_max" field if the given value is not nil.
+func (_c *HomepageWanStatCreate) SetNillableTotalLastMax(v *int64) *HomepageWanStatCreate {
+	if v != nil {
+		_c.SetTotalLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (_c *HomepageWanStatCreate) SetTotalLastTime(v time.Time) *HomepageWanStatCreate {
+	_c.mutation.SetTotalLastTime(v)
+	return _c
+}
+
+// SetNillableTotalLastTime sets the "total_last_time" field if the given value is not nil.
+func (_c *HomepageWanStatCreate) SetNillableTotalLastTime(v *time.Time) *HomepageWanStatCreate {
+	if v != nil {
+		_c.SetTotalLastTime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *HomepageWanStatCreate) SetID(v uint64) *HomepageWanStatCreate {
 	_c.mutation.SetID(v)
@@ -297,6 +325,10 @@ func (_c *HomepageWanStatCreate) defaults() {
 		v := homepagewanstat.DefaultTotalAPIValue
 		_c.mutation.SetTotalAPIValue(v)
 	}
+	if _, ok := _c.mutation.TotalLastMax(); !ok {
+		v := homepagewanstat.DefaultTotalLastMax
+		_c.mutation.SetTotalLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -331,6 +363,9 @@ func (_c *HomepageWanStatCreate) check() error {
 	}
 	if _, ok := _c.mutation.TotalAPIValue(); !ok {
 		return &ValidationError{Name: "total_api_value", err: errors.New(`ent: missing required field "HomepageWanStat.total_api_value"`)}
+	}
+	if _, ok := _c.mutation.TotalLastMax(); !ok {
+		return &ValidationError{Name: "total_last_max", err: errors.New(`ent: missing required field "HomepageWanStat.total_last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := homepagewanstat.IDValidator(v); err != nil {
@@ -432,6 +467,14 @@ func (_c *HomepageWanStatCreate) createSpec() (*HomepageWanStat, *sqlgraph.Creat
 	if value, ok := _c.mutation.TotalAPIValue(); ok {
 		_spec.SetField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
 		_node.TotalAPIValue = value
+	}
+	if value, ok := _c.mutation.TotalLastMax(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalLastMax, field.TypeInt64, value)
+		_node.TotalLastMax = value
+	}
+	if value, ok := _c.mutation.TotalLastTime(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalLastTime, field.TypeTime, value)
+		_node.TotalLastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -715,6 +758,42 @@ func (u *HomepageWanStatUpsert) UpdateTotalAPIValue() *HomepageWanStatUpsert {
 // AddTotalAPIValue adds v to the "total_api_value" field.
 func (u *HomepageWanStatUpsert) AddTotalAPIValue(v int64) *HomepageWanStatUpsert {
 	u.Add(homepagewanstat.FieldTotalAPIValue, v)
+	return u
+}
+
+// SetTotalLastMax sets the "total_last_max" field.
+func (u *HomepageWanStatUpsert) SetTotalLastMax(v int64) *HomepageWanStatUpsert {
+	u.Set(homepagewanstat.FieldTotalLastMax, v)
+	return u
+}
+
+// UpdateTotalLastMax sets the "total_last_max" field to the value that was provided on create.
+func (u *HomepageWanStatUpsert) UpdateTotalLastMax() *HomepageWanStatUpsert {
+	u.SetExcluded(homepagewanstat.FieldTotalLastMax)
+	return u
+}
+
+// AddTotalLastMax adds v to the "total_last_max" field.
+func (u *HomepageWanStatUpsert) AddTotalLastMax(v int64) *HomepageWanStatUpsert {
+	u.Add(homepagewanstat.FieldTotalLastMax, v)
+	return u
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (u *HomepageWanStatUpsert) SetTotalLastTime(v time.Time) *HomepageWanStatUpsert {
+	u.Set(homepagewanstat.FieldTotalLastTime, v)
+	return u
+}
+
+// UpdateTotalLastTime sets the "total_last_time" field to the value that was provided on create.
+func (u *HomepageWanStatUpsert) UpdateTotalLastTime() *HomepageWanStatUpsert {
+	u.SetExcluded(homepagewanstat.FieldTotalLastTime)
+	return u
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (u *HomepageWanStatUpsert) ClearTotalLastTime() *HomepageWanStatUpsert {
+	u.SetNull(homepagewanstat.FieldTotalLastTime)
 	return u
 }
 
@@ -1027,6 +1106,48 @@ func (u *HomepageWanStatUpsertOne) AddTotalAPIValue(v int64) *HomepageWanStatUps
 func (u *HomepageWanStatUpsertOne) UpdateTotalAPIValue() *HomepageWanStatUpsertOne {
 	return u.Update(func(s *HomepageWanStatUpsert) {
 		s.UpdateTotalAPIValue()
+	})
+}
+
+// SetTotalLastMax sets the "total_last_max" field.
+func (u *HomepageWanStatUpsertOne) SetTotalLastMax(v int64) *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.SetTotalLastMax(v)
+	})
+}
+
+// AddTotalLastMax adds v to the "total_last_max" field.
+func (u *HomepageWanStatUpsertOne) AddTotalLastMax(v int64) *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.AddTotalLastMax(v)
+	})
+}
+
+// UpdateTotalLastMax sets the "total_last_max" field to the value that was provided on create.
+func (u *HomepageWanStatUpsertOne) UpdateTotalLastMax() *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.UpdateTotalLastMax()
+	})
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (u *HomepageWanStatUpsertOne) SetTotalLastTime(v time.Time) *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.SetTotalLastTime(v)
+	})
+}
+
+// UpdateTotalLastTime sets the "total_last_time" field to the value that was provided on create.
+func (u *HomepageWanStatUpsertOne) UpdateTotalLastTime() *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.UpdateTotalLastTime()
+	})
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (u *HomepageWanStatUpsertOne) ClearTotalLastTime() *HomepageWanStatUpsertOne {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.ClearTotalLastTime()
 	})
 }
 
@@ -1505,6 +1626,48 @@ func (u *HomepageWanStatUpsertBulk) AddTotalAPIValue(v int64) *HomepageWanStatUp
 func (u *HomepageWanStatUpsertBulk) UpdateTotalAPIValue() *HomepageWanStatUpsertBulk {
 	return u.Update(func(s *HomepageWanStatUpsert) {
 		s.UpdateTotalAPIValue()
+	})
+}
+
+// SetTotalLastMax sets the "total_last_max" field.
+func (u *HomepageWanStatUpsertBulk) SetTotalLastMax(v int64) *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.SetTotalLastMax(v)
+	})
+}
+
+// AddTotalLastMax adds v to the "total_last_max" field.
+func (u *HomepageWanStatUpsertBulk) AddTotalLastMax(v int64) *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.AddTotalLastMax(v)
+	})
+}
+
+// UpdateTotalLastMax sets the "total_last_max" field to the value that was provided on create.
+func (u *HomepageWanStatUpsertBulk) UpdateTotalLastMax() *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.UpdateTotalLastMax()
+	})
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (u *HomepageWanStatUpsertBulk) SetTotalLastTime(v time.Time) *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.SetTotalLastTime(v)
+	})
+}
+
+// UpdateTotalLastTime sets the "total_last_time" field to the value that was provided on create.
+func (u *HomepageWanStatUpsertBulk) UpdateTotalLastTime() *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.UpdateTotalLastTime()
+	})
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (u *HomepageWanStatUpsertBulk) ClearTotalLastTime() *HomepageWanStatUpsertBulk {
+	return u.Update(func(s *HomepageWanStatUpsert) {
+		s.ClearTotalLastTime()
 	})
 }
 

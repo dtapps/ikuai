@@ -91,6 +91,34 @@ func (_c *Ipv6StreamCreate) SetNillableTotalUploadAPIValue(v *int64) *Ipv6Stream
 	return _c
 }
 
+// SetTotalUploadLastMax sets the "total_upload_last_max" field.
+func (_c *Ipv6StreamCreate) SetTotalUploadLastMax(v int64) *Ipv6StreamCreate {
+	_c.mutation.SetTotalUploadLastMax(v)
+	return _c
+}
+
+// SetNillableTotalUploadLastMax sets the "total_upload_last_max" field if the given value is not nil.
+func (_c *Ipv6StreamCreate) SetNillableTotalUploadLastMax(v *int64) *Ipv6StreamCreate {
+	if v != nil {
+		_c.SetTotalUploadLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalUploadLastTime sets the "total_upload_last_time" field.
+func (_c *Ipv6StreamCreate) SetTotalUploadLastTime(v time.Time) *Ipv6StreamCreate {
+	_c.mutation.SetTotalUploadLastTime(v)
+	return _c
+}
+
+// SetNillableTotalUploadLastTime sets the "total_upload_last_time" field if the given value is not nil.
+func (_c *Ipv6StreamCreate) SetNillableTotalUploadLastTime(v *time.Time) *Ipv6StreamCreate {
+	if v != nil {
+		_c.SetTotalUploadLastTime(*v)
+	}
+	return _c
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (_c *Ipv6StreamCreate) SetTotalDownload(v int64) *Ipv6StreamCreate {
 	_c.mutation.SetTotalDownload(v)
@@ -115,6 +143,34 @@ func (_c *Ipv6StreamCreate) SetTotalDownloadAPIValue(v int64) *Ipv6StreamCreate 
 func (_c *Ipv6StreamCreate) SetNillableTotalDownloadAPIValue(v *int64) *Ipv6StreamCreate {
 	if v != nil {
 		_c.SetTotalDownloadAPIValue(*v)
+	}
+	return _c
+}
+
+// SetTotalDownloadLastMax sets the "total_download_last_max" field.
+func (_c *Ipv6StreamCreate) SetTotalDownloadLastMax(v int64) *Ipv6StreamCreate {
+	_c.mutation.SetTotalDownloadLastMax(v)
+	return _c
+}
+
+// SetNillableTotalDownloadLastMax sets the "total_download_last_max" field if the given value is not nil.
+func (_c *Ipv6StreamCreate) SetNillableTotalDownloadLastMax(v *int64) *Ipv6StreamCreate {
+	if v != nil {
+		_c.SetTotalDownloadLastMax(*v)
+	}
+	return _c
+}
+
+// SetTotalDownloadLastTime sets the "total_download_last_time" field.
+func (_c *Ipv6StreamCreate) SetTotalDownloadLastTime(v time.Time) *Ipv6StreamCreate {
+	_c.mutation.SetTotalDownloadLastTime(v)
+	return _c
+}
+
+// SetNillableTotalDownloadLastTime sets the "total_download_last_time" field if the given value is not nil.
+func (_c *Ipv6StreamCreate) SetNillableTotalDownloadLastTime(v *time.Time) *Ipv6StreamCreate {
+	if v != nil {
+		_c.SetTotalDownloadLastTime(*v)
 	}
 	return _c
 }
@@ -181,6 +237,10 @@ func (_c *Ipv6StreamCreate) defaults() {
 		v := ipv6stream.DefaultTotalUploadAPIValue
 		_c.mutation.SetTotalUploadAPIValue(v)
 	}
+	if _, ok := _c.mutation.TotalUploadLastMax(); !ok {
+		v := ipv6stream.DefaultTotalUploadLastMax
+		_c.mutation.SetTotalUploadLastMax(v)
+	}
 	if _, ok := _c.mutation.TotalDownload(); !ok {
 		v := ipv6stream.DefaultTotalDownload
 		_c.mutation.SetTotalDownload(v)
@@ -188,6 +248,10 @@ func (_c *Ipv6StreamCreate) defaults() {
 	if _, ok := _c.mutation.TotalDownloadAPIValue(); !ok {
 		v := ipv6stream.DefaultTotalDownloadAPIValue
 		_c.mutation.SetTotalDownloadAPIValue(v)
+	}
+	if _, ok := _c.mutation.TotalDownloadLastMax(); !ok {
+		v := ipv6stream.DefaultTotalDownloadLastMax
+		_c.mutation.SetTotalDownloadLastMax(v)
 	}
 }
 
@@ -221,11 +285,17 @@ func (_c *Ipv6StreamCreate) check() error {
 	if _, ok := _c.mutation.TotalUploadAPIValue(); !ok {
 		return &ValidationError{Name: "total_upload_api_value", err: errors.New(`ent: missing required field "Ipv6Stream.total_upload_api_value"`)}
 	}
+	if _, ok := _c.mutation.TotalUploadLastMax(); !ok {
+		return &ValidationError{Name: "total_upload_last_max", err: errors.New(`ent: missing required field "Ipv6Stream.total_upload_last_max"`)}
+	}
 	if _, ok := _c.mutation.TotalDownload(); !ok {
 		return &ValidationError{Name: "total_download", err: errors.New(`ent: missing required field "Ipv6Stream.total_download"`)}
 	}
 	if _, ok := _c.mutation.TotalDownloadAPIValue(); !ok {
 		return &ValidationError{Name: "total_download_api_value", err: errors.New(`ent: missing required field "Ipv6Stream.total_download_api_value"`)}
+	}
+	if _, ok := _c.mutation.TotalDownloadLastMax(); !ok {
+		return &ValidationError{Name: "total_download_last_max", err: errors.New(`ent: missing required field "Ipv6Stream.total_download_last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := ipv6stream.IDValidator(v); err != nil {
@@ -288,6 +358,14 @@ func (_c *Ipv6StreamCreate) createSpec() (*Ipv6Stream, *sqlgraph.CreateSpec) {
 		_spec.SetField(ipv6stream.FieldTotalUploadAPIValue, field.TypeInt64, value)
 		_node.TotalUploadAPIValue = value
 	}
+	if value, ok := _c.mutation.TotalUploadLastMax(); ok {
+		_spec.SetField(ipv6stream.FieldTotalUploadLastMax, field.TypeInt64, value)
+		_node.TotalUploadLastMax = value
+	}
+	if value, ok := _c.mutation.TotalUploadLastTime(); ok {
+		_spec.SetField(ipv6stream.FieldTotalUploadLastTime, field.TypeTime, value)
+		_node.TotalUploadLastTime = value
+	}
 	if value, ok := _c.mutation.TotalDownload(); ok {
 		_spec.SetField(ipv6stream.FieldTotalDownload, field.TypeInt64, value)
 		_node.TotalDownload = value
@@ -295,6 +373,14 @@ func (_c *Ipv6StreamCreate) createSpec() (*Ipv6Stream, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.TotalDownloadAPIValue(); ok {
 		_spec.SetField(ipv6stream.FieldTotalDownloadAPIValue, field.TypeInt64, value)
 		_node.TotalDownloadAPIValue = value
+	}
+	if value, ok := _c.mutation.TotalDownloadLastMax(); ok {
+		_spec.SetField(ipv6stream.FieldTotalDownloadLastMax, field.TypeInt64, value)
+		_node.TotalDownloadLastMax = value
+	}
+	if value, ok := _c.mutation.TotalDownloadLastTime(); ok {
+		_spec.SetField(ipv6stream.FieldTotalDownloadLastTime, field.TypeTime, value)
+		_node.TotalDownloadLastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -401,6 +487,42 @@ func (u *Ipv6StreamUpsert) AddTotalUploadAPIValue(v int64) *Ipv6StreamUpsert {
 	return u
 }
 
+// SetTotalUploadLastMax sets the "total_upload_last_max" field.
+func (u *Ipv6StreamUpsert) SetTotalUploadLastMax(v int64) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldTotalUploadLastMax, v)
+	return u
+}
+
+// UpdateTotalUploadLastMax sets the "total_upload_last_max" field to the value that was provided on create.
+func (u *Ipv6StreamUpsert) UpdateTotalUploadLastMax() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldTotalUploadLastMax)
+	return u
+}
+
+// AddTotalUploadLastMax adds v to the "total_upload_last_max" field.
+func (u *Ipv6StreamUpsert) AddTotalUploadLastMax(v int64) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldTotalUploadLastMax, v)
+	return u
+}
+
+// SetTotalUploadLastTime sets the "total_upload_last_time" field.
+func (u *Ipv6StreamUpsert) SetTotalUploadLastTime(v time.Time) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldTotalUploadLastTime, v)
+	return u
+}
+
+// UpdateTotalUploadLastTime sets the "total_upload_last_time" field to the value that was provided on create.
+func (u *Ipv6StreamUpsert) UpdateTotalUploadLastTime() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldTotalUploadLastTime)
+	return u
+}
+
+// ClearTotalUploadLastTime clears the value of the "total_upload_last_time" field.
+func (u *Ipv6StreamUpsert) ClearTotalUploadLastTime() *Ipv6StreamUpsert {
+	u.SetNull(ipv6stream.FieldTotalUploadLastTime)
+	return u
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (u *Ipv6StreamUpsert) SetTotalDownload(v int64) *Ipv6StreamUpsert {
 	u.Set(ipv6stream.FieldTotalDownload, v)
@@ -434,6 +556,42 @@ func (u *Ipv6StreamUpsert) UpdateTotalDownloadAPIValue() *Ipv6StreamUpsert {
 // AddTotalDownloadAPIValue adds v to the "total_download_api_value" field.
 func (u *Ipv6StreamUpsert) AddTotalDownloadAPIValue(v int64) *Ipv6StreamUpsert {
 	u.Add(ipv6stream.FieldTotalDownloadAPIValue, v)
+	return u
+}
+
+// SetTotalDownloadLastMax sets the "total_download_last_max" field.
+func (u *Ipv6StreamUpsert) SetTotalDownloadLastMax(v int64) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldTotalDownloadLastMax, v)
+	return u
+}
+
+// UpdateTotalDownloadLastMax sets the "total_download_last_max" field to the value that was provided on create.
+func (u *Ipv6StreamUpsert) UpdateTotalDownloadLastMax() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldTotalDownloadLastMax)
+	return u
+}
+
+// AddTotalDownloadLastMax adds v to the "total_download_last_max" field.
+func (u *Ipv6StreamUpsert) AddTotalDownloadLastMax(v int64) *Ipv6StreamUpsert {
+	u.Add(ipv6stream.FieldTotalDownloadLastMax, v)
+	return u
+}
+
+// SetTotalDownloadLastTime sets the "total_download_last_time" field.
+func (u *Ipv6StreamUpsert) SetTotalDownloadLastTime(v time.Time) *Ipv6StreamUpsert {
+	u.Set(ipv6stream.FieldTotalDownloadLastTime, v)
+	return u
+}
+
+// UpdateTotalDownloadLastTime sets the "total_download_last_time" field to the value that was provided on create.
+func (u *Ipv6StreamUpsert) UpdateTotalDownloadLastTime() *Ipv6StreamUpsert {
+	u.SetExcluded(ipv6stream.FieldTotalDownloadLastTime)
+	return u
+}
+
+// ClearTotalDownloadLastTime clears the value of the "total_download_last_time" field.
+func (u *Ipv6StreamUpsert) ClearTotalDownloadLastTime() *Ipv6StreamUpsert {
+	u.SetNull(ipv6stream.FieldTotalDownloadLastTime)
 	return u
 }
 
@@ -539,6 +697,48 @@ func (u *Ipv6StreamUpsertOne) UpdateTotalUploadAPIValue() *Ipv6StreamUpsertOne {
 	})
 }
 
+// SetTotalUploadLastMax sets the "total_upload_last_max" field.
+func (u *Ipv6StreamUpsertOne) SetTotalUploadLastMax(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalUploadLastMax(v)
+	})
+}
+
+// AddTotalUploadLastMax adds v to the "total_upload_last_max" field.
+func (u *Ipv6StreamUpsertOne) AddTotalUploadLastMax(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddTotalUploadLastMax(v)
+	})
+}
+
+// UpdateTotalUploadLastMax sets the "total_upload_last_max" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertOne) UpdateTotalUploadLastMax() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalUploadLastMax()
+	})
+}
+
+// SetTotalUploadLastTime sets the "total_upload_last_time" field.
+func (u *Ipv6StreamUpsertOne) SetTotalUploadLastTime(v time.Time) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalUploadLastTime(v)
+	})
+}
+
+// UpdateTotalUploadLastTime sets the "total_upload_last_time" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertOne) UpdateTotalUploadLastTime() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalUploadLastTime()
+	})
+}
+
+// ClearTotalUploadLastTime clears the value of the "total_upload_last_time" field.
+func (u *Ipv6StreamUpsertOne) ClearTotalUploadLastTime() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.ClearTotalUploadLastTime()
+	})
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (u *Ipv6StreamUpsertOne) SetTotalDownload(v int64) *Ipv6StreamUpsertOne {
 	return u.Update(func(s *Ipv6StreamUpsert) {
@@ -578,6 +778,48 @@ func (u *Ipv6StreamUpsertOne) AddTotalDownloadAPIValue(v int64) *Ipv6StreamUpser
 func (u *Ipv6StreamUpsertOne) UpdateTotalDownloadAPIValue() *Ipv6StreamUpsertOne {
 	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateTotalDownloadAPIValue()
+	})
+}
+
+// SetTotalDownloadLastMax sets the "total_download_last_max" field.
+func (u *Ipv6StreamUpsertOne) SetTotalDownloadLastMax(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalDownloadLastMax(v)
+	})
+}
+
+// AddTotalDownloadLastMax adds v to the "total_download_last_max" field.
+func (u *Ipv6StreamUpsertOne) AddTotalDownloadLastMax(v int64) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddTotalDownloadLastMax(v)
+	})
+}
+
+// UpdateTotalDownloadLastMax sets the "total_download_last_max" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertOne) UpdateTotalDownloadLastMax() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalDownloadLastMax()
+	})
+}
+
+// SetTotalDownloadLastTime sets the "total_download_last_time" field.
+func (u *Ipv6StreamUpsertOne) SetTotalDownloadLastTime(v time.Time) *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalDownloadLastTime(v)
+	})
+}
+
+// UpdateTotalDownloadLastTime sets the "total_download_last_time" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertOne) UpdateTotalDownloadLastTime() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalDownloadLastTime()
+	})
+}
+
+// ClearTotalDownloadLastTime clears the value of the "total_download_last_time" field.
+func (u *Ipv6StreamUpsertOne) ClearTotalDownloadLastTime() *Ipv6StreamUpsertOne {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.ClearTotalDownloadLastTime()
 	})
 }
 
@@ -849,6 +1091,48 @@ func (u *Ipv6StreamUpsertBulk) UpdateTotalUploadAPIValue() *Ipv6StreamUpsertBulk
 	})
 }
 
+// SetTotalUploadLastMax sets the "total_upload_last_max" field.
+func (u *Ipv6StreamUpsertBulk) SetTotalUploadLastMax(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalUploadLastMax(v)
+	})
+}
+
+// AddTotalUploadLastMax adds v to the "total_upload_last_max" field.
+func (u *Ipv6StreamUpsertBulk) AddTotalUploadLastMax(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddTotalUploadLastMax(v)
+	})
+}
+
+// UpdateTotalUploadLastMax sets the "total_upload_last_max" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertBulk) UpdateTotalUploadLastMax() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalUploadLastMax()
+	})
+}
+
+// SetTotalUploadLastTime sets the "total_upload_last_time" field.
+func (u *Ipv6StreamUpsertBulk) SetTotalUploadLastTime(v time.Time) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalUploadLastTime(v)
+	})
+}
+
+// UpdateTotalUploadLastTime sets the "total_upload_last_time" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertBulk) UpdateTotalUploadLastTime() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalUploadLastTime()
+	})
+}
+
+// ClearTotalUploadLastTime clears the value of the "total_upload_last_time" field.
+func (u *Ipv6StreamUpsertBulk) ClearTotalUploadLastTime() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.ClearTotalUploadLastTime()
+	})
+}
+
 // SetTotalDownload sets the "total_download" field.
 func (u *Ipv6StreamUpsertBulk) SetTotalDownload(v int64) *Ipv6StreamUpsertBulk {
 	return u.Update(func(s *Ipv6StreamUpsert) {
@@ -888,6 +1172,48 @@ func (u *Ipv6StreamUpsertBulk) AddTotalDownloadAPIValue(v int64) *Ipv6StreamUpse
 func (u *Ipv6StreamUpsertBulk) UpdateTotalDownloadAPIValue() *Ipv6StreamUpsertBulk {
 	return u.Update(func(s *Ipv6StreamUpsert) {
 		s.UpdateTotalDownloadAPIValue()
+	})
+}
+
+// SetTotalDownloadLastMax sets the "total_download_last_max" field.
+func (u *Ipv6StreamUpsertBulk) SetTotalDownloadLastMax(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalDownloadLastMax(v)
+	})
+}
+
+// AddTotalDownloadLastMax adds v to the "total_download_last_max" field.
+func (u *Ipv6StreamUpsertBulk) AddTotalDownloadLastMax(v int64) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.AddTotalDownloadLastMax(v)
+	})
+}
+
+// UpdateTotalDownloadLastMax sets the "total_download_last_max" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertBulk) UpdateTotalDownloadLastMax() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalDownloadLastMax()
+	})
+}
+
+// SetTotalDownloadLastTime sets the "total_download_last_time" field.
+func (u *Ipv6StreamUpsertBulk) SetTotalDownloadLastTime(v time.Time) *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.SetTotalDownloadLastTime(v)
+	})
+}
+
+// UpdateTotalDownloadLastTime sets the "total_download_last_time" field to the value that was provided on create.
+func (u *Ipv6StreamUpsertBulk) UpdateTotalDownloadLastTime() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.UpdateTotalDownloadLastTime()
+	})
+}
+
+// ClearTotalDownloadLastTime clears the value of the "total_download_last_time" field.
+func (u *Ipv6StreamUpsertBulk) ClearTotalDownloadLastTime() *Ipv6StreamUpsertBulk {
+	return u.Update(func(s *Ipv6StreamUpsert) {
+		s.ClearTotalDownloadLastTime()
 	})
 }
 

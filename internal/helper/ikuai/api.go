@@ -331,17 +331,19 @@ func (c *IKuaiClient) GetTerminalMonitoringIPv6(ctx context.Context) (*TerminalM
 	return result, nil
 }
 
+type IPv6LineMonitoringItem struct {
+	ID            int64  `json:"id"`
+	TotalDownload string `json:"total_download"`
+	Interface     string `json:"interface"`
+	Conn          int64  `json:"conn"`
+	Upload        int64  `json:"upload"`
+	Download      int64  `json:"download"`
+	TotalUpload   string `json:"total_upload"`
+}
+
 type IPv6LineMonitoring struct {
-	Total int `json:"total"`
-	Data  []struct {
-		ID            int64  `json:"id"`
-		TotalDownload string `json:"total_download"`
-		Interface     string `json:"interface"`
-		Conn          int64  `json:"conn"`
-		Upload        int64  `json:"upload"`
-		Download      int64  `json:"download"`
-		TotalUpload   string `json:"total_upload"`
-	} `json:"data"`
+	Total int                      `json:"total"`
+	Data  []IPv6LineMonitoringItem `json:"data"`
 }
 
 // 线路监控 IPv6线路详情
@@ -386,21 +388,23 @@ func (c *IKuaiClient) GetLineStatusCheck(ctx context.Context) (result *APIRespon
 	return resp, nil
 }
 
+type LineMonitoringItem struct {
+	Interface   string `json:"interface"`
+	Comment     string `json:"comment"`
+	IpAddr      string `json:"ip_addr"`
+	ConnectNum  string `json:"connect_num"`
+	Upload      int64  `json:"upload"`
+	Download    int64  `json:"download"`
+	TotalUp     int64  `json:"total_up"`
+	TotalDown   int64  `json:"total_down"`
+	Updropped   int64  `json:"updropped"`
+	Downdropped int64  `json:"downdropped"`
+	Uppacked    int64  `json:"uppacked"`
+	Downpacked  int64  `json:"downpacked"`
+}
+
 type LineMonitoring struct {
-	IfaceStream []struct {
-		Interface   string `json:"interface"`
-		Comment     string `json:"comment"`
-		IpAddr      string `json:"ip_addr"`
-		ConnectNum  string `json:"connect_num"`
-		Upload      int64  `json:"upload"`
-		Download    int64  `json:"download"`
-		TotalUp     int64  `json:"total_up"`
-		TotalDown   int64  `json:"total_down"`
-		Updropped   int64  `json:"updropped"`
-		Downdropped int64  `json:"downdropped"`
-		Uppacked    int64  `json:"uppacked"`
-		Downpacked  int64  `json:"downpacked"`
-	} `json:"iface_stream"`
+	IfaceStream []LineMonitoringItem `json:"iface_stream"`
 }
 
 // 线路监控 线路监控

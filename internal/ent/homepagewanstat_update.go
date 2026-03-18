@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/predicate"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -271,6 +272,47 @@ func (_u *HomepageWanStatUpdate) AddTotalAPIValue(v int64) *HomepageWanStatUpdat
 	return _u
 }
 
+// SetTotalLastMax sets the "total_last_max" field.
+func (_u *HomepageWanStatUpdate) SetTotalLastMax(v int64) *HomepageWanStatUpdate {
+	_u.mutation.ResetTotalLastMax()
+	_u.mutation.SetTotalLastMax(v)
+	return _u
+}
+
+// SetNillableTotalLastMax sets the "total_last_max" field if the given value is not nil.
+func (_u *HomepageWanStatUpdate) SetNillableTotalLastMax(v *int64) *HomepageWanStatUpdate {
+	if v != nil {
+		_u.SetTotalLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalLastMax adds value to the "total_last_max" field.
+func (_u *HomepageWanStatUpdate) AddTotalLastMax(v int64) *HomepageWanStatUpdate {
+	_u.mutation.AddTotalLastMax(v)
+	return _u
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (_u *HomepageWanStatUpdate) SetTotalLastTime(v time.Time) *HomepageWanStatUpdate {
+	_u.mutation.SetTotalLastTime(v)
+	return _u
+}
+
+// SetNillableTotalLastTime sets the "total_last_time" field if the given value is not nil.
+func (_u *HomepageWanStatUpdate) SetNillableTotalLastTime(v *time.Time) *HomepageWanStatUpdate {
+	if v != nil {
+		_u.SetTotalLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (_u *HomepageWanStatUpdate) ClearTotalLastTime() *HomepageWanStatUpdate {
+	_u.mutation.ClearTotalLastTime()
+	return _u
+}
+
 // Mutation returns the HomepageWanStatMutation object of the builder.
 func (_u *HomepageWanStatUpdate) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
@@ -412,6 +454,18 @@ func (_u *HomepageWanStatUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if value, ok := _u.mutation.AddedTotalAPIValue(); ok {
 		_spec.AddField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastMax(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalLastMax(); ok {
+		_spec.AddField(homepagewanstat.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastTime(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalLastTimeCleared() {
+		_spec.ClearField(homepagewanstat.FieldTotalLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -678,6 +732,47 @@ func (_u *HomepageWanStatUpdateOne) AddTotalAPIValue(v int64) *HomepageWanStatUp
 	return _u
 }
 
+// SetTotalLastMax sets the "total_last_max" field.
+func (_u *HomepageWanStatUpdateOne) SetTotalLastMax(v int64) *HomepageWanStatUpdateOne {
+	_u.mutation.ResetTotalLastMax()
+	_u.mutation.SetTotalLastMax(v)
+	return _u
+}
+
+// SetNillableTotalLastMax sets the "total_last_max" field if the given value is not nil.
+func (_u *HomepageWanStatUpdateOne) SetNillableTotalLastMax(v *int64) *HomepageWanStatUpdateOne {
+	if v != nil {
+		_u.SetTotalLastMax(*v)
+	}
+	return _u
+}
+
+// AddTotalLastMax adds value to the "total_last_max" field.
+func (_u *HomepageWanStatUpdateOne) AddTotalLastMax(v int64) *HomepageWanStatUpdateOne {
+	_u.mutation.AddTotalLastMax(v)
+	return _u
+}
+
+// SetTotalLastTime sets the "total_last_time" field.
+func (_u *HomepageWanStatUpdateOne) SetTotalLastTime(v time.Time) *HomepageWanStatUpdateOne {
+	_u.mutation.SetTotalLastTime(v)
+	return _u
+}
+
+// SetNillableTotalLastTime sets the "total_last_time" field if the given value is not nil.
+func (_u *HomepageWanStatUpdateOne) SetNillableTotalLastTime(v *time.Time) *HomepageWanStatUpdateOne {
+	if v != nil {
+		_u.SetTotalLastTime(*v)
+	}
+	return _u
+}
+
+// ClearTotalLastTime clears the value of the "total_last_time" field.
+func (_u *HomepageWanStatUpdateOne) ClearTotalLastTime() *HomepageWanStatUpdateOne {
+	_u.mutation.ClearTotalLastTime()
+	return _u
+}
+
 // Mutation returns the HomepageWanStatMutation object of the builder.
 func (_u *HomepageWanStatUpdateOne) Mutation() *HomepageWanStatMutation {
 	return _u.mutation
@@ -849,6 +944,18 @@ func (_u *HomepageWanStatUpdateOne) sqlSave(ctx context.Context) (_node *Homepag
 	}
 	if value, ok := _u.mutation.AddedTotalAPIValue(); ok {
 		_spec.AddField(homepagewanstat.FieldTotalAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastMax(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedTotalLastMax(); ok {
+		_spec.AddField(homepagewanstat.FieldTotalLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.TotalLastTime(); ok {
+		_spec.SetField(homepagewanstat.FieldTotalLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.TotalLastTimeCleared() {
+		_spec.ClearField(homepagewanstat.FieldTotalLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &HomepageWanStat{config: _u.config}
