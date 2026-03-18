@@ -145,15 +145,18 @@ func (c *IKuaiClient) GetTerminalOnlineRecord(ctx context.Context) (result *APIR
 	return resp, nil
 }
 
+type LoadMonitoringItemConnNum struct {
+	ConnNum   any   `json:"conn_num"`
+	Timestamp int64 `json:"timestamp"`
+}
+type LoadMonitoringItemOnTerminal struct {
+	OnTerminal any   `json:"on_terminal"`
+	Timestamp  int64 `json:"timestamp"`
+}
+
 type LoadMonitoring struct {
-	ConnNum []struct {
-		ConnNum   any   `json:"conn_num"`
-		Timestamp int64 `json:"timestamp"`
-	} `json:"conn_num"`
-	OnTerminal []struct {
-		OnTerminal any   `json:"on_terminal"`
-		Timestamp  int64 `json:"timestamp"`
-	} `json:"on_terminal"`
+	ConnNum    []LoadMonitoringItemConnNum    `json:"conn_num"`
+	OnTerminal []LoadMonitoringItemOnTerminal `json:"on_terminal"`
 }
 
 // 监控中心 负载监控
