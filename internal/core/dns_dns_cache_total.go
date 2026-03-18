@@ -98,9 +98,8 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ikuai.DNSCacheItem) error {
 
 	// 日期
-	day := cast.ToString(item.Date)
-
-	if day != "" || day != "0" {
+	date := cast.ToString(item.Date)
+	if date != "" || date != "0" {
 		return nil
 	}
 

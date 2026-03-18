@@ -956,17 +956,15 @@ func RecordIkuaiDNSCache(ctx context.Context, account *ent.Account, ikuaiClient 
 				slog.Any("err", err),
 			)
 		}
-		err = SyncDnsDnsCacheTotalItem(ctx, account, item)
+		err = IncreasedDnsDnsCacheItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 DNS缓存 总状态 失败",
+			slog.ErrorContext(ctx, "计算增长 DNS缓存 失败",
 				slog.Any("err", err),
 			)
 		}
-	}
-	for _, item := range dNSCache.Data {
-		err := IncreasedDnsDnsCacheItem(ctx, account, item)
+		err = SyncDnsDnsCacheTotalItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "计算增长 DNS缓存 失败",
+			slog.ErrorContext(ctx, "同步 DNS缓存 总状态 失败",
 				slog.Any("err", err),
 			)
 		}
