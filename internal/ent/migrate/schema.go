@@ -598,8 +598,8 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "MonitorSystemConnNum", "MonitorSystemOnTerminal"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "QueryCount", "ConnNum", "OnTerminal"}},
+		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "MonitorSystemConnNum", "MonitorSystemOnTerminal", "DnsDnsCache", "DnsDnsCacheTotal"}},
+		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "QueryCount", "ConnNum", "OnTerminal", "Hit", "Miss", "Request"}},
 		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
 		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
 	}

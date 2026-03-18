@@ -34,16 +34,18 @@ func (c *IKuaiClient) ActionCall(ctx context.Context, action string, funcName st
 	return result, nil
 }
 
+type DNSCacheItem struct {
+	Date     any   `json:"date"`
+	Hit      int64 `json:"hit"`
+	ID       int64 `json:"id"`
+	Miss     int64 `json:"miss"`
+	Request  int64 `json:"request"`
+	SaveTime int64 `json:"save_time"`
+}
+
 type DNSCache struct {
-	Data []struct {
-		Date     any   `json:"date"`
-		Hit      int64 `json:"hit"`
-		ID       int64 `json:"id"`
-		Miss     int64 `json:"miss"`
-		Request  int64 `json:"request"`
-		SaveTime int64 `json:"save_time"`
-	} `json:"data"`
-	Total int64 `json:"total"`
+	Data  []DNSCacheItem `json:"data"`
+	Total int64          `json:"total"`
 }
 
 // DNS缓存状态

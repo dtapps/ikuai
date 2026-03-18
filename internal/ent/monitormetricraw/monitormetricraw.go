@@ -89,6 +89,8 @@ const (
 	MetricTypeSmartDnsDomainTop       MetricType = "SmartDnsDomainTop"
 	MetricTypeMonitorSystemConnNum    MetricType = "MonitorSystemConnNum"
 	MetricTypeMonitorSystemOnTerminal MetricType = "MonitorSystemOnTerminal"
+	MetricTypeDnsDnsCache             MetricType = "DnsDnsCache"
+	MetricTypeDnsDnsCacheTotal        MetricType = "DnsDnsCacheTotal"
 )
 
 func (mt MetricType) String() string {
@@ -98,7 +100,7 @@ func (mt MetricType) String() string {
 // MetricTypeValidator is a validator for the "metric_type" field enum values. It is called by the builders before save.
 func MetricTypeValidator(mt MetricType) error {
 	switch mt {
-	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeMonitorSystemConnNum, MetricTypeMonitorSystemOnTerminal:
+	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeMonitorSystemConnNum, MetricTypeMonitorSystemOnTerminal, MetricTypeDnsDnsCache, MetricTypeDnsDnsCacheTotal:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for metric_type field: %q", mt)
@@ -114,6 +116,9 @@ const (
 	SubTypeQueryCount SubType = "QueryCount"
 	SubTypeConnNum    SubType = "ConnNum"
 	SubTypeOnTerminal SubType = "OnTerminal"
+	SubTypeHit        SubType = "Hit"
+	SubTypeMiss       SubType = "Miss"
+	SubTypeRequest    SubType = "Request"
 )
 
 func (st SubType) String() string {
@@ -123,7 +128,7 @@ func (st SubType) String() string {
 // SubTypeValidator is a validator for the "sub_type" field enum values. It is called by the builders before save.
 func SubTypeValidator(st SubType) error {
 	switch st {
-	case SubTypeCount, SubTypeQueryCount, SubTypeConnNum, SubTypeOnTerminal:
+	case SubTypeCount, SubTypeQueryCount, SubTypeConnNum, SubTypeOnTerminal, SubTypeHit, SubTypeMiss, SubTypeRequest:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for sub_type field: %q", st)

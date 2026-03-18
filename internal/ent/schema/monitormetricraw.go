@@ -66,6 +66,8 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"MonitorSystemConnNum",
 				"MonitorSystemOnTerminal",
 				// "MonitorSystemRateStat",
+				"DnsDnsCache",
+				"DnsDnsCacheTotal",
 			).
 			Immutable().
 			Comment("业务逻辑表名").
@@ -77,6 +79,9 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"QueryCount",
 				"ConnNum",
 				"OnTerminal",
+				"Hit",
+				"Miss",
+				"Request",
 			).
 			Immutable().
 			Comment("具体的列名").
