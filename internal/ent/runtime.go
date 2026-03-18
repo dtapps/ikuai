@@ -595,16 +595,20 @@ func init() {
 	monitorlanip.IDValidator = monitorlanipDescID.Validators[0].(func(uint64) error)
 	monitormetricrawFields := schema.MonitorMetricRaw{}.Fields()
 	_ = monitormetricrawFields
+	// monitormetricrawDescAccountID is the schema descriptor for account_id field.
+	monitormetricrawDescAccountID := monitormetricrawFields[1].Descriptor()
+	// monitormetricraw.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitormetricraw.AccountIDValidator = monitormetricrawDescAccountID.Validators[0].(func(uint64) error)
 	// monitormetricrawDescTime is the schema descriptor for time field.
-	monitormetricrawDescTime := monitormetricrawFields[1].Descriptor()
+	monitormetricrawDescTime := monitormetricrawFields[2].Descriptor()
 	// monitormetricraw.DefaultTime holds the default value on creation for the time field.
 	monitormetricraw.DefaultTime = monitormetricrawDescTime.Default.(func() time.Time)
 	// monitormetricrawDescIdentifier is the schema descriptor for identifier field.
-	monitormetricrawDescIdentifier := monitormetricrawFields[4].Descriptor()
+	monitormetricrawDescIdentifier := monitormetricrawFields[5].Descriptor()
 	// monitormetricraw.IdentifierValidator is a validator for the "identifier" field. It is called by the builders before save.
 	monitormetricraw.IdentifierValidator = monitormetricrawDescIdentifier.Validators[0].(func(string) error)
 	// monitormetricrawDescValue is the schema descriptor for value field.
-	monitormetricrawDescValue := monitormetricrawFields[5].Descriptor()
+	monitormetricrawDescValue := monitormetricrawFields[6].Descriptor()
 	// monitormetricraw.DefaultValue holds the default value on creation for the value field.
 	monitormetricraw.DefaultValue = monitormetricrawDescValue.Default.(int64)
 	// monitormetricrawDescID is the schema descriptor for id field.

@@ -264,12 +264,12 @@ func (_q *MonitorMetricRawQuery) Clone() *MonitorMetricRawQuery {
 // Example:
 //
 //	var v []struct {
-//		Time time.Time `json:"time,omitempty"`
+//		AccountID uint64 `json:"account_id,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.MonitorMetricRaw.Query().
-//		GroupBy(monitormetricraw.FieldTime).
+//		GroupBy(monitormetricraw.FieldAccountID).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *MonitorMetricRawQuery) GroupBy(field string, fields ...string) *MonitorMetricRawGroupBy {
@@ -287,11 +287,11 @@ func (_q *MonitorMetricRawQuery) GroupBy(field string, fields ...string) *Monito
 // Example:
 //
 //	var v []struct {
-//		Time time.Time `json:"time,omitempty"`
+//		AccountID uint64 `json:"account_id,omitempty"`
 //	}
 //
 //	client.MonitorMetricRaw.Query().
-//		Select(monitormetricraw.FieldTime).
+//		Select(monitormetricraw.FieldAccountID).
 //		Scan(ctx, &v)
 func (_q *MonitorMetricRawQuery) Select(fields ...string) *MonitorMetricRawSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

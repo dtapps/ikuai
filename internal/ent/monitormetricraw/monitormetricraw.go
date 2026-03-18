@@ -14,6 +14,8 @@ const (
 	Label = "monitor_metric_raw"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldAccountID holds the string denoting the account_id field in the database.
+	FieldAccountID = "account_id"
 	// FieldTime holds the string denoting the time field in the database.
 	FieldTime = "time"
 	// FieldMetricType holds the string denoting the metric_type field in the database.
@@ -31,6 +33,7 @@ const (
 // Columns holds all SQL columns for monitormetricraw fields.
 var Columns = []string{
 	FieldID,
+	FieldAccountID,
 	FieldTime,
 	FieldMetricType,
 	FieldSubType,
@@ -49,6 +52,8 @@ func ValidColumn(column string) bool {
 }
 
 var (
+	// AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	AccountIDValidator func(uint64) error
 	// DefaultTime holds the default value on creation for the "time" field.
 	DefaultTime func() time.Time
 	// IdentifierValidator is a validator for the "identifier" field. It is called by the builders before save.
@@ -119,6 +124,11 @@ type OrderOption func(*sql.Selector)
 // ByID orders the results by the id field.
 func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
+}
+
+// ByAccountID orders the results by the account_id field.
+func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccountID, opts...).ToFunc()
 }
 
 // ByTime orders the results by the time field.

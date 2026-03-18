@@ -39,6 +39,12 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 			Comment("序号").
 			Annotations(entsql.WithComments(true)),
 
+		field.Uint64("account_id").
+			Positive(). // 正数
+			Immutable().
+			Comment("账号序号").
+			Annotations(entsql.WithComments(true)),
+
 		field.Time("time").
 			Default(time.Now).
 			Immutable().
@@ -93,8 +99,7 @@ func (MonitorMetricRaw) Edges() []ent.Edge {
 // Indexes of the MonitorMetricRaw.
 func (MonitorMetricRaw) Indexes() []ent.Index {
 	return []ent.Index{
-		// 按采集时间+统计维度类型+唯一标识排序
-		index.Fields("time", "metric_type", "sub_type").
+		index.Fields("account_id", "identifier", "metric_type", "sub_type", "time").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 	}
 }

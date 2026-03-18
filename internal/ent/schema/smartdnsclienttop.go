@@ -73,14 +73,6 @@ func (SmartDnsClientTop) Fields() []ent.Field {
 			Optional().
 			Comment("上次计算时间").
 			Annotations(entsql.WithComments(true)),
-
-		field.Time("timestamp_start").
-			Comment("开始时间").
-			Annotations(entsql.WithComments(true)),
-
-		field.Time("timestamp_end").
-			Comment("结束时间").
-			Annotations(entsql.WithComments(true)),
 	}
 }
 

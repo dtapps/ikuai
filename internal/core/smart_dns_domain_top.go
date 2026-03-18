@@ -7,8 +7,6 @@ import (
 	"ikuai/internal/ent/smartdnsdomaintop"
 	"ikuai/internal/helper/smartdns"
 	"time"
-
-	"go.dtapp.net/library/utils/gotime"
 )
 
 func CalcSmartDnsDomainTopAll(ctx context.Context) error {
@@ -42,6 +40,7 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 	// 计算新增数据
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
+		item.AccountID,
 		item.Domain,
 		monitormetricraw.MetricTypeSmartDnsDomainTop,
 		item.LastTime,
@@ -64,11 +63,10 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 	// 域名
 	domain := item.Domain
 	currQueryCount := item.QueryCount
-	currTimestampStart := gotime.SetCurrentMillisecondUnix(item.TimestampStart).Time
-	currTimestampEnd := gotime.SetCurrentMillisecondUnix(item.TimestampEnd).Time
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeSmartDnsDomainTop).
 		SetSubType(monitormetricraw.SubTypeQueryCount).
@@ -92,19 +90,15 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 			SetAccountID(account.ID).
 			SetDomain(domain).
 			SetQueryCountAPIValue(currQueryCount).
-			SetTimestampStart(currTimestampStart).
-			SetTimestampEnd(currTimestampEnd).
 			Exec(ctx)
 		if err != nil {
 			return err
 		}
 	} else {
 		// 更新域名记录
-		if currQueryCount != first.QueryCountAPIValue && first.TimestampStart.Equal(currTimestampStart) && first.TimestampEnd.Equal(currTimestampEnd) {
+		if currQueryCount != first.QueryCountAPIValue {
 			err = coreDb.SmartDnsDomainTop.UpdateOne(first).
 				SetQueryCountAPIValue(currQueryCount).
-				SetTimestampStart(currTimestampStart).
-				SetTimestampEnd(currTimestampEnd).
 				Exec(ctx)
 			if err != nil {
 				return err

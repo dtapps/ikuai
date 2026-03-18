@@ -112,34 +112,6 @@ func (_u *SmartDnsDomainTopUpdate) ClearLastTime() *SmartDnsDomainTopUpdate {
 	return _u
 }
 
-// SetTimestampStart sets the "timestamp_start" field.
-func (_u *SmartDnsDomainTopUpdate) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpdate {
-	_u.mutation.SetTimestampStart(v)
-	return _u
-}
-
-// SetNillableTimestampStart sets the "timestamp_start" field if the given value is not nil.
-func (_u *SmartDnsDomainTopUpdate) SetNillableTimestampStart(v *time.Time) *SmartDnsDomainTopUpdate {
-	if v != nil {
-		_u.SetTimestampStart(*v)
-	}
-	return _u
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (_u *SmartDnsDomainTopUpdate) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpdate {
-	_u.mutation.SetTimestampEnd(v)
-	return _u
-}
-
-// SetNillableTimestampEnd sets the "timestamp_end" field if the given value is not nil.
-func (_u *SmartDnsDomainTopUpdate) SetNillableTimestampEnd(v *time.Time) *SmartDnsDomainTopUpdate {
-	if v != nil {
-		_u.SetTimestampEnd(*v)
-	}
-	return _u
-}
-
 // Mutation returns the SmartDnsDomainTopMutation object of the builder.
 func (_u *SmartDnsDomainTopUpdate) Mutation() *SmartDnsDomainTopMutation {
 	return _u.mutation
@@ -233,12 +205,6 @@ func (_u *SmartDnsDomainTopUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if _u.mutation.LastTimeCleared() {
 		_spec.ClearField(smartdnsdomaintop.FieldLastTime, field.TypeTime)
-	}
-	if value, ok := _u.mutation.TimestampStart(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.TimestampEnd(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -342,34 +308,6 @@ func (_u *SmartDnsDomainTopUpdateOne) SetNillableLastTime(v *time.Time) *SmartDn
 // ClearLastTime clears the value of the "last_time" field.
 func (_u *SmartDnsDomainTopUpdateOne) ClearLastTime() *SmartDnsDomainTopUpdateOne {
 	_u.mutation.ClearLastTime()
-	return _u
-}
-
-// SetTimestampStart sets the "timestamp_start" field.
-func (_u *SmartDnsDomainTopUpdateOne) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpdateOne {
-	_u.mutation.SetTimestampStart(v)
-	return _u
-}
-
-// SetNillableTimestampStart sets the "timestamp_start" field if the given value is not nil.
-func (_u *SmartDnsDomainTopUpdateOne) SetNillableTimestampStart(v *time.Time) *SmartDnsDomainTopUpdateOne {
-	if v != nil {
-		_u.SetTimestampStart(*v)
-	}
-	return _u
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (_u *SmartDnsDomainTopUpdateOne) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpdateOne {
-	_u.mutation.SetTimestampEnd(v)
-	return _u
-}
-
-// SetNillableTimestampEnd sets the "timestamp_end" field if the given value is not nil.
-func (_u *SmartDnsDomainTopUpdateOne) SetNillableTimestampEnd(v *time.Time) *SmartDnsDomainTopUpdateOne {
-	if v != nil {
-		_u.SetTimestampEnd(*v)
-	}
 	return _u
 }
 
@@ -496,12 +434,6 @@ func (_u *SmartDnsDomainTopUpdateOne) sqlSave(ctx context.Context) (_node *Smart
 	}
 	if _u.mutation.LastTimeCleared() {
 		_spec.ClearField(smartdnsdomaintop.FieldLastTime, field.TypeTime)
-	}
-	if value, ok := _u.mutation.TimestampStart(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
-	}
-	if value, ok := _u.mutation.TimestampEnd(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SmartDnsDomainTop{config: _u.config}

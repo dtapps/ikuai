@@ -41,6 +41,7 @@ func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQu
 	// 计算新增数据
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
+		item.AccountID,
 		gotime.SetCurrent(item.Date).Format(),
 		monitormetricraw.MetricTypeAdGuardHomeDnsQuery,
 		item.LastTime,
@@ -66,6 +67,7 @@ func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAc
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDnsQuery).
 		SetSubType(monitormetricraw.SubTypeCount).

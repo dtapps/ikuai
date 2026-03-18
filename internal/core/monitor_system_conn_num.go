@@ -20,6 +20,7 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeMonitorSystemConnNum).
 		SetSubType(monitormetricraw.SubTypeConnNum).

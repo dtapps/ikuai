@@ -20,6 +20,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeMonitorSystemOnTerminal).
 		SetSubType(monitormetricraw.SubTypeOnTerminal).

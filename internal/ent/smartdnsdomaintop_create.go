@@ -119,18 +119,6 @@ func (_c *SmartDnsDomainTopCreate) SetNillableLastTime(v *time.Time) *SmartDnsDo
 	return _c
 }
 
-// SetTimestampStart sets the "timestamp_start" field.
-func (_c *SmartDnsDomainTopCreate) SetTimestampStart(v time.Time) *SmartDnsDomainTopCreate {
-	_c.mutation.SetTimestampStart(v)
-	return _c
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (_c *SmartDnsDomainTopCreate) SetTimestampEnd(v time.Time) *SmartDnsDomainTopCreate {
-	_c.mutation.SetTimestampEnd(v)
-	return _c
-}
-
 // SetID sets the "id" field.
 func (_c *SmartDnsDomainTopCreate) SetID(v uint64) *SmartDnsDomainTopCreate {
 	_c.mutation.SetID(v)
@@ -232,12 +220,6 @@ func (_c *SmartDnsDomainTopCreate) check() error {
 	if _, ok := _c.mutation.LastMax(); !ok {
 		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "SmartDnsDomainTop.last_max"`)}
 	}
-	if _, ok := _c.mutation.TimestampStart(); !ok {
-		return &ValidationError{Name: "timestamp_start", err: errors.New(`ent: missing required field "SmartDnsDomainTop.timestamp_start"`)}
-	}
-	if _, ok := _c.mutation.TimestampEnd(); !ok {
-		return &ValidationError{Name: "timestamp_end", err: errors.New(`ent: missing required field "SmartDnsDomainTop.timestamp_end"`)}
-	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := smartdnsdomaintop.IDValidator(v); err != nil {
 			return &ValidationError{Name: "id", err: fmt.Errorf(`ent: validator failed for field "SmartDnsDomainTop.id": %w`, err)}
@@ -306,14 +288,6 @@ func (_c *SmartDnsDomainTopCreate) createSpec() (*SmartDnsDomainTop, *sqlgraph.C
 	if value, ok := _c.mutation.LastTime(); ok {
 		_spec.SetField(smartdnsdomaintop.FieldLastTime, field.TypeTime, value)
 		_node.LastTime = value
-	}
-	if value, ok := _c.mutation.TimestampStart(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldTimestampStart, field.TypeTime, value)
-		_node.TimestampStart = value
-	}
-	if value, ok := _c.mutation.TimestampEnd(); ok {
-		_spec.SetField(smartdnsdomaintop.FieldTimestampEnd, field.TypeTime, value)
-		_node.TimestampEnd = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -453,30 +427,6 @@ func (u *SmartDnsDomainTopUpsert) UpdateLastTime() *SmartDnsDomainTopUpsert {
 // ClearLastTime clears the value of the "last_time" field.
 func (u *SmartDnsDomainTopUpsert) ClearLastTime() *SmartDnsDomainTopUpsert {
 	u.SetNull(smartdnsdomaintop.FieldLastTime)
-	return u
-}
-
-// SetTimestampStart sets the "timestamp_start" field.
-func (u *SmartDnsDomainTopUpsert) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpsert {
-	u.Set(smartdnsdomaintop.FieldTimestampStart, v)
-	return u
-}
-
-// UpdateTimestampStart sets the "timestamp_start" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsert) UpdateTimestampStart() *SmartDnsDomainTopUpsert {
-	u.SetExcluded(smartdnsdomaintop.FieldTimestampStart)
-	return u
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (u *SmartDnsDomainTopUpsert) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpsert {
-	u.Set(smartdnsdomaintop.FieldTimestampEnd, v)
-	return u
-}
-
-// UpdateTimestampEnd sets the "timestamp_end" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsert) UpdateTimestampEnd() *SmartDnsDomainTopUpsert {
-	u.SetExcluded(smartdnsdomaintop.FieldTimestampEnd)
 	return u
 }
 
@@ -621,34 +571,6 @@ func (u *SmartDnsDomainTopUpsertOne) UpdateLastTime() *SmartDnsDomainTopUpsertOn
 func (u *SmartDnsDomainTopUpsertOne) ClearLastTime() *SmartDnsDomainTopUpsertOne {
 	return u.Update(func(s *SmartDnsDomainTopUpsert) {
 		s.ClearLastTime()
-	})
-}
-
-// SetTimestampStart sets the "timestamp_start" field.
-func (u *SmartDnsDomainTopUpsertOne) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpsertOne {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.SetTimestampStart(v)
-	})
-}
-
-// UpdateTimestampStart sets the "timestamp_start" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsertOne) UpdateTimestampStart() *SmartDnsDomainTopUpsertOne {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.UpdateTimestampStart()
-	})
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (u *SmartDnsDomainTopUpsertOne) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpsertOne {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.SetTimestampEnd(v)
-	})
-}
-
-// UpdateTimestampEnd sets the "timestamp_end" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsertOne) UpdateTimestampEnd() *SmartDnsDomainTopUpsertOne {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.UpdateTimestampEnd()
 	})
 }
 
@@ -959,34 +881,6 @@ func (u *SmartDnsDomainTopUpsertBulk) UpdateLastTime() *SmartDnsDomainTopUpsertB
 func (u *SmartDnsDomainTopUpsertBulk) ClearLastTime() *SmartDnsDomainTopUpsertBulk {
 	return u.Update(func(s *SmartDnsDomainTopUpsert) {
 		s.ClearLastTime()
-	})
-}
-
-// SetTimestampStart sets the "timestamp_start" field.
-func (u *SmartDnsDomainTopUpsertBulk) SetTimestampStart(v time.Time) *SmartDnsDomainTopUpsertBulk {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.SetTimestampStart(v)
-	})
-}
-
-// UpdateTimestampStart sets the "timestamp_start" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsertBulk) UpdateTimestampStart() *SmartDnsDomainTopUpsertBulk {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.UpdateTimestampStart()
-	})
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (u *SmartDnsDomainTopUpsertBulk) SetTimestampEnd(v time.Time) *SmartDnsDomainTopUpsertBulk {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.SetTimestampEnd(v)
-	})
-}
-
-// UpdateTimestampEnd sets the "timestamp_end" field to the value that was provided on create.
-func (u *SmartDnsDomainTopUpsertBulk) UpdateTimestampEnd() *SmartDnsDomainTopUpsertBulk {
-	return u.Update(func(s *SmartDnsDomainTopUpsert) {
-		s.UpdateTimestampEnd()
 	})
 }
 

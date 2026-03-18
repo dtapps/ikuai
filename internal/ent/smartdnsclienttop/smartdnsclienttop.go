@@ -30,10 +30,6 @@ const (
 	FieldLastMax = "last_max"
 	// FieldLastTime holds the string denoting the last_time field in the database.
 	FieldLastTime = "last_time"
-	// FieldTimestampStart holds the string denoting the timestamp_start field in the database.
-	FieldTimestampStart = "timestamp_start"
-	// FieldTimestampEnd holds the string denoting the timestamp_end field in the database.
-	FieldTimestampEnd = "timestamp_end"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the smartdnsclienttop in the database.
@@ -58,8 +54,6 @@ var Columns = []string{
 	FieldQueryCountAPIValue,
 	FieldLastMax,
 	FieldLastTime,
-	FieldTimestampStart,
-	FieldTimestampEnd,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -139,16 +133,6 @@ func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
 // ByLastTime orders the results by the last_time field.
 func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
-}
-
-// ByTimestampStart orders the results by the timestamp_start field.
-func ByTimestampStart(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTimestampStart, opts...).ToFunc()
-}
-
-// ByTimestampEnd orders the results by the timestamp_end field.
-func ByTimestampEnd(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTimestampEnd, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

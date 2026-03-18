@@ -35,10 +35,6 @@ type SmartDnsClientTop struct {
 	LastMax int64 `json:"last_max,omitempty"`
 	// 上次计算时间
 	LastTime time.Time `json:"last_time,omitempty"`
-	// 开始时间
-	TimestampStart time.Time `json:"timestamp_start,omitempty"`
-	// 结束时间
-	TimestampEnd time.Time `json:"timestamp_end,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SmartDnsClientTopQuery when eager-loading is set.
 	Edges        SmartDnsClientTopEdges `json:"edges"`
@@ -74,7 +70,7 @@ func (*SmartDnsClientTop) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case smartdnsclienttop.FieldClientIP:
 			values[i] = new(sql.NullString)
-		case smartdnsclienttop.FieldCreatedAt, smartdnsclienttop.FieldUpdatedAt, smartdnsclienttop.FieldLastTime, smartdnsclienttop.FieldTimestampStart, smartdnsclienttop.FieldTimestampEnd:
+		case smartdnsclienttop.FieldCreatedAt, smartdnsclienttop.FieldUpdatedAt, smartdnsclienttop.FieldLastTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -145,18 +141,6 @@ func (_m *SmartDnsClientTop) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.LastTime = value.Time
 			}
-		case smartdnsclienttop.FieldTimestampStart:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field timestamp_start", values[i])
-			} else if value.Valid {
-				_m.TimestampStart = value.Time
-			}
-		case smartdnsclienttop.FieldTimestampEnd:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field timestamp_end", values[i])
-			} else if value.Valid {
-				_m.TimestampEnd = value.Time
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -221,12 +205,6 @@ func (_m *SmartDnsClientTop) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("last_time=")
 	builder.WriteString(_m.LastTime.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("timestamp_start=")
-	builder.WriteString(_m.TimestampStart.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("timestamp_end=")
-	builder.WriteString(_m.TimestampEnd.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

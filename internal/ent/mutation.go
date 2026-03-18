@@ -14125,6 +14125,8 @@ type MonitorMetricRawMutation struct {
 	op            Op
 	typ           string
 	id            *uint64
+	account_id    *uint64
+	addaccount_id *int64
 	time          *time.Time
 	metric_type   *monitormetricraw.MetricType
 	sub_type      *monitormetricraw.SubType
@@ -14239,6 +14241,62 @@ func (m *MonitorMetricRawMutation) IDs(ctx context.Context) ([]uint64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *MonitorMetricRawMutation) SetAccountID(u uint64) {
+	m.account_id = &u
+	m.addaccount_id = nil
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *MonitorMetricRawMutation) AccountID() (r uint64, exists bool) {
+	v := m.account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the MonitorMetricRaw entity.
+// If the MonitorMetricRaw object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorMetricRawMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// AddAccountID adds u to the "account_id" field.
+func (m *MonitorMetricRawMutation) AddAccountID(u int64) {
+	if m.addaccount_id != nil {
+		*m.addaccount_id += u
+	} else {
+		m.addaccount_id = &u
+	}
+}
+
+// AddedAccountID returns the value that was added to the "account_id" field in this mutation.
+func (m *MonitorMetricRawMutation) AddedAccountID() (r int64, exists bool) {
+	v := m.addaccount_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *MonitorMetricRawMutation) ResetAccountID() {
+	m.account_id = nil
+	m.addaccount_id = nil
 }
 
 // SetTime sets the "time" field.
@@ -14475,7 +14533,10 @@ func (m *MonitorMetricRawMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorMetricRawMutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
+	if m.account_id != nil {
+		fields = append(fields, monitormetricraw.FieldAccountID)
+	}
 	if m.time != nil {
 		fields = append(fields, monitormetricraw.FieldTime)
 	}
@@ -14499,6 +14560,8 @@ func (m *MonitorMetricRawMutation) Fields() []string {
 // schema.
 func (m *MonitorMetricRawMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case monitormetricraw.FieldAccountID:
+		return m.AccountID()
 	case monitormetricraw.FieldTime:
 		return m.Time()
 	case monitormetricraw.FieldMetricType:
@@ -14518,6 +14581,8 @@ func (m *MonitorMetricRawMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *MonitorMetricRawMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case monitormetricraw.FieldAccountID:
+		return m.OldAccountID(ctx)
 	case monitormetricraw.FieldTime:
 		return m.OldTime(ctx)
 	case monitormetricraw.FieldMetricType:
@@ -14537,6 +14602,13 @@ func (m *MonitorMetricRawMutation) OldField(ctx context.Context, name string) (e
 // type.
 func (m *MonitorMetricRawMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case monitormetricraw.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
 	case monitormetricraw.FieldTime:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -14580,6 +14652,9 @@ func (m *MonitorMetricRawMutation) SetField(name string, value ent.Value) error 
 // this mutation.
 func (m *MonitorMetricRawMutation) AddedFields() []string {
 	var fields []string
+	if m.addaccount_id != nil {
+		fields = append(fields, monitormetricraw.FieldAccountID)
+	}
 	if m.addvalue != nil {
 		fields = append(fields, monitormetricraw.FieldValue)
 	}
@@ -14591,6 +14666,8 @@ func (m *MonitorMetricRawMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *MonitorMetricRawMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case monitormetricraw.FieldAccountID:
+		return m.AddedAccountID()
 	case monitormetricraw.FieldValue:
 		return m.AddedValue()
 	}
@@ -14602,6 +14679,13 @@ func (m *MonitorMetricRawMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *MonitorMetricRawMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case monitormetricraw.FieldAccountID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAccountID(v)
+		return nil
 	case monitormetricraw.FieldValue:
 		v, ok := value.(int64)
 		if !ok {
@@ -14636,6 +14720,9 @@ func (m *MonitorMetricRawMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *MonitorMetricRawMutation) ResetField(name string) error {
 	switch name {
+	case monitormetricraw.FieldAccountID:
+		m.ResetAccountID()
+		return nil
 	case monitormetricraw.FieldTime:
 		m.ResetTime()
 		return nil
@@ -18625,8 +18712,6 @@ type SmartDnsClientTopMutation struct {
 	last_max                 *int64
 	addlast_max              *int64
 	last_time                *time.Time
-	timestamp_start          *time.Time
-	timestamp_end            *time.Time
 	clearedFields            map[string]struct{}
 	account                  *uint64
 	clearedaccount           bool
@@ -19100,78 +19185,6 @@ func (m *SmartDnsClientTopMutation) ResetLastTime() {
 	delete(m.clearedFields, smartdnsclienttop.FieldLastTime)
 }
 
-// SetTimestampStart sets the "timestamp_start" field.
-func (m *SmartDnsClientTopMutation) SetTimestampStart(t time.Time) {
-	m.timestamp_start = &t
-}
-
-// TimestampStart returns the value of the "timestamp_start" field in the mutation.
-func (m *SmartDnsClientTopMutation) TimestampStart() (r time.Time, exists bool) {
-	v := m.timestamp_start
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTimestampStart returns the old "timestamp_start" field's value of the SmartDnsClientTop entity.
-// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldTimestampStart(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTimestampStart is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTimestampStart requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTimestampStart: %w", err)
-	}
-	return oldValue.TimestampStart, nil
-}
-
-// ResetTimestampStart resets all changes to the "timestamp_start" field.
-func (m *SmartDnsClientTopMutation) ResetTimestampStart() {
-	m.timestamp_start = nil
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (m *SmartDnsClientTopMutation) SetTimestampEnd(t time.Time) {
-	m.timestamp_end = &t
-}
-
-// TimestampEnd returns the value of the "timestamp_end" field in the mutation.
-func (m *SmartDnsClientTopMutation) TimestampEnd() (r time.Time, exists bool) {
-	v := m.timestamp_end
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTimestampEnd returns the old "timestamp_end" field's value of the SmartDnsClientTop entity.
-// If the SmartDnsClientTop object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsClientTopMutation) OldTimestampEnd(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTimestampEnd is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTimestampEnd requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTimestampEnd: %w", err)
-	}
-	return oldValue.TimestampEnd, nil
-}
-
-// ResetTimestampEnd resets all changes to the "timestamp_end" field.
-func (m *SmartDnsClientTopMutation) ResetTimestampEnd() {
-	m.timestamp_end = nil
-}
-
 // ClearAccount clears the "account" edge to the SmartDnsAccount entity.
 func (m *SmartDnsClientTopMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -19233,7 +19246,7 @@ func (m *SmartDnsClientTopMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsClientTopMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsclienttop.FieldCreatedAt)
 	}
@@ -19257,12 +19270,6 @@ func (m *SmartDnsClientTopMutation) Fields() []string {
 	}
 	if m.last_time != nil {
 		fields = append(fields, smartdnsclienttop.FieldLastTime)
-	}
-	if m.timestamp_start != nil {
-		fields = append(fields, smartdnsclienttop.FieldTimestampStart)
-	}
-	if m.timestamp_end != nil {
-		fields = append(fields, smartdnsclienttop.FieldTimestampEnd)
 	}
 	return fields
 }
@@ -19288,10 +19295,6 @@ func (m *SmartDnsClientTopMutation) Field(name string) (ent.Value, bool) {
 		return m.LastMax()
 	case smartdnsclienttop.FieldLastTime:
 		return m.LastTime()
-	case smartdnsclienttop.FieldTimestampStart:
-		return m.TimestampStart()
-	case smartdnsclienttop.FieldTimestampEnd:
-		return m.TimestampEnd()
 	}
 	return nil, false
 }
@@ -19317,10 +19320,6 @@ func (m *SmartDnsClientTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldLastMax(ctx)
 	case smartdnsclienttop.FieldLastTime:
 		return m.OldLastTime(ctx)
-	case smartdnsclienttop.FieldTimestampStart:
-		return m.OldTimestampStart(ctx)
-	case smartdnsclienttop.FieldTimestampEnd:
-		return m.OldTimestampEnd(ctx)
 	}
 	return nil, fmt.Errorf("unknown SmartDnsClientTop field %s", name)
 }
@@ -19385,20 +19384,6 @@ func (m *SmartDnsClientTopMutation) SetField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLastTime(v)
-		return nil
-	case smartdnsclienttop.FieldTimestampStart:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTimestampStart(v)
-		return nil
-	case smartdnsclienttop.FieldTimestampEnd:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTimestampEnd(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsClientTop field %s", name)
@@ -19520,12 +19505,6 @@ func (m *SmartDnsClientTopMutation) ResetField(name string) error {
 		return nil
 	case smartdnsclienttop.FieldLastTime:
 		m.ResetLastTime()
-		return nil
-	case smartdnsclienttop.FieldTimestampStart:
-		m.ResetTimestampStart()
-		return nil
-	case smartdnsclienttop.FieldTimestampEnd:
-		m.ResetTimestampEnd()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsClientTop field %s", name)
@@ -20596,8 +20575,6 @@ type SmartDnsDomainTopMutation struct {
 	last_max                 *int64
 	addlast_max              *int64
 	last_time                *time.Time
-	timestamp_start          *time.Time
-	timestamp_end            *time.Time
 	clearedFields            map[string]struct{}
 	account                  *uint64
 	clearedaccount           bool
@@ -21071,78 +21048,6 @@ func (m *SmartDnsDomainTopMutation) ResetLastTime() {
 	delete(m.clearedFields, smartdnsdomaintop.FieldLastTime)
 }
 
-// SetTimestampStart sets the "timestamp_start" field.
-func (m *SmartDnsDomainTopMutation) SetTimestampStart(t time.Time) {
-	m.timestamp_start = &t
-}
-
-// TimestampStart returns the value of the "timestamp_start" field in the mutation.
-func (m *SmartDnsDomainTopMutation) TimestampStart() (r time.Time, exists bool) {
-	v := m.timestamp_start
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTimestampStart returns the old "timestamp_start" field's value of the SmartDnsDomainTop entity.
-// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldTimestampStart(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTimestampStart is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTimestampStart requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTimestampStart: %w", err)
-	}
-	return oldValue.TimestampStart, nil
-}
-
-// ResetTimestampStart resets all changes to the "timestamp_start" field.
-func (m *SmartDnsDomainTopMutation) ResetTimestampStart() {
-	m.timestamp_start = nil
-}
-
-// SetTimestampEnd sets the "timestamp_end" field.
-func (m *SmartDnsDomainTopMutation) SetTimestampEnd(t time.Time) {
-	m.timestamp_end = &t
-}
-
-// TimestampEnd returns the value of the "timestamp_end" field in the mutation.
-func (m *SmartDnsDomainTopMutation) TimestampEnd() (r time.Time, exists bool) {
-	v := m.timestamp_end
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTimestampEnd returns the old "timestamp_end" field's value of the SmartDnsDomainTop entity.
-// If the SmartDnsDomainTop object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SmartDnsDomainTopMutation) OldTimestampEnd(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTimestampEnd is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTimestampEnd requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTimestampEnd: %w", err)
-	}
-	return oldValue.TimestampEnd, nil
-}
-
-// ResetTimestampEnd resets all changes to the "timestamp_end" field.
-func (m *SmartDnsDomainTopMutation) ResetTimestampEnd() {
-	m.timestamp_end = nil
-}
-
 // ClearAccount clears the "account" edge to the SmartDnsAccount entity.
 func (m *SmartDnsDomainTopMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -21204,7 +21109,7 @@ func (m *SmartDnsDomainTopMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SmartDnsDomainTopMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, smartdnsdomaintop.FieldCreatedAt)
 	}
@@ -21228,12 +21133,6 @@ func (m *SmartDnsDomainTopMutation) Fields() []string {
 	}
 	if m.last_time != nil {
 		fields = append(fields, smartdnsdomaintop.FieldLastTime)
-	}
-	if m.timestamp_start != nil {
-		fields = append(fields, smartdnsdomaintop.FieldTimestampStart)
-	}
-	if m.timestamp_end != nil {
-		fields = append(fields, smartdnsdomaintop.FieldTimestampEnd)
 	}
 	return fields
 }
@@ -21259,10 +21158,6 @@ func (m *SmartDnsDomainTopMutation) Field(name string) (ent.Value, bool) {
 		return m.LastMax()
 	case smartdnsdomaintop.FieldLastTime:
 		return m.LastTime()
-	case smartdnsdomaintop.FieldTimestampStart:
-		return m.TimestampStart()
-	case smartdnsdomaintop.FieldTimestampEnd:
-		return m.TimestampEnd()
 	}
 	return nil, false
 }
@@ -21288,10 +21183,6 @@ func (m *SmartDnsDomainTopMutation) OldField(ctx context.Context, name string) (
 		return m.OldLastMax(ctx)
 	case smartdnsdomaintop.FieldLastTime:
 		return m.OldLastTime(ctx)
-	case smartdnsdomaintop.FieldTimestampStart:
-		return m.OldTimestampStart(ctx)
-	case smartdnsdomaintop.FieldTimestampEnd:
-		return m.OldTimestampEnd(ctx)
 	}
 	return nil, fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
 }
@@ -21356,20 +21247,6 @@ func (m *SmartDnsDomainTopMutation) SetField(name string, value ent.Value) error
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLastTime(v)
-		return nil
-	case smartdnsdomaintop.FieldTimestampStart:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTimestampStart(v)
-		return nil
-	case smartdnsdomaintop.FieldTimestampEnd:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTimestampEnd(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDomainTop field %s", name)
@@ -21491,12 +21368,6 @@ func (m *SmartDnsDomainTopMutation) ResetField(name string) error {
 		return nil
 	case smartdnsdomaintop.FieldLastTime:
 		m.ResetLastTime()
-		return nil
-	case smartdnsdomaintop.FieldTimestampStart:
-		m.ResetTimestampStart()
-		return nil
-	case smartdnsdomaintop.FieldTimestampEnd:
-		m.ResetTimestampEnd()
 		return nil
 	}
 	return fmt.Errorf("unknown SmartDnsDomainTop field %s", name)

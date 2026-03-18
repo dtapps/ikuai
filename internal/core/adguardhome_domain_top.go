@@ -39,6 +39,7 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 	// 计算新增数据
 	delta, newMax, err := CalcDeltaFromRaw(
 		ctx,
+		item.AccountID,
 		item.Domain,
 		monitormetricraw.MetricTypeAdGuardHomeDomainTop,
 		item.LastTime,
@@ -60,6 +61,7 @@ func SyncAdGuardHomeDomainTopItem(ctx context.Context, account *ent.AdGuardHomeA
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDomainTop).
 		SetSubType(monitormetricraw.SubTypeCount).

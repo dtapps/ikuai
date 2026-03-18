@@ -595,6 +595,7 @@ var (
 	// MonitorMetricRawColumns holds the columns for the "monitor_metric_raw" table.
 	MonitorMetricRawColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
 		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "MonitorSystemConnNum", "MonitorSystemOnTerminal"}},
 		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "QueryCount", "ConnNum", "OnTerminal"}},
@@ -609,9 +610,9 @@ var (
 		PrimaryKey: []*schema.Column{MonitorMetricRawColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "monitormetricraw_time_metric_type_sub_type",
+				Name:    "monitormetricraw_account_id_identifier_metric_type_sub_type_time",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorMetricRawColumns[1], MonitorMetricRawColumns[2], MonitorMetricRawColumns[3]},
+				Columns: []*schema.Column{MonitorMetricRawColumns[1], MonitorMetricRawColumns[5], MonitorMetricRawColumns[3], MonitorMetricRawColumns[4], MonitorMetricRawColumns[2]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -808,8 +809,6 @@ var (
 		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
 		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
-		{Name: "timestamp_start", Type: field.TypeTime, Comment: "开始时间"},
-		{Name: "timestamp_end", Type: field.TypeTime, Comment: "结束时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSClientTopTable holds the schema information for the "smart_dns_client_top" table.
@@ -821,7 +820,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_client_top_smart_dns_account_client_tops",
-				Columns:    []*schema.Column{SmartDNSClientTopColumns[10]},
+				Columns:    []*schema.Column{SmartDNSClientTopColumns[8]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -846,7 +845,7 @@ var (
 			{
 				Name:    "smartdnsclienttop_account_id_client_ip",
 				Unique:  false,
-				Columns: []*schema.Column{SmartDNSClientTopColumns[10], SmartDNSClientTopColumns[3]},
+				Columns: []*schema.Column{SmartDNSClientTopColumns[8], SmartDNSClientTopColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -917,8 +916,6 @@ var (
 		{Name: "query_count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
 		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
 		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
-		{Name: "timestamp_start", Type: field.TypeTime, Comment: "开始时间"},
-		{Name: "timestamp_end", Type: field.TypeTime, Comment: "结束时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDomainTopTable holds the schema information for the "smart_dns_domain_top" table.
@@ -930,7 +927,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "smart_dns_domain_top_smart_dns_account_domain_tops",
-				Columns:    []*schema.Column{SmartDNSDomainTopColumns[10]},
+				Columns:    []*schema.Column{SmartDNSDomainTopColumns[8]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -955,7 +952,7 @@ var (
 			{
 				Name:    "smartdnsdomaintop_account_id_domain",
 				Unique:  false,
-				Columns: []*schema.Column{SmartDNSDomainTopColumns[10], SmartDNSDomainTopColumns[3]},
+				Columns: []*schema.Column{SmartDNSDomainTopColumns[8], SmartDNSDomainTopColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},

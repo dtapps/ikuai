@@ -95,16 +95,6 @@ func LastTime(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldLastTime, v))
 }
 
-// TimestampStart applies equality check predicate on the "timestamp_start" field. It's identical to TimestampStartEQ.
-func TimestampStart(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldTimestampStart, v))
-}
-
-// TimestampEnd applies equality check predicate on the "timestamp_end" field. It's identical to TimestampEndEQ.
-func TimestampEnd(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldTimestampEnd, v))
-}
-
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldCreatedAt, v))
@@ -438,86 +428,6 @@ func LastTimeIsNil() predicate.SmartDnsDomainTop {
 // LastTimeNotNil applies the NotNil predicate on the "last_time" field.
 func LastTimeNotNil() predicate.SmartDnsDomainTop {
 	return predicate.SmartDnsDomainTop(sql.FieldNotNull(FieldLastTime))
-}
-
-// TimestampStartEQ applies the EQ predicate on the "timestamp_start" field.
-func TimestampStartEQ(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldTimestampStart, v))
-}
-
-// TimestampStartNEQ applies the NEQ predicate on the "timestamp_start" field.
-func TimestampStartNEQ(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNEQ(FieldTimestampStart, v))
-}
-
-// TimestampStartIn applies the In predicate on the "timestamp_start" field.
-func TimestampStartIn(vs ...time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldIn(FieldTimestampStart, vs...))
-}
-
-// TimestampStartNotIn applies the NotIn predicate on the "timestamp_start" field.
-func TimestampStartNotIn(vs ...time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNotIn(FieldTimestampStart, vs...))
-}
-
-// TimestampStartGT applies the GT predicate on the "timestamp_start" field.
-func TimestampStartGT(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldGT(FieldTimestampStart, v))
-}
-
-// TimestampStartGTE applies the GTE predicate on the "timestamp_start" field.
-func TimestampStartGTE(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldGTE(FieldTimestampStart, v))
-}
-
-// TimestampStartLT applies the LT predicate on the "timestamp_start" field.
-func TimestampStartLT(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldLT(FieldTimestampStart, v))
-}
-
-// TimestampStartLTE applies the LTE predicate on the "timestamp_start" field.
-func TimestampStartLTE(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldTimestampStart, v))
-}
-
-// TimestampEndEQ applies the EQ predicate on the "timestamp_end" field.
-func TimestampEndEQ(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldEQ(FieldTimestampEnd, v))
-}
-
-// TimestampEndNEQ applies the NEQ predicate on the "timestamp_end" field.
-func TimestampEndNEQ(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNEQ(FieldTimestampEnd, v))
-}
-
-// TimestampEndIn applies the In predicate on the "timestamp_end" field.
-func TimestampEndIn(vs ...time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldIn(FieldTimestampEnd, vs...))
-}
-
-// TimestampEndNotIn applies the NotIn predicate on the "timestamp_end" field.
-func TimestampEndNotIn(vs ...time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldNotIn(FieldTimestampEnd, vs...))
-}
-
-// TimestampEndGT applies the GT predicate on the "timestamp_end" field.
-func TimestampEndGT(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldGT(FieldTimestampEnd, v))
-}
-
-// TimestampEndGTE applies the GTE predicate on the "timestamp_end" field.
-func TimestampEndGTE(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldGTE(FieldTimestampEnd, v))
-}
-
-// TimestampEndLT applies the LT predicate on the "timestamp_end" field.
-func TimestampEndLT(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldLT(FieldTimestampEnd, v))
-}
-
-// TimestampEndLTE applies the LTE predicate on the "timestamp_end" field.
-func TimestampEndLTE(v time.Time) predicate.SmartDnsDomainTop {
-	return predicate.SmartDnsDomainTop(sql.FieldLTE(FieldTimestampEnd, v))
 }
 
 // HasAccount applies the HasEdge predicate on the "account" edge.

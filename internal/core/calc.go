@@ -15,13 +15,13 @@ func CalcJob(ctx context.Context) {
 	CalcSmartDnsClientTopAll(ctx)
 	CalcSmartDnsDnsQueryAll(ctx)
 	CalcSmartDnsDomainTopAll(ctx)
-	return
 }
 
-func CalcDeltaFromRaw(ctx context.Context, identifier string, metricType monitormetricraw.MetricType, lastTime time.Time, lastMax int64) (delta int64, newMax int64, err error) {
+func CalcDeltaFromRaw(ctx context.Context, accountID uint64, identifier string, metricType monitormetricraw.MetricType, lastTime time.Time, lastMax int64) (delta int64, newMax int64, err error) {
 
 	rows, err := coreDb.MonitorMetricRaw.Query().
 		Where(
+			monitormetricraw.AccountIDEQ(accountID),
 			monitormetricraw.IdentifierEQ(identifier),
 			monitormetricraw.MetricTypeEQ(metricType),
 			monitormetricraw.TimeGT(lastTime),

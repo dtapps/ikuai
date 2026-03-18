@@ -54,6 +54,11 @@ func IDLTE(id uint64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldLTE(FieldID, id))
 }
 
+// AccountID applies equality check predicate on the "account_id" field. It's identical to AccountIDEQ.
+func AccountID(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldEQ(FieldAccountID, v))
+}
+
 // Time applies equality check predicate on the "time" field. It's identical to TimeEQ.
 func Time(v time.Time) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldEQ(FieldTime, v))
@@ -67,6 +72,46 @@ func Identifier(v string) predicate.MonitorMetricRaw {
 // Value applies equality check predicate on the "value" field. It's identical to ValueEQ.
 func Value(v int64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldEQ(FieldValue, v))
+}
+
+// AccountIDEQ applies the EQ predicate on the "account_id" field.
+func AccountIDEQ(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldEQ(FieldAccountID, v))
+}
+
+// AccountIDNEQ applies the NEQ predicate on the "account_id" field.
+func AccountIDNEQ(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldNEQ(FieldAccountID, v))
+}
+
+// AccountIDIn applies the In predicate on the "account_id" field.
+func AccountIDIn(vs ...uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldIn(FieldAccountID, vs...))
+}
+
+// AccountIDNotIn applies the NotIn predicate on the "account_id" field.
+func AccountIDNotIn(vs ...uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldNotIn(FieldAccountID, vs...))
+}
+
+// AccountIDGT applies the GT predicate on the "account_id" field.
+func AccountIDGT(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldGT(FieldAccountID, v))
+}
+
+// AccountIDGTE applies the GTE predicate on the "account_id" field.
+func AccountIDGTE(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldGTE(FieldAccountID, v))
+}
+
+// AccountIDLT applies the LT predicate on the "account_id" field.
+func AccountIDLT(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldLT(FieldAccountID, v))
+}
+
+// AccountIDLTE applies the LTE predicate on the "account_id" field.
+func AccountIDLTE(v uint64) predicate.MonitorMetricRaw {
+	return predicate.MonitorMetricRaw(sql.FieldLTE(FieldAccountID, v))
 }
 
 // TimeEQ applies the EQ predicate on the "time" field.
