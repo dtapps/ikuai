@@ -16,6 +16,7 @@ import (
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
@@ -101,6 +102,7 @@ func checkColumn(t, c string) error {
 			homepagewanstat.Table:          homepagewanstat.ValidColumn,
 			ipv6stream.Table:               ipv6stream.ValidColumn,
 			monitorappflowproto3list.Table: monitorappflowproto3list.ValidColumn,
+			monitordailymetrics.Table:      monitordailymetrics.ValidColumn,
 			monitorifaceifacestream.Table:  monitorifaceifacestream.ValidColumn,
 			monitorlanip.Table:             monitorlanip.ValidColumn,
 			monitorsystemconnnum.Table:     monitorsystemconnnum.ValidColumn,

@@ -21,6 +21,7 @@ import (
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitorsystemconnnum"
@@ -64,6 +65,8 @@ type Client struct {
 	Ipv6Stream *Ipv6StreamClient
 	// MonitorAppFlowProto3List is the client for interacting with the MonitorAppFlowProto3List builders.
 	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
+	// MonitorDailyMetrics is the client for interacting with the MonitorDailyMetrics builders.
+	MonitorDailyMetrics *MonitorDailyMetricsClient
 	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
 	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
 	// MonitorLanip is the client for interacting with the MonitorLanip builders.
@@ -103,6 +106,7 @@ func (c *Client) init() {
 	c.HomepageWanStat = NewHomepageWanStatClient(c.config)
 	c.Ipv6Stream = NewIpv6StreamClient(c.config)
 	c.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(c.config)
+	c.MonitorDailyMetrics = NewMonitorDailyMetricsClient(c.config)
 	c.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(c.config)
 	c.MonitorLanip = NewMonitorLanipClient(c.config)
 	c.MonitorSystemConnNum = NewMonitorSystemConnNumClient(c.config)
@@ -214,6 +218,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		HomepageWanStat:          NewHomepageWanStatClient(cfg),
 		Ipv6Stream:               NewIpv6StreamClient(cfg),
 		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
+		MonitorDailyMetrics:      NewMonitorDailyMetricsClient(cfg),
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
 		MonitorLanip:             NewMonitorLanipClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
@@ -252,6 +257,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		HomepageWanStat:          NewHomepageWanStatClient(cfg),
 		Ipv6Stream:               NewIpv6StreamClient(cfg),
 		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
+		MonitorDailyMetrics:      NewMonitorDailyMetricsClient(cfg),
 		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
 		MonitorLanip:             NewMonitorLanipClient(cfg),
 		MonitorSystemConnNum:     NewMonitorSystemConnNumClient(cfg),
@@ -292,10 +298,10 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
 		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
-		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream,
-		c.MonitorLanip, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
-		c.MonitorSystemRateStat, c.SmartDnsAccount, c.SmartDnsClientTop,
-		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorDailyMetrics,
+		c.MonitorIfaceIfaceStream, c.MonitorLanip, c.MonitorSystemConnNum,
+		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
+		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -307,10 +313,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
 		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
-		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream,
-		c.MonitorLanip, c.MonitorSystemConnNum, c.MonitorSystemOnTerminal,
-		c.MonitorSystemRateStat, c.SmartDnsAccount, c.SmartDnsClientTop,
-		c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorDailyMetrics,
+		c.MonitorIfaceIfaceStream, c.MonitorLanip, c.MonitorSystemConnNum,
+		c.MonitorSystemOnTerminal, c.MonitorSystemRateStat, c.SmartDnsAccount,
+		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -339,6 +345,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Ipv6Stream.mutate(ctx, m)
 	case *MonitorAppFlowProto3ListMutation:
 		return c.MonitorAppFlowProto3List.mutate(ctx, m)
+	case *MonitorDailyMetricsMutation:
+		return c.MonitorDailyMetrics.mutate(ctx, m)
 	case *MonitorIfaceIfaceStreamMutation:
 		return c.MonitorIfaceIfaceStream.mutate(ctx, m)
 	case *MonitorLanipMutation:
@@ -2028,6 +2036,139 @@ func (c *MonitorAppFlowProto3ListClient) mutate(ctx context.Context, m *MonitorA
 	}
 }
 
+// MonitorDailyMetricsClient is a client for the MonitorDailyMetrics schema.
+type MonitorDailyMetricsClient struct {
+	config
+}
+
+// NewMonitorDailyMetricsClient returns a client for the MonitorDailyMetrics from the given config.
+func NewMonitorDailyMetricsClient(c config) *MonitorDailyMetricsClient {
+	return &MonitorDailyMetricsClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitordailymetrics.Hooks(f(g(h())))`.
+func (c *MonitorDailyMetricsClient) Use(hooks ...Hook) {
+	c.hooks.MonitorDailyMetrics = append(c.hooks.MonitorDailyMetrics, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitordailymetrics.Intercept(f(g(h())))`.
+func (c *MonitorDailyMetricsClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorDailyMetrics = append(c.inters.MonitorDailyMetrics, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorDailyMetrics entity.
+func (c *MonitorDailyMetricsClient) Create() *MonitorDailyMetricsCreate {
+	mutation := newMonitorDailyMetricsMutation(c.config, OpCreate)
+	return &MonitorDailyMetricsCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorDailyMetrics entities.
+func (c *MonitorDailyMetricsClient) CreateBulk(builders ...*MonitorDailyMetricsCreate) *MonitorDailyMetricsCreateBulk {
+	return &MonitorDailyMetricsCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorDailyMetricsClient) MapCreateBulk(slice any, setFunc func(*MonitorDailyMetricsCreate, int)) *MonitorDailyMetricsCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorDailyMetricsCreateBulk{err: fmt.Errorf("calling to MonitorDailyMetricsClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorDailyMetricsCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorDailyMetricsCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorDailyMetrics.
+func (c *MonitorDailyMetricsClient) Update() *MonitorDailyMetricsUpdate {
+	mutation := newMonitorDailyMetricsMutation(c.config, OpUpdate)
+	return &MonitorDailyMetricsUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorDailyMetricsClient) UpdateOne(_m *MonitorDailyMetrics) *MonitorDailyMetricsUpdateOne {
+	mutation := newMonitorDailyMetricsMutation(c.config, OpUpdateOne, withMonitorDailyMetrics(_m))
+	return &MonitorDailyMetricsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorDailyMetricsClient) UpdateOneID(id uint64) *MonitorDailyMetricsUpdateOne {
+	mutation := newMonitorDailyMetricsMutation(c.config, OpUpdateOne, withMonitorDailyMetricsID(id))
+	return &MonitorDailyMetricsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorDailyMetrics.
+func (c *MonitorDailyMetricsClient) Delete() *MonitorDailyMetricsDelete {
+	mutation := newMonitorDailyMetricsMutation(c.config, OpDelete)
+	return &MonitorDailyMetricsDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorDailyMetricsClient) DeleteOne(_m *MonitorDailyMetrics) *MonitorDailyMetricsDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorDailyMetricsClient) DeleteOneID(id uint64) *MonitorDailyMetricsDeleteOne {
+	builder := c.Delete().Where(monitordailymetrics.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorDailyMetricsDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorDailyMetrics.
+func (c *MonitorDailyMetricsClient) Query() *MonitorDailyMetricsQuery {
+	return &MonitorDailyMetricsQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorDailyMetrics},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorDailyMetrics entity by its id.
+func (c *MonitorDailyMetricsClient) Get(ctx context.Context, id uint64) (*MonitorDailyMetrics, error) {
+	return c.Query().Where(monitordailymetrics.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorDailyMetricsClient) GetX(ctx context.Context, id uint64) *MonitorDailyMetrics {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorDailyMetricsClient) Hooks() []Hook {
+	return c.hooks.MonitorDailyMetrics
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorDailyMetricsClient) Interceptors() []Interceptor {
+	return c.inters.MonitorDailyMetrics
+}
+
+func (c *MonitorDailyMetricsClient) mutate(ctx context.Context, m *MonitorDailyMetricsMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorDailyMetricsCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorDailyMetricsUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorDailyMetricsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorDailyMetricsDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorDailyMetrics mutation op: %q", m.Op())
+	}
+}
+
 // MonitorIfaceIfaceStreamClient is a client for the MonitorIfaceIfaceStream schema.
 type MonitorIfaceIfaceStreamClient struct {
 	config
@@ -3406,18 +3547,18 @@ type (
 	hooks struct {
 		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
 		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
-		Ipv6Stream, MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
-		MonitorSystemConnNum, MonitorSystemOnTerminal, MonitorSystemRateStat,
-		SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
-		SmartDnsDomainTop []ent.Hook
+		Ipv6Stream, MonitorAppFlowProto3List, MonitorDailyMetrics,
+		MonitorIfaceIfaceStream, MonitorLanip, MonitorSystemConnNum,
+		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
+		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Hook
 	}
 	inters struct {
 		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
 		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
-		Ipv6Stream, MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
-		MonitorSystemConnNum, MonitorSystemOnTerminal, MonitorSystemRateStat,
-		SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
-		SmartDnsDomainTop []ent.Interceptor
+		Ipv6Stream, MonitorAppFlowProto3List, MonitorDailyMetrics,
+		MonitorIfaceIfaceStream, MonitorLanip, MonitorSystemConnNum,
+		MonitorSystemOnTerminal, MonitorSystemRateStat, SmartDnsAccount,
+		SmartDnsClientTop, SmartDnsDnsQuery, SmartDnsDomainTop []ent.Interceptor
 	}
 )
 

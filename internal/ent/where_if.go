@@ -319,6 +319,37 @@ func (q *MonitorAppFlowProto3ListQuery) WhereIfFunc(condition bool, predicateFun
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
+func (q *MonitorDailyMetricsQuery) WhereIf(condition bool, p predicate.MonitorDailyMetrics) *MonitorDailyMetricsQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *MonitorDailyMetricsQuery) WhereIfs(condition bool, p ...predicate.MonitorDailyMetrics) *MonitorDailyMetricsQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *MonitorDailyMetricsQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorDailyMetrics) *MonitorDailyMetricsQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
 func (q *MonitorIfaceIfaceStreamQuery) WhereIf(condition bool, p predicate.MonitorIfaceIfaceStream) *MonitorIfaceIfaceStreamQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
