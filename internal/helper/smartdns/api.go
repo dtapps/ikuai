@@ -90,14 +90,16 @@ func (c *SmartDNSClient) GetClientTopList(ctx context.Context) (*ClientTopList, 
 	return result, nil
 }
 
+type DomainTopListItem struct {
+	Domain         string `json:"domain"`
+	QueryCount     int64  `json:"query_count"`
+	TimestampStart int64  `json:"timestamp_start"`
+	TimestampEnd   int64  `json:"timestamp_end"`
+}
+
 // 最多查询域名
 type DomainTopList struct {
-	DomainTopList []struct {
-		Domain         string `json:"domain"`
-		QueryCount     int64  `json:"query_count"`
-		TimestampStart int64  `json:"timestamp_start"`
-		TimestampEnd   int64  `json:"timestamp_end"`
-	} `json:"domain_top_list"`
+	DomainTopList []DomainTopListItem `json:"domain_top_list"`
 }
 
 // 最多查询域名
