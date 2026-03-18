@@ -3,10 +3,8 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemonterminal"
 	"ikuai/internal/helper/ikuai"
-	"time"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
@@ -17,19 +15,6 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 	// 日期
 	day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 	currOnTerminal := cast.ToInt64(item.OnTerminal)
-
-	// 写原始数据（核心）
-	err := coreDb.MonitorMetricRaw.Create().
-		SetAccountID(account.ID).
-		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorSystemOnTerminal).
-		SetSubType(monitormetricraw.SubTypeOnTerminal).
-		SetIdentifier(gotime.SetCurrent(day).Format()).
-		SetValue(currOnTerminal).
-		Exec(ctx)
-	if err != nil {
-		return err
-	}
 
 	// 查询
 	first, err := account.QueryMonitorSystemOnTerminals().

@@ -41,6 +41,7 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 		item.AccountID,
 		item.Domain,
 		monitormetricraw.MetricTypeSmartDnsDomainTop,
+		monitormetricraw.SubTypeCount,
 		item.CountLastTime,
 		item.CountLastMax,
 	)
@@ -67,7 +68,7 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeSmartDnsDomainTop).
-		SetSubType(monitormetricraw.SubTypeQueryCount).
+		SetSubType(monitormetricraw.SubTypeCount).
 		SetIdentifier(domain).
 		SetValue(currQueryCount).
 		Exec(ctx)

@@ -43,6 +43,7 @@ func CalcSmartDnsDnsQueryItem(ctx context.Context, item *ent.SmartDnsDnsQuery) e
 		item.AccountID,
 		gotime.SetCurrent(item.Date).Format(),
 		monitormetricraw.MetricTypeSmartDnsDnsQuery,
+		monitormetricraw.SubTypeCount,
 		item.CountLastTime,
 		item.CountLastMax,
 	)
@@ -69,7 +70,7 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
 		SetMetricType(monitormetricraw.MetricTypeSmartDnsDnsQuery).
-		SetSubType(monitormetricraw.SubTypeQueryCount).
+		SetSubType(monitormetricraw.SubTypeCount).
 		SetIdentifier(gotime.SetCurrent(day).Format()).
 		SetValue(currQueryCount).
 		Exec(ctx)

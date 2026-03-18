@@ -3,10 +3,8 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/monitorsystemconnnum"
 	"ikuai/internal/helper/ikuai"
-	"time"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
@@ -17,19 +15,6 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 	// 日期
 	day := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
 	currConnNum := cast.ToInt64(item.ConnNum)
-
-	// 写原始数据（核心）
-	err := coreDb.MonitorMetricRaw.Create().
-		SetAccountID(account.ID).
-		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorSystemConnNum).
-		SetSubType(monitormetricraw.SubTypeConnNum).
-		SetIdentifier(gotime.SetCurrent(day).Format()).
-		SetValue(currConnNum).
-		Exec(ctx)
-	if err != nil {
-		return err
-	}
 
 	// 查询
 	first, err := account.QueryMonitorSystemConnNums().

@@ -12,18 +12,20 @@ func CalcJob(ctx context.Context) {
 	CalcAdGuardHomeClientTopAll(ctx)
 	CalcAdGuardHomeDnsQueryAll(ctx)
 	CalcAdGuardHomeDomainTopAll(ctx)
+	CalcDnsDnsCacheTotalAll(ctx)
 	CalcSmartDnsClientTopAll(ctx)
 	CalcSmartDnsDnsQueryAll(ctx)
 	CalcSmartDnsDomainTopAll(ctx)
 }
 
-func CalcDeltaFromRaw(ctx context.Context, accountID uint64, identifier string, metricType monitormetricraw.MetricType, lastTime time.Time, lastMax int64) (delta int64, newMax int64, err error) {
+func CalcDeltaFromRaw(ctx context.Context, accountID uint64, identifier string, metricType monitormetricraw.MetricType, subType monitormetricraw.SubType, lastTime time.Time, lastMax int64) (delta int64, newMax int64, err error) {
 
 	rows, err := coreDb.MonitorMetricRaw.Query().
 		Where(
 			monitormetricraw.AccountIDEQ(accountID),
 			monitormetricraw.IdentifierEQ(identifier),
 			monitormetricraw.MetricTypeEQ(metricType),
+			monitormetricraw.SubTypeEQ(subType),
 			monitormetricraw.TimeGT(lastTime),
 		).
 		Order(ent.Asc(monitormetricraw.FieldTime)).

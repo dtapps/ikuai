@@ -42,6 +42,7 @@ func CalcAdGuardHomeDnsQueryItem(ctx context.Context, item *ent.AdGuardHomeDnsQu
 		item.AccountID,
 		gotime.SetCurrent(item.Date).Format(),
 		monitormetricraw.MetricTypeAdGuardHomeDnsQuery,
+		monitormetricraw.SubTypeCount,
 		item.CountLastTime,
 		item.CountLastMax,
 	)

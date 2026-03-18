@@ -40,6 +40,7 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 		item.AccountID,
 		item.Domain,
 		monitormetricraw.MetricTypeAdGuardHomeDomainTop,
+		monitormetricraw.SubTypeCount,
 		item.CountLastTime,
 		item.CountLastMax,
 	)

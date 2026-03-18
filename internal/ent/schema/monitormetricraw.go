@@ -63,10 +63,6 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"SmartDnsClientTop",
 				"SmartDnsDnsQuery",
 				"SmartDnsDomainTop",
-				"MonitorSystemConnNum",
-				"MonitorSystemOnTerminal",
-				// "MonitorSystemRateStat",
-				"DnsDnsCache",
 				"DnsDnsCacheTotal",
 			).
 			Immutable().
@@ -76,9 +72,6 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 		field.Enum("sub_type").
 			Values(
 				"Count",
-				"QueryCount",
-				"ConnNum",
-				"OnTerminal",
 				"Hit",
 				"Miss",
 				"Request",

@@ -4,11 +4,96 @@ import (
 	"cmp"
 	"context"
 	"ikuai/internal/ent"
+	"ikuai/internal/ent/dnsdnscachetotal"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
+	"time"
 
 	"github.com/spf13/cast"
 )
+
+func CalcDnsDnsCacheTotalAll(ctx context.Context) error {
+	list, err := coreDb.DnsDnsCacheTotal.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range list {
+		err = CalcDnsDnsCacheTotalItem(ctx, item)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) error {
+	now := time.Now()
+
+	// 初始化
+	if item.HitLastTime.IsZero() || item.MissLastTime.IsZero() || item.RequestLastTime.IsZero() {
+		return coreDb.DnsDnsCacheTotal.UpdateOne(item).
+			SetHitLastMax(item.HitAPIValue).
+			SetHitLastTime(now).
+			SetMissLastMax(item.MissAPIValue).
+			SetMissLastTime(now).
+			SetRequestLastMax(item.RequestAPIValue).
+			SetRequestLastTime(now).
+			Exec(ctx)
+	}
+
+	// 计算新增数据
+	hitDelta, hitNewMax, err := CalcDeltaFromRaw(
+		ctx,
+		item.AccountID,
+		dnsdnscachetotal.FieldHit,
+		monitormetricraw.MetricTypeDnsDnsCacheTotal,
+		monitormetricraw.SubTypeHit,
+		item.HitLastTime,
+		item.HitLastMax,
+	)
+	if err != nil {
+		return err
+	}
+	missDelta, missNewMax, err := CalcDeltaFromRaw(
+		ctx,
+		item.AccountID,
+		dnsdnscachetotal.FieldMiss,
+		monitormetricraw.MetricTypeDnsDnsCacheTotal,
+		monitormetricraw.SubTypeMiss,
+		item.HitLastTime,
+		item.HitLastMax,
+	)
+	if err != nil {
+		return err
+	}
+	requestDelta, requestNewMax, err := CalcDeltaFromRaw(
+		ctx,
+		item.AccountID,
+		dnsdnscachetotal.FieldRequest,
+		monitormetricraw.MetricTypeDnsDnsCacheTotal,
+		monitormetricraw.SubTypeRequest,
+		item.HitLastTime,
+		item.HitLastMax,
+	)
+	if err != nil {
+		return err
+	}
+
+	// 更新
+	return coreDb.DnsDnsCacheTotal.UpdateOne(item).
+		AddHit(hitDelta).
+		SetHitLastMax(hitNewMax).
+		SetHitLastTime(now).
+		AddMiss(missDelta).
+		SetMissLastMax(missNewMax).
+		SetMissLastTime(now).
+		AddRequest(requestDelta).
+		SetRequestLastMax(requestNewMax).
+		SetRequestLastTime(now).
+		Exec(ctx)
+}
 
 func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ikuai.DNSCacheItem) error {
 
@@ -22,6 +107,41 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 	currHit := item.Hit
 	currMiss := item.Miss
 	currRequest := item.Request
+
+	// 写原始数据（核心）
+	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeDnsDnsCacheTotal).
+		SetSubType(monitormetricraw.SubTypeHit).
+		SetIdentifier(dnsdnscachetotal.FieldHit).
+		SetValue(currHit).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
+	err = coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeDnsDnsCacheTotal).
+		SetSubType(monitormetricraw.SubTypeMiss).
+		SetIdentifier(dnsdnscachetotal.FieldMiss).
+		SetValue(currHit).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
+	err = coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeDnsDnsCacheTotal).
+		SetSubType(monitormetricraw.SubTypeRequest).
+		SetIdentifier(dnsdnscachetotal.FieldRequest).
+		SetValue(currHit).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
 
 	// 查询
 	first, err := account.QueryDNSDNSCacheTotals().
