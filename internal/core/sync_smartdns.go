@@ -22,7 +22,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 
 	// 并发
 	eg, egCtx := errgroup.WithContext(ctx)
-	eg.SetLimit(10) // 最多 10 个并发
+	eg.SetLimit(MaxConcurrent)
 
 	for _, itemAccount := range accountAll {
 		account := itemAccount

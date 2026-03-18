@@ -127,7 +127,7 @@ func main() {
 		}),
 		append(
 			jobOptions,
-			gocron.WithName("Ikuai-3Minute"),
+			gocron.WithName("3Minute"),
 		)...,
 	)
 
@@ -136,10 +136,16 @@ func main() {
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr5MinuteDetection(ctx)
 			core.StartSyncIkuaiOr5Minute(ctx)
+			core.StartSyncSmartDNSOr5Minute(ctx)
+			core.StartSyncAdGuardHomeOr5Minute(ctx)
+
+			// 等待 3 秒，再开始计算所有指标
+			time.Sleep(3 * time.Second)
+			core.CalcJob(ctx)
 		}),
 		append(
 			jobOptions,
-			gocron.WithName("Ikuai-5Minute"),
+			gocron.WithName("5Minute"),
 		)...,
 	)
 
@@ -150,41 +156,7 @@ func main() {
 		}),
 		append(
 			jobOptions,
-			gocron.WithName("Ikuai-15Minute"),
-		)...,
-	)
-
-	global.GvaGoCron.NewJob(
-		gocron.DurationJob(5*time.Minute),
-		gocron.NewTask(func() {
-			core.StartSyncSmartDNSOr5Minute(ctx)
-		}),
-		append(
-			jobOptions,
-			gocron.WithName("SmartDNS-5Minute"),
-		)...,
-	)
-
-	global.GvaGoCron.NewJob(
-		gocron.DurationJob(5*time.Minute),
-		gocron.NewTask(func() {
-			core.StartSyncAdGuardHomeOr5Minute(ctx)
-		}),
-		append(
-			jobOptions,
-			gocron.WithName("AdGuardHome-5Minute"),
-		)...,
-	)
-
-	// 计算所有指标
-	global.GvaGoCron.NewJob(
-		gocron.DurationJob(5*time.Minute),
-		gocron.NewTask(func() {
-			core.CalcJob(ctx)
-		}),
-		append(
-			jobOptions,
-			gocron.WithName("Calc-5Minute"),
+			gocron.WithName("15Minute"),
 		)...,
 	)
 
