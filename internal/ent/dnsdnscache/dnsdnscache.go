@@ -24,20 +24,14 @@ const (
 	FieldDate = "date"
 	// FieldHit holds the string denoting the hit field in the database.
 	FieldHit = "hit"
-	// FieldHitAPIValue holds the string denoting the hit_api_value field in the database.
-	FieldHitAPIValue = "hit_api_value"
 	// FieldHitDailyDelta holds the string denoting the hit_daily_delta field in the database.
 	FieldHitDailyDelta = "hit_daily_delta"
 	// FieldMiss holds the string denoting the miss field in the database.
 	FieldMiss = "miss"
-	// FieldMissAPIValue holds the string denoting the miss_api_value field in the database.
-	FieldMissAPIValue = "miss_api_value"
 	// FieldMissDailyDelta holds the string denoting the miss_daily_delta field in the database.
 	FieldMissDailyDelta = "miss_daily_delta"
 	// FieldRequest holds the string denoting the request field in the database.
 	FieldRequest = "request"
-	// FieldRequestAPIValue holds the string denoting the request_api_value field in the database.
-	FieldRequestAPIValue = "request_api_value"
 	// FieldRequestDailyDelta holds the string denoting the request_daily_delta field in the database.
 	FieldRequestDailyDelta = "request_daily_delta"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
@@ -61,13 +55,10 @@ var Columns = []string{
 	FieldAccountID,
 	FieldDate,
 	FieldHit,
-	FieldHitAPIValue,
 	FieldHitDailyDelta,
 	FieldMiss,
-	FieldMissAPIValue,
 	FieldMissDailyDelta,
 	FieldRequest,
-	FieldRequestAPIValue,
 	FieldRequestDailyDelta,
 }
 
@@ -94,20 +85,14 @@ var (
 	DefaultDate func() time.Time
 	// DefaultHit holds the default value on creation for the "hit" field.
 	DefaultHit int64
-	// DefaultHitAPIValue holds the default value on creation for the "hit_api_value" field.
-	DefaultHitAPIValue int64
 	// DefaultHitDailyDelta holds the default value on creation for the "hit_daily_delta" field.
 	DefaultHitDailyDelta int64
 	// DefaultMiss holds the default value on creation for the "miss" field.
 	DefaultMiss int64
-	// DefaultMissAPIValue holds the default value on creation for the "miss_api_value" field.
-	DefaultMissAPIValue int64
 	// DefaultMissDailyDelta holds the default value on creation for the "miss_daily_delta" field.
 	DefaultMissDailyDelta int64
 	// DefaultRequest holds the default value on creation for the "request" field.
 	DefaultRequest int64
-	// DefaultRequestAPIValue holds the default value on creation for the "request_api_value" field.
-	DefaultRequestAPIValue int64
 	// DefaultRequestDailyDelta holds the default value on creation for the "request_daily_delta" field.
 	DefaultRequestDailyDelta int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -147,11 +132,6 @@ func ByHit(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHit, opts...).ToFunc()
 }
 
-// ByHitAPIValue orders the results by the hit_api_value field.
-func ByHitAPIValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldHitAPIValue, opts...).ToFunc()
-}
-
 // ByHitDailyDelta orders the results by the hit_daily_delta field.
 func ByHitDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHitDailyDelta, opts...).ToFunc()
@@ -162,11 +142,6 @@ func ByMiss(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMiss, opts...).ToFunc()
 }
 
-// ByMissAPIValue orders the results by the miss_api_value field.
-func ByMissAPIValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldMissAPIValue, opts...).ToFunc()
-}
-
 // ByMissDailyDelta orders the results by the miss_daily_delta field.
 func ByMissDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMissDailyDelta, opts...).ToFunc()
@@ -175,11 +150,6 @@ func ByMissDailyDelta(opts ...sql.OrderTermOption) OrderOption {
 // ByRequest orders the results by the request field.
 func ByRequest(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequest, opts...).ToFunc()
-}
-
-// ByRequestAPIValue orders the results by the request_api_value field.
-func ByRequestAPIValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRequestAPIValue, opts...).ToFunc()
 }
 
 // ByRequestDailyDelta orders the results by the request_daily_delta field.

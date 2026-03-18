@@ -287,36 +287,24 @@ func init() {
 	dnsdnscacheDescHit := dnsdnscacheFields[3].Descriptor()
 	// dnsdnscache.DefaultHit holds the default value on creation for the hit field.
 	dnsdnscache.DefaultHit = dnsdnscacheDescHit.Default.(int64)
-	// dnsdnscacheDescHitAPIValue is the schema descriptor for hit_api_value field.
-	dnsdnscacheDescHitAPIValue := dnsdnscacheFields[4].Descriptor()
-	// dnsdnscache.DefaultHitAPIValue holds the default value on creation for the hit_api_value field.
-	dnsdnscache.DefaultHitAPIValue = dnsdnscacheDescHitAPIValue.Default.(int64)
 	// dnsdnscacheDescHitDailyDelta is the schema descriptor for hit_daily_delta field.
-	dnsdnscacheDescHitDailyDelta := dnsdnscacheFields[5].Descriptor()
+	dnsdnscacheDescHitDailyDelta := dnsdnscacheFields[4].Descriptor()
 	// dnsdnscache.DefaultHitDailyDelta holds the default value on creation for the hit_daily_delta field.
 	dnsdnscache.DefaultHitDailyDelta = dnsdnscacheDescHitDailyDelta.Default.(int64)
 	// dnsdnscacheDescMiss is the schema descriptor for miss field.
-	dnsdnscacheDescMiss := dnsdnscacheFields[6].Descriptor()
+	dnsdnscacheDescMiss := dnsdnscacheFields[5].Descriptor()
 	// dnsdnscache.DefaultMiss holds the default value on creation for the miss field.
 	dnsdnscache.DefaultMiss = dnsdnscacheDescMiss.Default.(int64)
-	// dnsdnscacheDescMissAPIValue is the schema descriptor for miss_api_value field.
-	dnsdnscacheDescMissAPIValue := dnsdnscacheFields[7].Descriptor()
-	// dnsdnscache.DefaultMissAPIValue holds the default value on creation for the miss_api_value field.
-	dnsdnscache.DefaultMissAPIValue = dnsdnscacheDescMissAPIValue.Default.(int64)
 	// dnsdnscacheDescMissDailyDelta is the schema descriptor for miss_daily_delta field.
-	dnsdnscacheDescMissDailyDelta := dnsdnscacheFields[8].Descriptor()
+	dnsdnscacheDescMissDailyDelta := dnsdnscacheFields[6].Descriptor()
 	// dnsdnscache.DefaultMissDailyDelta holds the default value on creation for the miss_daily_delta field.
 	dnsdnscache.DefaultMissDailyDelta = dnsdnscacheDescMissDailyDelta.Default.(int64)
 	// dnsdnscacheDescRequest is the schema descriptor for request field.
-	dnsdnscacheDescRequest := dnsdnscacheFields[9].Descriptor()
+	dnsdnscacheDescRequest := dnsdnscacheFields[7].Descriptor()
 	// dnsdnscache.DefaultRequest holds the default value on creation for the request field.
 	dnsdnscache.DefaultRequest = dnsdnscacheDescRequest.Default.(int64)
-	// dnsdnscacheDescRequestAPIValue is the schema descriptor for request_api_value field.
-	dnsdnscacheDescRequestAPIValue := dnsdnscacheFields[10].Descriptor()
-	// dnsdnscache.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
-	dnsdnscache.DefaultRequestAPIValue = dnsdnscacheDescRequestAPIValue.Default.(int64)
 	// dnsdnscacheDescRequestDailyDelta is the schema descriptor for request_daily_delta field.
-	dnsdnscacheDescRequestDailyDelta := dnsdnscacheFields[11].Descriptor()
+	dnsdnscacheDescRequestDailyDelta := dnsdnscacheFields[8].Descriptor()
 	// dnsdnscache.DefaultRequestDailyDelta holds the default value on creation for the request_daily_delta field.
 	dnsdnscache.DefaultRequestDailyDelta = dnsdnscacheDescRequestDailyDelta.Default.(int64)
 	// dnsdnscacheDescID is the schema descriptor for id field.
@@ -366,6 +354,10 @@ func init() {
 	dnsdnscachetotalDescRequestAPIValue := dnsdnscachetotalFields[7].Descriptor()
 	// dnsdnscachetotal.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
 	dnsdnscachetotal.DefaultRequestAPIValue = dnsdnscachetotalDescRequestAPIValue.Default.(int64)
+	// dnsdnscachetotalDescLastMax is the schema descriptor for last_max field.
+	dnsdnscachetotalDescLastMax := dnsdnscachetotalFields[8].Descriptor()
+	// dnsdnscachetotal.DefaultLastMax holds the default value on creation for the last_max field.
+	dnsdnscachetotal.DefaultLastMax = dnsdnscachetotalDescLastMax.Default.(int64)
 	// dnsdnscachetotalDescID is the schema descriptor for id field.
 	dnsdnscachetotalDescID := dnsdnscachetotalFields[0].Descriptor()
 	// dnsdnscachetotal.IDValidator is a validator for the "id" field. It is called by the builders before save.

@@ -210,13 +210,10 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
 		{Name: "hit", Type: field.TypeInt64, Comment: "命中缓存", Default: 0},
-		{Name: "hit_api_value", Type: field.TypeInt64, Comment: "命中缓存（API返回值）", Default: 0},
 		{Name: "hit_daily_delta", Type: field.TypeInt64, Comment: "命中缓存（日增长量；相比前一天的 hit 变化，可为负）", Default: 0},
 		{Name: "miss", Type: field.TypeInt64, Comment: "未命中缓存", Default: 0},
-		{Name: "miss_api_value", Type: field.TypeInt64, Comment: "未命中缓存（API返回值）", Default: 0},
 		{Name: "miss_daily_delta", Type: field.TypeInt64, Comment: "未命中缓存（日增长量；相比前一天的 miss 变化，可为负）", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Comment: "请求次数", Default: 0},
-		{Name: "request_api_value", Type: field.TypeInt64, Comment: "请求次数（API返回值）", Default: 0},
 		{Name: "request_daily_delta", Type: field.TypeInt64, Comment: "请求次数（日增长量；相比前一天的 request 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
@@ -229,7 +226,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_account_dns_dns_caches",
-				Columns:    []*schema.Column{DNSDNSCacheColumns[13]},
+				Columns:    []*schema.Column{DNSDNSCacheColumns[10]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -254,7 +251,7 @@ var (
 			{
 				Name:    "dnsdnscache_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{DNSDNSCacheColumns[13], DNSDNSCacheColumns[3]},
+				Columns: []*schema.Column{DNSDNSCacheColumns[10], DNSDNSCacheColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -272,6 +269,8 @@ var (
 		{Name: "miss_api_value", Type: field.TypeInt64, Comment: "未命中缓存（API返回值）", Default: 0},
 		{Name: "request", Type: field.TypeInt64, Comment: "请求次数", Default: 0},
 		{Name: "request_api_value", Type: field.TypeInt64, Comment: "请求次数（API返回值）", Default: 0},
+		{Name: "last_max", Type: field.TypeInt64, Comment: "历史最大值", Default: 0},
+		{Name: "last_time", Type: field.TypeTime, Nullable: true, Comment: "上次计算时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// DNSDNSCacheTotalTable holds the schema information for the "dns_dns_cache_total" table.
@@ -283,7 +282,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_dns_cache_total_account_dns_dns_cache_totals",
-				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[9]},
+				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[11]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},

@@ -93,13 +93,10 @@ func MonitorDNS(c *gin.Context) {
 					dnsdnscache.FieldUpdatedAt,
 					dnsdnscache.FieldDate,
 					sql.As(sql.Sum(dnsdnscache.FieldHit), dnsdnscache.FieldHit),
-					sql.As(sql.Sum(dnsdnscache.FieldHitAPIValue), dnsdnscache.FieldHitAPIValue),
 					sql.As(sql.Sum(dnsdnscache.FieldHitDailyDelta), dnsdnscache.FieldHitDailyDelta),
 					sql.As(sql.Sum(dnsdnscache.FieldMiss), dnsdnscache.FieldMiss),
-					sql.As(sql.Sum(dnsdnscache.FieldMissAPIValue), dnsdnscache.FieldMissAPIValue),
 					sql.As(sql.Sum(dnsdnscache.FieldMissDailyDelta), dnsdnscache.FieldMissDailyDelta),
 					sql.As(sql.Sum(dnsdnscache.FieldRequest), dnsdnscache.FieldRequest),
-					sql.As(sql.Sum(dnsdnscache.FieldRequestAPIValue), dnsdnscache.FieldRequestAPIValue),
 					sql.As(sql.Sum(dnsdnscache.FieldRequestDailyDelta), dnsdnscache.FieldRequestDailyDelta),
 				).
 					GroupBy(dnsdnscache.FieldDate)

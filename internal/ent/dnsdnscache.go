@@ -29,20 +29,14 @@ type DnsDnsCache struct {
 	Date time.Time `json:"date,omitempty"`
 	// 命中缓存
 	Hit int64 `json:"hit,omitempty"`
-	// 命中缓存（API返回值）
-	HitAPIValue int64 `json:"hit_api_value,omitempty"`
 	// 命中缓存（日增长量；相比前一天的 hit 变化，可为负）
 	HitDailyDelta int64 `json:"hit_daily_delta,omitempty"`
 	// 未命中缓存
 	Miss int64 `json:"miss,omitempty"`
-	// 未命中缓存（API返回值）
-	MissAPIValue int64 `json:"miss_api_value,omitempty"`
 	// 未命中缓存（日增长量；相比前一天的 miss 变化，可为负）
 	MissDailyDelta int64 `json:"miss_daily_delta,omitempty"`
 	// 请求次数
 	Request int64 `json:"request,omitempty"`
-	// 请求次数（API返回值）
-	RequestAPIValue int64 `json:"request_api_value,omitempty"`
 	// 请求次数（日增长量；相比前一天的 request 变化，可为负）
 	RequestDailyDelta int64 `json:"request_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -76,7 +70,7 @@ func (*DnsDnsCache) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case dnsdnscache.FieldID, dnsdnscache.FieldAccountID, dnsdnscache.FieldHit, dnsdnscache.FieldHitAPIValue, dnsdnscache.FieldHitDailyDelta, dnsdnscache.FieldMiss, dnsdnscache.FieldMissAPIValue, dnsdnscache.FieldMissDailyDelta, dnsdnscache.FieldRequest, dnsdnscache.FieldRequestAPIValue, dnsdnscache.FieldRequestDailyDelta:
+		case dnsdnscache.FieldID, dnsdnscache.FieldAccountID, dnsdnscache.FieldHit, dnsdnscache.FieldHitDailyDelta, dnsdnscache.FieldMiss, dnsdnscache.FieldMissDailyDelta, dnsdnscache.FieldRequest, dnsdnscache.FieldRequestDailyDelta:
 			values[i] = new(sql.NullInt64)
 		case dnsdnscache.FieldCreatedAt, dnsdnscache.FieldUpdatedAt, dnsdnscache.FieldDate:
 			values[i] = new(sql.NullTime)
@@ -131,12 +125,6 @@ func (_m *DnsDnsCache) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Hit = value.Int64
 			}
-		case dnsdnscache.FieldHitAPIValue:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field hit_api_value", values[i])
-			} else if value.Valid {
-				_m.HitAPIValue = value.Int64
-			}
 		case dnsdnscache.FieldHitDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field hit_daily_delta", values[i])
@@ -149,12 +137,6 @@ func (_m *DnsDnsCache) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Miss = value.Int64
 			}
-		case dnsdnscache.FieldMissAPIValue:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field miss_api_value", values[i])
-			} else if value.Valid {
-				_m.MissAPIValue = value.Int64
-			}
 		case dnsdnscache.FieldMissDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field miss_daily_delta", values[i])
@@ -166,12 +148,6 @@ func (_m *DnsDnsCache) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field request", values[i])
 			} else if value.Valid {
 				_m.Request = value.Int64
-			}
-		case dnsdnscache.FieldRequestAPIValue:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field request_api_value", values[i])
-			} else if value.Valid {
-				_m.RequestAPIValue = value.Int64
 			}
 		case dnsdnscache.FieldRequestDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -235,26 +211,17 @@ func (_m *DnsDnsCache) String() string {
 	builder.WriteString("hit=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Hit))
 	builder.WriteString(", ")
-	builder.WriteString("hit_api_value=")
-	builder.WriteString(fmt.Sprintf("%v", _m.HitAPIValue))
-	builder.WriteString(", ")
 	builder.WriteString("hit_daily_delta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.HitDailyDelta))
 	builder.WriteString(", ")
 	builder.WriteString("miss=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Miss))
 	builder.WriteString(", ")
-	builder.WriteString("miss_api_value=")
-	builder.WriteString(fmt.Sprintf("%v", _m.MissAPIValue))
-	builder.WriteString(", ")
 	builder.WriteString("miss_daily_delta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MissDailyDelta))
 	builder.WriteString(", ")
 	builder.WriteString("request=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Request))
-	builder.WriteString(", ")
-	builder.WriteString("request_api_value=")
-	builder.WriteString(fmt.Sprintf("%v", _m.RequestAPIValue))
 	builder.WriteString(", ")
 	builder.WriteString("request_daily_delta=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RequestDailyDelta))

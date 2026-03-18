@@ -141,6 +141,34 @@ func (_c *DnsDnsCacheTotalCreate) SetNillableRequestAPIValue(v *int64) *DnsDnsCa
 	return _c
 }
 
+// SetLastMax sets the "last_max" field.
+func (_c *DnsDnsCacheTotalCreate) SetLastMax(v int64) *DnsDnsCacheTotalCreate {
+	_c.mutation.SetLastMax(v)
+	return _c
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_c *DnsDnsCacheTotalCreate) SetNillableLastMax(v *int64) *DnsDnsCacheTotalCreate {
+	if v != nil {
+		_c.SetLastMax(*v)
+	}
+	return _c
+}
+
+// SetLastTime sets the "last_time" field.
+func (_c *DnsDnsCacheTotalCreate) SetLastTime(v time.Time) *DnsDnsCacheTotalCreate {
+	_c.mutation.SetLastTime(v)
+	return _c
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_c *DnsDnsCacheTotalCreate) SetNillableLastTime(v *time.Time) *DnsDnsCacheTotalCreate {
+	if v != nil {
+		_c.SetLastTime(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *DnsDnsCacheTotalCreate) SetID(v uint64) *DnsDnsCacheTotalCreate {
 	_c.mutation.SetID(v)
@@ -219,6 +247,10 @@ func (_c *DnsDnsCacheTotalCreate) defaults() {
 		v := dnsdnscachetotal.DefaultRequestAPIValue
 		_c.mutation.SetRequestAPIValue(v)
 	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		v := dnsdnscachetotal.DefaultLastMax
+		_c.mutation.SetLastMax(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -254,6 +286,9 @@ func (_c *DnsDnsCacheTotalCreate) check() error {
 	}
 	if _, ok := _c.mutation.RequestAPIValue(); !ok {
 		return &ValidationError{Name: "request_api_value", err: errors.New(`ent: missing required field "DnsDnsCacheTotal.request_api_value"`)}
+	}
+	if _, ok := _c.mutation.LastMax(); !ok {
+		return &ValidationError{Name: "last_max", err: errors.New(`ent: missing required field "DnsDnsCacheTotal.last_max"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := dnsdnscachetotal.IDValidator(v); err != nil {
@@ -327,6 +362,14 @@ func (_c *DnsDnsCacheTotalCreate) createSpec() (*DnsDnsCacheTotal, *sqlgraph.Cre
 	if value, ok := _c.mutation.RequestAPIValue(); ok {
 		_spec.SetField(dnsdnscachetotal.FieldRequestAPIValue, field.TypeInt64, value)
 		_node.RequestAPIValue = value
+	}
+	if value, ok := _c.mutation.LastMax(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastMax, field.TypeInt64, value)
+		_node.LastMax = value
+	}
+	if value, ok := _c.mutation.LastTime(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastTime, field.TypeTime, value)
+		_node.LastTime = value
 	}
 	if nodes := _c.mutation.AccountIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -502,6 +545,42 @@ func (u *DnsDnsCacheTotalUpsert) UpdateRequestAPIValue() *DnsDnsCacheTotalUpsert
 // AddRequestAPIValue adds v to the "request_api_value" field.
 func (u *DnsDnsCacheTotalUpsert) AddRequestAPIValue(v int64) *DnsDnsCacheTotalUpsert {
 	u.Add(dnsdnscachetotal.FieldRequestAPIValue, v)
+	return u
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *DnsDnsCacheTotalUpsert) SetLastMax(v int64) *DnsDnsCacheTotalUpsert {
+	u.Set(dnsdnscachetotal.FieldLastMax, v)
+	return u
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *DnsDnsCacheTotalUpsert) UpdateLastMax() *DnsDnsCacheTotalUpsert {
+	u.SetExcluded(dnsdnscachetotal.FieldLastMax)
+	return u
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *DnsDnsCacheTotalUpsert) AddLastMax(v int64) *DnsDnsCacheTotalUpsert {
+	u.Add(dnsdnscachetotal.FieldLastMax, v)
+	return u
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *DnsDnsCacheTotalUpsert) SetLastTime(v time.Time) *DnsDnsCacheTotalUpsert {
+	u.Set(dnsdnscachetotal.FieldLastTime, v)
+	return u
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *DnsDnsCacheTotalUpsert) UpdateLastTime() *DnsDnsCacheTotalUpsert {
+	u.SetExcluded(dnsdnscachetotal.FieldLastTime)
+	return u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *DnsDnsCacheTotalUpsert) ClearLastTime() *DnsDnsCacheTotalUpsert {
+	u.SetNull(dnsdnscachetotal.FieldLastTime)
 	return u
 }
 
@@ -685,6 +764,48 @@ func (u *DnsDnsCacheTotalUpsertOne) AddRequestAPIValue(v int64) *DnsDnsCacheTota
 func (u *DnsDnsCacheTotalUpsertOne) UpdateRequestAPIValue() *DnsDnsCacheTotalUpsertOne {
 	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
 		s.UpdateRequestAPIValue()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *DnsDnsCacheTotalUpsertOne) SetLastMax(v int64) *DnsDnsCacheTotalUpsertOne {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *DnsDnsCacheTotalUpsertOne) AddLastMax(v int64) *DnsDnsCacheTotalUpsertOne {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *DnsDnsCacheTotalUpsertOne) UpdateLastMax() *DnsDnsCacheTotalUpsertOne {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *DnsDnsCacheTotalUpsertOne) SetLastTime(v time.Time) *DnsDnsCacheTotalUpsertOne {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *DnsDnsCacheTotalUpsertOne) UpdateLastTime() *DnsDnsCacheTotalUpsertOne {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *DnsDnsCacheTotalUpsertOne) ClearLastTime() *DnsDnsCacheTotalUpsertOne {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.ClearLastTime()
 	})
 }
 
@@ -1034,6 +1155,48 @@ func (u *DnsDnsCacheTotalUpsertBulk) AddRequestAPIValue(v int64) *DnsDnsCacheTot
 func (u *DnsDnsCacheTotalUpsertBulk) UpdateRequestAPIValue() *DnsDnsCacheTotalUpsertBulk {
 	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
 		s.UpdateRequestAPIValue()
+	})
+}
+
+// SetLastMax sets the "last_max" field.
+func (u *DnsDnsCacheTotalUpsertBulk) SetLastMax(v int64) *DnsDnsCacheTotalUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.SetLastMax(v)
+	})
+}
+
+// AddLastMax adds v to the "last_max" field.
+func (u *DnsDnsCacheTotalUpsertBulk) AddLastMax(v int64) *DnsDnsCacheTotalUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.AddLastMax(v)
+	})
+}
+
+// UpdateLastMax sets the "last_max" field to the value that was provided on create.
+func (u *DnsDnsCacheTotalUpsertBulk) UpdateLastMax() *DnsDnsCacheTotalUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.UpdateLastMax()
+	})
+}
+
+// SetLastTime sets the "last_time" field.
+func (u *DnsDnsCacheTotalUpsertBulk) SetLastTime(v time.Time) *DnsDnsCacheTotalUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.SetLastTime(v)
+	})
+}
+
+// UpdateLastTime sets the "last_time" field to the value that was provided on create.
+func (u *DnsDnsCacheTotalUpsertBulk) UpdateLastTime() *DnsDnsCacheTotalUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.UpdateLastTime()
+	})
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (u *DnsDnsCacheTotalUpsertBulk) ClearLastTime() *DnsDnsCacheTotalUpsertBulk {
+	return u.Update(func(s *DnsDnsCacheTotalUpsert) {
+		s.ClearLastTime()
 	})
 }
 

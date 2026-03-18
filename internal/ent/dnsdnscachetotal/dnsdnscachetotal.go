@@ -32,6 +32,10 @@ const (
 	FieldRequest = "request"
 	// FieldRequestAPIValue holds the string denoting the request_api_value field in the database.
 	FieldRequestAPIValue = "request_api_value"
+	// FieldLastMax holds the string denoting the last_max field in the database.
+	FieldLastMax = "last_max"
+	// FieldLastTime holds the string denoting the last_time field in the database.
+	FieldLastTime = "last_time"
 	// EdgeAccount holds the string denoting the account edge name in mutations.
 	EdgeAccount = "account"
 	// Table holds the table name of the dnsdnscachetotal in the database.
@@ -57,6 +61,8 @@ var Columns = []string{
 	FieldMissAPIValue,
 	FieldRequest,
 	FieldRequestAPIValue,
+	FieldLastMax,
+	FieldLastTime,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -90,6 +96,8 @@ var (
 	DefaultRequest int64
 	// DefaultRequestAPIValue holds the default value on creation for the "request_api_value" field.
 	DefaultRequestAPIValue int64
+	// DefaultLastMax holds the default value on creation for the "last_max" field.
+	DefaultLastMax int64
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(uint64) error
 )
@@ -145,6 +153,16 @@ func ByRequest(opts ...sql.OrderTermOption) OrderOption {
 // ByRequestAPIValue orders the results by the request_api_value field.
 func ByRequestAPIValue(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequestAPIValue, opts...).ToFunc()
+}
+
+// ByLastMax orders the results by the last_max field.
+func ByLastMax(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastMax, opts...).ToFunc()
+}
+
+// ByLastTime orders the results by the last_time field.
+func ByLastTime(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastTime, opts...).ToFunc()
 }
 
 // ByAccountField orders the results by account field.

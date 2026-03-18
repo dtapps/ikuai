@@ -80,11 +80,6 @@ func Hit(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldHit, v))
 }
 
-// HitAPIValue applies equality check predicate on the "hit_api_value" field. It's identical to HitAPIValueEQ.
-func HitAPIValue(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldHitAPIValue, v))
-}
-
 // HitDailyDelta applies equality check predicate on the "hit_daily_delta" field. It's identical to HitDailyDeltaEQ.
 func HitDailyDelta(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldHitDailyDelta, v))
@@ -95,11 +90,6 @@ func Miss(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldMiss, v))
 }
 
-// MissAPIValue applies equality check predicate on the "miss_api_value" field. It's identical to MissAPIValueEQ.
-func MissAPIValue(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldMissAPIValue, v))
-}
-
 // MissDailyDelta applies equality check predicate on the "miss_daily_delta" field. It's identical to MissDailyDeltaEQ.
 func MissDailyDelta(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldMissDailyDelta, v))
@@ -108,11 +98,6 @@ func MissDailyDelta(v int64) predicate.DnsDnsCache {
 // Request applies equality check predicate on the "request" field. It's identical to RequestEQ.
 func Request(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldRequest, v))
-}
-
-// RequestAPIValue applies equality check predicate on the "request_api_value" field. It's identical to RequestAPIValueEQ.
-func RequestAPIValue(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldRequestAPIValue, v))
 }
 
 // RequestDailyDelta applies equality check predicate on the "request_daily_delta" field. It's identical to RequestDailyDeltaEQ.
@@ -300,46 +285,6 @@ func HitLTE(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldHit, v))
 }
 
-// HitAPIValueEQ applies the EQ predicate on the "hit_api_value" field.
-func HitAPIValueEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldHitAPIValue, v))
-}
-
-// HitAPIValueNEQ applies the NEQ predicate on the "hit_api_value" field.
-func HitAPIValueNEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNEQ(FieldHitAPIValue, v))
-}
-
-// HitAPIValueIn applies the In predicate on the "hit_api_value" field.
-func HitAPIValueIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIn(FieldHitAPIValue, vs...))
-}
-
-// HitAPIValueNotIn applies the NotIn predicate on the "hit_api_value" field.
-func HitAPIValueNotIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotIn(FieldHitAPIValue, vs...))
-}
-
-// HitAPIValueGT applies the GT predicate on the "hit_api_value" field.
-func HitAPIValueGT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGT(FieldHitAPIValue, v))
-}
-
-// HitAPIValueGTE applies the GTE predicate on the "hit_api_value" field.
-func HitAPIValueGTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGTE(FieldHitAPIValue, v))
-}
-
-// HitAPIValueLT applies the LT predicate on the "hit_api_value" field.
-func HitAPIValueLT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLT(FieldHitAPIValue, v))
-}
-
-// HitAPIValueLTE applies the LTE predicate on the "hit_api_value" field.
-func HitAPIValueLTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLTE(FieldHitAPIValue, v))
-}
-
 // HitDailyDeltaEQ applies the EQ predicate on the "hit_daily_delta" field.
 func HitDailyDeltaEQ(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldHitDailyDelta, v))
@@ -420,46 +365,6 @@ func MissLTE(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldMiss, v))
 }
 
-// MissAPIValueEQ applies the EQ predicate on the "miss_api_value" field.
-func MissAPIValueEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldMissAPIValue, v))
-}
-
-// MissAPIValueNEQ applies the NEQ predicate on the "miss_api_value" field.
-func MissAPIValueNEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNEQ(FieldMissAPIValue, v))
-}
-
-// MissAPIValueIn applies the In predicate on the "miss_api_value" field.
-func MissAPIValueIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIn(FieldMissAPIValue, vs...))
-}
-
-// MissAPIValueNotIn applies the NotIn predicate on the "miss_api_value" field.
-func MissAPIValueNotIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotIn(FieldMissAPIValue, vs...))
-}
-
-// MissAPIValueGT applies the GT predicate on the "miss_api_value" field.
-func MissAPIValueGT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGT(FieldMissAPIValue, v))
-}
-
-// MissAPIValueGTE applies the GTE predicate on the "miss_api_value" field.
-func MissAPIValueGTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGTE(FieldMissAPIValue, v))
-}
-
-// MissAPIValueLT applies the LT predicate on the "miss_api_value" field.
-func MissAPIValueLT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLT(FieldMissAPIValue, v))
-}
-
-// MissAPIValueLTE applies the LTE predicate on the "miss_api_value" field.
-func MissAPIValueLTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLTE(FieldMissAPIValue, v))
-}
-
 // MissDailyDeltaEQ applies the EQ predicate on the "miss_daily_delta" field.
 func MissDailyDeltaEQ(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldEQ(FieldMissDailyDelta, v))
@@ -538,46 +443,6 @@ func RequestLT(v int64) predicate.DnsDnsCache {
 // RequestLTE applies the LTE predicate on the "request" field.
 func RequestLTE(v int64) predicate.DnsDnsCache {
 	return predicate.DnsDnsCache(sql.FieldLTE(FieldRequest, v))
-}
-
-// RequestAPIValueEQ applies the EQ predicate on the "request_api_value" field.
-func RequestAPIValueEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldEQ(FieldRequestAPIValue, v))
-}
-
-// RequestAPIValueNEQ applies the NEQ predicate on the "request_api_value" field.
-func RequestAPIValueNEQ(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNEQ(FieldRequestAPIValue, v))
-}
-
-// RequestAPIValueIn applies the In predicate on the "request_api_value" field.
-func RequestAPIValueIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldIn(FieldRequestAPIValue, vs...))
-}
-
-// RequestAPIValueNotIn applies the NotIn predicate on the "request_api_value" field.
-func RequestAPIValueNotIn(vs ...int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldNotIn(FieldRequestAPIValue, vs...))
-}
-
-// RequestAPIValueGT applies the GT predicate on the "request_api_value" field.
-func RequestAPIValueGT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGT(FieldRequestAPIValue, v))
-}
-
-// RequestAPIValueGTE applies the GTE predicate on the "request_api_value" field.
-func RequestAPIValueGTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldGTE(FieldRequestAPIValue, v))
-}
-
-// RequestAPIValueLT applies the LT predicate on the "request_api_value" field.
-func RequestAPIValueLT(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLT(FieldRequestAPIValue, v))
-}
-
-// RequestAPIValueLTE applies the LTE predicate on the "request_api_value" field.
-func RequestAPIValueLTE(v int64) predicate.DnsDnsCache {
-	return predicate.DnsDnsCache(sql.FieldLTE(FieldRequestAPIValue, v))
 }
 
 // RequestDailyDeltaEQ applies the EQ predicate on the "request_daily_delta" field.

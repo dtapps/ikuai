@@ -5174,20 +5174,14 @@ type DnsDnsCacheMutation struct {
 	date                   *time.Time
 	hit                    *int64
 	addhit                 *int64
-	hit_api_value          *int64
-	addhit_api_value       *int64
 	hit_daily_delta        *int64
 	addhit_daily_delta     *int64
 	miss                   *int64
 	addmiss                *int64
-	miss_api_value         *int64
-	addmiss_api_value      *int64
 	miss_daily_delta       *int64
 	addmiss_daily_delta    *int64
 	request                *int64
 	addrequest             *int64
-	request_api_value      *int64
-	addrequest_api_value   *int64
 	request_daily_delta    *int64
 	addrequest_daily_delta *int64
 	clearedFields          map[string]struct{}
@@ -5502,62 +5496,6 @@ func (m *DnsDnsCacheMutation) ResetHit() {
 	m.addhit = nil
 }
 
-// SetHitAPIValue sets the "hit_api_value" field.
-func (m *DnsDnsCacheMutation) SetHitAPIValue(i int64) {
-	m.hit_api_value = &i
-	m.addhit_api_value = nil
-}
-
-// HitAPIValue returns the value of the "hit_api_value" field in the mutation.
-func (m *DnsDnsCacheMutation) HitAPIValue() (r int64, exists bool) {
-	v := m.hit_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldHitAPIValue returns the old "hit_api_value" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldHitAPIValue(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldHitAPIValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldHitAPIValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldHitAPIValue: %w", err)
-	}
-	return oldValue.HitAPIValue, nil
-}
-
-// AddHitAPIValue adds i to the "hit_api_value" field.
-func (m *DnsDnsCacheMutation) AddHitAPIValue(i int64) {
-	if m.addhit_api_value != nil {
-		*m.addhit_api_value += i
-	} else {
-		m.addhit_api_value = &i
-	}
-}
-
-// AddedHitAPIValue returns the value that was added to the "hit_api_value" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedHitAPIValue() (r int64, exists bool) {
-	v := m.addhit_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetHitAPIValue resets all changes to the "hit_api_value" field.
-func (m *DnsDnsCacheMutation) ResetHitAPIValue() {
-	m.hit_api_value = nil
-	m.addhit_api_value = nil
-}
-
 // SetHitDailyDelta sets the "hit_daily_delta" field.
 func (m *DnsDnsCacheMutation) SetHitDailyDelta(i int64) {
 	m.hit_daily_delta = &i
@@ -5670,62 +5608,6 @@ func (m *DnsDnsCacheMutation) ResetMiss() {
 	m.addmiss = nil
 }
 
-// SetMissAPIValue sets the "miss_api_value" field.
-func (m *DnsDnsCacheMutation) SetMissAPIValue(i int64) {
-	m.miss_api_value = &i
-	m.addmiss_api_value = nil
-}
-
-// MissAPIValue returns the value of the "miss_api_value" field in the mutation.
-func (m *DnsDnsCacheMutation) MissAPIValue() (r int64, exists bool) {
-	v := m.miss_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMissAPIValue returns the old "miss_api_value" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldMissAPIValue(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMissAPIValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMissAPIValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMissAPIValue: %w", err)
-	}
-	return oldValue.MissAPIValue, nil
-}
-
-// AddMissAPIValue adds i to the "miss_api_value" field.
-func (m *DnsDnsCacheMutation) AddMissAPIValue(i int64) {
-	if m.addmiss_api_value != nil {
-		*m.addmiss_api_value += i
-	} else {
-		m.addmiss_api_value = &i
-	}
-}
-
-// AddedMissAPIValue returns the value that was added to the "miss_api_value" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedMissAPIValue() (r int64, exists bool) {
-	v := m.addmiss_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMissAPIValue resets all changes to the "miss_api_value" field.
-func (m *DnsDnsCacheMutation) ResetMissAPIValue() {
-	m.miss_api_value = nil
-	m.addmiss_api_value = nil
-}
-
 // SetMissDailyDelta sets the "miss_daily_delta" field.
 func (m *DnsDnsCacheMutation) SetMissDailyDelta(i int64) {
 	m.miss_daily_delta = &i
@@ -5836,62 +5718,6 @@ func (m *DnsDnsCacheMutation) AddedRequest() (r int64, exists bool) {
 func (m *DnsDnsCacheMutation) ResetRequest() {
 	m.request = nil
 	m.addrequest = nil
-}
-
-// SetRequestAPIValue sets the "request_api_value" field.
-func (m *DnsDnsCacheMutation) SetRequestAPIValue(i int64) {
-	m.request_api_value = &i
-	m.addrequest_api_value = nil
-}
-
-// RequestAPIValue returns the value of the "request_api_value" field in the mutation.
-func (m *DnsDnsCacheMutation) RequestAPIValue() (r int64, exists bool) {
-	v := m.request_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRequestAPIValue returns the old "request_api_value" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldRequestAPIValue(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRequestAPIValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRequestAPIValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRequestAPIValue: %w", err)
-	}
-	return oldValue.RequestAPIValue, nil
-}
-
-// AddRequestAPIValue adds i to the "request_api_value" field.
-func (m *DnsDnsCacheMutation) AddRequestAPIValue(i int64) {
-	if m.addrequest_api_value != nil {
-		*m.addrequest_api_value += i
-	} else {
-		m.addrequest_api_value = &i
-	}
-}
-
-// AddedRequestAPIValue returns the value that was added to the "request_api_value" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedRequestAPIValue() (r int64, exists bool) {
-	v := m.addrequest_api_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRequestAPIValue resets all changes to the "request_api_value" field.
-func (m *DnsDnsCacheMutation) ResetRequestAPIValue() {
-	m.request_api_value = nil
-	m.addrequest_api_value = nil
 }
 
 // SetRequestDailyDelta sets the "request_daily_delta" field.
@@ -6011,7 +5837,7 @@ func (m *DnsDnsCacheMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheMutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscache.FieldCreatedAt)
 	}
@@ -6027,26 +5853,17 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 	if m.hit != nil {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
-	if m.hit_api_value != nil {
-		fields = append(fields, dnsdnscache.FieldHitAPIValue)
-	}
 	if m.hit_daily_delta != nil {
 		fields = append(fields, dnsdnscache.FieldHitDailyDelta)
 	}
 	if m.miss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
-	if m.miss_api_value != nil {
-		fields = append(fields, dnsdnscache.FieldMissAPIValue)
-	}
 	if m.miss_daily_delta != nil {
 		fields = append(fields, dnsdnscache.FieldMissDailyDelta)
 	}
 	if m.request != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
-	}
-	if m.request_api_value != nil {
-		fields = append(fields, dnsdnscache.FieldRequestAPIValue)
 	}
 	if m.request_daily_delta != nil {
 		fields = append(fields, dnsdnscache.FieldRequestDailyDelta)
@@ -6069,20 +5886,14 @@ func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
 		return m.Date()
 	case dnsdnscache.FieldHit:
 		return m.Hit()
-	case dnsdnscache.FieldHitAPIValue:
-		return m.HitAPIValue()
 	case dnsdnscache.FieldHitDailyDelta:
 		return m.HitDailyDelta()
 	case dnsdnscache.FieldMiss:
 		return m.Miss()
-	case dnsdnscache.FieldMissAPIValue:
-		return m.MissAPIValue()
 	case dnsdnscache.FieldMissDailyDelta:
 		return m.MissDailyDelta()
 	case dnsdnscache.FieldRequest:
 		return m.Request()
-	case dnsdnscache.FieldRequestAPIValue:
-		return m.RequestAPIValue()
 	case dnsdnscache.FieldRequestDailyDelta:
 		return m.RequestDailyDelta()
 	}
@@ -6104,20 +5915,14 @@ func (m *DnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDate(ctx)
 	case dnsdnscache.FieldHit:
 		return m.OldHit(ctx)
-	case dnsdnscache.FieldHitAPIValue:
-		return m.OldHitAPIValue(ctx)
 	case dnsdnscache.FieldHitDailyDelta:
 		return m.OldHitDailyDelta(ctx)
 	case dnsdnscache.FieldMiss:
 		return m.OldMiss(ctx)
-	case dnsdnscache.FieldMissAPIValue:
-		return m.OldMissAPIValue(ctx)
 	case dnsdnscache.FieldMissDailyDelta:
 		return m.OldMissDailyDelta(ctx)
 	case dnsdnscache.FieldRequest:
 		return m.OldRequest(ctx)
-	case dnsdnscache.FieldRequestAPIValue:
-		return m.OldRequestAPIValue(ctx)
 	case dnsdnscache.FieldRequestDailyDelta:
 		return m.OldRequestDailyDelta(ctx)
 	}
@@ -6164,13 +5969,6 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHit(v)
 		return nil
-	case dnsdnscache.FieldHitAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetHitAPIValue(v)
-		return nil
 	case dnsdnscache.FieldHitDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
@@ -6185,13 +5983,6 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMiss(v)
 		return nil
-	case dnsdnscache.FieldMissAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMissAPIValue(v)
-		return nil
 	case dnsdnscache.FieldMissDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
@@ -6205,13 +5996,6 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
-		return nil
-	case dnsdnscache.FieldRequestAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRequestAPIValue(v)
 		return nil
 	case dnsdnscache.FieldRequestDailyDelta:
 		v, ok := value.(int64)
@@ -6231,26 +6015,17 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 	if m.addhit != nil {
 		fields = append(fields, dnsdnscache.FieldHit)
 	}
-	if m.addhit_api_value != nil {
-		fields = append(fields, dnsdnscache.FieldHitAPIValue)
-	}
 	if m.addhit_daily_delta != nil {
 		fields = append(fields, dnsdnscache.FieldHitDailyDelta)
 	}
 	if m.addmiss != nil {
 		fields = append(fields, dnsdnscache.FieldMiss)
 	}
-	if m.addmiss_api_value != nil {
-		fields = append(fields, dnsdnscache.FieldMissAPIValue)
-	}
 	if m.addmiss_daily_delta != nil {
 		fields = append(fields, dnsdnscache.FieldMissDailyDelta)
 	}
 	if m.addrequest != nil {
 		fields = append(fields, dnsdnscache.FieldRequest)
-	}
-	if m.addrequest_api_value != nil {
-		fields = append(fields, dnsdnscache.FieldRequestAPIValue)
 	}
 	if m.addrequest_daily_delta != nil {
 		fields = append(fields, dnsdnscache.FieldRequestDailyDelta)
@@ -6265,20 +6040,14 @@ func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
 	case dnsdnscache.FieldHit:
 		return m.AddedHit()
-	case dnsdnscache.FieldHitAPIValue:
-		return m.AddedHitAPIValue()
 	case dnsdnscache.FieldHitDailyDelta:
 		return m.AddedHitDailyDelta()
 	case dnsdnscache.FieldMiss:
 		return m.AddedMiss()
-	case dnsdnscache.FieldMissAPIValue:
-		return m.AddedMissAPIValue()
 	case dnsdnscache.FieldMissDailyDelta:
 		return m.AddedMissDailyDelta()
 	case dnsdnscache.FieldRequest:
 		return m.AddedRequest()
-	case dnsdnscache.FieldRequestAPIValue:
-		return m.AddedRequestAPIValue()
 	case dnsdnscache.FieldRequestDailyDelta:
 		return m.AddedRequestDailyDelta()
 	}
@@ -6297,13 +6066,6 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddHit(v)
 		return nil
-	case dnsdnscache.FieldHitAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddHitAPIValue(v)
-		return nil
 	case dnsdnscache.FieldHitDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
@@ -6318,13 +6080,6 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddMiss(v)
 		return nil
-	case dnsdnscache.FieldMissAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMissAPIValue(v)
-		return nil
 	case dnsdnscache.FieldMissDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
@@ -6338,13 +6093,6 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequest(v)
-		return nil
-	case dnsdnscache.FieldRequestAPIValue:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRequestAPIValue(v)
 		return nil
 	case dnsdnscache.FieldRequestDailyDelta:
 		v, ok := value.(int64)
@@ -6395,26 +6143,17 @@ func (m *DnsDnsCacheMutation) ResetField(name string) error {
 	case dnsdnscache.FieldHit:
 		m.ResetHit()
 		return nil
-	case dnsdnscache.FieldHitAPIValue:
-		m.ResetHitAPIValue()
-		return nil
 	case dnsdnscache.FieldHitDailyDelta:
 		m.ResetHitDailyDelta()
 		return nil
 	case dnsdnscache.FieldMiss:
 		m.ResetMiss()
 		return nil
-	case dnsdnscache.FieldMissAPIValue:
-		m.ResetMissAPIValue()
-		return nil
 	case dnsdnscache.FieldMissDailyDelta:
 		m.ResetMissDailyDelta()
 		return nil
 	case dnsdnscache.FieldRequest:
 		m.ResetRequest()
-		return nil
-	case dnsdnscache.FieldRequestAPIValue:
-		m.ResetRequestAPIValue()
 		return nil
 	case dnsdnscache.FieldRequestDailyDelta:
 		m.ResetRequestDailyDelta()
@@ -6517,6 +6256,9 @@ type DnsDnsCacheTotalMutation struct {
 	addrequest           *int64
 	request_api_value    *int64
 	addrequest_api_value *int64
+	last_max             *int64
+	addlast_max          *int64
+	last_time            *time.Time
 	clearedFields        map[string]struct{}
 	account              *uint64
 	clearedaccount       bool
@@ -7073,6 +6815,111 @@ func (m *DnsDnsCacheTotalMutation) ResetRequestAPIValue() {
 	m.addrequest_api_value = nil
 }
 
+// SetLastMax sets the "last_max" field.
+func (m *DnsDnsCacheTotalMutation) SetLastMax(i int64) {
+	m.last_max = &i
+	m.addlast_max = nil
+}
+
+// LastMax returns the value of the "last_max" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) LastMax() (r int64, exists bool) {
+	v := m.last_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastMax returns the old "last_max" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldLastMax(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastMax is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastMax requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastMax: %w", err)
+	}
+	return oldValue.LastMax, nil
+}
+
+// AddLastMax adds i to the "last_max" field.
+func (m *DnsDnsCacheTotalMutation) AddLastMax(i int64) {
+	if m.addlast_max != nil {
+		*m.addlast_max += i
+	} else {
+		m.addlast_max = &i
+	}
+}
+
+// AddedLastMax returns the value that was added to the "last_max" field in this mutation.
+func (m *DnsDnsCacheTotalMutation) AddedLastMax() (r int64, exists bool) {
+	v := m.addlast_max
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLastMax resets all changes to the "last_max" field.
+func (m *DnsDnsCacheTotalMutation) ResetLastMax() {
+	m.last_max = nil
+	m.addlast_max = nil
+}
+
+// SetLastTime sets the "last_time" field.
+func (m *DnsDnsCacheTotalMutation) SetLastTime(t time.Time) {
+	m.last_time = &t
+}
+
+// LastTime returns the value of the "last_time" field in the mutation.
+func (m *DnsDnsCacheTotalMutation) LastTime() (r time.Time, exists bool) {
+	v := m.last_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastTime returns the old "last_time" field's value of the DnsDnsCacheTotal entity.
+// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DnsDnsCacheTotalMutation) OldLastTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastTime: %w", err)
+	}
+	return oldValue.LastTime, nil
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (m *DnsDnsCacheTotalMutation) ClearLastTime() {
+	m.last_time = nil
+	m.clearedFields[dnsdnscachetotal.FieldLastTime] = struct{}{}
+}
+
+// LastTimeCleared returns if the "last_time" field was cleared in this mutation.
+func (m *DnsDnsCacheTotalMutation) LastTimeCleared() bool {
+	_, ok := m.clearedFields[dnsdnscachetotal.FieldLastTime]
+	return ok
+}
+
+// ResetLastTime resets all changes to the "last_time" field.
+func (m *DnsDnsCacheTotalMutation) ResetLastTime() {
+	m.last_time = nil
+	delete(m.clearedFields, dnsdnscachetotal.FieldLastTime)
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
 func (m *DnsDnsCacheTotalMutation) ClearAccount() {
 	m.clearedaccount = true
@@ -7134,7 +6981,7 @@ func (m *DnsDnsCacheTotalMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DnsDnsCacheTotalMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
 	}
@@ -7162,6 +7009,12 @@ func (m *DnsDnsCacheTotalMutation) Fields() []string {
 	if m.request_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
 	}
+	if m.last_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastMax)
+	}
+	if m.last_time != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastTime)
+	}
 	return fields
 }
 
@@ -7188,6 +7041,10 @@ func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
 		return m.Request()
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.RequestAPIValue()
+	case dnsdnscachetotal.FieldLastMax:
+		return m.LastMax()
+	case dnsdnscachetotal.FieldLastTime:
+		return m.LastTime()
 	}
 	return nil, false
 }
@@ -7215,6 +7072,10 @@ func (m *DnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (e
 		return m.OldRequest(ctx)
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.OldRequestAPIValue(ctx)
+	case dnsdnscachetotal.FieldLastMax:
+		return m.OldLastMax(ctx)
+	case dnsdnscachetotal.FieldLastTime:
+		return m.OldLastTime(ctx)
 	}
 	return nil, fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
 }
@@ -7287,6 +7148,20 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		}
 		m.SetRequestAPIValue(v)
 		return nil
+	case dnsdnscachetotal.FieldLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastMax(v)
+		return nil
+	case dnsdnscachetotal.FieldLastTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastTime(v)
+		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
 }
@@ -7313,6 +7188,9 @@ func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
 	if m.addrequest_api_value != nil {
 		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
 	}
+	if m.addlast_max != nil {
+		fields = append(fields, dnsdnscachetotal.FieldLastMax)
+	}
 	return fields
 }
 
@@ -7333,6 +7211,8 @@ func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedRequest()
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		return m.AddedRequestAPIValue()
+	case dnsdnscachetotal.FieldLastMax:
+		return m.AddedLastMax()
 	}
 	return nil, false
 }
@@ -7384,6 +7264,13 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		}
 		m.AddRequestAPIValue(v)
 		return nil
+	case dnsdnscachetotal.FieldLastMax:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLastMax(v)
+		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal numeric field %s", name)
 }
@@ -7391,7 +7278,11 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(dnsdnscachetotal.FieldLastTime) {
+		fields = append(fields, dnsdnscachetotal.FieldLastTime)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -7404,6 +7295,11 @@ func (m *DnsDnsCacheTotalMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
+	switch name {
+	case dnsdnscachetotal.FieldLastTime:
+		m.ClearLastTime()
+		return nil
+	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
 }
 
@@ -7437,6 +7333,12 @@ func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
 		return nil
 	case dnsdnscachetotal.FieldRequestAPIValue:
 		m.ResetRequestAPIValue()
+		return nil
+	case dnsdnscachetotal.FieldLastMax:
+		m.ResetLastMax()
+		return nil
+	case dnsdnscachetotal.FieldLastTime:
+		m.ResetLastTime()
 		return nil
 	}
 	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)

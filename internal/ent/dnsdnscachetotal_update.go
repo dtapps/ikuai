@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/predicate"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -154,6 +155,47 @@ func (_u *DnsDnsCacheTotalUpdate) AddRequestAPIValue(v int64) *DnsDnsCacheTotalU
 	return _u
 }
 
+// SetLastMax sets the "last_max" field.
+func (_u *DnsDnsCacheTotalUpdate) SetLastMax(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdate) SetNillableLastMax(v *int64) *DnsDnsCacheTotalUpdate {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *DnsDnsCacheTotalUpdate) AddLastMax(v int64) *DnsDnsCacheTotalUpdate {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *DnsDnsCacheTotalUpdate) SetLastTime(v time.Time) *DnsDnsCacheTotalUpdate {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdate) SetNillableLastTime(v *time.Time) *DnsDnsCacheTotalUpdate {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *DnsDnsCacheTotalUpdate) ClearLastTime() *DnsDnsCacheTotalUpdate {
+	_u.mutation.ClearLastTime()
+	return _u
+}
+
 // Mutation returns the DnsDnsCacheTotalMutation object of the builder.
 func (_u *DnsDnsCacheTotalUpdate) Mutation() *DnsDnsCacheTotalMutation {
 	return _u.mutation
@@ -259,6 +301,18 @@ func (_u *DnsDnsCacheTotalUpdate) sqlSave(ctx context.Context) (_node int, err e
 	}
 	if value, ok := _u.mutation.AddedRequestAPIValue(); ok {
 		_spec.AddField(dnsdnscachetotal.FieldRequestAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -408,6 +462,47 @@ func (_u *DnsDnsCacheTotalUpdateOne) AddRequestAPIValue(v int64) *DnsDnsCacheTot
 	return _u
 }
 
+// SetLastMax sets the "last_max" field.
+func (_u *DnsDnsCacheTotalUpdateOne) SetLastMax(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ResetLastMax()
+	_u.mutation.SetLastMax(v)
+	return _u
+}
+
+// SetNillableLastMax sets the "last_max" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdateOne) SetNillableLastMax(v *int64) *DnsDnsCacheTotalUpdateOne {
+	if v != nil {
+		_u.SetLastMax(*v)
+	}
+	return _u
+}
+
+// AddLastMax adds value to the "last_max" field.
+func (_u *DnsDnsCacheTotalUpdateOne) AddLastMax(v int64) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.AddLastMax(v)
+	return _u
+}
+
+// SetLastTime sets the "last_time" field.
+func (_u *DnsDnsCacheTotalUpdateOne) SetLastTime(v time.Time) *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.SetLastTime(v)
+	return _u
+}
+
+// SetNillableLastTime sets the "last_time" field if the given value is not nil.
+func (_u *DnsDnsCacheTotalUpdateOne) SetNillableLastTime(v *time.Time) *DnsDnsCacheTotalUpdateOne {
+	if v != nil {
+		_u.SetLastTime(*v)
+	}
+	return _u
+}
+
+// ClearLastTime clears the value of the "last_time" field.
+func (_u *DnsDnsCacheTotalUpdateOne) ClearLastTime() *DnsDnsCacheTotalUpdateOne {
+	_u.mutation.ClearLastTime()
+	return _u
+}
+
 // Mutation returns the DnsDnsCacheTotalMutation object of the builder.
 func (_u *DnsDnsCacheTotalUpdateOne) Mutation() *DnsDnsCacheTotalMutation {
 	return _u.mutation
@@ -543,6 +638,18 @@ func (_u *DnsDnsCacheTotalUpdateOne) sqlSave(ctx context.Context) (_node *DnsDns
 	}
 	if value, ok := _u.mutation.AddedRequestAPIValue(); ok {
 		_spec.AddField(dnsdnscachetotal.FieldRequestAPIValue, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastMax(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedLastMax(); ok {
+		_spec.AddField(dnsdnscachetotal.FieldLastMax, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.LastTime(); ok {
+		_spec.SetField(dnsdnscachetotal.FieldLastTime, field.TypeTime, value)
+	}
+	if _u.mutation.LastTimeCleared() {
+		_spec.ClearField(dnsdnscachetotal.FieldLastTime, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &DnsDnsCacheTotal{config: _u.config}

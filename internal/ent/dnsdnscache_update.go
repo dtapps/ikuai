@@ -49,27 +49,6 @@ func (_u *DnsDnsCacheUpdate) AddHit(v int64) *DnsDnsCacheUpdate {
 	return _u
 }
 
-// SetHitAPIValue sets the "hit_api_value" field.
-func (_u *DnsDnsCacheUpdate) SetHitAPIValue(v int64) *DnsDnsCacheUpdate {
-	_u.mutation.ResetHitAPIValue()
-	_u.mutation.SetHitAPIValue(v)
-	return _u
-}
-
-// SetNillableHitAPIValue sets the "hit_api_value" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdate) SetNillableHitAPIValue(v *int64) *DnsDnsCacheUpdate {
-	if v != nil {
-		_u.SetHitAPIValue(*v)
-	}
-	return _u
-}
-
-// AddHitAPIValue adds value to the "hit_api_value" field.
-func (_u *DnsDnsCacheUpdate) AddHitAPIValue(v int64) *DnsDnsCacheUpdate {
-	_u.mutation.AddHitAPIValue(v)
-	return _u
-}
-
 // SetHitDailyDelta sets the "hit_daily_delta" field.
 func (_u *DnsDnsCacheUpdate) SetHitDailyDelta(v int64) *DnsDnsCacheUpdate {
 	_u.mutation.ResetHitDailyDelta()
@@ -112,27 +91,6 @@ func (_u *DnsDnsCacheUpdate) AddMiss(v int64) *DnsDnsCacheUpdate {
 	return _u
 }
 
-// SetMissAPIValue sets the "miss_api_value" field.
-func (_u *DnsDnsCacheUpdate) SetMissAPIValue(v int64) *DnsDnsCacheUpdate {
-	_u.mutation.ResetMissAPIValue()
-	_u.mutation.SetMissAPIValue(v)
-	return _u
-}
-
-// SetNillableMissAPIValue sets the "miss_api_value" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdate) SetNillableMissAPIValue(v *int64) *DnsDnsCacheUpdate {
-	if v != nil {
-		_u.SetMissAPIValue(*v)
-	}
-	return _u
-}
-
-// AddMissAPIValue adds value to the "miss_api_value" field.
-func (_u *DnsDnsCacheUpdate) AddMissAPIValue(v int64) *DnsDnsCacheUpdate {
-	_u.mutation.AddMissAPIValue(v)
-	return _u
-}
-
 // SetMissDailyDelta sets the "miss_daily_delta" field.
 func (_u *DnsDnsCacheUpdate) SetMissDailyDelta(v int64) *DnsDnsCacheUpdate {
 	_u.mutation.ResetMissDailyDelta()
@@ -172,27 +130,6 @@ func (_u *DnsDnsCacheUpdate) SetNillableRequest(v *int64) *DnsDnsCacheUpdate {
 // AddRequest adds value to the "request" field.
 func (_u *DnsDnsCacheUpdate) AddRequest(v int64) *DnsDnsCacheUpdate {
 	_u.mutation.AddRequest(v)
-	return _u
-}
-
-// SetRequestAPIValue sets the "request_api_value" field.
-func (_u *DnsDnsCacheUpdate) SetRequestAPIValue(v int64) *DnsDnsCacheUpdate {
-	_u.mutation.ResetRequestAPIValue()
-	_u.mutation.SetRequestAPIValue(v)
-	return _u
-}
-
-// SetNillableRequestAPIValue sets the "request_api_value" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdate) SetNillableRequestAPIValue(v *int64) *DnsDnsCacheUpdate {
-	if v != nil {
-		_u.SetRequestAPIValue(*v)
-	}
-	return _u
-}
-
-// AddRequestAPIValue adds value to the "request_api_value" field.
-func (_u *DnsDnsCacheUpdate) AddRequestAPIValue(v int64) *DnsDnsCacheUpdate {
-	_u.mutation.AddRequestAPIValue(v)
 	return _u
 }
 
@@ -293,12 +230,6 @@ func (_u *DnsDnsCacheUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.AddedHit(); ok {
 		_spec.AddField(dnsdnscache.FieldHit, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.HitAPIValue(); ok {
-		_spec.SetField(dnsdnscache.FieldHitAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedHitAPIValue(); ok {
-		_spec.AddField(dnsdnscache.FieldHitAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.HitDailyDelta(); ok {
 		_spec.SetField(dnsdnscache.FieldHitDailyDelta, field.TypeInt64, value)
 	}
@@ -311,12 +242,6 @@ func (_u *DnsDnsCacheUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.AddedMiss(); ok {
 		_spec.AddField(dnsdnscache.FieldMiss, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MissAPIValue(); ok {
-		_spec.SetField(dnsdnscache.FieldMissAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMissAPIValue(); ok {
-		_spec.AddField(dnsdnscache.FieldMissAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.MissDailyDelta(); ok {
 		_spec.SetField(dnsdnscache.FieldMissDailyDelta, field.TypeInt64, value)
 	}
@@ -328,12 +253,6 @@ func (_u *DnsDnsCacheUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedRequest(); ok {
 		_spec.AddField(dnsdnscache.FieldRequest, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.RequestAPIValue(); ok {
-		_spec.SetField(dnsdnscache.FieldRequestAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedRequestAPIValue(); ok {
-		_spec.AddField(dnsdnscache.FieldRequestAPIValue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.RequestDailyDelta(); ok {
 		_spec.SetField(dnsdnscache.FieldRequestDailyDelta, field.TypeInt64, value)
@@ -384,27 +303,6 @@ func (_u *DnsDnsCacheUpdateOne) AddHit(v int64) *DnsDnsCacheUpdateOne {
 	return _u
 }
 
-// SetHitAPIValue sets the "hit_api_value" field.
-func (_u *DnsDnsCacheUpdateOne) SetHitAPIValue(v int64) *DnsDnsCacheUpdateOne {
-	_u.mutation.ResetHitAPIValue()
-	_u.mutation.SetHitAPIValue(v)
-	return _u
-}
-
-// SetNillableHitAPIValue sets the "hit_api_value" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdateOne) SetNillableHitAPIValue(v *int64) *DnsDnsCacheUpdateOne {
-	if v != nil {
-		_u.SetHitAPIValue(*v)
-	}
-	return _u
-}
-
-// AddHitAPIValue adds value to the "hit_api_value" field.
-func (_u *DnsDnsCacheUpdateOne) AddHitAPIValue(v int64) *DnsDnsCacheUpdateOne {
-	_u.mutation.AddHitAPIValue(v)
-	return _u
-}
-
 // SetHitDailyDelta sets the "hit_daily_delta" field.
 func (_u *DnsDnsCacheUpdateOne) SetHitDailyDelta(v int64) *DnsDnsCacheUpdateOne {
 	_u.mutation.ResetHitDailyDelta()
@@ -447,27 +345,6 @@ func (_u *DnsDnsCacheUpdateOne) AddMiss(v int64) *DnsDnsCacheUpdateOne {
 	return _u
 }
 
-// SetMissAPIValue sets the "miss_api_value" field.
-func (_u *DnsDnsCacheUpdateOne) SetMissAPIValue(v int64) *DnsDnsCacheUpdateOne {
-	_u.mutation.ResetMissAPIValue()
-	_u.mutation.SetMissAPIValue(v)
-	return _u
-}
-
-// SetNillableMissAPIValue sets the "miss_api_value" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdateOne) SetNillableMissAPIValue(v *int64) *DnsDnsCacheUpdateOne {
-	if v != nil {
-		_u.SetMissAPIValue(*v)
-	}
-	return _u
-}
-
-// AddMissAPIValue adds value to the "miss_api_value" field.
-func (_u *DnsDnsCacheUpdateOne) AddMissAPIValue(v int64) *DnsDnsCacheUpdateOne {
-	_u.mutation.AddMissAPIValue(v)
-	return _u
-}
-
 // SetMissDailyDelta sets the "miss_daily_delta" field.
 func (_u *DnsDnsCacheUpdateOne) SetMissDailyDelta(v int64) *DnsDnsCacheUpdateOne {
 	_u.mutation.ResetMissDailyDelta()
@@ -507,27 +384,6 @@ func (_u *DnsDnsCacheUpdateOne) SetNillableRequest(v *int64) *DnsDnsCacheUpdateO
 // AddRequest adds value to the "request" field.
 func (_u *DnsDnsCacheUpdateOne) AddRequest(v int64) *DnsDnsCacheUpdateOne {
 	_u.mutation.AddRequest(v)
-	return _u
-}
-
-// SetRequestAPIValue sets the "request_api_value" field.
-func (_u *DnsDnsCacheUpdateOne) SetRequestAPIValue(v int64) *DnsDnsCacheUpdateOne {
-	_u.mutation.ResetRequestAPIValue()
-	_u.mutation.SetRequestAPIValue(v)
-	return _u
-}
-
-// SetNillableRequestAPIValue sets the "request_api_value" field if the given value is not nil.
-func (_u *DnsDnsCacheUpdateOne) SetNillableRequestAPIValue(v *int64) *DnsDnsCacheUpdateOne {
-	if v != nil {
-		_u.SetRequestAPIValue(*v)
-	}
-	return _u
-}
-
-// AddRequestAPIValue adds value to the "request_api_value" field.
-func (_u *DnsDnsCacheUpdateOne) AddRequestAPIValue(v int64) *DnsDnsCacheUpdateOne {
-	_u.mutation.AddRequestAPIValue(v)
 	return _u
 }
 
@@ -658,12 +514,6 @@ func (_u *DnsDnsCacheUpdateOne) sqlSave(ctx context.Context) (_node *DnsDnsCache
 	if value, ok := _u.mutation.AddedHit(); ok {
 		_spec.AddField(dnsdnscache.FieldHit, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.HitAPIValue(); ok {
-		_spec.SetField(dnsdnscache.FieldHitAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedHitAPIValue(); ok {
-		_spec.AddField(dnsdnscache.FieldHitAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.HitDailyDelta(); ok {
 		_spec.SetField(dnsdnscache.FieldHitDailyDelta, field.TypeInt64, value)
 	}
@@ -676,12 +526,6 @@ func (_u *DnsDnsCacheUpdateOne) sqlSave(ctx context.Context) (_node *DnsDnsCache
 	if value, ok := _u.mutation.AddedMiss(); ok {
 		_spec.AddField(dnsdnscache.FieldMiss, field.TypeInt64, value)
 	}
-	if value, ok := _u.mutation.MissAPIValue(); ok {
-		_spec.SetField(dnsdnscache.FieldMissAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedMissAPIValue(); ok {
-		_spec.AddField(dnsdnscache.FieldMissAPIValue, field.TypeInt64, value)
-	}
 	if value, ok := _u.mutation.MissDailyDelta(); ok {
 		_spec.SetField(dnsdnscache.FieldMissDailyDelta, field.TypeInt64, value)
 	}
@@ -693,12 +537,6 @@ func (_u *DnsDnsCacheUpdateOne) sqlSave(ctx context.Context) (_node *DnsDnsCache
 	}
 	if value, ok := _u.mutation.AddedRequest(); ok {
 		_spec.AddField(dnsdnscache.FieldRequest, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.RequestAPIValue(); ok {
-		_spec.SetField(dnsdnscache.FieldRequestAPIValue, field.TypeInt64, value)
-	}
-	if value, ok := _u.mutation.AddedRequestAPIValue(); ok {
-		_spec.AddField(dnsdnscache.FieldRequestAPIValue, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.RequestDailyDelta(); ok {
 		_spec.SetField(dnsdnscache.FieldRequestDailyDelta, field.TypeInt64, value)

@@ -66,11 +66,6 @@ func (DnsDnsCache) Fields() []ent.Field {
 			Comment("命中缓存").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("hit_api_value").
-			Default(0).
-			Comment("命中缓存（API返回值）").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("hit_daily_delta").
 			Default(0).
 			Comment("命中缓存（日增长量；相比前一天的 hit 变化，可为负）").
@@ -81,11 +76,6 @@ func (DnsDnsCache) Fields() []ent.Field {
 			Comment("未命中缓存").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("miss_api_value").
-			Default(0).
-			Comment("未命中缓存（API返回值）").
-			Annotations(entsql.WithComments(true)),
-
 		field.Int64("miss_daily_delta").
 			Default(0).
 			Comment("未命中缓存（日增长量；相比前一天的 miss 变化，可为负）").
@@ -94,11 +84,6 @@ func (DnsDnsCache) Fields() []ent.Field {
 		field.Int64("request").
 			Default(0).
 			Comment("请求次数").
-			Annotations(entsql.WithComments(true)),
-
-		field.Int64("request_api_value").
-			Default(0).
-			Comment("请求次数（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("request_daily_delta").
