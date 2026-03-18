@@ -173,9 +173,11 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 	for _, item := range controlStats.TopQueriedDomains {
 		for domain, currCount := range item {
 			err = SyncAdGuardHomeDomainTopItem(ctx, account, domain, currCount)
-			slog.ErrorContext(ctx, "同步 请求域名排行 失败",
-				slog.Any("err", err),
-			)
+			if err != nil {
+				slog.ErrorContext(ctx, "同步 请求域名排行 失败",
+					slog.Any("err", err),
+				)
+			}
 		}
 	}
 

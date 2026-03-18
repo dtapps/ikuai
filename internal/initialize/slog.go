@@ -84,11 +84,6 @@ func InitEntSLog(name string) {
 		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
 		golog.WithSLogSetLevel(getLevel()),
 	).WithLogger()
-	global.GvaEntLogSlog = golog.NewSlog(
-		golog.WithSLogLumberjack(getLumberjack(prefix+"_log", name)),
-		golog.WithSLogSetLevel(getLevel()),
-		golog.WithSLogShowLine(getShowLine()),
-	).WithLogger()
 }
 
 // InitGinSLog 初始化 gin 日志
@@ -130,9 +125,6 @@ func EnsureDefaultSLog() {
 	setDefaultSlogOnce.Do(func() {
 		if global.GvaEntSlog == nil {
 			global.GvaEntSlog = global.GvaSlog
-		}
-		if global.GvaEntLogSlog == nil {
-			global.GvaEntLogSlog = global.GvaSlog
 		}
 		if global.GvaGinSlog == nil {
 			global.GvaGinSlog = global.GvaSlog

@@ -29,7 +29,6 @@ var (
 var (
 	GvaSlog       *slog.Logger // slog 日志
 	GvaEntSlog    *slog.Logger // ent 日志
-	GvaEntLogSlog *slog.Logger // ent log 日志
 	GvaGinSlog    *slog.Logger // gin 日志
 	GvaGocronSlog *slog.Logger // gocron 日志
 	GvaHttpSlog   *slog.Logger // http 日志

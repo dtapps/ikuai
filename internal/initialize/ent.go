@@ -120,11 +120,9 @@ func CloseEntDb(ctx context.Context, logger *slog.Logger) {
 var entLogMutex sync.Once
 
 // InitEntLogDb 初始化 日志数据库
-func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
+func InitEntLogDb(ctx context.Context) {
 
 	entLogMutex.Do(func() {
-
-		logger.InfoContext(ctx, "Ent Log 服务正在启动")
 
 		var err error
 
@@ -134,9 +132,6 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 		// 1. 先打开原生 *sql.DB
 		sqlDB, err := sql.Open("sqlite", dsn)
 		if err != nil {
-			logger.ErrorContext(ctx, "[初始化 日志数据库] 打开数据库失败",
-				slog.Any("err", err),
-			)
 			panic(err)
 		}
 
@@ -153,10 +148,6 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 			opts,
 			ent_log.Driver(driver),
 		)
-		opts = append(
-			opts,
-			ent_log.Log(ent_slog.NewSlogLogger(logger, "ent_log").Log),
-		)
 		if sys_env.GvaEnv.DEBUG {
 			opts = append(
 				opts,
@@ -165,27 +156,9 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 		}
 		global.GvaEntLogDb = ent_log.NewClient(opts...)
 
-		// 4. 错误日志
-		global.GvaEntLogDb.Use(func(next ent.Mutator) ent.Mutator {
-			return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-				v, err := next.Mutate(ctx, m)
-				if err != nil {
-					logger.Error("ent mutation error",
-						"type", m.Type(),
-						"op", m.Op(),
-						"err", err,
-					)
-				}
-				return v, err
-			})
-		})
-
-		// 5. 自动迁移
+		// 4. 自动迁移
 		err = global.GvaEntLogDb.Schema.Create(ctx)
 		if err != nil {
-			logger.ErrorContext(ctx, "[初始化 日志数据库] 自动迁移失败",
-				slog.Any("err", err),
-			)
 			panic(err)
 		}
 
@@ -193,18 +166,13 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 		core.InjectLogDb(global.GvaEntLogDb)
 		handlers.InjectLogDb(global.GvaEntLogDb)
 
-		logger.InfoContext(ctx, "Ent Log 服务启动成功")
-
 	})
 }
 
 // CloseEntLogDb 关闭 日志数据库
-func CloseEntLogDb(ctx context.Context, logger *slog.Logger) {
+func CloseEntLogDb(ctx context.Context) {
 	if global.GvaEntLogDb != nil {
 		if err := global.GvaEntLogDb.Close(); err != nil {
-			logger.ErrorContext(ctx, "[关闭 日志数据库] 关闭错误",
-				slog.Any("err", err),
-			)
 			panic(err)
 		}
 	}

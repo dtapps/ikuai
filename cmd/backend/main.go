@@ -60,8 +60,8 @@ func main() {
 	initialize.InitHttpSLog("backend")   // 初始化 HTTP 日志记录器
 	initialize.EnsureDefaultSLog()       // 确保日志不为 nil
 
-	initialize.InitEntDb(ctx, global.GvaEntSlog)       // 初始化 业务数据库
-	initialize.InitEntLogDb(ctx, global.GvaEntLogSlog) // 初始化 日志数据库
+	initialize.InitEntDb(ctx, global.GvaEntSlog) // 初始化 业务数据库
+	initialize.InitEntLogDb(ctx)                 // 初始化 日志数据库
 
 	initialize.InitEntHttpLog(global.GvaHttpSlog) // 初始化 HTTP 日志记录器
 
@@ -206,7 +206,7 @@ func gracefulShutdown() {
 		initialize.CloseEntDb(ctx, global.GvaEntSlog)
 
 		// 关闭 日志数据库
-		initialize.CloseEntLogDb(ctx, global.GvaEntLogSlog)
+		initialize.CloseEntLogDb(ctx)
 
 		slog.Info("所有资源已优雅关闭")
 	})
