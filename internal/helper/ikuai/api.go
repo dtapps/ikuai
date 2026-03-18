@@ -189,14 +189,16 @@ func (c *IKuaiClient) GetLoadMonitoring(ctx context.Context, datetype string) (*
 	return result, nil
 }
 
+type GetLoadMonitoringRateStatItem struct {
+	Timestamp   int64 `json:"timestamp"`
+	MaxUpload   int64 `json:"max_upload"`
+	MaxDownload int64 `json:"max_download"`
+	RxPackages  int64 `json:"rx_packages"`
+	TxPackages  int64 `json:"tx_packages"`
+}
+
 type GetLoadMonitoringRateStat struct {
-	RateStat []struct {
-		Timestamp   int64 `json:"timestamp"`
-		MaxUpload   int64 `json:"max_upload"`
-		MaxDownload int64 `json:"max_download"`
-		RxPackages  int64 `json:"rx_packages"`
-		TxPackages  int64 `json:"tx_packages"`
-	} `json:"rate_stat"`
+	RateStat []GetLoadMonitoringRateStatItem `json:"rate_stat"`
 }
 
 // 监控中心 负载监控
