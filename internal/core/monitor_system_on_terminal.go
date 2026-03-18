@@ -28,6 +28,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 		err = coreDb.MonitorSystemOnTerminal.Create().
 			SetAccountID(account.ID).
 			SetDate(day).
+			SetOnTerminal(currOnTerminal).
 			Exec(ctx)
 		if err != nil {
 			return err
