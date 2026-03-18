@@ -24,8 +24,6 @@ func (s *EntHttpLogSaver) HandleLog(ctx context.Context, data *http_log.LogData)
 		slog.String("Hostname", data.Hostname),
 		slog.String("Method", data.Method),
 		slog.String("URL", data.URL),
-		slog.Any("RequestBody", data.RequestBody),
-		slog.Any("ResponseBody", data.ResponseBody),
 	)
 	if s.db == nil || data == nil {
 		return nil
@@ -70,8 +68,6 @@ func InitEntHttpLog(logger *slog.Logger) {
 				slog.String("Hostname", data.Hostname),
 				slog.String("Method", data.Method),
 				slog.String("URL", data.URL),
-				slog.Any("RequestBody", data.RequestBody),
-				slog.Any("ResponseBody", data.ResponseBody),
 			)
 			if global.GvaEntLogDb == nil || data == nil {
 				return nil

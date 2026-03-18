@@ -99,7 +99,7 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 
 	// 日期
 	date := cast.ToString(item.Date)
-	if date != "" || date != "0" {
+	if date != "0" && date != "" {
 		return nil
 	}
 

@@ -148,12 +148,6 @@ func InitEntLogDb(ctx context.Context) {
 			opts,
 			ent_log.Driver(driver),
 		)
-		if sys_env.GvaEnv.DEBUG {
-			opts = append(
-				opts,
-				ent_log.Debug(),
-			)
-		}
 		global.GvaEntLogDb = ent_log.NewClient(opts...)
 
 		// 4. 自动迁移
