@@ -473,37 +473,6 @@ var (
 			},
 		},
 	}
-	// MonitorDailyMetricsColumns holds the columns for the "monitor_daily_metrics" table.
-	MonitorDailyMetricsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "date", Type: field.TypeTime, Comment: "统计日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"adguardhome_client_top", "adguardhome_dns_query", "adguardhome_domain_top", "smart_dns_client_top", "smart_dns_dns_query", "smart_dns_domain_top"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"count", "query_count"}},
-		{Name: "identifier", Type: field.TypeString, Comment: "该表的主键/唯一标识值"},
-		{Name: "incremental_value", Type: field.TypeInt64, Comment: "增量值", Default: 0},
-	}
-	// MonitorDailyMetricsTable holds the schema information for the "monitor_daily_metrics" table.
-	MonitorDailyMetricsTable = &schema.Table{
-		Name:       "monitor_daily_metrics",
-		Comment:    "日指标监控",
-		Columns:    MonitorDailyMetricsColumns,
-		PrimaryKey: []*schema.Column{MonitorDailyMetricsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "monitordailymetrics_date_metric_type_sub_type_identifier",
-				Unique:  true,
-				Columns: []*schema.Column{MonitorDailyMetricsColumns[1], MonitorDailyMetricsColumns[2], MonitorDailyMetricsColumns[3], MonitorDailyMetricsColumns[4]},
-			},
-			{
-				Name:    "monitordailymetrics_date_metric_type_sub_type",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorDailyMetricsColumns[1], MonitorDailyMetricsColumns[2], MonitorDailyMetricsColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-		},
-	}
 	// MonitorIfaceIfaceStreamColumns holds the columns for the "monitor_iface_iface_stream" table.
 	MonitorIfaceIfaceStreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -999,7 +968,6 @@ var (
 		HomepageWanStatTable,
 		Ipv6StreamTable,
 		MonitorAppFlowProto3ListTable,
-		MonitorDailyMetricsTable,
 		MonitorIfaceIfaceStreamTable,
 		MonitorLanipTable,
 		MonitorMetricRawTable,
@@ -1051,9 +1019,6 @@ func init() {
 	MonitorAppFlowProto3ListTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorAppFlowProto3ListTable.Annotation = &entsql.Annotation{
 		Table: "monitor_app_flow_proto3_list",
-	}
-	MonitorDailyMetricsTable.Annotation = &entsql.Annotation{
-		Table: "monitor_daily_metrics",
 	}
 	MonitorIfaceIfaceStreamTable.ForeignKeys[0].RefTable = AccountTable
 	MonitorIfaceIfaceStreamTable.Annotation = &entsql.Annotation{

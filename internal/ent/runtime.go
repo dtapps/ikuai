@@ -13,7 +13,6 @@ import (
 	"ikuai/internal/ent/homepagewanstat"
 	"ikuai/internal/ent/ipv6stream"
 	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitordailymetrics"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitormetricraw"
@@ -500,24 +499,6 @@ func init() {
 	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
 	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	monitorappflowproto3list.IDValidator = monitorappflowproto3listDescID.Validators[0].(func(uint64) error)
-	monitordailymetricsFields := schema.MonitorDailyMetrics{}.Fields()
-	_ = monitordailymetricsFields
-	// monitordailymetricsDescDate is the schema descriptor for date field.
-	monitordailymetricsDescDate := monitordailymetricsFields[1].Descriptor()
-	// monitordailymetrics.DefaultDate holds the default value on creation for the date field.
-	monitordailymetrics.DefaultDate = monitordailymetricsDescDate.Default.(func() time.Time)
-	// monitordailymetricsDescIdentifier is the schema descriptor for identifier field.
-	monitordailymetricsDescIdentifier := monitordailymetricsFields[4].Descriptor()
-	// monitordailymetrics.IdentifierValidator is a validator for the "identifier" field. It is called by the builders before save.
-	monitordailymetrics.IdentifierValidator = monitordailymetricsDescIdentifier.Validators[0].(func(string) error)
-	// monitordailymetricsDescIncrementalValue is the schema descriptor for incremental_value field.
-	monitordailymetricsDescIncrementalValue := monitordailymetricsFields[5].Descriptor()
-	// monitordailymetrics.DefaultIncrementalValue holds the default value on creation for the incremental_value field.
-	monitordailymetrics.DefaultIncrementalValue = monitordailymetricsDescIncrementalValue.Default.(int64)
-	// monitordailymetricsDescID is the schema descriptor for id field.
-	monitordailymetricsDescID := monitordailymetricsFields[0].Descriptor()
-	// monitordailymetrics.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	monitordailymetrics.IDValidator = monitordailymetricsDescID.Validators[0].(func(uint64) error)
 	monitorifaceifacestreamMixin := schema.MonitorIfaceIfaceStream{}.Mixin()
 	monitorifaceifacestreamMixinFields0 := monitorifaceifacestreamMixin[0].Fields()
 	_ = monitorifaceifacestreamMixinFields0

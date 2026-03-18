@@ -36,9 +36,6 @@ type Ipv6Stream func(*sql.Selector)
 // MonitorAppFlowProto3List is the predicate function for monitorappflowproto3list builders.
 type MonitorAppFlowProto3List func(*sql.Selector)
 
-// MonitorDailyMetrics is the predicate function for monitordailymetrics builders.
-type MonitorDailyMetrics func(*sql.Selector)
-
 // MonitorIfaceIfaceStream is the predicate function for monitorifaceifacestream builders.
 type MonitorIfaceIfaceStream func(*sql.Selector)
 

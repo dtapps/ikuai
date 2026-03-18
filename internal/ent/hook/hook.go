@@ -128,18 +128,6 @@ func (f MonitorAppFlowProto3ListFunc) Mutate(ctx context.Context, m ent.Mutation
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorAppFlowProto3ListMutation", m)
 }
 
-// The MonitorDailyMetricsFunc type is an adapter to allow the use of ordinary
-// function as MonitorDailyMetrics mutator.
-type MonitorDailyMetricsFunc func(context.Context, *ent.MonitorDailyMetricsMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f MonitorDailyMetricsFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorDailyMetricsMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorDailyMetricsMutation", m)
-}
-
 // The MonitorIfaceIfaceStreamFunc type is an adapter to allow the use of ordinary
 // function as MonitorIfaceIfaceStream mutator.
 type MonitorIfaceIfaceStreamFunc func(context.Context, *ent.MonitorIfaceIfaceStreamMutation) (ent.Value, error)

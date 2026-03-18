@@ -34,8 +34,6 @@ type Tx struct {
 	Ipv6Stream *Ipv6StreamClient
 	// MonitorAppFlowProto3List is the client for interacting with the MonitorAppFlowProto3List builders.
 	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
-	// MonitorDailyMetrics is the client for interacting with the MonitorDailyMetrics builders.
-	MonitorDailyMetrics *MonitorDailyMetricsClient
 	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
 	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
 	// MonitorLanip is the client for interacting with the MonitorLanip builders.
@@ -197,7 +195,6 @@ func (tx *Tx) init() {
 	tx.HomepageWanStat = NewHomepageWanStatClient(tx.config)
 	tx.Ipv6Stream = NewIpv6StreamClient(tx.config)
 	tx.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(tx.config)
-	tx.MonitorDailyMetrics = NewMonitorDailyMetricsClient(tx.config)
 	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
 	tx.MonitorLanip = NewMonitorLanipClient(tx.config)
 	tx.MonitorMetricRaw = NewMonitorMetricRawClient(tx.config)
