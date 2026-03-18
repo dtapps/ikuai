@@ -4,16 +4,80 @@ import (
 	"context"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/homepagewanstat"
+	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
+	"time"
 
 	"github.com/spf13/cast"
 )
+
+func CalcHomepageWanStatAll(ctx context.Context) error {
+	list, err := coreDb.HomepageWanStat.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range list {
+		err = CalcHomepageWanStatItem(ctx, item)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) error {
+	now := time.Now()
+
+	// 初始化
+	if item.TotalLastTime.IsZero() {
+		return coreDb.HomepageWanStat.UpdateOne(item).
+			SetTotal(item.TotalAPIValue).
+			SetTotalLastMax(item.TotalAPIValue).
+			SetTotalLastTime(now).
+			Exec(ctx)
+	}
+
+	// 计算新增数据
+	hitDelta, hitNewMax, err := CalcDeltaFromRaw(
+		ctx,
+		item.AccountID,
+		item.Interface,
+		monitormetricraw.MetricTypeHomepageWanStat,
+		monitormetricraw.SubTypeTotal,
+		item.TotalLastTime,
+		item.TotalLastMax,
+	)
+	if err != nil {
+		return err
+	}
+
+	// 更新
+	return coreDb.HomepageWanStat.UpdateOne(item).
+		AddTotal(hitDelta).
+		SetTotalLastMax(hitNewMax).
+		SetTotalLastTime(now).
+		Exec(ctx)
+}
 
 func SyncHomepageWanStatItem(ctx context.Context, account *ent.Account, item ikuai.WANInfo) error {
 
 	currRtt := cast.ToFloat64(item.WanStat.Rtt)
 	currTotal := item.WanStat.Total
+
+	// 写原始数据（核心）
+	err := coreDb.MonitorMetricRaw.Create().
+		SetAccountID(account.ID).
+		SetTime(time.Now()).
+		SetMetricType(monitormetricraw.MetricTypeHomepageWanStat).
+		SetSubType(monitormetricraw.SubTypeTotal).
+		SetIdentifier(item.WanStat.Interface).
+		SetValue(currTotal).
+		Exec(ctx)
+	if err != nil {
+		return err
+	}
 
 	// 查询
 	first, err := account.QueryHomepageWanStats().
