@@ -595,6 +595,7 @@ var (
 	// MonitorMetricRawColumns holds the columns for the "monitor_metric_raw" table.
 	MonitorMetricRawColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
 		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "MonitorSystemConnNum", "MonitorSystemOnTerminal"}},
@@ -612,7 +613,7 @@ var (
 			{
 				Name:    "monitormetricraw_account_id_identifier_metric_type_sub_type_time",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorMetricRawColumns[1], MonitorMetricRawColumns[5], MonitorMetricRawColumns[3], MonitorMetricRawColumns[4], MonitorMetricRawColumns[2]},
+				Columns: []*schema.Column{MonitorMetricRawColumns[2], MonitorMetricRawColumns[6], MonitorMetricRawColumns[4], MonitorMetricRawColumns[5], MonitorMetricRawColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},

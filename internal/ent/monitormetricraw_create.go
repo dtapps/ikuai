@@ -22,6 +22,20 @@ type MonitorMetricRawCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *MonitorMetricRawCreate) SetCreatedAt(v time.Time) *MonitorMetricRawCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *MonitorMetricRawCreate) SetNillableCreatedAt(v *time.Time) *MonitorMetricRawCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
 // SetAccountID sets the "account_id" field.
 func (_c *MonitorMetricRawCreate) SetAccountID(v uint64) *MonitorMetricRawCreate {
 	_c.mutation.SetAccountID(v)
@@ -87,7 +101,9 @@ func (_c *MonitorMetricRawCreate) Mutation() *MonitorMetricRawMutation {
 
 // Save creates the MonitorMetricRaw in the database.
 func (_c *MonitorMetricRawCreate) Save(ctx context.Context) (*MonitorMetricRaw, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -114,8 +130,18 @@ func (_c *MonitorMetricRawCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *MonitorMetricRawCreate) defaults() {
+func (_c *MonitorMetricRawCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if monitormetricraw.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized monitormetricraw.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := monitormetricraw.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
 	if _, ok := _c.mutation.Time(); !ok {
+		if monitormetricraw.DefaultTime == nil {
+			return fmt.Errorf("ent: uninitialized monitormetricraw.DefaultTime (forgotten import ent/runtime?)")
+		}
 		v := monitormetricraw.DefaultTime()
 		_c.mutation.SetTime(v)
 	}
@@ -123,10 +149,14 @@ func (_c *MonitorMetricRawCreate) defaults() {
 		v := monitormetricraw.DefaultValue
 		_c.mutation.SetValue(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MonitorMetricRawCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "MonitorMetricRaw.created_at"`)}
+	}
 	if _, ok := _c.mutation.AccountID(); !ok {
 		return &ValidationError{Name: "account_id", err: errors.New(`ent: missing required field "MonitorMetricRaw.account_id"`)}
 	}
@@ -203,6 +233,10 @@ func (_c *MonitorMetricRawCreate) createSpec() (*MonitorMetricRaw, *sqlgraph.Cre
 		_node.ID = id
 		_spec.ID.Value = id
 	}
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(monitormetricraw.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
 	if value, ok := _c.mutation.AccountID(); ok {
 		_spec.SetField(monitormetricraw.FieldAccountID, field.TypeUint64, value)
 		_node.AccountID = value
@@ -234,7 +268,7 @@ func (_c *MonitorMetricRawCreate) createSpec() (*MonitorMetricRaw, *sqlgraph.Cre
 // of the `INSERT` statement. For example:
 //
 //	client.MonitorMetricRaw.Create().
-//		SetAccountID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -243,7 +277,7 @@ func (_c *MonitorMetricRawCreate) createSpec() (*MonitorMetricRaw, *sqlgraph.Cre
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorMetricRawUpsert) {
-//			SetAccountID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorMetricRawCreate) OnConflict(opts ...sql.ConflictOption) *MonitorMetricRawUpsertOne {
@@ -313,6 +347,9 @@ func (u *MonitorMetricRawUpsertOne) UpdateNewValues() *MonitorMetricRawUpsertOne
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(monitormetricraw.FieldID)
+		}
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(monitormetricraw.FieldCreatedAt)
 		}
 		if _, exists := u.create.mutation.AccountID(); exists {
 			s.SetIgnore(monitormetricraw.FieldAccountID)
@@ -516,7 +553,7 @@ func (_c *MonitorMetricRawCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.MonitorMetricRawUpsert) {
-//			SetAccountID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *MonitorMetricRawCreateBulk) OnConflict(opts ...sql.ConflictOption) *MonitorMetricRawUpsertBulk {
@@ -562,6 +599,9 @@ func (u *MonitorMetricRawUpsertBulk) UpdateNewValues() *MonitorMetricRawUpsertBu
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(monitormetricraw.FieldID)
+			}
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(monitormetricraw.FieldCreatedAt)
 			}
 			if _, exists := b.mutation.AccountID(); exists {
 				s.SetIgnore(monitormetricraw.FieldAccountID)

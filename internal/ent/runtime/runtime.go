@@ -2,7 +2,941 @@
 
 package runtime
 
-// The schema-stitching logic is generated in ikuai/internal/ent/runtime.go
+import (
+	"ikuai/internal/ent/account"
+	"ikuai/internal/ent/adguardhomeaccount"
+	"ikuai/internal/ent/adguardhomeclienttop"
+	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/dnsdnscachetotal"
+	"ikuai/internal/ent/homepagewanstat"
+	"ikuai/internal/ent/ipv6stream"
+	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/monitormetricraw"
+	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemonterminal"
+	"ikuai/internal/ent/monitorsystemratestat"
+	"ikuai/internal/ent/schema"
+	"ikuai/internal/ent/smartdnsaccount"
+	"ikuai/internal/ent/smartdnsclienttop"
+	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdomaintop"
+	"time"
+)
+
+// The init function reads all schema descriptors with runtime code
+// (default values, validators, hooks and policies) and stitches it
+// to their package variables.
+func init() {
+	accountFields := schema.Account{}.Fields()
+	_ = accountFields
+	// accountDescName is the schema descriptor for name field.
+	accountDescName := accountFields[1].Descriptor()
+	// account.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	account.NameValidator = func() func(string) error {
+		validators := accountDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// accountDescBaseURL is the schema descriptor for base_url field.
+	accountDescBaseURL := accountFields[2].Descriptor()
+	// account.BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
+	account.BaseURLValidator = func() func(string) error {
+		validators := accountDescBaseURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(base_url string) error {
+			for _, fn := range fns {
+				if err := fn(base_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// accountDescUsername is the schema descriptor for username field.
+	accountDescUsername := accountFields[3].Descriptor()
+	// account.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
+	account.UsernameValidator = accountDescUsername.Validators[0].(func(string) error)
+	// accountDescPassword is the schema descriptor for password field.
+	accountDescPassword := accountFields[4].Descriptor()
+	// account.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
+	account.PasswordValidator = accountDescPassword.Validators[0].(func(string) error)
+	// accountDescIsOnline is the schema descriptor for is_online field.
+	accountDescIsOnline := accountFields[5].Descriptor()
+	// account.DefaultIsOnline holds the default value on creation for the is_online field.
+	account.DefaultIsOnline = accountDescIsOnline.Default.(bool)
+	// accountDescID is the schema descriptor for id field.
+	accountDescID := accountFields[0].Descriptor()
+	// account.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	account.IDValidator = accountDescID.Validators[0].(func(uint64) error)
+	adguardhomeaccountFields := schema.AdGuardHomeAccount{}.Fields()
+	_ = adguardhomeaccountFields
+	// adguardhomeaccountDescName is the schema descriptor for name field.
+	adguardhomeaccountDescName := adguardhomeaccountFields[1].Descriptor()
+	// adguardhomeaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	adguardhomeaccount.NameValidator = func() func(string) error {
+		validators := adguardhomeaccountDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// adguardhomeaccountDescBaseURL is the schema descriptor for base_url field.
+	adguardhomeaccountDescBaseURL := adguardhomeaccountFields[2].Descriptor()
+	// adguardhomeaccount.BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
+	adguardhomeaccount.BaseURLValidator = func() func(string) error {
+		validators := adguardhomeaccountDescBaseURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(base_url string) error {
+			for _, fn := range fns {
+				if err := fn(base_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// adguardhomeaccountDescUsername is the schema descriptor for username field.
+	adguardhomeaccountDescUsername := adguardhomeaccountFields[3].Descriptor()
+	// adguardhomeaccount.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
+	adguardhomeaccount.UsernameValidator = adguardhomeaccountDescUsername.Validators[0].(func(string) error)
+	// adguardhomeaccountDescPassword is the schema descriptor for password field.
+	adguardhomeaccountDescPassword := adguardhomeaccountFields[4].Descriptor()
+	// adguardhomeaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
+	adguardhomeaccount.PasswordValidator = adguardhomeaccountDescPassword.Validators[0].(func(string) error)
+	// adguardhomeaccountDescIsOnline is the schema descriptor for is_online field.
+	adguardhomeaccountDescIsOnline := adguardhomeaccountFields[5].Descriptor()
+	// adguardhomeaccount.DefaultIsOnline holds the default value on creation for the is_online field.
+	adguardhomeaccount.DefaultIsOnline = adguardhomeaccountDescIsOnline.Default.(bool)
+	// adguardhomeaccountDescID is the schema descriptor for id field.
+	adguardhomeaccountDescID := adguardhomeaccountFields[0].Descriptor()
+	// adguardhomeaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomeaccount.IDValidator = adguardhomeaccountDescID.Validators[0].(func(uint64) error)
+	adguardhomeclienttopMixin := schema.AdGuardHomeClientTop{}.Mixin()
+	adguardhomeclienttopMixinFields0 := adguardhomeclienttopMixin[0].Fields()
+	_ = adguardhomeclienttopMixinFields0
+	adguardhomeclienttopFields := schema.AdGuardHomeClientTop{}.Fields()
+	_ = adguardhomeclienttopFields
+	// adguardhomeclienttopDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomeclienttopDescCreatedAt := adguardhomeclienttopMixinFields0[0].Descriptor()
+	// adguardhomeclienttop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomeclienttop.DefaultCreatedAt = adguardhomeclienttopDescCreatedAt.Default.(func() time.Time)
+	// adguardhomeclienttopDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomeclienttopDescUpdatedAt := adguardhomeclienttopMixinFields0[1].Descriptor()
+	// adguardhomeclienttop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomeclienttop.DefaultUpdatedAt = adguardhomeclienttopDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomeclienttop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomeclienttop.UpdateDefaultUpdatedAt = adguardhomeclienttopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomeclienttopDescAccountID is the schema descriptor for account_id field.
+	adguardhomeclienttopDescAccountID := adguardhomeclienttopFields[1].Descriptor()
+	// adguardhomeclienttop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomeclienttop.AccountIDValidator = adguardhomeclienttopDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomeclienttopDescClientIP is the schema descriptor for client_ip field.
+	adguardhomeclienttopDescClientIP := adguardhomeclienttopFields[2].Descriptor()
+	// adguardhomeclienttop.ClientIPValidator is a validator for the "client_ip" field. It is called by the builders before save.
+	adguardhomeclienttop.ClientIPValidator = adguardhomeclienttopDescClientIP.Validators[0].(func(string) error)
+	// adguardhomeclienttopDescCount is the schema descriptor for count field.
+	adguardhomeclienttopDescCount := adguardhomeclienttopFields[3].Descriptor()
+	// adguardhomeclienttop.DefaultCount holds the default value on creation for the count field.
+	adguardhomeclienttop.DefaultCount = adguardhomeclienttopDescCount.Default.(int64)
+	// adguardhomeclienttopDescCountAPIValue is the schema descriptor for count_api_value field.
+	adguardhomeclienttopDescCountAPIValue := adguardhomeclienttopFields[4].Descriptor()
+	// adguardhomeclienttop.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
+	adguardhomeclienttop.DefaultCountAPIValue = adguardhomeclienttopDescCountAPIValue.Default.(int64)
+	// adguardhomeclienttopDescLastMax is the schema descriptor for last_max field.
+	adguardhomeclienttopDescLastMax := adguardhomeclienttopFields[5].Descriptor()
+	// adguardhomeclienttop.DefaultLastMax holds the default value on creation for the last_max field.
+	adguardhomeclienttop.DefaultLastMax = adguardhomeclienttopDescLastMax.Default.(int64)
+	// adguardhomeclienttopDescID is the schema descriptor for id field.
+	adguardhomeclienttopDescID := adguardhomeclienttopFields[0].Descriptor()
+	// adguardhomeclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomeclienttop.IDValidator = adguardhomeclienttopDescID.Validators[0].(func(uint64) error)
+	adguardhomednsqueryMixin := schema.AdGuardHomeDnsQuery{}.Mixin()
+	adguardhomednsqueryMixinFields0 := adguardhomednsqueryMixin[0].Fields()
+	_ = adguardhomednsqueryMixinFields0
+	adguardhomednsqueryFields := schema.AdGuardHomeDnsQuery{}.Fields()
+	_ = adguardhomednsqueryFields
+	// adguardhomednsqueryDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomednsqueryDescCreatedAt := adguardhomednsqueryMixinFields0[0].Descriptor()
+	// adguardhomednsquery.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomednsquery.DefaultCreatedAt = adguardhomednsqueryDescCreatedAt.Default.(func() time.Time)
+	// adguardhomednsqueryDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomednsqueryDescUpdatedAt := adguardhomednsqueryMixinFields0[1].Descriptor()
+	// adguardhomednsquery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomednsquery.DefaultUpdatedAt = adguardhomednsqueryDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomednsquery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomednsquery.UpdateDefaultUpdatedAt = adguardhomednsqueryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomednsqueryDescAccountID is the schema descriptor for account_id field.
+	adguardhomednsqueryDescAccountID := adguardhomednsqueryFields[1].Descriptor()
+	// adguardhomednsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomednsquery.AccountIDValidator = adguardhomednsqueryDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomednsqueryDescDate is the schema descriptor for date field.
+	adguardhomednsqueryDescDate := adguardhomednsqueryFields[2].Descriptor()
+	// adguardhomednsquery.DefaultDate holds the default value on creation for the date field.
+	adguardhomednsquery.DefaultDate = adguardhomednsqueryDescDate.Default.(func() time.Time)
+	// adguardhomednsqueryDescCount is the schema descriptor for count field.
+	adguardhomednsqueryDescCount := adguardhomednsqueryFields[3].Descriptor()
+	// adguardhomednsquery.DefaultCount holds the default value on creation for the count field.
+	adguardhomednsquery.DefaultCount = adguardhomednsqueryDescCount.Default.(int64)
+	// adguardhomednsqueryDescCountAPIValue is the schema descriptor for count_api_value field.
+	adguardhomednsqueryDescCountAPIValue := adguardhomednsqueryFields[4].Descriptor()
+	// adguardhomednsquery.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
+	adguardhomednsquery.DefaultCountAPIValue = adguardhomednsqueryDescCountAPIValue.Default.(int64)
+	// adguardhomednsqueryDescCountDailyDelta is the schema descriptor for count_daily_delta field.
+	adguardhomednsqueryDescCountDailyDelta := adguardhomednsqueryFields[5].Descriptor()
+	// adguardhomednsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
+	adguardhomednsquery.DefaultCountDailyDelta = adguardhomednsqueryDescCountDailyDelta.Default.(int64)
+	// adguardhomednsqueryDescLastMax is the schema descriptor for last_max field.
+	adguardhomednsqueryDescLastMax := adguardhomednsqueryFields[6].Descriptor()
+	// adguardhomednsquery.DefaultLastMax holds the default value on creation for the last_max field.
+	adguardhomednsquery.DefaultLastMax = adguardhomednsqueryDescLastMax.Default.(int64)
+	// adguardhomednsqueryDescID is the schema descriptor for id field.
+	adguardhomednsqueryDescID := adguardhomednsqueryFields[0].Descriptor()
+	// adguardhomednsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomednsquery.IDValidator = adguardhomednsqueryDescID.Validators[0].(func(uint64) error)
+	adguardhomedomaintopMixin := schema.AdGuardHomeDomainTop{}.Mixin()
+	adguardhomedomaintopMixinFields0 := adguardhomedomaintopMixin[0].Fields()
+	_ = adguardhomedomaintopMixinFields0
+	adguardhomedomaintopFields := schema.AdGuardHomeDomainTop{}.Fields()
+	_ = adguardhomedomaintopFields
+	// adguardhomedomaintopDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomedomaintopDescCreatedAt := adguardhomedomaintopMixinFields0[0].Descriptor()
+	// adguardhomedomaintop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomedomaintop.DefaultCreatedAt = adguardhomedomaintopDescCreatedAt.Default.(func() time.Time)
+	// adguardhomedomaintopDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomedomaintopDescUpdatedAt := adguardhomedomaintopMixinFields0[1].Descriptor()
+	// adguardhomedomaintop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomedomaintop.DefaultUpdatedAt = adguardhomedomaintopDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomedomaintop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomedomaintop.UpdateDefaultUpdatedAt = adguardhomedomaintopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomedomaintopDescAccountID is the schema descriptor for account_id field.
+	adguardhomedomaintopDescAccountID := adguardhomedomaintopFields[1].Descriptor()
+	// adguardhomedomaintop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomedomaintop.AccountIDValidator = adguardhomedomaintopDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomedomaintopDescDomain is the schema descriptor for domain field.
+	adguardhomedomaintopDescDomain := adguardhomedomaintopFields[2].Descriptor()
+	// adguardhomedomaintop.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	adguardhomedomaintop.DomainValidator = adguardhomedomaintopDescDomain.Validators[0].(func(string) error)
+	// adguardhomedomaintopDescCount is the schema descriptor for count field.
+	adguardhomedomaintopDescCount := adguardhomedomaintopFields[3].Descriptor()
+	// adguardhomedomaintop.DefaultCount holds the default value on creation for the count field.
+	adguardhomedomaintop.DefaultCount = adguardhomedomaintopDescCount.Default.(int64)
+	// adguardhomedomaintopDescCountAPIValue is the schema descriptor for count_api_value field.
+	adguardhomedomaintopDescCountAPIValue := adguardhomedomaintopFields[4].Descriptor()
+	// adguardhomedomaintop.DefaultCountAPIValue holds the default value on creation for the count_api_value field.
+	adguardhomedomaintop.DefaultCountAPIValue = adguardhomedomaintopDescCountAPIValue.Default.(int64)
+	// adguardhomedomaintopDescLastMax is the schema descriptor for last_max field.
+	adguardhomedomaintopDescLastMax := adguardhomedomaintopFields[5].Descriptor()
+	// adguardhomedomaintop.DefaultLastMax holds the default value on creation for the last_max field.
+	adguardhomedomaintop.DefaultLastMax = adguardhomedomaintopDescLastMax.Default.(int64)
+	// adguardhomedomaintopDescID is the schema descriptor for id field.
+	adguardhomedomaintopDescID := adguardhomedomaintopFields[0].Descriptor()
+	// adguardhomedomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomedomaintop.IDValidator = adguardhomedomaintopDescID.Validators[0].(func(uint64) error)
+	dnsdnscacheMixin := schema.DnsDnsCache{}.Mixin()
+	dnsdnscacheMixinFields0 := dnsdnscacheMixin[0].Fields()
+	_ = dnsdnscacheMixinFields0
+	dnsdnscacheFields := schema.DnsDnsCache{}.Fields()
+	_ = dnsdnscacheFields
+	// dnsdnscacheDescCreatedAt is the schema descriptor for created_at field.
+	dnsdnscacheDescCreatedAt := dnsdnscacheMixinFields0[0].Descriptor()
+	// dnsdnscache.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsdnscache.DefaultCreatedAt = dnsdnscacheDescCreatedAt.Default.(func() time.Time)
+	// dnsdnscacheDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsdnscacheDescUpdatedAt := dnsdnscacheMixinFields0[1].Descriptor()
+	// dnsdnscache.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsdnscache.DefaultUpdatedAt = dnsdnscacheDescUpdatedAt.Default.(func() time.Time)
+	// dnsdnscache.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsdnscache.UpdateDefaultUpdatedAt = dnsdnscacheDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsdnscacheDescAccountID is the schema descriptor for account_id field.
+	dnsdnscacheDescAccountID := dnsdnscacheFields[1].Descriptor()
+	// dnsdnscache.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	dnsdnscache.AccountIDValidator = dnsdnscacheDescAccountID.Validators[0].(func(uint64) error)
+	// dnsdnscacheDescDate is the schema descriptor for date field.
+	dnsdnscacheDescDate := dnsdnscacheFields[2].Descriptor()
+	// dnsdnscache.DefaultDate holds the default value on creation for the date field.
+	dnsdnscache.DefaultDate = dnsdnscacheDescDate.Default.(func() time.Time)
+	// dnsdnscacheDescHit is the schema descriptor for hit field.
+	dnsdnscacheDescHit := dnsdnscacheFields[3].Descriptor()
+	// dnsdnscache.DefaultHit holds the default value on creation for the hit field.
+	dnsdnscache.DefaultHit = dnsdnscacheDescHit.Default.(int64)
+	// dnsdnscacheDescHitAPIValue is the schema descriptor for hit_api_value field.
+	dnsdnscacheDescHitAPIValue := dnsdnscacheFields[4].Descriptor()
+	// dnsdnscache.DefaultHitAPIValue holds the default value on creation for the hit_api_value field.
+	dnsdnscache.DefaultHitAPIValue = dnsdnscacheDescHitAPIValue.Default.(int64)
+	// dnsdnscacheDescHitDailyDelta is the schema descriptor for hit_daily_delta field.
+	dnsdnscacheDescHitDailyDelta := dnsdnscacheFields[5].Descriptor()
+	// dnsdnscache.DefaultHitDailyDelta holds the default value on creation for the hit_daily_delta field.
+	dnsdnscache.DefaultHitDailyDelta = dnsdnscacheDescHitDailyDelta.Default.(int64)
+	// dnsdnscacheDescMiss is the schema descriptor for miss field.
+	dnsdnscacheDescMiss := dnsdnscacheFields[6].Descriptor()
+	// dnsdnscache.DefaultMiss holds the default value on creation for the miss field.
+	dnsdnscache.DefaultMiss = dnsdnscacheDescMiss.Default.(int64)
+	// dnsdnscacheDescMissAPIValue is the schema descriptor for miss_api_value field.
+	dnsdnscacheDescMissAPIValue := dnsdnscacheFields[7].Descriptor()
+	// dnsdnscache.DefaultMissAPIValue holds the default value on creation for the miss_api_value field.
+	dnsdnscache.DefaultMissAPIValue = dnsdnscacheDescMissAPIValue.Default.(int64)
+	// dnsdnscacheDescMissDailyDelta is the schema descriptor for miss_daily_delta field.
+	dnsdnscacheDescMissDailyDelta := dnsdnscacheFields[8].Descriptor()
+	// dnsdnscache.DefaultMissDailyDelta holds the default value on creation for the miss_daily_delta field.
+	dnsdnscache.DefaultMissDailyDelta = dnsdnscacheDescMissDailyDelta.Default.(int64)
+	// dnsdnscacheDescRequest is the schema descriptor for request field.
+	dnsdnscacheDescRequest := dnsdnscacheFields[9].Descriptor()
+	// dnsdnscache.DefaultRequest holds the default value on creation for the request field.
+	dnsdnscache.DefaultRequest = dnsdnscacheDescRequest.Default.(int64)
+	// dnsdnscacheDescRequestAPIValue is the schema descriptor for request_api_value field.
+	dnsdnscacheDescRequestAPIValue := dnsdnscacheFields[10].Descriptor()
+	// dnsdnscache.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
+	dnsdnscache.DefaultRequestAPIValue = dnsdnscacheDescRequestAPIValue.Default.(int64)
+	// dnsdnscacheDescRequestDailyDelta is the schema descriptor for request_daily_delta field.
+	dnsdnscacheDescRequestDailyDelta := dnsdnscacheFields[11].Descriptor()
+	// dnsdnscache.DefaultRequestDailyDelta holds the default value on creation for the request_daily_delta field.
+	dnsdnscache.DefaultRequestDailyDelta = dnsdnscacheDescRequestDailyDelta.Default.(int64)
+	// dnsdnscacheDescID is the schema descriptor for id field.
+	dnsdnscacheDescID := dnsdnscacheFields[0].Descriptor()
+	// dnsdnscache.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsdnscache.IDValidator = dnsdnscacheDescID.Validators[0].(func(uint64) error)
+	dnsdnscachetotalMixin := schema.DnsDnsCacheTotal{}.Mixin()
+	dnsdnscachetotalMixinFields0 := dnsdnscachetotalMixin[0].Fields()
+	_ = dnsdnscachetotalMixinFields0
+	dnsdnscachetotalFields := schema.DnsDnsCacheTotal{}.Fields()
+	_ = dnsdnscachetotalFields
+	// dnsdnscachetotalDescCreatedAt is the schema descriptor for created_at field.
+	dnsdnscachetotalDescCreatedAt := dnsdnscachetotalMixinFields0[0].Descriptor()
+	// dnsdnscachetotal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dnsdnscachetotal.DefaultCreatedAt = dnsdnscachetotalDescCreatedAt.Default.(func() time.Time)
+	// dnsdnscachetotalDescUpdatedAt is the schema descriptor for updated_at field.
+	dnsdnscachetotalDescUpdatedAt := dnsdnscachetotalMixinFields0[1].Descriptor()
+	// dnsdnscachetotal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dnsdnscachetotal.DefaultUpdatedAt = dnsdnscachetotalDescUpdatedAt.Default.(func() time.Time)
+	// dnsdnscachetotal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dnsdnscachetotal.UpdateDefaultUpdatedAt = dnsdnscachetotalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dnsdnscachetotalDescAccountID is the schema descriptor for account_id field.
+	dnsdnscachetotalDescAccountID := dnsdnscachetotalFields[1].Descriptor()
+	// dnsdnscachetotal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	dnsdnscachetotal.AccountIDValidator = dnsdnscachetotalDescAccountID.Validators[0].(func(uint64) error)
+	// dnsdnscachetotalDescHit is the schema descriptor for hit field.
+	dnsdnscachetotalDescHit := dnsdnscachetotalFields[2].Descriptor()
+	// dnsdnscachetotal.DefaultHit holds the default value on creation for the hit field.
+	dnsdnscachetotal.DefaultHit = dnsdnscachetotalDescHit.Default.(int64)
+	// dnsdnscachetotalDescHitAPIValue is the schema descriptor for hit_api_value field.
+	dnsdnscachetotalDescHitAPIValue := dnsdnscachetotalFields[3].Descriptor()
+	// dnsdnscachetotal.DefaultHitAPIValue holds the default value on creation for the hit_api_value field.
+	dnsdnscachetotal.DefaultHitAPIValue = dnsdnscachetotalDescHitAPIValue.Default.(int64)
+	// dnsdnscachetotalDescMiss is the schema descriptor for miss field.
+	dnsdnscachetotalDescMiss := dnsdnscachetotalFields[4].Descriptor()
+	// dnsdnscachetotal.DefaultMiss holds the default value on creation for the miss field.
+	dnsdnscachetotal.DefaultMiss = dnsdnscachetotalDescMiss.Default.(int64)
+	// dnsdnscachetotalDescMissAPIValue is the schema descriptor for miss_api_value field.
+	dnsdnscachetotalDescMissAPIValue := dnsdnscachetotalFields[5].Descriptor()
+	// dnsdnscachetotal.DefaultMissAPIValue holds the default value on creation for the miss_api_value field.
+	dnsdnscachetotal.DefaultMissAPIValue = dnsdnscachetotalDescMissAPIValue.Default.(int64)
+	// dnsdnscachetotalDescRequest is the schema descriptor for request field.
+	dnsdnscachetotalDescRequest := dnsdnscachetotalFields[6].Descriptor()
+	// dnsdnscachetotal.DefaultRequest holds the default value on creation for the request field.
+	dnsdnscachetotal.DefaultRequest = dnsdnscachetotalDescRequest.Default.(int64)
+	// dnsdnscachetotalDescRequestAPIValue is the schema descriptor for request_api_value field.
+	dnsdnscachetotalDescRequestAPIValue := dnsdnscachetotalFields[7].Descriptor()
+	// dnsdnscachetotal.DefaultRequestAPIValue holds the default value on creation for the request_api_value field.
+	dnsdnscachetotal.DefaultRequestAPIValue = dnsdnscachetotalDescRequestAPIValue.Default.(int64)
+	// dnsdnscachetotalDescID is the schema descriptor for id field.
+	dnsdnscachetotalDescID := dnsdnscachetotalFields[0].Descriptor()
+	// dnsdnscachetotal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dnsdnscachetotal.IDValidator = dnsdnscachetotalDescID.Validators[0].(func(uint64) error)
+	homepagewanstatMixin := schema.HomepageWanStat{}.Mixin()
+	homepagewanstatMixinFields0 := homepagewanstatMixin[0].Fields()
+	_ = homepagewanstatMixinFields0
+	homepagewanstatFields := schema.HomepageWanStat{}.Fields()
+	_ = homepagewanstatFields
+	// homepagewanstatDescCreatedAt is the schema descriptor for created_at field.
+	homepagewanstatDescCreatedAt := homepagewanstatMixinFields0[0].Descriptor()
+	// homepagewanstat.DefaultCreatedAt holds the default value on creation for the created_at field.
+	homepagewanstat.DefaultCreatedAt = homepagewanstatDescCreatedAt.Default.(func() time.Time)
+	// homepagewanstatDescUpdatedAt is the schema descriptor for updated_at field.
+	homepagewanstatDescUpdatedAt := homepagewanstatMixinFields0[1].Descriptor()
+	// homepagewanstat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	homepagewanstat.DefaultUpdatedAt = homepagewanstatDescUpdatedAt.Default.(func() time.Time)
+	// homepagewanstat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	homepagewanstat.UpdateDefaultUpdatedAt = homepagewanstatDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// homepagewanstatDescAccountID is the schema descriptor for account_id field.
+	homepagewanstatDescAccountID := homepagewanstatFields[1].Descriptor()
+	// homepagewanstat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	homepagewanstat.AccountIDValidator = homepagewanstatDescAccountID.Validators[0].(func(uint64) error)
+	// homepagewanstatDescInterface is the schema descriptor for interface field.
+	homepagewanstatDescInterface := homepagewanstatFields[2].Descriptor()
+	// homepagewanstat.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
+	homepagewanstat.InterfaceValidator = homepagewanstatDescInterface.Validators[0].(func(string) error)
+	// homepagewanstatDescRtt is the schema descriptor for rtt field.
+	homepagewanstatDescRtt := homepagewanstatFields[12].Descriptor()
+	// homepagewanstat.DefaultRtt holds the default value on creation for the rtt field.
+	homepagewanstat.DefaultRtt = homepagewanstatDescRtt.Default.(float64)
+	// homepagewanstatDescTotal is the schema descriptor for total field.
+	homepagewanstatDescTotal := homepagewanstatFields[13].Descriptor()
+	// homepagewanstat.DefaultTotal holds the default value on creation for the total field.
+	homepagewanstat.DefaultTotal = homepagewanstatDescTotal.Default.(int64)
+	// homepagewanstatDescTotalAPIValue is the schema descriptor for total_api_value field.
+	homepagewanstatDescTotalAPIValue := homepagewanstatFields[14].Descriptor()
+	// homepagewanstat.DefaultTotalAPIValue holds the default value on creation for the total_api_value field.
+	homepagewanstat.DefaultTotalAPIValue = homepagewanstatDescTotalAPIValue.Default.(int64)
+	// homepagewanstatDescID is the schema descriptor for id field.
+	homepagewanstatDescID := homepagewanstatFields[0].Descriptor()
+	// homepagewanstat.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	homepagewanstat.IDValidator = homepagewanstatDescID.Validators[0].(func(uint64) error)
+	ipv6streamMixin := schema.Ipv6Stream{}.Mixin()
+	ipv6streamMixinFields0 := ipv6streamMixin[0].Fields()
+	_ = ipv6streamMixinFields0
+	ipv6streamFields := schema.Ipv6Stream{}.Fields()
+	_ = ipv6streamFields
+	// ipv6streamDescCreatedAt is the schema descriptor for created_at field.
+	ipv6streamDescCreatedAt := ipv6streamMixinFields0[0].Descriptor()
+	// ipv6stream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	ipv6stream.DefaultCreatedAt = ipv6streamDescCreatedAt.Default.(func() time.Time)
+	// ipv6streamDescUpdatedAt is the schema descriptor for updated_at field.
+	ipv6streamDescUpdatedAt := ipv6streamMixinFields0[1].Descriptor()
+	// ipv6stream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	ipv6stream.DefaultUpdatedAt = ipv6streamDescUpdatedAt.Default.(func() time.Time)
+	// ipv6stream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	ipv6stream.UpdateDefaultUpdatedAt = ipv6streamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// ipv6streamDescAccountID is the schema descriptor for account_id field.
+	ipv6streamDescAccountID := ipv6streamFields[1].Descriptor()
+	// ipv6stream.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	ipv6stream.AccountIDValidator = ipv6streamDescAccountID.Validators[0].(func(uint64) error)
+	// ipv6streamDescInterface is the schema descriptor for interface field.
+	ipv6streamDescInterface := ipv6streamFields[2].Descriptor()
+	// ipv6stream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
+	ipv6stream.InterfaceValidator = ipv6streamDescInterface.Validators[0].(func(string) error)
+	// ipv6streamDescTotalUpload is the schema descriptor for total_upload field.
+	ipv6streamDescTotalUpload := ipv6streamFields[3].Descriptor()
+	// ipv6stream.DefaultTotalUpload holds the default value on creation for the total_upload field.
+	ipv6stream.DefaultTotalUpload = ipv6streamDescTotalUpload.Default.(int64)
+	// ipv6streamDescTotalUploadAPIValue is the schema descriptor for total_upload_api_value field.
+	ipv6streamDescTotalUploadAPIValue := ipv6streamFields[4].Descriptor()
+	// ipv6stream.DefaultTotalUploadAPIValue holds the default value on creation for the total_upload_api_value field.
+	ipv6stream.DefaultTotalUploadAPIValue = ipv6streamDescTotalUploadAPIValue.Default.(int64)
+	// ipv6streamDescTotalDownload is the schema descriptor for total_download field.
+	ipv6streamDescTotalDownload := ipv6streamFields[5].Descriptor()
+	// ipv6stream.DefaultTotalDownload holds the default value on creation for the total_download field.
+	ipv6stream.DefaultTotalDownload = ipv6streamDescTotalDownload.Default.(int64)
+	// ipv6streamDescTotalDownloadAPIValue is the schema descriptor for total_download_api_value field.
+	ipv6streamDescTotalDownloadAPIValue := ipv6streamFields[6].Descriptor()
+	// ipv6stream.DefaultTotalDownloadAPIValue holds the default value on creation for the total_download_api_value field.
+	ipv6stream.DefaultTotalDownloadAPIValue = ipv6streamDescTotalDownloadAPIValue.Default.(int64)
+	// ipv6streamDescID is the schema descriptor for id field.
+	ipv6streamDescID := ipv6streamFields[0].Descriptor()
+	// ipv6stream.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	ipv6stream.IDValidator = ipv6streamDescID.Validators[0].(func(uint64) error)
+	monitorappflowproto3listMixin := schema.MonitorAppFlowProto3List{}.Mixin()
+	monitorappflowproto3listMixinFields0 := monitorappflowproto3listMixin[0].Fields()
+	_ = monitorappflowproto3listMixinFields0
+	monitorappflowproto3listFields := schema.MonitorAppFlowProto3List{}.Fields()
+	_ = monitorappflowproto3listFields
+	// monitorappflowproto3listDescCreatedAt is the schema descriptor for created_at field.
+	monitorappflowproto3listDescCreatedAt := monitorappflowproto3listMixinFields0[0].Descriptor()
+	// monitorappflowproto3list.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorappflowproto3list.DefaultCreatedAt = monitorappflowproto3listDescCreatedAt.Default.(func() time.Time)
+	// monitorappflowproto3listDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorappflowproto3listDescUpdatedAt := monitorappflowproto3listMixinFields0[1].Descriptor()
+	// monitorappflowproto3list.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorappflowproto3list.DefaultUpdatedAt = monitorappflowproto3listDescUpdatedAt.Default.(func() time.Time)
+	// monitorappflowproto3list.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorappflowproto3list.UpdateDefaultUpdatedAt = monitorappflowproto3listDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorappflowproto3listDescAccountID is the schema descriptor for account_id field.
+	monitorappflowproto3listDescAccountID := monitorappflowproto3listFields[1].Descriptor()
+	// monitorappflowproto3list.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorappflowproto3list.AccountIDValidator = monitorappflowproto3listDescAccountID.Validators[0].(func(uint64) error)
+	// monitorappflowproto3listDescTotalUp is the schema descriptor for total_up field.
+	monitorappflowproto3listDescTotalUp := monitorappflowproto3listFields[8].Descriptor()
+	// monitorappflowproto3list.DefaultTotalUp holds the default value on creation for the total_up field.
+	monitorappflowproto3list.DefaultTotalUp = monitorappflowproto3listDescTotalUp.Default.(int64)
+	// monitorappflowproto3listDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
+	monitorappflowproto3listDescTotalUpAPIValue := monitorappflowproto3listFields[9].Descriptor()
+	// monitorappflowproto3list.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
+	monitorappflowproto3list.DefaultTotalUpAPIValue = monitorappflowproto3listDescTotalUpAPIValue.Default.(int64)
+	// monitorappflowproto3listDescTotalDown is the schema descriptor for total_down field.
+	monitorappflowproto3listDescTotalDown := monitorappflowproto3listFields[10].Descriptor()
+	// monitorappflowproto3list.DefaultTotalDown holds the default value on creation for the total_down field.
+	monitorappflowproto3list.DefaultTotalDown = monitorappflowproto3listDescTotalDown.Default.(int64)
+	// monitorappflowproto3listDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
+	monitorappflowproto3listDescTotalDownAPIValue := monitorappflowproto3listFields[11].Descriptor()
+	// monitorappflowproto3list.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
+	monitorappflowproto3list.DefaultTotalDownAPIValue = monitorappflowproto3listDescTotalDownAPIValue.Default.(int64)
+	// monitorappflowproto3listDescTotal is the schema descriptor for total field.
+	monitorappflowproto3listDescTotal := monitorappflowproto3listFields[12].Descriptor()
+	// monitorappflowproto3list.DefaultTotal holds the default value on creation for the total field.
+	monitorappflowproto3list.DefaultTotal = monitorappflowproto3listDescTotal.Default.(int64)
+	// monitorappflowproto3listDescTotalAPIValue is the schema descriptor for total_api_value field.
+	monitorappflowproto3listDescTotalAPIValue := monitorappflowproto3listFields[13].Descriptor()
+	// monitorappflowproto3list.DefaultTotalAPIValue holds the default value on creation for the total_api_value field.
+	monitorappflowproto3list.DefaultTotalAPIValue = monitorappflowproto3listDescTotalAPIValue.Default.(int64)
+	// monitorappflowproto3listDescID is the schema descriptor for id field.
+	monitorappflowproto3listDescID := monitorappflowproto3listFields[0].Descriptor()
+	// monitorappflowproto3list.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorappflowproto3list.IDValidator = monitorappflowproto3listDescID.Validators[0].(func(uint64) error)
+	monitorifaceifacestreamMixin := schema.MonitorIfaceIfaceStream{}.Mixin()
+	monitorifaceifacestreamMixinFields0 := monitorifaceifacestreamMixin[0].Fields()
+	_ = monitorifaceifacestreamMixinFields0
+	monitorifaceifacestreamFields := schema.MonitorIfaceIfaceStream{}.Fields()
+	_ = monitorifaceifacestreamFields
+	// monitorifaceifacestreamDescCreatedAt is the schema descriptor for created_at field.
+	monitorifaceifacestreamDescCreatedAt := monitorifaceifacestreamMixinFields0[0].Descriptor()
+	// monitorifaceifacestream.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorifaceifacestream.DefaultCreatedAt = monitorifaceifacestreamDescCreatedAt.Default.(func() time.Time)
+	// monitorifaceifacestreamDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorifaceifacestreamDescUpdatedAt := monitorifaceifacestreamMixinFields0[1].Descriptor()
+	// monitorifaceifacestream.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorifaceifacestream.DefaultUpdatedAt = monitorifaceifacestreamDescUpdatedAt.Default.(func() time.Time)
+	// monitorifaceifacestream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorifaceifacestream.UpdateDefaultUpdatedAt = monitorifaceifacestreamDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorifaceifacestreamDescAccountID is the schema descriptor for account_id field.
+	monitorifaceifacestreamDescAccountID := monitorifaceifacestreamFields[1].Descriptor()
+	// monitorifaceifacestream.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorifaceifacestream.AccountIDValidator = monitorifaceifacestreamDescAccountID.Validators[0].(func(uint64) error)
+	// monitorifaceifacestreamDescInterface is the schema descriptor for interface field.
+	monitorifaceifacestreamDescInterface := monitorifaceifacestreamFields[2].Descriptor()
+	// monitorifaceifacestream.InterfaceValidator is a validator for the "interface" field. It is called by the builders before save.
+	monitorifaceifacestream.InterfaceValidator = monitorifaceifacestreamDescInterface.Validators[0].(func(string) error)
+	// monitorifaceifacestreamDescTotalUp is the schema descriptor for total_up field.
+	monitorifaceifacestreamDescTotalUp := monitorifaceifacestreamFields[4].Descriptor()
+	// monitorifaceifacestream.DefaultTotalUp holds the default value on creation for the total_up field.
+	monitorifaceifacestream.DefaultTotalUp = monitorifaceifacestreamDescTotalUp.Default.(int64)
+	// monitorifaceifacestreamDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
+	monitorifaceifacestreamDescTotalUpAPIValue := monitorifaceifacestreamFields[5].Descriptor()
+	// monitorifaceifacestream.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
+	monitorifaceifacestream.DefaultTotalUpAPIValue = monitorifaceifacestreamDescTotalUpAPIValue.Default.(int64)
+	// monitorifaceifacestreamDescTotalDown is the schema descriptor for total_down field.
+	monitorifaceifacestreamDescTotalDown := monitorifaceifacestreamFields[6].Descriptor()
+	// monitorifaceifacestream.DefaultTotalDown holds the default value on creation for the total_down field.
+	monitorifaceifacestream.DefaultTotalDown = monitorifaceifacestreamDescTotalDown.Default.(int64)
+	// monitorifaceifacestreamDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
+	monitorifaceifacestreamDescTotalDownAPIValue := monitorifaceifacestreamFields[7].Descriptor()
+	// monitorifaceifacestream.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
+	monitorifaceifacestream.DefaultTotalDownAPIValue = monitorifaceifacestreamDescTotalDownAPIValue.Default.(int64)
+	// monitorifaceifacestreamDescID is the schema descriptor for id field.
+	monitorifaceifacestreamDescID := monitorifaceifacestreamFields[0].Descriptor()
+	// monitorifaceifacestream.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorifaceifacestream.IDValidator = monitorifaceifacestreamDescID.Validators[0].(func(uint64) error)
+	monitorlanipMixin := schema.MonitorLanip{}.Mixin()
+	monitorlanipMixinFields0 := monitorlanipMixin[0].Fields()
+	_ = monitorlanipMixinFields0
+	monitorlanipFields := schema.MonitorLanip{}.Fields()
+	_ = monitorlanipFields
+	// monitorlanipDescCreatedAt is the schema descriptor for created_at field.
+	monitorlanipDescCreatedAt := monitorlanipMixinFields0[0].Descriptor()
+	// monitorlanip.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorlanip.DefaultCreatedAt = monitorlanipDescCreatedAt.Default.(func() time.Time)
+	// monitorlanipDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorlanipDescUpdatedAt := monitorlanipMixinFields0[1].Descriptor()
+	// monitorlanip.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorlanip.DefaultUpdatedAt = monitorlanipDescUpdatedAt.Default.(func() time.Time)
+	// monitorlanip.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorlanip.UpdateDefaultUpdatedAt = monitorlanipDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorlanipDescAccountID is the schema descriptor for account_id field.
+	monitorlanipDescAccountID := monitorlanipFields[1].Descriptor()
+	// monitorlanip.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorlanip.AccountIDValidator = monitorlanipDescAccountID.Validators[0].(func(uint64) error)
+	// monitorlanipDescMAC is the schema descriptor for mac field.
+	monitorlanipDescMAC := monitorlanipFields[5].Descriptor()
+	// monitorlanip.MACValidator is a validator for the "mac" field. It is called by the builders before save.
+	monitorlanip.MACValidator = monitorlanipDescMAC.Validators[0].(func(string) error)
+	// monitorlanipDescTotalUp is the schema descriptor for total_up field.
+	monitorlanipDescTotalUp := monitorlanipFields[7].Descriptor()
+	// monitorlanip.DefaultTotalUp holds the default value on creation for the total_up field.
+	monitorlanip.DefaultTotalUp = monitorlanipDescTotalUp.Default.(int64)
+	// monitorlanipDescTotalUpAPIValue is the schema descriptor for total_up_api_value field.
+	monitorlanipDescTotalUpAPIValue := monitorlanipFields[8].Descriptor()
+	// monitorlanip.DefaultTotalUpAPIValue holds the default value on creation for the total_up_api_value field.
+	monitorlanip.DefaultTotalUpAPIValue = monitorlanipDescTotalUpAPIValue.Default.(int64)
+	// monitorlanipDescTotalDown is the schema descriptor for total_down field.
+	monitorlanipDescTotalDown := monitorlanipFields[9].Descriptor()
+	// monitorlanip.DefaultTotalDown holds the default value on creation for the total_down field.
+	monitorlanip.DefaultTotalDown = monitorlanipDescTotalDown.Default.(int64)
+	// monitorlanipDescTotalDownAPIValue is the schema descriptor for total_down_api_value field.
+	monitorlanipDescTotalDownAPIValue := monitorlanipFields[10].Descriptor()
+	// monitorlanip.DefaultTotalDownAPIValue holds the default value on creation for the total_down_api_value field.
+	monitorlanip.DefaultTotalDownAPIValue = monitorlanipDescTotalDownAPIValue.Default.(int64)
+	// monitorlanipDescTodayTotal is the schema descriptor for today_total field.
+	monitorlanipDescTodayTotal := monitorlanipFields[11].Descriptor()
+	// monitorlanip.DefaultTodayTotal holds the default value on creation for the today_total field.
+	monitorlanip.DefaultTodayTotal = monitorlanipDescTodayTotal.Default.(int64)
+	// monitorlanipDescTodayTotalAPIValue is the schema descriptor for today_total_api_value field.
+	monitorlanipDescTodayTotalAPIValue := monitorlanipFields[12].Descriptor()
+	// monitorlanip.DefaultTodayTotalAPIValue holds the default value on creation for the today_total_api_value field.
+	monitorlanip.DefaultTodayTotalAPIValue = monitorlanipDescTodayTotalAPIValue.Default.(int64)
+	// monitorlanipDescID is the schema descriptor for id field.
+	monitorlanipDescID := monitorlanipFields[0].Descriptor()
+	// monitorlanip.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorlanip.IDValidator = monitorlanipDescID.Validators[0].(func(uint64) error)
+	monitormetricrawMixin := schema.MonitorMetricRaw{}.Mixin()
+	monitormetricrawHooks := schema.MonitorMetricRaw{}.Hooks()
+	monitormetricraw.Hooks[0] = monitormetricrawHooks[0]
+	monitormetricrawMixinFields0 := monitormetricrawMixin[0].Fields()
+	_ = monitormetricrawMixinFields0
+	monitormetricrawFields := schema.MonitorMetricRaw{}.Fields()
+	_ = monitormetricrawFields
+	// monitormetricrawDescCreatedAt is the schema descriptor for created_at field.
+	monitormetricrawDescCreatedAt := monitormetricrawMixinFields0[0].Descriptor()
+	// monitormetricraw.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitormetricraw.DefaultCreatedAt = monitormetricrawDescCreatedAt.Default.(func() time.Time)
+	// monitormetricrawDescAccountID is the schema descriptor for account_id field.
+	monitormetricrawDescAccountID := monitormetricrawFields[1].Descriptor()
+	// monitormetricraw.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitormetricraw.AccountIDValidator = monitormetricrawDescAccountID.Validators[0].(func(uint64) error)
+	// monitormetricrawDescTime is the schema descriptor for time field.
+	monitormetricrawDescTime := monitormetricrawFields[2].Descriptor()
+	// monitormetricraw.DefaultTime holds the default value on creation for the time field.
+	monitormetricraw.DefaultTime = monitormetricrawDescTime.Default.(func() time.Time)
+	// monitormetricrawDescIdentifier is the schema descriptor for identifier field.
+	monitormetricrawDescIdentifier := monitormetricrawFields[5].Descriptor()
+	// monitormetricraw.IdentifierValidator is a validator for the "identifier" field. It is called by the builders before save.
+	monitormetricraw.IdentifierValidator = monitormetricrawDescIdentifier.Validators[0].(func(string) error)
+	// monitormetricrawDescValue is the schema descriptor for value field.
+	monitormetricrawDescValue := monitormetricrawFields[6].Descriptor()
+	// monitormetricraw.DefaultValue holds the default value on creation for the value field.
+	monitormetricraw.DefaultValue = monitormetricrawDescValue.Default.(int64)
+	// monitormetricrawDescID is the schema descriptor for id field.
+	monitormetricrawDescID := monitormetricrawFields[0].Descriptor()
+	// monitormetricraw.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitormetricraw.IDValidator = monitormetricrawDescID.Validators[0].(func(uint64) error)
+	monitorsystemconnnumMixin := schema.MonitorSystemConnNum{}.Mixin()
+	monitorsystemconnnumMixinFields0 := monitorsystemconnnumMixin[0].Fields()
+	_ = monitorsystemconnnumMixinFields0
+	monitorsystemconnnumFields := schema.MonitorSystemConnNum{}.Fields()
+	_ = monitorsystemconnnumFields
+	// monitorsystemconnnumDescCreatedAt is the schema descriptor for created_at field.
+	monitorsystemconnnumDescCreatedAt := monitorsystemconnnumMixinFields0[0].Descriptor()
+	// monitorsystemconnnum.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsystemconnnum.DefaultCreatedAt = monitorsystemconnnumDescCreatedAt.Default.(func() time.Time)
+	// monitorsystemconnnumDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsystemconnnumDescUpdatedAt := monitorsystemconnnumMixinFields0[1].Descriptor()
+	// monitorsystemconnnum.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsystemconnnum.DefaultUpdatedAt = monitorsystemconnnumDescUpdatedAt.Default.(func() time.Time)
+	// monitorsystemconnnum.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsystemconnnum.UpdateDefaultUpdatedAt = monitorsystemconnnumDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorsystemconnnumDescAccountID is the schema descriptor for account_id field.
+	monitorsystemconnnumDescAccountID := monitorsystemconnnumFields[1].Descriptor()
+	// monitorsystemconnnum.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorsystemconnnum.AccountIDValidator = monitorsystemconnnumDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemconnnumDescDate is the schema descriptor for date field.
+	monitorsystemconnnumDescDate := monitorsystemconnnumFields[2].Descriptor()
+	// monitorsystemconnnum.DefaultDate holds the default value on creation for the date field.
+	monitorsystemconnnum.DefaultDate = monitorsystemconnnumDescDate.Default.(func() time.Time)
+	// monitorsystemconnnumDescConnNum is the schema descriptor for conn_num field.
+	monitorsystemconnnumDescConnNum := monitorsystemconnnumFields[3].Descriptor()
+	// monitorsystemconnnum.DefaultConnNum holds the default value on creation for the conn_num field.
+	monitorsystemconnnum.DefaultConnNum = monitorsystemconnnumDescConnNum.Default.(int64)
+	// monitorsystemconnnumDescConnNumAPIValue is the schema descriptor for conn_num_api_value field.
+	monitorsystemconnnumDescConnNumAPIValue := monitorsystemconnnumFields[4].Descriptor()
+	// monitorsystemconnnum.DefaultConnNumAPIValue holds the default value on creation for the conn_num_api_value field.
+	monitorsystemconnnum.DefaultConnNumAPIValue = monitorsystemconnnumDescConnNumAPIValue.Default.(int64)
+	// monitorsystemconnnumDescConnNumDailyDelta is the schema descriptor for conn_num_daily_delta field.
+	monitorsystemconnnumDescConnNumDailyDelta := monitorsystemconnnumFields[5].Descriptor()
+	// monitorsystemconnnum.DefaultConnNumDailyDelta holds the default value on creation for the conn_num_daily_delta field.
+	monitorsystemconnnum.DefaultConnNumDailyDelta = monitorsystemconnnumDescConnNumDailyDelta.Default.(int64)
+	// monitorsystemconnnumDescLastMax is the schema descriptor for last_max field.
+	monitorsystemconnnumDescLastMax := monitorsystemconnnumFields[6].Descriptor()
+	// monitorsystemconnnum.DefaultLastMax holds the default value on creation for the last_max field.
+	monitorsystemconnnum.DefaultLastMax = monitorsystemconnnumDescLastMax.Default.(int64)
+	// monitorsystemconnnumDescID is the schema descriptor for id field.
+	monitorsystemconnnumDescID := monitorsystemconnnumFields[0].Descriptor()
+	// monitorsystemconnnum.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsystemconnnum.IDValidator = monitorsystemconnnumDescID.Validators[0].(func(uint64) error)
+	monitorsystemonterminalMixin := schema.MonitorSystemOnTerminal{}.Mixin()
+	monitorsystemonterminalMixinFields0 := monitorsystemonterminalMixin[0].Fields()
+	_ = monitorsystemonterminalMixinFields0
+	monitorsystemonterminalFields := schema.MonitorSystemOnTerminal{}.Fields()
+	_ = monitorsystemonterminalFields
+	// monitorsystemonterminalDescCreatedAt is the schema descriptor for created_at field.
+	monitorsystemonterminalDescCreatedAt := monitorsystemonterminalMixinFields0[0].Descriptor()
+	// monitorsystemonterminal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsystemonterminal.DefaultCreatedAt = monitorsystemonterminalDescCreatedAt.Default.(func() time.Time)
+	// monitorsystemonterminalDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsystemonterminalDescUpdatedAt := monitorsystemonterminalMixinFields0[1].Descriptor()
+	// monitorsystemonterminal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsystemonterminal.DefaultUpdatedAt = monitorsystemonterminalDescUpdatedAt.Default.(func() time.Time)
+	// monitorsystemonterminal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsystemonterminal.UpdateDefaultUpdatedAt = monitorsystemonterminalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorsystemonterminalDescAccountID is the schema descriptor for account_id field.
+	monitorsystemonterminalDescAccountID := monitorsystemonterminalFields[1].Descriptor()
+	// monitorsystemonterminal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorsystemonterminal.AccountIDValidator = monitorsystemonterminalDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemonterminalDescDate is the schema descriptor for date field.
+	monitorsystemonterminalDescDate := monitorsystemonterminalFields[2].Descriptor()
+	// monitorsystemonterminal.DefaultDate holds the default value on creation for the date field.
+	monitorsystemonterminal.DefaultDate = monitorsystemonterminalDescDate.Default.(func() time.Time)
+	// monitorsystemonterminalDescOnTerminal is the schema descriptor for on_terminal field.
+	monitorsystemonterminalDescOnTerminal := monitorsystemonterminalFields[3].Descriptor()
+	// monitorsystemonterminal.DefaultOnTerminal holds the default value on creation for the on_terminal field.
+	monitorsystemonterminal.DefaultOnTerminal = monitorsystemonterminalDescOnTerminal.Default.(int64)
+	// monitorsystemonterminalDescOnTerminalAPIValue is the schema descriptor for on_terminal_api_value field.
+	monitorsystemonterminalDescOnTerminalAPIValue := monitorsystemonterminalFields[4].Descriptor()
+	// monitorsystemonterminal.DefaultOnTerminalAPIValue holds the default value on creation for the on_terminal_api_value field.
+	monitorsystemonterminal.DefaultOnTerminalAPIValue = monitorsystemonterminalDescOnTerminalAPIValue.Default.(int64)
+	// monitorsystemonterminalDescOnTerminalDailyDelta is the schema descriptor for on_terminal_daily_delta field.
+	monitorsystemonterminalDescOnTerminalDailyDelta := monitorsystemonterminalFields[5].Descriptor()
+	// monitorsystemonterminal.DefaultOnTerminalDailyDelta holds the default value on creation for the on_terminal_daily_delta field.
+	monitorsystemonterminal.DefaultOnTerminalDailyDelta = monitorsystemonterminalDescOnTerminalDailyDelta.Default.(int64)
+	// monitorsystemonterminalDescLastMax is the schema descriptor for last_max field.
+	monitorsystemonterminalDescLastMax := monitorsystemonterminalFields[6].Descriptor()
+	// monitorsystemonterminal.DefaultLastMax holds the default value on creation for the last_max field.
+	monitorsystemonterminal.DefaultLastMax = monitorsystemonterminalDescLastMax.Default.(int64)
+	// monitorsystemonterminalDescID is the schema descriptor for id field.
+	monitorsystemonterminalDescID := monitorsystemonterminalFields[0].Descriptor()
+	// monitorsystemonterminal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsystemonterminal.IDValidator = monitorsystemonterminalDescID.Validators[0].(func(uint64) error)
+	monitorsystemratestatMixin := schema.MonitorSystemRateStat{}.Mixin()
+	monitorsystemratestatMixinFields0 := monitorsystemratestatMixin[0].Fields()
+	_ = monitorsystemratestatMixinFields0
+	monitorsystemratestatFields := schema.MonitorSystemRateStat{}.Fields()
+	_ = monitorsystemratestatFields
+	// monitorsystemratestatDescCreatedAt is the schema descriptor for created_at field.
+	monitorsystemratestatDescCreatedAt := monitorsystemratestatMixinFields0[0].Descriptor()
+	// monitorsystemratestat.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorsystemratestat.DefaultCreatedAt = monitorsystemratestatDescCreatedAt.Default.(func() time.Time)
+	// monitorsystemratestatDescUpdatedAt is the schema descriptor for updated_at field.
+	monitorsystemratestatDescUpdatedAt := monitorsystemratestatMixinFields0[1].Descriptor()
+	// monitorsystemratestat.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	monitorsystemratestat.DefaultUpdatedAt = monitorsystemratestatDescUpdatedAt.Default.(func() time.Time)
+	// monitorsystemratestat.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	monitorsystemratestat.UpdateDefaultUpdatedAt = monitorsystemratestatDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// monitorsystemratestatDescAccountID is the schema descriptor for account_id field.
+	monitorsystemratestatDescAccountID := monitorsystemratestatFields[1].Descriptor()
+	// monitorsystemratestat.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	monitorsystemratestat.AccountIDValidator = monitorsystemratestatDescAccountID.Validators[0].(func(uint64) error)
+	// monitorsystemratestatDescDate is the schema descriptor for date field.
+	monitorsystemratestatDescDate := monitorsystemratestatFields[2].Descriptor()
+	// monitorsystemratestat.DefaultDate holds the default value on creation for the date field.
+	monitorsystemratestat.DefaultDate = monitorsystemratestatDescDate.Default.(func() time.Time)
+	// monitorsystemratestatDescRxPackages is the schema descriptor for rx_packages field.
+	monitorsystemratestatDescRxPackages := monitorsystemratestatFields[3].Descriptor()
+	// monitorsystemratestat.DefaultRxPackages holds the default value on creation for the rx_packages field.
+	monitorsystemratestat.DefaultRxPackages = monitorsystemratestatDescRxPackages.Default.(int64)
+	// monitorsystemratestatDescTxPackages is the schema descriptor for tx_packages field.
+	monitorsystemratestatDescTxPackages := monitorsystemratestatFields[4].Descriptor()
+	// monitorsystemratestat.DefaultTxPackages holds the default value on creation for the tx_packages field.
+	monitorsystemratestat.DefaultTxPackages = monitorsystemratestatDescTxPackages.Default.(int64)
+	// monitorsystemratestatDescTotalPackages is the schema descriptor for total_packages field.
+	monitorsystemratestatDescTotalPackages := monitorsystemratestatFields[5].Descriptor()
+	// monitorsystemratestat.DefaultTotalPackages holds the default value on creation for the total_packages field.
+	monitorsystemratestat.DefaultTotalPackages = monitorsystemratestatDescTotalPackages.Default.(int64)
+	// monitorsystemratestatDescTotalPackagesDailyDelta is the schema descriptor for total_packages_daily_delta field.
+	monitorsystemratestatDescTotalPackagesDailyDelta := monitorsystemratestatFields[6].Descriptor()
+	// monitorsystemratestat.DefaultTotalPackagesDailyDelta holds the default value on creation for the total_packages_daily_delta field.
+	monitorsystemratestat.DefaultTotalPackagesDailyDelta = monitorsystemratestatDescTotalPackagesDailyDelta.Default.(int64)
+	// monitorsystemratestatDescMaxUpload is the schema descriptor for max_upload field.
+	monitorsystemratestatDescMaxUpload := monitorsystemratestatFields[7].Descriptor()
+	// monitorsystemratestat.DefaultMaxUpload holds the default value on creation for the max_upload field.
+	monitorsystemratestat.DefaultMaxUpload = monitorsystemratestatDescMaxUpload.Default.(int64)
+	// monitorsystemratestatDescMaxDownload is the schema descriptor for max_download field.
+	monitorsystemratestatDescMaxDownload := monitorsystemratestatFields[8].Descriptor()
+	// monitorsystemratestat.DefaultMaxDownload holds the default value on creation for the max_download field.
+	monitorsystemratestat.DefaultMaxDownload = monitorsystemratestatDescMaxDownload.Default.(int64)
+	// monitorsystemratestatDescID is the schema descriptor for id field.
+	monitorsystemratestatDescID := monitorsystemratestatFields[0].Descriptor()
+	// monitorsystemratestat.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	monitorsystemratestat.IDValidator = monitorsystemratestatDescID.Validators[0].(func(uint64) error)
+	smartdnsaccountFields := schema.SmartDnsAccount{}.Fields()
+	_ = smartdnsaccountFields
+	// smartdnsaccountDescName is the schema descriptor for name field.
+	smartdnsaccountDescName := smartdnsaccountFields[1].Descriptor()
+	// smartdnsaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	smartdnsaccount.NameValidator = func() func(string) error {
+		validators := smartdnsaccountDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// smartdnsaccountDescBaseURL is the schema descriptor for base_url field.
+	smartdnsaccountDescBaseURL := smartdnsaccountFields[2].Descriptor()
+	// smartdnsaccount.BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
+	smartdnsaccount.BaseURLValidator = func() func(string) error {
+		validators := smartdnsaccountDescBaseURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(base_url string) error {
+			for _, fn := range fns {
+				if err := fn(base_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// smartdnsaccountDescUsername is the schema descriptor for username field.
+	smartdnsaccountDescUsername := smartdnsaccountFields[3].Descriptor()
+	// smartdnsaccount.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
+	smartdnsaccount.UsernameValidator = smartdnsaccountDescUsername.Validators[0].(func(string) error)
+	// smartdnsaccountDescPassword is the schema descriptor for password field.
+	smartdnsaccountDescPassword := smartdnsaccountFields[4].Descriptor()
+	// smartdnsaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
+	smartdnsaccount.PasswordValidator = smartdnsaccountDescPassword.Validators[0].(func(string) error)
+	// smartdnsaccountDescIsOnline is the schema descriptor for is_online field.
+	smartdnsaccountDescIsOnline := smartdnsaccountFields[5].Descriptor()
+	// smartdnsaccount.DefaultIsOnline holds the default value on creation for the is_online field.
+	smartdnsaccount.DefaultIsOnline = smartdnsaccountDescIsOnline.Default.(bool)
+	// smartdnsaccountDescID is the schema descriptor for id field.
+	smartdnsaccountDescID := smartdnsaccountFields[0].Descriptor()
+	// smartdnsaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsaccount.IDValidator = smartdnsaccountDescID.Validators[0].(func(uint64) error)
+	smartdnsclienttopMixin := schema.SmartDnsClientTop{}.Mixin()
+	smartdnsclienttopMixinFields0 := smartdnsclienttopMixin[0].Fields()
+	_ = smartdnsclienttopMixinFields0
+	smartdnsclienttopFields := schema.SmartDnsClientTop{}.Fields()
+	_ = smartdnsclienttopFields
+	// smartdnsclienttopDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsclienttopDescCreatedAt := smartdnsclienttopMixinFields0[0].Descriptor()
+	// smartdnsclienttop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsclienttop.DefaultCreatedAt = smartdnsclienttopDescCreatedAt.Default.(func() time.Time)
+	// smartdnsclienttopDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsclienttopDescUpdatedAt := smartdnsclienttopMixinFields0[1].Descriptor()
+	// smartdnsclienttop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsclienttop.DefaultUpdatedAt = smartdnsclienttopDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsclienttop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsclienttop.UpdateDefaultUpdatedAt = smartdnsclienttopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsclienttopDescAccountID is the schema descriptor for account_id field.
+	smartdnsclienttopDescAccountID := smartdnsclienttopFields[1].Descriptor()
+	// smartdnsclienttop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsclienttop.AccountIDValidator = smartdnsclienttopDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsclienttopDescClientIP is the schema descriptor for client_ip field.
+	smartdnsclienttopDescClientIP := smartdnsclienttopFields[2].Descriptor()
+	// smartdnsclienttop.ClientIPValidator is a validator for the "client_ip" field. It is called by the builders before save.
+	smartdnsclienttop.ClientIPValidator = smartdnsclienttopDescClientIP.Validators[0].(func(string) error)
+	// smartdnsclienttopDescQueryCount is the schema descriptor for query_count field.
+	smartdnsclienttopDescQueryCount := smartdnsclienttopFields[3].Descriptor()
+	// smartdnsclienttop.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsclienttop.DefaultQueryCount = smartdnsclienttopDescQueryCount.Default.(int64)
+	// smartdnsclienttopDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
+	smartdnsclienttopDescQueryCountAPIValue := smartdnsclienttopFields[4].Descriptor()
+	// smartdnsclienttop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
+	smartdnsclienttop.DefaultQueryCountAPIValue = smartdnsclienttopDescQueryCountAPIValue.Default.(int64)
+	// smartdnsclienttopDescLastMax is the schema descriptor for last_max field.
+	smartdnsclienttopDescLastMax := smartdnsclienttopFields[5].Descriptor()
+	// smartdnsclienttop.DefaultLastMax holds the default value on creation for the last_max field.
+	smartdnsclienttop.DefaultLastMax = smartdnsclienttopDescLastMax.Default.(int64)
+	// smartdnsclienttopDescID is the schema descriptor for id field.
+	smartdnsclienttopDescID := smartdnsclienttopFields[0].Descriptor()
+	// smartdnsclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsclienttop.IDValidator = smartdnsclienttopDescID.Validators[0].(func(uint64) error)
+	smartdnsdnsqueryMixin := schema.SmartDnsDnsQuery{}.Mixin()
+	smartdnsdnsqueryMixinFields0 := smartdnsdnsqueryMixin[0].Fields()
+	_ = smartdnsdnsqueryMixinFields0
+	smartdnsdnsqueryFields := schema.SmartDnsDnsQuery{}.Fields()
+	_ = smartdnsdnsqueryFields
+	// smartdnsdnsqueryDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsdnsqueryDescCreatedAt := smartdnsdnsqueryMixinFields0[0].Descriptor()
+	// smartdnsdnsquery.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsdnsquery.DefaultCreatedAt = smartdnsdnsqueryDescCreatedAt.Default.(func() time.Time)
+	// smartdnsdnsqueryDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsdnsqueryDescUpdatedAt := smartdnsdnsqueryMixinFields0[1].Descriptor()
+	// smartdnsdnsquery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsdnsquery.DefaultUpdatedAt = smartdnsdnsqueryDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsdnsquery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsdnsquery.UpdateDefaultUpdatedAt = smartdnsdnsqueryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsdnsqueryDescAccountID is the schema descriptor for account_id field.
+	smartdnsdnsqueryDescAccountID := smartdnsdnsqueryFields[1].Descriptor()
+	// smartdnsdnsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsdnsquery.AccountIDValidator = smartdnsdnsqueryDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsdnsqueryDescDate is the schema descriptor for date field.
+	smartdnsdnsqueryDescDate := smartdnsdnsqueryFields[2].Descriptor()
+	// smartdnsdnsquery.DefaultDate holds the default value on creation for the date field.
+	smartdnsdnsquery.DefaultDate = smartdnsdnsqueryDescDate.Default.(func() time.Time)
+	// smartdnsdnsqueryDescQueryCount is the schema descriptor for query_count field.
+	smartdnsdnsqueryDescQueryCount := smartdnsdnsqueryFields[3].Descriptor()
+	// smartdnsdnsquery.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsdnsquery.DefaultQueryCount = smartdnsdnsqueryDescQueryCount.Default.(int64)
+	// smartdnsdnsqueryDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
+	smartdnsdnsqueryDescQueryCountAPIValue := smartdnsdnsqueryFields[4].Descriptor()
+	// smartdnsdnsquery.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
+	smartdnsdnsquery.DefaultQueryCountAPIValue = smartdnsdnsqueryDescQueryCountAPIValue.Default.(int64)
+	// smartdnsdnsqueryDescQueryCountDailyDelta is the schema descriptor for query_count_daily_delta field.
+	smartdnsdnsqueryDescQueryCountDailyDelta := smartdnsdnsqueryFields[5].Descriptor()
+	// smartdnsdnsquery.DefaultQueryCountDailyDelta holds the default value on creation for the query_count_daily_delta field.
+	smartdnsdnsquery.DefaultQueryCountDailyDelta = smartdnsdnsqueryDescQueryCountDailyDelta.Default.(int64)
+	// smartdnsdnsqueryDescLastMax is the schema descriptor for last_max field.
+	smartdnsdnsqueryDescLastMax := smartdnsdnsqueryFields[6].Descriptor()
+	// smartdnsdnsquery.DefaultLastMax holds the default value on creation for the last_max field.
+	smartdnsdnsquery.DefaultLastMax = smartdnsdnsqueryDescLastMax.Default.(int64)
+	// smartdnsdnsqueryDescID is the schema descriptor for id field.
+	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
+	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsdnsquery.IDValidator = smartdnsdnsqueryDescID.Validators[0].(func(uint64) error)
+	smartdnsdomaintopMixin := schema.SmartDnsDomainTop{}.Mixin()
+	smartdnsdomaintopMixinFields0 := smartdnsdomaintopMixin[0].Fields()
+	_ = smartdnsdomaintopMixinFields0
+	smartdnsdomaintopFields := schema.SmartDnsDomainTop{}.Fields()
+	_ = smartdnsdomaintopFields
+	// smartdnsdomaintopDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsdomaintopDescCreatedAt := smartdnsdomaintopMixinFields0[0].Descriptor()
+	// smartdnsdomaintop.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsdomaintop.DefaultCreatedAt = smartdnsdomaintopDescCreatedAt.Default.(func() time.Time)
+	// smartdnsdomaintopDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsdomaintopDescUpdatedAt := smartdnsdomaintopMixinFields0[1].Descriptor()
+	// smartdnsdomaintop.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsdomaintop.DefaultUpdatedAt = smartdnsdomaintopDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsdomaintop.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsdomaintop.UpdateDefaultUpdatedAt = smartdnsdomaintopDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsdomaintopDescAccountID is the schema descriptor for account_id field.
+	smartdnsdomaintopDescAccountID := smartdnsdomaintopFields[1].Descriptor()
+	// smartdnsdomaintop.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsdomaintop.AccountIDValidator = smartdnsdomaintopDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsdomaintopDescDomain is the schema descriptor for domain field.
+	smartdnsdomaintopDescDomain := smartdnsdomaintopFields[2].Descriptor()
+	// smartdnsdomaintop.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
+	smartdnsdomaintop.DomainValidator = smartdnsdomaintopDescDomain.Validators[0].(func(string) error)
+	// smartdnsdomaintopDescQueryCount is the schema descriptor for query_count field.
+	smartdnsdomaintopDescQueryCount := smartdnsdomaintopFields[3].Descriptor()
+	// smartdnsdomaintop.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsdomaintop.DefaultQueryCount = smartdnsdomaintopDescQueryCount.Default.(int64)
+	// smartdnsdomaintopDescQueryCountAPIValue is the schema descriptor for query_count_api_value field.
+	smartdnsdomaintopDescQueryCountAPIValue := smartdnsdomaintopFields[4].Descriptor()
+	// smartdnsdomaintop.DefaultQueryCountAPIValue holds the default value on creation for the query_count_api_value field.
+	smartdnsdomaintop.DefaultQueryCountAPIValue = smartdnsdomaintopDescQueryCountAPIValue.Default.(int64)
+	// smartdnsdomaintopDescLastMax is the schema descriptor for last_max field.
+	smartdnsdomaintopDescLastMax := smartdnsdomaintopFields[5].Descriptor()
+	// smartdnsdomaintop.DefaultLastMax holds the default value on creation for the last_max field.
+	smartdnsdomaintop.DefaultLastMax = smartdnsdomaintopDescLastMax.Default.(int64)
+	// smartdnsdomaintopDescID is the schema descriptor for id field.
+	smartdnsdomaintopDescID := smartdnsdomaintopFields[0].Descriptor()
+	// smartdnsdomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsdomaintop.IDValidator = smartdnsdomaintopDescID.Validators[0].(func(uint64) error)
+}
 
 const (
 	Version = "v0.14.5"                                         // Version of ent codegen.

@@ -18,6 +18,8 @@ type MonitorMetricRaw struct {
 	// ID of the ent.
 	// 序号
 	ID uint64 `json:"id,omitempty"`
+	// 创建时间
+	CreatedAt time.Time `json:"created_at,omitempty"`
 	// 账号序号
 	AccountID uint64 `json:"account_id,omitempty"`
 	// 采集时间
@@ -42,7 +44,7 @@ func (*MonitorMetricRaw) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case monitormetricraw.FieldMetricType, monitormetricraw.FieldSubType, monitormetricraw.FieldIdentifier:
 			values[i] = new(sql.NullString)
-		case monitormetricraw.FieldTime:
+		case monitormetricraw.FieldCreatedAt, monitormetricraw.FieldTime:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -65,6 +67,12 @@ func (_m *MonitorMetricRaw) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
+		case monitormetricraw.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
 		case monitormetricraw.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
@@ -137,6 +145,9 @@ func (_m *MonitorMetricRaw) String() string {
 	var builder strings.Builder
 	builder.WriteString("MonitorMetricRaw(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
 	builder.WriteString("account_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AccountID))
 	builder.WriteString(", ")

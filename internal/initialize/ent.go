@@ -72,7 +72,22 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 		}
 		global.GvaEntDb = ent.NewClient(opts...)
 
-		// 4. 自动迁移
+		// 4. 错误日志
+		global.GvaEntDb.Use(func(next ent.Mutator) ent.Mutator {
+			return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+				v, err := next.Mutate(ctx, m)
+				if err != nil {
+					logger.Error("ent mutation error",
+						"type", m.Type(),
+						"op", m.Op(),
+						"err", err,
+					)
+				}
+				return v, err
+			})
+		})
+
+		// 5. 自动迁移
 		err = global.GvaEntDb.Schema.Create(ctx)
 		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 业务数据库] 自动迁移失败",
@@ -150,7 +165,22 @@ func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 		}
 		global.GvaEntLogDb = ent_log.NewClient(opts...)
 
-		// 4. 自动迁移
+		// 4. 错误日志
+		global.GvaEntLogDb.Use(func(next ent.Mutator) ent.Mutator {
+			return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+				v, err := next.Mutate(ctx, m)
+				if err != nil {
+					logger.Error("ent mutation error",
+						"type", m.Type(),
+						"op", m.Op(),
+						"err", err,
+					)
+				}
+				return v, err
+			})
+		})
+
+		// 5. 自动迁移
 		err = global.GvaEntLogDb.Schema.Create(ctx)
 		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 日志数据库] 自动迁移失败",

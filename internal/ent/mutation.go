@@ -14125,6 +14125,7 @@ type MonitorMetricRawMutation struct {
 	op            Op
 	typ           string
 	id            *uint64
+	created_at    *time.Time
 	account_id    *uint64
 	addaccount_id *int64
 	time          *time.Time
@@ -14241,6 +14242,42 @@ func (m *MonitorMetricRawMutation) IDs(ctx context.Context) ([]uint64, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *MonitorMetricRawMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *MonitorMetricRawMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the MonitorMetricRaw entity.
+// If the MonitorMetricRaw object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorMetricRawMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *MonitorMetricRawMutation) ResetCreatedAt() {
+	m.created_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
@@ -14533,7 +14570,10 @@ func (m *MonitorMetricRawMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MonitorMetricRawMutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
+	if m.created_at != nil {
+		fields = append(fields, monitormetricraw.FieldCreatedAt)
+	}
 	if m.account_id != nil {
 		fields = append(fields, monitormetricraw.FieldAccountID)
 	}
@@ -14560,6 +14600,8 @@ func (m *MonitorMetricRawMutation) Fields() []string {
 // schema.
 func (m *MonitorMetricRawMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case monitormetricraw.FieldCreatedAt:
+		return m.CreatedAt()
 	case monitormetricraw.FieldAccountID:
 		return m.AccountID()
 	case monitormetricraw.FieldTime:
@@ -14581,6 +14623,8 @@ func (m *MonitorMetricRawMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *MonitorMetricRawMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case monitormetricraw.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
 	case monitormetricraw.FieldAccountID:
 		return m.OldAccountID(ctx)
 	case monitormetricraw.FieldTime:
@@ -14602,6 +14646,13 @@ func (m *MonitorMetricRawMutation) OldField(ctx context.Context, name string) (e
 // type.
 func (m *MonitorMetricRawMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case monitormetricraw.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
 	case monitormetricraw.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
@@ -14720,6 +14771,9 @@ func (m *MonitorMetricRawMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *MonitorMetricRawMutation) ResetField(name string) error {
 	switch name {
+	case monitormetricraw.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
 	case monitormetricraw.FieldAccountID:
 		m.ResetAccountID()
 		return nil

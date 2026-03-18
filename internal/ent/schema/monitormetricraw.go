@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"ikuai/internal/ent/schema/schemahook"
+	"ikuai/internal/ent/schema/schemamixin"
 	"time"
 
 	"entgo.io/ent"
@@ -26,7 +28,9 @@ func (MonitorMetricRaw) Annotations() []schema.Annotation {
 
 // Mixin of the MonitorMetricRaw.
 func (MonitorMetricRaw) Mixin() []ent.Mixin {
-	return []ent.Mixin{}
+	return []ent.Mixin{
+		schemamixin.AtLogMixin{},
+	}
 }
 
 // Fields of the MonitorMetricRaw.
@@ -101,5 +105,12 @@ func (MonitorMetricRaw) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("account_id", "identifier", "metric_type", "sub_type", "time").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
+	}
+}
+
+// Hooks of the MonitorMetricRaw.
+func (MonitorMetricRaw) Hooks() []ent.Hook {
+	return []ent.Hook{
+		schemahook.MonitorMetricRawDataHook(),
 	}
 }

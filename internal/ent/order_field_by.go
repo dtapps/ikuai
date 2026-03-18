@@ -3275,6 +3275,31 @@ func (q *MonitorMetricRawQuery) OrderByIDAsc() *MonitorMetricRawQuery {
 	return q.Order(Asc(monitormetricraw.FieldID))
 }
 
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *MonitorMetricRawQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.MonitorMetricRaw.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *MonitorMetricRawQuery) OrderByCreatedAtDesc() *MonitorMetricRawQuery {
+	return q.Order(Desc(monitormetricraw.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *MonitorMetricRawQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.MonitorMetricRaw.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *MonitorMetricRawQuery) OrderByCreatedAtAsc() *MonitorMetricRawQuery {
+	return q.Order(Asc(monitormetricraw.FieldCreatedAt))
+}
+
 // OrderByAccountIDDesc 按字段 account_id 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *MonitorMetricRawQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。

@@ -2444,7 +2444,8 @@ func (c *MonitorMetricRawClient) GetX(ctx context.Context, id uint64) *MonitorMe
 
 // Hooks returns the client hooks.
 func (c *MonitorMetricRawClient) Hooks() []Hook {
-	return c.hooks.MonitorMetricRaw
+	hooks := c.hooks.MonitorMetricRaw
+	return append(hooks[:len(hooks):len(hooks)], monitormetricraw.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
