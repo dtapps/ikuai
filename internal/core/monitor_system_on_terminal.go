@@ -12,6 +12,55 @@ import (
 	"go.dtapp.net/library/utils/gotime"
 )
 
+func CalcMonitorSystemOnTerminalAll(ctx context.Context) error {
+	list, err := coreDb.MonitorSystemOnTerminal.Query().
+		All(ctx)
+	if err != nil {
+		return err
+	}
+
+	for _, item := range list {
+		err = CalcMonitorSystemOnTerminalItem(ctx, item)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func CalcMonitorSystemOnTerminalItem(ctx context.Context, item *ent.MonitorSystemOnTerminal) error {
+	now := time.Now()
+
+	// 初始化
+	if item.LastTime.IsZero() {
+		return coreDb.MonitorSystemOnTerminal.UpdateOne(item).
+			SetLastMax(item.OnTerminalAPIValue).
+			SetLastTime(now).
+			Exec(ctx)
+	}
+
+	// 计算新增数据
+	delta, newMax, err := CalcDeltaFromRaw(
+		ctx,
+		item.AccountID,
+		gotime.SetCurrent(item.Date).Format(),
+		monitormetricraw.MetricTypeMonitorSystemOnTerminal,
+		item.LastTime,
+		item.LastMax,
+	)
+	if err != nil {
+		return err
+	}
+
+	// 更新
+	return coreDb.MonitorSystemOnTerminal.UpdateOne(item).
+		AddOnTerminal(delta).
+		SetLastMax(newMax).
+		SetLastTime(now).
+		Exec(ctx)
+}
+
 func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, item ikuai.LoadMonitoringItemOnTerminal) error {
 
 	// 日期
