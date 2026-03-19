@@ -17,7 +17,7 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 	accountAll, err := coreDb.AdGuardHomeAccount.Query().
 		All(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, "查询全部账号失败",
+		coreLogger.ErrorContext(ctx, "查询全部账号失败",
 			slog.Any("err", err),
 		)
 		return
@@ -39,7 +39,7 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 				account.Password,
 			)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取 SmartDNS 客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取 SmartDNS 客户端失败",
 					slog.Any("err", err),
 				)
 				return err
@@ -53,7 +53,7 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 			// 登录
 			err = adguardhomeClient.Login(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
+				coreLogger.ErrorContext(egCtx, "登录失败",
 					slog.Any("err", err),
 				)
 				// 更新账号状态为 不在线
@@ -71,7 +71,7 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 			// 仪表盘 仪表盘
 			err = RecordAdGuardHomeControlStats(egCtx, account, adguardhomeClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取仪表盘 仪表盘失败",
+				coreLogger.ErrorContext(egCtx, "获取仪表盘 仪表盘失败",
 					slog.Any("err", err),
 				)
 			}
@@ -82,7 +82,7 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 
 	err = eg.Wait()
 	if err != nil {
-		slog.ErrorContext(ctx, "并发执行失败",
+		coreLogger.ErrorContext(ctx, "并发执行失败",
 			slog.Any("err", err),
 		)
 		return
@@ -144,13 +144,13 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 		for _, stat := range stats {
 			err = SyncAdGuardHomeDnsQueryItem(ctx, account, stat)
 			if err != nil {
-				slog.ErrorContext(ctx, "同步 DNS 查询 失败",
+				coreLogger.ErrorContext(ctx, "同步 DNS 查询 失败",
 					slog.Any("err", err),
 				)
 			}
 			err = IncreasedAdGuardHomeDnsQueryItem(ctx, account, stat)
 			if err != nil {
-				slog.ErrorContext(ctx, "计算增长 DNS 查询 失败",
+				coreLogger.ErrorContext(ctx, "计算增长 DNS 查询 失败",
 					slog.Any("err", err),
 				)
 			}
@@ -162,7 +162,7 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 		for clientIP, currCount := range item {
 			err = SyncAdGuardHomeClientTopItem(ctx, account, clientIP, currCount)
 			if err != nil {
-				slog.ErrorContext(ctx, "同步 客户端排行 失败",
+				coreLogger.ErrorContext(ctx, "同步 客户端排行 失败",
 					slog.Any("err", err),
 				)
 			}
@@ -174,7 +174,7 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 		for domain, currCount := range item {
 			err = SyncAdGuardHomeDomainTopItem(ctx, account, domain, currCount)
 			if err != nil {
-				slog.ErrorContext(ctx, "同步 请求域名排行 失败",
+				coreLogger.ErrorContext(ctx, "同步 请求域名排行 失败",
 					slog.Any("err", err),
 				)
 			}

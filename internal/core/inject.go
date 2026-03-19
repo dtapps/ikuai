@@ -3,6 +3,7 @@ package core
 import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent_log"
+	"log/slog"
 	"sync"
 
 	"go.dtapp.net/library/contrib/http_log"
@@ -29,6 +30,18 @@ var (
 func InjectLogDb(logDb *ent_log.Client) {
 	coreLogDbOnce.Do(func() {
 		coreLogDb = logDb
+	})
+}
+
+var (
+	coreLogger     *slog.Logger
+	coreLoggerOnce sync.Once
+)
+
+// 注入日志客户端
+func InjectLogger(logger *slog.Logger) {
+	coreLoggerOnce.Do(func() {
+		coreLogger = logger
 	})
 }
 

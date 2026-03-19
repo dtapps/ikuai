@@ -5,6 +5,7 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/adguardhomedomaintop"
 	"ikuai/internal/ent/monitormetricraw"
+	"log/slog"
 	"time"
 )
 
@@ -53,6 +54,15 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 	}
 
 	// 更新
+	if item.Count == countDelta && item.CountLastMax == countNewMax {
+		coreLogger.DebugContext(ctx, "无新增数据",
+			slog.String("identifier", identifier),
+			slog.String("metricType", metricType.String()),
+			slog.Int64("countDelta", int64(countDelta)),
+			slog.Int64("countNewMax", int64(countNewMax)),
+		)
+		return nil
+	}
 	return coreDb.AdGuardHomeDomainTop.UpdateOne(item).
 		AddCount(countDelta).
 		SetCountLastMax(countNewMax).

@@ -14,7 +14,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 	accountAll, err := coreDb.SmartDnsAccount.Query().
 		All(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, "查询全部账号失败",
+		coreLogger.ErrorContext(ctx, "查询全部账号失败",
 			slog.Any("err", err),
 		)
 		return
@@ -36,7 +36,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 				account.Password,
 			)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取 SmartDNS 客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取 SmartDNS 客户端失败",
 					slog.Any("err", err),
 				)
 				return err
@@ -50,7 +50,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 			// 登录
 			err = smartdnsClient.Login(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
+				coreLogger.ErrorContext(egCtx, "登录失败",
 					slog.Any("err", err),
 				)
 				// 更新账号状态为 不在线
@@ -68,7 +68,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 			// 仪表盘 每日查询次数
 			err = RecordSmartDNSDailyQueryCount(egCtx, account, smartdnsClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取仪表盘 每日查询次数失败",
+				coreLogger.ErrorContext(egCtx, "获取仪表盘 每日查询次数失败",
 					slog.Any("err", err),
 				)
 			}
@@ -76,7 +76,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 			// 仪表盘 最多查询客户端
 			err = RecordSmartDNSClientTop(egCtx, account, smartdnsClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取仪表盘 最多查询客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取仪表盘 最多查询客户端失败",
 					slog.Any("err", err),
 				)
 			}
@@ -84,7 +84,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 			// 仪表盘 最多查询域名
 			err = RecordSmartDNSDomainTop(egCtx, account, smartdnsClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取仪表盘 最多查询域名失败",
+				coreLogger.ErrorContext(egCtx, "获取仪表盘 最多查询域名失败",
 					slog.Any("err", err),
 				)
 			}
@@ -95,7 +95,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 
 	err = eg.Wait()
 	if err != nil {
-		slog.ErrorContext(ctx, "并发执行失败",
+		coreLogger.ErrorContext(ctx, "并发执行失败",
 			slog.Any("err", err),
 		)
 		return
@@ -113,13 +113,13 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 	for _, item := range dailyQueryCount.DailyQueryCount {
 		err = SyncSmartDnsDnsQueryItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 每日查询次数 失败",
+			coreLogger.ErrorContext(ctx, "同步 每日查询次数 失败",
 				slog.Any("err", err),
 			)
 		}
 		err = IncreasedSmartDnsDnsQueryItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "计算增长 每日查询次数 失败",
+			coreLogger.ErrorContext(ctx, "计算增长 每日查询次数 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -139,7 +139,7 @@ func RecordSmartDNSClientTop(ctx context.Context, account *ent.SmartDnsAccount, 
 	for _, item := range dailyQueryCount.ClientTopList {
 		err = SyncSmartDnsClientTopItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 最多查询客户端 失败",
+			coreLogger.ErrorContext(ctx, "同步 最多查询客户端 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -159,7 +159,7 @@ func RecordSmartDNSDomainTop(ctx context.Context, account *ent.SmartDnsAccount, 
 	for _, item := range dailyQueryCount.DomainTopList {
 		err = SyncSmartDnsDomainTopItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 最多查询域名 失败",
+			coreLogger.ErrorContext(ctx, "同步 最多查询域名 失败",
 				slog.Any("err", err),
 			)
 		}

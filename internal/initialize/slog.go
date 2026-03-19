@@ -1,6 +1,7 @@
 package initialize
 
 import (
+	"ikuai/internal/core"
 	"ikuai/internal/global"
 	"ikuai/internal/handlers"
 	"ikuai/internal/helper/gin_helper"
@@ -106,6 +107,9 @@ func InitGocronSLog(name string) {
 		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
 		golog.WithSLogSetLevel(getLevel()),
 	).WithLogger()
+
+	// 注入
+	core.InjectLogger(global.GvaGocronSlog)
 }
 
 // InitHttpSLog 初始化 http 日志

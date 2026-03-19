@@ -16,7 +16,7 @@ func StartSyncIkuaiOr3Minute(ctx context.Context) {
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, "查询全部账号失败",
+		coreLogger.ErrorContext(ctx, "查询全部账号失败",
 			slog.Any("err", err),
 		)
 		return
@@ -38,7 +38,7 @@ func StartSyncIkuaiOr3Minute(ctx context.Context) {
 				account.Password,
 			)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取爱快客户端失败",
 					slog.Any("err", err),
 				)
 				return err
@@ -52,7 +52,7 @@ func StartSyncIkuaiOr3Minute(ctx context.Context) {
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
+				coreLogger.ErrorContext(egCtx, "登录失败",
 					slog.Any("err", err),
 				)
 				// 更新账号状态为 不在线
@@ -70,7 +70,7 @@ func StartSyncIkuaiOr3Minute(ctx context.Context) {
 			// 监控中心 终端监控
 			err = RecordIkuaiMonitorLanip(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取监控中心 终端监控失败",
+				coreLogger.ErrorContext(egCtx, "获取监控中心 终端监控失败",
 					slog.Any("err", err),
 				)
 			}
@@ -81,7 +81,7 @@ func StartSyncIkuaiOr3Minute(ctx context.Context) {
 
 	err = eg.Wait()
 	if err != nil {
-		slog.ErrorContext(ctx, "并发执行失败",
+		coreLogger.ErrorContext(ctx, "并发执行失败",
 			slog.Any("err", err),
 		)
 		return
@@ -93,7 +93,7 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, "查询全部账号失败",
+		coreLogger.ErrorContext(ctx, "查询全部账号失败",
 			slog.Any("err", err),
 		)
 		return
@@ -115,7 +115,7 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 				account.Password,
 			)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取爱快客户端失败",
 					slog.Any("err", err),
 				)
 				return err
@@ -129,7 +129,7 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
+				coreLogger.ErrorContext(egCtx, "登录失败",
 					slog.Any("err", err),
 				)
 				// 更新账号状态为 不在线
@@ -147,7 +147,7 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 			// 监控中心 行为洞察 协议列表
 			err = RecordIkuaiMonitorAppFlowProto3List(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取监控中心 行为洞察 协议列表失败",
+				coreLogger.ErrorContext(egCtx, "获取监控中心 行为洞察 协议列表失败",
 					slog.Any("err", err),
 				)
 			}
@@ -155,7 +155,7 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 			// 网络配置 DNS服务
 			err = RecordIkuaiDNSCache(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取网络配置 DNS服务失败",
+				coreLogger.ErrorContext(egCtx, "获取网络配置 DNS服务失败",
 					slog.Any("err", err),
 				)
 			}
@@ -166,7 +166,7 @@ func StartSyncIkuaiOr5Minute(ctx context.Context) {
 
 	err = eg.Wait()
 	if err != nil {
-		slog.ErrorContext(ctx, "并发执行失败",
+		coreLogger.ErrorContext(ctx, "并发执行失败",
 			slog.Any("err", err),
 		)
 		return
@@ -178,7 +178,7 @@ func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, "查询全部账号失败",
+		coreLogger.ErrorContext(ctx, "查询全部账号失败",
 			slog.Any("err", err),
 		)
 		return
@@ -200,7 +200,7 @@ func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 				account.Password,
 			)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取爱快客户端失败",
 					slog.Any("err", err),
 				)
 				return err
@@ -214,7 +214,7 @@ func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
+				coreLogger.ErrorContext(egCtx, "登录失败",
 					slog.Any("err", err),
 				)
 				// 更新账号状态为 不在线
@@ -232,14 +232,14 @@ func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 			// 网络配置 内外网设置 IPv6设置 内网设置
 			ipv6LanData, err := ikuaiClient.GetIpv6LanDataAndLanTotal(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取网络配置 内外网设置 IPv6设置 内网设置失败",
+				coreLogger.ErrorContext(egCtx, "获取网络配置 内外网设置 IPv6设置 内网设置失败",
 					slog.Any("err", err),
 				)
 			}
 
 			for _, item := range ipv6LanData.LanData {
 
-				slog.InfoContext(ctx, "检测",
+				coreLogger.DebugContext(ctx, "检测",
 					slog.Int64("id", item.ID),
 					slog.String("ipv6_addr", item.Ipv6Addr),
 					slog.String("enabled", item.Enabled),
@@ -251,27 +251,27 @@ func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 
 					// 判断是否已启用
 					if item.Enabled == "yes" {
-						slog.InfoContext(ctx, "已启用, 尝试停用",
+						coreLogger.DebugContext(ctx, "已启用, 尝试停用",
 							slog.Int64("id", item.ID),
 						)
 						// 停用
 						err = ikuaiClient.GetIpv6LanDataAndLanTotalDisabled(ctx, item.ID)
 						if err != nil {
-							slog.ErrorContext(ctx, "停用失败",
+							coreLogger.ErrorContext(ctx, "停用失败",
 								slog.Any("err", err),
 							)
 							return err
 						}
 					}
 
-					slog.InfoContext(ctx, "未启用, 尝试启用",
+					coreLogger.DebugContext(ctx, "未启用, 尝试启用",
 						slog.Int64("id", item.ID),
 					)
 
 					// 启用
 					err = ikuaiClient.GetIpv6LanDataAndLanTotalEnabled(ctx, item.ID)
 					if err != nil {
-						slog.ErrorContext(ctx, "启用失败",
+						coreLogger.ErrorContext(ctx, "启用失败",
 							slog.Any("err", err),
 						)
 						return err
@@ -286,7 +286,7 @@ func StartSyncIkuaiOr5MinuteDetection(ctx context.Context) {
 
 	err = eg.Wait()
 	if err != nil {
-		slog.ErrorContext(ctx, "并发执行失败",
+		coreLogger.ErrorContext(ctx, "并发执行失败",
 			slog.Any("err", err),
 		)
 		return
@@ -298,7 +298,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 	accountAll, err := global.GvaEntDb.Account.Query().
 		All(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, "查询全部账号失败",
+		coreLogger.ErrorContext(ctx, "查询全部账号失败",
 			slog.Any("err", err),
 		)
 		return
@@ -320,7 +320,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 				account.Password,
 			)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取爱快客户端失败",
+				coreLogger.ErrorContext(egCtx, "获取爱快客户端失败",
 					slog.Any("err", err),
 				)
 				return err
@@ -334,7 +334,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 			// 登录
 			err = ikuaiClient.Login(egCtx)
 			if err != nil {
-				slog.ErrorContext(egCtx, "登录失败",
+				coreLogger.ErrorContext(egCtx, "登录失败",
 					slog.Any("err", err),
 				)
 				// 更新账号状态为 不在线
@@ -352,7 +352,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 			// 系统概览 WAN信息
 			err = RecordHomepageWanStat(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取系统概览 WAN信息失败",
+				coreLogger.ErrorContext(egCtx, "获取系统概览 WAN信息失败",
 					slog.Any("err", err),
 				)
 			}
@@ -360,7 +360,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 			// 监控中心 线路监控 线路监控
 			err = RecordMonitorIfaceIfaceStream(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取监控中心 线路监控 线路监控失败",
+				coreLogger.ErrorContext(egCtx, "获取监控中心 线路监控 线路监控失败",
 					slog.Any("err", err),
 				)
 			}
@@ -368,7 +368,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 			// 监控中心 线路监控 IPv6线路详情
 			err = RecordIpv6Stream(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取监控中心 线路监控 IPv6线路详情失败",
+				coreLogger.ErrorContext(egCtx, "获取监控中心 线路监控 IPv6线路详情失败",
 					slog.Any("err", err),
 				)
 			}
@@ -376,7 +376,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 			// 监控中心 负载监控
 			err = RecordMonitorSystem(egCtx, account, ikuaiClient)
 			if err != nil {
-				slog.ErrorContext(egCtx, "获取监控中心 负载监控失败",
+				coreLogger.ErrorContext(egCtx, "获取监控中心 负载监控失败",
 					slog.Any("err", err),
 				)
 			}
@@ -387,7 +387,7 @@ func StartSyncIkuaiOr15Minute(ctx context.Context) {
 
 	err = eg.Wait()
 	if err != nil {
-		slog.ErrorContext(ctx, "并发执行失败",
+		coreLogger.ErrorContext(ctx, "并发执行失败",
 			slog.Any("err", err),
 		)
 		return
@@ -417,7 +417,7 @@ func RecordHomepageWanStat(ctx context.Context, account *ent.Account, ikuaiClien
 
 		err = SyncHomepageWanStatItem(ctx, account, *wanInfo)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 WAN信息 失败",
+			coreLogger.ErrorContext(ctx, "同步 WAN信息 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -438,7 +438,7 @@ func RecordMonitorIfaceIfaceStream(ctx context.Context, account *ent.Account, ik
 	for _, item := range lineMonitoring.IfaceStream {
 		err := SyncMonitorIfaceIfaceStreamItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 线路监控 线路监控 失败",
+			coreLogger.ErrorContext(ctx, "同步 线路监控 线路监控 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -458,7 +458,7 @@ func RecordIpv6Stream(ctx context.Context, account *ent.Account, ikuaiClient *ik
 	for _, item := range ipv6LineMonitoring.Data {
 		err := SyncIpv6StreamItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 IPv6线路详情 失败",
+			coreLogger.ErrorContext(ctx, "同步 IPv6线路详情 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -473,7 +473,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 	// 网络连接数 / 在线终端
 	loadMonitoring, err := ikuaiClient.GetLoadMonitoring(ctx, "month")
 	if err != nil {
-		slog.ErrorContext(ctx, "获取 网络连接数 / 在线终端 失败",
+		coreLogger.ErrorContext(ctx, "获取 网络连接数 / 在线终端 失败",
 			slog.Any("err", err),
 		)
 		return err
@@ -482,13 +482,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 	for _, item := range loadMonitoring.ConnNum {
 		err := SyncMonitorSystemConnNumItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 网络连接数 失败",
+			coreLogger.ErrorContext(ctx, "同步 网络连接数 失败",
 				slog.Any("err", err),
 			)
 		}
 		err = IncreasedMonitorSystemConnNumItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "计算增长 网络连接数 失败",
+			coreLogger.ErrorContext(ctx, "计算增长 网络连接数 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -497,13 +497,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 	for _, item := range loadMonitoring.OnTerminal {
 		err := SyncMonitorSystemOnTerminalItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 在线终端 失败",
+			coreLogger.ErrorContext(ctx, "同步 在线终端 失败",
 				slog.Any("err", err),
 			)
 		}
 		err = IncreasedMonitorSystemOnTerminalItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "计算增长 在线终端 失败",
+			coreLogger.ErrorContext(ctx, "计算增长 在线终端 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -512,7 +512,7 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 	// 总转发包数 / 网络负载
 	loadMonitoringRateStat, err := ikuaiClient.GetLoadMonitoringRateStat(ctx, "month")
 	if err != nil {
-		slog.ErrorContext(ctx, "获取 总转发包数 / 网络负载 失败",
+		coreLogger.ErrorContext(ctx, "获取 总转发包数 / 网络负载 失败",
 			slog.Any("err", err),
 		)
 		return err
@@ -520,13 +520,13 @@ func RecordMonitorSystem(ctx context.Context, account *ent.Account, ikuaiClient 
 	for _, item := range loadMonitoringRateStat.RateStat {
 		err := SyncMonitorSystemRateStatItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 总转发包数 / 网络负载 失败",
+			coreLogger.ErrorContext(ctx, "同步 总转发包数 / 网络负载 失败",
 				slog.Any("err", err),
 			)
 		}
 		err = IncreasedMonitorSystemRateStatItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "计算增长 总转发包数 / 网络负载 失败",
+			coreLogger.ErrorContext(ctx, "计算增长 总转发包数 / 网络负载 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -552,7 +552,7 @@ func RecordIkuaiMonitorAppFlowProto3List(ctx context.Context, account *ent.Accou
 	for _, item := range protocolList.Data {
 		err := SyncMonitorAppFlowProto3ListItem(ctx, account, item, protocolMapping)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 协议列表 失败",
+			coreLogger.ErrorContext(ctx, "同步 协议列表 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -572,19 +572,19 @@ func RecordIkuaiDNSCache(ctx context.Context, account *ent.Account, ikuaiClient 
 	for _, item := range dNSCache.Data {
 		err := SyncDnsDnsCacheItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 DNS缓存 失败",
+			coreLogger.ErrorContext(ctx, "同步 DNS缓存 失败",
 				slog.Any("err", err),
 			)
 		}
 		err = IncreasedDnsDnsCacheItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "计算增长 DNS缓存 失败",
+			coreLogger.ErrorContext(ctx, "计算增长 DNS缓存 失败",
 				slog.Any("err", err),
 			)
 		}
 		err = SyncDnsDnsCacheTotalItem(ctx, account, item)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 DNS缓存 总状态 失败",
+			coreLogger.ErrorContext(ctx, "同步 DNS缓存 总状态 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -604,7 +604,7 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 	for _, item := range terminalMonitoringIpv4.Data {
 		err := SyncMonitorLanipItem(ctx, account, item, monitorlanip.IPVersion4)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 终端监控 IPv4 失败",
+			coreLogger.ErrorContext(ctx, "同步 终端监控 IPv4 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -618,7 +618,7 @@ func RecordIkuaiMonitorLanip(ctx context.Context, account *ent.Account, ikuaiCli
 	for _, item := range terminalMonitoringIpv6.Data {
 		err := SyncMonitorLanipItem(ctx, account, item, monitorlanip.IPVersion6)
 		if err != nil {
-			slog.ErrorContext(ctx, "同步 终端监控 IPv6 失败",
+			coreLogger.ErrorContext(ctx, "同步 终端监控 IPv6 失败",
 				slog.Any("err", err),
 			)
 		}
