@@ -1,3 +1,4 @@
+# 开发工具
 .env
 .git
 .svn
@@ -5,14 +6,26 @@
 .vscode
 .log
 .task
+
+# 后端相关
 *_test.go
-/bin
-/cmd/frontend/node_modules
-/data
-/logs
-/temp
 /tests
-# docker-compose-*.sh
-test-*.yml
-temp/*.json
-temp/
+
+# 后端编译文件
+/bin
+*.exe
+
+# 临时文件
+/temp
+**/temp
+
+# 前端相关
+**/node_modules
+
+# 数据库文件
+/data
+**/data
+
+# 日志文件
+/logs
+**/logs
