@@ -31,6 +31,7 @@ func MonitorSmartDNS(c *gin.Context) {
 		CommonPageResponse: types.CommonPageResponse[any, any]{
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
+			Total:    0,
 		}, // 分页
 		UpdateTime:         time.Time{},                    // 更新时间
 		Accounts:           []*ent.SmartDnsAccount{},       // 账号列表
@@ -164,6 +165,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		CommonPageResponse: types.CommonPageResponse[any, any]{
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
+			Total:    0,
 		}, // 分页
 		UpdateTime:       time.Time{},                    // 更新时间
 		Accounts:         []*ent.SmartDnsAccount{},       // 账号列表
