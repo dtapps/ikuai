@@ -6,7 +6,6 @@ import (
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/ent/smartdnsdomaintop"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -32,16 +31,16 @@ func MonitorSmartDNS(c *gin.Context) {
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
 		}, // 分页
-		UpdateTime:       time.Time{},                    // 更新时间
-		Accounts:         []*ent.SmartDnsAccount{},       // 账号列表
-		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
-		DnsTotal:         &ent.SmartDnsDnsQuery{},        // SmartDNS 累计DNS查询次数
-		DnsToday:         &ent.SmartDnsDnsQuery{},        // SmartDNS 今天DNS查询次数
-		DnsDailyStats:    []*ent.SmartDnsDnsQuery{},      // SmartDNS 每日DNS查询次数
+		UpdateTime:         time.Time{},                    // 更新时间
+		Accounts:           []*ent.SmartDnsAccount{},       // 账号列表
+		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
+		TotalDnsQueryStats: &ent.SmartDnsDnsQuery{},        // SmartDNS 累计DNS查询次数
+		TodayDnsQueryStats: &ent.SmartDnsDnsQuery{},        // SmartDNS 今天DNS查询次数
+		DailyDnsQueryStats: []*ent.SmartDnsDnsQuery{},      // SmartDNS 每日DNS查询次数
 	}
 
 	// 查询账号列表
-	allAccount, err := global.GvaEntDb.SmartDnsAccount.Query().
+	allAccount, err := handlerDb.SmartDnsAccount.Query().
 		Order(ent.Asc(smartdnsaccount.FieldID)).
 		All(c)
 	if err != nil {
@@ -55,7 +54,7 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// SmartDNS DNS查询次数
 	if !needAggregate {
-		allQuerie, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+		allQuerie, err := handlerDb.SmartDnsDnsQuery.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
 			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
 			Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -63,13 +62,13 @@ func MonitorSmartDNS(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DnsDailyStats = allQuerie.Items
+		pageData.DailyDnsQueryStats = allQuerie.Items
 
 		// 分页信息
 		pageData.Total = allQuerie.Total
 	} else {
 		// 获取总数
-		dates, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+		dates, err := handlerDb.SmartDnsDnsQuery.Query().
 			Unique(false).
 			Select(smartdnsdnsquery.FieldDate).
 			GroupBy(smartdnsdnsquery.FieldDate).
@@ -81,7 +80,7 @@ func MonitorSmartDNS(c *gin.Context) {
 
 		// 查询当前页数据
 		var allSmartDnsDnsQuery []*ent.SmartDnsDnsQuery
-		err = global.GvaEntDb.SmartDnsDnsQuery.Query().
+		err = handlerDb.SmartDnsDnsQuery.Query().
 			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
 			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 			Limit(int(requestParams.PageSize)).
@@ -104,7 +103,7 @@ func MonitorSmartDNS(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DnsDailyStats = allSmartDnsDnsQuery
+		pageData.DailyDnsQueryStats = allSmartDnsDnsQuery
 
 		// 分页信息
 		pageData.Total = int64(len(dates))
@@ -112,7 +111,7 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// 网络配置 DNS服务 累计请求次数
 	var totals []*ent.SmartDnsDnsQuery
-	err = global.GvaEntDb.SmartDnsDnsQuery.Query().
+	err = handlerDb.SmartDnsDnsQuery.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
 		Modify(func(s *sql.Selector) {
 			s.Select(
@@ -127,11 +126,11 @@ func MonitorSmartDNS(c *gin.Context) {
 		return
 	}
 	if len(totals) > 0 {
-		pageData.DnsTotal = totals[0]
+		pageData.TotalDnsQueryStats = totals[0]
 	}
 
 	// 查询出最新更新时间
-	firstLastDate, err := global.GvaEntDb.SmartDnsDnsQuery.Query().
+	firstLastDate, err := handlerDb.SmartDnsDnsQuery.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(smartdnsdnsquery.FieldUpdatedAt)).
 		Select(smartdnsdnsquery.FieldUpdatedAt).
@@ -173,10 +172,12 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
 		ClientTops:       []*ent.SmartDnsClientTop{},     // SmartDNS 客户端Top
 		DomainTops:       []*ent.SmartDnsDomainTop{},     // SmartDNS 域名Top
+		MaxCount:         0,                              // 最大查询次数
+		MaxCountAPIValue: 0,                              // 最大查询次数（API返回值）
 	}
 
 	// 查询账号列表
-	allAccount, err := global.GvaEntDb.SmartDnsAccount.Query().
+	allAccount, err := handlerDb.SmartDnsAccount.Query().
 		Order(ent.Asc(smartdnsaccount.FieldID)).
 		All(c)
 	if err != nil {
@@ -191,7 +192,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	if !needAggregate {
 		if requestParams.ActiveTab == "client" {
 			// SmartDNS 客户端Top
-			allClientTop, err := global.GvaEntDb.SmartDnsClientTop.Query().
+			allClientTop, err := handlerDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsclienttop.FieldCountAPIValue)).
 				Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -205,7 +206,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			pageData.Total = allClientTop.Total
 
 			// 查询出最新更新时间
-			firstLastDate, err := global.GvaEntDb.SmartDnsClientTop.Query().
+			firstLastDate, err := handlerDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsclienttop.FieldUpdatedAt)).
 				Select(smartdnsclienttop.FieldUpdatedAt).
@@ -215,7 +216,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			}
 
 			// 查询出最大查询次数
-			maxQueryCount, err := global.GvaEntDb.SmartDnsClientTop.Query().
+			maxQueryCount, err := handlerDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsclienttop.FieldCount)).
 				Select(smartdnsclienttop.FieldCount).
@@ -225,7 +226,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			}
 
 			// 查询出最大查询次数（API返回值）
-			maxQueryCountApi, err := global.GvaEntDb.SmartDnsClientTop.Query().
+			maxQueryCountApi, err := handlerDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsclienttop.FieldCountAPIValue)).
 				Select(smartdnsclienttop.FieldCountAPIValue).
@@ -237,7 +238,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 		if requestParams.ActiveTab == "domain" {
 			// SmartDNS 域名Top
-			allDomainTop, err := global.GvaEntDb.SmartDnsDomainTop.Query().
+			allDomainTop, err := handlerDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsdomaintop.FieldCountAPIValue)).
 				Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -251,7 +252,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			pageData.Total = allDomainTop.Total
 
 			// 查询出最新更新时间
-			firstLastDate, err := global.GvaEntDb.SmartDnsDomainTop.Query().
+			firstLastDate, err := handlerDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsdomaintop.FieldUpdatedAt)).
 				Select(smartdnsdomaintop.FieldUpdatedAt).
@@ -261,7 +262,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			}
 
 			// 查询出最大查询次数
-			maxQueryCount, err := global.GvaEntDb.SmartDnsDomainTop.Query().
+			maxQueryCount, err := handlerDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsdomaintop.FieldCount)).
 				Select(smartdnsdomaintop.FieldCount).
@@ -271,7 +272,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			}
 
 			// 查询出最大查询次数（API返回值）
-			maxQueryCountApi, err := global.GvaEntDb.SmartDnsDomainTop.Query().
+			maxQueryCountApi, err := handlerDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsdomaintop.FieldCountAPIValue)).
 				Select(smartdnsdomaintop.FieldCountAPIValue).
@@ -283,7 +284,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	} else {
 		if requestParams.ActiveTab == "client" {
 			// 获取总数
-			dates, err := global.GvaEntDb.SmartDnsClientTop.Query().
+			dates, err := handlerDb.SmartDnsClientTop.Query().
 				Unique(false).
 				Select(smartdnsclienttop.FieldClientIP).
 				GroupBy(smartdnsclienttop.FieldClientIP).
@@ -295,7 +296,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 查询当前页数据
 			var allSmartDnsClientTop []*ent.SmartDnsClientTop
-			err = global.GvaEntDb.SmartDnsClientTop.Query().
+			err = handlerDb.SmartDnsClientTop.Query().
 				Order(ent.Desc(smartdnsclienttop.FieldCountAPIValue)).
 				Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 				Limit(int(requestParams.PageSize)).
@@ -324,7 +325,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			pageData.Total = int64(len(dates))
 
 			// 查询出最新更新时间
-			firstLastDate, err := global.GvaEntDb.SmartDnsClientTop.Query().
+			firstLastDate, err := handlerDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsclienttop.FieldUpdatedAt)).
 				Select(smartdnsclienttop.FieldUpdatedAt).
@@ -335,7 +336,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 查询出最大查询次数和查询次数（API返回值）
 			var maxStats []*ent.SmartDnsClientTop
-			err = global.GvaEntDb.SmartDnsClientTop.Query().
+			err = handlerDb.SmartDnsClientTop.Query().
 				Modify(func(s *sql.Selector) {
 					subQuery := sql.Select(
 						sql.As(sql.Sum(smartdnsclienttop.FieldCount), "total_"+smartdnsclienttop.FieldCount),
@@ -359,7 +360,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 		if requestParams.ActiveTab == "domain" {
 			// 获取总数
-			dates, err := global.GvaEntDb.SmartDnsDomainTop.Query().
+			dates, err := handlerDb.SmartDnsDomainTop.Query().
 				Unique(false).
 				Select(smartdnsdomaintop.FieldDomain).
 				GroupBy(smartdnsdomaintop.FieldDomain).
@@ -371,7 +372,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 查询当前页数据
 			var allSmartDnsDomainTop []*ent.SmartDnsDomainTop
-			err = global.GvaEntDb.SmartDnsDomainTop.Query().
+			err = handlerDb.SmartDnsDomainTop.Query().
 				Order(ent.Desc(smartdnsdomaintop.FieldCountAPIValue)).
 				Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 				Limit(int(requestParams.PageSize)).
@@ -400,7 +401,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			pageData.Total = int64(len(dates))
 
 			// 查询出最新更新时间
-			firstLastDate, err := global.GvaEntDb.SmartDnsDomainTop.Query().
+			firstLastDate, err := handlerDb.SmartDnsDomainTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
 				Order(ent.Desc(smartdnsdomaintop.FieldUpdatedAt)).
 				Select(smartdnsdomaintop.FieldUpdatedAt).
@@ -411,7 +412,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 查询出最大查询次数和查询次数（API返回值）
 			var maxStats []*ent.SmartDnsDomainTop
-			err = global.GvaEntDb.SmartDnsDomainTop.Query().
+			err = handlerDb.SmartDnsDomainTop.Query().
 				Modify(func(s *sql.Selector) {
 					subQuery := sql.Select(
 						sql.As(sql.Sum(smartdnsdomaintop.FieldCount), "total_"+smartdnsdomaintop.FieldCount),

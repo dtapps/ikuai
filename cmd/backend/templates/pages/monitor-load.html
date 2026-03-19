@@ -8,12 +8,8 @@
 {{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
-{{ $connTodayStats := .Data.ConnTodayStats }} {{/* 监控中心 负载监控 网络连接数 今天 */}}
-{{ $terminalTodayStats := .Data.TerminalTodayStats }} {{/* 监控中心 负载监控 在线终端 今天 */}}
-{{ $rateTodayStats := .Data.RateTodayStats }} {{/* 监控中心 负载监控 总转发包数/网络负载 今天 */}}
-{{ $connDailyStats := .Data.ConnDailyStats }} {{/* 监控中心 负载监控 网络连接数 每日 */}}
-{{ $terminalDailyStats := .Data.TerminalDailyStats }} {{/* 监控中心 负载监控 在线终端 每日 */}}
-{{ $rateDailyStats := .Data.RateDailyStats }} {{/* 监控中心 负载监控 总转发包数/网络负载 每日 */}}
+{{ $todaySystemLoadStats := .Data.TodaySystemLoadStats }} {{/* 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天 */}}
+{{ $dailySystemLoadStats := .Data.DailySystemLoadStats }} {{/* 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日 */}}
 
 <div id="system-content" class="max-w-6xl mx-auto p-8 pt-12">
 
@@ -74,7 +70,7 @@
                 当前活跃连接
             </div>
             <div class="text-2xl font-black text-white font-mono">
-                {{ $connTodayStats.ConnNum | formatNumber }}
+                {{ $todaySystemLoadStats.ConnNum | formatNumber }}
             </div>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
@@ -82,7 +78,7 @@
                 在线终端数
             </div>
             <div class="text-2xl font-black text-white font-mono">
-                {{ $terminalTodayStats.OnTerminal | formatNumber }}
+                {{ $todaySystemLoadStats.OnTerminal | formatNumber }}
             </div>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
@@ -90,7 +86,7 @@
                 峰值下载
             </div>
             <div class="text-2xl font-black text-white font-mono">
-                {{ $rateTodayStats.MaxDownload | formatBytes }}/s
+                {{ $todaySystemLoadStats.MaxDownload | formatBytes }}/s
             </div>
         </div>
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
@@ -98,7 +94,7 @@
                 总转发包数
             </div>
             <div class="text-2xl font-black text-white font-mono">
-                {{ $rateTodayStats.TotalPackages | formatNumber }}
+                {{ $todaySystemLoadStats.TotalPackages | formatNumber }}
             </div>
         </div>
     </div>
@@ -132,57 +128,55 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/50">
-                    {{ range $i, $rate := $rateDailyStats }}
-                    {{ $conn := index $connDailyStats $i }}
-                    {{ $term := index $terminalDailyStats $i }}
+                    {{ range $dailySystemLoadStats }}
                     <tr class="hover:bg-white/5 transition-colors group" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}">
                         <td class="p-4 font-mono text-sm text-slate-300">
-                            {{ $rate.Date | formatDate }}
+                            {{ .Date | formatDate }}
                             <span class="text-[10px] text-slate-500 tooltip"
-                                data-tip="{{ $rate.UpdatedAt | formatTimeOrNil}}">
-                                &nbsp;/&nbsp;{{ $rate.UpdatedAt | diffForHumans}}
+                                data-tip="{{ .UpdatedAt | formatTimeOrNil}}">
+                                &nbsp;/&nbsp;{{ .UpdatedAt | diffForHumans}}
                             </span>
                         </td>
 
                         {{/* 连接数列 */}}
                         <td class="p-4 text-right font-mono">
                             <span class="text-white">
-                                {{ $conn.ConnNum | formatNumber }}
+                                {{ .ConnNum | formatNumber }}
                             </span>
                             <div
-                                class="text-[10px] {{if lt $conn.ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                                {{if gt $conn.ConnNumDailyDelta 0}}+{{end}}{{ $conn.ConnNumDailyDelta }}
+                                class="text-[10px] {{if lt .ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                                {{if gt .ConnNumDailyDelta 0}}+{{end}}{{ .ConnNumDailyDelta }}
                             </div>
                         </td>
 
                         {{/* 终端数列 */}}
                         <td class="p-4 text-right font-mono">
                             <span class="text-white">
-                                {{ $term.OnTerminal | formatNumber }}
+                                {{ .OnTerminal | formatNumber }}
                             </span>
                             <div
-                                class="text-[10px] {{if lt $term.OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                                {{if gt $term.OnTerminalDailyDelta 0}}+{{end}}{{ $term.OnTerminalDailyDelta }}
+                                class="text-[10px] {{if lt .OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                                {{if gt .OnTerminalDailyDelta 0}}+{{end}}{{ .OnTerminalDailyDelta }}
                             </div>
                         </td>
 
                         {{/* 转发包数列 */}}
                         <td class="p-4 text-right font-mono">
                             <span class="text-white">
-                                {{ $rate.TotalPackages | formatNumber }}
+                                {{ .TotalPackages | formatNumber }}
                             </span>
                             <div class="text-[10px] text-sky-400">
-                                Δ {{ $rate.TotalPackagesDailyDelta | formatNumber }}
+                                Δ {{ .TotalPackagesDailyDelta | formatNumber }}
                             </div>
                         </td>
 
                         {{/* 峰值带宽列 */}}
                         <td class="p-4 text-right font-mono">
                             <div class="text-xs text-amber-400">
-                                ↑ {{ $rate.MaxUpload | formatBytes }}/s
+                                ↑ {{ .MaxUpload | formatBytes }}/s
                             </div>
                             <div class="text-xs text-emerald-400">
-                                ↓ {{ $rate.MaxDownload | formatBytes }}/s
+                                ↓ {{ .MaxDownload | formatBytes }}/s
                             </div>
                         </td>
                     </tr>

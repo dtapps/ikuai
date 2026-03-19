@@ -4,7 +4,6 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -36,7 +35,7 @@ func MonitorApps(c *gin.Context) {
 	}
 
 	// 查询账号列表
-	allAccount, err := global.GvaEntDb.Account.Query().
+	allAccount, err := handlerDb.Account.Query().
 		Order(ent.Asc(account.FieldID)).
 		All(c)
 	if err != nil {
@@ -46,7 +45,7 @@ func MonitorApps(c *gin.Context) {
 	pageData.Accounts = allAccount
 
 	// 查询应用流量列表，按 当前总计 倒序
-	allApps, err := global.GvaEntDb.MonitorAppFlowProto3List.Query().
+	allApps, err := handlerDb.MonitorAppFlowProto3List.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorappflowproto3list.FieldTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -62,7 +61,7 @@ func MonitorApps(c *gin.Context) {
 	pageData.Total = allApps.Total
 
 	// 查询出最新更新时间
-	firstLastDate, err := global.GvaEntDb.MonitorAppFlowProto3List.Query().
+	firstLastDate, err := handlerDb.MonitorAppFlowProto3List.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorappflowproto3list.FieldUpdatedAt)).
 		Select(monitorappflowproto3list.FieldUpdatedAt).

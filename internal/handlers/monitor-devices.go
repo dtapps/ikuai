@@ -4,7 +4,6 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/monitorlanip"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -36,7 +35,7 @@ func MonitorDevices(c *gin.Context) {
 	}
 
 	// 查询账号列表
-	allAccount, err := global.GvaEntDb.Account.Query().
+	allAccount, err := handlerDb.Account.Query().
 		Order(ent.Asc(account.FieldID)).
 		All(c)
 	if err != nil {
@@ -46,7 +45,7 @@ func MonitorDevices(c *gin.Context) {
 	pageData.Accounts = allAccount
 
 	// 监控中心 终端监控
-	allDevice, err := global.GvaEntDb.MonitorLanip.Query().
+	allDevice, err := handlerDb.MonitorLanip.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorlanip.FieldTodayTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -62,7 +61,7 @@ func MonitorDevices(c *gin.Context) {
 	pageData.Total = allDevice.Total
 
 	// 查询出最新更新时间
-	firstLastDate, err := global.GvaEntDb.MonitorLanip.Query().
+	firstLastDate, err := handlerDb.MonitorLanip.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorlanip.FieldUpdatedAt)).
 		Select(monitorlanip.FieldUpdatedAt).

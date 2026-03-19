@@ -8,9 +8,9 @@
 {{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
-{{ $currentTotal := .Data.DnsTotal }} {{/* AdGuardHome 累计请求次数 */}}
-{{ $todayDns := .Data.DnsToday }} {{/* AdGuardHome 今天请求次数 */}}
-{{ $dnsDailyStats := .Data.DnsDailyStats }} {{/* AdGuardHome 每日请求次数 */}}
+{{ $totalDnsQueryStats := .Data.TotalDnsQueryStats }} {{/* AdGuardHome 累计DNS查询次数 */}}
+{{ $todayDnsQueryStats := .Data.TodayDnsQueryStats }} {{/* AdGuardHome 今天DNS查询次数 */}}
+{{ $dailyDnsQueryStats := .Data.DailyDnsQueryStats }} {{/* AdGuardHome 每日DNS查询次数 */}}
 
 <div id="adguardhome-content" class="max-w-6xl mx-auto p-8 pt-12">
 
@@ -74,7 +74,7 @@
                 累计查询
             </div>
             <div class="text-3xl font-black text-white font-mono">
-                {{ $currentTotal.Count | formatNumber }}
+                {{ $totalDnsQueryStats.Count | formatNumber }}
             </div>
         </div>
     </div>
@@ -101,7 +101,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/50" id="data-content">
-                {{ range $dnsDailyStats }}
+                {{ range $dailyDnsQueryStats }}
                 <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}"
                     data-updated_at="{{.UpdatedAt}}">
                     <td class="p-4 font-mono text-sm text-slate-300">

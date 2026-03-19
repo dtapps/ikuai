@@ -8,9 +8,9 @@
 {{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
-{{ $currentTotal := .Data.DnsTotal }} {{/* SmartDNS 累计请求次数 */}}
-{{ $todayDns := .Data.DnsToday }} {{/* SmartDNS 今天请求次数 */}}
-{{ $dnsDailyStats := .Data.DnsDailyStats }} {{/* SmartDNS 每日请求次数 */}}
+{{ $totalDnsQueryStats := .Data.TotalDnsQueryStats }} {{/* SmartDNS 累计DNS查询次数 */}}
+{{ $todayDnsQueryStats := .Data.TodayDnsQueryStats }} {{/* SmartDNS 今天DNS查询次数 */}}
+{{ $dailyDnsQueryStats := .Data.DailyDnsQueryStats }} {{/* SmartDNS 每日DNS查询次数 */}}
 
 <div id="smartdns-content" class="max-w-6xl mx-auto p-8 pt-12">
 
@@ -74,7 +74,7 @@
                 累计查询
             </div>
             <div class="text-3xl font-black text-white font-mono">
-                {{ $currentTotal.QueryCount | formatNumber }}
+                {{ $totalDnsQueryStats.Count | formatNumber }}
             </div>
         </div>
     </div>
@@ -101,7 +101,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/50" id="data-content">
-                {{ range $dnsDailyStats }}
+                {{ range $dailyDnsQueryStats }}
                 <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
@@ -113,11 +113,11 @@
                     {{/* 查询次数 */}}
                     <td class="p-4 text-right font-mono">
                         <span class="text-white text-lg font-bold">
-                            {{ .QueryCount | formatNumber }}
+                            {{ .Count | formatNumber }}
                         </span>
                         <div
-                            class="text-[10px] {{if lt .QueryCountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                            {{if gt .QueryCountDailyDelta 0}}+{{end}}{{ .QueryCountDailyDelta }}
+                            class="text-[10px] {{if lt .CountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            {{if gt .CountDailyDelta 0}}+{{end}}{{ .CountDailyDelta }}
                         </div>
                     </td>
                 </tr>

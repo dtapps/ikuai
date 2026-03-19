@@ -17,7 +17,7 @@ type MonitorDNSResponse struct {
 	UpdateTime                   time.Time             // 更新时间
 	Accounts                     []*ent.Account        // 账号列表
 	CurrentAccountID             uint64                // 当前选中的账号ID
-	DnsTotal                     *ent.DnsDnsCacheTotal // 网络配置 DNS服务 累计请求次数
-	DnsToday                     *ent.DnsDnsCacheTotal // 网络配置 DNS服务 今天请求次数
-	DnsDailyStats                []*ent.DnsDnsCache    // 网络配置 DNS服务 每日请求次数
+	TotalDnsQueryStats           *ent.DnsDnsCacheTotal // 网络配置 DNS服务 累计请求次数
+	TodayDnsQueryStats           *ent.DnsDnsCacheTotal // 网络配置 DNS服务 今天请求次数
+	DailyDnsQueryStats           []*ent.DnsDnsCache    // 网络配置 DNS服务 每日请求次数
 }

@@ -4,7 +4,6 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/monitorsystemload"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -31,17 +30,17 @@ func MonitorLoad(c *gin.Context) {
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
 		}, // 分页
-		UpdateTime:       time.Time{},                    // 更新时间
-		Accounts:         []*ent.Account{},               // 账号列表
-		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
-		LoadTodayStats:   &ent.MonitorSystemLoad{},       // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天
-		LoadDailyStats:   []*ent.MonitorSystemLoad{},     // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日
+		UpdateTime:           time.Time{},                    // 更新时间
+		Accounts:             []*ent.Account{},               // 账号列表
+		CurrentAccountID:     requestParams.CurrentAccountID, // 当前选中的账号ID
+		TodaySystemLoadStats: &ent.MonitorSystemLoad{},       // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天
+		DailySystemLoadStats: []*ent.MonitorSystemLoad{},     // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日
 	}
 
 	day := gotime.Current().StartOfDay().Time
 
 	// 查询账号列表
-	allAccount, err := global.GvaEntDb.Account.Query().
+	allAccount, err := handlerDb.Account.Query().
 		Order(ent.Asc(account.FieldID)).
 		All(c)
 	if err != nil {
@@ -55,7 +54,7 @@ func MonitorLoad(c *gin.Context) {
 
 	// 监控中心 负载监控
 	if !needAggregate {
-		allLoadStats, err := global.GvaEntDb.MonitorSystemLoad.Query().
+		allLoadStats, err := handlerDb.MonitorSystemLoad.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, monitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
 			Order(ent.Desc(monitorsystemload.FieldDate)).
 			Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -63,22 +62,22 @@ func MonitorLoad(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.LoadDailyStats = allLoadStats.Items
+		pageData.DailySystemLoadStats = allLoadStats.Items
 
 		// 分页信息
 		pageData.Total = allLoadStats.Total
 
 		// 查询今天
-		todayLoadStats, err := global.GvaEntDb.MonitorSystemLoad.Query().
+		todayLoadStats, err := handlerDb.MonitorSystemLoad.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, monitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
 			Where(monitorsystemload.Date(day)).
 			First(c)
 		if err == nil {
-			pageData.LoadTodayStats = todayLoadStats
+			pageData.TodaySystemLoadStats = todayLoadStats
 		}
 	} else {
 		// 获取总数
-		dates, err := global.GvaEntDb.MonitorSystemLoad.Query().
+		dates, err := handlerDb.MonitorSystemLoad.Query().
 			Unique(false).
 			Select(monitorsystemload.FieldDate).
 			GroupBy(monitorsystemload.FieldDate).
@@ -90,7 +89,7 @@ func MonitorLoad(c *gin.Context) {
 
 		// 查询当前页数据
 		var allMonitorSystemLoad []*ent.MonitorSystemLoad
-		err = global.GvaEntDb.MonitorSystemLoad.Query().
+		err = handlerDb.MonitorSystemLoad.Query().
 			Order(ent.Desc(monitorsystemload.FieldDate)).
 			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 			Limit(int(requestParams.PageSize)).
@@ -121,14 +120,14 @@ func MonitorLoad(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.LoadDailyStats = allMonitorSystemLoad
+		pageData.DailySystemLoadStats = allMonitorSystemLoad
 
 		// 分页信息
 		pageData.Total = int64(len(dates))
 
 		// 查询今天
 		var todayMonitorSystemLoad []*ent.MonitorSystemLoad
-		err = global.GvaEntDb.MonitorSystemLoad.Query().
+		err = handlerDb.MonitorSystemLoad.Query().
 			Where(monitorsystemload.Date(day)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
@@ -147,12 +146,12 @@ func MonitorLoad(c *gin.Context) {
 			}).
 			Scan(c, &todayMonitorSystemLoad)
 		if err == nil && len(todayMonitorSystemLoad) > 0 {
-			pageData.LoadTodayStats = todayMonitorSystemLoad[0]
+			pageData.TodaySystemLoadStats = todayMonitorSystemLoad[0]
 		}
 	}
 
 	// 查询出最新更新时间
-	firstLastDate, err := global.GvaEntDb.MonitorSystemLoad.Query().
+	firstLastDate, err := handlerDb.MonitorSystemLoad.Query().
 		WhereIf(requestParams.CurrentAccountID > 0, monitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
 		Order(ent.Desc(monitorsystemload.FieldUpdatedAt)).
 		Select(monitorsystemload.FieldUpdatedAt).
