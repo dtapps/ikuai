@@ -134,13 +134,15 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 		}
 	} else {
 		// 更新记录
-		err = coreDb.MonitorIfaceIfaceStream.UpdateOne(first).
-			SetIPAddr(item.IpAddr).
-			SetTotalUpAPIValue(currTotalUp).
-			SetTotalDownAPIValue(currTotalDown).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if item.IpAddr != first.IPAddr || currTotalUp != first.TotalUpAPIValue || currTotalDown != first.TotalDownAPIValue {
+			err = coreDb.MonitorIfaceIfaceStream.UpdateOne(first).
+				SetIPAddr(item.IpAddr).
+				SetTotalUpAPIValue(currTotalUp).
+				SetTotalDownAPIValue(currTotalDown).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 	}
 

@@ -133,12 +133,14 @@ func SyncIpv6StreamItem(ctx context.Context, account *ent.Account, item ikuai.IP
 		}
 	} else {
 		// 更新记录
-		err = coreDb.Ipv6Stream.UpdateOne(first).
-			SetTotalUploadAPIValue(currTotalUpload).
-			SetTotalDownloadAPIValue(currTotalDownload).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if currTotalUpload != first.TotalUploadAPIValue || currTotalDownload != first.TotalDownloadAPIValue {
+			err = coreDb.Ipv6Stream.UpdateOne(first).
+				SetTotalUploadAPIValue(currTotalUpload).
+				SetTotalDownloadAPIValue(currTotalDownload).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
 	}
 

@@ -49,14 +49,14 @@ func SyncSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAccount,
 		}
 	} else {
 		// 更新记录
-		// if currQueryCount != first.Count {
-		err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
-			SetCount(currQueryCount).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if currQueryCount != first.Count {
+			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
+				SetCount(currQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil
@@ -88,14 +88,14 @@ func IncreasedSmartDnsDnsQueryItem(ctx context.Context, account *ent.SmartDnsAcc
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		// if dailyDeltaQueryCount != first.CountDailyDelta {
-		err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
-			SetCountDailyDelta(dailyDeltaQueryCount).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if dailyDeltaQueryCount != first.CountDailyDelta {
+			err = coreDb.SmartDnsDnsQuery.UpdateOne(first).
+				SetCountDailyDelta(dailyDeltaQueryCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil

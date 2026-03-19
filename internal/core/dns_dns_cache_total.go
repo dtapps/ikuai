@@ -168,16 +168,16 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 		}
 	} else {
 		// 更新记录
-		// if currHit != first.HitAPIValue || currMiss != first.MissAPIValue || currRequest != first.RequestAPIValue {
-		err = coreDb.DnsDnsCacheTotal.UpdateOne(first).
-			SetHitAPIValue(currHit).
-			SetMissAPIValue(currMiss).
-			SetRequestAPIValue(currRequest).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if currHit != first.HitAPIValue || currMiss != first.MissAPIValue || currRequest != first.RequestAPIValue {
+			err = coreDb.DnsDnsCacheTotal.UpdateOne(first).
+				SetHitAPIValue(currHit).
+				SetMissAPIValue(currMiss).
+				SetRequestAPIValue(currRequest).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil

@@ -50,16 +50,16 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 		}
 	} else {
 		// 更新记录
-		// if currHit != first.Hit || currMiss != first.Miss || currRequest != first.Request {
-		err = coreDb.DnsDnsCache.UpdateOne(first).
-			SetHit(currHit).
-			SetMiss(currMiss).
-			SetRequest(currRequest).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if currHit != first.Hit || currMiss != first.Miss || currRequest != first.Request {
+			err = coreDb.DnsDnsCache.UpdateOne(first).
+				SetHit(currHit).
+				SetMiss(currMiss).
+				SetRequest(currRequest).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil
@@ -112,16 +112,16 @@ func IncreasedDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ik
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		// if dailyDeltaHit != first.HitDailyDelta || dailyDeltaMiss != first.MissDailyDelta || dailyDeltaRequest != first.RequestDailyDelta {
-		err = coreDb.DnsDnsCache.UpdateOne(first).
-			SetHitDailyDelta(dailyDeltaHit).
-			SetMissDailyDelta(dailyDeltaMiss).
-			SetRequestDailyDelta(dailyDeltaRequest).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if dailyDeltaHit != first.HitDailyDelta || dailyDeltaMiss != first.MissDailyDelta || dailyDeltaRequest != first.RequestDailyDelta {
+			err = coreDb.DnsDnsCache.UpdateOne(first).
+				SetHitDailyDelta(dailyDeltaHit).
+				SetMissDailyDelta(dailyDeltaMiss).
+				SetRequestDailyDelta(dailyDeltaRequest).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil

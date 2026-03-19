@@ -48,14 +48,14 @@ func SyncAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardHomeAc
 		}
 	} else {
 		// 更新记录
-		// if currCount != first.Count {
-		err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
-			SetCount(currCount).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if currCount != first.Count {
+			err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
+				SetCount(currCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil
@@ -87,14 +87,14 @@ func IncreasedAdGuardHomeDnsQueryItem(ctx context.Context, account *ent.AdGuardH
 		First(ctx)
 	if err == nil {
 		// 更新记录
-		// if dailyDeltaCount != first.CountDailyDelta {
-		err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
-			SetCountDailyDelta(dailyDeltaCount).
-			Exec(ctx)
-		if err != nil {
-			return err
+		if dailyDeltaCount != first.CountDailyDelta {
+			err = coreDb.AdGuardHomeDnsQuery.UpdateOne(first).
+				SetCountDailyDelta(dailyDeltaCount).
+				Exec(ctx)
+			if err != nil {
+				return err
+			}
 		}
-		// }
 	}
 
 	return nil
