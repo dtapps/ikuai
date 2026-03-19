@@ -14,52 +14,43 @@
 {{ $activeTab = "client" }}
 {{ end }}
 
-<div id="smartdns-analysis-content" class="max-w-6xl mx-auto p-8 pt-12">
+<div id="smartdns-analysis-content" class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
 
     {{/* 顶部标题栏 */}}
-    <div class="flex justify-between items-end mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
         <div>
-            <h1 class="text-3xl font-black tracking-tight text-white">
-                <span class="text-emerald-500">Audit</span> Query DNS
+            <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
+                <span class="text-emerald-500">Audit</span> Analysis
             </h1>
-            <p class="text-slate-500 text-sm mt-1">DNS查询审计</p>
+            <p class="text-slate-500 text-xs md:text-sm mt-1">
+                DNS查询审计与行为分析
+            </p>
         </div>
-        <div class="flex gap-2 font-mono">
-            <div
-                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
-                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
-            </div>
-            <!-- <div
-                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
-                Auto Refresh: 5m
-            </div> -->
+        <div
+            class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 font-mono">
+            Update: {{$updateTime | diffForHumans}}
         </div>
     </div>
 
     {{/* 多账号切换栏 */}}
     {{if gt (len $accounts) 1}}
-    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
+    <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/smartdns/analysis?tab={{$activeTab}}&account_id=0" hx-target="#main-content"
             hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
-            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-emerald-500 border-emerald-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            class='flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-emerald-500 border-emerald-400 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
             全部聚合
         </button>
 
         {{/* 分割线 */}}
-        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+        <div class="flex-none w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
-        <button hx-get="/monitor/smartdns/analysis?tab={{$activeTab}}&account_id={{.ID}}"
-            hx-target="#smartdns-analysis-content" hx-select="#smartdns-analysis-content" hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
-                {{if eq $currentID .ID}} 
-                    bg-slate-700 border-slate-600 text-white shadow-lg
-                {{else}} 
-                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
-               {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
-            data-tip="{{.Username}}">
-
+        <button hx-get="/monitor/smartdns/analysis?tab={{$activeTab}}&account_id={{.ID}}" hx-target="#main-content"
+            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
+            class="flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} bg-slate-700 border-slate-600 text-white shadow-lg {{else}} bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}">
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -70,24 +61,22 @@
     {{end}}
 
     {{/* Tab 切换器 */}}
-    <div class="flex p-1.5 bg-slate-900/60 border border-slate-800/50 rounded-2xl w-fit mb-10 backdrop-blur-md">
-        <button hx-get="/monitor/smartdns/analysis?tab=client&account_id={{$currentID}}"
-            hx-target="#smartdns-analysis-content" hx-select="#smartdns-analysis-content" hx-swap="outerHTML"
-            class='px-8 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 {{if eq $activeTab "client"}} bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)] {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
-            <span class="i-heroicons-computer-desktop text-base"></span>
+    <div class="flex p-1 bg-slate-900/60 border border-slate-800/50 rounded-xl w-full sm:w-fit mb-8 backdrop-blur-md">
+        <button hx-get="/monitor/smartdns/analysis?tab=client&account_id={{$currentID}}" hx-target="#main-content"
+            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
+            class='flex-1 sm:flex-none px-6 md:px-8 py-2.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-2 {{if eq $activeTab "client"}} bg-emerald-500 text-white shadow-lg {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
             活跃客户端
         </button>
-        <button hx-get="/monitor/smartdns/analysis?tab=domain&account_id={{$currentID}}"
-            hx-target="#smartdns-analysis-content" hx-select="#smartdns-analysis-content" hx-swap="outerHTML"
-            class='px-8 py-2.5 rounded-xl text-xs font-black transition-all flex items-center gap-2 {{if eq $activeTab "domain"}} bg-emerald-500 text-white shadow-[0_0_20px_rgba(16,185,129,0.2)] {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
-            <span class="i-heroicons-globe-alt text-base"></span>
+        <button hx-get="/monitor/smartdns/analysis?tab=domain&account_id={{$currentID}}" hx-target="#main-content"
+            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
+            class='flex-1 sm:flex-none px-6 md:px-8 py-2.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-2 {{if eq $activeTab "domain"}} bg-emerald-500 text-white shadow-lg {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
             热门域名
         </button>
     </div>
 
-    {{/* 数据展示区 (带毛玻璃效果的容器) */}}
+    {{/* 数据展示区 */}}
     <div
-        class="bg-slate-900/40 border border-slate-800 rounded-[2.5rem] p-10 backdrop-blur-xl shadow-2xl min-h-[500px]">
+        class="bg-slate-900/40 border border-slate-800 rounded-2xl md:rounded-[2.5rem] p-5 md:p-10 backdrop-blur-xl shadow-2xl min-h-[400px]">
         {{ if eq $activeTab "client" }}
         {{ template "client_list" . }}
         {{ else }}
@@ -101,38 +90,24 @@
     </div>
 </div>
 
-<style>
-    /* 隐藏横向滚动条，防止干扰 UI */
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-
-    .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-</style>
-
 {{ end }}
 
 
 {{/* --- 客户端排行子模板 --- */}}
 {{ define "client_list" }}
-<div class="flex items-center justify-between mb-8 px-2">
-    <div>
-        <h2 class="text-xl font-black text-white flex items-center gap-3">
-            <span class="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
-                <i class="i-heroicons-computer-desktop text-xl"></i>
-            </span>
-            活跃客户端
-        </h2>
-        <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">
-            根据查询强度排序
-        </p>
-    </div>
+<div class="mb-8 px-1">
+    <h2 class="text-lg md:text-xl font-black text-white flex items-center gap-3">
+        <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        </span>
+        活跃客户端
+    </h2>
 </div>
 
-<div class="space-y-8">
+<div class="space-y-10">
     {{ $devices := .Data.Devices }}
     {{ $max := .Data.MaxCountAPIValue }}
 
@@ -148,95 +123,49 @@
     {{ end }}
     {{ end }}
 
-    <div class="group relative" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
+    <div class="relative pl-4">
         {{/* 排名数字 */}}
-        <div
-            class="absolute -left-6 top-0 text-4xl font-black text-slate-800/20 italic select-none group-hover:text-emerald-500/10 transition-colors font-mono">
+        <div class="absolute -left-2 top-0 text-3xl font-black text-slate-800/30 italic font-mono">
             {{ printf "%02d" $rank }}
         </div>
 
-        <div class="relative">
-            <div class="flex justify-between items-start mb-2.5">
-                <div class="flex flex-col gap-1.5">
-                    {{/* IP 和 类型标签 */}}
-                    <div class="flex items-center gap-3">
-                        <span
-                            class='text-sm font-mono font-bold {{if lt $rank 4}}text-emerald-400{{else}}text-slate-300{{end}}'>
-                            {{ .ClientIP }}
-                        </span>
-                        {{ if $dev }}
-                        <span
-                            class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold uppercase">
-                            {{ if $dev.ClientType }}
-                            {{ $dev.ClientType }}
-                            {{ else }}
-                            Device
-                            {{ end }}
-                        </span>
-                        {{ else }}
-                        <span
-                            class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 border border-slate-700/50 uppercase">
-                            LAN
-                        </span>
-                        {{ end }}
-                    </div>
-
-                    {{/* 设备名称和厂商信息 */}}
-                    <div class="flex items-center gap-2 text-[11px]">
-                        {{ if $dev }}
-                        <span class="text-slate-300 font-medium bg-slate-800/40 px-2 py-0.5 rounded">
-                            {{ if $dev.Termname }}
-                            {{ $dev.Termname }}
-                            {{ else }}
-                            {{ $dev.MAC }}
-                            {{ end }}
-                        </span>
-                        {{ if $dev.ClientVendor }}
-                        <span class="text-slate-500 flex items-center gap-1">
-                            <span class="w-1 h-1 rounded-full bg-slate-700"></span>
-                            {{ $dev.ClientVendor }}
-                        </span>
-                        {{ end }}
-                        {{ else }}
-                        <span class="text-slate-600 italic">
-                            未知设备节点
-                        </span>
-                        {{ end }}
-                    </div>
+        <div class="flex justify-between items-start mb-3">
+            <div class="min-w-0 pr-4">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span
+                        class="text-sm font-mono font-bold {{if lt $rank 4}}text-emerald-400{{else}}text-slate-300{{end}}">
+                        {{ .ClientIP }}
+                    </span>
+                    {{ if $dev }}
+                    <span
+                        class="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold uppercase">
+                        {{if $dev.ClientType}}{{$dev.ClientType}}{{else}}Device{{end}}
+                    </span>
+                    {{ end }}
                 </div>
-
-                {{/* 右侧数据对比区 */}}
-                <div class="text-right flex flex-col items-end">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-sm font-black text-white font-mono">
-                            {{ .CountAPIValue | formatNumber }}
-                        </span>
-                        <span class="text-[9px] text-emerald-500/80 font-bold uppercase">
-                            当前
-                        </span>
-                    </div>
-                    <div class="text-[10px] text-slate-500 font-mono mt-0.5">
-                        总: <span class="text-slate-400">
-                            {{ .Count | formatNumber }}
-                        </span>
-                    </div>
+                <div class="text-[10px] md:text-xs text-slate-500 mt-1 truncate">
+                    {{ if $dev }}{{if $dev.Termname}}{{$dev.Termname}}{{else}}{{$dev.MAC}}{{end}}{{else}}未知节点{{end}}
                 </div>
             </div>
-
-            {{/* 进度条轨道 */}}
-            <div
-                class="h-1.5 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
-                <div class="h-full bg-gradient-to-r from-emerald-600/40 to-emerald-400 rounded-full transition-all duration-1000 ease-out"
-                    style='width: {{ percent .CountAPIValue $max }}%' data-value="{{.CountAPIValue}}"
-                    data-max="{{$max}}">
+            <div class="text-right flex-none">
+                <div class="text-sm font-black text-white font-mono">
+                    {{ .CountAPIValue | formatNumber }}
+                </div>
+                <div class="text-[9px] text-slate-500 uppercase">
+                    Current Hits
                 </div>
             </div>
         </div>
+
+        {{/* 进度条轨道 */}}
+        <div class="h-1.5 w-full bg-slate-800/50 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-1000"
+                style='width: {{ percent .CountAPIValue $max }}%'></div>
+        </div>
     </div>
     {{ else }}
-    <div class="flex flex-col items-center justify-center py-20 text-slate-600">
-        <i class="i-heroicons-inbox text-4xl mb-4 opacity-20"></i>
-        <p class="italic">暂未查询到客户端活动记录</p>
+    <div class="text-center py-20 text-slate-600 italic text-sm text-sans">
+        暂未查询到活动记录
     </div>
     {{ end }}
 </div>
@@ -245,69 +174,59 @@
 
 {{/* --- 域名排行子模板 --- */}}
 {{ define "domain_list" }}
-<div class="flex items-center justify-between mb-8 px-2">
-    <div>
-        <h2 class="text-xl font-black text-white flex items-center gap-3">
-            <span class="p-2 rounded-lg bg-sky-500/20 text-sky-400">
-                <i class="i-heroicons-globe-alt text-xl"></i>
-            </span>
-            活跃域名
-        </h2>
-        <p class="text-slate-500 text-[10px] font-mono mt-1 uppercase tracking-widest">
-            根据查询强度排序
-        </p>
-    </div>
+<div class="mb-8 px-1">
+    <h2 class="text-lg md:text-xl font-black text-white flex items-center gap-3">
+        <span class="p-2 rounded-lg bg-sky-500/10 text-sky-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+        </span>
+        热门域名
+    </h2>
 </div>
 
-<div class="space-y-8">
+<div class="space-y-10">
     {{ $max := .Data.MaxCountAPIValue }}
+
     {{ range $index, $item := .Data.DomainTops }}
     {{ $index := toInt64 $index }}
     {{ $rank := add $index 1 }}
-    <div class="group relative" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
-        <div
-            class="absolute -left-6 top-0 text-4xl font-black text-slate-800/20 italic select-none group-hover:text-sky-500/10 transition-colors font-mono">
+
+    <div class="relative pl-4">
+        {{/* 排名数字 */}}
+        <div class="absolute -left-2 top-0 text-3xl font-black text-slate-800/30 italic font-mono">
             {{ printf "%02d" $rank }}
         </div>
 
-        <div class="relative">
-            <div class="flex justify-between items-end mb-2.5">
-                <div class="flex-1 min-w-0 pr-4">
-                    <div
-                        class='text-sm font-mono font-bold {{if lt $rank 4}}text-sky-400{{else}}text-slate-300{{end}} truncate group-hover:text-white transition-colors'>
-                        {{ .Domain }}
-                    </div>
+        <div class="flex justify-between items-start mb-3">
+            <div class="min-w-0 pr-4">
+                <div
+                    class="text-sm font-mono font-bold {{if lt $rank 4}}text-sky-400{{else}}text-slate-300{{end}} truncate break-all">
+                    {{ .Domain }}
                 </div>
-                {{/* 数据对比区：采用水平紧凑布局 */}}
-                <div class="text-right flex-shrink-0 flex flex-col items-end">
-                    <div class="flex items-baseline gap-1.5">
-                        <span class="text-sm font-black text-white font-mono">
-                            {{ .CountAPIValue | formatNumber }}
-                        </span>
-                        <span class="text-[8px] text-sky-500/80 font-bold uppercase">
-                            现在
-                        </span>
-                    </div>
-                    <div class="text-[10px] text-slate-500 font-mono">
-                        总和: {{ .Count | formatNumber }}
-                    </div>
+                <div class="text-[10px] text-slate-500 mt-1 uppercase tracking-tight">
+                    Total: {{ .Count | formatNumber }}
                 </div>
             </div>
-
-            {{/* 进度条轨道 */}}
-            <div
-                class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
-                <div class="h-full bg-gradient-to-r from-sky-600/40 to-sky-400 rounded-full transition-all duration-1000 ease-out"
-                    style='width: {{ percent .CountAPIValue $max }}%' data-value="{{.CountAPIValue}}"
-                    data-max="{{$max}}">
+            <div class="text-right flex-none">
+                <div class="text-sm font-black text-white font-mono">
+                    {{ .CountAPIValue | formatNumber }}
+                </div>
+                <div class="text-[9px] text-sky-500 uppercase font-bold">
+                    Now
                 </div>
             </div>
         </div>
+
+        <div class="h-1.5 w-full bg-slate-800/50 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-600 to-sky-400 rounded-full transition-all duration-1000"
+                style='width: {{ percent .CountAPIValue $max }}%'></div>
+        </div>
     </div>
     {{ else }}
-    <div class="flex flex-col items-center justify-center py-20 text-slate-600">
-        <i class="i-heroicons-magnifying-glass text-4xl mb-4 opacity-20"></i>
-        <p class="italic">暂未查询到域名</p>
+    <div class="text-center py-20 text-slate-600 italic text-sm">
+        暂无域名记录
     </div>
     {{ end }}
 </div>
