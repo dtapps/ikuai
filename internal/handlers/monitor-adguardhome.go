@@ -6,6 +6,7 @@ import (
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
@@ -175,6 +176,7 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 		DomainTops:       []*ent.AdGuardHomeDomainTop{},  // AdGuardHome 域名Top
 		MaxCount:         0,                              // 最大查询次数
 		MaxCountAPIValue: 0,                              // 最大查询次数（API返回值）
+		Devices:          []*ent.MonitorLanip{},          // 监控中心 终端监控
 	}
 
 	// 查询账号列表
@@ -356,7 +358,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 				pageData.MaxCount = maxStats[0].Count
 				pageData.MaxCountAPIValue = maxStats[0].CountAPIValue
 			}
-
 		}
 
 		if requestParams.ActiveTab == "domain" {
@@ -433,6 +434,25 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 				pageData.MaxCountAPIValue = maxStats[0].CountAPIValue
 			}
 
+		}
+	}
+
+	if requestParams.ActiveTab == "client" {
+		// 准备需要查询的设备IP
+		var deviceIps []string
+		for _, item := range pageData.ClientTops {
+			if item.ClientIP != "" {
+				deviceIps = append(deviceIps, item.ClientIP)
+			}
+		}
+		allDevice, err := handlerDb.MonitorLanip.Query().
+			Where(monitorlanip.Or(
+				monitorlanip.IPAddrIn(deviceIps...),
+				monitorlanip.LinkAddrIn(deviceIps...),
+			)).
+			All(c)
+		if err == nil {
+			pageData.Devices = allDevice
 		}
 	}
 

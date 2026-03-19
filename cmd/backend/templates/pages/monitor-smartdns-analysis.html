@@ -133,29 +133,79 @@
 </div>
 
 <div class="space-y-8">
+    {{ $devices := .Data.Devices }}
     {{ $max := .Data.MaxCountAPIValue }}
+
     {{ range $index, $item := .Data.ClientTops }}
     {{ $index := toInt64 $index }}
     {{ $rank := add $index 1 }}
+
+    {{/* 在循环内部查找对应的设备信息 */}}
+    {{ $dev := "" }}
+    {{ range $devices }}
+    {{ if or (eq .IPAddr $item.ClientIP) (eq .LinkAddr $item.ClientIP) }}
+    {{ $dev = . }}
+    {{ end }}
+    {{ end }}
+
     <div class="group relative" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
+        {{/* 排名数字 */}}
         <div
             class="absolute -left-6 top-0 text-4xl font-black text-slate-800/20 italic select-none group-hover:text-emerald-500/10 transition-colors font-mono">
             {{ printf "%02d" $rank }}
         </div>
 
         <div class="relative">
-            <div class="flex justify-between items-end mb-2.5">
-                <div class="flex items-center gap-3">
-                    <span
-                        class='text-sm font-mono font-bold {{if lt $rank 4}}text-emerald-400{{else}}text-slate-300{{end}}'>
-                        {{ .ClientIP }}
-                    </span>
-                    <span
-                        class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-500 border border-slate-700/50">
-                        LAN
-                    </span>
+            <div class="flex justify-between items-start mb-2.5">
+                <div class="flex flex-col gap-1.5">
+                    {{/* IP 和 类型标签 */}}
+                    <div class="flex items-center gap-3">
+                        <span
+                            class='text-sm font-mono font-bold {{if lt $rank 4}}text-emerald-400{{else}}text-slate-300{{end}}'>
+                            {{ .ClientIP }}
+                        </span>
+                        {{ if $dev }}
+                        <span
+                            class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold uppercase">
+                            {{ if $dev.ClientType }}
+                            {{ $dev.ClientType }}
+                            {{ else }}
+                            Device
+                            {{ end }}
+                        </span>
+                        {{ else }}
+                        <span
+                            class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500 border border-slate-700/50 uppercase">
+                            LAN
+                        </span>
+                        {{ end }}
+                    </div>
+
+                    {{/* 设备名称和厂商信息 */}}
+                    <div class="flex items-center gap-2 text-[11px]">
+                        {{ if $dev }}
+                        <span class="text-slate-300 font-medium bg-slate-800/40 px-2 py-0.5 rounded">
+                            {{ if $dev.Termname }}
+                            {{ $dev.Termname }}
+                            {{ else }}
+                            {{ $dev.MAC }}
+                            {{ end }}
+                        </span>
+                        {{ if $dev.ClientVendor }}
+                        <span class="text-slate-500 flex items-center gap-1">
+                            <span class="w-1 h-1 rounded-full bg-slate-700"></span>
+                            {{ $dev.ClientVendor }}
+                        </span>
+                        {{ end }}
+                        {{ else }}
+                        <span class="text-slate-600 italic">
+                            未知设备节点
+                        </span>
+                        {{ end }}
+                    </div>
                 </div>
-                {{/* 数据对比区 */}}
+
+                {{/* 右侧数据对比区 */}}
                 <div class="text-right flex flex-col items-end">
                     <div class="flex items-center gap-1.5">
                         <span class="text-sm font-black text-white font-mono">
@@ -175,9 +225,10 @@
 
             {{/* 进度条轨道 */}}
             <div
-                class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
+                class="h-1.5 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
                 <div class="h-full bg-gradient-to-r from-emerald-600/40 to-emerald-400 rounded-full transition-all duration-1000 ease-out"
-                    style="width: {{ percent .CountAPIValue $max }}%" data-value="{{.CountAPIValue}}" data-max="{{$max}}">
+                    style='width: {{ percent .CountAPIValue $max }}%' data-value="{{.CountAPIValue}}"
+                    data-max="{{$max}}">
                 </div>
             </div>
         </div>
@@ -247,7 +298,8 @@
             <div
                 class="h-2 w-full bg-slate-900/60 rounded-full border border-slate-800/50 overflow-hidden backdrop-blur-sm">
                 <div class="h-full bg-gradient-to-r from-sky-600/40 to-sky-400 rounded-full transition-all duration-1000 ease-out"
-                    style='width: {{ percent .CountAPIValue $max }}%' data-value="{{.CountAPIValue}}" data-max="{{$max}}">
+                    style='width: {{ percent .CountAPIValue $max }}%' data-value="{{.CountAPIValue}}"
+                    data-max="{{$max}}">
                 </div>
             </div>
         </div>

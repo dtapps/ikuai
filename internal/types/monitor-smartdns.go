@@ -40,4 +40,5 @@ type MonitorSmartDNSAnalysisResponse struct {
 	DomainTops                   []*ent.SmartDnsDomainTop // SmartDNS 域名Top
 	MaxCount                     int64                    // 最大查询次数
 	MaxCountAPIValue             int64                    // 最大查询次数（API返回值）
+	Devices                      []*ent.MonitorLanip      // 监控中心 终端监控
 }
