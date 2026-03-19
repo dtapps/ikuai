@@ -12,52 +12,45 @@
 {{ $todayDnsQueryStats := .Data.TodayDnsQueryStats }} {{/* 网络配置 DNS服务 今天请求次数 */}}
 {{ $dailyDnsQueryStats := .Data.DailyDnsQueryStats }} {{/* 网络配置 DNS服务 每日请求次数 */}}
 
-<div id="dns-content" class="max-w-6xl mx-auto p-8 pt-12">
+<div id="dns-content" class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
 
     {{/* 顶部标题栏 */}}
-    <div class="flex justify-between items-end mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
         <div>
-            <h1 class="text-3xl font-black tracking-tight text-white">
+            <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
                 <span class="text-sky-500">Audit</span> DNS
             </h1>
-            <p class="text-slate-500 text-sm mt-1">系统DNS查询审计</p>
+            <p class="text-slate-500 text-xs md:text-sm mt-1">
+                系统DNS查询审计
+            </p>
         </div>
-        <div class="flex gap-2 font-mono">
+        <div class="flex flex-wrap gap-2 font-mono">
             <div
-                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
-                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
+                class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 whitespace-nowrap">
+                Update: {{$updateTime | diffForHumans}}
             </div>
-            <!-- <div
-                class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
-                Auto Refresh: 5m
-            </div> -->
         </div>
     </div>
 
     {{/* 多账号切换栏 */}}
     {{if gt (len $accounts) 1}}
-    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
+    <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/dns?account_id=0" hx-target="#main-content" hx-select="#dns-content"
             hx-swap="innerHTML"
-            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            class='flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
             全部聚合
         </button>
 
         {{/* 分割线 */}}
-        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+        <div class="flex-none w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
         <button hx-get="/monitor/dns?account_id={{.ID}}" hx-target="#dns-content" hx-select="#dns-content"
-            hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
-                {{if eq $currentID .ID}} 
-                    bg-slate-700 border-slate-600 text-white shadow-lg
-                {{else}} 
-                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
-                {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
-            data-tip="{{.Username}}">
-
+            hx-swap="outerHTML"
+            class="flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} bg-slate-700 border-slate-600 text-white shadow-lg {{else}} bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}">
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -68,28 +61,28 @@
     {{end}}
 
     {{/* 顶部统计卡片 */}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
-            <div class="text-slate-500 text-xs font-bold uppercase tracking-wider mb-2">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-10">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">
                 累计请求
             </div>
-            <div class="text-3xl font-black text-white font-mono">
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
                 {{ $totalDnsQueryStats.Request | formatNumber }}
             </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
-            <div class="text-emerald-500 text-xs font-bold uppercase tracking-wider mb-2">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-emerald-500 text-[10px] font-bold uppercase tracking-widest mb-2">
                 命中缓存
             </div>
-            <div class="text-3xl font-black text-white font-mono">
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
                 {{ $totalDnsQueryStats.Hit | formatNumber }}
             </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl">
-            <div class="text-amber-500 text-xs font-bold uppercase tracking-wider mb-2">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-amber-500 text-[10px] font-bold uppercase tracking-widest mb-2">
                 缓存命中率
             </div>
-            <div class="text-3xl font-black text-white font-mono">
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
                 {{ formatPercent $totalDnsQueryStats.Hit $totalDnsQueryStats.Request }}
             </div>
         </div>
@@ -100,125 +93,85 @@
         hx-get="/monitor/dns?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
         hx-trigger="every 15s" hx-target="#data-content" hx-select="#data-content" hx-ext="morph"
         hx-swap="morph:outerHTML">
-        <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/30">
-            <h2 class="text-lg font-bold text-white">
+        <div class="p-5 border-b border-slate-800 bg-slate-800/30">
+            <h2 class="text-sm md:text-base font-bold text-white tracking-wider">
                 DNS 审计记录 (Daily)
             </h2>
-            <!-- <button hx-get="/monitor/dns?refresh=true&account_id={{$currentID}}" hx-target="#dns-content"
-                hx-select="#dns-content" hx-swap="outerHTML"
-                class="text-xs bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 px-3 py-1.5 rounded-lg transition-colors">
-                同步最新数据
-            </button> -->
         </div>
-        <table class="w-full text-left" id="data-content">
-            <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
-                <tr>
-                    <th class="p-4">
-                        日期
-                    </th>
-                    <th class="p-4 text-center">
-                        总请求
-                    </th>
-                    <th class="p-4 text-center text-emerald-400">
-                        命中
-                    </th>
-                    <th class="p-4 text-center text-amber-400">
-                        未命中
-                    </th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800/50">
-                {{ range $dailyDnsQueryStats }}
-                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
-                    <td class="p-4 font-mono text-sm text-slate-300">
-                        {{ .Date | formatDate }}
-                        <!-- <span
-                            class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
-                        <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
-                            <span class="tooltip" data-tip="{{.UpdatedAt | formatTimeOrNil}}">
-                                {{.UpdatedAt | diffForHumans}}
+        <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left min-w-[500px]" id="data-content">
+                <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
+                    <tr>
+                        <th class="p-4 border-b border-slate-800/50">
+                            日期
+                        </th>
+                        <th class="p-4 border-b border-slate-800/50 text-center">
+                            总请求
+                        </th>
+                        <th class="p-4 border-b border-slate-800/50 text-center text-emerald-500/80">
+                            命中
+                        </th>
+                        <th class="p-4 border-b border-slate-800/50 text-center text-amber-500/80">
+                            未命中
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/30 font-mono">
+                    {{ range $dailyDnsQueryStats }}
+                    <tr class="hover:bg-sky-500/[0.02] transition-colors group">
+                        <td class="p-4 text-xs md:text-sm text-slate-300">
+                            {{ .Date | formatDate }}
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="text-xs md:text-sm text-white">
+                                {{ .Request | formatNumber }}
+                            </div>
+                            {{ if .RequestDailyDelta }}
+                            <span
+                                class="text-[9px] px-1.5 py-0.5 rounded {{if gt .RequestDailyDelta 0}}bg-emerald-500/10 text-emerald-400{{else}}bg-red-500/10 text-red-400{{end}}">
+                                <span class="tooltip" data-tip="日增长">
+                                    {{if gt .RequestDailyDelta 0}}+{{end}}{{ .RequestDailyDelta | formatNumber }}
+                                </span>
                             </span>
-                        </span> -->
-                    </td>
-                    <td class="p-4 text-center font-mono text-white">
-
-                        <span>
-                            {{ .Request | formatNumber }}
-                        </span>
-
-                        {{ if gt .RequestDailyDelta 0 }}
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                            data-tip="日增长">
-                            +{{ .RequestDailyDelta | formatNumber }}
-                        </span>
-                        {{ else if lt .RequestDailyDelta 0 }}
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip" data-tip="日增长">
-                            {{ .RequestDailyDelta | formatNumber }}
-                        </span>
-                        {{ else }}
-                        <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
-                                data-tip="日增长">
-                                0
-                            </span> -->
-                        {{ end }}
-
-                    </td>
-                    <td class="p-4 text-center font-mono text-emerald-500">
-
-                        <span>
-                            {{ .Hit | formatNumber }}
-                        </span>
-
-                        {{ if gt .HitDailyDelta 0 }}
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                            data-tip="日增长">
-                            +{{ .HitDailyDelta | formatNumber }}
-                        </span>
-                        {{ else if lt .HitDailyDelta 0 }}
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip" data-tip="日增长">
-                            {{ .HitDailyDelta | formatNumber }}
-                        </span>
-                        {{ else }}
-                        <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
-                                data-tip="日增长">
-                                0
-                            </span> -->
-                        {{ end }}
-
-                    </td>
-                    <td class="p-4 text-center font-mono text-amber-500">
-
-                        <span>
-                            {{ .Miss | formatNumber }}
-                        </span>
-
-                        {{ if gt .MissDailyDelta 0 }}
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 tooltip"
-                            data-tip="日增长">
-                            +{{ .MissDailyDelta | formatNumber }}
-                        </span>
-                        {{ else if lt .MissDailyDelta 0 }}
-                        <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/10 text-red-400 tooltip" data-tip="日增长">
-                            {{ .MissDailyDelta | formatNumber }}
-                        </span>
-                        {{ else }}
-                        <!-- <span class="text-[10px] px-2 py-0.5 rounded bg-slate-700/30 text-slate-400 tooltip"
-                                data-tip="日增长">
-                                0
-                            </span> -->
-                        {{ end }}
-
-                    </td>
-                </tr>
-                {{ else }}
-                <tr>
-                    <td colspan="5" class="p-12 text-center text-slate-600 italic">
-                        暂无数据
-                    </td>
-                </tr>
-                {{ end }}
-            </tbody>
-        </table>
+                            {{ end }}
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="text-xs md:text-sm text-emerald-500">
+                                {{ .Hit | formatNumber }}
+                            </div>
+                            {{ if .HitDailyDelta }}
+                            <span
+                                class="text-[9px] px-1.5 py-0.5 rounded {{if gt .HitDailyDelta 0}}bg-emerald-500/10 text-emerald-400{{else}}bg-red-500/10 text-red-400{{end}}">
+                                <span class="tooltip" data-tip="日增长">
+                                    {{if gt .HitDailyDelta 0}}+{{end}}{{ .HitDailyDelta | formatNumber }}
+                                </span>
+                            </span>
+                            {{ end }}
+                        </td>
+                        <td class="p-4 text-center">
+                            <div class="text-xs md:text-sm text-amber-500">
+                                {{ .Miss | formatNumber }}
+                            </div>
+                            {{ if .MissDailyDelta }}
+                            <span
+                                class="text-[9px] px-1.5 py-0.5 rounded {{if gt .MissDailyDelta 0}}bg-emerald-500/10 text-emerald-400{{else}}bg-red-500/10 text-red-400{{end}}">
+                                <span class="tooltip" data-tip="日增长">
+                                    {{if gt .MissDailyDelta 0}}+{{end}}{{ .MissDailyDelta | formatNumber }}
+                                </span>
+                            </span>
+                            {{ end }}
+                        </td>
+                    </tr>
+                    {{ else }}
+                    <tr>
+                        <td colspan="4" class="p-12 text-center text-slate-600 italic text-xs">
+                            暂无数据
+                        </td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
     </div>
 
     {{/* 分页组件 */}}
@@ -226,17 +179,5 @@
         {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
     </div>
 </div>
-
-<style>
-    /* 隐藏横向滚动条，防止干扰 UI */
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-
-    .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-</style>
 
 {{ end }}

@@ -17,13 +17,14 @@
 {{ if not $total }}
 {{ $total = 1 }}
 {{ end }}
+{{ $totalPages := div $total $size }}
 
 {{ if gt $total 0 }}
-<div class="ui-pagination">
+<div class="ui-pagination flex-wrap gap-y-4 px-4">
 
-  <select class="ui-page-select"
-    onchange="window.components.pagination.changePage(1, this.value)">
-    <option value="10" {{ if eq $size 10 }}selected{{ end }}>10 / 页</option>
+  {{/* 下拉选择：手机端减小右边距 */}}
+  <select class="ui-page-select !mr-2 md:!mr-6" onchange="window.components.pagination.changePage(1, this.value)">
+    <option value="10" {{ if eq $size 10 }}selected{{ end }}>10{{ if gt (div 100 1) 1 }} / 页{{ end }}</option>
     <option value="20" {{ if eq $size 20 }}selected{{ end }}>20 / 页</option>
     <option value="50" {{ if eq $size 50 }}selected{{ end }}>50 / 页</option>
     <option value="100" {{ if eq $size 100 }}selected{{ end }}>100 / 页</option>
@@ -32,21 +33,34 @@
     <option value="1000" {{ if eq $size 1000 }}selected{{ end }}>1000 / 页</option>
   </select>
 
-  <a class="ui-page-btn" onclick="window.components.pagination.changePage(`1`, `{{ $size }}`)">首页</a>
+  {{/* 首页：手机端隐藏，PC显示 */}}
+  <a class="ui-page-btn hidden md:inline-flex"
+    onclick="window.components.pagination.changePage(`1`, `{{ $size }}`)">首页</a>
 
-  {{ $totalPages := div (add $total (sub $size 1)) $size }} {{ if gt $page 1 }}
+  {{/* 上一页 */}}
+  {{ if gt $page 1 }}
   <a class="ui-page-btn" onclick="window.components.pagination.changePage(`{{ sub $page 1 }}`, `{{ $size }}`)">上一页</a>
+  {{ else }}
+  <span class="ui-page-btn opacity-30 cursor-not-allowed">上一页</span>
   {{ end }}
 
-  <span class="ui-page-info">
-    第 <b>{{ $page }}</b> / <b>{{ $totalPages }}</b> 页（共 <b>{{ $total }}</b> 条）
+  {{/* 页码信息：手机端简化文字 */}}
+  <span class="ui-page-info text-[9px] md:text-[10px]">
+    <span class="hidden md:inline">第</span> <b>{{ $page }}</b> / <b>{{ $totalPages }}</b> <span
+      class="hidden md:inline">页</span>
+    <span class="hidden sm:inline">（共 <b>{{ $total }}</b> 条）</span>
   </span>
 
+  {{/* 下一页 */}}
   {{ if lt $page $totalPages }}
   <a class="ui-page-btn" onclick="window.components.pagination.changePage(`{{ add $page 1 }}`, `{{ $size }}`)">下一页</a>
+  {{ else }}
+  <span class="ui-page-btn opacity-30 cursor-not-allowed">下一页</span>
   {{ end }}
 
-  <a class="ui-page-btn" onclick="window.components.pagination.changePage(`{{ $totalPages }}`, `{{ $size }}`)">尾页</a>
+  {{/* 尾页：手机端隐藏，PC显示 */}}
+  <a class="ui-page-btn hidden md:inline-flex"
+    onclick="window.components.pagination.changePage(`{{ $totalPages }}`, `{{ $size }}`)">尾页</a>
 </div>
 {{ end }}
 

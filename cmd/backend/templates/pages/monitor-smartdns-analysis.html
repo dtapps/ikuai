@@ -42,7 +42,7 @@
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/smartdns/analysis?tab={{$activeTab}}&account_id=0" hx-target="#main-content"
             hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
-            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-emerald-500 border-emerald-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
             全部聚合
         </button>
 

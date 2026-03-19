@@ -65,4 +65,23 @@
   .ui-page-info b {
     @apply text-slate-300 font-black mx-1;
   }
+
+  /* --- 响应式与滚动条补丁 --- */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  .main-container {
+    @apply w-full max-w-[100vw] overflow-x-hidden px-0;
+  }
+
+  .drawer-side nav::-webkit-scrollbar { width: 3px; }
+  .drawer-side nav::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
 }
+
+/* 全局滚动条美化 */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }

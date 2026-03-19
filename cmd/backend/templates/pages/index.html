@@ -8,103 +8,97 @@
 {{ $activeMenu = "monitor-apps" }}
 {{ end }}
 
-<div class="flex min-h-screen bg-slate-950 text-slate-200">
 
-  <aside class="w-64 flex-shrink-0 border-r border-slate-800/60 bg-slate-900/40 backdrop-blur-md flex flex-col">
-    <div class="p-8">
-      <h1 class="text-xl font-black tracking-tighter text-white">
-        <span class="text-sky-500 text-2xl">FLOW</span>PULSE
-      </h1>
-      <p class="text-[10px] text-slate-500 font-mono tracking-widest mt-1">
-        IKUAI & SMARTDNS
-      </p>
-    </div>
+<div class="drawer lg:drawer-open min-h-screen bg-slate-950 text-slate-200">
+  <input id="left-drawer-nav" type="checkbox" class="drawer-toggle" />
 
-    <nav class="flex-1 px-4 space-y-1.5">
-      {{/* 爱快：应用流量监控 */}}
-      <a href="/monitor/apps"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-apps"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">应用流量监控</span>
-      </a>
-
-      {{/* 爱快：终端设备列表 */}}
-      <a href="/monitor/devices"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-devices"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">终端设备列表</span>
-      </a>
-
-      {{/* 爱快：系统负载监控 */}}
-      <a href="/monitor/load"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-load"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">系统负载监控</span>
-      </a>
-
-      {{/* 爱快：DNS 审计 */}}
-      <a href="/monitor/dns"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-dns"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">系统 DNS 审计</span>
-      </a>
-
-      {{/* SmartDNS：DNS 审计*/}}
-      <a href="/monitor/smartdns"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-smartdns"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">SmartDNS Query DNS</span>
-      </a>
-
-      {{/* AdGuardHome：DNS 审计*/}}
-      <a href="/monitor/adguardhome"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-adguardhome"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">AdGuardHome Query DNS</span>
-      </a>
-
-      {{/* SmartDNS：深度分析*/}}
-      <a href="/monitor/smartdns/analysis"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-smartdns-analysis"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">SmartDNS 深度分析</span>
-      </a>
-
-      {{/* AdGuardHome：深度分析*/}}
-      <a href="/monitor/adguardhome/analysis"
-        class='flex items-center space-x-3 px-4 py-3 rounded-xl transition-all {{if eq $activeMenu "monitor-adguardhome-analysis"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
-        <span class="text-sm font-bold">AdGuardHome 深度分析</span>
-      </a>
-    </nav>
-
-    <div class="p-4 border-t border-slate-800/50">
-      <div class="flex items-center space-x-2 px-2">
-        <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-        <span class="text-[10px] font-mono text-slate-600 uppercase tracking-widest">
-          System Online
+  <div class="drawer-content flex flex-col min-h-screen">
+    {{/* 手机端顶部栏 */}}
+    <header
+      class="lg:hidden flex items-center justify-between p-4 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+      <div class="flex items-center gap-2">
+        <div class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></div>
+        <span class="text-white font-black tracking-tighter text-lg uppercase">
+          FlowPulse
         </span>
+      </div>
+      <label for="left-drawer-nav" class="btn btn-ghost btn-sm text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </label>
+    </header>
+
+    <main class="flex-1 overflow-x-hidden">
+      <div id="main-content" class="main-container h-full">
+        {{ template "content" . }}
+      </div>
+    </main>
+  </div>
+
+  <aside class="drawer-side z-50">
+    <label for="left-drawer-nav" class="drawer-overlay"></label>
+    <div class="w-64 min-h-full border-r border-slate-800/60 bg-slate-900 flex flex-col shadow-2xl">
+
+      <div class="p-8 hidden lg:block">
+        <h1 class="text-xl font-black tracking-tighter text-white">
+          <span class="text-sky-500 text-2xl">FLOW</span>PULSE
+        </h1>
+        <p class="text-[10px] text-slate-500 font-mono tracking-widest mt-1 uppercase">IKUAI & SMARTDNS</p>
+      </div>
+
+      <nav class="flex-1 px-4 py-4 lg:py-0 space-y-1.5 overflow-y-auto">
+        {{/* --- 爱快相关 --- */}}
+        <a href="/monitor/apps" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-apps"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          应用流量监控
+        </a>
+        <a href="/monitor/devices" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-devices"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          终端设备列表
+        </a>
+        <a href="/monitor/load" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-load"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          系统负载监控
+        </a>
+        <a href="/monitor/dns" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-dns"}} bg-sky-500/10 text-sky-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          系统 DNS 审计
+        </a>
+
+        <div class="h-px bg-slate-800/40 my-3 mx-2"></div>
+
+        {{/* --- DNS 服务相关 --- */}}
+        <a href="/monitor/smartdns" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-smartdns"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          SmartDNS Query DNS
+        </a>
+        <a href="/monitor/adguardhome" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-adguardhome"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          AdGuardHome Query DNS
+        </a>
+
+        {{/* --- 深度分析相关 --- */}}
+        <a href="/monitor/smartdns/analysis" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-smartdns-analysis"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          SmartDNS 深度分析
+        </a>
+        <a href="/monitor/adguardhome/analysis" onclick="document.getElementById('left-drawer-nav').checked = false"
+          class='flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm {{if eq $activeMenu "monitor-adguardhome-analysis"}} bg-emerald-500/10 text-emerald-400 {{else}} text-slate-500 hover:bg-slate-800 {{end}}'>
+          AdGuardHome 深度分析
+        </a>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800/50">
+        <div class="flex items-center space-x-2 px-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span class="text-[9px] font-mono text-slate-600 uppercase tracking-widest">
+            System Online
+          </span>
+        </div>
       </div>
     </div>
   </aside>
-
-  <main class="flex-1 h-screen overflow-y-auto overflow-x-hidden">
-    <div id="main-content" class="main-container h-full">
-      {{ template "content" . }}
-    </div>
-  </main>
-
 </div>
 
-<style>
-  /* 针对滚动条的简单美化，防止破坏深色美感 */
-  ::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: #1e293b;
-    border-radius: 10px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
-  }
-</style>
 {{ end }}

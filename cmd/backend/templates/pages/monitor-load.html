@@ -14,44 +14,42 @@
 <div id="system-content" class="max-w-6xl mx-auto p-8 pt-12">
 
     {{/* 顶部标题栏 */}}
-    <div class="flex justify-between items-end mb-8">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
         <div>
-            <h1 class="text-3xl font-black tracking-tight text-white">
+            <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
                 <span class="text-sky-500">System</span> Load
             </h1>
-            <p class="text-slate-500 text-sm mt-1">系统负载与网络流量审计</p>
+            <p class="text-slate-500 text-xs md:text-sm mt-1">
+                系统负载与网络流量审计
+            </p>
         </div>
-        <div class="flex gap-2 font-mono">
-            <div class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
-                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
+        <div class="flex flex-wrap gap-2 font-mono">
+            <div
+                class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 whitespace-nowrap">
+                Update: {{$updateTime | diffForHumans}}
             </div>
         </div>
     </div>
 
     {{/* 多账号切换栏 */}}
     {{if gt (len $accounts) 1}}
-    <div class="flex items-center gap-2 mb-10 overflow-y-visible pb-2 no-scrollbar">
+    <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
         <button hx-get="/monitor/load?account_id=0" hx-target="#main-content" hx-select="#system-content"
             hx-swap="innerHTML"
-            class='px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white {{else}} bg-slate-900 border-slate-800 text-slate-500 {{end}}'>
+            class='flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
             全部聚合
         </button>
 
         {{/* 分割线 */}}
-        <div class="w-px h-4 bg-slate-800 mx-1"></div>
+        <div class="flex-none w-px h-4 bg-slate-800 mx-1"></div>
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
         <button hx-get="/monitor/load?account_id={{.ID}}" hx-target="#system-content" hx-select="#system-content"
-            hx-swap="outerHTML" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
-                {{if eq $currentID .ID}} 
-                    bg-slate-700 border-slate-600 text-white shadow-lg
-                {{else}} 
-                    bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 hover:text-slate-300
-               {{end}} tooltip {{if .IsOnline}}tooltip-success{{else}}tooltip-error{{end}} tooltip-bottom"
-            data-tip="{{.Username}}">
-
+            hx-swap="outerHTML"
+            class="flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
+                {{if eq $currentID .ID}} bg-slate-700 border-slate-600 text-white shadow-lg {{else}} bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}">
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -64,24 +62,24 @@
     {{/* 核心概览卡片 */}}
     {{if or (eq (len $accounts) 1) (and (gt (len $accounts) 1) (gt $currentID 0))}}
     {{end}}
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-2xl">
             <div class="text-slate-500 text-[10px] font-bold uppercase tracking-wider mb-1">
-                当前活跃连接
+                活跃连接
             </div>
             <div class="text-2xl font-black text-white font-mono">
                 {{ $todaySystemLoadStats.ConnNum | formatNumber }}
             </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-2xl">
             <div class="text-sky-500 text-[10px] font-bold uppercase tracking-wider mb-1">
-                在线终端数
+                在线终端
             </div>
             <div class="text-2xl font-black text-white font-mono">
                 {{ $todaySystemLoadStats.OnTerminal | formatNumber }}
             </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-2xl">
             <div class="text-emerald-500 text-[10px] font-bold uppercase tracking-wider mb-1">
                 峰值下载
             </div>
@@ -89,9 +87,9 @@
                 {{ $todaySystemLoadStats.MaxDownload | formatBytes }}/s
             </div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-5 rounded-2xl">
             <div class="text-amber-500 text-[10px] font-bold uppercase tracking-wider mb-1">
-                总转发包数
+                转发包数
             </div>
             <div class="text-2xl font-black text-white font-mono">
                 {{ $todaySystemLoadStats.TotalPackages | formatNumber }}
@@ -101,89 +99,77 @@
 
     {{/* 综合审计表格 */}}
     <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-        <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-800/30">
-            <h2 class="text-lg font-bold text-white">
+        <div class="p-5 border-b border-slate-800 bg-slate-800/30">
+            <h2 class="text-sm md:text-base font-bold text-white tracking-wider">
                 系统负载历史记录 (Daily)
             </h2>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left">
-                <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
+        <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-left min-w-[700px]" id="data-content">
+                <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
                     <tr>
-                        <th class="p-4">
+                        <th class="p-4 border-b border-slate-800/50">
                             日期
                         </th>
-                        <th class="p-4 text-center">
-                            网络连接数
+                        <th class="p-4 border-b border-slate-800/50 text-center">
+                            连接数
                         </th>
-                        <th class="p-4 text-center">
-                            在线终端
+                        <th class="p-4 border-b border-slate-800/50 text-center">
+                            终端
                         </th>
-                        <th class="p-4 text-center">
-                            转发包总数
+                        <th class="p-4 border-b border-slate-800/50 text-center">
+                            转发包
                         </th>
-                        <th class="p-4 text-center">
+                        <th class="p-4 border-b border-slate-800/50 text-center">
                             峰值带宽 (Up/Down)
                         </th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/50">
+                <tbody class="divide-y divide-slate-800/30 font-mono">
                     {{ range $dailySystemLoadStats }}
-                    <tr class="hover:bg-white/5 transition-colors group" data-id="{{.ID}}"
-                        data-json="{{ marshalJSON .}}">
-                        <td class="p-4 font-mono text-sm text-slate-300">
+                    <tr class="hover:bg-sky-500/[0.02] transition-colors group">
+                        <td class="p-4 text-xs md:text-sm text-slate-300">
                             {{ .Date | formatDate }}
-                            <!-- <span class="text-[10px] text-slate-500 tooltip"
-                                data-tip="{{ .UpdatedAt | formatTimeOrNil}}">
-                                &nbsp;/&nbsp;{{ .UpdatedAt | diffForHumans}}
-                            </span> -->
                         </td>
-
-                        {{/* 连接数列 */}}
-                        <td class="p-4 text-center font-mono">
-                            <span class="text-white">
+                        <td class="p-4 text-center">
+                            <div class="text-xs md:text-sm text-white">
                                 {{ .ConnNum | formatNumber }}
-                            </span>
+                            </div>
                             <div
-                                class="text-[10px] {{if lt .ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                                class="text-[9px] {{if lt .ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
                                 <span class="tooltip" data-tip="日增长">
                                     {{if gt .ConnNumDailyDelta 0}}+{{end}}{{ .ConnNumDailyDelta }}
                                 </span>
                             </div>
                         </td>
-
-                        {{/* 终端数列 */}}
-                        <td class="p-4 text-center font-mono">
-                            <span class="text-white">
+                        <td class="p-4 text-center">
+                            <div class="text-xs md:text-sm text-white">
                                 {{ .OnTerminal | formatNumber }}
-                            </span>
+                            </div>
                             <div
-                                class="text-[10px] {{if lt .OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                                class="text-[9px] {{if lt .OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
                                 <span class="tooltip" data-tip="日增长">
                                     {{if gt .OnTerminalDailyDelta 0}}+{{end}}{{ .OnTerminalDailyDelta }}
                                 </span>
                             </div>
                         </td>
-
-                        {{/* 转发包数列 */}}
-                        <td class="p-4 text-center font-mono">
-                            <span class="text-white">
+                        <td class="p-4 text-center">
+                            <div class="text-xs md:text-sm text-white">
                                 {{ .TotalPackages | formatNumber }}
-                            </span>
-                            <div class="text-[10px] text-sky-400">
+                            </div>
+                            <div class="text-[9px] text-sky-400">
                                 <span class="tooltip" data-tip="日增长">
                                     Δ {{ .TotalPackagesDailyDelta | formatNumber }}
                                 </span>
                             </div>
                         </td>
-
-                        {{/* 峰值带宽列 */}}
-                        <td class="p-4 text-center font-mono">
-                            <div class="text-xs text-amber-400">
+                        <td class="p-4 text-center">
+                            <div class="text-[10px] text-amber-400">
                                 <span class="tooltip" data-tip="最大上传带宽">
                                     ↑ {{ .MaxUpload | formatBytes }}/s
+                                </span>
                             </div>
-                            <div class="text-xs text-emerald-400">
+                            <div class="text-[10px] text-emerald-400">
                                 <span class="tooltip" data-tip="最大下载带宽">
                                     ↓ {{ .MaxDownload | formatBytes }}/s
                                 </span>
@@ -192,7 +178,9 @@
                     </tr>
                     {{ else }}
                     <tr>
-                        <td colspan="5" class="p-12 text-center text-slate-600 italic">暂无审计数据</td>
+                        <td colspan="5" class="p-12 text-center text-slate-600 italic text-xs">
+                            暂无审计数据
+                        </td>
                     </tr>
                     {{ end }}
                 </tbody>
@@ -206,17 +194,5 @@
     </div>
 </div>
 
-
-<style>
-    /* 隐藏横向滚动条，防止干扰 UI */
-    .no-scrollbar::-webkit-scrollbar {
-        display: none;
-    }
-
-    .no-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-</style>
 
 {{ end }}
