@@ -27,10 +27,10 @@
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
                 Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
             </div>
-            <div
+            <!-- <div
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
                 Auto Refresh: 5m
-            </div>
+            </div> -->
         </div>
     </div>
 
@@ -104,11 +104,11 @@
             <h2 class="text-lg font-bold text-white">
                 DNS 审计记录 (Daily)
             </h2>
-            <button hx-get="/monitor/dns?refresh=true&account_id={{$currentID}}" hx-target="#dns-content"
+            <!-- <button hx-get="/monitor/dns?refresh=true&account_id={{$currentID}}" hx-target="#dns-content"
                 hx-select="#dns-content" hx-swap="outerHTML"
                 class="text-xs bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/20 px-3 py-1.5 rounded-lg transition-colors">
                 同步最新数据
-            </button>
+            </button> -->
         </div>
         <table class="w-full text-left" id="data-content">
             <thead class="bg-slate-800/50 text-slate-400 text-[10px] uppercase font-bold">
@@ -116,31 +116,31 @@
                     <th class="p-4">
                         日期
                     </th>
-                    <th class="p-4 text-right">
+                    <th class="p-4 text-center">
                         总请求
                     </th>
-                    <th class="p-4 text-right text-emerald-400">
+                    <th class="p-4 text-center text-emerald-400">
                         命中
                     </th>
-                    <th class="p-4 text-right text-amber-400">
+                    <th class="p-4 text-center text-amber-400">
                         未命中
                     </th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{ range $dailyDnsQueryStats }}
-                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}" data-created-at="{{.CreatedAt}}" data-updated-at="{{.UpdatedAt}}">
+                <tr class="hover:bg-white/5 transition-colors" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
-                        <span
+                        <!-- <span
                             class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">&nbsp;/&nbsp;</span>
                         <span class="text-[10px] text-slate-500 truncate max-w-[110px] leading-none">
                             <span class="tooltip" data-tip="{{.UpdatedAt | formatTimeOrNil}}">
                                 {{.UpdatedAt | diffForHumans}}
                             </span>
-                        </span>
+                        </span> -->
                     </td>
-                    <td class="p-4 text-right font-mono text-white">
+                    <td class="p-4 text-center font-mono text-white">
 
                         <span>
                             {{ .Request | formatNumber }}
@@ -163,7 +163,7 @@
                         {{ end }}
 
                     </td>
-                    <td class="p-4 text-right font-mono text-emerald-500">
+                    <td class="p-4 text-center font-mono text-emerald-500">
 
                         <span>
                             {{ .Hit | formatNumber }}
@@ -186,7 +186,7 @@
                         {{ end }}
 
                     </td>
-                    <td class="p-4 text-right font-mono text-amber-500">
+                    <td class="p-4 text-center font-mono text-amber-500">
 
                         <span>
                             {{ .Miss | formatNumber }}

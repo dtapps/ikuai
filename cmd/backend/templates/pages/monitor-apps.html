@@ -94,7 +94,8 @@
             <tbody class="divide-y divide-slate-800/50">
                 {{range $apps}}
                 <tr class="hover:bg-sky-500/5 transition-colors group"
-                    id="row-{{.AccountID}}-{{.Appid}}-{{.Proto1ID}}-{{.Proto2ID}}">
+                    id="row-{{.AccountID}}-{{.Appid}}-{{.Proto1ID}}-{{.Proto2ID}}" data-id="{{.ID}}"
+                    data-json="{{ marshalJSON .}}">
                     <td class="p-4 w-[340px] group">
                         <div class="flex items-center gap-3">
                             {{/* 图标容器 */}}

@@ -113,70 +113,80 @@
                         <th class="p-4">
                             日期
                         </th>
-                        <th class="p-4 text-right">
+                        <th class="p-4 text-center">
                             网络连接数
                         </th>
-                        <th class="p-4 text-right">
+                        <th class="p-4 text-center">
                             在线终端
                         </th>
-                        <th class="p-4 text-right">
+                        <th class="p-4 text-center">
                             转发包总数
                         </th>
-                        <th class="p-4 text-right">
+                        <th class="p-4 text-center">
                             峰值带宽 (Up/Down)
                         </th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-800/50">
                     {{ range $dailySystemLoadStats }}
-                    <tr class="hover:bg-white/5 transition-colors group" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}">
+                    <tr class="hover:bg-white/5 transition-colors group" data-id="{{.ID}}"
+                        data-json="{{ marshalJSON .}}">
                         <td class="p-4 font-mono text-sm text-slate-300">
                             {{ .Date | formatDate }}
-                            <span class="text-[10px] text-slate-500 tooltip"
+                            <!-- <span class="text-[10px] text-slate-500 tooltip"
                                 data-tip="{{ .UpdatedAt | formatTimeOrNil}}">
                                 &nbsp;/&nbsp;{{ .UpdatedAt | diffForHumans}}
-                            </span>
+                            </span> -->
                         </td>
 
                         {{/* 连接数列 */}}
-                        <td class="p-4 text-right font-mono">
+                        <td class="p-4 text-center font-mono">
                             <span class="text-white">
                                 {{ .ConnNum | formatNumber }}
                             </span>
                             <div
                                 class="text-[10px] {{if lt .ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                                {{if gt .ConnNumDailyDelta 0}}+{{end}}{{ .ConnNumDailyDelta }}
+                                <span class="tooltip" data-tip="日增长">
+                                    {{if gt .ConnNumDailyDelta 0}}+{{end}}{{ .ConnNumDailyDelta }}
+                                </span>
                             </div>
                         </td>
 
                         {{/* 终端数列 */}}
-                        <td class="p-4 text-right font-mono">
+                        <td class="p-4 text-center font-mono">
                             <span class="text-white">
                                 {{ .OnTerminal | formatNumber }}
                             </span>
                             <div
                                 class="text-[10px] {{if lt .OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                                {{if gt .OnTerminalDailyDelta 0}}+{{end}}{{ .OnTerminalDailyDelta }}
+                                <span class="tooltip" data-tip="日增长">
+                                    {{if gt .OnTerminalDailyDelta 0}}+{{end}}{{ .OnTerminalDailyDelta }}
+                                </span>
                             </div>
                         </td>
 
                         {{/* 转发包数列 */}}
-                        <td class="p-4 text-right font-mono">
+                        <td class="p-4 text-center font-mono">
                             <span class="text-white">
                                 {{ .TotalPackages | formatNumber }}
                             </span>
                             <div class="text-[10px] text-sky-400">
-                                Δ {{ .TotalPackagesDailyDelta | formatNumber }}
+                                <span class="tooltip" data-tip="日增长">
+                                    Δ {{ .TotalPackagesDailyDelta | formatNumber }}
+                                </span>
                             </div>
                         </td>
 
                         {{/* 峰值带宽列 */}}
-                        <td class="p-4 text-right font-mono">
+                        <td class="p-4 text-center font-mono">
                             <div class="text-xs text-amber-400">
-                                ↑ {{ .MaxUpload | formatBytes }}/s
+                                <span class="tooltip" data-tip="最大上传带宽">
+                                    ↑ {{ .MaxUpload | formatBytes }}/s
                             </div>
                             <div class="text-xs text-emerald-400">
-                                ↓ {{ .MaxDownload | formatBytes }}/s
+                                <span class="tooltip" data-tip="最大下载带宽">
+                                    ↓ {{ .MaxDownload | formatBytes }}/s
+                                </span>
                             </div>
                         </td>
                     </tr>

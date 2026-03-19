@@ -21,11 +21,11 @@
             <p class="text-slate-500 text-sm mt-1">内网终端连接及流量审计</p>
         </div>
         <div class="flex flex-col items-end gap-2 font-mono">
-            <div class="text-[10px] text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
+            <!-- <div class="text-[10px] text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
                 Total Devices: {{ len $devices }}
-            </div>
+            </div> -->
             <div class="text-[10px] text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800">
-                Update: {{$updateTime | diffForHumans}}
+                Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
             </div>
         </div>
     </div>
@@ -90,7 +90,8 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50">
                 {{range $devices}}
-                <tr class="hover:bg-emerald-500/5 transition-colors group" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}" data-updated_at="{{.UpdatedAt}}">
+                <tr class="hover:bg-emerald-500/5 transition-colors group" data-id="{{.ID}}"
+                    data-json="{{ marshalJSON .}}">
                     {{/* 设备名 & 厂商 */}}
                     <td class="p-4">
                         <div class="flex items-center gap-3">
@@ -128,7 +129,13 @@
                             <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-slate-500 uppercase">
                                 {{.Interface}}
                             </span>
+                            {{if eq .IPVersion "4"}}
                             {{.IPAddr}}
+                            {{else}}
+                            <span class="tooltip" data-tip="{{.LinkAddr}}">
+                                {{.IPAddr}}
+                            </span>
+                            {{end}}
                         </div>
                         <div class="text-[10px] text-slate-600 mt-0.5 uppercase">
                             MAC: {{.MAC}}
@@ -165,8 +172,7 @@
                             <span class="text-slate-600">---</span>
                             {{end}}
                         </div>
-                        <div class="text-[10px] text-slate-600 uppercase tooltip"
-                            data-tip="上次更新：{{ .UpdatedAt | diffForHumans}}">
+                        <div class="text-[10px] text-slate-600 uppercase">
                             Online Time
                         </div>
                     </td>

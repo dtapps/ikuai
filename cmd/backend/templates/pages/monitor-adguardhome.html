@@ -27,10 +27,10 @@
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
                 Update: {{$updateTime | diffForHumans}} - {{$updateTime | formatTime}}
             </div>
-            <div
+            <!-- <div
                 class="text-xs text-slate-600 bg-slate-900 px-3 py-1 rounded-full border border-slate-800 whitespace-nowrap">
                 Auto Refresh: 5m
-            </div>
+            </div> -->
         </div>
     </div>
 
@@ -102,13 +102,12 @@
             </thead>
             <tbody class="divide-y divide-slate-800/50" id="data-content">
                 {{ range $dailyDnsQueryStats }}
-                <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-created_at="{{.CreatedAt}}"
-                    data-updated_at="{{.UpdatedAt}}">
+                <tr class="hover:bg-emerald-500/5 transition-colors" data-id="{{.ID}}" data-json="{{ marshalJSON .}}">
                     <td class="p-4 font-mono text-sm text-slate-300">
                         {{ .Date | formatDate }}
-                        <span class="text-[10px] text-slate-500 tooltip" data-tip="{{ .UpdatedAt | formatTimeOrNil}}">
+                        <!-- <span class="text-[10px] text-slate-500 tooltip" data-tip="{{ .UpdatedAt | formatTimeOrNil}}">
                             &nbsp;/&nbsp;{{ .UpdatedAt | diffForHumans}}
-                        </span>
+                        </span> -->
                     </td>
 
                     {{/* 查询次数 */}}
@@ -118,7 +117,9 @@
                         </span>
                         <div
                             class="text-[10px] {{if lt .CountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                            {{if gt .CountDailyDelta 0}}+{{end}}{{ .CountDailyDelta }}
+                            <span class="tooltip" data-tip="日增长">
+                                {{if gt .CountDailyDelta 0}}+{{end}}{{ .CountDailyDelta }}
+                            </span>
                         </div>
                     </td>
                 </tr>
