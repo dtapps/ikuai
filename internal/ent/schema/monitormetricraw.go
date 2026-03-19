@@ -63,12 +63,12 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"SmartDnsClientTop",
 				"SmartDnsDnsQuery",
 				"SmartDnsDomainTop",
-				"DnsDnsCacheTotal",
-				"HomepageWanStat",
-				"Ipv6Stream",
-				"MonitorIfaceIfaceStream",
-				"MonitorAppFlowProto3List",
-				"MonitorLanip",
+				"IkuaiDnsDnsCacheTotal",
+				"IkuaiHomepageWanStat",
+				"IkuaiIpv6Stream",
+				"IkuaiMonitorIfaceIfaceStream",
+				"IkuaiMonitorAppFlowProto3List",
+				"IkuaiMonitorLanip",
 			).
 			Immutable().
 			Comment("业务逻辑表名").

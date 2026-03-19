@@ -9,23 +9,6 @@ import (
 )
 
 var (
-	// AccountColumns holds the columns for the "account" table.
-	AccountColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "name", Type: field.TypeString, Size: 64, Comment: "设备名称/备注，如：总部-电信, 分店-联通"},
-		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://ikuai.example.com"},
-		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
-		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
-		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
-		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
-	}
-	// AccountTable holds the schema information for the "account" table.
-	AccountTable = &schema.Table{
-		Name:       "account",
-		Comment:    "账号",
-		Columns:    AccountColumns,
-		PrimaryKey: []*schema.Column{AccountColumns[0]},
-	}
 	// AdguardhomeAccountColumns holds the columns for the "adguardhome_account" table.
 	AdguardhomeAccountColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -200,8 +183,25 @@ var (
 			},
 		},
 	}
-	// DNSDNSCacheColumns holds the columns for the "dns_dns_cache" table.
-	DNSDNSCacheColumns = []*schema.Column{
+	// IkuaiAccountColumns holds the columns for the "ikuai_account" table.
+	IkuaiAccountColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "name", Type: field.TypeString, Size: 64, Comment: "设备名称/备注，如：总部-电信, 分店-联通"},
+		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://ikuai.example.com"},
+		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
+		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
+		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
+	}
+	// IkuaiAccountTable holds the schema information for the "ikuai_account" table.
+	IkuaiAccountTable = &schema.Table{
+		Name:       "ikuai_account",
+		Comment:    "账号",
+		Columns:    IkuaiAccountColumns,
+		PrimaryKey: []*schema.Column{IkuaiAccountColumns[0]},
+	}
+	// IkuaiDNSDNSCacheColumns holds the columns for the "ikuai_dns_dns_cache" table.
+	IkuaiDNSDNSCacheColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -214,49 +214,49 @@ var (
 		{Name: "request_daily_delta", Type: field.TypeInt64, Comment: "请求次数（日增长量；相比前一天的 request 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// DNSDNSCacheTable holds the schema information for the "dns_dns_cache" table.
-	DNSDNSCacheTable = &schema.Table{
-		Name:       "dns_dns_cache",
+	// IkuaiDNSDNSCacheTable holds the schema information for the "ikuai_dns_dns_cache" table.
+	IkuaiDNSDNSCacheTable = &schema.Table{
+		Name:       "ikuai_dns_dns_cache",
 		Comment:    "网络配置 DNS服务 每日请求次数",
-		Columns:    DNSDNSCacheColumns,
-		PrimaryKey: []*schema.Column{DNSDNSCacheColumns[0]},
+		Columns:    IkuaiDNSDNSCacheColumns,
+		PrimaryKey: []*schema.Column{IkuaiDNSDNSCacheColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "dns_dns_cache_account_dns_dns_caches",
-				Columns:    []*schema.Column{DNSDNSCacheColumns[10]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_dns_dns_cache_ikuai_account_dns_dns_caches",
+				Columns:    []*schema.Column{IkuaiDNSDNSCacheColumns[10]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "dnsdnscache_created_at",
+				Name:    "ikuaidnsdnscache_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{DNSDNSCacheColumns[1]},
+				Columns: []*schema.Column{IkuaiDNSDNSCacheColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "dnsdnscache_date",
+				Name:    "ikuaidnsdnscache_date",
 				Unique:  false,
-				Columns: []*schema.Column{DNSDNSCacheColumns[3]},
+				Columns: []*schema.Column{IkuaiDNSDNSCacheColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "dnsdnscache_account_id_date",
+				Name:    "ikuaidnsdnscache_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{DNSDNSCacheColumns[10], DNSDNSCacheColumns[3]},
+				Columns: []*schema.Column{IkuaiDNSDNSCacheColumns[10], IkuaiDNSDNSCacheColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// DNSDNSCacheTotalColumns holds the columns for the "dns_dns_cache_total" table.
-	DNSDNSCacheTotalColumns = []*schema.Column{
+	// IkuaiDNSDNSCacheTotalColumns holds the columns for the "ikuai_dns_dns_cache_total" table.
+	IkuaiDNSDNSCacheTotalColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -274,33 +274,33 @@ var (
 		{Name: "request_last_time", Type: field.TypeTime, Nullable: true, Comment: "请求次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// DNSDNSCacheTotalTable holds the schema information for the "dns_dns_cache_total" table.
-	DNSDNSCacheTotalTable = &schema.Table{
-		Name:       "dns_dns_cache_total",
+	// IkuaiDNSDNSCacheTotalTable holds the schema information for the "ikuai_dns_dns_cache_total" table.
+	IkuaiDNSDNSCacheTotalTable = &schema.Table{
+		Name:       "ikuai_dns_dns_cache_total",
 		Comment:    "网络配置 DNS服务 累计请求次数",
-		Columns:    DNSDNSCacheTotalColumns,
-		PrimaryKey: []*schema.Column{DNSDNSCacheTotalColumns[0]},
+		Columns:    IkuaiDNSDNSCacheTotalColumns,
+		PrimaryKey: []*schema.Column{IkuaiDNSDNSCacheTotalColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "dns_dns_cache_total_account_dns_dns_cache_totals",
-				Columns:    []*schema.Column{DNSDNSCacheTotalColumns[15]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_dns_dns_cache_total_ikuai_account_dns_dns_cache_totals",
+				Columns:    []*schema.Column{IkuaiDNSDNSCacheTotalColumns[15]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "dnsdnscachetotal_created_at",
+				Name:    "ikuaidnsdnscachetotal_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{DNSDNSCacheTotalColumns[1]},
+				Columns: []*schema.Column{IkuaiDNSDNSCacheTotalColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// HomepageWanStatColumns holds the columns for the "homepage_wan_stat" table.
-	HomepageWanStatColumns = []*schema.Column{
+	// IkuaiHomepageWanStatColumns holds the columns for the "ikuai_homepage_wan_stat" table.
+	IkuaiHomepageWanStatColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -321,49 +321,49 @@ var (
 		{Name: "total_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计总流量（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// HomepageWanStatTable holds the schema information for the "homepage_wan_stat" table.
-	HomepageWanStatTable = &schema.Table{
-		Name:       "homepage_wan_stat",
+	// IkuaiHomepageWanStatTable holds the schema information for the "ikuai_homepage_wan_stat" table.
+	IkuaiHomepageWanStatTable = &schema.Table{
+		Name:       "ikuai_homepage_wan_stat",
 		Comment:    "系统概览 WAN信息",
-		Columns:    HomepageWanStatColumns,
-		PrimaryKey: []*schema.Column{HomepageWanStatColumns[0]},
+		Columns:    IkuaiHomepageWanStatColumns,
+		PrimaryKey: []*schema.Column{IkuaiHomepageWanStatColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "homepage_wan_stat_account_homepage_wan_stats",
-				Columns:    []*schema.Column{HomepageWanStatColumns[18]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_homepage_wan_stat_ikuai_account_homepage_wan_stats",
+				Columns:    []*schema.Column{IkuaiHomepageWanStatColumns[18]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "homepagewanstat_created_at",
+				Name:    "ikuaihomepagewanstat_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{HomepageWanStatColumns[1]},
+				Columns: []*schema.Column{IkuaiHomepageWanStatColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "homepagewanstat_interface",
+				Name:    "ikuaihomepagewanstat_interface",
 				Unique:  false,
-				Columns: []*schema.Column{HomepageWanStatColumns[3]},
+				Columns: []*schema.Column{IkuaiHomepageWanStatColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "homepagewanstat_account_id_interface",
+				Name:    "ikuaihomepagewanstat_account_id_interface",
 				Unique:  false,
-				Columns: []*schema.Column{HomepageWanStatColumns[18], HomepageWanStatColumns[3]},
+				Columns: []*schema.Column{IkuaiHomepageWanStatColumns[18], IkuaiHomepageWanStatColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// Ipv6StreamColumns holds the columns for the "ipv6_stream" table.
-	Ipv6StreamColumns = []*schema.Column{
+	// IkuaiIpv6StreamColumns holds the columns for the "ikuai_ipv6_stream" table.
+	IkuaiIpv6StreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -378,49 +378,49 @@ var (
 		{Name: "total_download_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计下行（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// Ipv6StreamTable holds the schema information for the "ipv6_stream" table.
-	Ipv6StreamTable = &schema.Table{
-		Name:       "ipv6_stream",
+	// IkuaiIpv6StreamTable holds the schema information for the "ikuai_ipv6_stream" table.
+	IkuaiIpv6StreamTable = &schema.Table{
+		Name:       "ikuai_ipv6_stream",
 		Comment:    "监控中心 线路监控 IPv6线路详情",
-		Columns:    Ipv6StreamColumns,
-		PrimaryKey: []*schema.Column{Ipv6StreamColumns[0]},
+		Columns:    IkuaiIpv6StreamColumns,
+		PrimaryKey: []*schema.Column{IkuaiIpv6StreamColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "ipv6_stream_account_ipv6_streams",
-				Columns:    []*schema.Column{Ipv6StreamColumns[12]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_ipv6_stream_ikuai_account_ipv6_streams",
+				Columns:    []*schema.Column{IkuaiIpv6StreamColumns[12]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "ipv6stream_created_at",
+				Name:    "ikuaiipv6stream_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{Ipv6StreamColumns[1]},
+				Columns: []*schema.Column{IkuaiIpv6StreamColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "ipv6stream_interface",
+				Name:    "ikuaiipv6stream_interface",
 				Unique:  false,
-				Columns: []*schema.Column{Ipv6StreamColumns[3]},
+				Columns: []*schema.Column{IkuaiIpv6StreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "ipv6stream_account_id_interface",
+				Name:    "ikuaiipv6stream_account_id_interface",
 				Unique:  false,
-				Columns: []*schema.Column{Ipv6StreamColumns[12], Ipv6StreamColumns[3]},
+				Columns: []*schema.Column{IkuaiIpv6StreamColumns[12], IkuaiIpv6StreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// MonitorAppFlowProto3ListColumns holds the columns for the "monitor_app_flow_proto3_list" table.
-	MonitorAppFlowProto3ListColumns = []*schema.Column{
+	// IkuaiMonitorAppFlowProto3ListColumns holds the columns for the "ikuai_monitor_app_flow_proto3_list" table.
+	IkuaiMonitorAppFlowProto3ListColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -444,49 +444,49 @@ var (
 		{Name: "total_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorAppFlowProto3ListTable holds the schema information for the "monitor_app_flow_proto3_list" table.
-	MonitorAppFlowProto3ListTable = &schema.Table{
-		Name:       "monitor_app_flow_proto3_list",
+	// IkuaiMonitorAppFlowProto3ListTable holds the schema information for the "ikuai_monitor_app_flow_proto3_list" table.
+	IkuaiMonitorAppFlowProto3ListTable = &schema.Table{
+		Name:       "ikuai_monitor_app_flow_proto3_list",
 		Comment:    "监控中心 行为洞察 协议列表",
-		Columns:    MonitorAppFlowProto3ListColumns,
-		PrimaryKey: []*schema.Column{MonitorAppFlowProto3ListColumns[0]},
+		Columns:    IkuaiMonitorAppFlowProto3ListColumns,
+		PrimaryKey: []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_app_flow_proto3_list_account_monitor_app_flow_proto3_lists",
-				Columns:    []*schema.Column{MonitorAppFlowProto3ListColumns[21]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_monitor_app_flow_proto3_list_ikuai_account_monitor_app_flow_proto3_lists",
+				Columns:    []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[21]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "monitorappflowproto3list_created_at",
+				Name:    "ikuaimonitorappflowproto3list_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[1]},
+				Columns: []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorappflowproto3list_appid_proto1_id_proto2_id",
+				Name:    "ikuaimonitorappflowproto3list_appid_proto1_id_proto2_id",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[3], MonitorAppFlowProto3ListColumns[5], MonitorAppFlowProto3ListColumns[7]},
+				Columns: []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[3], IkuaiMonitorAppFlowProto3ListColumns[5], IkuaiMonitorAppFlowProto3ListColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorappflowproto3list_account_id_appid_proto1_id_proto2_id",
+				Name:    "ikuaimonitorappflowproto3list_account_id_appid_proto1_id_proto2_id",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorAppFlowProto3ListColumns[21], MonitorAppFlowProto3ListColumns[3], MonitorAppFlowProto3ListColumns[5], MonitorAppFlowProto3ListColumns[7]},
+				Columns: []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[21], IkuaiMonitorAppFlowProto3ListColumns[3], IkuaiMonitorAppFlowProto3ListColumns[5], IkuaiMonitorAppFlowProto3ListColumns[7]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// MonitorIfaceIfaceStreamColumns holds the columns for the "monitor_iface_iface_stream" table.
-	MonitorIfaceIfaceStreamColumns = []*schema.Column{
+	// IkuaiMonitorIfaceIfaceStreamColumns holds the columns for the "ikuai_monitor_iface_iface_stream" table.
+	IkuaiMonitorIfaceIfaceStreamColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -502,49 +502,49 @@ var (
 		{Name: "total_down_last_time", Type: field.TypeTime, Nullable: true, Comment: "累计下行（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorIfaceIfaceStreamTable holds the schema information for the "monitor_iface_iface_stream" table.
-	MonitorIfaceIfaceStreamTable = &schema.Table{
-		Name:       "monitor_iface_iface_stream",
+	// IkuaiMonitorIfaceIfaceStreamTable holds the schema information for the "ikuai_monitor_iface_iface_stream" table.
+	IkuaiMonitorIfaceIfaceStreamTable = &schema.Table{
+		Name:       "ikuai_monitor_iface_iface_stream",
 		Comment:    "监控中心 线路监控 线路监控",
-		Columns:    MonitorIfaceIfaceStreamColumns,
-		PrimaryKey: []*schema.Column{MonitorIfaceIfaceStreamColumns[0]},
+		Columns:    IkuaiMonitorIfaceIfaceStreamColumns,
+		PrimaryKey: []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_iface_iface_stream_account_monitor_iface_iface_streams",
-				Columns:    []*schema.Column{MonitorIfaceIfaceStreamColumns[13]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_monitor_iface_iface_stream_ikuai_account_monitor_iface_iface_streams",
+				Columns:    []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[13]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "monitorifaceifacestream_created_at",
+				Name:    "ikuaimonitorifaceifacestream_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[1]},
+				Columns: []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorifaceifacestream_interface",
+				Name:    "ikuaimonitorifaceifacestream_interface",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[3]},
+				Columns: []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorifaceifacestream_account_id_interface",
+				Name:    "ikuaimonitorifaceifacestream_account_id_interface",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorIfaceIfaceStreamColumns[13], MonitorIfaceIfaceStreamColumns[3]},
+				Columns: []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[13], IkuaiMonitorIfaceIfaceStreamColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// MonitorLanipColumns holds the columns for the "monitor_lanip" table.
-	MonitorLanipColumns = []*schema.Column{
+	// IkuaiMonitorLanipColumns holds the columns for the "ikuai_monitor_lanip" table.
+	IkuaiMonitorLanipColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -574,77 +574,49 @@ var (
 		{Name: "client_model", Type: field.TypeString, Nullable: true, Comment: "客户端型号"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorLanipTable holds the schema information for the "monitor_lanip" table.
-	MonitorLanipTable = &schema.Table{
-		Name:       "monitor_lanip",
+	// IkuaiMonitorLanipTable holds the schema information for the "ikuai_monitor_lanip" table.
+	IkuaiMonitorLanipTable = &schema.Table{
+		Name:       "ikuai_monitor_lanip",
 		Comment:    "监控中心 终端监控",
-		Columns:    MonitorLanipColumns,
-		PrimaryKey: []*schema.Column{MonitorLanipColumns[0]},
+		Columns:    IkuaiMonitorLanipColumns,
+		PrimaryKey: []*schema.Column{IkuaiMonitorLanipColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_lanip_account_monitor_lanips",
-				Columns:    []*schema.Column{MonitorLanipColumns[27]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_monitor_lanip_ikuai_account_monitor_lanips",
+				Columns:    []*schema.Column{IkuaiMonitorLanipColumns[27]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "monitorlanip_created_at",
+				Name:    "ikuaimonitorlanip_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[1]},
+				Columns: []*schema.Column{IkuaiMonitorLanipColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorlanip_mac_ip_version",
+				Name:    "ikuaimonitorlanip_mac_ip_version",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[7], MonitorLanipColumns[6]},
+				Columns: []*schema.Column{IkuaiMonitorLanipColumns[7], IkuaiMonitorLanipColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorlanip_account_id_mac_ip_version",
+				Name:    "ikuaimonitorlanip_account_id_mac_ip_version",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorLanipColumns[27], MonitorLanipColumns[7], MonitorLanipColumns[6]},
+				Columns: []*schema.Column{IkuaiMonitorLanipColumns[27], IkuaiMonitorLanipColumns[7], IkuaiMonitorLanipColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 		},
 	}
-	// MonitorMetricRawColumns holds the columns for the "monitor_metric_raw" table.
-	MonitorMetricRawColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
-		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "DnsDnsCacheTotal", "HomepageWanStat", "Ipv6Stream", "MonitorIfaceIfaceStream", "MonitorAppFlowProto3List", "MonitorLanip"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown", "TodayTotal"}},
-		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
-		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
-	}
-	// MonitorMetricRawTable holds the schema information for the "monitor_metric_raw" table.
-	MonitorMetricRawTable = &schema.Table{
-		Name:       "monitor_metric_raw",
-		Comment:    "指标原始采集数据（小时/分钟级）",
-		Columns:    MonitorMetricRawColumns,
-		PrimaryKey: []*schema.Column{MonitorMetricRawColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "monitormetricraw_account_id_identifier_metric_type_sub_type_time",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorMetricRawColumns[2], MonitorMetricRawColumns[6], MonitorMetricRawColumns[4], MonitorMetricRawColumns[5], MonitorMetricRawColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-		},
-	}
-	// MonitorSystemLoadColumns holds the columns for the "monitor_system_load" table.
-	MonitorSystemLoadColumns = []*schema.Column{
+	// IkuaiMonitorSystemLoadColumns holds the columns for the "ikuai_monitor_system_load" table.
+	IkuaiMonitorSystemLoadColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -661,41 +633,69 @@ var (
 		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorSystemLoadTable holds the schema information for the "monitor_system_load" table.
-	MonitorSystemLoadTable = &schema.Table{
-		Name:       "monitor_system_load",
+	// IkuaiMonitorSystemLoadTable holds the schema information for the "ikuai_monitor_system_load" table.
+	IkuaiMonitorSystemLoadTable = &schema.Table{
+		Name:       "ikuai_monitor_system_load",
 		Comment:    "监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端",
-		Columns:    MonitorSystemLoadColumns,
-		PrimaryKey: []*schema.Column{MonitorSystemLoadColumns[0]},
+		Columns:    IkuaiMonitorSystemLoadColumns,
+		PrimaryKey: []*schema.Column{IkuaiMonitorSystemLoadColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_system_load_account_monitor_system_loads",
-				Columns:    []*schema.Column{MonitorSystemLoadColumns[14]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
+				Symbol:     "ikuai_monitor_system_load_ikuai_account_monitor_system_loads",
+				Columns:    []*schema.Column{IkuaiMonitorSystemLoadColumns[14]},
+				RefColumns: []*schema.Column{IkuaiAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "monitorsystemload_created_at",
+				Name:    "ikuaimonitorsystemload_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemLoadColumns[1]},
+				Columns: []*schema.Column{IkuaiMonitorSystemLoadColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorsystemload_date",
+				Name:    "ikuaimonitorsystemload_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemLoadColumns[3]},
+				Columns: []*schema.Column{IkuaiMonitorSystemLoadColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorsystemload_account_id_date",
+				Name:    "ikuaimonitorsystemload_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemLoadColumns[14], MonitorSystemLoadColumns[3]},
+				Columns: []*schema.Column{IkuaiMonitorSystemLoadColumns[14], IkuaiMonitorSystemLoadColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
+	}
+	// MonitorMetricRawColumns holds the columns for the "monitor_metric_raw" table.
+	MonitorMetricRawColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
+		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "IkuaiDnsDnsCacheTotal", "IkuaiHomepageWanStat", "IkuaiIpv6Stream", "IkuaiMonitorIfaceIfaceStream", "IkuaiMonitorAppFlowProto3List", "IkuaiMonitorLanip"}},
+		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown", "TodayTotal"}},
+		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
+		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
+	}
+	// MonitorMetricRawTable holds the schema information for the "monitor_metric_raw" table.
+	MonitorMetricRawTable = &schema.Table{
+		Name:       "monitor_metric_raw",
+		Comment:    "指标原始采集数据（小时/分钟级）",
+		Columns:    MonitorMetricRawColumns,
+		PrimaryKey: []*schema.Column{MonitorMetricRawColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitormetricraw_account_id_identifier_metric_type_sub_type_time",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorMetricRawColumns[2], MonitorMetricRawColumns[6], MonitorMetricRawColumns[4], MonitorMetricRawColumns[5], MonitorMetricRawColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -878,20 +878,20 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
-		AccountTable,
 		AdguardhomeAccountTable,
 		AdguardhomeClientTopTable,
 		AdguardhomeDNSQueryTable,
 		AdguardhomeDomainTopTable,
-		DNSDNSCacheTable,
-		DNSDNSCacheTotalTable,
-		HomepageWanStatTable,
-		Ipv6StreamTable,
-		MonitorAppFlowProto3ListTable,
-		MonitorIfaceIfaceStreamTable,
-		MonitorLanipTable,
+		IkuaiAccountTable,
+		IkuaiDNSDNSCacheTable,
+		IkuaiDNSDNSCacheTotalTable,
+		IkuaiHomepageWanStatTable,
+		IkuaiIpv6StreamTable,
+		IkuaiMonitorAppFlowProto3ListTable,
+		IkuaiMonitorIfaceIfaceStreamTable,
+		IkuaiMonitorLanipTable,
+		IkuaiMonitorSystemLoadTable,
 		MonitorMetricRawTable,
-		MonitorSystemLoadTable,
 		SmartDNSAccountTable,
 		SmartDNSClientTopTable,
 		SmartDNSDNSQueryTable,
@@ -900,9 +900,6 @@ var (
 )
 
 func init() {
-	AccountTable.Annotation = &entsql.Annotation{
-		Table: "account",
-	}
 	AdguardhomeAccountTable.Annotation = &entsql.Annotation{
 		Table: "adguardhome_account",
 	}
@@ -918,40 +915,43 @@ func init() {
 	AdguardhomeDomainTopTable.Annotation = &entsql.Annotation{
 		Table: "adguardhome_domain_top",
 	}
-	DNSDNSCacheTable.ForeignKeys[0].RefTable = AccountTable
-	DNSDNSCacheTable.Annotation = &entsql.Annotation{
-		Table: "dns_dns_cache",
+	IkuaiAccountTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_account",
 	}
-	DNSDNSCacheTotalTable.ForeignKeys[0].RefTable = AccountTable
-	DNSDNSCacheTotalTable.Annotation = &entsql.Annotation{
-		Table: "dns_dns_cache_total",
+	IkuaiDNSDNSCacheTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiDNSDNSCacheTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_dns_dns_cache",
 	}
-	HomepageWanStatTable.ForeignKeys[0].RefTable = AccountTable
-	HomepageWanStatTable.Annotation = &entsql.Annotation{
-		Table: "homepage_wan_stat",
+	IkuaiDNSDNSCacheTotalTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiDNSDNSCacheTotalTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_dns_dns_cache_total",
 	}
-	Ipv6StreamTable.ForeignKeys[0].RefTable = AccountTable
-	Ipv6StreamTable.Annotation = &entsql.Annotation{
-		Table: "ipv6_stream",
+	IkuaiHomepageWanStatTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiHomepageWanStatTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_homepage_wan_stat",
 	}
-	MonitorAppFlowProto3ListTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorAppFlowProto3ListTable.Annotation = &entsql.Annotation{
-		Table: "monitor_app_flow_proto3_list",
+	IkuaiIpv6StreamTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiIpv6StreamTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_ipv6_stream",
 	}
-	MonitorIfaceIfaceStreamTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorIfaceIfaceStreamTable.Annotation = &entsql.Annotation{
-		Table: "monitor_iface_iface_stream",
+	IkuaiMonitorAppFlowProto3ListTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiMonitorAppFlowProto3ListTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_monitor_app_flow_proto3_list",
 	}
-	MonitorLanipTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorLanipTable.Annotation = &entsql.Annotation{
-		Table: "monitor_lanip",
+	IkuaiMonitorIfaceIfaceStreamTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiMonitorIfaceIfaceStreamTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_monitor_iface_iface_stream",
+	}
+	IkuaiMonitorLanipTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiMonitorLanipTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_monitor_lanip",
+	}
+	IkuaiMonitorSystemLoadTable.ForeignKeys[0].RefTable = IkuaiAccountTable
+	IkuaiMonitorSystemLoadTable.Annotation = &entsql.Annotation{
+		Table: "ikuai_monitor_system_load",
 	}
 	MonitorMetricRawTable.Annotation = &entsql.Annotation{
 		Table: "monitor_metric_raw",
-	}
-	MonitorSystemLoadTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorSystemLoadTable.Annotation = &entsql.Annotation{
-		Table: "monitor_system_load",
 	}
 	SmartDNSAccountTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_account",

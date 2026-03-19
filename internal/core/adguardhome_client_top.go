@@ -108,7 +108,7 @@ func SyncAdGuardHomeClientTopItem(ctx context.Context, account *ent.AdGuardHomeA
 	} else {
 		// 更新记录
 		if currCount != first.CountAPIValue {
-			err = coreDb.AdGuardHomeClientTop.UpdateOne(first).
+			err = first.Update().
 				SetCountAPIValue(currCount).
 				Exec(ctx)
 			if err != nil {

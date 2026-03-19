@@ -4,9 +4,8 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 	"ikuai/internal/types"
 	"time"
@@ -14,14 +13,14 @@ import (
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func CalcMonitorLanipAll(ctx context.Context) error {
-	list, err := coreDb.MonitorLanip.Query().
+func CalcIkuaiMonitorLanipAll(ctx context.Context) error {
+	list, err := coreDb.IkuaiMonitorLanip.Query().
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range list {
-		err = CalcMonitorLanipItem(ctx, item)
+		err = CalcIkuaiMonitorLanipItem(ctx, item)
 		if err != nil {
 			return err
 		}
@@ -29,15 +28,15 @@ func CalcMonitorLanipAll(ctx context.Context) error {
 	return nil
 }
 
-func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
+func CalcIkuaiMonitorLanipItem(ctx context.Context, item *ent.IkuaiMonitorLanip) error {
 	now := time.Now()
 
 	identifier := fmt.Sprintf("%s-%s", item.MAC, item.IPVersion)
-	metricType := monitormetricraw.MetricTypeMonitorLanip
+	metricType := monitormetricraw.MetricTypeIkuaiMonitorLanip
 
 	// 初始化
 	if item.TotalUpLastTime.IsZero() || item.TotalDownLastTime.IsZero() || item.TodayTotalLastTime.IsZero() {
-		return coreDb.MonitorLanip.UpdateOne(item).
+		return coreDb.IkuaiMonitorLanip.UpdateOne(item).
 			SetTotalUp(item.TotalUpAPIValue).
 			SetTotalUpLastMax(item.TotalUpAPIValue).
 			SetTotalUpLastTime(now).
@@ -89,7 +88,7 @@ func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 	}
 
 	// 更新
-	return coreDb.MonitorLanip.UpdateOne(item).
+	return coreDb.IkuaiMonitorLanip.UpdateOne(item).
 		AddTotalUp(totalUpDelta).
 		SetTotalUpLastMax(totalUpNewMax).
 		SetTotalUpLastTime(now).
@@ -102,7 +101,7 @@ func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 		Exec(ctx)
 }
 
-func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.TerminalMonitoringitem, iPVersion monitorlanip.IPVersion) error {
+func SyncIkuaiMonitorLanipItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.TerminalMonitoringitem, iPVersion ikuaimonitorlanip.IPVersion) error {
 
 	currTtermname := item.Termname
 	currIPAddr := item.IPAddr
@@ -120,7 +119,7 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 	currClientModel := types.UnescapeIfNeeded(item.ClientModel)
 
 	identifier := fmt.Sprintf("%s-%s", item.Mac, iPVersion)
-	metricType := monitormetricraw.MetricTypeMonitorLanip
+	metricType := monitormetricraw.MetricTypeIkuaiMonitorLanip
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
@@ -159,15 +158,15 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 
 	// 查询记录
 	first, err := account.QueryMonitorLanips().
-		Where(monitorlanip.MACEQ(currMac)).
-		Where(monitorlanip.IPVersionEQ(currIPVersion)).
+		Where(ikuaimonitorlanip.MACEQ(currMac)).
+		Where(ikuaimonitorlanip.IPVersionEQ(currIPVersion)).
 		First(ctx)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
 		}
 		// 创建记录
-		err = global.GvaEntDb.MonitorLanip.Create().
+		err = coreDb.IkuaiMonitorLanip.Create().
 			SetAccountID(account.ID).
 			SetTermname(currTtermname).
 			SetIPAddr(currIPAddr).
@@ -189,7 +188,7 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 		}
 	} else {
 		// 更新记录
-		err = global.GvaEntDb.MonitorLanip.UpdateOne(first).
+		err = first.Update().
 			SetTermname(currTtermname).
 			SetIPAddr(currIPAddr).
 			SetLinkAddr(currLinkAddr).

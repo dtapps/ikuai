@@ -4,45 +4,25 @@ package ent
 
 import (
 	"fmt"
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/ent/smartdnsdomaintop"
 )
-
-// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *AccountQuery) OrderIf(condition bool, o account.OrderOption) *AccountQuery {
-	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o)
-	}
-	return q
-}
-
-// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *AccountQuery) OrderIfs(condition bool, o ...account.OrderOption) *AccountQuery {
-	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o...)
-	}
-	return q
-}
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
@@ -126,7 +106,7 @@ func (q *AdGuardHomeDomainTopQuery) OrderIfs(condition bool, o ...adguardhomedom
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *DnsDnsCacheQuery) OrderIf(condition bool, o dnsdnscache.OrderOption) *DnsDnsCacheQuery {
+func (q *IkuaiAccountQuery) OrderIf(condition bool, o ikuaiaccount.OrderOption) *IkuaiAccountQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -136,7 +116,7 @@ func (q *DnsDnsCacheQuery) OrderIf(condition bool, o dnsdnscache.OrderOption) *D
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *DnsDnsCacheQuery) OrderIfs(condition bool, o ...dnsdnscache.OrderOption) *DnsDnsCacheQuery {
+func (q *IkuaiAccountQuery) OrderIfs(condition bool, o ...ikuaiaccount.OrderOption) *IkuaiAccountQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -146,7 +126,7 @@ func (q *DnsDnsCacheQuery) OrderIfs(condition bool, o ...dnsdnscache.OrderOption
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *DnsDnsCacheTotalQuery) OrderIf(condition bool, o dnsdnscachetotal.OrderOption) *DnsDnsCacheTotalQuery {
+func (q *IkuaiDnsDnsCacheQuery) OrderIf(condition bool, o ikuaidnsdnscache.OrderOption) *IkuaiDnsDnsCacheQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -156,7 +136,7 @@ func (q *DnsDnsCacheTotalQuery) OrderIf(condition bool, o dnsdnscachetotal.Order
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *DnsDnsCacheTotalQuery) OrderIfs(condition bool, o ...dnsdnscachetotal.OrderOption) *DnsDnsCacheTotalQuery {
+func (q *IkuaiDnsDnsCacheQuery) OrderIfs(condition bool, o ...ikuaidnsdnscache.OrderOption) *IkuaiDnsDnsCacheQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -166,7 +146,7 @@ func (q *DnsDnsCacheTotalQuery) OrderIfs(condition bool, o ...dnsdnscachetotal.O
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *HomepageWanStatQuery) OrderIf(condition bool, o homepagewanstat.OrderOption) *HomepageWanStatQuery {
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderIf(condition bool, o ikuaidnsdnscachetotal.OrderOption) *IkuaiDnsDnsCacheTotalQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -176,7 +156,7 @@ func (q *HomepageWanStatQuery) OrderIf(condition bool, o homepagewanstat.OrderOp
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *HomepageWanStatQuery) OrderIfs(condition bool, o ...homepagewanstat.OrderOption) *HomepageWanStatQuery {
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderIfs(condition bool, o ...ikuaidnsdnscachetotal.OrderOption) *IkuaiDnsDnsCacheTotalQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -186,7 +166,7 @@ func (q *HomepageWanStatQuery) OrderIfs(condition bool, o ...homepagewanstat.Ord
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *Ipv6StreamQuery) OrderIf(condition bool, o ipv6stream.OrderOption) *Ipv6StreamQuery {
+func (q *IkuaiHomepageWanStatQuery) OrderIf(condition bool, o ikuaihomepagewanstat.OrderOption) *IkuaiHomepageWanStatQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -196,7 +176,7 @@ func (q *Ipv6StreamQuery) OrderIf(condition bool, o ipv6stream.OrderOption) *Ipv
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *Ipv6StreamQuery) OrderIfs(condition bool, o ...ipv6stream.OrderOption) *Ipv6StreamQuery {
+func (q *IkuaiHomepageWanStatQuery) OrderIfs(condition bool, o ...ikuaihomepagewanstat.OrderOption) *IkuaiHomepageWanStatQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -206,7 +186,7 @@ func (q *Ipv6StreamQuery) OrderIfs(condition bool, o ...ipv6stream.OrderOption) 
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorAppFlowProto3ListQuery) OrderIf(condition bool, o monitorappflowproto3list.OrderOption) *MonitorAppFlowProto3ListQuery {
+func (q *IkuaiIpv6StreamQuery) OrderIf(condition bool, o ikuaiipv6stream.OrderOption) *IkuaiIpv6StreamQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -216,7 +196,7 @@ func (q *MonitorAppFlowProto3ListQuery) OrderIf(condition bool, o monitorappflow
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorAppFlowProto3ListQuery) OrderIfs(condition bool, o ...monitorappflowproto3list.OrderOption) *MonitorAppFlowProto3ListQuery {
+func (q *IkuaiIpv6StreamQuery) OrderIfs(condition bool, o ...ikuaiipv6stream.OrderOption) *IkuaiIpv6StreamQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -226,7 +206,7 @@ func (q *MonitorAppFlowProto3ListQuery) OrderIfs(condition bool, o ...monitorapp
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorIfaceIfaceStreamQuery) OrderIf(condition bool, o monitorifaceifacestream.OrderOption) *MonitorIfaceIfaceStreamQuery {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderIf(condition bool, o ikuaimonitorappflowproto3list.OrderOption) *IkuaiMonitorAppFlowProto3ListQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -236,7 +216,7 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderIf(condition bool, o monitorifaceifa
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorIfaceIfaceStreamQuery) OrderIfs(condition bool, o ...monitorifaceifacestream.OrderOption) *MonitorIfaceIfaceStreamQuery {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderIfs(condition bool, o ...ikuaimonitorappflowproto3list.OrderOption) *IkuaiMonitorAppFlowProto3ListQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -246,7 +226,7 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderIfs(condition bool, o ...monitorifac
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorLanipQuery) OrderIf(condition bool, o monitorlanip.OrderOption) *MonitorLanipQuery {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderIf(condition bool, o ikuaimonitorifaceifacestream.OrderOption) *IkuaiMonitorIfaceIfaceStreamQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -256,7 +236,47 @@ func (q *MonitorLanipQuery) OrderIf(condition bool, o monitorlanip.OrderOption) 
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorLanipQuery) OrderIfs(condition bool, o ...monitorlanip.OrderOption) *MonitorLanipQuery {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderIfs(condition bool, o ...ikuaimonitorifaceifacestream.OrderOption) *IkuaiMonitorIfaceIfaceStreamQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *IkuaiMonitorLanipQuery) OrderIf(condition bool, o ikuaimonitorlanip.OrderOption) *IkuaiMonitorLanipQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *IkuaiMonitorLanipQuery) OrderIfs(condition bool, o ...ikuaimonitorlanip.OrderOption) *IkuaiMonitorLanipQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *IkuaiMonitorSystemLoadQuery) OrderIf(condition bool, o ikuaimonitorsystemload.OrderOption) *IkuaiMonitorSystemLoadQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *IkuaiMonitorSystemLoadQuery) OrderIfs(condition bool, o ...ikuaimonitorsystemload.OrderOption) *IkuaiMonitorSystemLoadQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -277,26 +297,6 @@ func (q *MonitorMetricRawQuery) OrderIf(condition bool, o monitormetricraw.Order
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
 func (q *MonitorMetricRawQuery) OrderIfs(condition bool, o ...monitormetricraw.OrderOption) *MonitorMetricRawQuery {
-	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o...)
-	}
-	return q
-}
-
-// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemLoadQuery) OrderIf(condition bool, o monitorsystemload.OrderOption) *MonitorSystemLoadQuery {
-	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o)
-	}
-	return q
-}
-
-// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemLoadQuery) OrderIfs(condition bool, o ...monitorsystemload.OrderOption) *MonitorSystemLoadQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)

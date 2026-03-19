@@ -14,8 +14,6 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
-	// Account is the client for interacting with the Account builders.
-	Account *AccountClient
 	// AdGuardHomeAccount is the client for interacting with the AdGuardHomeAccount builders.
 	AdGuardHomeAccount *AdGuardHomeAccountClient
 	// AdGuardHomeClientTop is the client for interacting with the AdGuardHomeClientTop builders.
@@ -24,24 +22,26 @@ type Tx struct {
 	AdGuardHomeDnsQuery *AdGuardHomeDnsQueryClient
 	// AdGuardHomeDomainTop is the client for interacting with the AdGuardHomeDomainTop builders.
 	AdGuardHomeDomainTop *AdGuardHomeDomainTopClient
-	// DnsDnsCache is the client for interacting with the DnsDnsCache builders.
-	DnsDnsCache *DnsDnsCacheClient
-	// DnsDnsCacheTotal is the client for interacting with the DnsDnsCacheTotal builders.
-	DnsDnsCacheTotal *DnsDnsCacheTotalClient
-	// HomepageWanStat is the client for interacting with the HomepageWanStat builders.
-	HomepageWanStat *HomepageWanStatClient
-	// Ipv6Stream is the client for interacting with the Ipv6Stream builders.
-	Ipv6Stream *Ipv6StreamClient
-	// MonitorAppFlowProto3List is the client for interacting with the MonitorAppFlowProto3List builders.
-	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
-	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
-	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
-	// MonitorLanip is the client for interacting with the MonitorLanip builders.
-	MonitorLanip *MonitorLanipClient
+	// IkuaiAccount is the client for interacting with the IkuaiAccount builders.
+	IkuaiAccount *IkuaiAccountClient
+	// IkuaiDnsDnsCache is the client for interacting with the IkuaiDnsDnsCache builders.
+	IkuaiDnsDnsCache *IkuaiDnsDnsCacheClient
+	// IkuaiDnsDnsCacheTotal is the client for interacting with the IkuaiDnsDnsCacheTotal builders.
+	IkuaiDnsDnsCacheTotal *IkuaiDnsDnsCacheTotalClient
+	// IkuaiHomepageWanStat is the client for interacting with the IkuaiHomepageWanStat builders.
+	IkuaiHomepageWanStat *IkuaiHomepageWanStatClient
+	// IkuaiIpv6Stream is the client for interacting with the IkuaiIpv6Stream builders.
+	IkuaiIpv6Stream *IkuaiIpv6StreamClient
+	// IkuaiMonitorAppFlowProto3List is the client for interacting with the IkuaiMonitorAppFlowProto3List builders.
+	IkuaiMonitorAppFlowProto3List *IkuaiMonitorAppFlowProto3ListClient
+	// IkuaiMonitorIfaceIfaceStream is the client for interacting with the IkuaiMonitorIfaceIfaceStream builders.
+	IkuaiMonitorIfaceIfaceStream *IkuaiMonitorIfaceIfaceStreamClient
+	// IkuaiMonitorLanip is the client for interacting with the IkuaiMonitorLanip builders.
+	IkuaiMonitorLanip *IkuaiMonitorLanipClient
+	// IkuaiMonitorSystemLoad is the client for interacting with the IkuaiMonitorSystemLoad builders.
+	IkuaiMonitorSystemLoad *IkuaiMonitorSystemLoadClient
 	// MonitorMetricRaw is the client for interacting with the MonitorMetricRaw builders.
 	MonitorMetricRaw *MonitorMetricRawClient
-	// MonitorSystemLoad is the client for interacting with the MonitorSystemLoad builders.
-	MonitorSystemLoad *MonitorSystemLoadClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
@@ -181,20 +181,20 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
-	tx.Account = NewAccountClient(tx.config)
 	tx.AdGuardHomeAccount = NewAdGuardHomeAccountClient(tx.config)
 	tx.AdGuardHomeClientTop = NewAdGuardHomeClientTopClient(tx.config)
 	tx.AdGuardHomeDnsQuery = NewAdGuardHomeDnsQueryClient(tx.config)
 	tx.AdGuardHomeDomainTop = NewAdGuardHomeDomainTopClient(tx.config)
-	tx.DnsDnsCache = NewDnsDnsCacheClient(tx.config)
-	tx.DnsDnsCacheTotal = NewDnsDnsCacheTotalClient(tx.config)
-	tx.HomepageWanStat = NewHomepageWanStatClient(tx.config)
-	tx.Ipv6Stream = NewIpv6StreamClient(tx.config)
-	tx.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(tx.config)
-	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
-	tx.MonitorLanip = NewMonitorLanipClient(tx.config)
+	tx.IkuaiAccount = NewIkuaiAccountClient(tx.config)
+	tx.IkuaiDnsDnsCache = NewIkuaiDnsDnsCacheClient(tx.config)
+	tx.IkuaiDnsDnsCacheTotal = NewIkuaiDnsDnsCacheTotalClient(tx.config)
+	tx.IkuaiHomepageWanStat = NewIkuaiHomepageWanStatClient(tx.config)
+	tx.IkuaiIpv6Stream = NewIkuaiIpv6StreamClient(tx.config)
+	tx.IkuaiMonitorAppFlowProto3List = NewIkuaiMonitorAppFlowProto3ListClient(tx.config)
+	tx.IkuaiMonitorIfaceIfaceStream = NewIkuaiMonitorIfaceIfaceStreamClient(tx.config)
+	tx.IkuaiMonitorLanip = NewIkuaiMonitorLanipClient(tx.config)
+	tx.IkuaiMonitorSystemLoad = NewIkuaiMonitorSystemLoadClient(tx.config)
 	tx.MonitorMetricRaw = NewMonitorMetricRawClient(tx.config)
-	tx.MonitorSystemLoad = NewMonitorSystemLoadClient(tx.config)
 	tx.SmartDnsAccount = NewSmartDnsAccountClient(tx.config)
 	tx.SmartDnsClientTop = NewSmartDnsClientTopClient(tx.config)
 	tx.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(tx.config)
@@ -208,7 +208,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: Account.QueryXXX(), the query will be executed
+// applies a query, for example: AdGuardHomeAccount.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

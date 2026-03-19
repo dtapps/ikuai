@@ -3,14 +3,13 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorsystemload"
-	"ikuai/internal/global"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/helper/ikuai"
 
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func SyncMonitorSystemRateStatItem(ctx context.Context, account *ent.Account, item ikuai.GetLoadMonitoringRateStatItem) error {
+func SyncIkuaiMonitorSystemRateStatItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.GetLoadMonitoringRateStatItem) error {
 
 	// 日期
 	date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
@@ -21,14 +20,14 @@ func SyncMonitorSystemRateStatItem(ctx context.Context, account *ent.Account, it
 
 	// 查询记录
 	first, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(date)).
+		Where(ikuaimonitorsystemload.DateEQ(date)).
 		Select(
-			monitorsystemload.FieldID,
-			monitorsystemload.FieldMaxUpload,
-			monitorsystemload.FieldMaxDownload,
-			monitorsystemload.FieldRxPackages,
-			monitorsystemload.FieldTxPackages,
-			monitorsystemload.FieldTotalPackages,
+			ikuaimonitorsystemload.FieldID,
+			ikuaimonitorsystemload.FieldMaxUpload,
+			ikuaimonitorsystemload.FieldMaxDownload,
+			ikuaimonitorsystemload.FieldRxPackages,
+			ikuaimonitorsystemload.FieldTxPackages,
+			ikuaimonitorsystemload.FieldTotalPackages,
 		).
 		First(ctx)
 	if err != nil {
@@ -36,7 +35,7 @@ func SyncMonitorSystemRateStatItem(ctx context.Context, account *ent.Account, it
 			return err
 		}
 		// 创建记录
-		err = global.GvaEntDb.MonitorSystemLoad.Create().
+		err = coreDb.IkuaiMonitorSystemLoad.Create().
 			SetAccountID(account.ID).
 			SetDate(date).
 			SetMaxUpload(currMaxUpload).
@@ -51,7 +50,7 @@ func SyncMonitorSystemRateStatItem(ctx context.Context, account *ent.Account, it
 	} else {
 		// 更新记录
 		if currMaxUpload != first.MaxUpload || currMaxDownload != first.MaxDownload || currRxPackages != first.RxPackages || currTxPackages != first.TxPackages {
-			err = global.GvaEntDb.MonitorSystemLoad.UpdateOne(first).
+			err = first.Update().
 				SetMaxUpload(currMaxUpload).
 				SetMaxDownload(currMaxDownload).
 				SetRxPackages(currRxPackages).
@@ -67,7 +66,7 @@ func SyncMonitorSystemRateStatItem(ctx context.Context, account *ent.Account, it
 	return nil
 }
 
-func IncreasedMonitorSystemRateStatItem(ctx context.Context, account *ent.Account, item ikuai.GetLoadMonitoringRateStatItem) error {
+func IncreasedIkuaiMonitorSystemRateStatItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.GetLoadMonitoringRateStatItem) error {
 
 	// 日期
 	date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
@@ -77,9 +76,9 @@ func IncreasedMonitorSystemRateStatItem(ctx context.Context, account *ent.Accoun
 	prevDay := date.AddDate(0, 0, -1)
 	var prevTotalPackages int64 = 0
 	prev, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(prevDay)).
+		Where(ikuaimonitorsystemload.DateEQ(prevDay)).
 		Select(
-			monitorsystemload.FieldTotalPackages,
+			ikuaimonitorsystemload.FieldTotalPackages,
 		).
 		First(ctx)
 	if err == nil {
@@ -89,16 +88,16 @@ func IncreasedMonitorSystemRateStatItem(ctx context.Context, account *ent.Accoun
 
 	// 查询记录
 	first, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(date)).
+		Where(ikuaimonitorsystemload.DateEQ(date)).
 		Select(
-			monitorsystemload.FieldID,
-			monitorsystemload.FieldTotalPackagesDailyDelta,
+			ikuaimonitorsystemload.FieldID,
+			ikuaimonitorsystemload.FieldTotalPackagesDailyDelta,
 		).
 		First(ctx)
 	if err == nil {
 		// 更新记录
 		if dailyDeltaTotalPackages != first.TotalPackagesDailyDelta {
-			err = global.GvaEntDb.MonitorSystemLoad.UpdateOne(first).
+			err = first.Update().
 				SetTotalPackagesDailyDelta(dailyDeltaTotalPackages).
 				Exec(ctx)
 			if err != nil {

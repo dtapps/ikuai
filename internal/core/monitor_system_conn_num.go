@@ -3,14 +3,14 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorsystemload"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/helper/ikuai"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, item ikuai.LoadMonitoringItemConnNum) error {
+func SyncIkuaiMonitorSystemConnNumItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.LoadMonitoringItemConnNum) error {
 
 	// 日期
 	date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
@@ -18,10 +18,10 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 
 	// 查询记录
 	first, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(date)).
+		Where(ikuaimonitorsystemload.DateEQ(date)).
 		Select(
-			monitorsystemload.FieldID,
-			monitorsystemload.FieldConnNum,
+			ikuaimonitorsystemload.FieldID,
+			ikuaimonitorsystemload.FieldConnNum,
 		).
 		First(ctx)
 	if err != nil {
@@ -29,7 +29,7 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 			return err
 		}
 		// 创建记录
-		err = coreDb.MonitorSystemLoad.Create().
+		err = coreDb.IkuaiMonitorSystemLoad.Create().
 			SetAccountID(account.ID).
 			SetDate(date).
 			SetConnNum(currConnNum).
@@ -40,7 +40,7 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 	} else {
 		// 更新记录
 		if currConnNum != first.ConnNum {
-			err = coreDb.MonitorSystemLoad.UpdateOne(first).
+			err = first.Update().
 				SetConnNum(currConnNum).
 				Exec(ctx)
 			if err != nil {
@@ -52,7 +52,7 @@ func SyncMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, ite
 	return nil
 }
 
-func IncreasedMonitorSystemConnNumItem(ctx context.Context, account *ent.Account, item ikuai.LoadMonitoringItemConnNum) error {
+func IncreasedIkuaiMonitorSystemConnNumItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.LoadMonitoringItemConnNum) error {
 
 	// 日期
 	date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
@@ -62,9 +62,9 @@ func IncreasedMonitorSystemConnNumItem(ctx context.Context, account *ent.Account
 	prevDay := date.AddDate(0, 0, -1)
 	var prevConnNum int64 = 0
 	prev, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(prevDay)).
+		Where(ikuaimonitorsystemload.DateEQ(prevDay)).
 		Select(
-			monitorsystemload.FieldConnNum,
+			ikuaimonitorsystemload.FieldConnNum,
 		).
 		First(ctx)
 	if err == nil {
@@ -74,16 +74,16 @@ func IncreasedMonitorSystemConnNumItem(ctx context.Context, account *ent.Account
 
 	// 查询记录
 	first, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(date)).
+		Where(ikuaimonitorsystemload.DateEQ(date)).
 		Select(
-			monitorsystemload.FieldID,
-			monitorsystemload.FieldConnNum,
+			ikuaimonitorsystemload.FieldID,
+			ikuaimonitorsystemload.FieldConnNum,
 		).
 		First(ctx)
 	if err == nil {
 		// 更新记录
 		if dailyDeltaConnNum != first.ConnNumDailyDelta {
-			err = coreDb.MonitorSystemLoad.UpdateOne(first).
+			err = first.Update().
 				SetConnNumDailyDelta(dailyDeltaConnNum).
 				Exec(ctx)
 			if err != nil {

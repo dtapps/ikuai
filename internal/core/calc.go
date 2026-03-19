@@ -11,12 +11,12 @@ import (
 func CalcJob(ctx context.Context) {
 	CalcAdGuardHomeClientTopAll(ctx)
 	CalcAdGuardHomeDomainTopAll(ctx)
-	CalcDnsDnsCacheTotalAll(ctx)
-	CalcHomepageWanStatAll(ctx)
-	CalcIpv6StreamAll(ctx)
-	CalcMonitorLanipAll(ctx)
-	CalcMonitorIfaceIfaceStreamAll(ctx)
-	CalcMonitorAppFlowProto3ListAll(ctx)
+	CalcIkuaiDnsDnsCacheTotalAll(ctx)
+	CalcIkuaiHomepageWanStatAll(ctx)
+	CalcIkuaiIpv6StreamAll(ctx)
+	CalcIkuaiMonitorLanipAll(ctx)
+	CalcIkuaiMonitorIfaceIfaceStreamAll(ctx)
+	CalcIkuaiMonitorAppFlowProto3ListAll(ctx)
 	CalcSmartDnsClientTopAll(ctx)
 	CalcSmartDnsDomainTopAll(ctx)
 }

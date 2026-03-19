@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitorsystemload"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -30,18 +30,18 @@ func MonitorLoad(c *gin.Context) {
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
 		}, // 分页
-		UpdateTime:           time.Time{},                    // 更新时间
-		Accounts:             []*ent.Account{},               // 账号列表
-		CurrentAccountID:     requestParams.CurrentAccountID, // 当前选中的账号ID
-		TodaySystemLoadStats: &ent.MonitorSystemLoad{},       // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天
-		DailySystemLoadStats: []*ent.MonitorSystemLoad{},     // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日
+		UpdateTime:           time.Time{},                     // 更新时间
+		Accounts:             []*ent.IkuaiAccount{},           // 账号列表
+		CurrentAccountID:     requestParams.CurrentAccountID,  // 当前选中的账号ID
+		TodaySystemLoadStats: &ent.IkuaiMonitorSystemLoad{},   // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天
+		DailySystemLoadStats: []*ent.IkuaiMonitorSystemLoad{}, // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日
 	}
 
 	day := gotime.Current().StartOfDay().Time
 
 	// 查询账号列表
-	allAccount, err := handlerDb.Account.Query().
-		Order(ent.Asc(account.FieldID)).
+	allAccount, err := handlerDb.IkuaiAccount.Query().
+		Order(ent.Asc(ikuaiaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -54,9 +54,9 @@ func MonitorLoad(c *gin.Context) {
 
 	// 监控中心 负载监控
 	if !needAggregate {
-		allLoadStats, err := handlerDb.MonitorSystemLoad.Query().
-			WhereIf(requestParams.CurrentAccountID > 0, monitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
-			Order(ent.Desc(monitorsystemload.FieldDate)).
+		allLoadStats, err := handlerDb.IkuaiMonitorSystemLoad.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
+			Order(ent.Desc(ikuaimonitorsystemload.FieldDate)).
 			Paginate(c, requestParams.Page, requestParams.PageSize)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
@@ -68,19 +68,19 @@ func MonitorLoad(c *gin.Context) {
 		pageData.Total = allLoadStats.Total
 
 		// 查询今天
-		todayLoadStats, err := handlerDb.MonitorSystemLoad.Query().
-			WhereIf(requestParams.CurrentAccountID > 0, monitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
-			Where(monitorsystemload.Date(day)).
+		todayLoadStats, err := handlerDb.IkuaiMonitorSystemLoad.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
+			Where(ikuaimonitorsystemload.Date(day)).
 			First(c)
 		if err == nil {
 			pageData.TodaySystemLoadStats = todayLoadStats
 		}
 	} else {
 		// 获取总数
-		dates, err := handlerDb.MonitorSystemLoad.Query().
+		dates, err := handlerDb.IkuaiMonitorSystemLoad.Query().
 			Unique(false).
-			Select(monitorsystemload.FieldDate).
-			GroupBy(monitorsystemload.FieldDate).
+			Select(ikuaimonitorsystemload.FieldDate).
+			GroupBy(ikuaimonitorsystemload.FieldDate).
 			Strings(c)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
@@ -88,31 +88,29 @@ func MonitorLoad(c *gin.Context) {
 		}
 
 		// 查询当前页数据
-		var allMonitorSystemLoad []*ent.MonitorSystemLoad
-		err = handlerDb.MonitorSystemLoad.Query().
-			Order(ent.Desc(monitorsystemload.FieldDate)).
+		var allMonitorSystemLoad []*ent.IkuaiMonitorSystemLoad
+		err = handlerDb.IkuaiMonitorSystemLoad.Query().
+			Order(ent.Desc(ikuaimonitorsystemload.FieldDate)).
 			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
-					// sql.As(sql.Min(monitorsystemload.FieldCreatedAt), monitorsystemload.FieldCreatedAt),
-					// sql.As(sql.Max(monitorsystemload.FieldUpdatedAt), monitorsystemload.FieldUpdatedAt),
-					monitorsystemload.FieldID,
-					monitorsystemload.FieldCreatedAt,
-					monitorsystemload.FieldUpdatedAt,
-					monitorsystemload.FieldDate,
-					sql.As(sql.Sum(monitorsystemload.FieldRxPackages), monitorsystemload.FieldRxPackages),
-					sql.As(sql.Sum(monitorsystemload.FieldTxPackages), monitorsystemload.FieldTxPackages),
-					sql.As(sql.Sum(monitorsystemload.FieldTotalPackages), monitorsystemload.FieldTotalPackages),
-					sql.As(sql.Sum(monitorsystemload.FieldTotalPackagesDailyDelta), monitorsystemload.FieldTotalPackagesDailyDelta),
-					sql.As(sql.Sum(monitorsystemload.FieldMaxUpload), monitorsystemload.FieldMaxUpload),
-					sql.As(sql.Sum(monitorsystemload.FieldMaxDownload), monitorsystemload.FieldMaxDownload),
-					sql.As(sql.Sum(monitorsystemload.FieldConnNum), monitorsystemload.FieldConnNum),
-					sql.As(sql.Sum(monitorsystemload.FieldConnNumDailyDelta), monitorsystemload.FieldConnNumDailyDelta),
-					sql.As(sql.Sum(monitorsystemload.FieldOnTerminal), monitorsystemload.FieldOnTerminal),
-					sql.As(sql.Sum(monitorsystemload.FieldOnTerminalDailyDelta), monitorsystemload.FieldOnTerminalDailyDelta),
+					ikuaimonitorsystemload.FieldID,
+					ikuaimonitorsystemload.FieldCreatedAt,
+					ikuaimonitorsystemload.FieldUpdatedAt,
+					ikuaimonitorsystemload.FieldDate,
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldRxPackages), ikuaimonitorsystemload.FieldRxPackages),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldTxPackages), ikuaimonitorsystemload.FieldTxPackages),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldTotalPackages), ikuaimonitorsystemload.FieldTotalPackages),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldTotalPackagesDailyDelta), ikuaimonitorsystemload.FieldTotalPackagesDailyDelta),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldMaxUpload), ikuaimonitorsystemload.FieldMaxUpload),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldMaxDownload), ikuaimonitorsystemload.FieldMaxDownload),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldConnNum), ikuaimonitorsystemload.FieldConnNum),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldConnNumDailyDelta), ikuaimonitorsystemload.FieldConnNumDailyDelta),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldOnTerminal), ikuaimonitorsystemload.FieldOnTerminal),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldOnTerminalDailyDelta), ikuaimonitorsystemload.FieldOnTerminalDailyDelta),
 				).
-					GroupBy(monitorsystemload.FieldDate)
+					GroupBy(ikuaimonitorsystemload.FieldDate)
 			}).
 			Select().
 			Scan(c, &allMonitorSystemLoad)
@@ -126,22 +124,22 @@ func MonitorLoad(c *gin.Context) {
 		pageData.Total = int64(len(dates))
 
 		// 查询今天
-		var todayMonitorSystemLoad []*ent.MonitorSystemLoad
-		err = handlerDb.MonitorSystemLoad.Query().
-			Where(monitorsystemload.Date(day)).
+		var todayMonitorSystemLoad []*ent.IkuaiMonitorSystemLoad
+		err = handlerDb.IkuaiMonitorSystemLoad.Query().
+			Where(ikuaimonitorsystemload.Date(day)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
-					monitorsystemload.FieldDate,
-					sql.As(sql.Sum(monitorsystemload.FieldRxPackages), monitorsystemload.FieldRxPackages),
-					sql.As(sql.Sum(monitorsystemload.FieldTxPackages), monitorsystemload.FieldTxPackages),
-					sql.As(sql.Sum(monitorsystemload.FieldTotalPackages), monitorsystemload.FieldTotalPackages),
-					sql.As(sql.Sum(monitorsystemload.FieldTotalPackagesDailyDelta), monitorsystemload.FieldTotalPackagesDailyDelta),
-					sql.As(sql.Sum(monitorsystemload.FieldMaxUpload), monitorsystemload.FieldMaxUpload),
-					sql.As(sql.Sum(monitorsystemload.FieldMaxDownload), monitorsystemload.FieldMaxDownload),
-					sql.As(sql.Sum(monitorsystemload.FieldConnNum), monitorsystemload.FieldConnNum),
-					sql.As(sql.Sum(monitorsystemload.FieldConnNumDailyDelta), monitorsystemload.FieldConnNumDailyDelta),
-					sql.As(sql.Sum(monitorsystemload.FieldOnTerminal), monitorsystemload.FieldOnTerminal),
-					sql.As(sql.Sum(monitorsystemload.FieldOnTerminalDailyDelta), monitorsystemload.FieldOnTerminalDailyDelta),
+					ikuaimonitorsystemload.FieldDate,
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldRxPackages), ikuaimonitorsystemload.FieldRxPackages),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldTxPackages), ikuaimonitorsystemload.FieldTxPackages),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldTotalPackages), ikuaimonitorsystemload.FieldTotalPackages),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldTotalPackagesDailyDelta), ikuaimonitorsystemload.FieldTotalPackagesDailyDelta),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldMaxUpload), ikuaimonitorsystemload.FieldMaxUpload),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldMaxDownload), ikuaimonitorsystemload.FieldMaxDownload),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldConnNum), ikuaimonitorsystemload.FieldConnNum),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldConnNumDailyDelta), ikuaimonitorsystemload.FieldConnNumDailyDelta),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldOnTerminal), ikuaimonitorsystemload.FieldOnTerminal),
+					sql.As(sql.Sum(ikuaimonitorsystemload.FieldOnTerminalDailyDelta), ikuaimonitorsystemload.FieldOnTerminalDailyDelta),
 				)
 			}).
 			Scan(c, &todayMonitorSystemLoad)
@@ -151,10 +149,10 @@ func MonitorLoad(c *gin.Context) {
 	}
 
 	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.MonitorSystemLoad.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorsystemload.FieldUpdatedAt)).
-		Select(monitorsystemload.FieldUpdatedAt).
+	firstLastDate, err := handlerDb.IkuaiMonitorSystemLoad.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
+		Order(ent.Desc(ikuaimonitorsystemload.FieldUpdatedAt)).
+		Select(ikuaimonitorsystemload.FieldUpdatedAt).
 		First(c)
 	if err == nil {
 		pageData.UpdateTime = firstLastDate.UpdatedAt

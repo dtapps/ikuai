@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -87,8 +87,6 @@ func MonitorSmartDNS(c *gin.Context) {
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
-					// sql.As(sql.Min(smartdnsdnsquery.FieldCreatedAt), smartdnsdnsquery.FieldCreatedAt),
-					// sql.As(sql.Max(smartdnsdnsquery.FieldUpdatedAt), smartdnsdnsquery.FieldUpdatedAt),
 					smartdnsdnsquery.FieldID,
 					smartdnsdnsquery.FieldCreatedAt,
 					smartdnsdnsquery.FieldUpdatedAt,
@@ -175,7 +173,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		DomainTops:       []*ent.SmartDnsDomainTop{},     // SmartDNS 域名Top
 		MaxCount:         0,                              // 最大查询次数
 		MaxCountAPIValue: 0,                              // 最大查询次数（API返回值）
-		Devices:          []*ent.MonitorLanip{},          // 监控中心 终端监控
+		Devices:          []*ent.IkuaiMonitorLanip{},     // 监控中心 终端监控
 	}
 
 	// 查询账号列表
@@ -304,8 +302,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 				Limit(int(requestParams.PageSize)).
 				Modify(func(s *sql.Selector) {
 					s.Select(
-						// sql.As(sql.Min(smartdnsclienttop.FieldCreatedAt), smartdnsclienttop.FieldCreatedAt),
-						// sql.As(sql.Max(smartdnsclienttop.FieldUpdatedAt), smartdnsclienttop.FieldUpdatedAt),
 						smartdnsclienttop.FieldID,
 						smartdnsclienttop.FieldCreatedAt,
 						smartdnsclienttop.FieldUpdatedAt,
@@ -380,8 +376,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 				Limit(int(requestParams.PageSize)).
 				Modify(func(s *sql.Selector) {
 					s.Select(
-						// sql.As(sql.Min(smartdnsdomaintop.FieldCreatedAt), smartdnsdomaintop.FieldCreatedAt),
-						// sql.As(sql.Max(smartdnsdomaintop.FieldUpdatedAt), smartdnsdomaintop.FieldUpdatedAt),
 						smartdnsdomaintop.FieldID,
 						smartdnsdomaintop.FieldCreatedAt,
 						smartdnsdomaintop.FieldUpdatedAt,
@@ -445,10 +439,10 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 				deviceIps = append(deviceIps, item.ClientIP)
 			}
 		}
-		allDevice, err := handlerDb.MonitorLanip.Query().
-			Where(monitorlanip.Or(
-				monitorlanip.IPAddrIn(deviceIps...),
-				monitorlanip.LinkAddrIn(deviceIps...),
+		allDevice, err := handlerDb.IkuaiMonitorLanip.Query().
+			Where(ikuaimonitorlanip.Or(
+				ikuaimonitorlanip.IPAddrIn(deviceIps...),
+				ikuaimonitorlanip.LinkAddrIn(deviceIps...),
 			)).
 			All(c)
 		if err == nil {

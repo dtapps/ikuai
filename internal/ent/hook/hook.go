@@ -8,18 +8,6 @@ import (
 	"ikuai/internal/ent"
 )
 
-// The AccountFunc type is an adapter to allow the use of ordinary
-// function as Account mutator.
-type AccountFunc func(context.Context, *ent.AccountMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AccountMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AccountMutation", m)
-}
-
 // The AdGuardHomeAccountFunc type is an adapter to allow the use of ordinary
 // function as AdGuardHomeAccount mutator.
 type AdGuardHomeAccountFunc func(context.Context, *ent.AdGuardHomeAccountMutation) (ent.Value, error)
@@ -68,88 +56,112 @@ func (f AdGuardHomeDomainTopFunc) Mutate(ctx context.Context, m ent.Mutation) (e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeDomainTopMutation", m)
 }
 
-// The DnsDnsCacheFunc type is an adapter to allow the use of ordinary
-// function as DnsDnsCache mutator.
-type DnsDnsCacheFunc func(context.Context, *ent.DnsDnsCacheMutation) (ent.Value, error)
+// The IkuaiAccountFunc type is an adapter to allow the use of ordinary
+// function as IkuaiAccount mutator.
+type IkuaiAccountFunc func(context.Context, *ent.IkuaiAccountMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f DnsDnsCacheFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.DnsDnsCacheMutation); ok {
+func (f IkuaiAccountFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiAccountMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DnsDnsCacheMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiAccountMutation", m)
 }
 
-// The DnsDnsCacheTotalFunc type is an adapter to allow the use of ordinary
-// function as DnsDnsCacheTotal mutator.
-type DnsDnsCacheTotalFunc func(context.Context, *ent.DnsDnsCacheTotalMutation) (ent.Value, error)
+// The IkuaiDnsDnsCacheFunc type is an adapter to allow the use of ordinary
+// function as IkuaiDnsDnsCache mutator.
+type IkuaiDnsDnsCacheFunc func(context.Context, *ent.IkuaiDnsDnsCacheMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f DnsDnsCacheTotalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.DnsDnsCacheTotalMutation); ok {
+func (f IkuaiDnsDnsCacheFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiDnsDnsCacheMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DnsDnsCacheTotalMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiDnsDnsCacheMutation", m)
 }
 
-// The HomepageWanStatFunc type is an adapter to allow the use of ordinary
-// function as HomepageWanStat mutator.
-type HomepageWanStatFunc func(context.Context, *ent.HomepageWanStatMutation) (ent.Value, error)
+// The IkuaiDnsDnsCacheTotalFunc type is an adapter to allow the use of ordinary
+// function as IkuaiDnsDnsCacheTotal mutator.
+type IkuaiDnsDnsCacheTotalFunc func(context.Context, *ent.IkuaiDnsDnsCacheTotalMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f HomepageWanStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.HomepageWanStatMutation); ok {
+func (f IkuaiDnsDnsCacheTotalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiDnsDnsCacheTotalMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.HomepageWanStatMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiDnsDnsCacheTotalMutation", m)
 }
 
-// The Ipv6StreamFunc type is an adapter to allow the use of ordinary
-// function as Ipv6Stream mutator.
-type Ipv6StreamFunc func(context.Context, *ent.Ipv6StreamMutation) (ent.Value, error)
+// The IkuaiHomepageWanStatFunc type is an adapter to allow the use of ordinary
+// function as IkuaiHomepageWanStat mutator.
+type IkuaiHomepageWanStatFunc func(context.Context, *ent.IkuaiHomepageWanStatMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f Ipv6StreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.Ipv6StreamMutation); ok {
+func (f IkuaiHomepageWanStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiHomepageWanStatMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.Ipv6StreamMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiHomepageWanStatMutation", m)
 }
 
-// The MonitorAppFlowProto3ListFunc type is an adapter to allow the use of ordinary
-// function as MonitorAppFlowProto3List mutator.
-type MonitorAppFlowProto3ListFunc func(context.Context, *ent.MonitorAppFlowProto3ListMutation) (ent.Value, error)
+// The IkuaiIpv6StreamFunc type is an adapter to allow the use of ordinary
+// function as IkuaiIpv6Stream mutator.
+type IkuaiIpv6StreamFunc func(context.Context, *ent.IkuaiIpv6StreamMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f MonitorAppFlowProto3ListFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorAppFlowProto3ListMutation); ok {
+func (f IkuaiIpv6StreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiIpv6StreamMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorAppFlowProto3ListMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiIpv6StreamMutation", m)
 }
 
-// The MonitorIfaceIfaceStreamFunc type is an adapter to allow the use of ordinary
-// function as MonitorIfaceIfaceStream mutator.
-type MonitorIfaceIfaceStreamFunc func(context.Context, *ent.MonitorIfaceIfaceStreamMutation) (ent.Value, error)
+// The IkuaiMonitorAppFlowProto3ListFunc type is an adapter to allow the use of ordinary
+// function as IkuaiMonitorAppFlowProto3List mutator.
+type IkuaiMonitorAppFlowProto3ListFunc func(context.Context, *ent.IkuaiMonitorAppFlowProto3ListMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f MonitorIfaceIfaceStreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorIfaceIfaceStreamMutation); ok {
+func (f IkuaiMonitorAppFlowProto3ListFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiMonitorAppFlowProto3ListMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorIfaceIfaceStreamMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiMonitorAppFlowProto3ListMutation", m)
 }
 
-// The MonitorLanipFunc type is an adapter to allow the use of ordinary
-// function as MonitorLanip mutator.
-type MonitorLanipFunc func(context.Context, *ent.MonitorLanipMutation) (ent.Value, error)
+// The IkuaiMonitorIfaceIfaceStreamFunc type is an adapter to allow the use of ordinary
+// function as IkuaiMonitorIfaceIfaceStream mutator.
+type IkuaiMonitorIfaceIfaceStreamFunc func(context.Context, *ent.IkuaiMonitorIfaceIfaceStreamMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f MonitorLanipFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorLanipMutation); ok {
+func (f IkuaiMonitorIfaceIfaceStreamFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiMonitorIfaceIfaceStreamMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorLanipMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiMonitorIfaceIfaceStreamMutation", m)
+}
+
+// The IkuaiMonitorLanipFunc type is an adapter to allow the use of ordinary
+// function as IkuaiMonitorLanip mutator.
+type IkuaiMonitorLanipFunc func(context.Context, *ent.IkuaiMonitorLanipMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f IkuaiMonitorLanipFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiMonitorLanipMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiMonitorLanipMutation", m)
+}
+
+// The IkuaiMonitorSystemLoadFunc type is an adapter to allow the use of ordinary
+// function as IkuaiMonitorSystemLoad mutator.
+type IkuaiMonitorSystemLoadFunc func(context.Context, *ent.IkuaiMonitorSystemLoadMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f IkuaiMonitorSystemLoadFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.IkuaiMonitorSystemLoadMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.IkuaiMonitorSystemLoadMutation", m)
 }
 
 // The MonitorMetricRawFunc type is an adapter to allow the use of ordinary
@@ -162,18 +174,6 @@ func (f MonitorMetricRawFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorMetricRawMutation", m)
-}
-
-// The MonitorSystemLoadFunc type is an adapter to allow the use of ordinary
-// function as MonitorSystemLoad mutator.
-type MonitorSystemLoadFunc func(context.Context, *ent.MonitorSystemLoadMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f MonitorSystemLoadFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorSystemLoadMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemLoadMutation", m)
 }
 
 // The SmartDnsAccountFunc type is an adapter to allow the use of ordinary

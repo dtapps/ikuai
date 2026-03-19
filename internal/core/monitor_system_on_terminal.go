@@ -3,14 +3,14 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorsystemload"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/helper/ikuai"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, item ikuai.LoadMonitoringItemOnTerminal) error {
+func SyncIkuaiMonitorSystemOnTerminalItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.LoadMonitoringItemOnTerminal) error {
 
 	// 日期
 	date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
@@ -18,10 +18,10 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 
 	// 查询记录
 	first, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(date)).
+		Where(ikuaimonitorsystemload.DateEQ(date)).
 		Select(
-			monitorsystemload.FieldID,
-			monitorsystemload.FieldOnTerminal,
+			ikuaimonitorsystemload.FieldID,
+			ikuaimonitorsystemload.FieldOnTerminal,
 		).
 		First(ctx)
 	if err != nil {
@@ -29,7 +29,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 			return err
 		}
 		// 创建记录
-		err = coreDb.MonitorSystemLoad.Create().
+		err = coreDb.IkuaiMonitorSystemLoad.Create().
 			SetAccountID(account.ID).
 			SetDate(date).
 			SetOnTerminal(currOnTerminal).
@@ -40,7 +40,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 	} else {
 		// 更新记录
 		if currOnTerminal != first.OnTerminal {
-			err = coreDb.MonitorSystemLoad.UpdateOne(first).
+			err = first.Update().
 				SetOnTerminal(currOnTerminal).
 				Exec(ctx)
 			if err != nil {
@@ -52,7 +52,7 @@ func SyncMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, 
 	return nil
 }
 
-func IncreasedMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Account, item ikuai.LoadMonitoringItemOnTerminal) error {
+func IncreasedIkuaiMonitorSystemOnTerminalItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.LoadMonitoringItemOnTerminal) error {
 
 	// 日期
 	date := gotime.SetCurrentUnix(item.Timestamp).StartOfDay().Time
@@ -62,9 +62,9 @@ func IncreasedMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Acco
 	prevDay := date.AddDate(0, 0, -1)
 	var prevOnTerminal int64 = 0
 	prev, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(prevDay)).
+		Where(ikuaimonitorsystemload.DateEQ(prevDay)).
 		Select(
-			monitorsystemload.FieldOnTerminal,
+			ikuaimonitorsystemload.FieldOnTerminal,
 		).
 		First(ctx)
 	if err == nil {
@@ -74,16 +74,16 @@ func IncreasedMonitorSystemOnTerminalItem(ctx context.Context, account *ent.Acco
 
 	// 查询记录
 	first, err := account.QueryMonitorSystemLoads().
-		Where(monitorsystemload.DateEQ(date)).
+		Where(ikuaimonitorsystemload.DateEQ(date)).
 		Select(
-			monitorsystemload.FieldID,
-			monitorsystemload.FieldOnTerminal,
+			ikuaimonitorsystemload.FieldID,
+			ikuaimonitorsystemload.FieldOnTerminal,
 		).
 		First(ctx)
 	if err == nil {
 		// 更新记录
 		if dailyDeltaOnTerminal != first.OnTerminalDailyDelta {
-			err = coreDb.MonitorSystemLoad.UpdateOne(first).
+			err = first.Update().
 				SetOnTerminalDailyDelta(dailyDeltaOnTerminal).
 				Exec(ctx)
 			if err != nil {

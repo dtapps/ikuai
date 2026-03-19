@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -28,15 +28,15 @@ func MonitorApps(c *gin.Context) {
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
 		}, // 分页
-		UpdateTime:       time.Time{},                       // 更新时间
-		Accounts:         []*ent.Account{},                  // 账号列表
-		CurrentAccountID: requestParams.CurrentAccountID,    // 当前选中的账号ID
-		Apps:             []*ent.MonitorAppFlowProto3List{}, // 应用流量列表
+		UpdateTime:       time.Time{},                            // 更新时间
+		Accounts:         []*ent.IkuaiAccount{},                  // 账号列表
+		CurrentAccountID: requestParams.CurrentAccountID,         // 当前选中的账号ID
+		Apps:             []*ent.IkuaiMonitorAppFlowProto3List{}, // 应用流量列表
 	}
 
 	// 查询账号列表
-	allAccount, err := handlerDb.Account.Query().
-		Order(ent.Asc(account.FieldID)).
+	allAccount, err := handlerDb.IkuaiAccount.Query().
+		Order(ent.Asc(ikuaiaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -45,9 +45,9 @@ func MonitorApps(c *gin.Context) {
 	pageData.Accounts = allAccount
 
 	// 查询应用流量列表，按 当前总计 倒序
-	allApps, err := handlerDb.MonitorAppFlowProto3List.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorappflowproto3list.FieldTotalAPIValue)).
+	allApps, err := handlerDb.IkuaiMonitorAppFlowProto3List.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
+		Order(ent.Desc(ikuaimonitorappflowproto3list.FieldTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -61,10 +61,10 @@ func MonitorApps(c *gin.Context) {
 	pageData.Total = allApps.Total
 
 	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.MonitorAppFlowProto3List.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorappflowproto3list.FieldUpdatedAt)).
-		Select(monitorappflowproto3list.FieldUpdatedAt).
+	firstLastDate, err := handlerDb.IkuaiMonitorAppFlowProto3List.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
+		Order(ent.Desc(ikuaimonitorappflowproto3list.FieldUpdatedAt)).
+		Select(ikuaimonitorappflowproto3list.FieldUpdatedAt).
 		First(c)
 	if err == nil {
 		pageData.UpdateTime = firstLastDate.UpdatedAt

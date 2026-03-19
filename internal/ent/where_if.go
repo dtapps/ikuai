@@ -9,37 +9,6 @@ import (
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *AccountQuery) WhereIf(condition bool, p predicate.Account) *AccountQuery {
-	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
-	if condition {
-		q.Where(p)
-	}
-	return q
-}
-
-// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Where 列表
-func (q *AccountQuery) WhereIfs(condition bool, p ...predicate.Account) *AccountQuery {
-	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
-	if condition {
-		q.Where(p...)
-	}
-	return q
-}
-
-// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
-// conditionFunc 决定是否应用过滤。
-// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *AccountQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.Account) *AccountQuery {
-	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
-	if condition {
-		q.Where(predicateFunc())
-	}
-	return q
-}
-
-// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Where 列表
 func (q *AdGuardHomeAccountQuery) WhereIf(condition bool, p predicate.AdGuardHomeAccount) *AdGuardHomeAccountQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
@@ -164,7 +133,7 @@ func (q *AdGuardHomeDomainTopQuery) WhereIfFunc(condition bool, predicateFunc fu
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *DnsDnsCacheQuery) WhereIf(condition bool, p predicate.DnsDnsCache) *DnsDnsCacheQuery {
+func (q *IkuaiAccountQuery) WhereIf(condition bool, p predicate.IkuaiAccount) *IkuaiAccountQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -174,7 +143,7 @@ func (q *DnsDnsCacheQuery) WhereIf(condition bool, p predicate.DnsDnsCache) *Dns
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *DnsDnsCacheQuery) WhereIfs(condition bool, p ...predicate.DnsDnsCache) *DnsDnsCacheQuery {
+func (q *IkuaiAccountQuery) WhereIfs(condition bool, p ...predicate.IkuaiAccount) *IkuaiAccountQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -185,7 +154,7 @@ func (q *DnsDnsCacheQuery) WhereIfs(condition bool, p ...predicate.DnsDnsCache) 
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *DnsDnsCacheQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.DnsDnsCache) *DnsDnsCacheQuery {
+func (q *IkuaiAccountQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiAccount) *IkuaiAccountQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -195,7 +164,7 @@ func (q *DnsDnsCacheQuery) WhereIfFunc(condition bool, predicateFunc func() pred
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *DnsDnsCacheTotalQuery) WhereIf(condition bool, p predicate.DnsDnsCacheTotal) *DnsDnsCacheTotalQuery {
+func (q *IkuaiDnsDnsCacheQuery) WhereIf(condition bool, p predicate.IkuaiDnsDnsCache) *IkuaiDnsDnsCacheQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -205,7 +174,7 @@ func (q *DnsDnsCacheTotalQuery) WhereIf(condition bool, p predicate.DnsDnsCacheT
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *DnsDnsCacheTotalQuery) WhereIfs(condition bool, p ...predicate.DnsDnsCacheTotal) *DnsDnsCacheTotalQuery {
+func (q *IkuaiDnsDnsCacheQuery) WhereIfs(condition bool, p ...predicate.IkuaiDnsDnsCache) *IkuaiDnsDnsCacheQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -216,7 +185,7 @@ func (q *DnsDnsCacheTotalQuery) WhereIfs(condition bool, p ...predicate.DnsDnsCa
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *DnsDnsCacheTotalQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.DnsDnsCacheTotal) *DnsDnsCacheTotalQuery {
+func (q *IkuaiDnsDnsCacheQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiDnsDnsCache) *IkuaiDnsDnsCacheQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -226,7 +195,7 @@ func (q *DnsDnsCacheTotalQuery) WhereIfFunc(condition bool, predicateFunc func()
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *HomepageWanStatQuery) WhereIf(condition bool, p predicate.HomepageWanStat) *HomepageWanStatQuery {
+func (q *IkuaiDnsDnsCacheTotalQuery) WhereIf(condition bool, p predicate.IkuaiDnsDnsCacheTotal) *IkuaiDnsDnsCacheTotalQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -236,7 +205,7 @@ func (q *HomepageWanStatQuery) WhereIf(condition bool, p predicate.HomepageWanSt
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *HomepageWanStatQuery) WhereIfs(condition bool, p ...predicate.HomepageWanStat) *HomepageWanStatQuery {
+func (q *IkuaiDnsDnsCacheTotalQuery) WhereIfs(condition bool, p ...predicate.IkuaiDnsDnsCacheTotal) *IkuaiDnsDnsCacheTotalQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -247,7 +216,7 @@ func (q *HomepageWanStatQuery) WhereIfs(condition bool, p ...predicate.HomepageW
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *HomepageWanStatQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.HomepageWanStat) *HomepageWanStatQuery {
+func (q *IkuaiDnsDnsCacheTotalQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiDnsDnsCacheTotal) *IkuaiDnsDnsCacheTotalQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -257,7 +226,7 @@ func (q *HomepageWanStatQuery) WhereIfFunc(condition bool, predicateFunc func() 
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *Ipv6StreamQuery) WhereIf(condition bool, p predicate.Ipv6Stream) *Ipv6StreamQuery {
+func (q *IkuaiHomepageWanStatQuery) WhereIf(condition bool, p predicate.IkuaiHomepageWanStat) *IkuaiHomepageWanStatQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -267,7 +236,7 @@ func (q *Ipv6StreamQuery) WhereIf(condition bool, p predicate.Ipv6Stream) *Ipv6S
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *Ipv6StreamQuery) WhereIfs(condition bool, p ...predicate.Ipv6Stream) *Ipv6StreamQuery {
+func (q *IkuaiHomepageWanStatQuery) WhereIfs(condition bool, p ...predicate.IkuaiHomepageWanStat) *IkuaiHomepageWanStatQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -278,7 +247,7 @@ func (q *Ipv6StreamQuery) WhereIfs(condition bool, p ...predicate.Ipv6Stream) *I
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *Ipv6StreamQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.Ipv6Stream) *Ipv6StreamQuery {
+func (q *IkuaiHomepageWanStatQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiHomepageWanStat) *IkuaiHomepageWanStatQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -288,7 +257,7 @@ func (q *Ipv6StreamQuery) WhereIfFunc(condition bool, predicateFunc func() predi
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorAppFlowProto3ListQuery) WhereIf(condition bool, p predicate.MonitorAppFlowProto3List) *MonitorAppFlowProto3ListQuery {
+func (q *IkuaiIpv6StreamQuery) WhereIf(condition bool, p predicate.IkuaiIpv6Stream) *IkuaiIpv6StreamQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -298,7 +267,7 @@ func (q *MonitorAppFlowProto3ListQuery) WhereIf(condition bool, p predicate.Moni
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorAppFlowProto3ListQuery) WhereIfs(condition bool, p ...predicate.MonitorAppFlowProto3List) *MonitorAppFlowProto3ListQuery {
+func (q *IkuaiIpv6StreamQuery) WhereIfs(condition bool, p ...predicate.IkuaiIpv6Stream) *IkuaiIpv6StreamQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -309,7 +278,7 @@ func (q *MonitorAppFlowProto3ListQuery) WhereIfs(condition bool, p ...predicate.
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *MonitorAppFlowProto3ListQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorAppFlowProto3List) *MonitorAppFlowProto3ListQuery {
+func (q *IkuaiIpv6StreamQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiIpv6Stream) *IkuaiIpv6StreamQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -319,7 +288,7 @@ func (q *MonitorAppFlowProto3ListQuery) WhereIfFunc(condition bool, predicateFun
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorIfaceIfaceStreamQuery) WhereIf(condition bool, p predicate.MonitorIfaceIfaceStream) *MonitorIfaceIfaceStreamQuery {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) WhereIf(condition bool, p predicate.IkuaiMonitorAppFlowProto3List) *IkuaiMonitorAppFlowProto3ListQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -329,7 +298,7 @@ func (q *MonitorIfaceIfaceStreamQuery) WhereIf(condition bool, p predicate.Monit
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorIfaceIfaceStreamQuery) WhereIfs(condition bool, p ...predicate.MonitorIfaceIfaceStream) *MonitorIfaceIfaceStreamQuery {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) WhereIfs(condition bool, p ...predicate.IkuaiMonitorAppFlowProto3List) *IkuaiMonitorAppFlowProto3ListQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -340,7 +309,7 @@ func (q *MonitorIfaceIfaceStreamQuery) WhereIfs(condition bool, p ...predicate.M
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *MonitorIfaceIfaceStreamQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorIfaceIfaceStream) *MonitorIfaceIfaceStreamQuery {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiMonitorAppFlowProto3List) *IkuaiMonitorAppFlowProto3ListQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -350,7 +319,7 @@ func (q *MonitorIfaceIfaceStreamQuery) WhereIfFunc(condition bool, predicateFunc
 
 // WhereIf 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorLanipQuery) WhereIf(condition bool, p predicate.MonitorLanip) *MonitorLanipQuery {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) WhereIf(condition bool, p predicate.IkuaiMonitorIfaceIfaceStream) *IkuaiMonitorIfaceIfaceStreamQuery {
 	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p)
@@ -360,7 +329,7 @@ func (q *MonitorLanipQuery) WhereIf(condition bool, p predicate.MonitorLanip) *M
 
 // WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorLanipQuery) WhereIfs(condition bool, p ...predicate.MonitorLanip) *MonitorLanipQuery {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) WhereIfs(condition bool, p ...predicate.IkuaiMonitorIfaceIfaceStream) *IkuaiMonitorIfaceIfaceStreamQuery {
 	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
 	if condition {
 		q.Where(p...)
@@ -371,7 +340,69 @@ func (q *MonitorLanipQuery) WhereIfs(condition bool, p ...predicate.MonitorLanip
 // WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *MonitorLanipQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorLanip) *MonitorLanipQuery {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiMonitorIfaceIfaceStream) *IkuaiMonitorIfaceIfaceStreamQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *IkuaiMonitorLanipQuery) WhereIf(condition bool, p predicate.IkuaiMonitorLanip) *IkuaiMonitorLanipQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *IkuaiMonitorLanipQuery) WhereIfs(condition bool, p ...predicate.IkuaiMonitorLanip) *IkuaiMonitorLanipQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *IkuaiMonitorLanipQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiMonitorLanip) *IkuaiMonitorLanipQuery {
+	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
+	if condition {
+		q.Where(predicateFunc())
+	}
+	return q
+}
+
+// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *IkuaiMonitorSystemLoadQuery) WhereIf(condition bool, p predicate.IkuaiMonitorSystemLoad) *IkuaiMonitorSystemLoadQuery {
+	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p)
+	}
+	return q
+}
+
+// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Where 列表
+func (q *IkuaiMonitorSystemLoadQuery) WhereIfs(condition bool, p ...predicate.IkuaiMonitorSystemLoad) *IkuaiMonitorSystemLoadQuery {
+	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
+	if condition {
+		q.Where(p...)
+	}
+	return q
+}
+
+// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
+// conditionFunc 决定是否应用过滤。
+// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
+func (q *IkuaiMonitorSystemLoadQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.IkuaiMonitorSystemLoad) *IkuaiMonitorSystemLoadQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())
@@ -403,37 +434,6 @@ func (q *MonitorMetricRawQuery) WhereIfs(condition bool, p ...predicate.MonitorM
 // conditionFunc 决定是否应用过滤。
 // predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
 func (q *MonitorMetricRawQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorMetricRaw) *MonitorMetricRawQuery {
-	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
-	if condition {
-		q.Where(predicateFunc())
-	}
-	return q
-}
-
-// WhereIf 动态地添加一个 WHERE 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorSystemLoadQuery) WhereIf(condition bool, p predicate.MonitorSystemLoad) *MonitorSystemLoadQuery {
-	q.log("WhereIf: condition=", condition, ", predicate=", fmt.Sprintf("%#v", p))
-	if condition {
-		q.Where(p)
-	}
-	return q
-}
-
-// WhereIfs 动态地添加一个 WHERE 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Where 列表
-func (q *MonitorSystemLoadQuery) WhereIfs(condition bool, p ...predicate.MonitorSystemLoad) *MonitorSystemLoadQuery {
-	q.log("WhereIfs: condition=", condition, ", predicates=", fmt.Sprintf("%#v", p))
-	if condition {
-		q.Where(p...)
-	}
-	return q
-}
-
-// WhereIfFunc 动态地添加一个 WHERE 子句到查询构建器。
-// conditionFunc 决定是否应用过滤。
-// predicateFunc 只有在 conditionFunc 返回 true 时才会被调用。
-func (q *MonitorSystemLoadQuery) WhereIfFunc(condition bool, predicateFunc func() predicate.MonitorSystemLoad) *MonitorSystemLoadQuery {
 	q.log("WhereIfFunc: condition=", condition, ", hasPredicate=", predicateFunc != nil)
 	if condition {
 		q.Where(predicateFunc())

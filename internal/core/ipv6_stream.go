@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/ipv6stream"
+	"ikuai/internal/ent/ikuaiipv6stream"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/helper/ikuai"
 	"time"
@@ -11,14 +11,14 @@ import (
 	"github.com/spf13/cast"
 )
 
-func CalcIpv6StreamAll(ctx context.Context) error {
-	list, err := coreDb.Ipv6Stream.Query().
+func CalcIkuaiIpv6StreamAll(ctx context.Context) error {
+	list, err := coreDb.IkuaiIpv6Stream.Query().
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range list {
-		err = CalcIpv6StreamItem(ctx, item)
+		err = CalcIkuaiIpv6StreamItem(ctx, item)
 		if err != nil {
 			return err
 		}
@@ -26,15 +26,15 @@ func CalcIpv6StreamAll(ctx context.Context) error {
 	return nil
 }
 
-func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
+func CalcIkuaiIpv6StreamItem(ctx context.Context, item *ent.IkuaiIpv6Stream) error {
 	now := time.Now()
 
 	identifier := item.Interface
-	metricType := monitormetricraw.MetricTypeIpv6Stream
+	metricType := monitormetricraw.MetricTypeIkuaiIpv6Stream
 
 	// 初始化
 	if item.TotalUploadLastTime.IsZero() || item.TotalDownloadLastTime.IsZero() {
-		return coreDb.Ipv6Stream.UpdateOne(item).
+		return coreDb.IkuaiIpv6Stream.UpdateOne(item).
 			SetTotalUpload(item.TotalUploadAPIValue).
 			SetTotalUploadLastMax(item.TotalUploadAPIValue).
 			SetTotalUploadLastTime(now).
@@ -71,7 +71,7 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 	}
 
 	// 更新
-	return coreDb.Ipv6Stream.UpdateOne(item).
+	return coreDb.IkuaiIpv6Stream.UpdateOne(item).
 		AddTotalUpload(totalUploadDelta).
 		SetTotalUploadLastMax(totalUploadNewMax).
 		SetTotalUploadLastTime(now).
@@ -81,13 +81,13 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 		Exec(ctx)
 }
 
-func SyncIpv6StreamItem(ctx context.Context, account *ent.Account, item ikuai.IPv6LineMonitoringItem) error {
+func SyncIkuaiIpv6StreamItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.IPv6LineMonitoringItem) error {
 
 	currTotalUpload := cast.ToInt64(item.TotalUpload)
 	currTotalDownload := cast.ToInt64(item.TotalDownload)
 
 	identifier := item.Interface
-	metricType := monitormetricraw.MetricTypeIpv6Stream
+	metricType := monitormetricraw.MetricTypeIkuaiIpv6Stream
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
@@ -115,14 +115,14 @@ func SyncIpv6StreamItem(ctx context.Context, account *ent.Account, item ikuai.IP
 
 	// 查询记录
 	first, err := account.QueryIpv6Streams().
-		Where(ipv6stream.InterfaceEQ(item.Interface)).
+		Where(ikuaiipv6stream.InterfaceEQ(item.Interface)).
 		First(ctx)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
 		}
 		// 创建记录
-		err = coreDb.Ipv6Stream.Create().
+		err = coreDb.IkuaiIpv6Stream.Create().
 			SetAccountID(account.ID).
 			SetInterface(item.Interface).
 			SetTotalUploadAPIValue(currTotalUpload).
@@ -134,7 +134,7 @@ func SyncIpv6StreamItem(ctx context.Context, account *ent.Account, item ikuai.IP
 	} else {
 		// 更新记录
 		if currTotalUpload != first.TotalUploadAPIValue || currTotalDownload != first.TotalDownloadAPIValue {
-			err = coreDb.Ipv6Stream.UpdateOne(first).
+			err = first.Update().
 				SetTotalUploadAPIValue(currTotalUpload).
 				SetTotalDownloadAPIValue(currTotalDownload).
 				Exec(ctx)

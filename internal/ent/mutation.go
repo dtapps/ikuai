@@ -6,20 +6,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
@@ -41,1323 +41,25 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAccount                  = "Account"
-	TypeAdGuardHomeAccount       = "AdGuardHomeAccount"
-	TypeAdGuardHomeClientTop     = "AdGuardHomeClientTop"
-	TypeAdGuardHomeDnsQuery      = "AdGuardHomeDnsQuery"
-	TypeAdGuardHomeDomainTop     = "AdGuardHomeDomainTop"
-	TypeDnsDnsCache              = "DnsDnsCache"
-	TypeDnsDnsCacheTotal         = "DnsDnsCacheTotal"
-	TypeHomepageWanStat          = "HomepageWanStat"
-	TypeIpv6Stream               = "Ipv6Stream"
-	TypeMonitorAppFlowProto3List = "MonitorAppFlowProto3List"
-	TypeMonitorIfaceIfaceStream  = "MonitorIfaceIfaceStream"
-	TypeMonitorLanip             = "MonitorLanip"
-	TypeMonitorMetricRaw         = "MonitorMetricRaw"
-	TypeMonitorSystemLoad        = "MonitorSystemLoad"
-	TypeSmartDnsAccount          = "SmartDnsAccount"
-	TypeSmartDnsClientTop        = "SmartDnsClientTop"
-	TypeSmartDnsDnsQuery         = "SmartDnsDnsQuery"
-	TypeSmartDnsDomainTop        = "SmartDnsDomainTop"
+	TypeAdGuardHomeAccount            = "AdGuardHomeAccount"
+	TypeAdGuardHomeClientTop          = "AdGuardHomeClientTop"
+	TypeAdGuardHomeDnsQuery           = "AdGuardHomeDnsQuery"
+	TypeAdGuardHomeDomainTop          = "AdGuardHomeDomainTop"
+	TypeIkuaiAccount                  = "IkuaiAccount"
+	TypeIkuaiDnsDnsCache              = "IkuaiDnsDnsCache"
+	TypeIkuaiDnsDnsCacheTotal         = "IkuaiDnsDnsCacheTotal"
+	TypeIkuaiHomepageWanStat          = "IkuaiHomepageWanStat"
+	TypeIkuaiIpv6Stream               = "IkuaiIpv6Stream"
+	TypeIkuaiMonitorAppFlowProto3List = "IkuaiMonitorAppFlowProto3List"
+	TypeIkuaiMonitorIfaceIfaceStream  = "IkuaiMonitorIfaceIfaceStream"
+	TypeIkuaiMonitorLanip             = "IkuaiMonitorLanip"
+	TypeIkuaiMonitorSystemLoad        = "IkuaiMonitorSystemLoad"
+	TypeMonitorMetricRaw              = "MonitorMetricRaw"
+	TypeSmartDnsAccount               = "SmartDnsAccount"
+	TypeSmartDnsClientTop             = "SmartDnsClientTop"
+	TypeSmartDnsDnsQuery              = "SmartDnsDnsQuery"
+	TypeSmartDnsDomainTop             = "SmartDnsDomainTop"
 )
-
-// AccountMutation represents an operation that mutates the Account nodes in the graph.
-type AccountMutation struct {
-	config
-	op                                   Op
-	typ                                  string
-	id                                   *uint64
-	name                                 *string
-	base_url                             *string
-	username                             *string
-	password                             *string
-	is_online                            *bool
-	remark                               *string
-	clearedFields                        map[string]struct{}
-	homepage_wan_stats                   map[uint64]struct{}
-	removedhomepage_wan_stats            map[uint64]struct{}
-	clearedhomepage_wan_stats            bool
-	monitor_iface_iface_streams          map[uint64]struct{}
-	removedmonitor_iface_iface_streams   map[uint64]struct{}
-	clearedmonitor_iface_iface_streams   bool
-	ipv6_streams                         map[uint64]struct{}
-	removedipv6_streams                  map[uint64]struct{}
-	clearedipv6_streams                  bool
-	monitor_system_loads                 map[uint64]struct{}
-	removedmonitor_system_loads          map[uint64]struct{}
-	clearedmonitor_system_loads          bool
-	monitor_app_flow_proto3_lists        map[uint64]struct{}
-	removedmonitor_app_flow_proto3_lists map[uint64]struct{}
-	clearedmonitor_app_flow_proto3_lists bool
-	dns_dns_caches                       map[uint64]struct{}
-	removeddns_dns_caches                map[uint64]struct{}
-	cleareddns_dns_caches                bool
-	dns_dns_cache_totals                 map[uint64]struct{}
-	removeddns_dns_cache_totals          map[uint64]struct{}
-	cleareddns_dns_cache_totals          bool
-	monitor_lanips                       map[uint64]struct{}
-	removedmonitor_lanips                map[uint64]struct{}
-	clearedmonitor_lanips                bool
-	done                                 bool
-	oldValue                             func(context.Context) (*Account, error)
-	predicates                           []predicate.Account
-}
-
-var _ ent.Mutation = (*AccountMutation)(nil)
-
-// accountOption allows management of the mutation configuration using functional options.
-type accountOption func(*AccountMutation)
-
-// newAccountMutation creates new mutation for the Account entity.
-func newAccountMutation(c config, op Op, opts ...accountOption) *AccountMutation {
-	m := &AccountMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAccount,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAccountID sets the ID field of the mutation.
-func withAccountID(id uint64) accountOption {
-	return func(m *AccountMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *Account
-		)
-		m.oldValue = func(ctx context.Context) (*Account, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().Account.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAccount sets the old Account of the mutation.
-func withAccount(node *Account) accountOption {
-	return func(m *AccountMutation) {
-		m.oldValue = func(context.Context) (*Account, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AccountMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AccountMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of Account entities.
-func (m *AccountMutation) SetID(id uint64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AccountMutation) ID() (id uint64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AccountMutation) IDs(ctx context.Context) ([]uint64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uint64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Account.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetName sets the "name" field.
-func (m *AccountMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *AccountMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *AccountMutation) ResetName() {
-	m.name = nil
-}
-
-// SetBaseURL sets the "base_url" field.
-func (m *AccountMutation) SetBaseURL(s string) {
-	m.base_url = &s
-}
-
-// BaseURL returns the value of the "base_url" field in the mutation.
-func (m *AccountMutation) BaseURL() (r string, exists bool) {
-	v := m.base_url
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBaseURL returns the old "base_url" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldBaseURL(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBaseURL is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBaseURL requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBaseURL: %w", err)
-	}
-	return oldValue.BaseURL, nil
-}
-
-// ResetBaseURL resets all changes to the "base_url" field.
-func (m *AccountMutation) ResetBaseURL() {
-	m.base_url = nil
-}
-
-// SetUsername sets the "username" field.
-func (m *AccountMutation) SetUsername(s string) {
-	m.username = &s
-}
-
-// Username returns the value of the "username" field in the mutation.
-func (m *AccountMutation) Username() (r string, exists bool) {
-	v := m.username
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsername returns the old "username" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldUsername(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsername is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsername requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsername: %w", err)
-	}
-	return oldValue.Username, nil
-}
-
-// ResetUsername resets all changes to the "username" field.
-func (m *AccountMutation) ResetUsername() {
-	m.username = nil
-}
-
-// SetPassword sets the "password" field.
-func (m *AccountMutation) SetPassword(s string) {
-	m.password = &s
-}
-
-// Password returns the value of the "password" field in the mutation.
-func (m *AccountMutation) Password() (r string, exists bool) {
-	v := m.password
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPassword returns the old "password" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldPassword(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPassword is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPassword requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPassword: %w", err)
-	}
-	return oldValue.Password, nil
-}
-
-// ResetPassword resets all changes to the "password" field.
-func (m *AccountMutation) ResetPassword() {
-	m.password = nil
-}
-
-// SetIsOnline sets the "is_online" field.
-func (m *AccountMutation) SetIsOnline(b bool) {
-	m.is_online = &b
-}
-
-// IsOnline returns the value of the "is_online" field in the mutation.
-func (m *AccountMutation) IsOnline() (r bool, exists bool) {
-	v := m.is_online
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIsOnline returns the old "is_online" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldIsOnline(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIsOnline is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIsOnline requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIsOnline: %w", err)
-	}
-	return oldValue.IsOnline, nil
-}
-
-// ResetIsOnline resets all changes to the "is_online" field.
-func (m *AccountMutation) ResetIsOnline() {
-	m.is_online = nil
-}
-
-// SetRemark sets the "remark" field.
-func (m *AccountMutation) SetRemark(s string) {
-	m.remark = &s
-}
-
-// Remark returns the value of the "remark" field in the mutation.
-func (m *AccountMutation) Remark() (r string, exists bool) {
-	v := m.remark
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRemark returns the old "remark" field's value of the Account entity.
-// If the Account object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccountMutation) OldRemark(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRemark requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
-	}
-	return oldValue.Remark, nil
-}
-
-// ClearRemark clears the value of the "remark" field.
-func (m *AccountMutation) ClearRemark() {
-	m.remark = nil
-	m.clearedFields[account.FieldRemark] = struct{}{}
-}
-
-// RemarkCleared returns if the "remark" field was cleared in this mutation.
-func (m *AccountMutation) RemarkCleared() bool {
-	_, ok := m.clearedFields[account.FieldRemark]
-	return ok
-}
-
-// ResetRemark resets all changes to the "remark" field.
-func (m *AccountMutation) ResetRemark() {
-	m.remark = nil
-	delete(m.clearedFields, account.FieldRemark)
-}
-
-// AddHomepageWanStatIDs adds the "homepage_wan_stats" edge to the HomepageWanStat entity by ids.
-func (m *AccountMutation) AddHomepageWanStatIDs(ids ...uint64) {
-	if m.homepage_wan_stats == nil {
-		m.homepage_wan_stats = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.homepage_wan_stats[ids[i]] = struct{}{}
-	}
-}
-
-// ClearHomepageWanStats clears the "homepage_wan_stats" edge to the HomepageWanStat entity.
-func (m *AccountMutation) ClearHomepageWanStats() {
-	m.clearedhomepage_wan_stats = true
-}
-
-// HomepageWanStatsCleared reports if the "homepage_wan_stats" edge to the HomepageWanStat entity was cleared.
-func (m *AccountMutation) HomepageWanStatsCleared() bool {
-	return m.clearedhomepage_wan_stats
-}
-
-// RemoveHomepageWanStatIDs removes the "homepage_wan_stats" edge to the HomepageWanStat entity by IDs.
-func (m *AccountMutation) RemoveHomepageWanStatIDs(ids ...uint64) {
-	if m.removedhomepage_wan_stats == nil {
-		m.removedhomepage_wan_stats = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.homepage_wan_stats, ids[i])
-		m.removedhomepage_wan_stats[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedHomepageWanStats returns the removed IDs of the "homepage_wan_stats" edge to the HomepageWanStat entity.
-func (m *AccountMutation) RemovedHomepageWanStatsIDs() (ids []uint64) {
-	for id := range m.removedhomepage_wan_stats {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// HomepageWanStatsIDs returns the "homepage_wan_stats" edge IDs in the mutation.
-func (m *AccountMutation) HomepageWanStatsIDs() (ids []uint64) {
-	for id := range m.homepage_wan_stats {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetHomepageWanStats resets all changes to the "homepage_wan_stats" edge.
-func (m *AccountMutation) ResetHomepageWanStats() {
-	m.homepage_wan_stats = nil
-	m.clearedhomepage_wan_stats = false
-	m.removedhomepage_wan_stats = nil
-}
-
-// AddMonitorIfaceIfaceStreamIDs adds the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity by ids.
-func (m *AccountMutation) AddMonitorIfaceIfaceStreamIDs(ids ...uint64) {
-	if m.monitor_iface_iface_streams == nil {
-		m.monitor_iface_iface_streams = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.monitor_iface_iface_streams[ids[i]] = struct{}{}
-	}
-}
-
-// ClearMonitorIfaceIfaceStreams clears the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity.
-func (m *AccountMutation) ClearMonitorIfaceIfaceStreams() {
-	m.clearedmonitor_iface_iface_streams = true
-}
-
-// MonitorIfaceIfaceStreamsCleared reports if the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity was cleared.
-func (m *AccountMutation) MonitorIfaceIfaceStreamsCleared() bool {
-	return m.clearedmonitor_iface_iface_streams
-}
-
-// RemoveMonitorIfaceIfaceStreamIDs removes the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity by IDs.
-func (m *AccountMutation) RemoveMonitorIfaceIfaceStreamIDs(ids ...uint64) {
-	if m.removedmonitor_iface_iface_streams == nil {
-		m.removedmonitor_iface_iface_streams = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.monitor_iface_iface_streams, ids[i])
-		m.removedmonitor_iface_iface_streams[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedMonitorIfaceIfaceStreams returns the removed IDs of the "monitor_iface_iface_streams" edge to the MonitorIfaceIfaceStream entity.
-func (m *AccountMutation) RemovedMonitorIfaceIfaceStreamsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_iface_iface_streams {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// MonitorIfaceIfaceStreamsIDs returns the "monitor_iface_iface_streams" edge IDs in the mutation.
-func (m *AccountMutation) MonitorIfaceIfaceStreamsIDs() (ids []uint64) {
-	for id := range m.monitor_iface_iface_streams {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetMonitorIfaceIfaceStreams resets all changes to the "monitor_iface_iface_streams" edge.
-func (m *AccountMutation) ResetMonitorIfaceIfaceStreams() {
-	m.monitor_iface_iface_streams = nil
-	m.clearedmonitor_iface_iface_streams = false
-	m.removedmonitor_iface_iface_streams = nil
-}
-
-// AddIpv6StreamIDs adds the "ipv6_streams" edge to the Ipv6Stream entity by ids.
-func (m *AccountMutation) AddIpv6StreamIDs(ids ...uint64) {
-	if m.ipv6_streams == nil {
-		m.ipv6_streams = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.ipv6_streams[ids[i]] = struct{}{}
-	}
-}
-
-// ClearIpv6Streams clears the "ipv6_streams" edge to the Ipv6Stream entity.
-func (m *AccountMutation) ClearIpv6Streams() {
-	m.clearedipv6_streams = true
-}
-
-// Ipv6StreamsCleared reports if the "ipv6_streams" edge to the Ipv6Stream entity was cleared.
-func (m *AccountMutation) Ipv6StreamsCleared() bool {
-	return m.clearedipv6_streams
-}
-
-// RemoveIpv6StreamIDs removes the "ipv6_streams" edge to the Ipv6Stream entity by IDs.
-func (m *AccountMutation) RemoveIpv6StreamIDs(ids ...uint64) {
-	if m.removedipv6_streams == nil {
-		m.removedipv6_streams = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.ipv6_streams, ids[i])
-		m.removedipv6_streams[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedIpv6Streams returns the removed IDs of the "ipv6_streams" edge to the Ipv6Stream entity.
-func (m *AccountMutation) RemovedIpv6StreamsIDs() (ids []uint64) {
-	for id := range m.removedipv6_streams {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// Ipv6StreamsIDs returns the "ipv6_streams" edge IDs in the mutation.
-func (m *AccountMutation) Ipv6StreamsIDs() (ids []uint64) {
-	for id := range m.ipv6_streams {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetIpv6Streams resets all changes to the "ipv6_streams" edge.
-func (m *AccountMutation) ResetIpv6Streams() {
-	m.ipv6_streams = nil
-	m.clearedipv6_streams = false
-	m.removedipv6_streams = nil
-}
-
-// AddMonitorSystemLoadIDs adds the "monitor_system_loads" edge to the MonitorSystemLoad entity by ids.
-func (m *AccountMutation) AddMonitorSystemLoadIDs(ids ...uint64) {
-	if m.monitor_system_loads == nil {
-		m.monitor_system_loads = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.monitor_system_loads[ids[i]] = struct{}{}
-	}
-}
-
-// ClearMonitorSystemLoads clears the "monitor_system_loads" edge to the MonitorSystemLoad entity.
-func (m *AccountMutation) ClearMonitorSystemLoads() {
-	m.clearedmonitor_system_loads = true
-}
-
-// MonitorSystemLoadsCleared reports if the "monitor_system_loads" edge to the MonitorSystemLoad entity was cleared.
-func (m *AccountMutation) MonitorSystemLoadsCleared() bool {
-	return m.clearedmonitor_system_loads
-}
-
-// RemoveMonitorSystemLoadIDs removes the "monitor_system_loads" edge to the MonitorSystemLoad entity by IDs.
-func (m *AccountMutation) RemoveMonitorSystemLoadIDs(ids ...uint64) {
-	if m.removedmonitor_system_loads == nil {
-		m.removedmonitor_system_loads = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.monitor_system_loads, ids[i])
-		m.removedmonitor_system_loads[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedMonitorSystemLoads returns the removed IDs of the "monitor_system_loads" edge to the MonitorSystemLoad entity.
-func (m *AccountMutation) RemovedMonitorSystemLoadsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_system_loads {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// MonitorSystemLoadsIDs returns the "monitor_system_loads" edge IDs in the mutation.
-func (m *AccountMutation) MonitorSystemLoadsIDs() (ids []uint64) {
-	for id := range m.monitor_system_loads {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetMonitorSystemLoads resets all changes to the "monitor_system_loads" edge.
-func (m *AccountMutation) ResetMonitorSystemLoads() {
-	m.monitor_system_loads = nil
-	m.clearedmonitor_system_loads = false
-	m.removedmonitor_system_loads = nil
-}
-
-// AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by ids.
-func (m *AccountMutation) AddMonitorAppFlowProto3ListIDs(ids ...uint64) {
-	if m.monitor_app_flow_proto3_lists == nil {
-		m.monitor_app_flow_proto3_lists = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.monitor_app_flow_proto3_lists[ids[i]] = struct{}{}
-	}
-}
-
-// ClearMonitorAppFlowProto3Lists clears the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity.
-func (m *AccountMutation) ClearMonitorAppFlowProto3Lists() {
-	m.clearedmonitor_app_flow_proto3_lists = true
-}
-
-// MonitorAppFlowProto3ListsCleared reports if the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity was cleared.
-func (m *AccountMutation) MonitorAppFlowProto3ListsCleared() bool {
-	return m.clearedmonitor_app_flow_proto3_lists
-}
-
-// RemoveMonitorAppFlowProto3ListIDs removes the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by IDs.
-func (m *AccountMutation) RemoveMonitorAppFlowProto3ListIDs(ids ...uint64) {
-	if m.removedmonitor_app_flow_proto3_lists == nil {
-		m.removedmonitor_app_flow_proto3_lists = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.monitor_app_flow_proto3_lists, ids[i])
-		m.removedmonitor_app_flow_proto3_lists[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedMonitorAppFlowProto3Lists returns the removed IDs of the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity.
-func (m *AccountMutation) RemovedMonitorAppFlowProto3ListsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_app_flow_proto3_lists {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// MonitorAppFlowProto3ListsIDs returns the "monitor_app_flow_proto3_lists" edge IDs in the mutation.
-func (m *AccountMutation) MonitorAppFlowProto3ListsIDs() (ids []uint64) {
-	for id := range m.monitor_app_flow_proto3_lists {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetMonitorAppFlowProto3Lists resets all changes to the "monitor_app_flow_proto3_lists" edge.
-func (m *AccountMutation) ResetMonitorAppFlowProto3Lists() {
-	m.monitor_app_flow_proto3_lists = nil
-	m.clearedmonitor_app_flow_proto3_lists = false
-	m.removedmonitor_app_flow_proto3_lists = nil
-}
-
-// AddDNSDNSCachIDs adds the "dns_dns_caches" edge to the DnsDnsCache entity by ids.
-func (m *AccountMutation) AddDNSDNSCachIDs(ids ...uint64) {
-	if m.dns_dns_caches == nil {
-		m.dns_dns_caches = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.dns_dns_caches[ids[i]] = struct{}{}
-	}
-}
-
-// ClearDNSDNSCaches clears the "dns_dns_caches" edge to the DnsDnsCache entity.
-func (m *AccountMutation) ClearDNSDNSCaches() {
-	m.cleareddns_dns_caches = true
-}
-
-// DNSDNSCachesCleared reports if the "dns_dns_caches" edge to the DnsDnsCache entity was cleared.
-func (m *AccountMutation) DNSDNSCachesCleared() bool {
-	return m.cleareddns_dns_caches
-}
-
-// RemoveDNSDNSCachIDs removes the "dns_dns_caches" edge to the DnsDnsCache entity by IDs.
-func (m *AccountMutation) RemoveDNSDNSCachIDs(ids ...uint64) {
-	if m.removeddns_dns_caches == nil {
-		m.removeddns_dns_caches = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.dns_dns_caches, ids[i])
-		m.removeddns_dns_caches[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedDNSDNSCaches returns the removed IDs of the "dns_dns_caches" edge to the DnsDnsCache entity.
-func (m *AccountMutation) RemovedDNSDNSCachesIDs() (ids []uint64) {
-	for id := range m.removeddns_dns_caches {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// DNSDNSCachesIDs returns the "dns_dns_caches" edge IDs in the mutation.
-func (m *AccountMutation) DNSDNSCachesIDs() (ids []uint64) {
-	for id := range m.dns_dns_caches {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetDNSDNSCaches resets all changes to the "dns_dns_caches" edge.
-func (m *AccountMutation) ResetDNSDNSCaches() {
-	m.dns_dns_caches = nil
-	m.cleareddns_dns_caches = false
-	m.removeddns_dns_caches = nil
-}
-
-// AddDNSDNSCacheTotalIDs adds the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity by ids.
-func (m *AccountMutation) AddDNSDNSCacheTotalIDs(ids ...uint64) {
-	if m.dns_dns_cache_totals == nil {
-		m.dns_dns_cache_totals = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.dns_dns_cache_totals[ids[i]] = struct{}{}
-	}
-}
-
-// ClearDNSDNSCacheTotals clears the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity.
-func (m *AccountMutation) ClearDNSDNSCacheTotals() {
-	m.cleareddns_dns_cache_totals = true
-}
-
-// DNSDNSCacheTotalsCleared reports if the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity was cleared.
-func (m *AccountMutation) DNSDNSCacheTotalsCleared() bool {
-	return m.cleareddns_dns_cache_totals
-}
-
-// RemoveDNSDNSCacheTotalIDs removes the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity by IDs.
-func (m *AccountMutation) RemoveDNSDNSCacheTotalIDs(ids ...uint64) {
-	if m.removeddns_dns_cache_totals == nil {
-		m.removeddns_dns_cache_totals = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.dns_dns_cache_totals, ids[i])
-		m.removeddns_dns_cache_totals[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedDNSDNSCacheTotals returns the removed IDs of the "dns_dns_cache_totals" edge to the DnsDnsCacheTotal entity.
-func (m *AccountMutation) RemovedDNSDNSCacheTotalsIDs() (ids []uint64) {
-	for id := range m.removeddns_dns_cache_totals {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// DNSDNSCacheTotalsIDs returns the "dns_dns_cache_totals" edge IDs in the mutation.
-func (m *AccountMutation) DNSDNSCacheTotalsIDs() (ids []uint64) {
-	for id := range m.dns_dns_cache_totals {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetDNSDNSCacheTotals resets all changes to the "dns_dns_cache_totals" edge.
-func (m *AccountMutation) ResetDNSDNSCacheTotals() {
-	m.dns_dns_cache_totals = nil
-	m.cleareddns_dns_cache_totals = false
-	m.removeddns_dns_cache_totals = nil
-}
-
-// AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by ids.
-func (m *AccountMutation) AddMonitorLanipIDs(ids ...uint64) {
-	if m.monitor_lanips == nil {
-		m.monitor_lanips = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.monitor_lanips[ids[i]] = struct{}{}
-	}
-}
-
-// ClearMonitorLanips clears the "monitor_lanips" edge to the MonitorLanip entity.
-func (m *AccountMutation) ClearMonitorLanips() {
-	m.clearedmonitor_lanips = true
-}
-
-// MonitorLanipsCleared reports if the "monitor_lanips" edge to the MonitorLanip entity was cleared.
-func (m *AccountMutation) MonitorLanipsCleared() bool {
-	return m.clearedmonitor_lanips
-}
-
-// RemoveMonitorLanipIDs removes the "monitor_lanips" edge to the MonitorLanip entity by IDs.
-func (m *AccountMutation) RemoveMonitorLanipIDs(ids ...uint64) {
-	if m.removedmonitor_lanips == nil {
-		m.removedmonitor_lanips = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.monitor_lanips, ids[i])
-		m.removedmonitor_lanips[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedMonitorLanips returns the removed IDs of the "monitor_lanips" edge to the MonitorLanip entity.
-func (m *AccountMutation) RemovedMonitorLanipsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_lanips {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// MonitorLanipsIDs returns the "monitor_lanips" edge IDs in the mutation.
-func (m *AccountMutation) MonitorLanipsIDs() (ids []uint64) {
-	for id := range m.monitor_lanips {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetMonitorLanips resets all changes to the "monitor_lanips" edge.
-func (m *AccountMutation) ResetMonitorLanips() {
-	m.monitor_lanips = nil
-	m.clearedmonitor_lanips = false
-	m.removedmonitor_lanips = nil
-}
-
-// Where appends a list predicates to the AccountMutation builder.
-func (m *AccountMutation) Where(ps ...predicate.Account) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AccountMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AccountMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Account, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AccountMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AccountMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (Account).
-func (m *AccountMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AccountMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.name != nil {
-		fields = append(fields, account.FieldName)
-	}
-	if m.base_url != nil {
-		fields = append(fields, account.FieldBaseURL)
-	}
-	if m.username != nil {
-		fields = append(fields, account.FieldUsername)
-	}
-	if m.password != nil {
-		fields = append(fields, account.FieldPassword)
-	}
-	if m.is_online != nil {
-		fields = append(fields, account.FieldIsOnline)
-	}
-	if m.remark != nil {
-		fields = append(fields, account.FieldRemark)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AccountMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case account.FieldName:
-		return m.Name()
-	case account.FieldBaseURL:
-		return m.BaseURL()
-	case account.FieldUsername:
-		return m.Username()
-	case account.FieldPassword:
-		return m.Password()
-	case account.FieldIsOnline:
-		return m.IsOnline()
-	case account.FieldRemark:
-		return m.Remark()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case account.FieldName:
-		return m.OldName(ctx)
-	case account.FieldBaseURL:
-		return m.OldBaseURL(ctx)
-	case account.FieldUsername:
-		return m.OldUsername(ctx)
-	case account.FieldPassword:
-		return m.OldPassword(ctx)
-	case account.FieldIsOnline:
-		return m.OldIsOnline(ctx)
-	case account.FieldRemark:
-		return m.OldRemark(ctx)
-	}
-	return nil, fmt.Errorf("unknown Account field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AccountMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case account.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case account.FieldBaseURL:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBaseURL(v)
-		return nil
-	case account.FieldUsername:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsername(v)
-		return nil
-	case account.FieldPassword:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPassword(v)
-		return nil
-	case account.FieldIsOnline:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIsOnline(v)
-		return nil
-	case account.FieldRemark:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRemark(v)
-		return nil
-	}
-	return fmt.Errorf("unknown Account field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AccountMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AccountMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AccountMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown Account numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AccountMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(account.FieldRemark) {
-		fields = append(fields, account.FieldRemark)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AccountMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AccountMutation) ClearField(name string) error {
-	switch name {
-	case account.FieldRemark:
-		m.ClearRemark()
-		return nil
-	}
-	return fmt.Errorf("unknown Account nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AccountMutation) ResetField(name string) error {
-	switch name {
-	case account.FieldName:
-		m.ResetName()
-		return nil
-	case account.FieldBaseURL:
-		m.ResetBaseURL()
-		return nil
-	case account.FieldUsername:
-		m.ResetUsername()
-		return nil
-	case account.FieldPassword:
-		m.ResetPassword()
-		return nil
-	case account.FieldIsOnline:
-		m.ResetIsOnline()
-		return nil
-	case account.FieldRemark:
-		m.ResetRemark()
-		return nil
-	}
-	return fmt.Errorf("unknown Account field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
-	if m.homepage_wan_stats != nil {
-		edges = append(edges, account.EdgeHomepageWanStats)
-	}
-	if m.monitor_iface_iface_streams != nil {
-		edges = append(edges, account.EdgeMonitorIfaceIfaceStreams)
-	}
-	if m.ipv6_streams != nil {
-		edges = append(edges, account.EdgeIpv6Streams)
-	}
-	if m.monitor_system_loads != nil {
-		edges = append(edges, account.EdgeMonitorSystemLoads)
-	}
-	if m.monitor_app_flow_proto3_lists != nil {
-		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
-	}
-	if m.dns_dns_caches != nil {
-		edges = append(edges, account.EdgeDNSDNSCaches)
-	}
-	if m.dns_dns_cache_totals != nil {
-		edges = append(edges, account.EdgeDNSDNSCacheTotals)
-	}
-	if m.monitor_lanips != nil {
-		edges = append(edges, account.EdgeMonitorLanips)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AccountMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case account.EdgeHomepageWanStats:
-		ids := make([]ent.Value, 0, len(m.homepage_wan_stats))
-		for id := range m.homepage_wan_stats {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorIfaceIfaceStreams:
-		ids := make([]ent.Value, 0, len(m.monitor_iface_iface_streams))
-		for id := range m.monitor_iface_iface_streams {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeIpv6Streams:
-		ids := make([]ent.Value, 0, len(m.ipv6_streams))
-		for id := range m.ipv6_streams {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorSystemLoads:
-		ids := make([]ent.Value, 0, len(m.monitor_system_loads))
-		for id := range m.monitor_system_loads {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorAppFlowProto3Lists:
-		ids := make([]ent.Value, 0, len(m.monitor_app_flow_proto3_lists))
-		for id := range m.monitor_app_flow_proto3_lists {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeDNSDNSCaches:
-		ids := make([]ent.Value, 0, len(m.dns_dns_caches))
-		for id := range m.dns_dns_caches {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeDNSDNSCacheTotals:
-		ids := make([]ent.Value, 0, len(m.dns_dns_cache_totals))
-		for id := range m.dns_dns_cache_totals {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorLanips:
-		ids := make([]ent.Value, 0, len(m.monitor_lanips))
-		for id := range m.monitor_lanips {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
-	if m.removedhomepage_wan_stats != nil {
-		edges = append(edges, account.EdgeHomepageWanStats)
-	}
-	if m.removedmonitor_iface_iface_streams != nil {
-		edges = append(edges, account.EdgeMonitorIfaceIfaceStreams)
-	}
-	if m.removedipv6_streams != nil {
-		edges = append(edges, account.EdgeIpv6Streams)
-	}
-	if m.removedmonitor_system_loads != nil {
-		edges = append(edges, account.EdgeMonitorSystemLoads)
-	}
-	if m.removedmonitor_app_flow_proto3_lists != nil {
-		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
-	}
-	if m.removeddns_dns_caches != nil {
-		edges = append(edges, account.EdgeDNSDNSCaches)
-	}
-	if m.removeddns_dns_cache_totals != nil {
-		edges = append(edges, account.EdgeDNSDNSCacheTotals)
-	}
-	if m.removedmonitor_lanips != nil {
-		edges = append(edges, account.EdgeMonitorLanips)
-	}
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case account.EdgeHomepageWanStats:
-		ids := make([]ent.Value, 0, len(m.removedhomepage_wan_stats))
-		for id := range m.removedhomepage_wan_stats {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorIfaceIfaceStreams:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_iface_iface_streams))
-		for id := range m.removedmonitor_iface_iface_streams {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeIpv6Streams:
-		ids := make([]ent.Value, 0, len(m.removedipv6_streams))
-		for id := range m.removedipv6_streams {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorSystemLoads:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_system_loads))
-		for id := range m.removedmonitor_system_loads {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorAppFlowProto3Lists:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_app_flow_proto3_lists))
-		for id := range m.removedmonitor_app_flow_proto3_lists {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeDNSDNSCaches:
-		ids := make([]ent.Value, 0, len(m.removeddns_dns_caches))
-		for id := range m.removeddns_dns_caches {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeDNSDNSCacheTotals:
-		ids := make([]ent.Value, 0, len(m.removeddns_dns_cache_totals))
-		for id := range m.removeddns_dns_cache_totals {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorLanips:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_lanips))
-		for id := range m.removedmonitor_lanips {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
-	if m.clearedhomepage_wan_stats {
-		edges = append(edges, account.EdgeHomepageWanStats)
-	}
-	if m.clearedmonitor_iface_iface_streams {
-		edges = append(edges, account.EdgeMonitorIfaceIfaceStreams)
-	}
-	if m.clearedipv6_streams {
-		edges = append(edges, account.EdgeIpv6Streams)
-	}
-	if m.clearedmonitor_system_loads {
-		edges = append(edges, account.EdgeMonitorSystemLoads)
-	}
-	if m.clearedmonitor_app_flow_proto3_lists {
-		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
-	}
-	if m.cleareddns_dns_caches {
-		edges = append(edges, account.EdgeDNSDNSCaches)
-	}
-	if m.cleareddns_dns_cache_totals {
-		edges = append(edges, account.EdgeDNSDNSCacheTotals)
-	}
-	if m.clearedmonitor_lanips {
-		edges = append(edges, account.EdgeMonitorLanips)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AccountMutation) EdgeCleared(name string) bool {
-	switch name {
-	case account.EdgeHomepageWanStats:
-		return m.clearedhomepage_wan_stats
-	case account.EdgeMonitorIfaceIfaceStreams:
-		return m.clearedmonitor_iface_iface_streams
-	case account.EdgeIpv6Streams:
-		return m.clearedipv6_streams
-	case account.EdgeMonitorSystemLoads:
-		return m.clearedmonitor_system_loads
-	case account.EdgeMonitorAppFlowProto3Lists:
-		return m.clearedmonitor_app_flow_proto3_lists
-	case account.EdgeDNSDNSCaches:
-		return m.cleareddns_dns_caches
-	case account.EdgeDNSDNSCacheTotals:
-		return m.cleareddns_dns_cache_totals
-	case account.EdgeMonitorLanips:
-		return m.clearedmonitor_lanips
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AccountMutation) ClearEdge(name string) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown Account unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AccountMutation) ResetEdge(name string) error {
-	switch name {
-	case account.EdgeHomepageWanStats:
-		m.ResetHomepageWanStats()
-		return nil
-	case account.EdgeMonitorIfaceIfaceStreams:
-		m.ResetMonitorIfaceIfaceStreams()
-		return nil
-	case account.EdgeIpv6Streams:
-		m.ResetIpv6Streams()
-		return nil
-	case account.EdgeMonitorSystemLoads:
-		m.ResetMonitorSystemLoads()
-		return nil
-	case account.EdgeMonitorAppFlowProto3Lists:
-		m.ResetMonitorAppFlowProto3Lists()
-		return nil
-	case account.EdgeDNSDNSCaches:
-		m.ResetDNSDNSCaches()
-		return nil
-	case account.EdgeDNSDNSCacheTotals:
-		m.ResetDNSDNSCacheTotals()
-		return nil
-	case account.EdgeMonitorLanips:
-		m.ResetMonitorLanips()
-		return nil
-	}
-	return fmt.Errorf("unknown Account edge %s", name)
-}
 
 // AdGuardHomeAccountMutation represents an operation that mutates the AdGuardHomeAccount nodes in the graph.
 type AdGuardHomeAccountMutation struct {
@@ -4743,8 +3445,1306 @@ func (m *AdGuardHomeDomainTopMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown AdGuardHomeDomainTop edge %s", name)
 }
 
-// DnsDnsCacheMutation represents an operation that mutates the DnsDnsCache nodes in the graph.
-type DnsDnsCacheMutation struct {
+// IkuaiAccountMutation represents an operation that mutates the IkuaiAccount nodes in the graph.
+type IkuaiAccountMutation struct {
+	config
+	op                                   Op
+	typ                                  string
+	id                                   *uint64
+	name                                 *string
+	base_url                             *string
+	username                             *string
+	password                             *string
+	is_online                            *bool
+	remark                               *string
+	clearedFields                        map[string]struct{}
+	homepage_wan_stats                   map[uint64]struct{}
+	removedhomepage_wan_stats            map[uint64]struct{}
+	clearedhomepage_wan_stats            bool
+	monitor_iface_iface_streams          map[uint64]struct{}
+	removedmonitor_iface_iface_streams   map[uint64]struct{}
+	clearedmonitor_iface_iface_streams   bool
+	ipv6_streams                         map[uint64]struct{}
+	removedipv6_streams                  map[uint64]struct{}
+	clearedipv6_streams                  bool
+	monitor_system_loads                 map[uint64]struct{}
+	removedmonitor_system_loads          map[uint64]struct{}
+	clearedmonitor_system_loads          bool
+	monitor_app_flow_proto3_lists        map[uint64]struct{}
+	removedmonitor_app_flow_proto3_lists map[uint64]struct{}
+	clearedmonitor_app_flow_proto3_lists bool
+	dns_dns_caches                       map[uint64]struct{}
+	removeddns_dns_caches                map[uint64]struct{}
+	cleareddns_dns_caches                bool
+	dns_dns_cache_totals                 map[uint64]struct{}
+	removeddns_dns_cache_totals          map[uint64]struct{}
+	cleareddns_dns_cache_totals          bool
+	monitor_lanips                       map[uint64]struct{}
+	removedmonitor_lanips                map[uint64]struct{}
+	clearedmonitor_lanips                bool
+	done                                 bool
+	oldValue                             func(context.Context) (*IkuaiAccount, error)
+	predicates                           []predicate.IkuaiAccount
+}
+
+var _ ent.Mutation = (*IkuaiAccountMutation)(nil)
+
+// ikuaiaccountOption allows management of the mutation configuration using functional options.
+type ikuaiaccountOption func(*IkuaiAccountMutation)
+
+// newIkuaiAccountMutation creates new mutation for the IkuaiAccount entity.
+func newIkuaiAccountMutation(c config, op Op, opts ...ikuaiaccountOption) *IkuaiAccountMutation {
+	m := &IkuaiAccountMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeIkuaiAccount,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withIkuaiAccountID sets the ID field of the mutation.
+func withIkuaiAccountID(id uint64) ikuaiaccountOption {
+	return func(m *IkuaiAccountMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *IkuaiAccount
+		)
+		m.oldValue = func(ctx context.Context) (*IkuaiAccount, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().IkuaiAccount.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIkuaiAccount sets the old IkuaiAccount of the mutation.
+func withIkuaiAccount(node *IkuaiAccount) ikuaiaccountOption {
+	return func(m *IkuaiAccountMutation) {
+		m.oldValue = func(context.Context) (*IkuaiAccount, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m IkuaiAccountMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m IkuaiAccountMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of IkuaiAccount entities.
+func (m *IkuaiAccountMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *IkuaiAccountMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *IkuaiAccountMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().IkuaiAccount.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *IkuaiAccountMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *IkuaiAccountMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *IkuaiAccountMutation) ResetName() {
+	m.name = nil
+}
+
+// SetBaseURL sets the "base_url" field.
+func (m *IkuaiAccountMutation) SetBaseURL(s string) {
+	m.base_url = &s
+}
+
+// BaseURL returns the value of the "base_url" field in the mutation.
+func (m *IkuaiAccountMutation) BaseURL() (r string, exists bool) {
+	v := m.base_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBaseURL returns the old "base_url" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldBaseURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBaseURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBaseURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBaseURL: %w", err)
+	}
+	return oldValue.BaseURL, nil
+}
+
+// ResetBaseURL resets all changes to the "base_url" field.
+func (m *IkuaiAccountMutation) ResetBaseURL() {
+	m.base_url = nil
+}
+
+// SetUsername sets the "username" field.
+func (m *IkuaiAccountMutation) SetUsername(s string) {
+	m.username = &s
+}
+
+// Username returns the value of the "username" field in the mutation.
+func (m *IkuaiAccountMutation) Username() (r string, exists bool) {
+	v := m.username
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUsername returns the old "username" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldUsername(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUsername is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUsername requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUsername: %w", err)
+	}
+	return oldValue.Username, nil
+}
+
+// ResetUsername resets all changes to the "username" field.
+func (m *IkuaiAccountMutation) ResetUsername() {
+	m.username = nil
+}
+
+// SetPassword sets the "password" field.
+func (m *IkuaiAccountMutation) SetPassword(s string) {
+	m.password = &s
+}
+
+// Password returns the value of the "password" field in the mutation.
+func (m *IkuaiAccountMutation) Password() (r string, exists bool) {
+	v := m.password
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPassword returns the old "password" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldPassword(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPassword is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPassword requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPassword: %w", err)
+	}
+	return oldValue.Password, nil
+}
+
+// ResetPassword resets all changes to the "password" field.
+func (m *IkuaiAccountMutation) ResetPassword() {
+	m.password = nil
+}
+
+// SetIsOnline sets the "is_online" field.
+func (m *IkuaiAccountMutation) SetIsOnline(b bool) {
+	m.is_online = &b
+}
+
+// IsOnline returns the value of the "is_online" field in the mutation.
+func (m *IkuaiAccountMutation) IsOnline() (r bool, exists bool) {
+	v := m.is_online
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsOnline returns the old "is_online" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldIsOnline(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsOnline is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsOnline requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsOnline: %w", err)
+	}
+	return oldValue.IsOnline, nil
+}
+
+// ResetIsOnline resets all changes to the "is_online" field.
+func (m *IkuaiAccountMutation) ResetIsOnline() {
+	m.is_online = nil
+}
+
+// SetRemark sets the "remark" field.
+func (m *IkuaiAccountMutation) SetRemark(s string) {
+	m.remark = &s
+}
+
+// Remark returns the value of the "remark" field in the mutation.
+func (m *IkuaiAccountMutation) Remark() (r string, exists bool) {
+	v := m.remark
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemark returns the old "remark" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldRemark(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemark is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemark requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemark: %w", err)
+	}
+	return oldValue.Remark, nil
+}
+
+// ClearRemark clears the value of the "remark" field.
+func (m *IkuaiAccountMutation) ClearRemark() {
+	m.remark = nil
+	m.clearedFields[ikuaiaccount.FieldRemark] = struct{}{}
+}
+
+// RemarkCleared returns if the "remark" field was cleared in this mutation.
+func (m *IkuaiAccountMutation) RemarkCleared() bool {
+	_, ok := m.clearedFields[ikuaiaccount.FieldRemark]
+	return ok
+}
+
+// ResetRemark resets all changes to the "remark" field.
+func (m *IkuaiAccountMutation) ResetRemark() {
+	m.remark = nil
+	delete(m.clearedFields, ikuaiaccount.FieldRemark)
+}
+
+// AddHomepageWanStatIDs adds the "homepage_wan_stats" edge to the IkuaiHomepageWanStat entity by ids.
+func (m *IkuaiAccountMutation) AddHomepageWanStatIDs(ids ...uint64) {
+	if m.homepage_wan_stats == nil {
+		m.homepage_wan_stats = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.homepage_wan_stats[ids[i]] = struct{}{}
+	}
+}
+
+// ClearHomepageWanStats clears the "homepage_wan_stats" edge to the IkuaiHomepageWanStat entity.
+func (m *IkuaiAccountMutation) ClearHomepageWanStats() {
+	m.clearedhomepage_wan_stats = true
+}
+
+// HomepageWanStatsCleared reports if the "homepage_wan_stats" edge to the IkuaiHomepageWanStat entity was cleared.
+func (m *IkuaiAccountMutation) HomepageWanStatsCleared() bool {
+	return m.clearedhomepage_wan_stats
+}
+
+// RemoveHomepageWanStatIDs removes the "homepage_wan_stats" edge to the IkuaiHomepageWanStat entity by IDs.
+func (m *IkuaiAccountMutation) RemoveHomepageWanStatIDs(ids ...uint64) {
+	if m.removedhomepage_wan_stats == nil {
+		m.removedhomepage_wan_stats = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.homepage_wan_stats, ids[i])
+		m.removedhomepage_wan_stats[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedHomepageWanStats returns the removed IDs of the "homepage_wan_stats" edge to the IkuaiHomepageWanStat entity.
+func (m *IkuaiAccountMutation) RemovedHomepageWanStatsIDs() (ids []uint64) {
+	for id := range m.removedhomepage_wan_stats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// HomepageWanStatsIDs returns the "homepage_wan_stats" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) HomepageWanStatsIDs() (ids []uint64) {
+	for id := range m.homepage_wan_stats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetHomepageWanStats resets all changes to the "homepage_wan_stats" edge.
+func (m *IkuaiAccountMutation) ResetHomepageWanStats() {
+	m.homepage_wan_stats = nil
+	m.clearedhomepage_wan_stats = false
+	m.removedhomepage_wan_stats = nil
+}
+
+// AddMonitorIfaceIfaceStreamIDs adds the "monitor_iface_iface_streams" edge to the IkuaiMonitorIfaceIfaceStream entity by ids.
+func (m *IkuaiAccountMutation) AddMonitorIfaceIfaceStreamIDs(ids ...uint64) {
+	if m.monitor_iface_iface_streams == nil {
+		m.monitor_iface_iface_streams = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.monitor_iface_iface_streams[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMonitorIfaceIfaceStreams clears the "monitor_iface_iface_streams" edge to the IkuaiMonitorIfaceIfaceStream entity.
+func (m *IkuaiAccountMutation) ClearMonitorIfaceIfaceStreams() {
+	m.clearedmonitor_iface_iface_streams = true
+}
+
+// MonitorIfaceIfaceStreamsCleared reports if the "monitor_iface_iface_streams" edge to the IkuaiMonitorIfaceIfaceStream entity was cleared.
+func (m *IkuaiAccountMutation) MonitorIfaceIfaceStreamsCleared() bool {
+	return m.clearedmonitor_iface_iface_streams
+}
+
+// RemoveMonitorIfaceIfaceStreamIDs removes the "monitor_iface_iface_streams" edge to the IkuaiMonitorIfaceIfaceStream entity by IDs.
+func (m *IkuaiAccountMutation) RemoveMonitorIfaceIfaceStreamIDs(ids ...uint64) {
+	if m.removedmonitor_iface_iface_streams == nil {
+		m.removedmonitor_iface_iface_streams = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.monitor_iface_iface_streams, ids[i])
+		m.removedmonitor_iface_iface_streams[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMonitorIfaceIfaceStreams returns the removed IDs of the "monitor_iface_iface_streams" edge to the IkuaiMonitorIfaceIfaceStream entity.
+func (m *IkuaiAccountMutation) RemovedMonitorIfaceIfaceStreamsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_iface_iface_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MonitorIfaceIfaceStreamsIDs returns the "monitor_iface_iface_streams" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) MonitorIfaceIfaceStreamsIDs() (ids []uint64) {
+	for id := range m.monitor_iface_iface_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMonitorIfaceIfaceStreams resets all changes to the "monitor_iface_iface_streams" edge.
+func (m *IkuaiAccountMutation) ResetMonitorIfaceIfaceStreams() {
+	m.monitor_iface_iface_streams = nil
+	m.clearedmonitor_iface_iface_streams = false
+	m.removedmonitor_iface_iface_streams = nil
+}
+
+// AddIpv6StreamIDs adds the "ipv6_streams" edge to the IkuaiIpv6Stream entity by ids.
+func (m *IkuaiAccountMutation) AddIpv6StreamIDs(ids ...uint64) {
+	if m.ipv6_streams == nil {
+		m.ipv6_streams = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.ipv6_streams[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIpv6Streams clears the "ipv6_streams" edge to the IkuaiIpv6Stream entity.
+func (m *IkuaiAccountMutation) ClearIpv6Streams() {
+	m.clearedipv6_streams = true
+}
+
+// Ipv6StreamsCleared reports if the "ipv6_streams" edge to the IkuaiIpv6Stream entity was cleared.
+func (m *IkuaiAccountMutation) Ipv6StreamsCleared() bool {
+	return m.clearedipv6_streams
+}
+
+// RemoveIpv6StreamIDs removes the "ipv6_streams" edge to the IkuaiIpv6Stream entity by IDs.
+func (m *IkuaiAccountMutation) RemoveIpv6StreamIDs(ids ...uint64) {
+	if m.removedipv6_streams == nil {
+		m.removedipv6_streams = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.ipv6_streams, ids[i])
+		m.removedipv6_streams[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIpv6Streams returns the removed IDs of the "ipv6_streams" edge to the IkuaiIpv6Stream entity.
+func (m *IkuaiAccountMutation) RemovedIpv6StreamsIDs() (ids []uint64) {
+	for id := range m.removedipv6_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// Ipv6StreamsIDs returns the "ipv6_streams" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) Ipv6StreamsIDs() (ids []uint64) {
+	for id := range m.ipv6_streams {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIpv6Streams resets all changes to the "ipv6_streams" edge.
+func (m *IkuaiAccountMutation) ResetIpv6Streams() {
+	m.ipv6_streams = nil
+	m.clearedipv6_streams = false
+	m.removedipv6_streams = nil
+}
+
+// AddMonitorSystemLoadIDs adds the "monitor_system_loads" edge to the IkuaiMonitorSystemLoad entity by ids.
+func (m *IkuaiAccountMutation) AddMonitorSystemLoadIDs(ids ...uint64) {
+	if m.monitor_system_loads == nil {
+		m.monitor_system_loads = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.monitor_system_loads[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMonitorSystemLoads clears the "monitor_system_loads" edge to the IkuaiMonitorSystemLoad entity.
+func (m *IkuaiAccountMutation) ClearMonitorSystemLoads() {
+	m.clearedmonitor_system_loads = true
+}
+
+// MonitorSystemLoadsCleared reports if the "monitor_system_loads" edge to the IkuaiMonitorSystemLoad entity was cleared.
+func (m *IkuaiAccountMutation) MonitorSystemLoadsCleared() bool {
+	return m.clearedmonitor_system_loads
+}
+
+// RemoveMonitorSystemLoadIDs removes the "monitor_system_loads" edge to the IkuaiMonitorSystemLoad entity by IDs.
+func (m *IkuaiAccountMutation) RemoveMonitorSystemLoadIDs(ids ...uint64) {
+	if m.removedmonitor_system_loads == nil {
+		m.removedmonitor_system_loads = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.monitor_system_loads, ids[i])
+		m.removedmonitor_system_loads[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMonitorSystemLoads returns the removed IDs of the "monitor_system_loads" edge to the IkuaiMonitorSystemLoad entity.
+func (m *IkuaiAccountMutation) RemovedMonitorSystemLoadsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_system_loads {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MonitorSystemLoadsIDs returns the "monitor_system_loads" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) MonitorSystemLoadsIDs() (ids []uint64) {
+	for id := range m.monitor_system_loads {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMonitorSystemLoads resets all changes to the "monitor_system_loads" edge.
+func (m *IkuaiAccountMutation) ResetMonitorSystemLoads() {
+	m.monitor_system_loads = nil
+	m.clearedmonitor_system_loads = false
+	m.removedmonitor_system_loads = nil
+}
+
+// AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the IkuaiMonitorAppFlowProto3List entity by ids.
+func (m *IkuaiAccountMutation) AddMonitorAppFlowProto3ListIDs(ids ...uint64) {
+	if m.monitor_app_flow_proto3_lists == nil {
+		m.monitor_app_flow_proto3_lists = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.monitor_app_flow_proto3_lists[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMonitorAppFlowProto3Lists clears the "monitor_app_flow_proto3_lists" edge to the IkuaiMonitorAppFlowProto3List entity.
+func (m *IkuaiAccountMutation) ClearMonitorAppFlowProto3Lists() {
+	m.clearedmonitor_app_flow_proto3_lists = true
+}
+
+// MonitorAppFlowProto3ListsCleared reports if the "monitor_app_flow_proto3_lists" edge to the IkuaiMonitorAppFlowProto3List entity was cleared.
+func (m *IkuaiAccountMutation) MonitorAppFlowProto3ListsCleared() bool {
+	return m.clearedmonitor_app_flow_proto3_lists
+}
+
+// RemoveMonitorAppFlowProto3ListIDs removes the "monitor_app_flow_proto3_lists" edge to the IkuaiMonitorAppFlowProto3List entity by IDs.
+func (m *IkuaiAccountMutation) RemoveMonitorAppFlowProto3ListIDs(ids ...uint64) {
+	if m.removedmonitor_app_flow_proto3_lists == nil {
+		m.removedmonitor_app_flow_proto3_lists = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.monitor_app_flow_proto3_lists, ids[i])
+		m.removedmonitor_app_flow_proto3_lists[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMonitorAppFlowProto3Lists returns the removed IDs of the "monitor_app_flow_proto3_lists" edge to the IkuaiMonitorAppFlowProto3List entity.
+func (m *IkuaiAccountMutation) RemovedMonitorAppFlowProto3ListsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_app_flow_proto3_lists {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MonitorAppFlowProto3ListsIDs returns the "monitor_app_flow_proto3_lists" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) MonitorAppFlowProto3ListsIDs() (ids []uint64) {
+	for id := range m.monitor_app_flow_proto3_lists {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMonitorAppFlowProto3Lists resets all changes to the "monitor_app_flow_proto3_lists" edge.
+func (m *IkuaiAccountMutation) ResetMonitorAppFlowProto3Lists() {
+	m.monitor_app_flow_proto3_lists = nil
+	m.clearedmonitor_app_flow_proto3_lists = false
+	m.removedmonitor_app_flow_proto3_lists = nil
+}
+
+// AddDNSDNSCachIDs adds the "dns_dns_caches" edge to the IkuaiDnsDnsCache entity by ids.
+func (m *IkuaiAccountMutation) AddDNSDNSCachIDs(ids ...uint64) {
+	if m.dns_dns_caches == nil {
+		m.dns_dns_caches = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.dns_dns_caches[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDNSDNSCaches clears the "dns_dns_caches" edge to the IkuaiDnsDnsCache entity.
+func (m *IkuaiAccountMutation) ClearDNSDNSCaches() {
+	m.cleareddns_dns_caches = true
+}
+
+// DNSDNSCachesCleared reports if the "dns_dns_caches" edge to the IkuaiDnsDnsCache entity was cleared.
+func (m *IkuaiAccountMutation) DNSDNSCachesCleared() bool {
+	return m.cleareddns_dns_caches
+}
+
+// RemoveDNSDNSCachIDs removes the "dns_dns_caches" edge to the IkuaiDnsDnsCache entity by IDs.
+func (m *IkuaiAccountMutation) RemoveDNSDNSCachIDs(ids ...uint64) {
+	if m.removeddns_dns_caches == nil {
+		m.removeddns_dns_caches = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.dns_dns_caches, ids[i])
+		m.removeddns_dns_caches[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDNSDNSCaches returns the removed IDs of the "dns_dns_caches" edge to the IkuaiDnsDnsCache entity.
+func (m *IkuaiAccountMutation) RemovedDNSDNSCachesIDs() (ids []uint64) {
+	for id := range m.removeddns_dns_caches {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DNSDNSCachesIDs returns the "dns_dns_caches" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) DNSDNSCachesIDs() (ids []uint64) {
+	for id := range m.dns_dns_caches {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDNSDNSCaches resets all changes to the "dns_dns_caches" edge.
+func (m *IkuaiAccountMutation) ResetDNSDNSCaches() {
+	m.dns_dns_caches = nil
+	m.cleareddns_dns_caches = false
+	m.removeddns_dns_caches = nil
+}
+
+// AddDNSDNSCacheTotalIDs adds the "dns_dns_cache_totals" edge to the IkuaiDnsDnsCacheTotal entity by ids.
+func (m *IkuaiAccountMutation) AddDNSDNSCacheTotalIDs(ids ...uint64) {
+	if m.dns_dns_cache_totals == nil {
+		m.dns_dns_cache_totals = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.dns_dns_cache_totals[ids[i]] = struct{}{}
+	}
+}
+
+// ClearDNSDNSCacheTotals clears the "dns_dns_cache_totals" edge to the IkuaiDnsDnsCacheTotal entity.
+func (m *IkuaiAccountMutation) ClearDNSDNSCacheTotals() {
+	m.cleareddns_dns_cache_totals = true
+}
+
+// DNSDNSCacheTotalsCleared reports if the "dns_dns_cache_totals" edge to the IkuaiDnsDnsCacheTotal entity was cleared.
+func (m *IkuaiAccountMutation) DNSDNSCacheTotalsCleared() bool {
+	return m.cleareddns_dns_cache_totals
+}
+
+// RemoveDNSDNSCacheTotalIDs removes the "dns_dns_cache_totals" edge to the IkuaiDnsDnsCacheTotal entity by IDs.
+func (m *IkuaiAccountMutation) RemoveDNSDNSCacheTotalIDs(ids ...uint64) {
+	if m.removeddns_dns_cache_totals == nil {
+		m.removeddns_dns_cache_totals = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.dns_dns_cache_totals, ids[i])
+		m.removeddns_dns_cache_totals[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedDNSDNSCacheTotals returns the removed IDs of the "dns_dns_cache_totals" edge to the IkuaiDnsDnsCacheTotal entity.
+func (m *IkuaiAccountMutation) RemovedDNSDNSCacheTotalsIDs() (ids []uint64) {
+	for id := range m.removeddns_dns_cache_totals {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// DNSDNSCacheTotalsIDs returns the "dns_dns_cache_totals" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) DNSDNSCacheTotalsIDs() (ids []uint64) {
+	for id := range m.dns_dns_cache_totals {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetDNSDNSCacheTotals resets all changes to the "dns_dns_cache_totals" edge.
+func (m *IkuaiAccountMutation) ResetDNSDNSCacheTotals() {
+	m.dns_dns_cache_totals = nil
+	m.cleareddns_dns_cache_totals = false
+	m.removeddns_dns_cache_totals = nil
+}
+
+// AddMonitorLanipIDs adds the "monitor_lanips" edge to the IkuaiMonitorLanip entity by ids.
+func (m *IkuaiAccountMutation) AddMonitorLanipIDs(ids ...uint64) {
+	if m.monitor_lanips == nil {
+		m.monitor_lanips = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		m.monitor_lanips[ids[i]] = struct{}{}
+	}
+}
+
+// ClearMonitorLanips clears the "monitor_lanips" edge to the IkuaiMonitorLanip entity.
+func (m *IkuaiAccountMutation) ClearMonitorLanips() {
+	m.clearedmonitor_lanips = true
+}
+
+// MonitorLanipsCleared reports if the "monitor_lanips" edge to the IkuaiMonitorLanip entity was cleared.
+func (m *IkuaiAccountMutation) MonitorLanipsCleared() bool {
+	return m.clearedmonitor_lanips
+}
+
+// RemoveMonitorLanipIDs removes the "monitor_lanips" edge to the IkuaiMonitorLanip entity by IDs.
+func (m *IkuaiAccountMutation) RemoveMonitorLanipIDs(ids ...uint64) {
+	if m.removedmonitor_lanips == nil {
+		m.removedmonitor_lanips = make(map[uint64]struct{})
+	}
+	for i := range ids {
+		delete(m.monitor_lanips, ids[i])
+		m.removedmonitor_lanips[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedMonitorLanips returns the removed IDs of the "monitor_lanips" edge to the IkuaiMonitorLanip entity.
+func (m *IkuaiAccountMutation) RemovedMonitorLanipsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_lanips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// MonitorLanipsIDs returns the "monitor_lanips" edge IDs in the mutation.
+func (m *IkuaiAccountMutation) MonitorLanipsIDs() (ids []uint64) {
+	for id := range m.monitor_lanips {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetMonitorLanips resets all changes to the "monitor_lanips" edge.
+func (m *IkuaiAccountMutation) ResetMonitorLanips() {
+	m.monitor_lanips = nil
+	m.clearedmonitor_lanips = false
+	m.removedmonitor_lanips = nil
+}
+
+// Where appends a list predicates to the IkuaiAccountMutation builder.
+func (m *IkuaiAccountMutation) Where(ps ...predicate.IkuaiAccount) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the IkuaiAccountMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *IkuaiAccountMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiAccount, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *IkuaiAccountMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *IkuaiAccountMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (IkuaiAccount).
+func (m *IkuaiAccountMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *IkuaiAccountMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.name != nil {
+		fields = append(fields, ikuaiaccount.FieldName)
+	}
+	if m.base_url != nil {
+		fields = append(fields, ikuaiaccount.FieldBaseURL)
+	}
+	if m.username != nil {
+		fields = append(fields, ikuaiaccount.FieldUsername)
+	}
+	if m.password != nil {
+		fields = append(fields, ikuaiaccount.FieldPassword)
+	}
+	if m.is_online != nil {
+		fields = append(fields, ikuaiaccount.FieldIsOnline)
+	}
+	if m.remark != nil {
+		fields = append(fields, ikuaiaccount.FieldRemark)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *IkuaiAccountMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ikuaiaccount.FieldName:
+		return m.Name()
+	case ikuaiaccount.FieldBaseURL:
+		return m.BaseURL()
+	case ikuaiaccount.FieldUsername:
+		return m.Username()
+	case ikuaiaccount.FieldPassword:
+		return m.Password()
+	case ikuaiaccount.FieldIsOnline:
+		return m.IsOnline()
+	case ikuaiaccount.FieldRemark:
+		return m.Remark()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *IkuaiAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ikuaiaccount.FieldName:
+		return m.OldName(ctx)
+	case ikuaiaccount.FieldBaseURL:
+		return m.OldBaseURL(ctx)
+	case ikuaiaccount.FieldUsername:
+		return m.OldUsername(ctx)
+	case ikuaiaccount.FieldPassword:
+		return m.OldPassword(ctx)
+	case ikuaiaccount.FieldIsOnline:
+		return m.OldIsOnline(ctx)
+	case ikuaiaccount.FieldRemark:
+		return m.OldRemark(ctx)
+	}
+	return nil, fmt.Errorf("unknown IkuaiAccount field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *IkuaiAccountMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ikuaiaccount.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case ikuaiaccount.FieldBaseURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBaseURL(v)
+		return nil
+	case ikuaiaccount.FieldUsername:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUsername(v)
+		return nil
+	case ikuaiaccount.FieldPassword:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPassword(v)
+		return nil
+	case ikuaiaccount.FieldIsOnline:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsOnline(v)
+		return nil
+	case ikuaiaccount.FieldRemark:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemark(v)
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiAccount field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *IkuaiAccountMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *IkuaiAccountMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *IkuaiAccountMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown IkuaiAccount numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *IkuaiAccountMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(ikuaiaccount.FieldRemark) {
+		fields = append(fields, ikuaiaccount.FieldRemark)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *IkuaiAccountMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *IkuaiAccountMutation) ClearField(name string) error {
+	switch name {
+	case ikuaiaccount.FieldRemark:
+		m.ClearRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiAccount nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *IkuaiAccountMutation) ResetField(name string) error {
+	switch name {
+	case ikuaiaccount.FieldName:
+		m.ResetName()
+		return nil
+	case ikuaiaccount.FieldBaseURL:
+		m.ResetBaseURL()
+		return nil
+	case ikuaiaccount.FieldUsername:
+		m.ResetUsername()
+		return nil
+	case ikuaiaccount.FieldPassword:
+		m.ResetPassword()
+		return nil
+	case ikuaiaccount.FieldIsOnline:
+		m.ResetIsOnline()
+		return nil
+	case ikuaiaccount.FieldRemark:
+		m.ResetRemark()
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiAccount field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *IkuaiAccountMutation) AddedEdges() []string {
+	edges := make([]string, 0, 8)
+	if m.homepage_wan_stats != nil {
+		edges = append(edges, ikuaiaccount.EdgeHomepageWanStats)
+	}
+	if m.monitor_iface_iface_streams != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorIfaceIfaceStreams)
+	}
+	if m.ipv6_streams != nil {
+		edges = append(edges, ikuaiaccount.EdgeIpv6Streams)
+	}
+	if m.monitor_system_loads != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorSystemLoads)
+	}
+	if m.monitor_app_flow_proto3_lists != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorAppFlowProto3Lists)
+	}
+	if m.dns_dns_caches != nil {
+		edges = append(edges, ikuaiaccount.EdgeDNSDNSCaches)
+	}
+	if m.dns_dns_cache_totals != nil {
+		edges = append(edges, ikuaiaccount.EdgeDNSDNSCacheTotals)
+	}
+	if m.monitor_lanips != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorLanips)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *IkuaiAccountMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case ikuaiaccount.EdgeHomepageWanStats:
+		ids := make([]ent.Value, 0, len(m.homepage_wan_stats))
+		for id := range m.homepage_wan_stats {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorIfaceIfaceStreams:
+		ids := make([]ent.Value, 0, len(m.monitor_iface_iface_streams))
+		for id := range m.monitor_iface_iface_streams {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeIpv6Streams:
+		ids := make([]ent.Value, 0, len(m.ipv6_streams))
+		for id := range m.ipv6_streams {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorSystemLoads:
+		ids := make([]ent.Value, 0, len(m.monitor_system_loads))
+		for id := range m.monitor_system_loads {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorAppFlowProto3Lists:
+		ids := make([]ent.Value, 0, len(m.monitor_app_flow_proto3_lists))
+		for id := range m.monitor_app_flow_proto3_lists {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeDNSDNSCaches:
+		ids := make([]ent.Value, 0, len(m.dns_dns_caches))
+		for id := range m.dns_dns_caches {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeDNSDNSCacheTotals:
+		ids := make([]ent.Value, 0, len(m.dns_dns_cache_totals))
+		for id := range m.dns_dns_cache_totals {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorLanips:
+		ids := make([]ent.Value, 0, len(m.monitor_lanips))
+		for id := range m.monitor_lanips {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *IkuaiAccountMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 8)
+	if m.removedhomepage_wan_stats != nil {
+		edges = append(edges, ikuaiaccount.EdgeHomepageWanStats)
+	}
+	if m.removedmonitor_iface_iface_streams != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorIfaceIfaceStreams)
+	}
+	if m.removedipv6_streams != nil {
+		edges = append(edges, ikuaiaccount.EdgeIpv6Streams)
+	}
+	if m.removedmonitor_system_loads != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorSystemLoads)
+	}
+	if m.removedmonitor_app_flow_proto3_lists != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorAppFlowProto3Lists)
+	}
+	if m.removeddns_dns_caches != nil {
+		edges = append(edges, ikuaiaccount.EdgeDNSDNSCaches)
+	}
+	if m.removeddns_dns_cache_totals != nil {
+		edges = append(edges, ikuaiaccount.EdgeDNSDNSCacheTotals)
+	}
+	if m.removedmonitor_lanips != nil {
+		edges = append(edges, ikuaiaccount.EdgeMonitorLanips)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *IkuaiAccountMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case ikuaiaccount.EdgeHomepageWanStats:
+		ids := make([]ent.Value, 0, len(m.removedhomepage_wan_stats))
+		for id := range m.removedhomepage_wan_stats {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorIfaceIfaceStreams:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_iface_iface_streams))
+		for id := range m.removedmonitor_iface_iface_streams {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeIpv6Streams:
+		ids := make([]ent.Value, 0, len(m.removedipv6_streams))
+		for id := range m.removedipv6_streams {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorSystemLoads:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_system_loads))
+		for id := range m.removedmonitor_system_loads {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorAppFlowProto3Lists:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_app_flow_proto3_lists))
+		for id := range m.removedmonitor_app_flow_proto3_lists {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeDNSDNSCaches:
+		ids := make([]ent.Value, 0, len(m.removeddns_dns_caches))
+		for id := range m.removeddns_dns_caches {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeDNSDNSCacheTotals:
+		ids := make([]ent.Value, 0, len(m.removeddns_dns_cache_totals))
+		for id := range m.removeddns_dns_cache_totals {
+			ids = append(ids, id)
+		}
+		return ids
+	case ikuaiaccount.EdgeMonitorLanips:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_lanips))
+		for id := range m.removedmonitor_lanips {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *IkuaiAccountMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 8)
+	if m.clearedhomepage_wan_stats {
+		edges = append(edges, ikuaiaccount.EdgeHomepageWanStats)
+	}
+	if m.clearedmonitor_iface_iface_streams {
+		edges = append(edges, ikuaiaccount.EdgeMonitorIfaceIfaceStreams)
+	}
+	if m.clearedipv6_streams {
+		edges = append(edges, ikuaiaccount.EdgeIpv6Streams)
+	}
+	if m.clearedmonitor_system_loads {
+		edges = append(edges, ikuaiaccount.EdgeMonitorSystemLoads)
+	}
+	if m.clearedmonitor_app_flow_proto3_lists {
+		edges = append(edges, ikuaiaccount.EdgeMonitorAppFlowProto3Lists)
+	}
+	if m.cleareddns_dns_caches {
+		edges = append(edges, ikuaiaccount.EdgeDNSDNSCaches)
+	}
+	if m.cleareddns_dns_cache_totals {
+		edges = append(edges, ikuaiaccount.EdgeDNSDNSCacheTotals)
+	}
+	if m.clearedmonitor_lanips {
+		edges = append(edges, ikuaiaccount.EdgeMonitorLanips)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *IkuaiAccountMutation) EdgeCleared(name string) bool {
+	switch name {
+	case ikuaiaccount.EdgeHomepageWanStats:
+		return m.clearedhomepage_wan_stats
+	case ikuaiaccount.EdgeMonitorIfaceIfaceStreams:
+		return m.clearedmonitor_iface_iface_streams
+	case ikuaiaccount.EdgeIpv6Streams:
+		return m.clearedipv6_streams
+	case ikuaiaccount.EdgeMonitorSystemLoads:
+		return m.clearedmonitor_system_loads
+	case ikuaiaccount.EdgeMonitorAppFlowProto3Lists:
+		return m.clearedmonitor_app_flow_proto3_lists
+	case ikuaiaccount.EdgeDNSDNSCaches:
+		return m.cleareddns_dns_caches
+	case ikuaiaccount.EdgeDNSDNSCacheTotals:
+		return m.cleareddns_dns_cache_totals
+	case ikuaiaccount.EdgeMonitorLanips:
+		return m.clearedmonitor_lanips
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *IkuaiAccountMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown IkuaiAccount unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *IkuaiAccountMutation) ResetEdge(name string) error {
+	switch name {
+	case ikuaiaccount.EdgeHomepageWanStats:
+		m.ResetHomepageWanStats()
+		return nil
+	case ikuaiaccount.EdgeMonitorIfaceIfaceStreams:
+		m.ResetMonitorIfaceIfaceStreams()
+		return nil
+	case ikuaiaccount.EdgeIpv6Streams:
+		m.ResetIpv6Streams()
+		return nil
+	case ikuaiaccount.EdgeMonitorSystemLoads:
+		m.ResetMonitorSystemLoads()
+		return nil
+	case ikuaiaccount.EdgeMonitorAppFlowProto3Lists:
+		m.ResetMonitorAppFlowProto3Lists()
+		return nil
+	case ikuaiaccount.EdgeDNSDNSCaches:
+		m.ResetDNSDNSCaches()
+		return nil
+	case ikuaiaccount.EdgeDNSDNSCacheTotals:
+		m.ResetDNSDNSCacheTotals()
+		return nil
+	case ikuaiaccount.EdgeMonitorLanips:
+		m.ResetMonitorLanips()
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiAccount edge %s", name)
+}
+
+// IkuaiDnsDnsCacheMutation represents an operation that mutates the IkuaiDnsDnsCache nodes in the graph.
+type IkuaiDnsDnsCacheMutation struct {
 	config
 	op                     Op
 	typ                    string
@@ -4768,21 +4768,21 @@ type DnsDnsCacheMutation struct {
 	account                *uint64
 	clearedaccount         bool
 	done                   bool
-	oldValue               func(context.Context) (*DnsDnsCache, error)
-	predicates             []predicate.DnsDnsCache
+	oldValue               func(context.Context) (*IkuaiDnsDnsCache, error)
+	predicates             []predicate.IkuaiDnsDnsCache
 }
 
-var _ ent.Mutation = (*DnsDnsCacheMutation)(nil)
+var _ ent.Mutation = (*IkuaiDnsDnsCacheMutation)(nil)
 
-// dnsdnscacheOption allows management of the mutation configuration using functional options.
-type dnsdnscacheOption func(*DnsDnsCacheMutation)
+// ikuaidnsdnscacheOption allows management of the mutation configuration using functional options.
+type ikuaidnsdnscacheOption func(*IkuaiDnsDnsCacheMutation)
 
-// newDnsDnsCacheMutation creates new mutation for the DnsDnsCache entity.
-func newDnsDnsCacheMutation(c config, op Op, opts ...dnsdnscacheOption) *DnsDnsCacheMutation {
-	m := &DnsDnsCacheMutation{
+// newIkuaiDnsDnsCacheMutation creates new mutation for the IkuaiDnsDnsCache entity.
+func newIkuaiDnsDnsCacheMutation(c config, op Op, opts ...ikuaidnsdnscacheOption) *IkuaiDnsDnsCacheMutation {
+	m := &IkuaiDnsDnsCacheMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeDnsDnsCache,
+		typ:           TypeIkuaiDnsDnsCache,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -4791,20 +4791,20 @@ func newDnsDnsCacheMutation(c config, op Op, opts ...dnsdnscacheOption) *DnsDnsC
 	return m
 }
 
-// withDnsDnsCacheID sets the ID field of the mutation.
-func withDnsDnsCacheID(id uint64) dnsdnscacheOption {
-	return func(m *DnsDnsCacheMutation) {
+// withIkuaiDnsDnsCacheID sets the ID field of the mutation.
+func withIkuaiDnsDnsCacheID(id uint64) ikuaidnsdnscacheOption {
+	return func(m *IkuaiDnsDnsCacheMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *DnsDnsCache
+			value *IkuaiDnsDnsCache
 		)
-		m.oldValue = func(ctx context.Context) (*DnsDnsCache, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiDnsDnsCache, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().DnsDnsCache.Get(ctx, id)
+					value, err = m.Client().IkuaiDnsDnsCache.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -4813,10 +4813,10 @@ func withDnsDnsCacheID(id uint64) dnsdnscacheOption {
 	}
 }
 
-// withDnsDnsCache sets the old DnsDnsCache of the mutation.
-func withDnsDnsCache(node *DnsDnsCache) dnsdnscacheOption {
-	return func(m *DnsDnsCacheMutation) {
-		m.oldValue = func(context.Context) (*DnsDnsCache, error) {
+// withIkuaiDnsDnsCache sets the old IkuaiDnsDnsCache of the mutation.
+func withIkuaiDnsDnsCache(node *IkuaiDnsDnsCache) ikuaidnsdnscacheOption {
+	return func(m *IkuaiDnsDnsCacheMutation) {
+		m.oldValue = func(context.Context) (*IkuaiDnsDnsCache, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -4825,7 +4825,7 @@ func withDnsDnsCache(node *DnsDnsCache) dnsdnscacheOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m DnsDnsCacheMutation) Client() *Client {
+func (m IkuaiDnsDnsCacheMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -4833,7 +4833,7 @@ func (m DnsDnsCacheMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m DnsDnsCacheMutation) Tx() (*Tx, error) {
+func (m IkuaiDnsDnsCacheMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -4843,14 +4843,14 @@ func (m DnsDnsCacheMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of DnsDnsCache entities.
-func (m *DnsDnsCacheMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiDnsDnsCache entities.
+func (m *IkuaiDnsDnsCacheMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *DnsDnsCacheMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -4861,7 +4861,7 @@ func (m *DnsDnsCacheMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *DnsDnsCacheMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiDnsDnsCacheMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -4870,19 +4870,19 @@ func (m *DnsDnsCacheMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().DnsDnsCache.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiDnsDnsCache.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *DnsDnsCacheMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiDnsDnsCacheMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *DnsDnsCacheMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -4890,10 +4890,10 @@ func (m *DnsDnsCacheMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -4908,17 +4908,17 @@ func (m *DnsDnsCacheMutation) OldCreatedAt(ctx context.Context) (v time.Time, er
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *DnsDnsCacheMutation) ResetCreatedAt() {
+func (m *IkuaiDnsDnsCacheMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *DnsDnsCacheMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiDnsDnsCacheMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *DnsDnsCacheMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -4926,10 +4926,10 @@ func (m *DnsDnsCacheMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -4944,17 +4944,17 @@ func (m *DnsDnsCacheMutation) OldUpdatedAt(ctx context.Context) (v time.Time, er
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *DnsDnsCacheMutation) ResetUpdatedAt() {
+func (m *IkuaiDnsDnsCacheMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *DnsDnsCacheMutation) SetAccountID(u uint64) {
+func (m *IkuaiDnsDnsCacheMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *DnsDnsCacheMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -4962,10 +4962,10 @@ func (m *DnsDnsCacheMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -4980,17 +4980,17 @@ func (m *DnsDnsCacheMutation) OldAccountID(ctx context.Context) (v uint64, err e
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *DnsDnsCacheMutation) ResetAccountID() {
+func (m *IkuaiDnsDnsCacheMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetDate sets the "date" field.
-func (m *DnsDnsCacheMutation) SetDate(t time.Time) {
+func (m *IkuaiDnsDnsCacheMutation) SetDate(t time.Time) {
 	m.date = &t
 }
 
 // Date returns the value of the "date" field in the mutation.
-func (m *DnsDnsCacheMutation) Date() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) Date() (r time.Time, exists bool) {
 	v := m.date
 	if v == nil {
 		return
@@ -4998,10 +4998,10 @@ func (m *DnsDnsCacheMutation) Date() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldDate returns the old "date" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldDate returns the old "date" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldDate(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldDate(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldDate is only allowed on UpdateOne operations")
 	}
@@ -5016,18 +5016,18 @@ func (m *DnsDnsCacheMutation) OldDate(ctx context.Context) (v time.Time, err err
 }
 
 // ResetDate resets all changes to the "date" field.
-func (m *DnsDnsCacheMutation) ResetDate() {
+func (m *IkuaiDnsDnsCacheMutation) ResetDate() {
 	m.date = nil
 }
 
 // SetHit sets the "hit" field.
-func (m *DnsDnsCacheMutation) SetHit(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) SetHit(i int64) {
 	m.hit = &i
 	m.addhit = nil
 }
 
 // Hit returns the value of the "hit" field in the mutation.
-func (m *DnsDnsCacheMutation) Hit() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) Hit() (r int64, exists bool) {
 	v := m.hit
 	if v == nil {
 		return
@@ -5035,10 +5035,10 @@ func (m *DnsDnsCacheMutation) Hit() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldHit returns the old "hit" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldHit returns the old "hit" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldHit(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldHit(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldHit is only allowed on UpdateOne operations")
 	}
@@ -5053,7 +5053,7 @@ func (m *DnsDnsCacheMutation) OldHit(ctx context.Context) (v int64, err error) {
 }
 
 // AddHit adds i to the "hit" field.
-func (m *DnsDnsCacheMutation) AddHit(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) AddHit(i int64) {
 	if m.addhit != nil {
 		*m.addhit += i
 	} else {
@@ -5062,7 +5062,7 @@ func (m *DnsDnsCacheMutation) AddHit(i int64) {
 }
 
 // AddedHit returns the value that was added to the "hit" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedHit() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedHit() (r int64, exists bool) {
 	v := m.addhit
 	if v == nil {
 		return
@@ -5071,19 +5071,19 @@ func (m *DnsDnsCacheMutation) AddedHit() (r int64, exists bool) {
 }
 
 // ResetHit resets all changes to the "hit" field.
-func (m *DnsDnsCacheMutation) ResetHit() {
+func (m *IkuaiDnsDnsCacheMutation) ResetHit() {
 	m.hit = nil
 	m.addhit = nil
 }
 
 // SetHitDailyDelta sets the "hit_daily_delta" field.
-func (m *DnsDnsCacheMutation) SetHitDailyDelta(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) SetHitDailyDelta(i int64) {
 	m.hit_daily_delta = &i
 	m.addhit_daily_delta = nil
 }
 
 // HitDailyDelta returns the value of the "hit_daily_delta" field in the mutation.
-func (m *DnsDnsCacheMutation) HitDailyDelta() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) HitDailyDelta() (r int64, exists bool) {
 	v := m.hit_daily_delta
 	if v == nil {
 		return
@@ -5091,10 +5091,10 @@ func (m *DnsDnsCacheMutation) HitDailyDelta() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldHitDailyDelta returns the old "hit_daily_delta" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldHitDailyDelta returns the old "hit_daily_delta" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldHitDailyDelta(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldHitDailyDelta(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldHitDailyDelta is only allowed on UpdateOne operations")
 	}
@@ -5109,7 +5109,7 @@ func (m *DnsDnsCacheMutation) OldHitDailyDelta(ctx context.Context) (v int64, er
 }
 
 // AddHitDailyDelta adds i to the "hit_daily_delta" field.
-func (m *DnsDnsCacheMutation) AddHitDailyDelta(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) AddHitDailyDelta(i int64) {
 	if m.addhit_daily_delta != nil {
 		*m.addhit_daily_delta += i
 	} else {
@@ -5118,7 +5118,7 @@ func (m *DnsDnsCacheMutation) AddHitDailyDelta(i int64) {
 }
 
 // AddedHitDailyDelta returns the value that was added to the "hit_daily_delta" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedHitDailyDelta() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedHitDailyDelta() (r int64, exists bool) {
 	v := m.addhit_daily_delta
 	if v == nil {
 		return
@@ -5127,19 +5127,19 @@ func (m *DnsDnsCacheMutation) AddedHitDailyDelta() (r int64, exists bool) {
 }
 
 // ResetHitDailyDelta resets all changes to the "hit_daily_delta" field.
-func (m *DnsDnsCacheMutation) ResetHitDailyDelta() {
+func (m *IkuaiDnsDnsCacheMutation) ResetHitDailyDelta() {
 	m.hit_daily_delta = nil
 	m.addhit_daily_delta = nil
 }
 
 // SetMiss sets the "miss" field.
-func (m *DnsDnsCacheMutation) SetMiss(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) SetMiss(i int64) {
 	m.miss = &i
 	m.addmiss = nil
 }
 
 // Miss returns the value of the "miss" field in the mutation.
-func (m *DnsDnsCacheMutation) Miss() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) Miss() (r int64, exists bool) {
 	v := m.miss
 	if v == nil {
 		return
@@ -5147,10 +5147,10 @@ func (m *DnsDnsCacheMutation) Miss() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMiss returns the old "miss" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldMiss returns the old "miss" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldMiss(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldMiss(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMiss is only allowed on UpdateOne operations")
 	}
@@ -5165,7 +5165,7 @@ func (m *DnsDnsCacheMutation) OldMiss(ctx context.Context) (v int64, err error) 
 }
 
 // AddMiss adds i to the "miss" field.
-func (m *DnsDnsCacheMutation) AddMiss(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) AddMiss(i int64) {
 	if m.addmiss != nil {
 		*m.addmiss += i
 	} else {
@@ -5174,7 +5174,7 @@ func (m *DnsDnsCacheMutation) AddMiss(i int64) {
 }
 
 // AddedMiss returns the value that was added to the "miss" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedMiss() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedMiss() (r int64, exists bool) {
 	v := m.addmiss
 	if v == nil {
 		return
@@ -5183,19 +5183,19 @@ func (m *DnsDnsCacheMutation) AddedMiss() (r int64, exists bool) {
 }
 
 // ResetMiss resets all changes to the "miss" field.
-func (m *DnsDnsCacheMutation) ResetMiss() {
+func (m *IkuaiDnsDnsCacheMutation) ResetMiss() {
 	m.miss = nil
 	m.addmiss = nil
 }
 
 // SetMissDailyDelta sets the "miss_daily_delta" field.
-func (m *DnsDnsCacheMutation) SetMissDailyDelta(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) SetMissDailyDelta(i int64) {
 	m.miss_daily_delta = &i
 	m.addmiss_daily_delta = nil
 }
 
 // MissDailyDelta returns the value of the "miss_daily_delta" field in the mutation.
-func (m *DnsDnsCacheMutation) MissDailyDelta() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) MissDailyDelta() (r int64, exists bool) {
 	v := m.miss_daily_delta
 	if v == nil {
 		return
@@ -5203,10 +5203,10 @@ func (m *DnsDnsCacheMutation) MissDailyDelta() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMissDailyDelta returns the old "miss_daily_delta" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldMissDailyDelta returns the old "miss_daily_delta" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldMissDailyDelta(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldMissDailyDelta(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMissDailyDelta is only allowed on UpdateOne operations")
 	}
@@ -5221,7 +5221,7 @@ func (m *DnsDnsCacheMutation) OldMissDailyDelta(ctx context.Context) (v int64, e
 }
 
 // AddMissDailyDelta adds i to the "miss_daily_delta" field.
-func (m *DnsDnsCacheMutation) AddMissDailyDelta(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) AddMissDailyDelta(i int64) {
 	if m.addmiss_daily_delta != nil {
 		*m.addmiss_daily_delta += i
 	} else {
@@ -5230,7 +5230,7 @@ func (m *DnsDnsCacheMutation) AddMissDailyDelta(i int64) {
 }
 
 // AddedMissDailyDelta returns the value that was added to the "miss_daily_delta" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedMissDailyDelta() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedMissDailyDelta() (r int64, exists bool) {
 	v := m.addmiss_daily_delta
 	if v == nil {
 		return
@@ -5239,19 +5239,19 @@ func (m *DnsDnsCacheMutation) AddedMissDailyDelta() (r int64, exists bool) {
 }
 
 // ResetMissDailyDelta resets all changes to the "miss_daily_delta" field.
-func (m *DnsDnsCacheMutation) ResetMissDailyDelta() {
+func (m *IkuaiDnsDnsCacheMutation) ResetMissDailyDelta() {
 	m.miss_daily_delta = nil
 	m.addmiss_daily_delta = nil
 }
 
 // SetRequest sets the "request" field.
-func (m *DnsDnsCacheMutation) SetRequest(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) SetRequest(i int64) {
 	m.request = &i
 	m.addrequest = nil
 }
 
 // Request returns the value of the "request" field in the mutation.
-func (m *DnsDnsCacheMutation) Request() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) Request() (r int64, exists bool) {
 	v := m.request
 	if v == nil {
 		return
@@ -5259,10 +5259,10 @@ func (m *DnsDnsCacheMutation) Request() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldRequest returns the old "request" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldRequest returns the old "request" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldRequest(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldRequest(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRequest is only allowed on UpdateOne operations")
 	}
@@ -5277,7 +5277,7 @@ func (m *DnsDnsCacheMutation) OldRequest(ctx context.Context) (v int64, err erro
 }
 
 // AddRequest adds i to the "request" field.
-func (m *DnsDnsCacheMutation) AddRequest(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) AddRequest(i int64) {
 	if m.addrequest != nil {
 		*m.addrequest += i
 	} else {
@@ -5286,7 +5286,7 @@ func (m *DnsDnsCacheMutation) AddRequest(i int64) {
 }
 
 // AddedRequest returns the value that was added to the "request" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedRequest() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedRequest() (r int64, exists bool) {
 	v := m.addrequest
 	if v == nil {
 		return
@@ -5295,19 +5295,19 @@ func (m *DnsDnsCacheMutation) AddedRequest() (r int64, exists bool) {
 }
 
 // ResetRequest resets all changes to the "request" field.
-func (m *DnsDnsCacheMutation) ResetRequest() {
+func (m *IkuaiDnsDnsCacheMutation) ResetRequest() {
 	m.request = nil
 	m.addrequest = nil
 }
 
 // SetRequestDailyDelta sets the "request_daily_delta" field.
-func (m *DnsDnsCacheMutation) SetRequestDailyDelta(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) SetRequestDailyDelta(i int64) {
 	m.request_daily_delta = &i
 	m.addrequest_daily_delta = nil
 }
 
 // RequestDailyDelta returns the value of the "request_daily_delta" field in the mutation.
-func (m *DnsDnsCacheMutation) RequestDailyDelta() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) RequestDailyDelta() (r int64, exists bool) {
 	v := m.request_daily_delta
 	if v == nil {
 		return
@@ -5315,10 +5315,10 @@ func (m *DnsDnsCacheMutation) RequestDailyDelta() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldRequestDailyDelta returns the old "request_daily_delta" field's value of the DnsDnsCache entity.
-// If the DnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
+// OldRequestDailyDelta returns the old "request_daily_delta" field's value of the IkuaiDnsDnsCache entity.
+// If the IkuaiDnsDnsCache object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheMutation) OldRequestDailyDelta(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheMutation) OldRequestDailyDelta(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRequestDailyDelta is only allowed on UpdateOne operations")
 	}
@@ -5333,7 +5333,7 @@ func (m *DnsDnsCacheMutation) OldRequestDailyDelta(ctx context.Context) (v int64
 }
 
 // AddRequestDailyDelta adds i to the "request_daily_delta" field.
-func (m *DnsDnsCacheMutation) AddRequestDailyDelta(i int64) {
+func (m *IkuaiDnsDnsCacheMutation) AddRequestDailyDelta(i int64) {
 	if m.addrequest_daily_delta != nil {
 		*m.addrequest_daily_delta += i
 	} else {
@@ -5342,7 +5342,7 @@ func (m *DnsDnsCacheMutation) AddRequestDailyDelta(i int64) {
 }
 
 // AddedRequestDailyDelta returns the value that was added to the "request_daily_delta" field in this mutation.
-func (m *DnsDnsCacheMutation) AddedRequestDailyDelta() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedRequestDailyDelta() (r int64, exists bool) {
 	v := m.addrequest_daily_delta
 	if v == nil {
 		return
@@ -5351,26 +5351,26 @@ func (m *DnsDnsCacheMutation) AddedRequestDailyDelta() (r int64, exists bool) {
 }
 
 // ResetRequestDailyDelta resets all changes to the "request_daily_delta" field.
-func (m *DnsDnsCacheMutation) ResetRequestDailyDelta() {
+func (m *IkuaiDnsDnsCacheMutation) ResetRequestDailyDelta() {
 	m.request_daily_delta = nil
 	m.addrequest_daily_delta = nil
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *DnsDnsCacheMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiDnsDnsCacheMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[dnsdnscache.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaidnsdnscache.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *DnsDnsCacheMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiDnsDnsCacheMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *DnsDnsCacheMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiDnsDnsCacheMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -5378,20 +5378,20 @@ func (m *DnsDnsCacheMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *DnsDnsCacheMutation) ResetAccount() {
+func (m *IkuaiDnsDnsCacheMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the DnsDnsCacheMutation builder.
-func (m *DnsDnsCacheMutation) Where(ps ...predicate.DnsDnsCache) {
+// Where appends a list predicates to the IkuaiDnsDnsCacheMutation builder.
+func (m *IkuaiDnsDnsCacheMutation) Where(ps ...predicate.IkuaiDnsDnsCache) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the DnsDnsCacheMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiDnsDnsCacheMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *DnsDnsCacheMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.DnsDnsCache, len(ps))
+func (m *IkuaiDnsDnsCacheMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiDnsDnsCache, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -5399,54 +5399,54 @@ func (m *DnsDnsCacheMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *DnsDnsCacheMutation) Op() Op {
+func (m *IkuaiDnsDnsCacheMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *DnsDnsCacheMutation) SetOp(op Op) {
+func (m *IkuaiDnsDnsCacheMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (DnsDnsCache).
-func (m *DnsDnsCacheMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiDnsDnsCache).
+func (m *IkuaiDnsDnsCacheMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *DnsDnsCacheMutation) Fields() []string {
+func (m *IkuaiDnsDnsCacheMutation) Fields() []string {
 	fields := make([]string, 0, 10)
 	if m.created_at != nil {
-		fields = append(fields, dnsdnscache.FieldCreatedAt)
+		fields = append(fields, ikuaidnsdnscache.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, dnsdnscache.FieldUpdatedAt)
+		fields = append(fields, ikuaidnsdnscache.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, dnsdnscache.FieldAccountID)
+		fields = append(fields, ikuaidnsdnscache.FieldAccountID)
 	}
 	if m.date != nil {
-		fields = append(fields, dnsdnscache.FieldDate)
+		fields = append(fields, ikuaidnsdnscache.FieldDate)
 	}
 	if m.hit != nil {
-		fields = append(fields, dnsdnscache.FieldHit)
+		fields = append(fields, ikuaidnsdnscache.FieldHit)
 	}
 	if m.hit_daily_delta != nil {
-		fields = append(fields, dnsdnscache.FieldHitDailyDelta)
+		fields = append(fields, ikuaidnsdnscache.FieldHitDailyDelta)
 	}
 	if m.miss != nil {
-		fields = append(fields, dnsdnscache.FieldMiss)
+		fields = append(fields, ikuaidnsdnscache.FieldMiss)
 	}
 	if m.miss_daily_delta != nil {
-		fields = append(fields, dnsdnscache.FieldMissDailyDelta)
+		fields = append(fields, ikuaidnsdnscache.FieldMissDailyDelta)
 	}
 	if m.request != nil {
-		fields = append(fields, dnsdnscache.FieldRequest)
+		fields = append(fields, ikuaidnsdnscache.FieldRequest)
 	}
 	if m.request_daily_delta != nil {
-		fields = append(fields, dnsdnscache.FieldRequestDailyDelta)
+		fields = append(fields, ikuaidnsdnscache.FieldRequestDailyDelta)
 	}
 	return fields
 }
@@ -5454,27 +5454,27 @@ func (m *DnsDnsCacheMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiDnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case dnsdnscache.FieldCreatedAt:
+	case ikuaidnsdnscache.FieldCreatedAt:
 		return m.CreatedAt()
-	case dnsdnscache.FieldUpdatedAt:
+	case ikuaidnsdnscache.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case dnsdnscache.FieldAccountID:
+	case ikuaidnsdnscache.FieldAccountID:
 		return m.AccountID()
-	case dnsdnscache.FieldDate:
+	case ikuaidnsdnscache.FieldDate:
 		return m.Date()
-	case dnsdnscache.FieldHit:
+	case ikuaidnsdnscache.FieldHit:
 		return m.Hit()
-	case dnsdnscache.FieldHitDailyDelta:
+	case ikuaidnsdnscache.FieldHitDailyDelta:
 		return m.HitDailyDelta()
-	case dnsdnscache.FieldMiss:
+	case ikuaidnsdnscache.FieldMiss:
 		return m.Miss()
-	case dnsdnscache.FieldMissDailyDelta:
+	case ikuaidnsdnscache.FieldMissDailyDelta:
 		return m.MissDailyDelta()
-	case dnsdnscache.FieldRequest:
+	case ikuaidnsdnscache.FieldRequest:
 		return m.Request()
-	case dnsdnscache.FieldRequestDailyDelta:
+	case ikuaidnsdnscache.FieldRequestDailyDelta:
 		return m.RequestDailyDelta()
 	}
 	return nil, false
@@ -5483,101 +5483,101 @@ func (m *DnsDnsCacheMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *DnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiDnsDnsCacheMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case dnsdnscache.FieldCreatedAt:
+	case ikuaidnsdnscache.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case dnsdnscache.FieldUpdatedAt:
+	case ikuaidnsdnscache.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case dnsdnscache.FieldAccountID:
+	case ikuaidnsdnscache.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case dnsdnscache.FieldDate:
+	case ikuaidnsdnscache.FieldDate:
 		return m.OldDate(ctx)
-	case dnsdnscache.FieldHit:
+	case ikuaidnsdnscache.FieldHit:
 		return m.OldHit(ctx)
-	case dnsdnscache.FieldHitDailyDelta:
+	case ikuaidnsdnscache.FieldHitDailyDelta:
 		return m.OldHitDailyDelta(ctx)
-	case dnsdnscache.FieldMiss:
+	case ikuaidnsdnscache.FieldMiss:
 		return m.OldMiss(ctx)
-	case dnsdnscache.FieldMissDailyDelta:
+	case ikuaidnsdnscache.FieldMissDailyDelta:
 		return m.OldMissDailyDelta(ctx)
-	case dnsdnscache.FieldRequest:
+	case ikuaidnsdnscache.FieldRequest:
 		return m.OldRequest(ctx)
-	case dnsdnscache.FieldRequestDailyDelta:
+	case ikuaidnsdnscache.FieldRequestDailyDelta:
 		return m.OldRequestDailyDelta(ctx)
 	}
-	return nil, fmt.Errorf("unknown DnsDnsCache field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiDnsDnsCache field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiDnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case dnsdnscache.FieldCreatedAt:
+	case ikuaidnsdnscache.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case dnsdnscache.FieldUpdatedAt:
+	case ikuaidnsdnscache.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case dnsdnscache.FieldAccountID:
+	case ikuaidnsdnscache.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case dnsdnscache.FieldDate:
+	case ikuaidnsdnscache.FieldDate:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDate(v)
 		return nil
-	case dnsdnscache.FieldHit:
+	case ikuaidnsdnscache.FieldHit:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHit(v)
 		return nil
-	case dnsdnscache.FieldHitDailyDelta:
+	case ikuaidnsdnscache.FieldHitDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHitDailyDelta(v)
 		return nil
-	case dnsdnscache.FieldMiss:
+	case ikuaidnsdnscache.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMiss(v)
 		return nil
-	case dnsdnscache.FieldMissDailyDelta:
+	case ikuaidnsdnscache.FieldMissDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMissDailyDelta(v)
 		return nil
-	case dnsdnscache.FieldRequest:
+	case ikuaidnsdnscache.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
 		return nil
-	case dnsdnscache.FieldRequestDailyDelta:
+	case ikuaidnsdnscache.FieldRequestDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -5585,30 +5585,30 @@ func (m *DnsDnsCacheMutation) SetField(name string, value ent.Value) error {
 		m.SetRequestDailyDelta(v)
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCache field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCache field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *DnsDnsCacheMutation) AddedFields() []string {
+func (m *IkuaiDnsDnsCacheMutation) AddedFields() []string {
 	var fields []string
 	if m.addhit != nil {
-		fields = append(fields, dnsdnscache.FieldHit)
+		fields = append(fields, ikuaidnsdnscache.FieldHit)
 	}
 	if m.addhit_daily_delta != nil {
-		fields = append(fields, dnsdnscache.FieldHitDailyDelta)
+		fields = append(fields, ikuaidnsdnscache.FieldHitDailyDelta)
 	}
 	if m.addmiss != nil {
-		fields = append(fields, dnsdnscache.FieldMiss)
+		fields = append(fields, ikuaidnsdnscache.FieldMiss)
 	}
 	if m.addmiss_daily_delta != nil {
-		fields = append(fields, dnsdnscache.FieldMissDailyDelta)
+		fields = append(fields, ikuaidnsdnscache.FieldMissDailyDelta)
 	}
 	if m.addrequest != nil {
-		fields = append(fields, dnsdnscache.FieldRequest)
+		fields = append(fields, ikuaidnsdnscache.FieldRequest)
 	}
 	if m.addrequest_daily_delta != nil {
-		fields = append(fields, dnsdnscache.FieldRequestDailyDelta)
+		fields = append(fields, ikuaidnsdnscache.FieldRequestDailyDelta)
 	}
 	return fields
 }
@@ -5616,19 +5616,19 @@ func (m *DnsDnsCacheMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiDnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case dnsdnscache.FieldHit:
+	case ikuaidnsdnscache.FieldHit:
 		return m.AddedHit()
-	case dnsdnscache.FieldHitDailyDelta:
+	case ikuaidnsdnscache.FieldHitDailyDelta:
 		return m.AddedHitDailyDelta()
-	case dnsdnscache.FieldMiss:
+	case ikuaidnsdnscache.FieldMiss:
 		return m.AddedMiss()
-	case dnsdnscache.FieldMissDailyDelta:
+	case ikuaidnsdnscache.FieldMissDailyDelta:
 		return m.AddedMissDailyDelta()
-	case dnsdnscache.FieldRequest:
+	case ikuaidnsdnscache.FieldRequest:
 		return m.AddedRequest()
-	case dnsdnscache.FieldRequestDailyDelta:
+	case ikuaidnsdnscache.FieldRequestDailyDelta:
 		return m.AddedRequestDailyDelta()
 	}
 	return nil, false
@@ -5637,44 +5637,44 @@ func (m *DnsDnsCacheMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiDnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case dnsdnscache.FieldHit:
+	case ikuaidnsdnscache.FieldHit:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHit(v)
 		return nil
-	case dnsdnscache.FieldHitDailyDelta:
+	case ikuaidnsdnscache.FieldHitDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHitDailyDelta(v)
 		return nil
-	case dnsdnscache.FieldMiss:
+	case ikuaidnsdnscache.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMiss(v)
 		return nil
-	case dnsdnscache.FieldMissDailyDelta:
+	case ikuaidnsdnscache.FieldMissDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMissDailyDelta(v)
 		return nil
-	case dnsdnscache.FieldRequest:
+	case ikuaidnsdnscache.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequest(v)
 		return nil
-	case dnsdnscache.FieldRequestDailyDelta:
+	case ikuaidnsdnscache.FieldRequestDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -5682,80 +5682,80 @@ func (m *DnsDnsCacheMutation) AddField(name string, value ent.Value) error {
 		m.AddRequestDailyDelta(v)
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCache numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCache numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *DnsDnsCacheMutation) ClearedFields() []string {
+func (m *IkuaiDnsDnsCacheMutation) ClearedFields() []string {
 	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *DnsDnsCacheMutation) FieldCleared(name string) bool {
+func (m *IkuaiDnsDnsCacheMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *DnsDnsCacheMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown DnsDnsCache nullable field %s", name)
+func (m *IkuaiDnsDnsCacheMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown IkuaiDnsDnsCache nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *DnsDnsCacheMutation) ResetField(name string) error {
+func (m *IkuaiDnsDnsCacheMutation) ResetField(name string) error {
 	switch name {
-	case dnsdnscache.FieldCreatedAt:
+	case ikuaidnsdnscache.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case dnsdnscache.FieldUpdatedAt:
+	case ikuaidnsdnscache.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case dnsdnscache.FieldAccountID:
+	case ikuaidnsdnscache.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case dnsdnscache.FieldDate:
+	case ikuaidnsdnscache.FieldDate:
 		m.ResetDate()
 		return nil
-	case dnsdnscache.FieldHit:
+	case ikuaidnsdnscache.FieldHit:
 		m.ResetHit()
 		return nil
-	case dnsdnscache.FieldHitDailyDelta:
+	case ikuaidnsdnscache.FieldHitDailyDelta:
 		m.ResetHitDailyDelta()
 		return nil
-	case dnsdnscache.FieldMiss:
+	case ikuaidnsdnscache.FieldMiss:
 		m.ResetMiss()
 		return nil
-	case dnsdnscache.FieldMissDailyDelta:
+	case ikuaidnsdnscache.FieldMissDailyDelta:
 		m.ResetMissDailyDelta()
 		return nil
-	case dnsdnscache.FieldRequest:
+	case ikuaidnsdnscache.FieldRequest:
 		m.ResetRequest()
 		return nil
-	case dnsdnscache.FieldRequestDailyDelta:
+	case ikuaidnsdnscache.FieldRequestDailyDelta:
 		m.ResetRequestDailyDelta()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCache field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCache field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *DnsDnsCacheMutation) AddedEdges() []string {
+func (m *IkuaiDnsDnsCacheMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, dnsdnscache.EdgeAccount)
+		edges = append(edges, ikuaidnsdnscache.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *DnsDnsCacheMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiDnsDnsCacheMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case dnsdnscache.EdgeAccount:
+	case ikuaidnsdnscache.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -5764,31 +5764,31 @@ func (m *DnsDnsCacheMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *DnsDnsCacheMutation) RemovedEdges() []string {
+func (m *IkuaiDnsDnsCacheMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *DnsDnsCacheMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiDnsDnsCacheMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *DnsDnsCacheMutation) ClearedEdges() []string {
+func (m *IkuaiDnsDnsCacheMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, dnsdnscache.EdgeAccount)
+		edges = append(edges, ikuaidnsdnscache.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *DnsDnsCacheMutation) EdgeCleared(name string) bool {
+func (m *IkuaiDnsDnsCacheMutation) EdgeCleared(name string) bool {
 	switch name {
-	case dnsdnscache.EdgeAccount:
+	case ikuaidnsdnscache.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -5796,28 +5796,28 @@ func (m *DnsDnsCacheMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *DnsDnsCacheMutation) ClearEdge(name string) error {
+func (m *IkuaiDnsDnsCacheMutation) ClearEdge(name string) error {
 	switch name {
-	case dnsdnscache.EdgeAccount:
+	case ikuaidnsdnscache.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCache unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCache unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *DnsDnsCacheMutation) ResetEdge(name string) error {
+func (m *IkuaiDnsDnsCacheMutation) ResetEdge(name string) error {
 	switch name {
-	case dnsdnscache.EdgeAccount:
+	case ikuaidnsdnscache.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCache edge %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCache edge %s", name)
 }
 
-// DnsDnsCacheTotalMutation represents an operation that mutates the DnsDnsCacheTotal nodes in the graph.
-type DnsDnsCacheTotalMutation struct {
+// IkuaiDnsDnsCacheTotalMutation represents an operation that mutates the IkuaiDnsDnsCacheTotal nodes in the graph.
+type IkuaiDnsDnsCacheTotalMutation struct {
 	config
 	op                   Op
 	typ                  string
@@ -5849,21 +5849,21 @@ type DnsDnsCacheTotalMutation struct {
 	account              *uint64
 	clearedaccount       bool
 	done                 bool
-	oldValue             func(context.Context) (*DnsDnsCacheTotal, error)
-	predicates           []predicate.DnsDnsCacheTotal
+	oldValue             func(context.Context) (*IkuaiDnsDnsCacheTotal, error)
+	predicates           []predicate.IkuaiDnsDnsCacheTotal
 }
 
-var _ ent.Mutation = (*DnsDnsCacheTotalMutation)(nil)
+var _ ent.Mutation = (*IkuaiDnsDnsCacheTotalMutation)(nil)
 
-// dnsdnscachetotalOption allows management of the mutation configuration using functional options.
-type dnsdnscachetotalOption func(*DnsDnsCacheTotalMutation)
+// ikuaidnsdnscachetotalOption allows management of the mutation configuration using functional options.
+type ikuaidnsdnscachetotalOption func(*IkuaiDnsDnsCacheTotalMutation)
 
-// newDnsDnsCacheTotalMutation creates new mutation for the DnsDnsCacheTotal entity.
-func newDnsDnsCacheTotalMutation(c config, op Op, opts ...dnsdnscachetotalOption) *DnsDnsCacheTotalMutation {
-	m := &DnsDnsCacheTotalMutation{
+// newIkuaiDnsDnsCacheTotalMutation creates new mutation for the IkuaiDnsDnsCacheTotal entity.
+func newIkuaiDnsDnsCacheTotalMutation(c config, op Op, opts ...ikuaidnsdnscachetotalOption) *IkuaiDnsDnsCacheTotalMutation {
+	m := &IkuaiDnsDnsCacheTotalMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeDnsDnsCacheTotal,
+		typ:           TypeIkuaiDnsDnsCacheTotal,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -5872,20 +5872,20 @@ func newDnsDnsCacheTotalMutation(c config, op Op, opts ...dnsdnscachetotalOption
 	return m
 }
 
-// withDnsDnsCacheTotalID sets the ID field of the mutation.
-func withDnsDnsCacheTotalID(id uint64) dnsdnscachetotalOption {
-	return func(m *DnsDnsCacheTotalMutation) {
+// withIkuaiDnsDnsCacheTotalID sets the ID field of the mutation.
+func withIkuaiDnsDnsCacheTotalID(id uint64) ikuaidnsdnscachetotalOption {
+	return func(m *IkuaiDnsDnsCacheTotalMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *DnsDnsCacheTotal
+			value *IkuaiDnsDnsCacheTotal
 		)
-		m.oldValue = func(ctx context.Context) (*DnsDnsCacheTotal, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiDnsDnsCacheTotal, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().DnsDnsCacheTotal.Get(ctx, id)
+					value, err = m.Client().IkuaiDnsDnsCacheTotal.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -5894,10 +5894,10 @@ func withDnsDnsCacheTotalID(id uint64) dnsdnscachetotalOption {
 	}
 }
 
-// withDnsDnsCacheTotal sets the old DnsDnsCacheTotal of the mutation.
-func withDnsDnsCacheTotal(node *DnsDnsCacheTotal) dnsdnscachetotalOption {
-	return func(m *DnsDnsCacheTotalMutation) {
-		m.oldValue = func(context.Context) (*DnsDnsCacheTotal, error) {
+// withIkuaiDnsDnsCacheTotal sets the old IkuaiDnsDnsCacheTotal of the mutation.
+func withIkuaiDnsDnsCacheTotal(node *IkuaiDnsDnsCacheTotal) ikuaidnsdnscachetotalOption {
+	return func(m *IkuaiDnsDnsCacheTotalMutation) {
+		m.oldValue = func(context.Context) (*IkuaiDnsDnsCacheTotal, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -5906,7 +5906,7 @@ func withDnsDnsCacheTotal(node *DnsDnsCacheTotal) dnsdnscachetotalOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m DnsDnsCacheTotalMutation) Client() *Client {
+func (m IkuaiDnsDnsCacheTotalMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -5914,7 +5914,7 @@ func (m DnsDnsCacheTotalMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m DnsDnsCacheTotalMutation) Tx() (*Tx, error) {
+func (m IkuaiDnsDnsCacheTotalMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -5924,14 +5924,14 @@ func (m DnsDnsCacheTotalMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of DnsDnsCacheTotal entities.
-func (m *DnsDnsCacheTotalMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiDnsDnsCacheTotal entities.
+func (m *IkuaiDnsDnsCacheTotalMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *DnsDnsCacheTotalMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -5942,7 +5942,7 @@ func (m *DnsDnsCacheTotalMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *DnsDnsCacheTotalMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -5951,19 +5951,19 @@ func (m *DnsDnsCacheTotalMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().DnsDnsCacheTotal.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiDnsDnsCacheTotal.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *DnsDnsCacheTotalMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -5971,10 +5971,10 @@ func (m *DnsDnsCacheTotalMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -5989,17 +5989,17 @@ func (m *DnsDnsCacheTotalMutation) OldCreatedAt(ctx context.Context) (v time.Tim
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *DnsDnsCacheTotalMutation) ResetCreatedAt() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *DnsDnsCacheTotalMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -6007,10 +6007,10 @@ func (m *DnsDnsCacheTotalMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -6025,17 +6025,17 @@ func (m *DnsDnsCacheTotalMutation) OldUpdatedAt(ctx context.Context) (v time.Tim
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *DnsDnsCacheTotalMutation) ResetUpdatedAt() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *DnsDnsCacheTotalMutation) SetAccountID(u uint64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -6043,10 +6043,10 @@ func (m *DnsDnsCacheTotalMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -6061,18 +6061,18 @@ func (m *DnsDnsCacheTotalMutation) OldAccountID(ctx context.Context) (v uint64, 
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *DnsDnsCacheTotalMutation) ResetAccountID() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetHit sets the "hit" field.
-func (m *DnsDnsCacheTotalMutation) SetHit(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetHit(i int64) {
 	m.hit = &i
 	m.addhit = nil
 }
 
 // Hit returns the value of the "hit" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) Hit() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) Hit() (r int64, exists bool) {
 	v := m.hit
 	if v == nil {
 		return
@@ -6080,10 +6080,10 @@ func (m *DnsDnsCacheTotalMutation) Hit() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldHit returns the old "hit" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldHit returns the old "hit" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldHit(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldHit(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldHit is only allowed on UpdateOne operations")
 	}
@@ -6098,7 +6098,7 @@ func (m *DnsDnsCacheTotalMutation) OldHit(ctx context.Context) (v int64, err err
 }
 
 // AddHit adds i to the "hit" field.
-func (m *DnsDnsCacheTotalMutation) AddHit(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddHit(i int64) {
 	if m.addhit != nil {
 		*m.addhit += i
 	} else {
@@ -6107,7 +6107,7 @@ func (m *DnsDnsCacheTotalMutation) AddHit(i int64) {
 }
 
 // AddedHit returns the value that was added to the "hit" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedHit() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedHit() (r int64, exists bool) {
 	v := m.addhit
 	if v == nil {
 		return
@@ -6116,19 +6116,19 @@ func (m *DnsDnsCacheTotalMutation) AddedHit() (r int64, exists bool) {
 }
 
 // ResetHit resets all changes to the "hit" field.
-func (m *DnsDnsCacheTotalMutation) ResetHit() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetHit() {
 	m.hit = nil
 	m.addhit = nil
 }
 
 // SetHitAPIValue sets the "hit_api_value" field.
-func (m *DnsDnsCacheTotalMutation) SetHitAPIValue(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetHitAPIValue(i int64) {
 	m.hit_api_value = &i
 	m.addhit_api_value = nil
 }
 
 // HitAPIValue returns the value of the "hit_api_value" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) HitAPIValue() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) HitAPIValue() (r int64, exists bool) {
 	v := m.hit_api_value
 	if v == nil {
 		return
@@ -6136,10 +6136,10 @@ func (m *DnsDnsCacheTotalMutation) HitAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldHitAPIValue returns the old "hit_api_value" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldHitAPIValue returns the old "hit_api_value" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldHitAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldHitAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldHitAPIValue is only allowed on UpdateOne operations")
 	}
@@ -6154,7 +6154,7 @@ func (m *DnsDnsCacheTotalMutation) OldHitAPIValue(ctx context.Context) (v int64,
 }
 
 // AddHitAPIValue adds i to the "hit_api_value" field.
-func (m *DnsDnsCacheTotalMutation) AddHitAPIValue(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddHitAPIValue(i int64) {
 	if m.addhit_api_value != nil {
 		*m.addhit_api_value += i
 	} else {
@@ -6163,7 +6163,7 @@ func (m *DnsDnsCacheTotalMutation) AddHitAPIValue(i int64) {
 }
 
 // AddedHitAPIValue returns the value that was added to the "hit_api_value" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedHitAPIValue() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedHitAPIValue() (r int64, exists bool) {
 	v := m.addhit_api_value
 	if v == nil {
 		return
@@ -6172,19 +6172,19 @@ func (m *DnsDnsCacheTotalMutation) AddedHitAPIValue() (r int64, exists bool) {
 }
 
 // ResetHitAPIValue resets all changes to the "hit_api_value" field.
-func (m *DnsDnsCacheTotalMutation) ResetHitAPIValue() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetHitAPIValue() {
 	m.hit_api_value = nil
 	m.addhit_api_value = nil
 }
 
 // SetHitLastMax sets the "hit_last_max" field.
-func (m *DnsDnsCacheTotalMutation) SetHitLastMax(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetHitLastMax(i int64) {
 	m.hit_last_max = &i
 	m.addhit_last_max = nil
 }
 
 // HitLastMax returns the value of the "hit_last_max" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) HitLastMax() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) HitLastMax() (r int64, exists bool) {
 	v := m.hit_last_max
 	if v == nil {
 		return
@@ -6192,10 +6192,10 @@ func (m *DnsDnsCacheTotalMutation) HitLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldHitLastMax returns the old "hit_last_max" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldHitLastMax returns the old "hit_last_max" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldHitLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldHitLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldHitLastMax is only allowed on UpdateOne operations")
 	}
@@ -6210,7 +6210,7 @@ func (m *DnsDnsCacheTotalMutation) OldHitLastMax(ctx context.Context) (v int64, 
 }
 
 // AddHitLastMax adds i to the "hit_last_max" field.
-func (m *DnsDnsCacheTotalMutation) AddHitLastMax(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddHitLastMax(i int64) {
 	if m.addhit_last_max != nil {
 		*m.addhit_last_max += i
 	} else {
@@ -6219,7 +6219,7 @@ func (m *DnsDnsCacheTotalMutation) AddHitLastMax(i int64) {
 }
 
 // AddedHitLastMax returns the value that was added to the "hit_last_max" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedHitLastMax() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedHitLastMax() (r int64, exists bool) {
 	v := m.addhit_last_max
 	if v == nil {
 		return
@@ -6228,18 +6228,18 @@ func (m *DnsDnsCacheTotalMutation) AddedHitLastMax() (r int64, exists bool) {
 }
 
 // ResetHitLastMax resets all changes to the "hit_last_max" field.
-func (m *DnsDnsCacheTotalMutation) ResetHitLastMax() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetHitLastMax() {
 	m.hit_last_max = nil
 	m.addhit_last_max = nil
 }
 
 // SetHitLastTime sets the "hit_last_time" field.
-func (m *DnsDnsCacheTotalMutation) SetHitLastTime(t time.Time) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetHitLastTime(t time.Time) {
 	m.hit_last_time = &t
 }
 
 // HitLastTime returns the value of the "hit_last_time" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) HitLastTime() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) HitLastTime() (r time.Time, exists bool) {
 	v := m.hit_last_time
 	if v == nil {
 		return
@@ -6247,10 +6247,10 @@ func (m *DnsDnsCacheTotalMutation) HitLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldHitLastTime returns the old "hit_last_time" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldHitLastTime returns the old "hit_last_time" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldHitLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldHitLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldHitLastTime is only allowed on UpdateOne operations")
 	}
@@ -6265,31 +6265,31 @@ func (m *DnsDnsCacheTotalMutation) OldHitLastTime(ctx context.Context) (v time.T
 }
 
 // ClearHitLastTime clears the value of the "hit_last_time" field.
-func (m *DnsDnsCacheTotalMutation) ClearHitLastTime() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearHitLastTime() {
 	m.hit_last_time = nil
-	m.clearedFields[dnsdnscachetotal.FieldHitLastTime] = struct{}{}
+	m.clearedFields[ikuaidnsdnscachetotal.FieldHitLastTime] = struct{}{}
 }
 
 // HitLastTimeCleared returns if the "hit_last_time" field was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) HitLastTimeCleared() bool {
-	_, ok := m.clearedFields[dnsdnscachetotal.FieldHitLastTime]
+func (m *IkuaiDnsDnsCacheTotalMutation) HitLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaidnsdnscachetotal.FieldHitLastTime]
 	return ok
 }
 
 // ResetHitLastTime resets all changes to the "hit_last_time" field.
-func (m *DnsDnsCacheTotalMutation) ResetHitLastTime() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetHitLastTime() {
 	m.hit_last_time = nil
-	delete(m.clearedFields, dnsdnscachetotal.FieldHitLastTime)
+	delete(m.clearedFields, ikuaidnsdnscachetotal.FieldHitLastTime)
 }
 
 // SetMiss sets the "miss" field.
-func (m *DnsDnsCacheTotalMutation) SetMiss(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetMiss(i int64) {
 	m.miss = &i
 	m.addmiss = nil
 }
 
 // Miss returns the value of the "miss" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) Miss() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) Miss() (r int64, exists bool) {
 	v := m.miss
 	if v == nil {
 		return
@@ -6297,10 +6297,10 @@ func (m *DnsDnsCacheTotalMutation) Miss() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMiss returns the old "miss" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldMiss returns the old "miss" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldMiss(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldMiss(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMiss is only allowed on UpdateOne operations")
 	}
@@ -6315,7 +6315,7 @@ func (m *DnsDnsCacheTotalMutation) OldMiss(ctx context.Context) (v int64, err er
 }
 
 // AddMiss adds i to the "miss" field.
-func (m *DnsDnsCacheTotalMutation) AddMiss(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddMiss(i int64) {
 	if m.addmiss != nil {
 		*m.addmiss += i
 	} else {
@@ -6324,7 +6324,7 @@ func (m *DnsDnsCacheTotalMutation) AddMiss(i int64) {
 }
 
 // AddedMiss returns the value that was added to the "miss" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedMiss() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedMiss() (r int64, exists bool) {
 	v := m.addmiss
 	if v == nil {
 		return
@@ -6333,19 +6333,19 @@ func (m *DnsDnsCacheTotalMutation) AddedMiss() (r int64, exists bool) {
 }
 
 // ResetMiss resets all changes to the "miss" field.
-func (m *DnsDnsCacheTotalMutation) ResetMiss() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetMiss() {
 	m.miss = nil
 	m.addmiss = nil
 }
 
 // SetMissAPIValue sets the "miss_api_value" field.
-func (m *DnsDnsCacheTotalMutation) SetMissAPIValue(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetMissAPIValue(i int64) {
 	m.miss_api_value = &i
 	m.addmiss_api_value = nil
 }
 
 // MissAPIValue returns the value of the "miss_api_value" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) MissAPIValue() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) MissAPIValue() (r int64, exists bool) {
 	v := m.miss_api_value
 	if v == nil {
 		return
@@ -6353,10 +6353,10 @@ func (m *DnsDnsCacheTotalMutation) MissAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMissAPIValue returns the old "miss_api_value" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldMissAPIValue returns the old "miss_api_value" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldMissAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldMissAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMissAPIValue is only allowed on UpdateOne operations")
 	}
@@ -6371,7 +6371,7 @@ func (m *DnsDnsCacheTotalMutation) OldMissAPIValue(ctx context.Context) (v int64
 }
 
 // AddMissAPIValue adds i to the "miss_api_value" field.
-func (m *DnsDnsCacheTotalMutation) AddMissAPIValue(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddMissAPIValue(i int64) {
 	if m.addmiss_api_value != nil {
 		*m.addmiss_api_value += i
 	} else {
@@ -6380,7 +6380,7 @@ func (m *DnsDnsCacheTotalMutation) AddMissAPIValue(i int64) {
 }
 
 // AddedMissAPIValue returns the value that was added to the "miss_api_value" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedMissAPIValue() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedMissAPIValue() (r int64, exists bool) {
 	v := m.addmiss_api_value
 	if v == nil {
 		return
@@ -6389,19 +6389,19 @@ func (m *DnsDnsCacheTotalMutation) AddedMissAPIValue() (r int64, exists bool) {
 }
 
 // ResetMissAPIValue resets all changes to the "miss_api_value" field.
-func (m *DnsDnsCacheTotalMutation) ResetMissAPIValue() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetMissAPIValue() {
 	m.miss_api_value = nil
 	m.addmiss_api_value = nil
 }
 
 // SetMissLastMax sets the "miss_last_max" field.
-func (m *DnsDnsCacheTotalMutation) SetMissLastMax(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetMissLastMax(i int64) {
 	m.miss_last_max = &i
 	m.addmiss_last_max = nil
 }
 
 // MissLastMax returns the value of the "miss_last_max" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) MissLastMax() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) MissLastMax() (r int64, exists bool) {
 	v := m.miss_last_max
 	if v == nil {
 		return
@@ -6409,10 +6409,10 @@ func (m *DnsDnsCacheTotalMutation) MissLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMissLastMax returns the old "miss_last_max" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldMissLastMax returns the old "miss_last_max" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldMissLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldMissLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMissLastMax is only allowed on UpdateOne operations")
 	}
@@ -6427,7 +6427,7 @@ func (m *DnsDnsCacheTotalMutation) OldMissLastMax(ctx context.Context) (v int64,
 }
 
 // AddMissLastMax adds i to the "miss_last_max" field.
-func (m *DnsDnsCacheTotalMutation) AddMissLastMax(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddMissLastMax(i int64) {
 	if m.addmiss_last_max != nil {
 		*m.addmiss_last_max += i
 	} else {
@@ -6436,7 +6436,7 @@ func (m *DnsDnsCacheTotalMutation) AddMissLastMax(i int64) {
 }
 
 // AddedMissLastMax returns the value that was added to the "miss_last_max" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedMissLastMax() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedMissLastMax() (r int64, exists bool) {
 	v := m.addmiss_last_max
 	if v == nil {
 		return
@@ -6445,18 +6445,18 @@ func (m *DnsDnsCacheTotalMutation) AddedMissLastMax() (r int64, exists bool) {
 }
 
 // ResetMissLastMax resets all changes to the "miss_last_max" field.
-func (m *DnsDnsCacheTotalMutation) ResetMissLastMax() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetMissLastMax() {
 	m.miss_last_max = nil
 	m.addmiss_last_max = nil
 }
 
 // SetMissLastTime sets the "miss_last_time" field.
-func (m *DnsDnsCacheTotalMutation) SetMissLastTime(t time.Time) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetMissLastTime(t time.Time) {
 	m.miss_last_time = &t
 }
 
 // MissLastTime returns the value of the "miss_last_time" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) MissLastTime() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) MissLastTime() (r time.Time, exists bool) {
 	v := m.miss_last_time
 	if v == nil {
 		return
@@ -6464,10 +6464,10 @@ func (m *DnsDnsCacheTotalMutation) MissLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldMissLastTime returns the old "miss_last_time" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldMissLastTime returns the old "miss_last_time" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldMissLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldMissLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMissLastTime is only allowed on UpdateOne operations")
 	}
@@ -6482,31 +6482,31 @@ func (m *DnsDnsCacheTotalMutation) OldMissLastTime(ctx context.Context) (v time.
 }
 
 // ClearMissLastTime clears the value of the "miss_last_time" field.
-func (m *DnsDnsCacheTotalMutation) ClearMissLastTime() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearMissLastTime() {
 	m.miss_last_time = nil
-	m.clearedFields[dnsdnscachetotal.FieldMissLastTime] = struct{}{}
+	m.clearedFields[ikuaidnsdnscachetotal.FieldMissLastTime] = struct{}{}
 }
 
 // MissLastTimeCleared returns if the "miss_last_time" field was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) MissLastTimeCleared() bool {
-	_, ok := m.clearedFields[dnsdnscachetotal.FieldMissLastTime]
+func (m *IkuaiDnsDnsCacheTotalMutation) MissLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaidnsdnscachetotal.FieldMissLastTime]
 	return ok
 }
 
 // ResetMissLastTime resets all changes to the "miss_last_time" field.
-func (m *DnsDnsCacheTotalMutation) ResetMissLastTime() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetMissLastTime() {
 	m.miss_last_time = nil
-	delete(m.clearedFields, dnsdnscachetotal.FieldMissLastTime)
+	delete(m.clearedFields, ikuaidnsdnscachetotal.FieldMissLastTime)
 }
 
 // SetRequest sets the "request" field.
-func (m *DnsDnsCacheTotalMutation) SetRequest(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetRequest(i int64) {
 	m.request = &i
 	m.addrequest = nil
 }
 
 // Request returns the value of the "request" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) Request() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) Request() (r int64, exists bool) {
 	v := m.request
 	if v == nil {
 		return
@@ -6514,10 +6514,10 @@ func (m *DnsDnsCacheTotalMutation) Request() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldRequest returns the old "request" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldRequest returns the old "request" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldRequest(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldRequest(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRequest is only allowed on UpdateOne operations")
 	}
@@ -6532,7 +6532,7 @@ func (m *DnsDnsCacheTotalMutation) OldRequest(ctx context.Context) (v int64, err
 }
 
 // AddRequest adds i to the "request" field.
-func (m *DnsDnsCacheTotalMutation) AddRequest(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddRequest(i int64) {
 	if m.addrequest != nil {
 		*m.addrequest += i
 	} else {
@@ -6541,7 +6541,7 @@ func (m *DnsDnsCacheTotalMutation) AddRequest(i int64) {
 }
 
 // AddedRequest returns the value that was added to the "request" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedRequest() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedRequest() (r int64, exists bool) {
 	v := m.addrequest
 	if v == nil {
 		return
@@ -6550,19 +6550,19 @@ func (m *DnsDnsCacheTotalMutation) AddedRequest() (r int64, exists bool) {
 }
 
 // ResetRequest resets all changes to the "request" field.
-func (m *DnsDnsCacheTotalMutation) ResetRequest() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetRequest() {
 	m.request = nil
 	m.addrequest = nil
 }
 
 // SetRequestAPIValue sets the "request_api_value" field.
-func (m *DnsDnsCacheTotalMutation) SetRequestAPIValue(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetRequestAPIValue(i int64) {
 	m.request_api_value = &i
 	m.addrequest_api_value = nil
 }
 
 // RequestAPIValue returns the value of the "request_api_value" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) RequestAPIValue() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) RequestAPIValue() (r int64, exists bool) {
 	v := m.request_api_value
 	if v == nil {
 		return
@@ -6570,10 +6570,10 @@ func (m *DnsDnsCacheTotalMutation) RequestAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldRequestAPIValue returns the old "request_api_value" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldRequestAPIValue returns the old "request_api_value" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldRequestAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldRequestAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRequestAPIValue is only allowed on UpdateOne operations")
 	}
@@ -6588,7 +6588,7 @@ func (m *DnsDnsCacheTotalMutation) OldRequestAPIValue(ctx context.Context) (v in
 }
 
 // AddRequestAPIValue adds i to the "request_api_value" field.
-func (m *DnsDnsCacheTotalMutation) AddRequestAPIValue(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddRequestAPIValue(i int64) {
 	if m.addrequest_api_value != nil {
 		*m.addrequest_api_value += i
 	} else {
@@ -6597,7 +6597,7 @@ func (m *DnsDnsCacheTotalMutation) AddRequestAPIValue(i int64) {
 }
 
 // AddedRequestAPIValue returns the value that was added to the "request_api_value" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedRequestAPIValue() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedRequestAPIValue() (r int64, exists bool) {
 	v := m.addrequest_api_value
 	if v == nil {
 		return
@@ -6606,19 +6606,19 @@ func (m *DnsDnsCacheTotalMutation) AddedRequestAPIValue() (r int64, exists bool)
 }
 
 // ResetRequestAPIValue resets all changes to the "request_api_value" field.
-func (m *DnsDnsCacheTotalMutation) ResetRequestAPIValue() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetRequestAPIValue() {
 	m.request_api_value = nil
 	m.addrequest_api_value = nil
 }
 
 // SetRequestLastMax sets the "request_last_max" field.
-func (m *DnsDnsCacheTotalMutation) SetRequestLastMax(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetRequestLastMax(i int64) {
 	m.request_last_max = &i
 	m.addrequest_last_max = nil
 }
 
 // RequestLastMax returns the value of the "request_last_max" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) RequestLastMax() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) RequestLastMax() (r int64, exists bool) {
 	v := m.request_last_max
 	if v == nil {
 		return
@@ -6626,10 +6626,10 @@ func (m *DnsDnsCacheTotalMutation) RequestLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldRequestLastMax returns the old "request_last_max" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldRequestLastMax returns the old "request_last_max" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldRequestLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldRequestLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRequestLastMax is only allowed on UpdateOne operations")
 	}
@@ -6644,7 +6644,7 @@ func (m *DnsDnsCacheTotalMutation) OldRequestLastMax(ctx context.Context) (v int
 }
 
 // AddRequestLastMax adds i to the "request_last_max" field.
-func (m *DnsDnsCacheTotalMutation) AddRequestLastMax(i int64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddRequestLastMax(i int64) {
 	if m.addrequest_last_max != nil {
 		*m.addrequest_last_max += i
 	} else {
@@ -6653,7 +6653,7 @@ func (m *DnsDnsCacheTotalMutation) AddRequestLastMax(i int64) {
 }
 
 // AddedRequestLastMax returns the value that was added to the "request_last_max" field in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedRequestLastMax() (r int64, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedRequestLastMax() (r int64, exists bool) {
 	v := m.addrequest_last_max
 	if v == nil {
 		return
@@ -6662,18 +6662,18 @@ func (m *DnsDnsCacheTotalMutation) AddedRequestLastMax() (r int64, exists bool) 
 }
 
 // ResetRequestLastMax resets all changes to the "request_last_max" field.
-func (m *DnsDnsCacheTotalMutation) ResetRequestLastMax() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetRequestLastMax() {
 	m.request_last_max = nil
 	m.addrequest_last_max = nil
 }
 
 // SetRequestLastTime sets the "request_last_time" field.
-func (m *DnsDnsCacheTotalMutation) SetRequestLastTime(t time.Time) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetRequestLastTime(t time.Time) {
 	m.request_last_time = &t
 }
 
 // RequestLastTime returns the value of the "request_last_time" field in the mutation.
-func (m *DnsDnsCacheTotalMutation) RequestLastTime() (r time.Time, exists bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) RequestLastTime() (r time.Time, exists bool) {
 	v := m.request_last_time
 	if v == nil {
 		return
@@ -6681,10 +6681,10 @@ func (m *DnsDnsCacheTotalMutation) RequestLastTime() (r time.Time, exists bool) 
 	return *v, true
 }
 
-// OldRequestLastTime returns the old "request_last_time" field's value of the DnsDnsCacheTotal entity.
-// If the DnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
+// OldRequestLastTime returns the old "request_last_time" field's value of the IkuaiDnsDnsCacheTotal entity.
+// If the IkuaiDnsDnsCacheTotal object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DnsDnsCacheTotalMutation) OldRequestLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldRequestLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRequestLastTime is only allowed on UpdateOne operations")
 	}
@@ -6699,38 +6699,38 @@ func (m *DnsDnsCacheTotalMutation) OldRequestLastTime(ctx context.Context) (v ti
 }
 
 // ClearRequestLastTime clears the value of the "request_last_time" field.
-func (m *DnsDnsCacheTotalMutation) ClearRequestLastTime() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearRequestLastTime() {
 	m.request_last_time = nil
-	m.clearedFields[dnsdnscachetotal.FieldRequestLastTime] = struct{}{}
+	m.clearedFields[ikuaidnsdnscachetotal.FieldRequestLastTime] = struct{}{}
 }
 
 // RequestLastTimeCleared returns if the "request_last_time" field was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) RequestLastTimeCleared() bool {
-	_, ok := m.clearedFields[dnsdnscachetotal.FieldRequestLastTime]
+func (m *IkuaiDnsDnsCacheTotalMutation) RequestLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaidnsdnscachetotal.FieldRequestLastTime]
 	return ok
 }
 
 // ResetRequestLastTime resets all changes to the "request_last_time" field.
-func (m *DnsDnsCacheTotalMutation) ResetRequestLastTime() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetRequestLastTime() {
 	m.request_last_time = nil
-	delete(m.clearedFields, dnsdnscachetotal.FieldRequestLastTime)
+	delete(m.clearedFields, ikuaidnsdnscachetotal.FieldRequestLastTime)
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *DnsDnsCacheTotalMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[dnsdnscachetotal.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaidnsdnscachetotal.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *DnsDnsCacheTotalMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiDnsDnsCacheTotalMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *DnsDnsCacheTotalMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -6738,20 +6738,20 @@ func (m *DnsDnsCacheTotalMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *DnsDnsCacheTotalMutation) ResetAccount() {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the DnsDnsCacheTotalMutation builder.
-func (m *DnsDnsCacheTotalMutation) Where(ps ...predicate.DnsDnsCacheTotal) {
+// Where appends a list predicates to the IkuaiDnsDnsCacheTotalMutation builder.
+func (m *IkuaiDnsDnsCacheTotalMutation) Where(ps ...predicate.IkuaiDnsDnsCacheTotal) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the DnsDnsCacheTotalMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiDnsDnsCacheTotalMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *DnsDnsCacheTotalMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.DnsDnsCacheTotal, len(ps))
+func (m *IkuaiDnsDnsCacheTotalMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiDnsDnsCacheTotal, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -6759,69 +6759,69 @@ func (m *DnsDnsCacheTotalMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *DnsDnsCacheTotalMutation) Op() Op {
+func (m *IkuaiDnsDnsCacheTotalMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *DnsDnsCacheTotalMutation) SetOp(op Op) {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (DnsDnsCacheTotal).
-func (m *DnsDnsCacheTotalMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiDnsDnsCacheTotal).
+func (m *IkuaiDnsDnsCacheTotalMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *DnsDnsCacheTotalMutation) Fields() []string {
+func (m *IkuaiDnsDnsCacheTotalMutation) Fields() []string {
 	fields := make([]string, 0, 15)
 	if m.created_at != nil {
-		fields = append(fields, dnsdnscachetotal.FieldCreatedAt)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, dnsdnscachetotal.FieldUpdatedAt)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, dnsdnscachetotal.FieldAccountID)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldAccountID)
 	}
 	if m.hit != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHit)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHit)
 	}
 	if m.hit_api_value != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHitAPIValue)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHitAPIValue)
 	}
 	if m.hit_last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHitLastMax)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHitLastMax)
 	}
 	if m.hit_last_time != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHitLastTime)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHitLastTime)
 	}
 	if m.miss != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMiss)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMiss)
 	}
 	if m.miss_api_value != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMissAPIValue)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMissAPIValue)
 	}
 	if m.miss_last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMissLastMax)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMissLastMax)
 	}
 	if m.miss_last_time != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMissLastTime)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMissLastTime)
 	}
 	if m.request != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequest)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequest)
 	}
 	if m.request_api_value != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequestAPIValue)
 	}
 	if m.request_last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequestLastMax)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequestLastMax)
 	}
 	if m.request_last_time != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequestLastTime)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequestLastTime)
 	}
 	return fields
 }
@@ -6829,37 +6829,37 @@ func (m *DnsDnsCacheTotalMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case dnsdnscachetotal.FieldCreatedAt:
+	case ikuaidnsdnscachetotal.FieldCreatedAt:
 		return m.CreatedAt()
-	case dnsdnscachetotal.FieldUpdatedAt:
+	case ikuaidnsdnscachetotal.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case dnsdnscachetotal.FieldAccountID:
+	case ikuaidnsdnscachetotal.FieldAccountID:
 		return m.AccountID()
-	case dnsdnscachetotal.FieldHit:
+	case ikuaidnsdnscachetotal.FieldHit:
 		return m.Hit()
-	case dnsdnscachetotal.FieldHitAPIValue:
+	case ikuaidnsdnscachetotal.FieldHitAPIValue:
 		return m.HitAPIValue()
-	case dnsdnscachetotal.FieldHitLastMax:
+	case ikuaidnsdnscachetotal.FieldHitLastMax:
 		return m.HitLastMax()
-	case dnsdnscachetotal.FieldHitLastTime:
+	case ikuaidnsdnscachetotal.FieldHitLastTime:
 		return m.HitLastTime()
-	case dnsdnscachetotal.FieldMiss:
+	case ikuaidnsdnscachetotal.FieldMiss:
 		return m.Miss()
-	case dnsdnscachetotal.FieldMissAPIValue:
+	case ikuaidnsdnscachetotal.FieldMissAPIValue:
 		return m.MissAPIValue()
-	case dnsdnscachetotal.FieldMissLastMax:
+	case ikuaidnsdnscachetotal.FieldMissLastMax:
 		return m.MissLastMax()
-	case dnsdnscachetotal.FieldMissLastTime:
+	case ikuaidnsdnscachetotal.FieldMissLastTime:
 		return m.MissLastTime()
-	case dnsdnscachetotal.FieldRequest:
+	case ikuaidnsdnscachetotal.FieldRequest:
 		return m.Request()
-	case dnsdnscachetotal.FieldRequestAPIValue:
+	case ikuaidnsdnscachetotal.FieldRequestAPIValue:
 		return m.RequestAPIValue()
-	case dnsdnscachetotal.FieldRequestLastMax:
+	case ikuaidnsdnscachetotal.FieldRequestLastMax:
 		return m.RequestLastMax()
-	case dnsdnscachetotal.FieldRequestLastTime:
+	case ikuaidnsdnscachetotal.FieldRequestLastTime:
 		return m.RequestLastTime()
 	}
 	return nil, false
@@ -6868,146 +6868,146 @@ func (m *DnsDnsCacheTotalMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *DnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiDnsDnsCacheTotalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case dnsdnscachetotal.FieldCreatedAt:
+	case ikuaidnsdnscachetotal.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case dnsdnscachetotal.FieldUpdatedAt:
+	case ikuaidnsdnscachetotal.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case dnsdnscachetotal.FieldAccountID:
+	case ikuaidnsdnscachetotal.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case dnsdnscachetotal.FieldHit:
+	case ikuaidnsdnscachetotal.FieldHit:
 		return m.OldHit(ctx)
-	case dnsdnscachetotal.FieldHitAPIValue:
+	case ikuaidnsdnscachetotal.FieldHitAPIValue:
 		return m.OldHitAPIValue(ctx)
-	case dnsdnscachetotal.FieldHitLastMax:
+	case ikuaidnsdnscachetotal.FieldHitLastMax:
 		return m.OldHitLastMax(ctx)
-	case dnsdnscachetotal.FieldHitLastTime:
+	case ikuaidnsdnscachetotal.FieldHitLastTime:
 		return m.OldHitLastTime(ctx)
-	case dnsdnscachetotal.FieldMiss:
+	case ikuaidnsdnscachetotal.FieldMiss:
 		return m.OldMiss(ctx)
-	case dnsdnscachetotal.FieldMissAPIValue:
+	case ikuaidnsdnscachetotal.FieldMissAPIValue:
 		return m.OldMissAPIValue(ctx)
-	case dnsdnscachetotal.FieldMissLastMax:
+	case ikuaidnsdnscachetotal.FieldMissLastMax:
 		return m.OldMissLastMax(ctx)
-	case dnsdnscachetotal.FieldMissLastTime:
+	case ikuaidnsdnscachetotal.FieldMissLastTime:
 		return m.OldMissLastTime(ctx)
-	case dnsdnscachetotal.FieldRequest:
+	case ikuaidnsdnscachetotal.FieldRequest:
 		return m.OldRequest(ctx)
-	case dnsdnscachetotal.FieldRequestAPIValue:
+	case ikuaidnsdnscachetotal.FieldRequestAPIValue:
 		return m.OldRequestAPIValue(ctx)
-	case dnsdnscachetotal.FieldRequestLastMax:
+	case ikuaidnsdnscachetotal.FieldRequestLastMax:
 		return m.OldRequestLastMax(ctx)
-	case dnsdnscachetotal.FieldRequestLastTime:
+	case ikuaidnsdnscachetotal.FieldRequestLastTime:
 		return m.OldRequestLastTime(ctx)
 	}
-	return nil, fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiDnsDnsCacheTotal field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiDnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case dnsdnscachetotal.FieldCreatedAt:
+	case ikuaidnsdnscachetotal.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case dnsdnscachetotal.FieldUpdatedAt:
+	case ikuaidnsdnscachetotal.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case dnsdnscachetotal.FieldAccountID:
+	case ikuaidnsdnscachetotal.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case dnsdnscachetotal.FieldHit:
+	case ikuaidnsdnscachetotal.FieldHit:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHit(v)
 		return nil
-	case dnsdnscachetotal.FieldHitAPIValue:
+	case ikuaidnsdnscachetotal.FieldHitAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHitAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldHitLastMax:
+	case ikuaidnsdnscachetotal.FieldHitLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHitLastMax(v)
 		return nil
-	case dnsdnscachetotal.FieldHitLastTime:
+	case ikuaidnsdnscachetotal.FieldHitLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetHitLastTime(v)
 		return nil
-	case dnsdnscachetotal.FieldMiss:
+	case ikuaidnsdnscachetotal.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMiss(v)
 		return nil
-	case dnsdnscachetotal.FieldMissAPIValue:
+	case ikuaidnsdnscachetotal.FieldMissAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMissAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldMissLastMax:
+	case ikuaidnsdnscachetotal.FieldMissLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMissLastMax(v)
 		return nil
-	case dnsdnscachetotal.FieldMissLastTime:
+	case ikuaidnsdnscachetotal.FieldMissLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMissLastTime(v)
 		return nil
-	case dnsdnscachetotal.FieldRequest:
+	case ikuaidnsdnscachetotal.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequest(v)
 		return nil
-	case dnsdnscachetotal.FieldRequestAPIValue:
+	case ikuaidnsdnscachetotal.FieldRequestAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequestAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldRequestLastMax:
+	case ikuaidnsdnscachetotal.FieldRequestLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequestLastMax(v)
 		return nil
-	case dnsdnscachetotal.FieldRequestLastTime:
+	case ikuaidnsdnscachetotal.FieldRequestLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -7015,39 +7015,39 @@ func (m *DnsDnsCacheTotalMutation) SetField(name string, value ent.Value) error 
 		m.SetRequestLastTime(v)
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCacheTotal field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedFields() []string {
 	var fields []string
 	if m.addhit != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHit)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHit)
 	}
 	if m.addhit_api_value != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHitAPIValue)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHitAPIValue)
 	}
 	if m.addhit_last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldHitLastMax)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHitLastMax)
 	}
 	if m.addmiss != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMiss)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMiss)
 	}
 	if m.addmiss_api_value != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMissAPIValue)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMissAPIValue)
 	}
 	if m.addmiss_last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldMissLastMax)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMissLastMax)
 	}
 	if m.addrequest != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequest)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequest)
 	}
 	if m.addrequest_api_value != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequestAPIValue)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequestAPIValue)
 	}
 	if m.addrequest_last_max != nil {
-		fields = append(fields, dnsdnscachetotal.FieldRequestLastMax)
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequestLastMax)
 	}
 	return fields
 }
@@ -7055,25 +7055,25 @@ func (m *DnsDnsCacheTotalMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case dnsdnscachetotal.FieldHit:
+	case ikuaidnsdnscachetotal.FieldHit:
 		return m.AddedHit()
-	case dnsdnscachetotal.FieldHitAPIValue:
+	case ikuaidnsdnscachetotal.FieldHitAPIValue:
 		return m.AddedHitAPIValue()
-	case dnsdnscachetotal.FieldHitLastMax:
+	case ikuaidnsdnscachetotal.FieldHitLastMax:
 		return m.AddedHitLastMax()
-	case dnsdnscachetotal.FieldMiss:
+	case ikuaidnsdnscachetotal.FieldMiss:
 		return m.AddedMiss()
-	case dnsdnscachetotal.FieldMissAPIValue:
+	case ikuaidnsdnscachetotal.FieldMissAPIValue:
 		return m.AddedMissAPIValue()
-	case dnsdnscachetotal.FieldMissLastMax:
+	case ikuaidnsdnscachetotal.FieldMissLastMax:
 		return m.AddedMissLastMax()
-	case dnsdnscachetotal.FieldRequest:
+	case ikuaidnsdnscachetotal.FieldRequest:
 		return m.AddedRequest()
-	case dnsdnscachetotal.FieldRequestAPIValue:
+	case ikuaidnsdnscachetotal.FieldRequestAPIValue:
 		return m.AddedRequestAPIValue()
-	case dnsdnscachetotal.FieldRequestLastMax:
+	case ikuaidnsdnscachetotal.FieldRequestLastMax:
 		return m.AddedRequestLastMax()
 	}
 	return nil, false
@@ -7082,65 +7082,65 @@ func (m *DnsDnsCacheTotalMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case dnsdnscachetotal.FieldHit:
+	case ikuaidnsdnscachetotal.FieldHit:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHit(v)
 		return nil
-	case dnsdnscachetotal.FieldHitAPIValue:
+	case ikuaidnsdnscachetotal.FieldHitAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHitAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldHitLastMax:
+	case ikuaidnsdnscachetotal.FieldHitLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddHitLastMax(v)
 		return nil
-	case dnsdnscachetotal.FieldMiss:
+	case ikuaidnsdnscachetotal.FieldMiss:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMiss(v)
 		return nil
-	case dnsdnscachetotal.FieldMissAPIValue:
+	case ikuaidnsdnscachetotal.FieldMissAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMissAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldMissLastMax:
+	case ikuaidnsdnscachetotal.FieldMissLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMissLastMax(v)
 		return nil
-	case dnsdnscachetotal.FieldRequest:
+	case ikuaidnsdnscachetotal.FieldRequest:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequest(v)
 		return nil
-	case dnsdnscachetotal.FieldRequestAPIValue:
+	case ikuaidnsdnscachetotal.FieldRequestAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRequestAPIValue(v)
 		return nil
-	case dnsdnscachetotal.FieldRequestLastMax:
+	case ikuaidnsdnscachetotal.FieldRequestLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -7148,116 +7148,116 @@ func (m *DnsDnsCacheTotalMutation) AddField(name string, value ent.Value) error 
 		m.AddRequestLastMax(v)
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCacheTotal numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCacheTotal numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *DnsDnsCacheTotalMutation) ClearedFields() []string {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(dnsdnscachetotal.FieldHitLastTime) {
-		fields = append(fields, dnsdnscachetotal.FieldHitLastTime)
+	if m.FieldCleared(ikuaidnsdnscachetotal.FieldHitLastTime) {
+		fields = append(fields, ikuaidnsdnscachetotal.FieldHitLastTime)
 	}
-	if m.FieldCleared(dnsdnscachetotal.FieldMissLastTime) {
-		fields = append(fields, dnsdnscachetotal.FieldMissLastTime)
+	if m.FieldCleared(ikuaidnsdnscachetotal.FieldMissLastTime) {
+		fields = append(fields, ikuaidnsdnscachetotal.FieldMissLastTime)
 	}
-	if m.FieldCleared(dnsdnscachetotal.FieldRequestLastTime) {
-		fields = append(fields, dnsdnscachetotal.FieldRequestLastTime)
+	if m.FieldCleared(ikuaidnsdnscachetotal.FieldRequestLastTime) {
+		fields = append(fields, ikuaidnsdnscachetotal.FieldRequestLastTime)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) FieldCleared(name string) bool {
+func (m *IkuaiDnsDnsCacheTotalMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *DnsDnsCacheTotalMutation) ClearField(name string) error {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearField(name string) error {
 	switch name {
-	case dnsdnscachetotal.FieldHitLastTime:
+	case ikuaidnsdnscachetotal.FieldHitLastTime:
 		m.ClearHitLastTime()
 		return nil
-	case dnsdnscachetotal.FieldMissLastTime:
+	case ikuaidnsdnscachetotal.FieldMissLastTime:
 		m.ClearMissLastTime()
 		return nil
-	case dnsdnscachetotal.FieldRequestLastTime:
+	case ikuaidnsdnscachetotal.FieldRequestLastTime:
 		m.ClearRequestLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCacheTotal nullable field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCacheTotal nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *DnsDnsCacheTotalMutation) ResetField(name string) error {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetField(name string) error {
 	switch name {
-	case dnsdnscachetotal.FieldCreatedAt:
+	case ikuaidnsdnscachetotal.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case dnsdnscachetotal.FieldUpdatedAt:
+	case ikuaidnsdnscachetotal.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case dnsdnscachetotal.FieldAccountID:
+	case ikuaidnsdnscachetotal.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case dnsdnscachetotal.FieldHit:
+	case ikuaidnsdnscachetotal.FieldHit:
 		m.ResetHit()
 		return nil
-	case dnsdnscachetotal.FieldHitAPIValue:
+	case ikuaidnsdnscachetotal.FieldHitAPIValue:
 		m.ResetHitAPIValue()
 		return nil
-	case dnsdnscachetotal.FieldHitLastMax:
+	case ikuaidnsdnscachetotal.FieldHitLastMax:
 		m.ResetHitLastMax()
 		return nil
-	case dnsdnscachetotal.FieldHitLastTime:
+	case ikuaidnsdnscachetotal.FieldHitLastTime:
 		m.ResetHitLastTime()
 		return nil
-	case dnsdnscachetotal.FieldMiss:
+	case ikuaidnsdnscachetotal.FieldMiss:
 		m.ResetMiss()
 		return nil
-	case dnsdnscachetotal.FieldMissAPIValue:
+	case ikuaidnsdnscachetotal.FieldMissAPIValue:
 		m.ResetMissAPIValue()
 		return nil
-	case dnsdnscachetotal.FieldMissLastMax:
+	case ikuaidnsdnscachetotal.FieldMissLastMax:
 		m.ResetMissLastMax()
 		return nil
-	case dnsdnscachetotal.FieldMissLastTime:
+	case ikuaidnsdnscachetotal.FieldMissLastTime:
 		m.ResetMissLastTime()
 		return nil
-	case dnsdnscachetotal.FieldRequest:
+	case ikuaidnsdnscachetotal.FieldRequest:
 		m.ResetRequest()
 		return nil
-	case dnsdnscachetotal.FieldRequestAPIValue:
+	case ikuaidnsdnscachetotal.FieldRequestAPIValue:
 		m.ResetRequestAPIValue()
 		return nil
-	case dnsdnscachetotal.FieldRequestLastMax:
+	case ikuaidnsdnscachetotal.FieldRequestLastMax:
 		m.ResetRequestLastMax()
 		return nil
-	case dnsdnscachetotal.FieldRequestLastTime:
+	case ikuaidnsdnscachetotal.FieldRequestLastTime:
 		m.ResetRequestLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCacheTotal field %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCacheTotal field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedEdges() []string {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, dnsdnscachetotal.EdgeAccount)
+		edges = append(edges, ikuaidnsdnscachetotal.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *DnsDnsCacheTotalMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiDnsDnsCacheTotalMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case dnsdnscachetotal.EdgeAccount:
+	case ikuaidnsdnscachetotal.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -7266,31 +7266,31 @@ func (m *DnsDnsCacheTotalMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *DnsDnsCacheTotalMutation) RemovedEdges() []string {
+func (m *IkuaiDnsDnsCacheTotalMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *DnsDnsCacheTotalMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiDnsDnsCacheTotalMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) ClearedEdges() []string {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, dnsdnscachetotal.EdgeAccount)
+		edges = append(edges, ikuaidnsdnscachetotal.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *DnsDnsCacheTotalMutation) EdgeCleared(name string) bool {
+func (m *IkuaiDnsDnsCacheTotalMutation) EdgeCleared(name string) bool {
 	switch name {
-	case dnsdnscachetotal.EdgeAccount:
+	case ikuaidnsdnscachetotal.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -7298,28 +7298,28 @@ func (m *DnsDnsCacheTotalMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *DnsDnsCacheTotalMutation) ClearEdge(name string) error {
+func (m *IkuaiDnsDnsCacheTotalMutation) ClearEdge(name string) error {
 	switch name {
-	case dnsdnscachetotal.EdgeAccount:
+	case ikuaidnsdnscachetotal.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCacheTotal unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCacheTotal unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *DnsDnsCacheTotalMutation) ResetEdge(name string) error {
+func (m *IkuaiDnsDnsCacheTotalMutation) ResetEdge(name string) error {
 	switch name {
-	case dnsdnscachetotal.EdgeAccount:
+	case ikuaidnsdnscachetotal.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown DnsDnsCacheTotal edge %s", name)
+	return fmt.Errorf("unknown IkuaiDnsDnsCacheTotal edge %s", name)
 }
 
-// HomepageWanStatMutation represents an operation that mutates the HomepageWanStat nodes in the graph.
-type HomepageWanStatMutation struct {
+// IkuaiHomepageWanStatMutation represents an operation that mutates the IkuaiHomepageWanStat nodes in the graph.
+type IkuaiHomepageWanStatMutation struct {
 	config
 	op                 Op
 	typ                string
@@ -7349,21 +7349,21 @@ type HomepageWanStatMutation struct {
 	account            *uint64
 	clearedaccount     bool
 	done               bool
-	oldValue           func(context.Context) (*HomepageWanStat, error)
-	predicates         []predicate.HomepageWanStat
+	oldValue           func(context.Context) (*IkuaiHomepageWanStat, error)
+	predicates         []predicate.IkuaiHomepageWanStat
 }
 
-var _ ent.Mutation = (*HomepageWanStatMutation)(nil)
+var _ ent.Mutation = (*IkuaiHomepageWanStatMutation)(nil)
 
-// homepagewanstatOption allows management of the mutation configuration using functional options.
-type homepagewanstatOption func(*HomepageWanStatMutation)
+// ikuaihomepagewanstatOption allows management of the mutation configuration using functional options.
+type ikuaihomepagewanstatOption func(*IkuaiHomepageWanStatMutation)
 
-// newHomepageWanStatMutation creates new mutation for the HomepageWanStat entity.
-func newHomepageWanStatMutation(c config, op Op, opts ...homepagewanstatOption) *HomepageWanStatMutation {
-	m := &HomepageWanStatMutation{
+// newIkuaiHomepageWanStatMutation creates new mutation for the IkuaiHomepageWanStat entity.
+func newIkuaiHomepageWanStatMutation(c config, op Op, opts ...ikuaihomepagewanstatOption) *IkuaiHomepageWanStatMutation {
+	m := &IkuaiHomepageWanStatMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeHomepageWanStat,
+		typ:           TypeIkuaiHomepageWanStat,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -7372,20 +7372,20 @@ func newHomepageWanStatMutation(c config, op Op, opts ...homepagewanstatOption) 
 	return m
 }
 
-// withHomepageWanStatID sets the ID field of the mutation.
-func withHomepageWanStatID(id uint64) homepagewanstatOption {
-	return func(m *HomepageWanStatMutation) {
+// withIkuaiHomepageWanStatID sets the ID field of the mutation.
+func withIkuaiHomepageWanStatID(id uint64) ikuaihomepagewanstatOption {
+	return func(m *IkuaiHomepageWanStatMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *HomepageWanStat
+			value *IkuaiHomepageWanStat
 		)
-		m.oldValue = func(ctx context.Context) (*HomepageWanStat, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiHomepageWanStat, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().HomepageWanStat.Get(ctx, id)
+					value, err = m.Client().IkuaiHomepageWanStat.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -7394,10 +7394,10 @@ func withHomepageWanStatID(id uint64) homepagewanstatOption {
 	}
 }
 
-// withHomepageWanStat sets the old HomepageWanStat of the mutation.
-func withHomepageWanStat(node *HomepageWanStat) homepagewanstatOption {
-	return func(m *HomepageWanStatMutation) {
-		m.oldValue = func(context.Context) (*HomepageWanStat, error) {
+// withIkuaiHomepageWanStat sets the old IkuaiHomepageWanStat of the mutation.
+func withIkuaiHomepageWanStat(node *IkuaiHomepageWanStat) ikuaihomepagewanstatOption {
+	return func(m *IkuaiHomepageWanStatMutation) {
+		m.oldValue = func(context.Context) (*IkuaiHomepageWanStat, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -7406,7 +7406,7 @@ func withHomepageWanStat(node *HomepageWanStat) homepagewanstatOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m HomepageWanStatMutation) Client() *Client {
+func (m IkuaiHomepageWanStatMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -7414,7 +7414,7 @@ func (m HomepageWanStatMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m HomepageWanStatMutation) Tx() (*Tx, error) {
+func (m IkuaiHomepageWanStatMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -7424,14 +7424,14 @@ func (m HomepageWanStatMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of HomepageWanStat entities.
-func (m *HomepageWanStatMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiHomepageWanStat entities.
+func (m *IkuaiHomepageWanStatMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *HomepageWanStatMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -7442,7 +7442,7 @@ func (m *HomepageWanStatMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *HomepageWanStatMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiHomepageWanStatMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -7451,19 +7451,19 @@ func (m *HomepageWanStatMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().HomepageWanStat.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiHomepageWanStat.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *HomepageWanStatMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiHomepageWanStatMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *HomepageWanStatMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -7471,10 +7471,10 @@ func (m *HomepageWanStatMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -7489,17 +7489,17 @@ func (m *HomepageWanStatMutation) OldCreatedAt(ctx context.Context) (v time.Time
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *HomepageWanStatMutation) ResetCreatedAt() {
+func (m *IkuaiHomepageWanStatMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *HomepageWanStatMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiHomepageWanStatMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *HomepageWanStatMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -7507,10 +7507,10 @@ func (m *HomepageWanStatMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -7525,17 +7525,17 @@ func (m *HomepageWanStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *HomepageWanStatMutation) ResetUpdatedAt() {
+func (m *IkuaiHomepageWanStatMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *HomepageWanStatMutation) SetAccountID(u uint64) {
+func (m *IkuaiHomepageWanStatMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *HomepageWanStatMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -7543,10 +7543,10 @@ func (m *HomepageWanStatMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -7561,17 +7561,17 @@ func (m *HomepageWanStatMutation) OldAccountID(ctx context.Context) (v uint64, e
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *HomepageWanStatMutation) ResetAccountID() {
+func (m *IkuaiHomepageWanStatMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetInterface sets the "interface" field.
-func (m *HomepageWanStatMutation) SetInterface(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetInterface(s string) {
 	m._interface = &s
 }
 
 // Interface returns the value of the "interface" field in the mutation.
-func (m *HomepageWanStatMutation) Interface() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Interface() (r string, exists bool) {
 	v := m._interface
 	if v == nil {
 		return
@@ -7579,10 +7579,10 @@ func (m *HomepageWanStatMutation) Interface() (r string, exists bool) {
 	return *v, true
 }
 
-// OldInterface returns the old "interface" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldInterface returns the old "interface" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldInterface(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldInterface(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
 	}
@@ -7597,17 +7597,17 @@ func (m *HomepageWanStatMutation) OldInterface(ctx context.Context) (v string, e
 }
 
 // ResetInterface resets all changes to the "interface" field.
-func (m *HomepageWanStatMutation) ResetInterface() {
+func (m *IkuaiHomepageWanStatMutation) ResetInterface() {
 	m._interface = nil
 }
 
 // SetParentInterface sets the "parent_interface" field.
-func (m *HomepageWanStatMutation) SetParentInterface(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetParentInterface(s string) {
 	m.parent_interface = &s
 }
 
 // ParentInterface returns the value of the "parent_interface" field in the mutation.
-func (m *HomepageWanStatMutation) ParentInterface() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) ParentInterface() (r string, exists bool) {
 	v := m.parent_interface
 	if v == nil {
 		return
@@ -7615,10 +7615,10 @@ func (m *HomepageWanStatMutation) ParentInterface() (r string, exists bool) {
 	return *v, true
 }
 
-// OldParentInterface returns the old "parent_interface" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldParentInterface returns the old "parent_interface" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldParentInterface(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldParentInterface(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldParentInterface is only allowed on UpdateOne operations")
 	}
@@ -7633,30 +7633,30 @@ func (m *HomepageWanStatMutation) OldParentInterface(ctx context.Context) (v str
 }
 
 // ClearParentInterface clears the value of the "parent_interface" field.
-func (m *HomepageWanStatMutation) ClearParentInterface() {
+func (m *IkuaiHomepageWanStatMutation) ClearParentInterface() {
 	m.parent_interface = nil
-	m.clearedFields[homepagewanstat.FieldParentInterface] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldParentInterface] = struct{}{}
 }
 
 // ParentInterfaceCleared returns if the "parent_interface" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) ParentInterfaceCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldParentInterface]
+func (m *IkuaiHomepageWanStatMutation) ParentInterfaceCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldParentInterface]
 	return ok
 }
 
 // ResetParentInterface resets all changes to the "parent_interface" field.
-func (m *HomepageWanStatMutation) ResetParentInterface() {
+func (m *IkuaiHomepageWanStatMutation) ResetParentInterface() {
 	m.parent_interface = nil
-	delete(m.clearedFields, homepagewanstat.FieldParentInterface)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldParentInterface)
 }
 
 // SetIPAddr sets the "ip_addr" field.
-func (m *HomepageWanStatMutation) SetIPAddr(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetIPAddr(s string) {
 	m.ip_addr = &s
 }
 
 // IPAddr returns the value of the "ip_addr" field in the mutation.
-func (m *HomepageWanStatMutation) IPAddr() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) IPAddr() (r string, exists bool) {
 	v := m.ip_addr
 	if v == nil {
 		return
@@ -7664,10 +7664,10 @@ func (m *HomepageWanStatMutation) IPAddr() (r string, exists bool) {
 	return *v, true
 }
 
-// OldIPAddr returns the old "ip_addr" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldIPAddr returns the old "ip_addr" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldIPAddr(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldIPAddr(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
 	}
@@ -7682,30 +7682,30 @@ func (m *HomepageWanStatMutation) OldIPAddr(ctx context.Context) (v string, err 
 }
 
 // ClearIPAddr clears the value of the "ip_addr" field.
-func (m *HomepageWanStatMutation) ClearIPAddr() {
+func (m *IkuaiHomepageWanStatMutation) ClearIPAddr() {
 	m.ip_addr = nil
-	m.clearedFields[homepagewanstat.FieldIPAddr] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldIPAddr] = struct{}{}
 }
 
 // IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) IPAddrCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldIPAddr]
+func (m *IkuaiHomepageWanStatMutation) IPAddrCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldIPAddr]
 	return ok
 }
 
 // ResetIPAddr resets all changes to the "ip_addr" field.
-func (m *HomepageWanStatMutation) ResetIPAddr() {
+func (m *IkuaiHomepageWanStatMutation) ResetIPAddr() {
 	m.ip_addr = nil
-	delete(m.clearedFields, homepagewanstat.FieldIPAddr)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldIPAddr)
 }
 
 // SetGateway sets the "gateway" field.
-func (m *HomepageWanStatMutation) SetGateway(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetGateway(s string) {
 	m.gateway = &s
 }
 
 // Gateway returns the value of the "gateway" field in the mutation.
-func (m *HomepageWanStatMutation) Gateway() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Gateway() (r string, exists bool) {
 	v := m.gateway
 	if v == nil {
 		return
@@ -7713,10 +7713,10 @@ func (m *HomepageWanStatMutation) Gateway() (r string, exists bool) {
 	return *v, true
 }
 
-// OldGateway returns the old "gateway" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldGateway returns the old "gateway" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldGateway(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldGateway(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldGateway is only allowed on UpdateOne operations")
 	}
@@ -7731,30 +7731,30 @@ func (m *HomepageWanStatMutation) OldGateway(ctx context.Context) (v string, err
 }
 
 // ClearGateway clears the value of the "gateway" field.
-func (m *HomepageWanStatMutation) ClearGateway() {
+func (m *IkuaiHomepageWanStatMutation) ClearGateway() {
 	m.gateway = nil
-	m.clearedFields[homepagewanstat.FieldGateway] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldGateway] = struct{}{}
 }
 
 // GatewayCleared returns if the "gateway" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) GatewayCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldGateway]
+func (m *IkuaiHomepageWanStatMutation) GatewayCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldGateway]
 	return ok
 }
 
 // ResetGateway resets all changes to the "gateway" field.
-func (m *HomepageWanStatMutation) ResetGateway() {
+func (m *IkuaiHomepageWanStatMutation) ResetGateway() {
 	m.gateway = nil
-	delete(m.clearedFields, homepagewanstat.FieldGateway)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldGateway)
 }
 
 // SetInternet sets the "internet" field.
-func (m *HomepageWanStatMutation) SetInternet(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetInternet(s string) {
 	m.internet = &s
 }
 
 // Internet returns the value of the "internet" field in the mutation.
-func (m *HomepageWanStatMutation) Internet() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Internet() (r string, exists bool) {
 	v := m.internet
 	if v == nil {
 		return
@@ -7762,10 +7762,10 @@ func (m *HomepageWanStatMutation) Internet() (r string, exists bool) {
 	return *v, true
 }
 
-// OldInternet returns the old "internet" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldInternet returns the old "internet" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldInternet(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldInternet(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldInternet is only allowed on UpdateOne operations")
 	}
@@ -7780,30 +7780,30 @@ func (m *HomepageWanStatMutation) OldInternet(ctx context.Context) (v string, er
 }
 
 // ClearInternet clears the value of the "internet" field.
-func (m *HomepageWanStatMutation) ClearInternet() {
+func (m *IkuaiHomepageWanStatMutation) ClearInternet() {
 	m.internet = nil
-	m.clearedFields[homepagewanstat.FieldInternet] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldInternet] = struct{}{}
 }
 
 // InternetCleared returns if the "internet" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) InternetCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldInternet]
+func (m *IkuaiHomepageWanStatMutation) InternetCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldInternet]
 	return ok
 }
 
 // ResetInternet resets all changes to the "internet" field.
-func (m *HomepageWanStatMutation) ResetInternet() {
+func (m *IkuaiHomepageWanStatMutation) ResetInternet() {
 	m.internet = nil
-	delete(m.clearedFields, homepagewanstat.FieldInternet)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldInternet)
 }
 
 // SetAutoSwitch sets the "auto_switch" field.
-func (m *HomepageWanStatMutation) SetAutoSwitch(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetAutoSwitch(s string) {
 	m.auto_switch = &s
 }
 
 // AutoSwitch returns the value of the "auto_switch" field in the mutation.
-func (m *HomepageWanStatMutation) AutoSwitch() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) AutoSwitch() (r string, exists bool) {
 	v := m.auto_switch
 	if v == nil {
 		return
@@ -7811,10 +7811,10 @@ func (m *HomepageWanStatMutation) AutoSwitch() (r string, exists bool) {
 	return *v, true
 }
 
-// OldAutoSwitch returns the old "auto_switch" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldAutoSwitch returns the old "auto_switch" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldAutoSwitch(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldAutoSwitch(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAutoSwitch is only allowed on UpdateOne operations")
 	}
@@ -7829,30 +7829,30 @@ func (m *HomepageWanStatMutation) OldAutoSwitch(ctx context.Context) (v string, 
 }
 
 // ClearAutoSwitch clears the value of the "auto_switch" field.
-func (m *HomepageWanStatMutation) ClearAutoSwitch() {
+func (m *IkuaiHomepageWanStatMutation) ClearAutoSwitch() {
 	m.auto_switch = nil
-	m.clearedFields[homepagewanstat.FieldAutoSwitch] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldAutoSwitch] = struct{}{}
 }
 
 // AutoSwitchCleared returns if the "auto_switch" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) AutoSwitchCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldAutoSwitch]
+func (m *IkuaiHomepageWanStatMutation) AutoSwitchCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldAutoSwitch]
 	return ok
 }
 
 // ResetAutoSwitch resets all changes to the "auto_switch" field.
-func (m *HomepageWanStatMutation) ResetAutoSwitch() {
+func (m *IkuaiHomepageWanStatMutation) ResetAutoSwitch() {
 	m.auto_switch = nil
-	delete(m.clearedFields, homepagewanstat.FieldAutoSwitch)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldAutoSwitch)
 }
 
 // SetResult sets the "result" field.
-func (m *HomepageWanStatMutation) SetResult(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetResult(s string) {
 	m.result = &s
 }
 
 // Result returns the value of the "result" field in the mutation.
-func (m *HomepageWanStatMutation) Result() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Result() (r string, exists bool) {
 	v := m.result
 	if v == nil {
 		return
@@ -7860,10 +7860,10 @@ func (m *HomepageWanStatMutation) Result() (r string, exists bool) {
 	return *v, true
 }
 
-// OldResult returns the old "result" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldResult returns the old "result" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldResult(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldResult(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldResult is only allowed on UpdateOne operations")
 	}
@@ -7878,30 +7878,30 @@ func (m *HomepageWanStatMutation) OldResult(ctx context.Context) (v string, err 
 }
 
 // ClearResult clears the value of the "result" field.
-func (m *HomepageWanStatMutation) ClearResult() {
+func (m *IkuaiHomepageWanStatMutation) ClearResult() {
 	m.result = nil
-	m.clearedFields[homepagewanstat.FieldResult] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldResult] = struct{}{}
 }
 
 // ResultCleared returns if the "result" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) ResultCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldResult]
+func (m *IkuaiHomepageWanStatMutation) ResultCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldResult]
 	return ok
 }
 
 // ResetResult resets all changes to the "result" field.
-func (m *HomepageWanStatMutation) ResetResult() {
+func (m *IkuaiHomepageWanStatMutation) ResetResult() {
 	m.result = nil
-	delete(m.clearedFields, homepagewanstat.FieldResult)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldResult)
 }
 
 // SetErrmsg sets the "errmsg" field.
-func (m *HomepageWanStatMutation) SetErrmsg(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetErrmsg(s string) {
 	m.errmsg = &s
 }
 
 // Errmsg returns the value of the "errmsg" field in the mutation.
-func (m *HomepageWanStatMutation) Errmsg() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Errmsg() (r string, exists bool) {
 	v := m.errmsg
 	if v == nil {
 		return
@@ -7909,10 +7909,10 @@ func (m *HomepageWanStatMutation) Errmsg() (r string, exists bool) {
 	return *v, true
 }
 
-// OldErrmsg returns the old "errmsg" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldErrmsg returns the old "errmsg" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldErrmsg(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldErrmsg(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldErrmsg is only allowed on UpdateOne operations")
 	}
@@ -7927,30 +7927,30 @@ func (m *HomepageWanStatMutation) OldErrmsg(ctx context.Context) (v string, err 
 }
 
 // ClearErrmsg clears the value of the "errmsg" field.
-func (m *HomepageWanStatMutation) ClearErrmsg() {
+func (m *IkuaiHomepageWanStatMutation) ClearErrmsg() {
 	m.errmsg = nil
-	m.clearedFields[homepagewanstat.FieldErrmsg] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldErrmsg] = struct{}{}
 }
 
 // ErrmsgCleared returns if the "errmsg" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) ErrmsgCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldErrmsg]
+func (m *IkuaiHomepageWanStatMutation) ErrmsgCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldErrmsg]
 	return ok
 }
 
 // ResetErrmsg resets all changes to the "errmsg" field.
-func (m *HomepageWanStatMutation) ResetErrmsg() {
+func (m *IkuaiHomepageWanStatMutation) ResetErrmsg() {
 	m.errmsg = nil
-	delete(m.clearedFields, homepagewanstat.FieldErrmsg)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldErrmsg)
 }
 
 // SetComment sets the "comment" field.
-func (m *HomepageWanStatMutation) SetComment(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetComment(s string) {
 	m.comment = &s
 }
 
 // Comment returns the value of the "comment" field in the mutation.
-func (m *HomepageWanStatMutation) Comment() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Comment() (r string, exists bool) {
 	v := m.comment
 	if v == nil {
 		return
@@ -7958,10 +7958,10 @@ func (m *HomepageWanStatMutation) Comment() (r string, exists bool) {
 	return *v, true
 }
 
-// OldComment returns the old "comment" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldComment returns the old "comment" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldComment(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldComment(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldComment is only allowed on UpdateOne operations")
 	}
@@ -7976,30 +7976,30 @@ func (m *HomepageWanStatMutation) OldComment(ctx context.Context) (v string, err
 }
 
 // ClearComment clears the value of the "comment" field.
-func (m *HomepageWanStatMutation) ClearComment() {
+func (m *IkuaiHomepageWanStatMutation) ClearComment() {
 	m.comment = nil
-	m.clearedFields[homepagewanstat.FieldComment] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldComment] = struct{}{}
 }
 
 // CommentCleared returns if the "comment" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) CommentCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldComment]
+func (m *IkuaiHomepageWanStatMutation) CommentCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldComment]
 	return ok
 }
 
 // ResetComment resets all changes to the "comment" field.
-func (m *HomepageWanStatMutation) ResetComment() {
+func (m *IkuaiHomepageWanStatMutation) ResetComment() {
 	m.comment = nil
-	delete(m.clearedFields, homepagewanstat.FieldComment)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldComment)
 }
 
 // SetIsp sets the "isp" field.
-func (m *HomepageWanStatMutation) SetIsp(s string) {
+func (m *IkuaiHomepageWanStatMutation) SetIsp(s string) {
 	m.isp = &s
 }
 
 // Isp returns the value of the "isp" field in the mutation.
-func (m *HomepageWanStatMutation) Isp() (r string, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Isp() (r string, exists bool) {
 	v := m.isp
 	if v == nil {
 		return
@@ -8007,10 +8007,10 @@ func (m *HomepageWanStatMutation) Isp() (r string, exists bool) {
 	return *v, true
 }
 
-// OldIsp returns the old "isp" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldIsp returns the old "isp" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldIsp(ctx context.Context) (v string, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldIsp(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldIsp is only allowed on UpdateOne operations")
 	}
@@ -8025,31 +8025,31 @@ func (m *HomepageWanStatMutation) OldIsp(ctx context.Context) (v string, err err
 }
 
 // ClearIsp clears the value of the "isp" field.
-func (m *HomepageWanStatMutation) ClearIsp() {
+func (m *IkuaiHomepageWanStatMutation) ClearIsp() {
 	m.isp = nil
-	m.clearedFields[homepagewanstat.FieldIsp] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldIsp] = struct{}{}
 }
 
 // IspCleared returns if the "isp" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) IspCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldIsp]
+func (m *IkuaiHomepageWanStatMutation) IspCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldIsp]
 	return ok
 }
 
 // ResetIsp resets all changes to the "isp" field.
-func (m *HomepageWanStatMutation) ResetIsp() {
+func (m *IkuaiHomepageWanStatMutation) ResetIsp() {
 	m.isp = nil
-	delete(m.clearedFields, homepagewanstat.FieldIsp)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldIsp)
 }
 
 // SetRtt sets the "rtt" field.
-func (m *HomepageWanStatMutation) SetRtt(f float64) {
+func (m *IkuaiHomepageWanStatMutation) SetRtt(f float64) {
 	m.rtt = &f
 	m.addrtt = nil
 }
 
 // Rtt returns the value of the "rtt" field in the mutation.
-func (m *HomepageWanStatMutation) Rtt() (r float64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Rtt() (r float64, exists bool) {
 	v := m.rtt
 	if v == nil {
 		return
@@ -8057,10 +8057,10 @@ func (m *HomepageWanStatMutation) Rtt() (r float64, exists bool) {
 	return *v, true
 }
 
-// OldRtt returns the old "rtt" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldRtt returns the old "rtt" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldRtt(ctx context.Context) (v float64, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldRtt(ctx context.Context) (v float64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRtt is only allowed on UpdateOne operations")
 	}
@@ -8075,7 +8075,7 @@ func (m *HomepageWanStatMutation) OldRtt(ctx context.Context) (v float64, err er
 }
 
 // AddRtt adds f to the "rtt" field.
-func (m *HomepageWanStatMutation) AddRtt(f float64) {
+func (m *IkuaiHomepageWanStatMutation) AddRtt(f float64) {
 	if m.addrtt != nil {
 		*m.addrtt += f
 	} else {
@@ -8084,7 +8084,7 @@ func (m *HomepageWanStatMutation) AddRtt(f float64) {
 }
 
 // AddedRtt returns the value that was added to the "rtt" field in this mutation.
-func (m *HomepageWanStatMutation) AddedRtt() (r float64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) AddedRtt() (r float64, exists bool) {
 	v := m.addrtt
 	if v == nil {
 		return
@@ -8093,19 +8093,19 @@ func (m *HomepageWanStatMutation) AddedRtt() (r float64, exists bool) {
 }
 
 // ResetRtt resets all changes to the "rtt" field.
-func (m *HomepageWanStatMutation) ResetRtt() {
+func (m *IkuaiHomepageWanStatMutation) ResetRtt() {
 	m.rtt = nil
 	m.addrtt = nil
 }
 
 // SetTotal sets the "total" field.
-func (m *HomepageWanStatMutation) SetTotal(i int64) {
+func (m *IkuaiHomepageWanStatMutation) SetTotal(i int64) {
 	m.total = &i
 	m.addtotal = nil
 }
 
 // Total returns the value of the "total" field in the mutation.
-func (m *HomepageWanStatMutation) Total() (r int64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) Total() (r int64, exists bool) {
 	v := m.total
 	if v == nil {
 		return
@@ -8113,10 +8113,10 @@ func (m *HomepageWanStatMutation) Total() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotal returns the old "total" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTotal returns the old "total" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldTotal(ctx context.Context) (v int64, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldTotal(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
 	}
@@ -8131,7 +8131,7 @@ func (m *HomepageWanStatMutation) OldTotal(ctx context.Context) (v int64, err er
 }
 
 // AddTotal adds i to the "total" field.
-func (m *HomepageWanStatMutation) AddTotal(i int64) {
+func (m *IkuaiHomepageWanStatMutation) AddTotal(i int64) {
 	if m.addtotal != nil {
 		*m.addtotal += i
 	} else {
@@ -8140,7 +8140,7 @@ func (m *HomepageWanStatMutation) AddTotal(i int64) {
 }
 
 // AddedTotal returns the value that was added to the "total" field in this mutation.
-func (m *HomepageWanStatMutation) AddedTotal() (r int64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) AddedTotal() (r int64, exists bool) {
 	v := m.addtotal
 	if v == nil {
 		return
@@ -8149,19 +8149,19 @@ func (m *HomepageWanStatMutation) AddedTotal() (r int64, exists bool) {
 }
 
 // ResetTotal resets all changes to the "total" field.
-func (m *HomepageWanStatMutation) ResetTotal() {
+func (m *IkuaiHomepageWanStatMutation) ResetTotal() {
 	m.total = nil
 	m.addtotal = nil
 }
 
 // SetTotalAPIValue sets the "total_api_value" field.
-func (m *HomepageWanStatMutation) SetTotalAPIValue(i int64) {
+func (m *IkuaiHomepageWanStatMutation) SetTotalAPIValue(i int64) {
 	m.total_api_value = &i
 	m.addtotal_api_value = nil
 }
 
 // TotalAPIValue returns the value of the "total_api_value" field in the mutation.
-func (m *HomepageWanStatMutation) TotalAPIValue() (r int64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) TotalAPIValue() (r int64, exists bool) {
 	v := m.total_api_value
 	if v == nil {
 		return
@@ -8169,10 +8169,10 @@ func (m *HomepageWanStatMutation) TotalAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalAPIValue returns the old "total_api_value" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalAPIValue returns the old "total_api_value" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldTotalAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldTotalAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalAPIValue is only allowed on UpdateOne operations")
 	}
@@ -8187,7 +8187,7 @@ func (m *HomepageWanStatMutation) OldTotalAPIValue(ctx context.Context) (v int64
 }
 
 // AddTotalAPIValue adds i to the "total_api_value" field.
-func (m *HomepageWanStatMutation) AddTotalAPIValue(i int64) {
+func (m *IkuaiHomepageWanStatMutation) AddTotalAPIValue(i int64) {
 	if m.addtotal_api_value != nil {
 		*m.addtotal_api_value += i
 	} else {
@@ -8196,7 +8196,7 @@ func (m *HomepageWanStatMutation) AddTotalAPIValue(i int64) {
 }
 
 // AddedTotalAPIValue returns the value that was added to the "total_api_value" field in this mutation.
-func (m *HomepageWanStatMutation) AddedTotalAPIValue() (r int64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) AddedTotalAPIValue() (r int64, exists bool) {
 	v := m.addtotal_api_value
 	if v == nil {
 		return
@@ -8205,19 +8205,19 @@ func (m *HomepageWanStatMutation) AddedTotalAPIValue() (r int64, exists bool) {
 }
 
 // ResetTotalAPIValue resets all changes to the "total_api_value" field.
-func (m *HomepageWanStatMutation) ResetTotalAPIValue() {
+func (m *IkuaiHomepageWanStatMutation) ResetTotalAPIValue() {
 	m.total_api_value = nil
 	m.addtotal_api_value = nil
 }
 
 // SetTotalLastMax sets the "total_last_max" field.
-func (m *HomepageWanStatMutation) SetTotalLastMax(i int64) {
+func (m *IkuaiHomepageWanStatMutation) SetTotalLastMax(i int64) {
 	m.total_last_max = &i
 	m.addtotal_last_max = nil
 }
 
 // TotalLastMax returns the value of the "total_last_max" field in the mutation.
-func (m *HomepageWanStatMutation) TotalLastMax() (r int64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) TotalLastMax() (r int64, exists bool) {
 	v := m.total_last_max
 	if v == nil {
 		return
@@ -8225,10 +8225,10 @@ func (m *HomepageWanStatMutation) TotalLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalLastMax returns the old "total_last_max" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalLastMax returns the old "total_last_max" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldTotalLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldTotalLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalLastMax is only allowed on UpdateOne operations")
 	}
@@ -8243,7 +8243,7 @@ func (m *HomepageWanStatMutation) OldTotalLastMax(ctx context.Context) (v int64,
 }
 
 // AddTotalLastMax adds i to the "total_last_max" field.
-func (m *HomepageWanStatMutation) AddTotalLastMax(i int64) {
+func (m *IkuaiHomepageWanStatMutation) AddTotalLastMax(i int64) {
 	if m.addtotal_last_max != nil {
 		*m.addtotal_last_max += i
 	} else {
@@ -8252,7 +8252,7 @@ func (m *HomepageWanStatMutation) AddTotalLastMax(i int64) {
 }
 
 // AddedTotalLastMax returns the value that was added to the "total_last_max" field in this mutation.
-func (m *HomepageWanStatMutation) AddedTotalLastMax() (r int64, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) AddedTotalLastMax() (r int64, exists bool) {
 	v := m.addtotal_last_max
 	if v == nil {
 		return
@@ -8261,18 +8261,18 @@ func (m *HomepageWanStatMutation) AddedTotalLastMax() (r int64, exists bool) {
 }
 
 // ResetTotalLastMax resets all changes to the "total_last_max" field.
-func (m *HomepageWanStatMutation) ResetTotalLastMax() {
+func (m *IkuaiHomepageWanStatMutation) ResetTotalLastMax() {
 	m.total_last_max = nil
 	m.addtotal_last_max = nil
 }
 
 // SetTotalLastTime sets the "total_last_time" field.
-func (m *HomepageWanStatMutation) SetTotalLastTime(t time.Time) {
+func (m *IkuaiHomepageWanStatMutation) SetTotalLastTime(t time.Time) {
 	m.total_last_time = &t
 }
 
 // TotalLastTime returns the value of the "total_last_time" field in the mutation.
-func (m *HomepageWanStatMutation) TotalLastTime() (r time.Time, exists bool) {
+func (m *IkuaiHomepageWanStatMutation) TotalLastTime() (r time.Time, exists bool) {
 	v := m.total_last_time
 	if v == nil {
 		return
@@ -8280,10 +8280,10 @@ func (m *HomepageWanStatMutation) TotalLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldTotalLastTime returns the old "total_last_time" field's value of the HomepageWanStat entity.
-// If the HomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalLastTime returns the old "total_last_time" field's value of the IkuaiHomepageWanStat entity.
+// If the IkuaiHomepageWanStat object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *HomepageWanStatMutation) OldTotalLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiHomepageWanStatMutation) OldTotalLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalLastTime is only allowed on UpdateOne operations")
 	}
@@ -8298,38 +8298,38 @@ func (m *HomepageWanStatMutation) OldTotalLastTime(ctx context.Context) (v time.
 }
 
 // ClearTotalLastTime clears the value of the "total_last_time" field.
-func (m *HomepageWanStatMutation) ClearTotalLastTime() {
+func (m *IkuaiHomepageWanStatMutation) ClearTotalLastTime() {
 	m.total_last_time = nil
-	m.clearedFields[homepagewanstat.FieldTotalLastTime] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldTotalLastTime] = struct{}{}
 }
 
 // TotalLastTimeCleared returns if the "total_last_time" field was cleared in this mutation.
-func (m *HomepageWanStatMutation) TotalLastTimeCleared() bool {
-	_, ok := m.clearedFields[homepagewanstat.FieldTotalLastTime]
+func (m *IkuaiHomepageWanStatMutation) TotalLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaihomepagewanstat.FieldTotalLastTime]
 	return ok
 }
 
 // ResetTotalLastTime resets all changes to the "total_last_time" field.
-func (m *HomepageWanStatMutation) ResetTotalLastTime() {
+func (m *IkuaiHomepageWanStatMutation) ResetTotalLastTime() {
 	m.total_last_time = nil
-	delete(m.clearedFields, homepagewanstat.FieldTotalLastTime)
+	delete(m.clearedFields, ikuaihomepagewanstat.FieldTotalLastTime)
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *HomepageWanStatMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiHomepageWanStatMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[homepagewanstat.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaihomepagewanstat.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *HomepageWanStatMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiHomepageWanStatMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *HomepageWanStatMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiHomepageWanStatMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -8337,20 +8337,20 @@ func (m *HomepageWanStatMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *HomepageWanStatMutation) ResetAccount() {
+func (m *IkuaiHomepageWanStatMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the HomepageWanStatMutation builder.
-func (m *HomepageWanStatMutation) Where(ps ...predicate.HomepageWanStat) {
+// Where appends a list predicates to the IkuaiHomepageWanStatMutation builder.
+func (m *IkuaiHomepageWanStatMutation) Where(ps ...predicate.IkuaiHomepageWanStat) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the HomepageWanStatMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiHomepageWanStatMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *HomepageWanStatMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.HomepageWanStat, len(ps))
+func (m *IkuaiHomepageWanStatMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiHomepageWanStat, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -8358,78 +8358,78 @@ func (m *HomepageWanStatMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *HomepageWanStatMutation) Op() Op {
+func (m *IkuaiHomepageWanStatMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *HomepageWanStatMutation) SetOp(op Op) {
+func (m *IkuaiHomepageWanStatMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (HomepageWanStat).
-func (m *HomepageWanStatMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiHomepageWanStat).
+func (m *IkuaiHomepageWanStatMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *HomepageWanStatMutation) Fields() []string {
+func (m *IkuaiHomepageWanStatMutation) Fields() []string {
 	fields := make([]string, 0, 18)
 	if m.created_at != nil {
-		fields = append(fields, homepagewanstat.FieldCreatedAt)
+		fields = append(fields, ikuaihomepagewanstat.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, homepagewanstat.FieldUpdatedAt)
+		fields = append(fields, ikuaihomepagewanstat.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, homepagewanstat.FieldAccountID)
+		fields = append(fields, ikuaihomepagewanstat.FieldAccountID)
 	}
 	if m._interface != nil {
-		fields = append(fields, homepagewanstat.FieldInterface)
+		fields = append(fields, ikuaihomepagewanstat.FieldInterface)
 	}
 	if m.parent_interface != nil {
-		fields = append(fields, homepagewanstat.FieldParentInterface)
+		fields = append(fields, ikuaihomepagewanstat.FieldParentInterface)
 	}
 	if m.ip_addr != nil {
-		fields = append(fields, homepagewanstat.FieldIPAddr)
+		fields = append(fields, ikuaihomepagewanstat.FieldIPAddr)
 	}
 	if m.gateway != nil {
-		fields = append(fields, homepagewanstat.FieldGateway)
+		fields = append(fields, ikuaihomepagewanstat.FieldGateway)
 	}
 	if m.internet != nil {
-		fields = append(fields, homepagewanstat.FieldInternet)
+		fields = append(fields, ikuaihomepagewanstat.FieldInternet)
 	}
 	if m.auto_switch != nil {
-		fields = append(fields, homepagewanstat.FieldAutoSwitch)
+		fields = append(fields, ikuaihomepagewanstat.FieldAutoSwitch)
 	}
 	if m.result != nil {
-		fields = append(fields, homepagewanstat.FieldResult)
+		fields = append(fields, ikuaihomepagewanstat.FieldResult)
 	}
 	if m.errmsg != nil {
-		fields = append(fields, homepagewanstat.FieldErrmsg)
+		fields = append(fields, ikuaihomepagewanstat.FieldErrmsg)
 	}
 	if m.comment != nil {
-		fields = append(fields, homepagewanstat.FieldComment)
+		fields = append(fields, ikuaihomepagewanstat.FieldComment)
 	}
 	if m.isp != nil {
-		fields = append(fields, homepagewanstat.FieldIsp)
+		fields = append(fields, ikuaihomepagewanstat.FieldIsp)
 	}
 	if m.rtt != nil {
-		fields = append(fields, homepagewanstat.FieldRtt)
+		fields = append(fields, ikuaihomepagewanstat.FieldRtt)
 	}
 	if m.total != nil {
-		fields = append(fields, homepagewanstat.FieldTotal)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotal)
 	}
 	if m.total_api_value != nil {
-		fields = append(fields, homepagewanstat.FieldTotalAPIValue)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotalAPIValue)
 	}
 	if m.total_last_max != nil {
-		fields = append(fields, homepagewanstat.FieldTotalLastMax)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotalLastMax)
 	}
 	if m.total_last_time != nil {
-		fields = append(fields, homepagewanstat.FieldTotalLastTime)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotalLastTime)
 	}
 	return fields
 }
@@ -8437,43 +8437,43 @@ func (m *HomepageWanStatMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *HomepageWanStatMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiHomepageWanStatMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case homepagewanstat.FieldCreatedAt:
+	case ikuaihomepagewanstat.FieldCreatedAt:
 		return m.CreatedAt()
-	case homepagewanstat.FieldUpdatedAt:
+	case ikuaihomepagewanstat.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case homepagewanstat.FieldAccountID:
+	case ikuaihomepagewanstat.FieldAccountID:
 		return m.AccountID()
-	case homepagewanstat.FieldInterface:
+	case ikuaihomepagewanstat.FieldInterface:
 		return m.Interface()
-	case homepagewanstat.FieldParentInterface:
+	case ikuaihomepagewanstat.FieldParentInterface:
 		return m.ParentInterface()
-	case homepagewanstat.FieldIPAddr:
+	case ikuaihomepagewanstat.FieldIPAddr:
 		return m.IPAddr()
-	case homepagewanstat.FieldGateway:
+	case ikuaihomepagewanstat.FieldGateway:
 		return m.Gateway()
-	case homepagewanstat.FieldInternet:
+	case ikuaihomepagewanstat.FieldInternet:
 		return m.Internet()
-	case homepagewanstat.FieldAutoSwitch:
+	case ikuaihomepagewanstat.FieldAutoSwitch:
 		return m.AutoSwitch()
-	case homepagewanstat.FieldResult:
+	case ikuaihomepagewanstat.FieldResult:
 		return m.Result()
-	case homepagewanstat.FieldErrmsg:
+	case ikuaihomepagewanstat.FieldErrmsg:
 		return m.Errmsg()
-	case homepagewanstat.FieldComment:
+	case ikuaihomepagewanstat.FieldComment:
 		return m.Comment()
-	case homepagewanstat.FieldIsp:
+	case ikuaihomepagewanstat.FieldIsp:
 		return m.Isp()
-	case homepagewanstat.FieldRtt:
+	case ikuaihomepagewanstat.FieldRtt:
 		return m.Rtt()
-	case homepagewanstat.FieldTotal:
+	case ikuaihomepagewanstat.FieldTotal:
 		return m.Total()
-	case homepagewanstat.FieldTotalAPIValue:
+	case ikuaihomepagewanstat.FieldTotalAPIValue:
 		return m.TotalAPIValue()
-	case homepagewanstat.FieldTotalLastMax:
+	case ikuaihomepagewanstat.FieldTotalLastMax:
 		return m.TotalLastMax()
-	case homepagewanstat.FieldTotalLastTime:
+	case ikuaihomepagewanstat.FieldTotalLastTime:
 		return m.TotalLastTime()
 	}
 	return nil, false
@@ -8482,173 +8482,173 @@ func (m *HomepageWanStatMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *HomepageWanStatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiHomepageWanStatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case homepagewanstat.FieldCreatedAt:
+	case ikuaihomepagewanstat.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case homepagewanstat.FieldUpdatedAt:
+	case ikuaihomepagewanstat.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case homepagewanstat.FieldAccountID:
+	case ikuaihomepagewanstat.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case homepagewanstat.FieldInterface:
+	case ikuaihomepagewanstat.FieldInterface:
 		return m.OldInterface(ctx)
-	case homepagewanstat.FieldParentInterface:
+	case ikuaihomepagewanstat.FieldParentInterface:
 		return m.OldParentInterface(ctx)
-	case homepagewanstat.FieldIPAddr:
+	case ikuaihomepagewanstat.FieldIPAddr:
 		return m.OldIPAddr(ctx)
-	case homepagewanstat.FieldGateway:
+	case ikuaihomepagewanstat.FieldGateway:
 		return m.OldGateway(ctx)
-	case homepagewanstat.FieldInternet:
+	case ikuaihomepagewanstat.FieldInternet:
 		return m.OldInternet(ctx)
-	case homepagewanstat.FieldAutoSwitch:
+	case ikuaihomepagewanstat.FieldAutoSwitch:
 		return m.OldAutoSwitch(ctx)
-	case homepagewanstat.FieldResult:
+	case ikuaihomepagewanstat.FieldResult:
 		return m.OldResult(ctx)
-	case homepagewanstat.FieldErrmsg:
+	case ikuaihomepagewanstat.FieldErrmsg:
 		return m.OldErrmsg(ctx)
-	case homepagewanstat.FieldComment:
+	case ikuaihomepagewanstat.FieldComment:
 		return m.OldComment(ctx)
-	case homepagewanstat.FieldIsp:
+	case ikuaihomepagewanstat.FieldIsp:
 		return m.OldIsp(ctx)
-	case homepagewanstat.FieldRtt:
+	case ikuaihomepagewanstat.FieldRtt:
 		return m.OldRtt(ctx)
-	case homepagewanstat.FieldTotal:
+	case ikuaihomepagewanstat.FieldTotal:
 		return m.OldTotal(ctx)
-	case homepagewanstat.FieldTotalAPIValue:
+	case ikuaihomepagewanstat.FieldTotalAPIValue:
 		return m.OldTotalAPIValue(ctx)
-	case homepagewanstat.FieldTotalLastMax:
+	case ikuaihomepagewanstat.FieldTotalLastMax:
 		return m.OldTotalLastMax(ctx)
-	case homepagewanstat.FieldTotalLastTime:
+	case ikuaihomepagewanstat.FieldTotalLastTime:
 		return m.OldTotalLastTime(ctx)
 	}
-	return nil, fmt.Errorf("unknown HomepageWanStat field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiHomepageWanStat field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *HomepageWanStatMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiHomepageWanStatMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case homepagewanstat.FieldCreatedAt:
+	case ikuaihomepagewanstat.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case homepagewanstat.FieldUpdatedAt:
+	case ikuaihomepagewanstat.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case homepagewanstat.FieldAccountID:
+	case ikuaihomepagewanstat.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case homepagewanstat.FieldInterface:
+	case ikuaihomepagewanstat.FieldInterface:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetInterface(v)
 		return nil
-	case homepagewanstat.FieldParentInterface:
+	case ikuaihomepagewanstat.FieldParentInterface:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetParentInterface(v)
 		return nil
-	case homepagewanstat.FieldIPAddr:
+	case ikuaihomepagewanstat.FieldIPAddr:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIPAddr(v)
 		return nil
-	case homepagewanstat.FieldGateway:
+	case ikuaihomepagewanstat.FieldGateway:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetGateway(v)
 		return nil
-	case homepagewanstat.FieldInternet:
+	case ikuaihomepagewanstat.FieldInternet:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetInternet(v)
 		return nil
-	case homepagewanstat.FieldAutoSwitch:
+	case ikuaihomepagewanstat.FieldAutoSwitch:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAutoSwitch(v)
 		return nil
-	case homepagewanstat.FieldResult:
+	case ikuaihomepagewanstat.FieldResult:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetResult(v)
 		return nil
-	case homepagewanstat.FieldErrmsg:
+	case ikuaihomepagewanstat.FieldErrmsg:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetErrmsg(v)
 		return nil
-	case homepagewanstat.FieldComment:
+	case ikuaihomepagewanstat.FieldComment:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetComment(v)
 		return nil
-	case homepagewanstat.FieldIsp:
+	case ikuaihomepagewanstat.FieldIsp:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIsp(v)
 		return nil
-	case homepagewanstat.FieldRtt:
+	case ikuaihomepagewanstat.FieldRtt:
 		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRtt(v)
 		return nil
-	case homepagewanstat.FieldTotal:
+	case ikuaihomepagewanstat.FieldTotal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotal(v)
 		return nil
-	case homepagewanstat.FieldTotalAPIValue:
+	case ikuaihomepagewanstat.FieldTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalAPIValue(v)
 		return nil
-	case homepagewanstat.FieldTotalLastMax:
+	case ikuaihomepagewanstat.FieldTotalLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalLastMax(v)
 		return nil
-	case homepagewanstat.FieldTotalLastTime:
+	case ikuaihomepagewanstat.FieldTotalLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -8656,24 +8656,24 @@ func (m *HomepageWanStatMutation) SetField(name string, value ent.Value) error {
 		m.SetTotalLastTime(v)
 		return nil
 	}
-	return fmt.Errorf("unknown HomepageWanStat field %s", name)
+	return fmt.Errorf("unknown IkuaiHomepageWanStat field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *HomepageWanStatMutation) AddedFields() []string {
+func (m *IkuaiHomepageWanStatMutation) AddedFields() []string {
 	var fields []string
 	if m.addrtt != nil {
-		fields = append(fields, homepagewanstat.FieldRtt)
+		fields = append(fields, ikuaihomepagewanstat.FieldRtt)
 	}
 	if m.addtotal != nil {
-		fields = append(fields, homepagewanstat.FieldTotal)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotal)
 	}
 	if m.addtotal_api_value != nil {
-		fields = append(fields, homepagewanstat.FieldTotalAPIValue)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotalAPIValue)
 	}
 	if m.addtotal_last_max != nil {
-		fields = append(fields, homepagewanstat.FieldTotalLastMax)
+		fields = append(fields, ikuaihomepagewanstat.FieldTotalLastMax)
 	}
 	return fields
 }
@@ -8681,15 +8681,15 @@ func (m *HomepageWanStatMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *HomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiHomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case homepagewanstat.FieldRtt:
+	case ikuaihomepagewanstat.FieldRtt:
 		return m.AddedRtt()
-	case homepagewanstat.FieldTotal:
+	case ikuaihomepagewanstat.FieldTotal:
 		return m.AddedTotal()
-	case homepagewanstat.FieldTotalAPIValue:
+	case ikuaihomepagewanstat.FieldTotalAPIValue:
 		return m.AddedTotalAPIValue()
-	case homepagewanstat.FieldTotalLastMax:
+	case ikuaihomepagewanstat.FieldTotalLastMax:
 		return m.AddedTotalLastMax()
 	}
 	return nil, false
@@ -8698,30 +8698,30 @@ func (m *HomepageWanStatMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiHomepageWanStatMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case homepagewanstat.FieldRtt:
+	case ikuaihomepagewanstat.FieldRtt:
 		v, ok := value.(float64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRtt(v)
 		return nil
-	case homepagewanstat.FieldTotal:
+	case ikuaihomepagewanstat.FieldTotal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotal(v)
 		return nil
-	case homepagewanstat.FieldTotalAPIValue:
+	case ikuaihomepagewanstat.FieldTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalAPIValue(v)
 		return nil
-	case homepagewanstat.FieldTotalLastMax:
+	case ikuaihomepagewanstat.FieldTotalLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -8729,167 +8729,167 @@ func (m *HomepageWanStatMutation) AddField(name string, value ent.Value) error {
 		m.AddTotalLastMax(v)
 		return nil
 	}
-	return fmt.Errorf("unknown HomepageWanStat numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiHomepageWanStat numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *HomepageWanStatMutation) ClearedFields() []string {
+func (m *IkuaiHomepageWanStatMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(homepagewanstat.FieldParentInterface) {
-		fields = append(fields, homepagewanstat.FieldParentInterface)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldParentInterface) {
+		fields = append(fields, ikuaihomepagewanstat.FieldParentInterface)
 	}
-	if m.FieldCleared(homepagewanstat.FieldIPAddr) {
-		fields = append(fields, homepagewanstat.FieldIPAddr)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldIPAddr) {
+		fields = append(fields, ikuaihomepagewanstat.FieldIPAddr)
 	}
-	if m.FieldCleared(homepagewanstat.FieldGateway) {
-		fields = append(fields, homepagewanstat.FieldGateway)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldGateway) {
+		fields = append(fields, ikuaihomepagewanstat.FieldGateway)
 	}
-	if m.FieldCleared(homepagewanstat.FieldInternet) {
-		fields = append(fields, homepagewanstat.FieldInternet)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldInternet) {
+		fields = append(fields, ikuaihomepagewanstat.FieldInternet)
 	}
-	if m.FieldCleared(homepagewanstat.FieldAutoSwitch) {
-		fields = append(fields, homepagewanstat.FieldAutoSwitch)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldAutoSwitch) {
+		fields = append(fields, ikuaihomepagewanstat.FieldAutoSwitch)
 	}
-	if m.FieldCleared(homepagewanstat.FieldResult) {
-		fields = append(fields, homepagewanstat.FieldResult)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldResult) {
+		fields = append(fields, ikuaihomepagewanstat.FieldResult)
 	}
-	if m.FieldCleared(homepagewanstat.FieldErrmsg) {
-		fields = append(fields, homepagewanstat.FieldErrmsg)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldErrmsg) {
+		fields = append(fields, ikuaihomepagewanstat.FieldErrmsg)
 	}
-	if m.FieldCleared(homepagewanstat.FieldComment) {
-		fields = append(fields, homepagewanstat.FieldComment)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldComment) {
+		fields = append(fields, ikuaihomepagewanstat.FieldComment)
 	}
-	if m.FieldCleared(homepagewanstat.FieldIsp) {
-		fields = append(fields, homepagewanstat.FieldIsp)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldIsp) {
+		fields = append(fields, ikuaihomepagewanstat.FieldIsp)
 	}
-	if m.FieldCleared(homepagewanstat.FieldTotalLastTime) {
-		fields = append(fields, homepagewanstat.FieldTotalLastTime)
+	if m.FieldCleared(ikuaihomepagewanstat.FieldTotalLastTime) {
+		fields = append(fields, ikuaihomepagewanstat.FieldTotalLastTime)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *HomepageWanStatMutation) FieldCleared(name string) bool {
+func (m *IkuaiHomepageWanStatMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *HomepageWanStatMutation) ClearField(name string) error {
+func (m *IkuaiHomepageWanStatMutation) ClearField(name string) error {
 	switch name {
-	case homepagewanstat.FieldParentInterface:
+	case ikuaihomepagewanstat.FieldParentInterface:
 		m.ClearParentInterface()
 		return nil
-	case homepagewanstat.FieldIPAddr:
+	case ikuaihomepagewanstat.FieldIPAddr:
 		m.ClearIPAddr()
 		return nil
-	case homepagewanstat.FieldGateway:
+	case ikuaihomepagewanstat.FieldGateway:
 		m.ClearGateway()
 		return nil
-	case homepagewanstat.FieldInternet:
+	case ikuaihomepagewanstat.FieldInternet:
 		m.ClearInternet()
 		return nil
-	case homepagewanstat.FieldAutoSwitch:
+	case ikuaihomepagewanstat.FieldAutoSwitch:
 		m.ClearAutoSwitch()
 		return nil
-	case homepagewanstat.FieldResult:
+	case ikuaihomepagewanstat.FieldResult:
 		m.ClearResult()
 		return nil
-	case homepagewanstat.FieldErrmsg:
+	case ikuaihomepagewanstat.FieldErrmsg:
 		m.ClearErrmsg()
 		return nil
-	case homepagewanstat.FieldComment:
+	case ikuaihomepagewanstat.FieldComment:
 		m.ClearComment()
 		return nil
-	case homepagewanstat.FieldIsp:
+	case ikuaihomepagewanstat.FieldIsp:
 		m.ClearIsp()
 		return nil
-	case homepagewanstat.FieldTotalLastTime:
+	case ikuaihomepagewanstat.FieldTotalLastTime:
 		m.ClearTotalLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown HomepageWanStat nullable field %s", name)
+	return fmt.Errorf("unknown IkuaiHomepageWanStat nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *HomepageWanStatMutation) ResetField(name string) error {
+func (m *IkuaiHomepageWanStatMutation) ResetField(name string) error {
 	switch name {
-	case homepagewanstat.FieldCreatedAt:
+	case ikuaihomepagewanstat.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case homepagewanstat.FieldUpdatedAt:
+	case ikuaihomepagewanstat.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case homepagewanstat.FieldAccountID:
+	case ikuaihomepagewanstat.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case homepagewanstat.FieldInterface:
+	case ikuaihomepagewanstat.FieldInterface:
 		m.ResetInterface()
 		return nil
-	case homepagewanstat.FieldParentInterface:
+	case ikuaihomepagewanstat.FieldParentInterface:
 		m.ResetParentInterface()
 		return nil
-	case homepagewanstat.FieldIPAddr:
+	case ikuaihomepagewanstat.FieldIPAddr:
 		m.ResetIPAddr()
 		return nil
-	case homepagewanstat.FieldGateway:
+	case ikuaihomepagewanstat.FieldGateway:
 		m.ResetGateway()
 		return nil
-	case homepagewanstat.FieldInternet:
+	case ikuaihomepagewanstat.FieldInternet:
 		m.ResetInternet()
 		return nil
-	case homepagewanstat.FieldAutoSwitch:
+	case ikuaihomepagewanstat.FieldAutoSwitch:
 		m.ResetAutoSwitch()
 		return nil
-	case homepagewanstat.FieldResult:
+	case ikuaihomepagewanstat.FieldResult:
 		m.ResetResult()
 		return nil
-	case homepagewanstat.FieldErrmsg:
+	case ikuaihomepagewanstat.FieldErrmsg:
 		m.ResetErrmsg()
 		return nil
-	case homepagewanstat.FieldComment:
+	case ikuaihomepagewanstat.FieldComment:
 		m.ResetComment()
 		return nil
-	case homepagewanstat.FieldIsp:
+	case ikuaihomepagewanstat.FieldIsp:
 		m.ResetIsp()
 		return nil
-	case homepagewanstat.FieldRtt:
+	case ikuaihomepagewanstat.FieldRtt:
 		m.ResetRtt()
 		return nil
-	case homepagewanstat.FieldTotal:
+	case ikuaihomepagewanstat.FieldTotal:
 		m.ResetTotal()
 		return nil
-	case homepagewanstat.FieldTotalAPIValue:
+	case ikuaihomepagewanstat.FieldTotalAPIValue:
 		m.ResetTotalAPIValue()
 		return nil
-	case homepagewanstat.FieldTotalLastMax:
+	case ikuaihomepagewanstat.FieldTotalLastMax:
 		m.ResetTotalLastMax()
 		return nil
-	case homepagewanstat.FieldTotalLastTime:
+	case ikuaihomepagewanstat.FieldTotalLastTime:
 		m.ResetTotalLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown HomepageWanStat field %s", name)
+	return fmt.Errorf("unknown IkuaiHomepageWanStat field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *HomepageWanStatMutation) AddedEdges() []string {
+func (m *IkuaiHomepageWanStatMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, homepagewanstat.EdgeAccount)
+		edges = append(edges, ikuaihomepagewanstat.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *HomepageWanStatMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiHomepageWanStatMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case homepagewanstat.EdgeAccount:
+	case ikuaihomepagewanstat.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -8898,31 +8898,31 @@ func (m *HomepageWanStatMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *HomepageWanStatMutation) RemovedEdges() []string {
+func (m *IkuaiHomepageWanStatMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *HomepageWanStatMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiHomepageWanStatMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *HomepageWanStatMutation) ClearedEdges() []string {
+func (m *IkuaiHomepageWanStatMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, homepagewanstat.EdgeAccount)
+		edges = append(edges, ikuaihomepagewanstat.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *HomepageWanStatMutation) EdgeCleared(name string) bool {
+func (m *IkuaiHomepageWanStatMutation) EdgeCleared(name string) bool {
 	switch name {
-	case homepagewanstat.EdgeAccount:
+	case ikuaihomepagewanstat.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -8930,28 +8930,28 @@ func (m *HomepageWanStatMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *HomepageWanStatMutation) ClearEdge(name string) error {
+func (m *IkuaiHomepageWanStatMutation) ClearEdge(name string) error {
 	switch name {
-	case homepagewanstat.EdgeAccount:
+	case ikuaihomepagewanstat.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown HomepageWanStat unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiHomepageWanStat unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *HomepageWanStatMutation) ResetEdge(name string) error {
+func (m *IkuaiHomepageWanStatMutation) ResetEdge(name string) error {
 	switch name {
-	case homepagewanstat.EdgeAccount:
+	case ikuaihomepagewanstat.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown HomepageWanStat edge %s", name)
+	return fmt.Errorf("unknown IkuaiHomepageWanStat edge %s", name)
 }
 
-// Ipv6StreamMutation represents an operation that mutates the Ipv6Stream nodes in the graph.
-type Ipv6StreamMutation struct {
+// IkuaiIpv6StreamMutation represents an operation that mutates the IkuaiIpv6Stream nodes in the graph.
+type IkuaiIpv6StreamMutation struct {
 	config
 	op                          Op
 	typ                         string
@@ -8977,21 +8977,21 @@ type Ipv6StreamMutation struct {
 	account                     *uint64
 	clearedaccount              bool
 	done                        bool
-	oldValue                    func(context.Context) (*Ipv6Stream, error)
-	predicates                  []predicate.Ipv6Stream
+	oldValue                    func(context.Context) (*IkuaiIpv6Stream, error)
+	predicates                  []predicate.IkuaiIpv6Stream
 }
 
-var _ ent.Mutation = (*Ipv6StreamMutation)(nil)
+var _ ent.Mutation = (*IkuaiIpv6StreamMutation)(nil)
 
-// ipv6streamOption allows management of the mutation configuration using functional options.
-type ipv6streamOption func(*Ipv6StreamMutation)
+// ikuaiipv6streamOption allows management of the mutation configuration using functional options.
+type ikuaiipv6streamOption func(*IkuaiIpv6StreamMutation)
 
-// newIpv6StreamMutation creates new mutation for the Ipv6Stream entity.
-func newIpv6StreamMutation(c config, op Op, opts ...ipv6streamOption) *Ipv6StreamMutation {
-	m := &Ipv6StreamMutation{
+// newIkuaiIpv6StreamMutation creates new mutation for the IkuaiIpv6Stream entity.
+func newIkuaiIpv6StreamMutation(c config, op Op, opts ...ikuaiipv6streamOption) *IkuaiIpv6StreamMutation {
+	m := &IkuaiIpv6StreamMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeIpv6Stream,
+		typ:           TypeIkuaiIpv6Stream,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -9000,20 +9000,20 @@ func newIpv6StreamMutation(c config, op Op, opts ...ipv6streamOption) *Ipv6Strea
 	return m
 }
 
-// withIpv6StreamID sets the ID field of the mutation.
-func withIpv6StreamID(id uint64) ipv6streamOption {
-	return func(m *Ipv6StreamMutation) {
+// withIkuaiIpv6StreamID sets the ID field of the mutation.
+func withIkuaiIpv6StreamID(id uint64) ikuaiipv6streamOption {
+	return func(m *IkuaiIpv6StreamMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *Ipv6Stream
+			value *IkuaiIpv6Stream
 		)
-		m.oldValue = func(ctx context.Context) (*Ipv6Stream, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiIpv6Stream, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().Ipv6Stream.Get(ctx, id)
+					value, err = m.Client().IkuaiIpv6Stream.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -9022,10 +9022,10 @@ func withIpv6StreamID(id uint64) ipv6streamOption {
 	}
 }
 
-// withIpv6Stream sets the old Ipv6Stream of the mutation.
-func withIpv6Stream(node *Ipv6Stream) ipv6streamOption {
-	return func(m *Ipv6StreamMutation) {
-		m.oldValue = func(context.Context) (*Ipv6Stream, error) {
+// withIkuaiIpv6Stream sets the old IkuaiIpv6Stream of the mutation.
+func withIkuaiIpv6Stream(node *IkuaiIpv6Stream) ikuaiipv6streamOption {
+	return func(m *IkuaiIpv6StreamMutation) {
+		m.oldValue = func(context.Context) (*IkuaiIpv6Stream, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -9034,7 +9034,7 @@ func withIpv6Stream(node *Ipv6Stream) ipv6streamOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m Ipv6StreamMutation) Client() *Client {
+func (m IkuaiIpv6StreamMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -9042,7 +9042,7 @@ func (m Ipv6StreamMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m Ipv6StreamMutation) Tx() (*Tx, error) {
+func (m IkuaiIpv6StreamMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -9052,14 +9052,14 @@ func (m Ipv6StreamMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of Ipv6Stream entities.
-func (m *Ipv6StreamMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiIpv6Stream entities.
+func (m *IkuaiIpv6StreamMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *Ipv6StreamMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -9070,7 +9070,7 @@ func (m *Ipv6StreamMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *Ipv6StreamMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiIpv6StreamMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -9079,19 +9079,19 @@ func (m *Ipv6StreamMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().Ipv6Stream.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiIpv6Stream.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *Ipv6StreamMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiIpv6StreamMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *Ipv6StreamMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiIpv6StreamMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -9099,10 +9099,10 @@ func (m *Ipv6StreamMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiIpv6StreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -9117,17 +9117,17 @@ func (m *Ipv6StreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *Ipv6StreamMutation) ResetCreatedAt() {
+func (m *IkuaiIpv6StreamMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *Ipv6StreamMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiIpv6StreamMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *Ipv6StreamMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiIpv6StreamMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -9135,10 +9135,10 @@ func (m *Ipv6StreamMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiIpv6StreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -9153,17 +9153,17 @@ func (m *Ipv6StreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *Ipv6StreamMutation) ResetUpdatedAt() {
+func (m *IkuaiIpv6StreamMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *Ipv6StreamMutation) SetAccountID(u uint64) {
+func (m *IkuaiIpv6StreamMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *Ipv6StreamMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -9171,10 +9171,10 @@ func (m *Ipv6StreamMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -9189,17 +9189,17 @@ func (m *Ipv6StreamMutation) OldAccountID(ctx context.Context) (v uint64, err er
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *Ipv6StreamMutation) ResetAccountID() {
+func (m *IkuaiIpv6StreamMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetInterface sets the "interface" field.
-func (m *Ipv6StreamMutation) SetInterface(s string) {
+func (m *IkuaiIpv6StreamMutation) SetInterface(s string) {
 	m._interface = &s
 }
 
 // Interface returns the value of the "interface" field in the mutation.
-func (m *Ipv6StreamMutation) Interface() (r string, exists bool) {
+func (m *IkuaiIpv6StreamMutation) Interface() (r string, exists bool) {
 	v := m._interface
 	if v == nil {
 		return
@@ -9207,10 +9207,10 @@ func (m *Ipv6StreamMutation) Interface() (r string, exists bool) {
 	return *v, true
 }
 
-// OldInterface returns the old "interface" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldInterface returns the old "interface" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldInterface(ctx context.Context) (v string, err error) {
+func (m *IkuaiIpv6StreamMutation) OldInterface(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
 	}
@@ -9225,18 +9225,18 @@ func (m *Ipv6StreamMutation) OldInterface(ctx context.Context) (v string, err er
 }
 
 // ResetInterface resets all changes to the "interface" field.
-func (m *Ipv6StreamMutation) ResetInterface() {
+func (m *IkuaiIpv6StreamMutation) ResetInterface() {
 	m._interface = nil
 }
 
 // SetTotalUpload sets the "total_upload" field.
-func (m *Ipv6StreamMutation) SetTotalUpload(i int64) {
+func (m *IkuaiIpv6StreamMutation) SetTotalUpload(i int64) {
 	m.total_upload = &i
 	m.addtotal_upload = nil
 }
 
 // TotalUpload returns the value of the "total_upload" field in the mutation.
-func (m *Ipv6StreamMutation) TotalUpload() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalUpload() (r int64, exists bool) {
 	v := m.total_upload
 	if v == nil {
 		return
@@ -9244,10 +9244,10 @@ func (m *Ipv6StreamMutation) TotalUpload() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUpload returns the old "total_upload" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpload returns the old "total_upload" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalUpload(ctx context.Context) (v int64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalUpload(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpload is only allowed on UpdateOne operations")
 	}
@@ -9262,7 +9262,7 @@ func (m *Ipv6StreamMutation) OldTotalUpload(ctx context.Context) (v int64, err e
 }
 
 // AddTotalUpload adds i to the "total_upload" field.
-func (m *Ipv6StreamMutation) AddTotalUpload(i int64) {
+func (m *IkuaiIpv6StreamMutation) AddTotalUpload(i int64) {
 	if m.addtotal_upload != nil {
 		*m.addtotal_upload += i
 	} else {
@@ -9271,7 +9271,7 @@ func (m *Ipv6StreamMutation) AddTotalUpload(i int64) {
 }
 
 // AddedTotalUpload returns the value that was added to the "total_upload" field in this mutation.
-func (m *Ipv6StreamMutation) AddedTotalUpload() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AddedTotalUpload() (r int64, exists bool) {
 	v := m.addtotal_upload
 	if v == nil {
 		return
@@ -9280,19 +9280,19 @@ func (m *Ipv6StreamMutation) AddedTotalUpload() (r int64, exists bool) {
 }
 
 // ResetTotalUpload resets all changes to the "total_upload" field.
-func (m *Ipv6StreamMutation) ResetTotalUpload() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalUpload() {
 	m.total_upload = nil
 	m.addtotal_upload = nil
 }
 
 // SetTotalUploadAPIValue sets the "total_upload_api_value" field.
-func (m *Ipv6StreamMutation) SetTotalUploadAPIValue(i int64) {
+func (m *IkuaiIpv6StreamMutation) SetTotalUploadAPIValue(i int64) {
 	m.total_upload_api_value = &i
 	m.addtotal_upload_api_value = nil
 }
 
 // TotalUploadAPIValue returns the value of the "total_upload_api_value" field in the mutation.
-func (m *Ipv6StreamMutation) TotalUploadAPIValue() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalUploadAPIValue() (r int64, exists bool) {
 	v := m.total_upload_api_value
 	if v == nil {
 		return
@@ -9300,10 +9300,10 @@ func (m *Ipv6StreamMutation) TotalUploadAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUploadAPIValue returns the old "total_upload_api_value" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUploadAPIValue returns the old "total_upload_api_value" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalUploadAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalUploadAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUploadAPIValue is only allowed on UpdateOne operations")
 	}
@@ -9318,7 +9318,7 @@ func (m *Ipv6StreamMutation) OldTotalUploadAPIValue(ctx context.Context) (v int6
 }
 
 // AddTotalUploadAPIValue adds i to the "total_upload_api_value" field.
-func (m *Ipv6StreamMutation) AddTotalUploadAPIValue(i int64) {
+func (m *IkuaiIpv6StreamMutation) AddTotalUploadAPIValue(i int64) {
 	if m.addtotal_upload_api_value != nil {
 		*m.addtotal_upload_api_value += i
 	} else {
@@ -9327,7 +9327,7 @@ func (m *Ipv6StreamMutation) AddTotalUploadAPIValue(i int64) {
 }
 
 // AddedTotalUploadAPIValue returns the value that was added to the "total_upload_api_value" field in this mutation.
-func (m *Ipv6StreamMutation) AddedTotalUploadAPIValue() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AddedTotalUploadAPIValue() (r int64, exists bool) {
 	v := m.addtotal_upload_api_value
 	if v == nil {
 		return
@@ -9336,19 +9336,19 @@ func (m *Ipv6StreamMutation) AddedTotalUploadAPIValue() (r int64, exists bool) {
 }
 
 // ResetTotalUploadAPIValue resets all changes to the "total_upload_api_value" field.
-func (m *Ipv6StreamMutation) ResetTotalUploadAPIValue() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalUploadAPIValue() {
 	m.total_upload_api_value = nil
 	m.addtotal_upload_api_value = nil
 }
 
 // SetTotalUploadLastMax sets the "total_upload_last_max" field.
-func (m *Ipv6StreamMutation) SetTotalUploadLastMax(i int64) {
+func (m *IkuaiIpv6StreamMutation) SetTotalUploadLastMax(i int64) {
 	m.total_upload_last_max = &i
 	m.addtotal_upload_last_max = nil
 }
 
 // TotalUploadLastMax returns the value of the "total_upload_last_max" field in the mutation.
-func (m *Ipv6StreamMutation) TotalUploadLastMax() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalUploadLastMax() (r int64, exists bool) {
 	v := m.total_upload_last_max
 	if v == nil {
 		return
@@ -9356,10 +9356,10 @@ func (m *Ipv6StreamMutation) TotalUploadLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUploadLastMax returns the old "total_upload_last_max" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUploadLastMax returns the old "total_upload_last_max" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalUploadLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalUploadLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUploadLastMax is only allowed on UpdateOne operations")
 	}
@@ -9374,7 +9374,7 @@ func (m *Ipv6StreamMutation) OldTotalUploadLastMax(ctx context.Context) (v int64
 }
 
 // AddTotalUploadLastMax adds i to the "total_upload_last_max" field.
-func (m *Ipv6StreamMutation) AddTotalUploadLastMax(i int64) {
+func (m *IkuaiIpv6StreamMutation) AddTotalUploadLastMax(i int64) {
 	if m.addtotal_upload_last_max != nil {
 		*m.addtotal_upload_last_max += i
 	} else {
@@ -9383,7 +9383,7 @@ func (m *Ipv6StreamMutation) AddTotalUploadLastMax(i int64) {
 }
 
 // AddedTotalUploadLastMax returns the value that was added to the "total_upload_last_max" field in this mutation.
-func (m *Ipv6StreamMutation) AddedTotalUploadLastMax() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AddedTotalUploadLastMax() (r int64, exists bool) {
 	v := m.addtotal_upload_last_max
 	if v == nil {
 		return
@@ -9392,18 +9392,18 @@ func (m *Ipv6StreamMutation) AddedTotalUploadLastMax() (r int64, exists bool) {
 }
 
 // ResetTotalUploadLastMax resets all changes to the "total_upload_last_max" field.
-func (m *Ipv6StreamMutation) ResetTotalUploadLastMax() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalUploadLastMax() {
 	m.total_upload_last_max = nil
 	m.addtotal_upload_last_max = nil
 }
 
 // SetTotalUploadLastTime sets the "total_upload_last_time" field.
-func (m *Ipv6StreamMutation) SetTotalUploadLastTime(t time.Time) {
+func (m *IkuaiIpv6StreamMutation) SetTotalUploadLastTime(t time.Time) {
 	m.total_upload_last_time = &t
 }
 
 // TotalUploadLastTime returns the value of the "total_upload_last_time" field in the mutation.
-func (m *Ipv6StreamMutation) TotalUploadLastTime() (r time.Time, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalUploadLastTime() (r time.Time, exists bool) {
 	v := m.total_upload_last_time
 	if v == nil {
 		return
@@ -9411,10 +9411,10 @@ func (m *Ipv6StreamMutation) TotalUploadLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldTotalUploadLastTime returns the old "total_upload_last_time" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUploadLastTime returns the old "total_upload_last_time" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalUploadLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalUploadLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUploadLastTime is only allowed on UpdateOne operations")
 	}
@@ -9429,31 +9429,31 @@ func (m *Ipv6StreamMutation) OldTotalUploadLastTime(ctx context.Context) (v time
 }
 
 // ClearTotalUploadLastTime clears the value of the "total_upload_last_time" field.
-func (m *Ipv6StreamMutation) ClearTotalUploadLastTime() {
+func (m *IkuaiIpv6StreamMutation) ClearTotalUploadLastTime() {
 	m.total_upload_last_time = nil
-	m.clearedFields[ipv6stream.FieldTotalUploadLastTime] = struct{}{}
+	m.clearedFields[ikuaiipv6stream.FieldTotalUploadLastTime] = struct{}{}
 }
 
 // TotalUploadLastTimeCleared returns if the "total_upload_last_time" field was cleared in this mutation.
-func (m *Ipv6StreamMutation) TotalUploadLastTimeCleared() bool {
-	_, ok := m.clearedFields[ipv6stream.FieldTotalUploadLastTime]
+func (m *IkuaiIpv6StreamMutation) TotalUploadLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaiipv6stream.FieldTotalUploadLastTime]
 	return ok
 }
 
 // ResetTotalUploadLastTime resets all changes to the "total_upload_last_time" field.
-func (m *Ipv6StreamMutation) ResetTotalUploadLastTime() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalUploadLastTime() {
 	m.total_upload_last_time = nil
-	delete(m.clearedFields, ipv6stream.FieldTotalUploadLastTime)
+	delete(m.clearedFields, ikuaiipv6stream.FieldTotalUploadLastTime)
 }
 
 // SetTotalDownload sets the "total_download" field.
-func (m *Ipv6StreamMutation) SetTotalDownload(i int64) {
+func (m *IkuaiIpv6StreamMutation) SetTotalDownload(i int64) {
 	m.total_download = &i
 	m.addtotal_download = nil
 }
 
 // TotalDownload returns the value of the "total_download" field in the mutation.
-func (m *Ipv6StreamMutation) TotalDownload() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalDownload() (r int64, exists bool) {
 	v := m.total_download
 	if v == nil {
 		return
@@ -9461,10 +9461,10 @@ func (m *Ipv6StreamMutation) TotalDownload() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDownload returns the old "total_download" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownload returns the old "total_download" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalDownload(ctx context.Context) (v int64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalDownload(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownload is only allowed on UpdateOne operations")
 	}
@@ -9479,7 +9479,7 @@ func (m *Ipv6StreamMutation) OldTotalDownload(ctx context.Context) (v int64, err
 }
 
 // AddTotalDownload adds i to the "total_download" field.
-func (m *Ipv6StreamMutation) AddTotalDownload(i int64) {
+func (m *IkuaiIpv6StreamMutation) AddTotalDownload(i int64) {
 	if m.addtotal_download != nil {
 		*m.addtotal_download += i
 	} else {
@@ -9488,7 +9488,7 @@ func (m *Ipv6StreamMutation) AddTotalDownload(i int64) {
 }
 
 // AddedTotalDownload returns the value that was added to the "total_download" field in this mutation.
-func (m *Ipv6StreamMutation) AddedTotalDownload() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AddedTotalDownload() (r int64, exists bool) {
 	v := m.addtotal_download
 	if v == nil {
 		return
@@ -9497,19 +9497,19 @@ func (m *Ipv6StreamMutation) AddedTotalDownload() (r int64, exists bool) {
 }
 
 // ResetTotalDownload resets all changes to the "total_download" field.
-func (m *Ipv6StreamMutation) ResetTotalDownload() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalDownload() {
 	m.total_download = nil
 	m.addtotal_download = nil
 }
 
 // SetTotalDownloadAPIValue sets the "total_download_api_value" field.
-func (m *Ipv6StreamMutation) SetTotalDownloadAPIValue(i int64) {
+func (m *IkuaiIpv6StreamMutation) SetTotalDownloadAPIValue(i int64) {
 	m.total_download_api_value = &i
 	m.addtotal_download_api_value = nil
 }
 
 // TotalDownloadAPIValue returns the value of the "total_download_api_value" field in the mutation.
-func (m *Ipv6StreamMutation) TotalDownloadAPIValue() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalDownloadAPIValue() (r int64, exists bool) {
 	v := m.total_download_api_value
 	if v == nil {
 		return
@@ -9517,10 +9517,10 @@ func (m *Ipv6StreamMutation) TotalDownloadAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDownloadAPIValue returns the old "total_download_api_value" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownloadAPIValue returns the old "total_download_api_value" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalDownloadAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalDownloadAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownloadAPIValue is only allowed on UpdateOne operations")
 	}
@@ -9535,7 +9535,7 @@ func (m *Ipv6StreamMutation) OldTotalDownloadAPIValue(ctx context.Context) (v in
 }
 
 // AddTotalDownloadAPIValue adds i to the "total_download_api_value" field.
-func (m *Ipv6StreamMutation) AddTotalDownloadAPIValue(i int64) {
+func (m *IkuaiIpv6StreamMutation) AddTotalDownloadAPIValue(i int64) {
 	if m.addtotal_download_api_value != nil {
 		*m.addtotal_download_api_value += i
 	} else {
@@ -9544,7 +9544,7 @@ func (m *Ipv6StreamMutation) AddTotalDownloadAPIValue(i int64) {
 }
 
 // AddedTotalDownloadAPIValue returns the value that was added to the "total_download_api_value" field in this mutation.
-func (m *Ipv6StreamMutation) AddedTotalDownloadAPIValue() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AddedTotalDownloadAPIValue() (r int64, exists bool) {
 	v := m.addtotal_download_api_value
 	if v == nil {
 		return
@@ -9553,19 +9553,19 @@ func (m *Ipv6StreamMutation) AddedTotalDownloadAPIValue() (r int64, exists bool)
 }
 
 // ResetTotalDownloadAPIValue resets all changes to the "total_download_api_value" field.
-func (m *Ipv6StreamMutation) ResetTotalDownloadAPIValue() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalDownloadAPIValue() {
 	m.total_download_api_value = nil
 	m.addtotal_download_api_value = nil
 }
 
 // SetTotalDownloadLastMax sets the "total_download_last_max" field.
-func (m *Ipv6StreamMutation) SetTotalDownloadLastMax(i int64) {
+func (m *IkuaiIpv6StreamMutation) SetTotalDownloadLastMax(i int64) {
 	m.total_download_last_max = &i
 	m.addtotal_download_last_max = nil
 }
 
 // TotalDownloadLastMax returns the value of the "total_download_last_max" field in the mutation.
-func (m *Ipv6StreamMutation) TotalDownloadLastMax() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalDownloadLastMax() (r int64, exists bool) {
 	v := m.total_download_last_max
 	if v == nil {
 		return
@@ -9573,10 +9573,10 @@ func (m *Ipv6StreamMutation) TotalDownloadLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDownloadLastMax returns the old "total_download_last_max" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownloadLastMax returns the old "total_download_last_max" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalDownloadLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalDownloadLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownloadLastMax is only allowed on UpdateOne operations")
 	}
@@ -9591,7 +9591,7 @@ func (m *Ipv6StreamMutation) OldTotalDownloadLastMax(ctx context.Context) (v int
 }
 
 // AddTotalDownloadLastMax adds i to the "total_download_last_max" field.
-func (m *Ipv6StreamMutation) AddTotalDownloadLastMax(i int64) {
+func (m *IkuaiIpv6StreamMutation) AddTotalDownloadLastMax(i int64) {
 	if m.addtotal_download_last_max != nil {
 		*m.addtotal_download_last_max += i
 	} else {
@@ -9600,7 +9600,7 @@ func (m *Ipv6StreamMutation) AddTotalDownloadLastMax(i int64) {
 }
 
 // AddedTotalDownloadLastMax returns the value that was added to the "total_download_last_max" field in this mutation.
-func (m *Ipv6StreamMutation) AddedTotalDownloadLastMax() (r int64, exists bool) {
+func (m *IkuaiIpv6StreamMutation) AddedTotalDownloadLastMax() (r int64, exists bool) {
 	v := m.addtotal_download_last_max
 	if v == nil {
 		return
@@ -9609,18 +9609,18 @@ func (m *Ipv6StreamMutation) AddedTotalDownloadLastMax() (r int64, exists bool) 
 }
 
 // ResetTotalDownloadLastMax resets all changes to the "total_download_last_max" field.
-func (m *Ipv6StreamMutation) ResetTotalDownloadLastMax() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalDownloadLastMax() {
 	m.total_download_last_max = nil
 	m.addtotal_download_last_max = nil
 }
 
 // SetTotalDownloadLastTime sets the "total_download_last_time" field.
-func (m *Ipv6StreamMutation) SetTotalDownloadLastTime(t time.Time) {
+func (m *IkuaiIpv6StreamMutation) SetTotalDownloadLastTime(t time.Time) {
 	m.total_download_last_time = &t
 }
 
 // TotalDownloadLastTime returns the value of the "total_download_last_time" field in the mutation.
-func (m *Ipv6StreamMutation) TotalDownloadLastTime() (r time.Time, exists bool) {
+func (m *IkuaiIpv6StreamMutation) TotalDownloadLastTime() (r time.Time, exists bool) {
 	v := m.total_download_last_time
 	if v == nil {
 		return
@@ -9628,10 +9628,10 @@ func (m *Ipv6StreamMutation) TotalDownloadLastTime() (r time.Time, exists bool) 
 	return *v, true
 }
 
-// OldTotalDownloadLastTime returns the old "total_download_last_time" field's value of the Ipv6Stream entity.
-// If the Ipv6Stream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownloadLastTime returns the old "total_download_last_time" field's value of the IkuaiIpv6Stream entity.
+// If the IkuaiIpv6Stream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *Ipv6StreamMutation) OldTotalDownloadLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiIpv6StreamMutation) OldTotalDownloadLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownloadLastTime is only allowed on UpdateOne operations")
 	}
@@ -9646,38 +9646,38 @@ func (m *Ipv6StreamMutation) OldTotalDownloadLastTime(ctx context.Context) (v ti
 }
 
 // ClearTotalDownloadLastTime clears the value of the "total_download_last_time" field.
-func (m *Ipv6StreamMutation) ClearTotalDownloadLastTime() {
+func (m *IkuaiIpv6StreamMutation) ClearTotalDownloadLastTime() {
 	m.total_download_last_time = nil
-	m.clearedFields[ipv6stream.FieldTotalDownloadLastTime] = struct{}{}
+	m.clearedFields[ikuaiipv6stream.FieldTotalDownloadLastTime] = struct{}{}
 }
 
 // TotalDownloadLastTimeCleared returns if the "total_download_last_time" field was cleared in this mutation.
-func (m *Ipv6StreamMutation) TotalDownloadLastTimeCleared() bool {
-	_, ok := m.clearedFields[ipv6stream.FieldTotalDownloadLastTime]
+func (m *IkuaiIpv6StreamMutation) TotalDownloadLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaiipv6stream.FieldTotalDownloadLastTime]
 	return ok
 }
 
 // ResetTotalDownloadLastTime resets all changes to the "total_download_last_time" field.
-func (m *Ipv6StreamMutation) ResetTotalDownloadLastTime() {
+func (m *IkuaiIpv6StreamMutation) ResetTotalDownloadLastTime() {
 	m.total_download_last_time = nil
-	delete(m.clearedFields, ipv6stream.FieldTotalDownloadLastTime)
+	delete(m.clearedFields, ikuaiipv6stream.FieldTotalDownloadLastTime)
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *Ipv6StreamMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiIpv6StreamMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[ipv6stream.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaiipv6stream.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *Ipv6StreamMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiIpv6StreamMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *Ipv6StreamMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiIpv6StreamMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -9685,20 +9685,20 @@ func (m *Ipv6StreamMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *Ipv6StreamMutation) ResetAccount() {
+func (m *IkuaiIpv6StreamMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the Ipv6StreamMutation builder.
-func (m *Ipv6StreamMutation) Where(ps ...predicate.Ipv6Stream) {
+// Where appends a list predicates to the IkuaiIpv6StreamMutation builder.
+func (m *IkuaiIpv6StreamMutation) Where(ps ...predicate.IkuaiIpv6Stream) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the Ipv6StreamMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiIpv6StreamMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *Ipv6StreamMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.Ipv6Stream, len(ps))
+func (m *IkuaiIpv6StreamMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiIpv6Stream, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -9706,60 +9706,60 @@ func (m *Ipv6StreamMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *Ipv6StreamMutation) Op() Op {
+func (m *IkuaiIpv6StreamMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *Ipv6StreamMutation) SetOp(op Op) {
+func (m *IkuaiIpv6StreamMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (Ipv6Stream).
-func (m *Ipv6StreamMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiIpv6Stream).
+func (m *IkuaiIpv6StreamMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *Ipv6StreamMutation) Fields() []string {
+func (m *IkuaiIpv6StreamMutation) Fields() []string {
 	fields := make([]string, 0, 12)
 	if m.created_at != nil {
-		fields = append(fields, ipv6stream.FieldCreatedAt)
+		fields = append(fields, ikuaiipv6stream.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, ipv6stream.FieldUpdatedAt)
+		fields = append(fields, ikuaiipv6stream.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, ipv6stream.FieldAccountID)
+		fields = append(fields, ikuaiipv6stream.FieldAccountID)
 	}
 	if m._interface != nil {
-		fields = append(fields, ipv6stream.FieldInterface)
+		fields = append(fields, ikuaiipv6stream.FieldInterface)
 	}
 	if m.total_upload != nil {
-		fields = append(fields, ipv6stream.FieldTotalUpload)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUpload)
 	}
 	if m.total_upload_api_value != nil {
-		fields = append(fields, ipv6stream.FieldTotalUploadAPIValue)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUploadAPIValue)
 	}
 	if m.total_upload_last_max != nil {
-		fields = append(fields, ipv6stream.FieldTotalUploadLastMax)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUploadLastMax)
 	}
 	if m.total_upload_last_time != nil {
-		fields = append(fields, ipv6stream.FieldTotalUploadLastTime)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUploadLastTime)
 	}
 	if m.total_download != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownload)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownload)
 	}
 	if m.total_download_api_value != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownloadAPIValue)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownloadAPIValue)
 	}
 	if m.total_download_last_max != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownloadLastMax)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownloadLastMax)
 	}
 	if m.total_download_last_time != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownloadLastTime)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownloadLastTime)
 	}
 	return fields
 }
@@ -9767,31 +9767,31 @@ func (m *Ipv6StreamMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *Ipv6StreamMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiIpv6StreamMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case ipv6stream.FieldCreatedAt:
+	case ikuaiipv6stream.FieldCreatedAt:
 		return m.CreatedAt()
-	case ipv6stream.FieldUpdatedAt:
+	case ikuaiipv6stream.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case ipv6stream.FieldAccountID:
+	case ikuaiipv6stream.FieldAccountID:
 		return m.AccountID()
-	case ipv6stream.FieldInterface:
+	case ikuaiipv6stream.FieldInterface:
 		return m.Interface()
-	case ipv6stream.FieldTotalUpload:
+	case ikuaiipv6stream.FieldTotalUpload:
 		return m.TotalUpload()
-	case ipv6stream.FieldTotalUploadAPIValue:
+	case ikuaiipv6stream.FieldTotalUploadAPIValue:
 		return m.TotalUploadAPIValue()
-	case ipv6stream.FieldTotalUploadLastMax:
+	case ikuaiipv6stream.FieldTotalUploadLastMax:
 		return m.TotalUploadLastMax()
-	case ipv6stream.FieldTotalUploadLastTime:
+	case ikuaiipv6stream.FieldTotalUploadLastTime:
 		return m.TotalUploadLastTime()
-	case ipv6stream.FieldTotalDownload:
+	case ikuaiipv6stream.FieldTotalDownload:
 		return m.TotalDownload()
-	case ipv6stream.FieldTotalDownloadAPIValue:
+	case ikuaiipv6stream.FieldTotalDownloadAPIValue:
 		return m.TotalDownloadAPIValue()
-	case ipv6stream.FieldTotalDownloadLastMax:
+	case ikuaiipv6stream.FieldTotalDownloadLastMax:
 		return m.TotalDownloadLastMax()
-	case ipv6stream.FieldTotalDownloadLastTime:
+	case ikuaiipv6stream.FieldTotalDownloadLastTime:
 		return m.TotalDownloadLastTime()
 	}
 	return nil, false
@@ -9800,119 +9800,119 @@ func (m *Ipv6StreamMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *Ipv6StreamMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiIpv6StreamMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case ipv6stream.FieldCreatedAt:
+	case ikuaiipv6stream.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case ipv6stream.FieldUpdatedAt:
+	case ikuaiipv6stream.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case ipv6stream.FieldAccountID:
+	case ikuaiipv6stream.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case ipv6stream.FieldInterface:
+	case ikuaiipv6stream.FieldInterface:
 		return m.OldInterface(ctx)
-	case ipv6stream.FieldTotalUpload:
+	case ikuaiipv6stream.FieldTotalUpload:
 		return m.OldTotalUpload(ctx)
-	case ipv6stream.FieldTotalUploadAPIValue:
+	case ikuaiipv6stream.FieldTotalUploadAPIValue:
 		return m.OldTotalUploadAPIValue(ctx)
-	case ipv6stream.FieldTotalUploadLastMax:
+	case ikuaiipv6stream.FieldTotalUploadLastMax:
 		return m.OldTotalUploadLastMax(ctx)
-	case ipv6stream.FieldTotalUploadLastTime:
+	case ikuaiipv6stream.FieldTotalUploadLastTime:
 		return m.OldTotalUploadLastTime(ctx)
-	case ipv6stream.FieldTotalDownload:
+	case ikuaiipv6stream.FieldTotalDownload:
 		return m.OldTotalDownload(ctx)
-	case ipv6stream.FieldTotalDownloadAPIValue:
+	case ikuaiipv6stream.FieldTotalDownloadAPIValue:
 		return m.OldTotalDownloadAPIValue(ctx)
-	case ipv6stream.FieldTotalDownloadLastMax:
+	case ikuaiipv6stream.FieldTotalDownloadLastMax:
 		return m.OldTotalDownloadLastMax(ctx)
-	case ipv6stream.FieldTotalDownloadLastTime:
+	case ikuaiipv6stream.FieldTotalDownloadLastTime:
 		return m.OldTotalDownloadLastTime(ctx)
 	}
-	return nil, fmt.Errorf("unknown Ipv6Stream field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiIpv6Stream field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiIpv6StreamMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case ipv6stream.FieldCreatedAt:
+	case ikuaiipv6stream.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case ipv6stream.FieldUpdatedAt:
+	case ikuaiipv6stream.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case ipv6stream.FieldAccountID:
+	case ikuaiipv6stream.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case ipv6stream.FieldInterface:
+	case ikuaiipv6stream.FieldInterface:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetInterface(v)
 		return nil
-	case ipv6stream.FieldTotalUpload:
+	case ikuaiipv6stream.FieldTotalUpload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpload(v)
 		return nil
-	case ipv6stream.FieldTotalUploadAPIValue:
+	case ikuaiipv6stream.FieldTotalUploadAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUploadAPIValue(v)
 		return nil
-	case ipv6stream.FieldTotalUploadLastMax:
+	case ikuaiipv6stream.FieldTotalUploadLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUploadLastMax(v)
 		return nil
-	case ipv6stream.FieldTotalUploadLastTime:
+	case ikuaiipv6stream.FieldTotalUploadLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUploadLastTime(v)
 		return nil
-	case ipv6stream.FieldTotalDownload:
+	case ikuaiipv6stream.FieldTotalDownload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownload(v)
 		return nil
-	case ipv6stream.FieldTotalDownloadAPIValue:
+	case ikuaiipv6stream.FieldTotalDownloadAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownloadAPIValue(v)
 		return nil
-	case ipv6stream.FieldTotalDownloadLastMax:
+	case ikuaiipv6stream.FieldTotalDownloadLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownloadLastMax(v)
 		return nil
-	case ipv6stream.FieldTotalDownloadLastTime:
+	case ikuaiipv6stream.FieldTotalDownloadLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -9920,30 +9920,30 @@ func (m *Ipv6StreamMutation) SetField(name string, value ent.Value) error {
 		m.SetTotalDownloadLastTime(v)
 		return nil
 	}
-	return fmt.Errorf("unknown Ipv6Stream field %s", name)
+	return fmt.Errorf("unknown IkuaiIpv6Stream field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *Ipv6StreamMutation) AddedFields() []string {
+func (m *IkuaiIpv6StreamMutation) AddedFields() []string {
 	var fields []string
 	if m.addtotal_upload != nil {
-		fields = append(fields, ipv6stream.FieldTotalUpload)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUpload)
 	}
 	if m.addtotal_upload_api_value != nil {
-		fields = append(fields, ipv6stream.FieldTotalUploadAPIValue)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUploadAPIValue)
 	}
 	if m.addtotal_upload_last_max != nil {
-		fields = append(fields, ipv6stream.FieldTotalUploadLastMax)
+		fields = append(fields, ikuaiipv6stream.FieldTotalUploadLastMax)
 	}
 	if m.addtotal_download != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownload)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownload)
 	}
 	if m.addtotal_download_api_value != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownloadAPIValue)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownloadAPIValue)
 	}
 	if m.addtotal_download_last_max != nil {
-		fields = append(fields, ipv6stream.FieldTotalDownloadLastMax)
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownloadLastMax)
 	}
 	return fields
 }
@@ -9951,19 +9951,19 @@ func (m *Ipv6StreamMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiIpv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case ipv6stream.FieldTotalUpload:
+	case ikuaiipv6stream.FieldTotalUpload:
 		return m.AddedTotalUpload()
-	case ipv6stream.FieldTotalUploadAPIValue:
+	case ikuaiipv6stream.FieldTotalUploadAPIValue:
 		return m.AddedTotalUploadAPIValue()
-	case ipv6stream.FieldTotalUploadLastMax:
+	case ikuaiipv6stream.FieldTotalUploadLastMax:
 		return m.AddedTotalUploadLastMax()
-	case ipv6stream.FieldTotalDownload:
+	case ikuaiipv6stream.FieldTotalDownload:
 		return m.AddedTotalDownload()
-	case ipv6stream.FieldTotalDownloadAPIValue:
+	case ikuaiipv6stream.FieldTotalDownloadAPIValue:
 		return m.AddedTotalDownloadAPIValue()
-	case ipv6stream.FieldTotalDownloadLastMax:
+	case ikuaiipv6stream.FieldTotalDownloadLastMax:
 		return m.AddedTotalDownloadLastMax()
 	}
 	return nil, false
@@ -9972,44 +9972,44 @@ func (m *Ipv6StreamMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiIpv6StreamMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case ipv6stream.FieldTotalUpload:
+	case ikuaiipv6stream.FieldTotalUpload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpload(v)
 		return nil
-	case ipv6stream.FieldTotalUploadAPIValue:
+	case ikuaiipv6stream.FieldTotalUploadAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUploadAPIValue(v)
 		return nil
-	case ipv6stream.FieldTotalUploadLastMax:
+	case ikuaiipv6stream.FieldTotalUploadLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUploadLastMax(v)
 		return nil
-	case ipv6stream.FieldTotalDownload:
+	case ikuaiipv6stream.FieldTotalDownload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownload(v)
 		return nil
-	case ipv6stream.FieldTotalDownloadAPIValue:
+	case ikuaiipv6stream.FieldTotalDownloadAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownloadAPIValue(v)
 		return nil
-	case ipv6stream.FieldTotalDownloadLastMax:
+	case ikuaiipv6stream.FieldTotalDownloadLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -10017,101 +10017,101 @@ func (m *Ipv6StreamMutation) AddField(name string, value ent.Value) error {
 		m.AddTotalDownloadLastMax(v)
 		return nil
 	}
-	return fmt.Errorf("unknown Ipv6Stream numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiIpv6Stream numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *Ipv6StreamMutation) ClearedFields() []string {
+func (m *IkuaiIpv6StreamMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(ipv6stream.FieldTotalUploadLastTime) {
-		fields = append(fields, ipv6stream.FieldTotalUploadLastTime)
+	if m.FieldCleared(ikuaiipv6stream.FieldTotalUploadLastTime) {
+		fields = append(fields, ikuaiipv6stream.FieldTotalUploadLastTime)
 	}
-	if m.FieldCleared(ipv6stream.FieldTotalDownloadLastTime) {
-		fields = append(fields, ipv6stream.FieldTotalDownloadLastTime)
+	if m.FieldCleared(ikuaiipv6stream.FieldTotalDownloadLastTime) {
+		fields = append(fields, ikuaiipv6stream.FieldTotalDownloadLastTime)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *Ipv6StreamMutation) FieldCleared(name string) bool {
+func (m *IkuaiIpv6StreamMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *Ipv6StreamMutation) ClearField(name string) error {
+func (m *IkuaiIpv6StreamMutation) ClearField(name string) error {
 	switch name {
-	case ipv6stream.FieldTotalUploadLastTime:
+	case ikuaiipv6stream.FieldTotalUploadLastTime:
 		m.ClearTotalUploadLastTime()
 		return nil
-	case ipv6stream.FieldTotalDownloadLastTime:
+	case ikuaiipv6stream.FieldTotalDownloadLastTime:
 		m.ClearTotalDownloadLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown Ipv6Stream nullable field %s", name)
+	return fmt.Errorf("unknown IkuaiIpv6Stream nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *Ipv6StreamMutation) ResetField(name string) error {
+func (m *IkuaiIpv6StreamMutation) ResetField(name string) error {
 	switch name {
-	case ipv6stream.FieldCreatedAt:
+	case ikuaiipv6stream.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case ipv6stream.FieldUpdatedAt:
+	case ikuaiipv6stream.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case ipv6stream.FieldAccountID:
+	case ikuaiipv6stream.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case ipv6stream.FieldInterface:
+	case ikuaiipv6stream.FieldInterface:
 		m.ResetInterface()
 		return nil
-	case ipv6stream.FieldTotalUpload:
+	case ikuaiipv6stream.FieldTotalUpload:
 		m.ResetTotalUpload()
 		return nil
-	case ipv6stream.FieldTotalUploadAPIValue:
+	case ikuaiipv6stream.FieldTotalUploadAPIValue:
 		m.ResetTotalUploadAPIValue()
 		return nil
-	case ipv6stream.FieldTotalUploadLastMax:
+	case ikuaiipv6stream.FieldTotalUploadLastMax:
 		m.ResetTotalUploadLastMax()
 		return nil
-	case ipv6stream.FieldTotalUploadLastTime:
+	case ikuaiipv6stream.FieldTotalUploadLastTime:
 		m.ResetTotalUploadLastTime()
 		return nil
-	case ipv6stream.FieldTotalDownload:
+	case ikuaiipv6stream.FieldTotalDownload:
 		m.ResetTotalDownload()
 		return nil
-	case ipv6stream.FieldTotalDownloadAPIValue:
+	case ikuaiipv6stream.FieldTotalDownloadAPIValue:
 		m.ResetTotalDownloadAPIValue()
 		return nil
-	case ipv6stream.FieldTotalDownloadLastMax:
+	case ikuaiipv6stream.FieldTotalDownloadLastMax:
 		m.ResetTotalDownloadLastMax()
 		return nil
-	case ipv6stream.FieldTotalDownloadLastTime:
+	case ikuaiipv6stream.FieldTotalDownloadLastTime:
 		m.ResetTotalDownloadLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown Ipv6Stream field %s", name)
+	return fmt.Errorf("unknown IkuaiIpv6Stream field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *Ipv6StreamMutation) AddedEdges() []string {
+func (m *IkuaiIpv6StreamMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, ipv6stream.EdgeAccount)
+		edges = append(edges, ikuaiipv6stream.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *Ipv6StreamMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiIpv6StreamMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case ipv6stream.EdgeAccount:
+	case ikuaiipv6stream.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -10120,31 +10120,31 @@ func (m *Ipv6StreamMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *Ipv6StreamMutation) RemovedEdges() []string {
+func (m *IkuaiIpv6StreamMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *Ipv6StreamMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiIpv6StreamMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *Ipv6StreamMutation) ClearedEdges() []string {
+func (m *IkuaiIpv6StreamMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, ipv6stream.EdgeAccount)
+		edges = append(edges, ikuaiipv6stream.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *Ipv6StreamMutation) EdgeCleared(name string) bool {
+func (m *IkuaiIpv6StreamMutation) EdgeCleared(name string) bool {
 	switch name {
-	case ipv6stream.EdgeAccount:
+	case ikuaiipv6stream.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -10152,28 +10152,28 @@ func (m *Ipv6StreamMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *Ipv6StreamMutation) ClearEdge(name string) error {
+func (m *IkuaiIpv6StreamMutation) ClearEdge(name string) error {
 	switch name {
-	case ipv6stream.EdgeAccount:
+	case ikuaiipv6stream.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown Ipv6Stream unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiIpv6Stream unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *Ipv6StreamMutation) ResetEdge(name string) error {
+func (m *IkuaiIpv6StreamMutation) ResetEdge(name string) error {
 	switch name {
-	case ipv6stream.EdgeAccount:
+	case ikuaiipv6stream.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown Ipv6Stream edge %s", name)
+	return fmt.Errorf("unknown IkuaiIpv6Stream edge %s", name)
 }
 
-// MonitorAppFlowProto3ListMutation represents an operation that mutates the MonitorAppFlowProto3List nodes in the graph.
-type MonitorAppFlowProto3ListMutation struct {
+// IkuaiMonitorAppFlowProto3ListMutation represents an operation that mutates the IkuaiMonitorAppFlowProto3List nodes in the graph.
+type IkuaiMonitorAppFlowProto3ListMutation struct {
 	config
 	op                      Op
 	typ                     string
@@ -10212,21 +10212,21 @@ type MonitorAppFlowProto3ListMutation struct {
 	account                 *uint64
 	clearedaccount          bool
 	done                    bool
-	oldValue                func(context.Context) (*MonitorAppFlowProto3List, error)
-	predicates              []predicate.MonitorAppFlowProto3List
+	oldValue                func(context.Context) (*IkuaiMonitorAppFlowProto3List, error)
+	predicates              []predicate.IkuaiMonitorAppFlowProto3List
 }
 
-var _ ent.Mutation = (*MonitorAppFlowProto3ListMutation)(nil)
+var _ ent.Mutation = (*IkuaiMonitorAppFlowProto3ListMutation)(nil)
 
-// monitorappflowproto3listOption allows management of the mutation configuration using functional options.
-type monitorappflowproto3listOption func(*MonitorAppFlowProto3ListMutation)
+// ikuaimonitorappflowproto3listOption allows management of the mutation configuration using functional options.
+type ikuaimonitorappflowproto3listOption func(*IkuaiMonitorAppFlowProto3ListMutation)
 
-// newMonitorAppFlowProto3ListMutation creates new mutation for the MonitorAppFlowProto3List entity.
-func newMonitorAppFlowProto3ListMutation(c config, op Op, opts ...monitorappflowproto3listOption) *MonitorAppFlowProto3ListMutation {
-	m := &MonitorAppFlowProto3ListMutation{
+// newIkuaiMonitorAppFlowProto3ListMutation creates new mutation for the IkuaiMonitorAppFlowProto3List entity.
+func newIkuaiMonitorAppFlowProto3ListMutation(c config, op Op, opts ...ikuaimonitorappflowproto3listOption) *IkuaiMonitorAppFlowProto3ListMutation {
+	m := &IkuaiMonitorAppFlowProto3ListMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeMonitorAppFlowProto3List,
+		typ:           TypeIkuaiMonitorAppFlowProto3List,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -10235,20 +10235,20 @@ func newMonitorAppFlowProto3ListMutation(c config, op Op, opts ...monitorappflow
 	return m
 }
 
-// withMonitorAppFlowProto3ListID sets the ID field of the mutation.
-func withMonitorAppFlowProto3ListID(id uint64) monitorappflowproto3listOption {
-	return func(m *MonitorAppFlowProto3ListMutation) {
+// withIkuaiMonitorAppFlowProto3ListID sets the ID field of the mutation.
+func withIkuaiMonitorAppFlowProto3ListID(id uint64) ikuaimonitorappflowproto3listOption {
+	return func(m *IkuaiMonitorAppFlowProto3ListMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *MonitorAppFlowProto3List
+			value *IkuaiMonitorAppFlowProto3List
 		)
-		m.oldValue = func(ctx context.Context) (*MonitorAppFlowProto3List, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiMonitorAppFlowProto3List, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().MonitorAppFlowProto3List.Get(ctx, id)
+					value, err = m.Client().IkuaiMonitorAppFlowProto3List.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -10257,10 +10257,10 @@ func withMonitorAppFlowProto3ListID(id uint64) monitorappflowproto3listOption {
 	}
 }
 
-// withMonitorAppFlowProto3List sets the old MonitorAppFlowProto3List of the mutation.
-func withMonitorAppFlowProto3List(node *MonitorAppFlowProto3List) monitorappflowproto3listOption {
-	return func(m *MonitorAppFlowProto3ListMutation) {
-		m.oldValue = func(context.Context) (*MonitorAppFlowProto3List, error) {
+// withIkuaiMonitorAppFlowProto3List sets the old IkuaiMonitorAppFlowProto3List of the mutation.
+func withIkuaiMonitorAppFlowProto3List(node *IkuaiMonitorAppFlowProto3List) ikuaimonitorappflowproto3listOption {
+	return func(m *IkuaiMonitorAppFlowProto3ListMutation) {
+		m.oldValue = func(context.Context) (*IkuaiMonitorAppFlowProto3List, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -10269,7 +10269,7 @@ func withMonitorAppFlowProto3List(node *MonitorAppFlowProto3List) monitorappflow
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorAppFlowProto3ListMutation) Client() *Client {
+func (m IkuaiMonitorAppFlowProto3ListMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -10277,7 +10277,7 @@ func (m MonitorAppFlowProto3ListMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m MonitorAppFlowProto3ListMutation) Tx() (*Tx, error) {
+func (m IkuaiMonitorAppFlowProto3ListMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -10287,14 +10287,14 @@ func (m MonitorAppFlowProto3ListMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorAppFlowProto3List entities.
-func (m *MonitorAppFlowProto3ListMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiMonitorAppFlowProto3List entities.
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *MonitorAppFlowProto3ListMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -10305,7 +10305,7 @@ func (m *MonitorAppFlowProto3ListMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *MonitorAppFlowProto3ListMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -10314,19 +10314,19 @@ func (m *MonitorAppFlowProto3ListMutation) IDs(ctx context.Context) ([]uint64, e
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorAppFlowProto3List.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiMonitorAppFlowProto3List.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *MonitorAppFlowProto3ListMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -10334,10 +10334,10 @@ func (m *MonitorAppFlowProto3ListMutation) CreatedAt() (r time.Time, exists bool
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -10352,17 +10352,17 @@ func (m *MonitorAppFlowProto3ListMutation) OldCreatedAt(ctx context.Context) (v 
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetCreatedAt() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorAppFlowProto3ListMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -10370,10 +10370,10 @@ func (m *MonitorAppFlowProto3ListMutation) UpdatedAt() (r time.Time, exists bool
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -10388,17 +10388,17 @@ func (m *MonitorAppFlowProto3ListMutation) OldUpdatedAt(ctx context.Context) (v 
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetUpdatedAt() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *MonitorAppFlowProto3ListMutation) SetAccountID(u uint64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -10406,10 +10406,10 @@ func (m *MonitorAppFlowProto3ListMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -10424,18 +10424,18 @@ func (m *MonitorAppFlowProto3ListMutation) OldAccountID(ctx context.Context) (v 
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetAccountID() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetAppid sets the "appid" field.
-func (m *MonitorAppFlowProto3ListMutation) SetAppid(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetAppid(i int64) {
 	m.appid = &i
 	m.addappid = nil
 }
 
 // Appid returns the value of the "appid" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Appid() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Appid() (r int64, exists bool) {
 	v := m.appid
 	if v == nil {
 		return
@@ -10443,10 +10443,10 @@ func (m *MonitorAppFlowProto3ListMutation) Appid() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldAppid returns the old "appid" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldAppid returns the old "appid" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldAppid(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldAppid(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAppid is only allowed on UpdateOne operations")
 	}
@@ -10461,7 +10461,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldAppid(ctx context.Context) (v int6
 }
 
 // AddAppid adds i to the "appid" field.
-func (m *MonitorAppFlowProto3ListMutation) AddAppid(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddAppid(i int64) {
 	if m.addappid != nil {
 		*m.addappid += i
 	} else {
@@ -10470,7 +10470,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddAppid(i int64) {
 }
 
 // AddedAppid returns the value that was added to the "appid" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedAppid() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedAppid() (r int64, exists bool) {
 	v := m.addappid
 	if v == nil {
 		return
@@ -10479,18 +10479,18 @@ func (m *MonitorAppFlowProto3ListMutation) AddedAppid() (r int64, exists bool) {
 }
 
 // ResetAppid resets all changes to the "appid" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetAppid() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetAppid() {
 	m.appid = nil
 	m.addappid = nil
 }
 
 // SetAppname sets the "appname" field.
-func (m *MonitorAppFlowProto3ListMutation) SetAppname(s string) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetAppname(s string) {
 	m.appname = &s
 }
 
 // Appname returns the value of the "appname" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Appname() (r string, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Appname() (r string, exists bool) {
 	v := m.appname
 	if v == nil {
 		return
@@ -10498,10 +10498,10 @@ func (m *MonitorAppFlowProto3ListMutation) Appname() (r string, exists bool) {
 	return *v, true
 }
 
-// OldAppname returns the old "appname" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldAppname returns the old "appname" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldAppname(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldAppname(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAppname is only allowed on UpdateOne operations")
 	}
@@ -10516,30 +10516,30 @@ func (m *MonitorAppFlowProto3ListMutation) OldAppname(ctx context.Context) (v st
 }
 
 // ClearAppname clears the value of the "appname" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearAppname() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearAppname() {
 	m.appname = nil
-	m.clearedFields[monitorappflowproto3list.FieldAppname] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldAppname] = struct{}{}
 }
 
 // AppnameCleared returns if the "appname" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AppnameCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldAppname]
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AppnameCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorappflowproto3list.FieldAppname]
 	return ok
 }
 
 // ResetAppname resets all changes to the "appname" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetAppname() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetAppname() {
 	m.appname = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldAppname)
+	delete(m.clearedFields, ikuaimonitorappflowproto3list.FieldAppname)
 }
 
 // SetProto1ID sets the "proto1_id" field.
-func (m *MonitorAppFlowProto3ListMutation) SetProto1ID(s string) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetProto1ID(s string) {
 	m.proto1_id = &s
 }
 
 // Proto1ID returns the value of the "proto1_id" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto1ID() (r string, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Proto1ID() (r string, exists bool) {
 	v := m.proto1_id
 	if v == nil {
 		return
@@ -10547,10 +10547,10 @@ func (m *MonitorAppFlowProto3ListMutation) Proto1ID() (r string, exists bool) {
 	return *v, true
 }
 
-// OldProto1ID returns the old "proto1_id" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldProto1ID returns the old "proto1_id" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldProto1ID(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldProto1ID(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProto1ID is only allowed on UpdateOne operations")
 	}
@@ -10565,17 +10565,17 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto1ID(ctx context.Context) (v s
 }
 
 // ResetProto1ID resets all changes to the "proto1_id" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetProto1ID() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetProto1ID() {
 	m.proto1_id = nil
 }
 
 // SetProto1Name sets the "proto1_name" field.
-func (m *MonitorAppFlowProto3ListMutation) SetProto1Name(s string) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetProto1Name(s string) {
 	m.proto1_name = &s
 }
 
 // Proto1Name returns the value of the "proto1_name" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto1Name() (r string, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Proto1Name() (r string, exists bool) {
 	v := m.proto1_name
 	if v == nil {
 		return
@@ -10583,10 +10583,10 @@ func (m *MonitorAppFlowProto3ListMutation) Proto1Name() (r string, exists bool) 
 	return *v, true
 }
 
-// OldProto1Name returns the old "proto1_name" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldProto1Name returns the old "proto1_name" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldProto1Name(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldProto1Name(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProto1Name is only allowed on UpdateOne operations")
 	}
@@ -10601,30 +10601,30 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto1Name(ctx context.Context) (v
 }
 
 // ClearProto1Name clears the value of the "proto1_name" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearProto1Name() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearProto1Name() {
 	m.proto1_name = nil
-	m.clearedFields[monitorappflowproto3list.FieldProto1Name] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldProto1Name] = struct{}{}
 }
 
 // Proto1NameCleared returns if the "proto1_name" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto1NameCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto1Name]
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Proto1NameCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorappflowproto3list.FieldProto1Name]
 	return ok
 }
 
 // ResetProto1Name resets all changes to the "proto1_name" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetProto1Name() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetProto1Name() {
 	m.proto1_name = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldProto1Name)
+	delete(m.clearedFields, ikuaimonitorappflowproto3list.FieldProto1Name)
 }
 
 // SetProto2ID sets the "proto2_id" field.
-func (m *MonitorAppFlowProto3ListMutation) SetProto2ID(s string) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetProto2ID(s string) {
 	m.proto2_id = &s
 }
 
 // Proto2ID returns the value of the "proto2_id" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto2ID() (r string, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Proto2ID() (r string, exists bool) {
 	v := m.proto2_id
 	if v == nil {
 		return
@@ -10632,10 +10632,10 @@ func (m *MonitorAppFlowProto3ListMutation) Proto2ID() (r string, exists bool) {
 	return *v, true
 }
 
-// OldProto2ID returns the old "proto2_id" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldProto2ID returns the old "proto2_id" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldProto2ID(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldProto2ID(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProto2ID is only allowed on UpdateOne operations")
 	}
@@ -10650,17 +10650,17 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto2ID(ctx context.Context) (v s
 }
 
 // ResetProto2ID resets all changes to the "proto2_id" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetProto2ID() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetProto2ID() {
 	m.proto2_id = nil
 }
 
 // SetProto2Name sets the "proto2_name" field.
-func (m *MonitorAppFlowProto3ListMutation) SetProto2Name(s string) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetProto2Name(s string) {
 	m.proto2_name = &s
 }
 
 // Proto2Name returns the value of the "proto2_name" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto2Name() (r string, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Proto2Name() (r string, exists bool) {
 	v := m.proto2_name
 	if v == nil {
 		return
@@ -10668,10 +10668,10 @@ func (m *MonitorAppFlowProto3ListMutation) Proto2Name() (r string, exists bool) 
 	return *v, true
 }
 
-// OldProto2Name returns the old "proto2_name" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldProto2Name returns the old "proto2_name" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldProto2Name(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldProto2Name(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldProto2Name is only allowed on UpdateOne operations")
 	}
@@ -10686,31 +10686,31 @@ func (m *MonitorAppFlowProto3ListMutation) OldProto2Name(ctx context.Context) (v
 }
 
 // ClearProto2Name clears the value of the "proto2_name" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearProto2Name() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearProto2Name() {
 	m.proto2_name = nil
-	m.clearedFields[monitorappflowproto3list.FieldProto2Name] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldProto2Name] = struct{}{}
 }
 
 // Proto2NameCleared returns if the "proto2_name" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) Proto2NameCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldProto2Name]
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Proto2NameCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorappflowproto3list.FieldProto2Name]
 	return ok
 }
 
 // ResetProto2Name resets all changes to the "proto2_name" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetProto2Name() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetProto2Name() {
 	m.proto2_name = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldProto2Name)
+	delete(m.clearedFields, ikuaimonitorappflowproto3list.FieldProto2Name)
 }
 
 // SetTotalUp sets the "total_up" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalUp(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalUp(i int64) {
 	m.total_up = &i
 	m.addtotal_up = nil
 }
 
 // TotalUp returns the value of the "total_up" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalUp() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalUp() (r int64, exists bool) {
 	v := m.total_up
 	if v == nil {
 		return
@@ -10718,10 +10718,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalUp() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUp returns the old "total_up" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUp returns the old "total_up" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUp is only allowed on UpdateOne operations")
 	}
@@ -10736,7 +10736,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalUp(ctx context.Context) (v in
 }
 
 // AddTotalUp adds i to the "total_up" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalUp(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalUp(i int64) {
 	if m.addtotal_up != nil {
 		*m.addtotal_up += i
 	} else {
@@ -10745,7 +10745,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalUp(i int64) {
 }
 
 // AddedTotalUp returns the value that was added to the "total_up" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalUp() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalUp() (r int64, exists bool) {
 	v := m.addtotal_up
 	if v == nil {
 		return
@@ -10754,19 +10754,19 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalUp() (r int64, exists bool)
 }
 
 // ResetTotalUp resets all changes to the "total_up" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalUp() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalUp() {
 	m.total_up = nil
 	m.addtotal_up = nil
 }
 
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalUpAPIValue(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalUpAPIValue(i int64) {
 	m.total_up_api_value = &i
 	m.addtotal_up_api_value = nil
 }
 
 // TotalUpAPIValue returns the value of the "total_up_api_value" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalUpAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalUpAPIValue() (r int64, exists bool) {
 	v := m.total_up_api_value
 	if v == nil {
 		return
@@ -10774,10 +10774,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalUpAPIValue() (r int64, exists bo
 	return *v, true
 }
 
-// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpAPIValue is only allowed on UpdateOne operations")
 	}
@@ -10792,7 +10792,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalUpAPIValue(ctx context.Contex
 }
 
 // AddTotalUpAPIValue adds i to the "total_up_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalUpAPIValue(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalUpAPIValue(i int64) {
 	if m.addtotal_up_api_value != nil {
 		*m.addtotal_up_api_value += i
 	} else {
@@ -10801,7 +10801,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalUpAPIValue(i int64) {
 }
 
 // AddedTotalUpAPIValue returns the value that was added to the "total_up_api_value" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
 	v := m.addtotal_up_api_value
 	if v == nil {
 		return
@@ -10810,19 +10810,19 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalUpAPIValue() (r int64, exis
 }
 
 // ResetTotalUpAPIValue resets all changes to the "total_up_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalUpAPIValue() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalUpAPIValue() {
 	m.total_up_api_value = nil
 	m.addtotal_up_api_value = nil
 }
 
 // SetTotalUpLastMax sets the "total_up_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalUpLastMax(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalUpLastMax(i int64) {
 	m.total_up_last_max = &i
 	m.addtotal_up_last_max = nil
 }
 
 // TotalUpLastMax returns the value of the "total_up_last_max" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalUpLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalUpLastMax() (r int64, exists bool) {
 	v := m.total_up_last_max
 	if v == nil {
 		return
@@ -10830,10 +10830,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalUpLastMax() (r int64, exists boo
 	return *v, true
 }
 
-// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpLastMax is only allowed on UpdateOne operations")
 	}
@@ -10848,7 +10848,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalUpLastMax(ctx context.Context
 }
 
 // AddTotalUpLastMax adds i to the "total_up_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalUpLastMax(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalUpLastMax(i int64) {
 	if m.addtotal_up_last_max != nil {
 		*m.addtotal_up_last_max += i
 	} else {
@@ -10857,7 +10857,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalUpLastMax(i int64) {
 }
 
 // AddedTotalUpLastMax returns the value that was added to the "total_up_last_max" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalUpLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalUpLastMax() (r int64, exists bool) {
 	v := m.addtotal_up_last_max
 	if v == nil {
 		return
@@ -10866,18 +10866,18 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalUpLastMax() (r int64, exist
 }
 
 // ResetTotalUpLastMax resets all changes to the "total_up_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalUpLastMax() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalUpLastMax() {
 	m.total_up_last_max = nil
 	m.addtotal_up_last_max = nil
 }
 
 // SetTotalUpLastTime sets the "total_up_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalUpLastTime(t time.Time) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalUpLastTime(t time.Time) {
 	m.total_up_last_time = &t
 }
 
 // TotalUpLastTime returns the value of the "total_up_last_time" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalUpLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalUpLastTime() (r time.Time, exists bool) {
 	v := m.total_up_last_time
 	if v == nil {
 		return
@@ -10885,10 +10885,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalUpLastTime() (r time.Time, exist
 	return *v, true
 }
 
-// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpLastTime is only allowed on UpdateOne operations")
 	}
@@ -10903,31 +10903,31 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalUpLastTime(ctx context.Contex
 }
 
 // ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearTotalUpLastTime() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearTotalUpLastTime() {
 	m.total_up_last_time = nil
-	m.clearedFields[monitorappflowproto3list.FieldTotalUpLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldTotalUpLastTime] = struct{}{}
 }
 
 // TotalUpLastTimeCleared returns if the "total_up_last_time" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalUpLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalUpLastTime]
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalUpLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorappflowproto3list.FieldTotalUpLastTime]
 	return ok
 }
 
 // ResetTotalUpLastTime resets all changes to the "total_up_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalUpLastTime() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalUpLastTime() {
 	m.total_up_last_time = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldTotalUpLastTime)
+	delete(m.clearedFields, ikuaimonitorappflowproto3list.FieldTotalUpLastTime)
 }
 
 // SetTotalDown sets the "total_down" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalDown(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalDown(i int64) {
 	m.total_down = &i
 	m.addtotal_down = nil
 }
 
 // TotalDown returns the value of the "total_down" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalDown() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalDown() (r int64, exists bool) {
 	v := m.total_down
 	if v == nil {
 		return
@@ -10935,10 +10935,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalDown() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDown returns the old "total_down" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDown returns the old "total_down" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDown is only allowed on UpdateOne operations")
 	}
@@ -10953,7 +10953,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalDown(ctx context.Context) (v 
 }
 
 // AddTotalDown adds i to the "total_down" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalDown(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalDown(i int64) {
 	if m.addtotal_down != nil {
 		*m.addtotal_down += i
 	} else {
@@ -10962,7 +10962,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalDown(i int64) {
 }
 
 // AddedTotalDown returns the value that was added to the "total_down" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalDown() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalDown() (r int64, exists bool) {
 	v := m.addtotal_down
 	if v == nil {
 		return
@@ -10971,19 +10971,19 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalDown() (r int64, exists boo
 }
 
 // ResetTotalDown resets all changes to the "total_down" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalDown() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalDown() {
 	m.total_down = nil
 	m.addtotal_down = nil
 }
 
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalDownAPIValue(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalDownAPIValue(i int64) {
 	m.total_down_api_value = &i
 	m.addtotal_down_api_value = nil
 }
 
 // TotalDownAPIValue returns the value of the "total_down_api_value" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalDownAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalDownAPIValue() (r int64, exists bool) {
 	v := m.total_down_api_value
 	if v == nil {
 		return
@@ -10991,10 +10991,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalDownAPIValue() (r int64, exists 
 	return *v, true
 }
 
-// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownAPIValue is only allowed on UpdateOne operations")
 	}
@@ -11009,7 +11009,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalDownAPIValue(ctx context.Cont
 }
 
 // AddTotalDownAPIValue adds i to the "total_down_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalDownAPIValue(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalDownAPIValue(i int64) {
 	if m.addtotal_down_api_value != nil {
 		*m.addtotal_down_api_value += i
 	} else {
@@ -11018,7 +11018,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalDownAPIValue(i int64) {
 }
 
 // AddedTotalDownAPIValue returns the value that was added to the "total_down_api_value" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
 	v := m.addtotal_down_api_value
 	if v == nil {
 		return
@@ -11027,19 +11027,19 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalDownAPIValue() (r int64, ex
 }
 
 // ResetTotalDownAPIValue resets all changes to the "total_down_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalDownAPIValue() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalDownAPIValue() {
 	m.total_down_api_value = nil
 	m.addtotal_down_api_value = nil
 }
 
 // SetTotalDownLastMax sets the "total_down_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalDownLastMax(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalDownLastMax(i int64) {
 	m.total_down_last_max = &i
 	m.addtotal_down_last_max = nil
 }
 
 // TotalDownLastMax returns the value of the "total_down_last_max" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalDownLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalDownLastMax() (r int64, exists bool) {
 	v := m.total_down_last_max
 	if v == nil {
 		return
@@ -11047,10 +11047,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalDownLastMax() (r int64, exists b
 	return *v, true
 }
 
-// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownLastMax is only allowed on UpdateOne operations")
 	}
@@ -11065,7 +11065,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalDownLastMax(ctx context.Conte
 }
 
 // AddTotalDownLastMax adds i to the "total_down_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalDownLastMax(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalDownLastMax(i int64) {
 	if m.addtotal_down_last_max != nil {
 		*m.addtotal_down_last_max += i
 	} else {
@@ -11074,7 +11074,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalDownLastMax(i int64) {
 }
 
 // AddedTotalDownLastMax returns the value that was added to the "total_down_last_max" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalDownLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalDownLastMax() (r int64, exists bool) {
 	v := m.addtotal_down_last_max
 	if v == nil {
 		return
@@ -11083,18 +11083,18 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalDownLastMax() (r int64, exi
 }
 
 // ResetTotalDownLastMax resets all changes to the "total_down_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalDownLastMax() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalDownLastMax() {
 	m.total_down_last_max = nil
 	m.addtotal_down_last_max = nil
 }
 
 // SetTotalDownLastTime sets the "total_down_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalDownLastTime(t time.Time) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalDownLastTime(t time.Time) {
 	m.total_down_last_time = &t
 }
 
 // TotalDownLastTime returns the value of the "total_down_last_time" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalDownLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalDownLastTime() (r time.Time, exists bool) {
 	v := m.total_down_last_time
 	if v == nil {
 		return
@@ -11102,10 +11102,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalDownLastTime() (r time.Time, exi
 	return *v, true
 }
 
-// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownLastTime is only allowed on UpdateOne operations")
 	}
@@ -11120,31 +11120,31 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalDownLastTime(ctx context.Cont
 }
 
 // ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearTotalDownLastTime() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearTotalDownLastTime() {
 	m.total_down_last_time = nil
-	m.clearedFields[monitorappflowproto3list.FieldTotalDownLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldTotalDownLastTime] = struct{}{}
 }
 
 // TotalDownLastTimeCleared returns if the "total_down_last_time" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalDownLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalDownLastTime]
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalDownLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorappflowproto3list.FieldTotalDownLastTime]
 	return ok
 }
 
 // ResetTotalDownLastTime resets all changes to the "total_down_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalDownLastTime() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalDownLastTime() {
 	m.total_down_last_time = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldTotalDownLastTime)
+	delete(m.clearedFields, ikuaimonitorappflowproto3list.FieldTotalDownLastTime)
 }
 
 // SetTotal sets the "total" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotal(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotal(i int64) {
 	m.total = &i
 	m.addtotal = nil
 }
 
 // Total returns the value of the "total" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) Total() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Total() (r int64, exists bool) {
 	v := m.total
 	if v == nil {
 		return
@@ -11152,10 +11152,10 @@ func (m *MonitorAppFlowProto3ListMutation) Total() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotal returns the old "total" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotal returns the old "total" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotal(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotal(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotal is only allowed on UpdateOne operations")
 	}
@@ -11170,7 +11170,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotal(ctx context.Context) (v int6
 }
 
 // AddTotal adds i to the "total" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotal(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotal(i int64) {
 	if m.addtotal != nil {
 		*m.addtotal += i
 	} else {
@@ -11179,7 +11179,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotal(i int64) {
 }
 
 // AddedTotal returns the value that was added to the "total" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotal() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotal() (r int64, exists bool) {
 	v := m.addtotal
 	if v == nil {
 		return
@@ -11188,19 +11188,19 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotal() (r int64, exists bool) {
 }
 
 // ResetTotal resets all changes to the "total" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotal() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotal() {
 	m.total = nil
 	m.addtotal = nil
 }
 
 // SetTotalAPIValue sets the "total_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalAPIValue(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalAPIValue(i int64) {
 	m.total_api_value = &i
 	m.addtotal_api_value = nil
 }
 
 // TotalAPIValue returns the value of the "total_api_value" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalAPIValue() (r int64, exists bool) {
 	v := m.total_api_value
 	if v == nil {
 		return
@@ -11208,10 +11208,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalAPIValue() (r int64, exists bool
 	return *v, true
 }
 
-// OldTotalAPIValue returns the old "total_api_value" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalAPIValue returns the old "total_api_value" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalAPIValue is only allowed on UpdateOne operations")
 	}
@@ -11226,7 +11226,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalAPIValue(ctx context.Context)
 }
 
 // AddTotalAPIValue adds i to the "total_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalAPIValue(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalAPIValue(i int64) {
 	if m.addtotal_api_value != nil {
 		*m.addtotal_api_value += i
 	} else {
@@ -11235,7 +11235,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalAPIValue(i int64) {
 }
 
 // AddedTotalAPIValue returns the value that was added to the "total_api_value" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalAPIValue() (r int64, exists bool) {
 	v := m.addtotal_api_value
 	if v == nil {
 		return
@@ -11244,19 +11244,19 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalAPIValue() (r int64, exists
 }
 
 // ResetTotalAPIValue resets all changes to the "total_api_value" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalAPIValue() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalAPIValue() {
 	m.total_api_value = nil
 	m.addtotal_api_value = nil
 }
 
 // SetTotalLastMax sets the "total_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalLastMax(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalLastMax(i int64) {
 	m.total_last_max = &i
 	m.addtotal_last_max = nil
 }
 
 // TotalLastMax returns the value of the "total_last_max" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalLastMax() (r int64, exists bool) {
 	v := m.total_last_max
 	if v == nil {
 		return
@@ -11264,10 +11264,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalLastMax() (r int64, exists bool)
 	return *v, true
 }
 
-// OldTotalLastMax returns the old "total_last_max" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalLastMax returns the old "total_last_max" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalLastMax is only allowed on UpdateOne operations")
 	}
@@ -11282,7 +11282,7 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalLastMax(ctx context.Context) 
 }
 
 // AddTotalLastMax adds i to the "total_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) AddTotalLastMax(i int64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddTotalLastMax(i int64) {
 	if m.addtotal_last_max != nil {
 		*m.addtotal_last_max += i
 	} else {
@@ -11291,7 +11291,7 @@ func (m *MonitorAppFlowProto3ListMutation) AddTotalLastMax(i int64) {
 }
 
 // AddedTotalLastMax returns the value that was added to the "total_last_max" field in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedTotalLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedTotalLastMax() (r int64, exists bool) {
 	v := m.addtotal_last_max
 	if v == nil {
 		return
@@ -11300,18 +11300,18 @@ func (m *MonitorAppFlowProto3ListMutation) AddedTotalLastMax() (r int64, exists 
 }
 
 // ResetTotalLastMax resets all changes to the "total_last_max" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalLastMax() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalLastMax() {
 	m.total_last_max = nil
 	m.addtotal_last_max = nil
 }
 
 // SetTotalLastTime sets the "total_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) SetTotalLastTime(t time.Time) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetTotalLastTime(t time.Time) {
 	m.total_last_time = &t
 }
 
 // TotalLastTime returns the value of the "total_last_time" field in the mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalLastTime() (r time.Time, exists bool) {
 	v := m.total_last_time
 	if v == nil {
 		return
@@ -11319,10 +11319,10 @@ func (m *MonitorAppFlowProto3ListMutation) TotalLastTime() (r time.Time, exists 
 	return *v, true
 }
 
-// OldTotalLastTime returns the old "total_last_time" field's value of the MonitorAppFlowProto3List entity.
-// If the MonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalLastTime returns the old "total_last_time" field's value of the IkuaiMonitorAppFlowProto3List entity.
+// If the IkuaiMonitorAppFlowProto3List object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorAppFlowProto3ListMutation) OldTotalLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldTotalLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalLastTime is only allowed on UpdateOne operations")
 	}
@@ -11337,38 +11337,38 @@ func (m *MonitorAppFlowProto3ListMutation) OldTotalLastTime(ctx context.Context)
 }
 
 // ClearTotalLastTime clears the value of the "total_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) ClearTotalLastTime() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearTotalLastTime() {
 	m.total_last_time = nil
-	m.clearedFields[monitorappflowproto3list.FieldTotalLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldTotalLastTime] = struct{}{}
 }
 
 // TotalLastTimeCleared returns if the "total_last_time" field was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) TotalLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorappflowproto3list.FieldTotalLastTime]
+func (m *IkuaiMonitorAppFlowProto3ListMutation) TotalLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorappflowproto3list.FieldTotalLastTime]
 	return ok
 }
 
 // ResetTotalLastTime resets all changes to the "total_last_time" field.
-func (m *MonitorAppFlowProto3ListMutation) ResetTotalLastTime() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetTotalLastTime() {
 	m.total_last_time = nil
-	delete(m.clearedFields, monitorappflowproto3list.FieldTotalLastTime)
+	delete(m.clearedFields, ikuaimonitorappflowproto3list.FieldTotalLastTime)
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorAppFlowProto3ListMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[monitorappflowproto3list.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaimonitorappflowproto3list.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorAppFlowProto3ListMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorAppFlowProto3ListMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -11376,20 +11376,20 @@ func (m *MonitorAppFlowProto3ListMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *MonitorAppFlowProto3ListMutation) ResetAccount() {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the MonitorAppFlowProto3ListMutation builder.
-func (m *MonitorAppFlowProto3ListMutation) Where(ps ...predicate.MonitorAppFlowProto3List) {
+// Where appends a list predicates to the IkuaiMonitorAppFlowProto3ListMutation builder.
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Where(ps ...predicate.IkuaiMonitorAppFlowProto3List) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the MonitorAppFlowProto3ListMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiMonitorAppFlowProto3ListMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorAppFlowProto3ListMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorAppFlowProto3List, len(ps))
+func (m *IkuaiMonitorAppFlowProto3ListMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiMonitorAppFlowProto3List, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -11397,87 +11397,87 @@ func (m *MonitorAppFlowProto3ListMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *MonitorAppFlowProto3ListMutation) Op() Op {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *MonitorAppFlowProto3ListMutation) SetOp(op Op) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (MonitorAppFlowProto3List).
-func (m *MonitorAppFlowProto3ListMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiMonitorAppFlowProto3List).
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Fields() []string {
 	fields := make([]string, 0, 21)
 	if m.created_at != nil {
-		fields = append(fields, monitorappflowproto3list.FieldCreatedAt)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, monitorappflowproto3list.FieldUpdatedAt)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, monitorappflowproto3list.FieldAccountID)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldAccountID)
 	}
 	if m.appid != nil {
-		fields = append(fields, monitorappflowproto3list.FieldAppid)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldAppid)
 	}
 	if m.appname != nil {
-		fields = append(fields, monitorappflowproto3list.FieldAppname)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldAppname)
 	}
 	if m.proto1_id != nil {
-		fields = append(fields, monitorappflowproto3list.FieldProto1ID)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldProto1ID)
 	}
 	if m.proto1_name != nil {
-		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldProto1Name)
 	}
 	if m.proto2_id != nil {
-		fields = append(fields, monitorappflowproto3list.FieldProto2ID)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldProto2ID)
 	}
 	if m.proto2_name != nil {
-		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldProto2Name)
 	}
 	if m.total_up != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUp)
 	}
 	if m.total_up_api_value != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUpAPIValue)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUpAPIValue)
 	}
 	if m.total_up_last_max != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastMax)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUpLastMax)
 	}
 	if m.total_up_last_time != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastTime)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUpLastTime)
 	}
 	if m.total_down != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDown)
 	}
 	if m.total_down_api_value != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDownAPIValue)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDownAPIValue)
 	}
 	if m.total_down_last_max != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastMax)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDownLastMax)
 	}
 	if m.total_down_last_time != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastTime)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDownLastTime)
 	}
 	if m.total != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotal)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotal)
 	}
 	if m.total_api_value != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalAPIValue)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalAPIValue)
 	}
 	if m.total_last_max != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalLastMax)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalLastMax)
 	}
 	if m.total_last_time != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalLastTime)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalLastTime)
 	}
 	return fields
 }
@@ -11485,49 +11485,49 @@ func (m *MonitorAppFlowProto3ListMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorappflowproto3list.FieldCreatedAt:
+	case ikuaimonitorappflowproto3list.FieldCreatedAt:
 		return m.CreatedAt()
-	case monitorappflowproto3list.FieldUpdatedAt:
+	case ikuaimonitorappflowproto3list.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case monitorappflowproto3list.FieldAccountID:
+	case ikuaimonitorappflowproto3list.FieldAccountID:
 		return m.AccountID()
-	case monitorappflowproto3list.FieldAppid:
+	case ikuaimonitorappflowproto3list.FieldAppid:
 		return m.Appid()
-	case monitorappflowproto3list.FieldAppname:
+	case ikuaimonitorappflowproto3list.FieldAppname:
 		return m.Appname()
-	case monitorappflowproto3list.FieldProto1ID:
+	case ikuaimonitorappflowproto3list.FieldProto1ID:
 		return m.Proto1ID()
-	case monitorappflowproto3list.FieldProto1Name:
+	case ikuaimonitorappflowproto3list.FieldProto1Name:
 		return m.Proto1Name()
-	case monitorappflowproto3list.FieldProto2ID:
+	case ikuaimonitorappflowproto3list.FieldProto2ID:
 		return m.Proto2ID()
-	case monitorappflowproto3list.FieldProto2Name:
+	case ikuaimonitorappflowproto3list.FieldProto2Name:
 		return m.Proto2Name()
-	case monitorappflowproto3list.FieldTotalUp:
+	case ikuaimonitorappflowproto3list.FieldTotalUp:
 		return m.TotalUp()
-	case monitorappflowproto3list.FieldTotalUpAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
-	case monitorappflowproto3list.FieldTotalUpLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastMax:
 		return m.TotalUpLastMax()
-	case monitorappflowproto3list.FieldTotalUpLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastTime:
 		return m.TotalUpLastTime()
-	case monitorappflowproto3list.FieldTotalDown:
+	case ikuaimonitorappflowproto3list.FieldTotalDown:
 		return m.TotalDown()
-	case monitorappflowproto3list.FieldTotalDownAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
-	case monitorappflowproto3list.FieldTotalDownLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastMax:
 		return m.TotalDownLastMax()
-	case monitorappflowproto3list.FieldTotalDownLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastTime:
 		return m.TotalDownLastTime()
-	case monitorappflowproto3list.FieldTotal:
+	case ikuaimonitorappflowproto3list.FieldTotal:
 		return m.Total()
-	case monitorappflowproto3list.FieldTotalAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalAPIValue:
 		return m.TotalAPIValue()
-	case monitorappflowproto3list.FieldTotalLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalLastMax:
 		return m.TotalLastMax()
-	case monitorappflowproto3list.FieldTotalLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalLastTime:
 		return m.TotalLastTime()
 	}
 	return nil, false
@@ -11536,200 +11536,200 @@ func (m *MonitorAppFlowProto3ListMutation) Field(name string) (ent.Value, bool) 
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *MonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorappflowproto3list.FieldCreatedAt:
+	case ikuaimonitorappflowproto3list.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case monitorappflowproto3list.FieldUpdatedAt:
+	case ikuaimonitorappflowproto3list.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case monitorappflowproto3list.FieldAccountID:
+	case ikuaimonitorappflowproto3list.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorappflowproto3list.FieldAppid:
+	case ikuaimonitorappflowproto3list.FieldAppid:
 		return m.OldAppid(ctx)
-	case monitorappflowproto3list.FieldAppname:
+	case ikuaimonitorappflowproto3list.FieldAppname:
 		return m.OldAppname(ctx)
-	case monitorappflowproto3list.FieldProto1ID:
+	case ikuaimonitorappflowproto3list.FieldProto1ID:
 		return m.OldProto1ID(ctx)
-	case monitorappflowproto3list.FieldProto1Name:
+	case ikuaimonitorappflowproto3list.FieldProto1Name:
 		return m.OldProto1Name(ctx)
-	case monitorappflowproto3list.FieldProto2ID:
+	case ikuaimonitorappflowproto3list.FieldProto2ID:
 		return m.OldProto2ID(ctx)
-	case monitorappflowproto3list.FieldProto2Name:
+	case ikuaimonitorappflowproto3list.FieldProto2Name:
 		return m.OldProto2Name(ctx)
-	case monitorappflowproto3list.FieldTotalUp:
+	case ikuaimonitorappflowproto3list.FieldTotalUp:
 		return m.OldTotalUp(ctx)
-	case monitorappflowproto3list.FieldTotalUpAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
-	case monitorappflowproto3list.FieldTotalUpLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastMax:
 		return m.OldTotalUpLastMax(ctx)
-	case monitorappflowproto3list.FieldTotalUpLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastTime:
 		return m.OldTotalUpLastTime(ctx)
-	case monitorappflowproto3list.FieldTotalDown:
+	case ikuaimonitorappflowproto3list.FieldTotalDown:
 		return m.OldTotalDown(ctx)
-	case monitorappflowproto3list.FieldTotalDownAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
-	case monitorappflowproto3list.FieldTotalDownLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastMax:
 		return m.OldTotalDownLastMax(ctx)
-	case monitorappflowproto3list.FieldTotalDownLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastTime:
 		return m.OldTotalDownLastTime(ctx)
-	case monitorappflowproto3list.FieldTotal:
+	case ikuaimonitorappflowproto3list.FieldTotal:
 		return m.OldTotal(ctx)
-	case monitorappflowproto3list.FieldTotalAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalAPIValue:
 		return m.OldTotalAPIValue(ctx)
-	case monitorappflowproto3list.FieldTotalLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalLastMax:
 		return m.OldTotalLastMax(ctx)
-	case monitorappflowproto3list.FieldTotalLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalLastTime:
 		return m.OldTotalLastTime(ctx)
 	}
-	return nil, fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorappflowproto3list.FieldCreatedAt:
+	case ikuaimonitorappflowproto3list.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case monitorappflowproto3list.FieldUpdatedAt:
+	case ikuaimonitorappflowproto3list.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case monitorappflowproto3list.FieldAccountID:
+	case ikuaimonitorappflowproto3list.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case monitorappflowproto3list.FieldAppid:
+	case ikuaimonitorappflowproto3list.FieldAppid:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAppid(v)
 		return nil
-	case monitorappflowproto3list.FieldAppname:
+	case ikuaimonitorappflowproto3list.FieldAppname:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAppname(v)
 		return nil
-	case monitorappflowproto3list.FieldProto1ID:
+	case ikuaimonitorappflowproto3list.FieldProto1ID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProto1ID(v)
 		return nil
-	case monitorappflowproto3list.FieldProto1Name:
+	case ikuaimonitorappflowproto3list.FieldProto1Name:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProto1Name(v)
 		return nil
-	case monitorappflowproto3list.FieldProto2ID:
+	case ikuaimonitorappflowproto3list.FieldProto2ID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProto2ID(v)
 		return nil
-	case monitorappflowproto3list.FieldProto2Name:
+	case ikuaimonitorappflowproto3list.FieldProto2Name:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetProto2Name(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUp:
+	case ikuaimonitorappflowproto3list.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUp(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUpAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpAPIValue(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUpLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpLastMax(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUpLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpLastTime(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDown:
+	case ikuaimonitorappflowproto3list.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDown(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDownAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownAPIValue(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDownLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownLastMax(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDownLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownLastTime(v)
 		return nil
-	case monitorappflowproto3list.FieldTotal:
+	case ikuaimonitorappflowproto3list.FieldTotal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotal(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalAPIValue(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalLastMax(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -11737,42 +11737,42 @@ func (m *MonitorAppFlowProto3ListMutation) SetField(name string, value ent.Value
 		m.SetTotalLastTime(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedFields() []string {
 	var fields []string
 	if m.addappid != nil {
-		fields = append(fields, monitorappflowproto3list.FieldAppid)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldAppid)
 	}
 	if m.addtotal_up != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUp)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUp)
 	}
 	if m.addtotal_up_api_value != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUpAPIValue)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUpAPIValue)
 	}
 	if m.addtotal_up_last_max != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastMax)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUpLastMax)
 	}
 	if m.addtotal_down != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDown)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDown)
 	}
 	if m.addtotal_down_api_value != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDownAPIValue)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDownAPIValue)
 	}
 	if m.addtotal_down_last_max != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastMax)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDownLastMax)
 	}
 	if m.addtotal != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotal)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotal)
 	}
 	if m.addtotal_api_value != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalAPIValue)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalAPIValue)
 	}
 	if m.addtotal_last_max != nil {
-		fields = append(fields, monitorappflowproto3list.FieldTotalLastMax)
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalLastMax)
 	}
 	return fields
 }
@@ -11780,27 +11780,27 @@ func (m *MonitorAppFlowProto3ListMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitorappflowproto3list.FieldAppid:
+	case ikuaimonitorappflowproto3list.FieldAppid:
 		return m.AddedAppid()
-	case monitorappflowproto3list.FieldTotalUp:
+	case ikuaimonitorappflowproto3list.FieldTotalUp:
 		return m.AddedTotalUp()
-	case monitorappflowproto3list.FieldTotalUpAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
-	case monitorappflowproto3list.FieldTotalUpLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastMax:
 		return m.AddedTotalUpLastMax()
-	case monitorappflowproto3list.FieldTotalDown:
+	case ikuaimonitorappflowproto3list.FieldTotalDown:
 		return m.AddedTotalDown()
-	case monitorappflowproto3list.FieldTotalDownAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
-	case monitorappflowproto3list.FieldTotalDownLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastMax:
 		return m.AddedTotalDownLastMax()
-	case monitorappflowproto3list.FieldTotal:
+	case ikuaimonitorappflowproto3list.FieldTotal:
 		return m.AddedTotal()
-	case monitorappflowproto3list.FieldTotalAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalAPIValue:
 		return m.AddedTotalAPIValue()
-	case monitorappflowproto3list.FieldTotalLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalLastMax:
 		return m.AddedTotalLastMax()
 	}
 	return nil, false
@@ -11809,72 +11809,72 @@ func (m *MonitorAppFlowProto3ListMutation) AddedField(name string) (ent.Value, b
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitorappflowproto3list.FieldAppid:
+	case ikuaimonitorappflowproto3list.FieldAppid:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddAppid(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUp:
+	case ikuaimonitorappflowproto3list.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUp(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUpAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpAPIValue(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalUpLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpLastMax(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDown:
+	case ikuaimonitorappflowproto3list.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDown(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDownAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownAPIValue(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalDownLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownLastMax(v)
 		return nil
-	case monitorappflowproto3list.FieldTotal:
+	case ikuaimonitorappflowproto3list.FieldTotal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotal(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalAPIValue(v)
 		return nil
-	case monitorappflowproto3list.FieldTotalLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -11882,152 +11882,152 @@ func (m *MonitorAppFlowProto3ListMutation) AddField(name string, value ent.Value
 		m.AddTotalLastMax(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorAppFlowProto3List numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *MonitorAppFlowProto3ListMutation) ClearedFields() []string {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorappflowproto3list.FieldAppname) {
-		fields = append(fields, monitorappflowproto3list.FieldAppname)
+	if m.FieldCleared(ikuaimonitorappflowproto3list.FieldAppname) {
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldAppname)
 	}
-	if m.FieldCleared(monitorappflowproto3list.FieldProto1Name) {
-		fields = append(fields, monitorappflowproto3list.FieldProto1Name)
+	if m.FieldCleared(ikuaimonitorappflowproto3list.FieldProto1Name) {
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldProto1Name)
 	}
-	if m.FieldCleared(monitorappflowproto3list.FieldProto2Name) {
-		fields = append(fields, monitorappflowproto3list.FieldProto2Name)
+	if m.FieldCleared(ikuaimonitorappflowproto3list.FieldProto2Name) {
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldProto2Name)
 	}
-	if m.FieldCleared(monitorappflowproto3list.FieldTotalUpLastTime) {
-		fields = append(fields, monitorappflowproto3list.FieldTotalUpLastTime)
+	if m.FieldCleared(ikuaimonitorappflowproto3list.FieldTotalUpLastTime) {
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalUpLastTime)
 	}
-	if m.FieldCleared(monitorappflowproto3list.FieldTotalDownLastTime) {
-		fields = append(fields, monitorappflowproto3list.FieldTotalDownLastTime)
+	if m.FieldCleared(ikuaimonitorappflowproto3list.FieldTotalDownLastTime) {
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalDownLastTime)
 	}
-	if m.FieldCleared(monitorappflowproto3list.FieldTotalLastTime) {
-		fields = append(fields, monitorappflowproto3list.FieldTotalLastTime)
+	if m.FieldCleared(ikuaimonitorappflowproto3list.FieldTotalLastTime) {
+		fields = append(fields, ikuaimonitorappflowproto3list.FieldTotalLastTime)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *MonitorAppFlowProto3ListMutation) ClearField(name string) error {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearField(name string) error {
 	switch name {
-	case monitorappflowproto3list.FieldAppname:
+	case ikuaimonitorappflowproto3list.FieldAppname:
 		m.ClearAppname()
 		return nil
-	case monitorappflowproto3list.FieldProto1Name:
+	case ikuaimonitorappflowproto3list.FieldProto1Name:
 		m.ClearProto1Name()
 		return nil
-	case monitorappflowproto3list.FieldProto2Name:
+	case ikuaimonitorappflowproto3list.FieldProto2Name:
 		m.ClearProto2Name()
 		return nil
-	case monitorappflowproto3list.FieldTotalUpLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastTime:
 		m.ClearTotalUpLastTime()
 		return nil
-	case monitorappflowproto3list.FieldTotalDownLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastTime:
 		m.ClearTotalDownLastTime()
 		return nil
-	case monitorappflowproto3list.FieldTotalLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalLastTime:
 		m.ClearTotalLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorAppFlowProto3List nullable field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *MonitorAppFlowProto3ListMutation) ResetField(name string) error {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetField(name string) error {
 	switch name {
-	case monitorappflowproto3list.FieldCreatedAt:
+	case ikuaimonitorappflowproto3list.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case monitorappflowproto3list.FieldUpdatedAt:
+	case ikuaimonitorappflowproto3list.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case monitorappflowproto3list.FieldAccountID:
+	case ikuaimonitorappflowproto3list.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case monitorappflowproto3list.FieldAppid:
+	case ikuaimonitorappflowproto3list.FieldAppid:
 		m.ResetAppid()
 		return nil
-	case monitorappflowproto3list.FieldAppname:
+	case ikuaimonitorappflowproto3list.FieldAppname:
 		m.ResetAppname()
 		return nil
-	case monitorappflowproto3list.FieldProto1ID:
+	case ikuaimonitorappflowproto3list.FieldProto1ID:
 		m.ResetProto1ID()
 		return nil
-	case monitorappflowproto3list.FieldProto1Name:
+	case ikuaimonitorappflowproto3list.FieldProto1Name:
 		m.ResetProto1Name()
 		return nil
-	case monitorappflowproto3list.FieldProto2ID:
+	case ikuaimonitorappflowproto3list.FieldProto2ID:
 		m.ResetProto2ID()
 		return nil
-	case monitorappflowproto3list.FieldProto2Name:
+	case ikuaimonitorappflowproto3list.FieldProto2Name:
 		m.ResetProto2Name()
 		return nil
-	case monitorappflowproto3list.FieldTotalUp:
+	case ikuaimonitorappflowproto3list.FieldTotalUp:
 		m.ResetTotalUp()
 		return nil
-	case monitorappflowproto3list.FieldTotalUpAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
-	case monitorappflowproto3list.FieldTotalUpLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastMax:
 		m.ResetTotalUpLastMax()
 		return nil
-	case monitorappflowproto3list.FieldTotalUpLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalUpLastTime:
 		m.ResetTotalUpLastTime()
 		return nil
-	case monitorappflowproto3list.FieldTotalDown:
+	case ikuaimonitorappflowproto3list.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
-	case monitorappflowproto3list.FieldTotalDownAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
 		return nil
-	case monitorappflowproto3list.FieldTotalDownLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastMax:
 		m.ResetTotalDownLastMax()
 		return nil
-	case monitorappflowproto3list.FieldTotalDownLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalDownLastTime:
 		m.ResetTotalDownLastTime()
 		return nil
-	case monitorappflowproto3list.FieldTotal:
+	case ikuaimonitorappflowproto3list.FieldTotal:
 		m.ResetTotal()
 		return nil
-	case monitorappflowproto3list.FieldTotalAPIValue:
+	case ikuaimonitorappflowproto3list.FieldTotalAPIValue:
 		m.ResetTotalAPIValue()
 		return nil
-	case monitorappflowproto3list.FieldTotalLastMax:
+	case ikuaimonitorappflowproto3list.FieldTotalLastMax:
 		m.ResetTotalLastMax()
 		return nil
-	case monitorappflowproto3list.FieldTotalLastTime:
+	case ikuaimonitorappflowproto3list.FieldTotalLastTime:
 		m.ResetTotalLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorAppFlowProto3List field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedEdges() []string {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, monitorappflowproto3list.EdgeAccount)
+		edges = append(edges, ikuaimonitorappflowproto3list.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case monitorappflowproto3list.EdgeAccount:
+	case ikuaimonitorappflowproto3list.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -12036,31 +12036,31 @@ func (m *MonitorAppFlowProto3ListMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) RemovedEdges() []string {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) ClearedEdges() []string {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, monitorappflowproto3list.EdgeAccount)
+		edges = append(edges, ikuaimonitorappflowproto3list.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *MonitorAppFlowProto3ListMutation) EdgeCleared(name string) bool {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) EdgeCleared(name string) bool {
 	switch name {
-	case monitorappflowproto3list.EdgeAccount:
+	case ikuaimonitorappflowproto3list.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -12068,28 +12068,28 @@ func (m *MonitorAppFlowProto3ListMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *MonitorAppFlowProto3ListMutation) ClearEdge(name string) error {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ClearEdge(name string) error {
 	switch name {
-	case monitorappflowproto3list.EdgeAccount:
+	case ikuaimonitorappflowproto3list.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorAppFlowProto3List unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *MonitorAppFlowProto3ListMutation) ResetEdge(name string) error {
+func (m *IkuaiMonitorAppFlowProto3ListMutation) ResetEdge(name string) error {
 	switch name {
-	case monitorappflowproto3list.EdgeAccount:
+	case ikuaimonitorappflowproto3list.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorAppFlowProto3List edge %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorAppFlowProto3List edge %s", name)
 }
 
-// MonitorIfaceIfaceStreamMutation represents an operation that mutates the MonitorIfaceIfaceStream nodes in the graph.
-type MonitorIfaceIfaceStreamMutation struct {
+// IkuaiMonitorIfaceIfaceStreamMutation represents an operation that mutates the IkuaiMonitorIfaceIfaceStream nodes in the graph.
+type IkuaiMonitorIfaceIfaceStreamMutation struct {
 	config
 	op                      Op
 	typ                     string
@@ -12116,21 +12116,21 @@ type MonitorIfaceIfaceStreamMutation struct {
 	account                 *uint64
 	clearedaccount          bool
 	done                    bool
-	oldValue                func(context.Context) (*MonitorIfaceIfaceStream, error)
-	predicates              []predicate.MonitorIfaceIfaceStream
+	oldValue                func(context.Context) (*IkuaiMonitorIfaceIfaceStream, error)
+	predicates              []predicate.IkuaiMonitorIfaceIfaceStream
 }
 
-var _ ent.Mutation = (*MonitorIfaceIfaceStreamMutation)(nil)
+var _ ent.Mutation = (*IkuaiMonitorIfaceIfaceStreamMutation)(nil)
 
-// monitorifaceifacestreamOption allows management of the mutation configuration using functional options.
-type monitorifaceifacestreamOption func(*MonitorIfaceIfaceStreamMutation)
+// ikuaimonitorifaceifacestreamOption allows management of the mutation configuration using functional options.
+type ikuaimonitorifaceifacestreamOption func(*IkuaiMonitorIfaceIfaceStreamMutation)
 
-// newMonitorIfaceIfaceStreamMutation creates new mutation for the MonitorIfaceIfaceStream entity.
-func newMonitorIfaceIfaceStreamMutation(c config, op Op, opts ...monitorifaceifacestreamOption) *MonitorIfaceIfaceStreamMutation {
-	m := &MonitorIfaceIfaceStreamMutation{
+// newIkuaiMonitorIfaceIfaceStreamMutation creates new mutation for the IkuaiMonitorIfaceIfaceStream entity.
+func newIkuaiMonitorIfaceIfaceStreamMutation(c config, op Op, opts ...ikuaimonitorifaceifacestreamOption) *IkuaiMonitorIfaceIfaceStreamMutation {
+	m := &IkuaiMonitorIfaceIfaceStreamMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeMonitorIfaceIfaceStream,
+		typ:           TypeIkuaiMonitorIfaceIfaceStream,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -12139,20 +12139,20 @@ func newMonitorIfaceIfaceStreamMutation(c config, op Op, opts ...monitorifaceifa
 	return m
 }
 
-// withMonitorIfaceIfaceStreamID sets the ID field of the mutation.
-func withMonitorIfaceIfaceStreamID(id uint64) monitorifaceifacestreamOption {
-	return func(m *MonitorIfaceIfaceStreamMutation) {
+// withIkuaiMonitorIfaceIfaceStreamID sets the ID field of the mutation.
+func withIkuaiMonitorIfaceIfaceStreamID(id uint64) ikuaimonitorifaceifacestreamOption {
+	return func(m *IkuaiMonitorIfaceIfaceStreamMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *MonitorIfaceIfaceStream
+			value *IkuaiMonitorIfaceIfaceStream
 		)
-		m.oldValue = func(ctx context.Context) (*MonitorIfaceIfaceStream, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiMonitorIfaceIfaceStream, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().MonitorIfaceIfaceStream.Get(ctx, id)
+					value, err = m.Client().IkuaiMonitorIfaceIfaceStream.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -12161,10 +12161,10 @@ func withMonitorIfaceIfaceStreamID(id uint64) monitorifaceifacestreamOption {
 	}
 }
 
-// withMonitorIfaceIfaceStream sets the old MonitorIfaceIfaceStream of the mutation.
-func withMonitorIfaceIfaceStream(node *MonitorIfaceIfaceStream) monitorifaceifacestreamOption {
-	return func(m *MonitorIfaceIfaceStreamMutation) {
-		m.oldValue = func(context.Context) (*MonitorIfaceIfaceStream, error) {
+// withIkuaiMonitorIfaceIfaceStream sets the old IkuaiMonitorIfaceIfaceStream of the mutation.
+func withIkuaiMonitorIfaceIfaceStream(node *IkuaiMonitorIfaceIfaceStream) ikuaimonitorifaceifacestreamOption {
+	return func(m *IkuaiMonitorIfaceIfaceStreamMutation) {
+		m.oldValue = func(context.Context) (*IkuaiMonitorIfaceIfaceStream, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -12173,7 +12173,7 @@ func withMonitorIfaceIfaceStream(node *MonitorIfaceIfaceStream) monitorifaceifac
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorIfaceIfaceStreamMutation) Client() *Client {
+func (m IkuaiMonitorIfaceIfaceStreamMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -12181,7 +12181,7 @@ func (m MonitorIfaceIfaceStreamMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m MonitorIfaceIfaceStreamMutation) Tx() (*Tx, error) {
+func (m IkuaiMonitorIfaceIfaceStreamMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -12191,14 +12191,14 @@ func (m MonitorIfaceIfaceStreamMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorIfaceIfaceStream entities.
-func (m *MonitorIfaceIfaceStreamMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiMonitorIfaceIfaceStream entities.
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *MonitorIfaceIfaceStreamMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -12209,7 +12209,7 @@ func (m *MonitorIfaceIfaceStreamMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -12218,19 +12218,19 @@ func (m *MonitorIfaceIfaceStreamMutation) IDs(ctx context.Context) ([]uint64, er
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorIfaceIfaceStream.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiMonitorIfaceIfaceStream.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -12238,10 +12238,10 @@ func (m *MonitorIfaceIfaceStreamMutation) CreatedAt() (r time.Time, exists bool)
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -12256,17 +12256,17 @@ func (m *MonitorIfaceIfaceStreamMutation) OldCreatedAt(ctx context.Context) (v t
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetCreatedAt() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -12274,10 +12274,10 @@ func (m *MonitorIfaceIfaceStreamMutation) UpdatedAt() (r time.Time, exists bool)
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -12292,17 +12292,17 @@ func (m *MonitorIfaceIfaceStreamMutation) OldUpdatedAt(ctx context.Context) (v t
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetUpdatedAt() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetAccountID(u uint64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -12310,10 +12310,10 @@ func (m *MonitorIfaceIfaceStreamMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -12328,17 +12328,17 @@ func (m *MonitorIfaceIfaceStreamMutation) OldAccountID(ctx context.Context) (v u
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetAccountID() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetInterface sets the "interface" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetInterface(s string) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetInterface(s string) {
 	m._interface = &s
 }
 
 // Interface returns the value of the "interface" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) Interface() (r string, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) Interface() (r string, exists bool) {
 	v := m._interface
 	if v == nil {
 		return
@@ -12346,10 +12346,10 @@ func (m *MonitorIfaceIfaceStreamMutation) Interface() (r string, exists bool) {
 	return *v, true
 }
 
-// OldInterface returns the old "interface" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldInterface returns the old "interface" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldInterface(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldInterface(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
 	}
@@ -12364,17 +12364,17 @@ func (m *MonitorIfaceIfaceStreamMutation) OldInterface(ctx context.Context) (v s
 }
 
 // ResetInterface resets all changes to the "interface" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetInterface() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetInterface() {
 	m._interface = nil
 }
 
 // SetIPAddr sets the "ip_addr" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetIPAddr(s string) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetIPAddr(s string) {
 	m.ip_addr = &s
 }
 
 // IPAddr returns the value of the "ip_addr" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) IPAddr() (r string, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) IPAddr() (r string, exists bool) {
 	v := m.ip_addr
 	if v == nil {
 		return
@@ -12382,10 +12382,10 @@ func (m *MonitorIfaceIfaceStreamMutation) IPAddr() (r string, exists bool) {
 	return *v, true
 }
 
-// OldIPAddr returns the old "ip_addr" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldIPAddr returns the old "ip_addr" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldIPAddr(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldIPAddr(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
 	}
@@ -12400,31 +12400,31 @@ func (m *MonitorIfaceIfaceStreamMutation) OldIPAddr(ctx context.Context) (v stri
 }
 
 // ClearIPAddr clears the value of the "ip_addr" field.
-func (m *MonitorIfaceIfaceStreamMutation) ClearIPAddr() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearIPAddr() {
 	m.ip_addr = nil
-	m.clearedFields[monitorifaceifacestream.FieldIPAddr] = struct{}{}
+	m.clearedFields[ikuaimonitorifaceifacestream.FieldIPAddr] = struct{}{}
 }
 
 // IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) IPAddrCleared() bool {
-	_, ok := m.clearedFields[monitorifaceifacestream.FieldIPAddr]
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) IPAddrCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorifaceifacestream.FieldIPAddr]
 	return ok
 }
 
 // ResetIPAddr resets all changes to the "ip_addr" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetIPAddr() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetIPAddr() {
 	m.ip_addr = nil
-	delete(m.clearedFields, monitorifaceifacestream.FieldIPAddr)
+	delete(m.clearedFields, ikuaimonitorifaceifacestream.FieldIPAddr)
 }
 
 // SetTotalUp sets the "total_up" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalUp(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalUp(i int64) {
 	m.total_up = &i
 	m.addtotal_up = nil
 }
 
 // TotalUp returns the value of the "total_up" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalUp() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalUp() (r int64, exists bool) {
 	v := m.total_up
 	if v == nil {
 		return
@@ -12432,10 +12432,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalUp() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUp returns the old "total_up" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUp returns the old "total_up" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUp is only allowed on UpdateOne operations")
 	}
@@ -12450,7 +12450,7 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalUp(ctx context.Context) (v int
 }
 
 // AddTotalUp adds i to the "total_up" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddTotalUp(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddTotalUp(i int64) {
 	if m.addtotal_up != nil {
 		*m.addtotal_up += i
 	} else {
@@ -12459,7 +12459,7 @@ func (m *MonitorIfaceIfaceStreamMutation) AddTotalUp(i int64) {
 }
 
 // AddedTotalUp returns the value that was added to the "total_up" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUp() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedTotalUp() (r int64, exists bool) {
 	v := m.addtotal_up
 	if v == nil {
 		return
@@ -12468,19 +12468,19 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUp() (r int64, exists bool) 
 }
 
 // ResetTotalUp resets all changes to the "total_up" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUp() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalUp() {
 	m.total_up = nil
 	m.addtotal_up = nil
 }
 
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalUpAPIValue(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalUpAPIValue(i int64) {
 	m.total_up_api_value = &i
 	m.addtotal_up_api_value = nil
 }
 
 // TotalUpAPIValue returns the value of the "total_up_api_value" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalUpAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalUpAPIValue() (r int64, exists bool) {
 	v := m.total_up_api_value
 	if v == nil {
 		return
@@ -12488,10 +12488,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalUpAPIValue() (r int64, exists boo
 	return *v, true
 }
 
-// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpAPIValue is only allowed on UpdateOne operations")
 	}
@@ -12506,7 +12506,7 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpAPIValue(ctx context.Context
 }
 
 // AddTotalUpAPIValue adds i to the "total_up_api_value" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddTotalUpAPIValue(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddTotalUpAPIValue(i int64) {
 	if m.addtotal_up_api_value != nil {
 		*m.addtotal_up_api_value += i
 	} else {
@@ -12515,7 +12515,7 @@ func (m *MonitorIfaceIfaceStreamMutation) AddTotalUpAPIValue(i int64) {
 }
 
 // AddedTotalUpAPIValue returns the value that was added to the "total_up_api_value" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
 	v := m.addtotal_up_api_value
 	if v == nil {
 		return
@@ -12524,19 +12524,19 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUpAPIValue() (r int64, exist
 }
 
 // ResetTotalUpAPIValue resets all changes to the "total_up_api_value" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUpAPIValue() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalUpAPIValue() {
 	m.total_up_api_value = nil
 	m.addtotal_up_api_value = nil
 }
 
 // SetTotalUpLastMax sets the "total_up_last_max" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalUpLastMax(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalUpLastMax(i int64) {
 	m.total_up_last_max = &i
 	m.addtotal_up_last_max = nil
 }
 
 // TotalUpLastMax returns the value of the "total_up_last_max" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalUpLastMax() (r int64, exists bool) {
 	v := m.total_up_last_max
 	if v == nil {
 		return
@@ -12544,10 +12544,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastMax() (r int64, exists bool
 	return *v, true
 }
 
-// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpLastMax is only allowed on UpdateOne operations")
 	}
@@ -12562,7 +12562,7 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpLastMax(ctx context.Context)
 }
 
 // AddTotalUpLastMax adds i to the "total_up_last_max" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddTotalUpLastMax(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddTotalUpLastMax(i int64) {
 	if m.addtotal_up_last_max != nil {
 		*m.addtotal_up_last_max += i
 	} else {
@@ -12571,7 +12571,7 @@ func (m *MonitorIfaceIfaceStreamMutation) AddTotalUpLastMax(i int64) {
 }
 
 // AddedTotalUpLastMax returns the value that was added to the "total_up_last_max" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUpLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedTotalUpLastMax() (r int64, exists bool) {
 	v := m.addtotal_up_last_max
 	if v == nil {
 		return
@@ -12580,18 +12580,18 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalUpLastMax() (r int64, exists
 }
 
 // ResetTotalUpLastMax resets all changes to the "total_up_last_max" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUpLastMax() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalUpLastMax() {
 	m.total_up_last_max = nil
 	m.addtotal_up_last_max = nil
 }
 
 // SetTotalUpLastTime sets the "total_up_last_time" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalUpLastTime(t time.Time) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalUpLastTime(t time.Time) {
 	m.total_up_last_time = &t
 }
 
 // TotalUpLastTime returns the value of the "total_up_last_time" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalUpLastTime() (r time.Time, exists bool) {
 	v := m.total_up_last_time
 	if v == nil {
 		return
@@ -12599,10 +12599,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastTime() (r time.Time, exists
 	return *v, true
 }
 
-// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpLastTime is only allowed on UpdateOne operations")
 	}
@@ -12617,31 +12617,31 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalUpLastTime(ctx context.Context
 }
 
 // ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
-func (m *MonitorIfaceIfaceStreamMutation) ClearTotalUpLastTime() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearTotalUpLastTime() {
 	m.total_up_last_time = nil
-	m.clearedFields[monitorifaceifacestream.FieldTotalUpLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorifaceifacestream.FieldTotalUpLastTime] = struct{}{}
 }
 
 // TotalUpLastTimeCleared returns if the "total_up_last_time" field was cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalUpLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorifaceifacestream.FieldTotalUpLastTime]
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalUpLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorifaceifacestream.FieldTotalUpLastTime]
 	return ok
 }
 
 // ResetTotalUpLastTime resets all changes to the "total_up_last_time" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalUpLastTime() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalUpLastTime() {
 	m.total_up_last_time = nil
-	delete(m.clearedFields, monitorifaceifacestream.FieldTotalUpLastTime)
+	delete(m.clearedFields, ikuaimonitorifaceifacestream.FieldTotalUpLastTime)
 }
 
 // SetTotalDown sets the "total_down" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalDown(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalDown(i int64) {
 	m.total_down = &i
 	m.addtotal_down = nil
 }
 
 // TotalDown returns the value of the "total_down" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalDown() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalDown() (r int64, exists bool) {
 	v := m.total_down
 	if v == nil {
 		return
@@ -12649,10 +12649,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalDown() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDown returns the old "total_down" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDown returns the old "total_down" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDown is only allowed on UpdateOne operations")
 	}
@@ -12667,7 +12667,7 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalDown(ctx context.Context) (v i
 }
 
 // AddTotalDown adds i to the "total_down" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddTotalDown(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddTotalDown(i int64) {
 	if m.addtotal_down != nil {
 		*m.addtotal_down += i
 	} else {
@@ -12676,7 +12676,7 @@ func (m *MonitorIfaceIfaceStreamMutation) AddTotalDown(i int64) {
 }
 
 // AddedTotalDown returns the value that was added to the "total_down" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDown() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedTotalDown() (r int64, exists bool) {
 	v := m.addtotal_down
 	if v == nil {
 		return
@@ -12685,19 +12685,19 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDown() (r int64, exists bool
 }
 
 // ResetTotalDown resets all changes to the "total_down" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDown() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalDown() {
 	m.total_down = nil
 	m.addtotal_down = nil
 }
 
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalDownAPIValue(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalDownAPIValue(i int64) {
 	m.total_down_api_value = &i
 	m.addtotal_down_api_value = nil
 }
 
 // TotalDownAPIValue returns the value of the "total_down_api_value" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalDownAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalDownAPIValue() (r int64, exists bool) {
 	v := m.total_down_api_value
 	if v == nil {
 		return
@@ -12705,10 +12705,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalDownAPIValue() (r int64, exists b
 	return *v, true
 }
 
-// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownAPIValue is only allowed on UpdateOne operations")
 	}
@@ -12723,7 +12723,7 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownAPIValue(ctx context.Conte
 }
 
 // AddTotalDownAPIValue adds i to the "total_down_api_value" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddTotalDownAPIValue(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddTotalDownAPIValue(i int64) {
 	if m.addtotal_down_api_value != nil {
 		*m.addtotal_down_api_value += i
 	} else {
@@ -12732,7 +12732,7 @@ func (m *MonitorIfaceIfaceStreamMutation) AddTotalDownAPIValue(i int64) {
 }
 
 // AddedTotalDownAPIValue returns the value that was added to the "total_down_api_value" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
 	v := m.addtotal_down_api_value
 	if v == nil {
 		return
@@ -12741,19 +12741,19 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDownAPIValue() (r int64, exi
 }
 
 // ResetTotalDownAPIValue resets all changes to the "total_down_api_value" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDownAPIValue() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalDownAPIValue() {
 	m.total_down_api_value = nil
 	m.addtotal_down_api_value = nil
 }
 
 // SetTotalDownLastMax sets the "total_down_last_max" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalDownLastMax(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalDownLastMax(i int64) {
 	m.total_down_last_max = &i
 	m.addtotal_down_last_max = nil
 }
 
 // TotalDownLastMax returns the value of the "total_down_last_max" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalDownLastMax() (r int64, exists bool) {
 	v := m.total_down_last_max
 	if v == nil {
 		return
@@ -12761,10 +12761,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastMax() (r int64, exists bo
 	return *v, true
 }
 
-// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownLastMax is only allowed on UpdateOne operations")
 	}
@@ -12779,7 +12779,7 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownLastMax(ctx context.Contex
 }
 
 // AddTotalDownLastMax adds i to the "total_down_last_max" field.
-func (m *MonitorIfaceIfaceStreamMutation) AddTotalDownLastMax(i int64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddTotalDownLastMax(i int64) {
 	if m.addtotal_down_last_max != nil {
 		*m.addtotal_down_last_max += i
 	} else {
@@ -12788,7 +12788,7 @@ func (m *MonitorIfaceIfaceStreamMutation) AddTotalDownLastMax(i int64) {
 }
 
 // AddedTotalDownLastMax returns the value that was added to the "total_down_last_max" field in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDownLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedTotalDownLastMax() (r int64, exists bool) {
 	v := m.addtotal_down_last_max
 	if v == nil {
 		return
@@ -12797,18 +12797,18 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedTotalDownLastMax() (r int64, exis
 }
 
 // ResetTotalDownLastMax resets all changes to the "total_down_last_max" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDownLastMax() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalDownLastMax() {
 	m.total_down_last_max = nil
 	m.addtotal_down_last_max = nil
 }
 
 // SetTotalDownLastTime sets the "total_down_last_time" field.
-func (m *MonitorIfaceIfaceStreamMutation) SetTotalDownLastTime(t time.Time) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetTotalDownLastTime(t time.Time) {
 	m.total_down_last_time = &t
 }
 
 // TotalDownLastTime returns the value of the "total_down_last_time" field in the mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalDownLastTime() (r time.Time, exists bool) {
 	v := m.total_down_last_time
 	if v == nil {
 		return
@@ -12816,10 +12816,10 @@ func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastTime() (r time.Time, exis
 	return *v, true
 }
 
-// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the MonitorIfaceIfaceStream entity.
-// If the MonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the IkuaiMonitorIfaceIfaceStream entity.
+// If the IkuaiMonitorIfaceIfaceStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownLastTime is only allowed on UpdateOne operations")
 	}
@@ -12834,38 +12834,38 @@ func (m *MonitorIfaceIfaceStreamMutation) OldTotalDownLastTime(ctx context.Conte
 }
 
 // ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
-func (m *MonitorIfaceIfaceStreamMutation) ClearTotalDownLastTime() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearTotalDownLastTime() {
 	m.total_down_last_time = nil
-	m.clearedFields[monitorifaceifacestream.FieldTotalDownLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorifaceifacestream.FieldTotalDownLastTime] = struct{}{}
 }
 
 // TotalDownLastTimeCleared returns if the "total_down_last_time" field was cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) TotalDownLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorifaceifacestream.FieldTotalDownLastTime]
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) TotalDownLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorifaceifacestream.FieldTotalDownLastTime]
 	return ok
 }
 
 // ResetTotalDownLastTime resets all changes to the "total_down_last_time" field.
-func (m *MonitorIfaceIfaceStreamMutation) ResetTotalDownLastTime() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetTotalDownLastTime() {
 	m.total_down_last_time = nil
-	delete(m.clearedFields, monitorifaceifacestream.FieldTotalDownLastTime)
+	delete(m.clearedFields, ikuaimonitorifaceifacestream.FieldTotalDownLastTime)
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorIfaceIfaceStreamMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[monitorifaceifacestream.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaimonitorifaceifacestream.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorIfaceIfaceStreamMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorIfaceIfaceStreamMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -12873,20 +12873,20 @@ func (m *MonitorIfaceIfaceStreamMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *MonitorIfaceIfaceStreamMutation) ResetAccount() {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the MonitorIfaceIfaceStreamMutation builder.
-func (m *MonitorIfaceIfaceStreamMutation) Where(ps ...predicate.MonitorIfaceIfaceStream) {
+// Where appends a list predicates to the IkuaiMonitorIfaceIfaceStreamMutation builder.
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) Where(ps ...predicate.IkuaiMonitorIfaceIfaceStream) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the MonitorIfaceIfaceStreamMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiMonitorIfaceIfaceStreamMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorIfaceIfaceStreamMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorIfaceIfaceStream, len(ps))
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiMonitorIfaceIfaceStream, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -12894,63 +12894,63 @@ func (m *MonitorIfaceIfaceStreamMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *MonitorIfaceIfaceStreamMutation) Op() Op {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *MonitorIfaceIfaceStreamMutation) SetOp(op Op) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (MonitorIfaceIfaceStream).
-func (m *MonitorIfaceIfaceStreamMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiMonitorIfaceIfaceStream).
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) Fields() []string {
 	fields := make([]string, 0, 13)
 	if m.created_at != nil {
-		fields = append(fields, monitorifaceifacestream.FieldCreatedAt)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, monitorifaceifacestream.FieldUpdatedAt)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, monitorifaceifacestream.FieldAccountID)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldAccountID)
 	}
 	if m._interface != nil {
-		fields = append(fields, monitorifaceifacestream.FieldInterface)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldInterface)
 	}
 	if m.ip_addr != nil {
-		fields = append(fields, monitorifaceifacestream.FieldIPAddr)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldIPAddr)
 	}
 	if m.total_up != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUp)
 	}
 	if m.total_up_api_value != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUpAPIValue)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUpAPIValue)
 	}
 	if m.total_up_last_max != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastMax)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUpLastMax)
 	}
 	if m.total_up_last_time != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastTime)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUpLastTime)
 	}
 	if m.total_down != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDown)
 	}
 	if m.total_down_api_value != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDownAPIValue)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDownAPIValue)
 	}
 	if m.total_down_last_max != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastMax)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDownLastMax)
 	}
 	if m.total_down_last_time != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastTime)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDownLastTime)
 	}
 	return fields
 }
@@ -12958,33 +12958,33 @@ func (m *MonitorIfaceIfaceStreamMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *MonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorifaceifacestream.FieldCreatedAt:
+	case ikuaimonitorifaceifacestream.FieldCreatedAt:
 		return m.CreatedAt()
-	case monitorifaceifacestream.FieldUpdatedAt:
+	case ikuaimonitorifaceifacestream.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case monitorifaceifacestream.FieldAccountID:
+	case ikuaimonitorifaceifacestream.FieldAccountID:
 		return m.AccountID()
-	case monitorifaceifacestream.FieldInterface:
+	case ikuaimonitorifaceifacestream.FieldInterface:
 		return m.Interface()
-	case monitorifaceifacestream.FieldIPAddr:
+	case ikuaimonitorifaceifacestream.FieldIPAddr:
 		return m.IPAddr()
-	case monitorifaceifacestream.FieldTotalUp:
+	case ikuaimonitorifaceifacestream.FieldTotalUp:
 		return m.TotalUp()
-	case monitorifaceifacestream.FieldTotalUpAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
-	case monitorifaceifacestream.FieldTotalUpLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastMax:
 		return m.TotalUpLastMax()
-	case monitorifaceifacestream.FieldTotalUpLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastTime:
 		return m.TotalUpLastTime()
-	case monitorifaceifacestream.FieldTotalDown:
+	case ikuaimonitorifaceifacestream.FieldTotalDown:
 		return m.TotalDown()
-	case monitorifaceifacestream.FieldTotalDownAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
-	case monitorifaceifacestream.FieldTotalDownLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastMax:
 		return m.TotalDownLastMax()
-	case monitorifaceifacestream.FieldTotalDownLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastTime:
 		return m.TotalDownLastTime()
 	}
 	return nil, false
@@ -12993,128 +12993,128 @@ func (m *MonitorIfaceIfaceStreamMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *MonitorIfaceIfaceStreamMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorifaceifacestream.FieldCreatedAt:
+	case ikuaimonitorifaceifacestream.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case monitorifaceifacestream.FieldUpdatedAt:
+	case ikuaimonitorifaceifacestream.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case monitorifaceifacestream.FieldAccountID:
+	case ikuaimonitorifaceifacestream.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorifaceifacestream.FieldInterface:
+	case ikuaimonitorifaceifacestream.FieldInterface:
 		return m.OldInterface(ctx)
-	case monitorifaceifacestream.FieldIPAddr:
+	case ikuaimonitorifaceifacestream.FieldIPAddr:
 		return m.OldIPAddr(ctx)
-	case monitorifaceifacestream.FieldTotalUp:
+	case ikuaimonitorifaceifacestream.FieldTotalUp:
 		return m.OldTotalUp(ctx)
-	case monitorifaceifacestream.FieldTotalUpAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
-	case monitorifaceifacestream.FieldTotalUpLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastMax:
 		return m.OldTotalUpLastMax(ctx)
-	case monitorifaceifacestream.FieldTotalUpLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastTime:
 		return m.OldTotalUpLastTime(ctx)
-	case monitorifaceifacestream.FieldTotalDown:
+	case ikuaimonitorifaceifacestream.FieldTotalDown:
 		return m.OldTotalDown(ctx)
-	case monitorifaceifacestream.FieldTotalDownAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
-	case monitorifaceifacestream.FieldTotalDownLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastMax:
 		return m.OldTotalDownLastMax(ctx)
-	case monitorifaceifacestream.FieldTotalDownLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastTime:
 		return m.OldTotalDownLastTime(ctx)
 	}
-	return nil, fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorifaceifacestream.FieldCreatedAt:
+	case ikuaimonitorifaceifacestream.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case monitorifaceifacestream.FieldUpdatedAt:
+	case ikuaimonitorifaceifacestream.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case monitorifaceifacestream.FieldAccountID:
+	case ikuaimonitorifaceifacestream.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case monitorifaceifacestream.FieldInterface:
+	case ikuaimonitorifaceifacestream.FieldInterface:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetInterface(v)
 		return nil
-	case monitorifaceifacestream.FieldIPAddr:
+	case ikuaimonitorifaceifacestream.FieldIPAddr:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIPAddr(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalUp:
+	case ikuaimonitorifaceifacestream.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUp(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalUpAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpAPIValue(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalUpLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpLastMax(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalUpLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpLastTime(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDown:
+	case ikuaimonitorifaceifacestream.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDown(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDownAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownAPIValue(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDownLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownLastMax(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDownLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -13122,30 +13122,30 @@ func (m *MonitorIfaceIfaceStreamMutation) SetField(name string, value ent.Value)
 		m.SetTotalDownLastTime(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedFields() []string {
 	var fields []string
 	if m.addtotal_up != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUp)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUp)
 	}
 	if m.addtotal_up_api_value != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUpAPIValue)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUpAPIValue)
 	}
 	if m.addtotal_up_last_max != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastMax)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUpLastMax)
 	}
 	if m.addtotal_down != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDown)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDown)
 	}
 	if m.addtotal_down_api_value != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDownAPIValue)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDownAPIValue)
 	}
 	if m.addtotal_down_last_max != nil {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastMax)
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDownLastMax)
 	}
 	return fields
 }
@@ -13153,19 +13153,19 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitorifaceifacestream.FieldTotalUp:
+	case ikuaimonitorifaceifacestream.FieldTotalUp:
 		return m.AddedTotalUp()
-	case monitorifaceifacestream.FieldTotalUpAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
-	case monitorifaceifacestream.FieldTotalUpLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastMax:
 		return m.AddedTotalUpLastMax()
-	case monitorifaceifacestream.FieldTotalDown:
+	case ikuaimonitorifaceifacestream.FieldTotalDown:
 		return m.AddedTotalDown()
-	case monitorifaceifacestream.FieldTotalDownAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
-	case monitorifaceifacestream.FieldTotalDownLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastMax:
 		return m.AddedTotalDownLastMax()
 	}
 	return nil, false
@@ -13174,44 +13174,44 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedField(name string) (ent.Value, bo
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitorifaceifacestream.FieldTotalUp:
+	case ikuaimonitorifaceifacestream.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUp(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalUpAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpAPIValue(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalUpLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpLastMax(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDown:
+	case ikuaimonitorifaceifacestream.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDown(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDownAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownAPIValue(v)
 		return nil
-	case monitorifaceifacestream.FieldTotalDownLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -13219,110 +13219,110 @@ func (m *MonitorIfaceIfaceStreamMutation) AddField(name string, value ent.Value)
 		m.AddTotalDownLastMax(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorIfaceIfaceStream numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *MonitorIfaceIfaceStreamMutation) ClearedFields() []string {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorifaceifacestream.FieldIPAddr) {
-		fields = append(fields, monitorifaceifacestream.FieldIPAddr)
+	if m.FieldCleared(ikuaimonitorifaceifacestream.FieldIPAddr) {
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldIPAddr)
 	}
-	if m.FieldCleared(monitorifaceifacestream.FieldTotalUpLastTime) {
-		fields = append(fields, monitorifaceifacestream.FieldTotalUpLastTime)
+	if m.FieldCleared(ikuaimonitorifaceifacestream.FieldTotalUpLastTime) {
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalUpLastTime)
 	}
-	if m.FieldCleared(monitorifaceifacestream.FieldTotalDownLastTime) {
-		fields = append(fields, monitorifaceifacestream.FieldTotalDownLastTime)
+	if m.FieldCleared(ikuaimonitorifaceifacestream.FieldTotalDownLastTime) {
+		fields = append(fields, ikuaimonitorifaceifacestream.FieldTotalDownLastTime)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) FieldCleared(name string) bool {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *MonitorIfaceIfaceStreamMutation) ClearField(name string) error {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearField(name string) error {
 	switch name {
-	case monitorifaceifacestream.FieldIPAddr:
+	case ikuaimonitorifaceifacestream.FieldIPAddr:
 		m.ClearIPAddr()
 		return nil
-	case monitorifaceifacestream.FieldTotalUpLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastTime:
 		m.ClearTotalUpLastTime()
 		return nil
-	case monitorifaceifacestream.FieldTotalDownLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastTime:
 		m.ClearTotalDownLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorIfaceIfaceStream nullable field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *MonitorIfaceIfaceStreamMutation) ResetField(name string) error {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetField(name string) error {
 	switch name {
-	case monitorifaceifacestream.FieldCreatedAt:
+	case ikuaimonitorifaceifacestream.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case monitorifaceifacestream.FieldUpdatedAt:
+	case ikuaimonitorifaceifacestream.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case monitorifaceifacestream.FieldAccountID:
+	case ikuaimonitorifaceifacestream.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case monitorifaceifacestream.FieldInterface:
+	case ikuaimonitorifaceifacestream.FieldInterface:
 		m.ResetInterface()
 		return nil
-	case monitorifaceifacestream.FieldIPAddr:
+	case ikuaimonitorifaceifacestream.FieldIPAddr:
 		m.ResetIPAddr()
 		return nil
-	case monitorifaceifacestream.FieldTotalUp:
+	case ikuaimonitorifaceifacestream.FieldTotalUp:
 		m.ResetTotalUp()
 		return nil
-	case monitorifaceifacestream.FieldTotalUpAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
-	case monitorifaceifacestream.FieldTotalUpLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastMax:
 		m.ResetTotalUpLastMax()
 		return nil
-	case monitorifaceifacestream.FieldTotalUpLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalUpLastTime:
 		m.ResetTotalUpLastTime()
 		return nil
-	case monitorifaceifacestream.FieldTotalDown:
+	case ikuaimonitorifaceifacestream.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
-	case monitorifaceifacestream.FieldTotalDownAPIValue:
+	case ikuaimonitorifaceifacestream.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
 		return nil
-	case monitorifaceifacestream.FieldTotalDownLastMax:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastMax:
 		m.ResetTotalDownLastMax()
 		return nil
-	case monitorifaceifacestream.FieldTotalDownLastTime:
+	case ikuaimonitorifaceifacestream.FieldTotalDownLastTime:
 		m.ResetTotalDownLastTime()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorIfaceIfaceStream field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedEdges() []string {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, monitorifaceifacestream.EdgeAccount)
+		edges = append(edges, ikuaimonitorifaceifacestream.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case monitorifaceifacestream.EdgeAccount:
+	case ikuaimonitorifaceifacestream.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -13331,31 +13331,31 @@ func (m *MonitorIfaceIfaceStreamMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) RemovedEdges() []string {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) ClearedEdges() []string {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, monitorifaceifacestream.EdgeAccount)
+		edges = append(edges, ikuaimonitorifaceifacestream.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *MonitorIfaceIfaceStreamMutation) EdgeCleared(name string) bool {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) EdgeCleared(name string) bool {
 	switch name {
-	case monitorifaceifacestream.EdgeAccount:
+	case ikuaimonitorifaceifacestream.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -13363,28 +13363,28 @@ func (m *MonitorIfaceIfaceStreamMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *MonitorIfaceIfaceStreamMutation) ClearEdge(name string) error {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ClearEdge(name string) error {
 	switch name {
-	case monitorifaceifacestream.EdgeAccount:
+	case ikuaimonitorifaceifacestream.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorIfaceIfaceStream unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *MonitorIfaceIfaceStreamMutation) ResetEdge(name string) error {
+func (m *IkuaiMonitorIfaceIfaceStreamMutation) ResetEdge(name string) error {
 	switch name {
-	case monitorifaceifacestream.EdgeAccount:
+	case ikuaimonitorifaceifacestream.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorIfaceIfaceStream edge %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorIfaceIfaceStream edge %s", name)
 }
 
-// MonitorLanipMutation represents an operation that mutates the MonitorLanip nodes in the graph.
-type MonitorLanipMutation struct {
+// IkuaiMonitorLanipMutation represents an operation that mutates the IkuaiMonitorLanip nodes in the graph.
+type IkuaiMonitorLanipMutation struct {
 	config
 	op                       Op
 	typ                      string
@@ -13394,7 +13394,7 @@ type MonitorLanipMutation struct {
 	termname                 *string
 	ip_addr                  *string
 	link_addr                *string
-	ip_version               *monitorlanip.IPVersion
+	ip_version               *ikuaimonitorlanip.IPVersion
 	mac                      *string
 	_interface               *string
 	total_up                 *int64
@@ -13429,21 +13429,21 @@ type MonitorLanipMutation struct {
 	account                  *uint64
 	clearedaccount           bool
 	done                     bool
-	oldValue                 func(context.Context) (*MonitorLanip, error)
-	predicates               []predicate.MonitorLanip
+	oldValue                 func(context.Context) (*IkuaiMonitorLanip, error)
+	predicates               []predicate.IkuaiMonitorLanip
 }
 
-var _ ent.Mutation = (*MonitorLanipMutation)(nil)
+var _ ent.Mutation = (*IkuaiMonitorLanipMutation)(nil)
 
-// monitorlanipOption allows management of the mutation configuration using functional options.
-type monitorlanipOption func(*MonitorLanipMutation)
+// ikuaimonitorlanipOption allows management of the mutation configuration using functional options.
+type ikuaimonitorlanipOption func(*IkuaiMonitorLanipMutation)
 
-// newMonitorLanipMutation creates new mutation for the MonitorLanip entity.
-func newMonitorLanipMutation(c config, op Op, opts ...monitorlanipOption) *MonitorLanipMutation {
-	m := &MonitorLanipMutation{
+// newIkuaiMonitorLanipMutation creates new mutation for the IkuaiMonitorLanip entity.
+func newIkuaiMonitorLanipMutation(c config, op Op, opts ...ikuaimonitorlanipOption) *IkuaiMonitorLanipMutation {
+	m := &IkuaiMonitorLanipMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeMonitorLanip,
+		typ:           TypeIkuaiMonitorLanip,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -13452,20 +13452,20 @@ func newMonitorLanipMutation(c config, op Op, opts ...monitorlanipOption) *Monit
 	return m
 }
 
-// withMonitorLanipID sets the ID field of the mutation.
-func withMonitorLanipID(id uint64) monitorlanipOption {
-	return func(m *MonitorLanipMutation) {
+// withIkuaiMonitorLanipID sets the ID field of the mutation.
+func withIkuaiMonitorLanipID(id uint64) ikuaimonitorlanipOption {
+	return func(m *IkuaiMonitorLanipMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *MonitorLanip
+			value *IkuaiMonitorLanip
 		)
-		m.oldValue = func(ctx context.Context) (*MonitorLanip, error) {
+		m.oldValue = func(ctx context.Context) (*IkuaiMonitorLanip, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().MonitorLanip.Get(ctx, id)
+					value, err = m.Client().IkuaiMonitorLanip.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -13474,10 +13474,10 @@ func withMonitorLanipID(id uint64) monitorlanipOption {
 	}
 }
 
-// withMonitorLanip sets the old MonitorLanip of the mutation.
-func withMonitorLanip(node *MonitorLanip) monitorlanipOption {
-	return func(m *MonitorLanipMutation) {
-		m.oldValue = func(context.Context) (*MonitorLanip, error) {
+// withIkuaiMonitorLanip sets the old IkuaiMonitorLanip of the mutation.
+func withIkuaiMonitorLanip(node *IkuaiMonitorLanip) ikuaimonitorlanipOption {
+	return func(m *IkuaiMonitorLanipMutation) {
+		m.oldValue = func(context.Context) (*IkuaiMonitorLanip, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -13486,7 +13486,7 @@ func withMonitorLanip(node *MonitorLanip) monitorlanipOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorLanipMutation) Client() *Client {
+func (m IkuaiMonitorLanipMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -13494,7 +13494,7 @@ func (m MonitorLanipMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m MonitorLanipMutation) Tx() (*Tx, error) {
+func (m IkuaiMonitorLanipMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -13504,14 +13504,14 @@ func (m MonitorLanipMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorLanip entities.
-func (m *MonitorLanipMutation) SetID(id uint64) {
+// operation is only accepted on creation of IkuaiMonitorLanip entities.
+func (m *IkuaiMonitorLanipMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *MonitorLanipMutation) ID() (id uint64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -13522,7 +13522,7 @@ func (m *MonitorLanipMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *MonitorLanipMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *IkuaiMonitorLanipMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -13531,19 +13531,19 @@ func (m *MonitorLanipMutation) IDs(ctx context.Context) ([]uint64, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorLanip.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().IkuaiMonitorLanip.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *MonitorLanipMutation) SetCreatedAt(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorLanipMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -13551,10 +13551,10 @@ func (m *MonitorLanipMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -13569,17 +13569,17 @@ func (m *MonitorLanipMutation) OldCreatedAt(ctx context.Context) (v time.Time, e
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorLanipMutation) ResetCreatedAt() {
+func (m *IkuaiMonitorLanipMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorLanipMutation) SetUpdatedAt(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorLanipMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -13587,10 +13587,10 @@ func (m *MonitorLanipMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -13605,17 +13605,17 @@ func (m *MonitorLanipMutation) OldUpdatedAt(ctx context.Context) (v time.Time, e
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorLanipMutation) ResetUpdatedAt() {
+func (m *IkuaiMonitorLanipMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *MonitorLanipMutation) SetAccountID(u uint64) {
+func (m *IkuaiMonitorLanipMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorLanipMutation) AccountID() (r uint64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -13623,10 +13623,10 @@ func (m *MonitorLanipMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -13641,17 +13641,17 @@ func (m *MonitorLanipMutation) OldAccountID(ctx context.Context) (v uint64, err 
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorLanipMutation) ResetAccountID() {
+func (m *IkuaiMonitorLanipMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetTermname sets the "termname" field.
-func (m *MonitorLanipMutation) SetTermname(s string) {
+func (m *IkuaiMonitorLanipMutation) SetTermname(s string) {
 	m.termname = &s
 }
 
 // Termname returns the value of the "termname" field in the mutation.
-func (m *MonitorLanipMutation) Termname() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) Termname() (r string, exists bool) {
 	v := m.termname
 	if v == nil {
 		return
@@ -13659,10 +13659,10 @@ func (m *MonitorLanipMutation) Termname() (r string, exists bool) {
 	return *v, true
 }
 
-// OldTermname returns the old "termname" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTermname returns the old "termname" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTermname(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTermname(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTermname is only allowed on UpdateOne operations")
 	}
@@ -13677,30 +13677,30 @@ func (m *MonitorLanipMutation) OldTermname(ctx context.Context) (v string, err e
 }
 
 // ClearTermname clears the value of the "termname" field.
-func (m *MonitorLanipMutation) ClearTermname() {
+func (m *IkuaiMonitorLanipMutation) ClearTermname() {
 	m.termname = nil
-	m.clearedFields[monitorlanip.FieldTermname] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldTermname] = struct{}{}
 }
 
 // TermnameCleared returns if the "termname" field was cleared in this mutation.
-func (m *MonitorLanipMutation) TermnameCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldTermname]
+func (m *IkuaiMonitorLanipMutation) TermnameCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldTermname]
 	return ok
 }
 
 // ResetTermname resets all changes to the "termname" field.
-func (m *MonitorLanipMutation) ResetTermname() {
+func (m *IkuaiMonitorLanipMutation) ResetTermname() {
 	m.termname = nil
-	delete(m.clearedFields, monitorlanip.FieldTermname)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldTermname)
 }
 
 // SetIPAddr sets the "ip_addr" field.
-func (m *MonitorLanipMutation) SetIPAddr(s string) {
+func (m *IkuaiMonitorLanipMutation) SetIPAddr(s string) {
 	m.ip_addr = &s
 }
 
 // IPAddr returns the value of the "ip_addr" field in the mutation.
-func (m *MonitorLanipMutation) IPAddr() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) IPAddr() (r string, exists bool) {
 	v := m.ip_addr
 	if v == nil {
 		return
@@ -13708,10 +13708,10 @@ func (m *MonitorLanipMutation) IPAddr() (r string, exists bool) {
 	return *v, true
 }
 
-// OldIPAddr returns the old "ip_addr" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldIPAddr returns the old "ip_addr" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldIPAddr(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldIPAddr(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldIPAddr is only allowed on UpdateOne operations")
 	}
@@ -13726,30 +13726,30 @@ func (m *MonitorLanipMutation) OldIPAddr(ctx context.Context) (v string, err err
 }
 
 // ClearIPAddr clears the value of the "ip_addr" field.
-func (m *MonitorLanipMutation) ClearIPAddr() {
+func (m *IkuaiMonitorLanipMutation) ClearIPAddr() {
 	m.ip_addr = nil
-	m.clearedFields[monitorlanip.FieldIPAddr] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldIPAddr] = struct{}{}
 }
 
 // IPAddrCleared returns if the "ip_addr" field was cleared in this mutation.
-func (m *MonitorLanipMutation) IPAddrCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldIPAddr]
+func (m *IkuaiMonitorLanipMutation) IPAddrCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldIPAddr]
 	return ok
 }
 
 // ResetIPAddr resets all changes to the "ip_addr" field.
-func (m *MonitorLanipMutation) ResetIPAddr() {
+func (m *IkuaiMonitorLanipMutation) ResetIPAddr() {
 	m.ip_addr = nil
-	delete(m.clearedFields, monitorlanip.FieldIPAddr)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldIPAddr)
 }
 
 // SetLinkAddr sets the "link_addr" field.
-func (m *MonitorLanipMutation) SetLinkAddr(s string) {
+func (m *IkuaiMonitorLanipMutation) SetLinkAddr(s string) {
 	m.link_addr = &s
 }
 
 // LinkAddr returns the value of the "link_addr" field in the mutation.
-func (m *MonitorLanipMutation) LinkAddr() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) LinkAddr() (r string, exists bool) {
 	v := m.link_addr
 	if v == nil {
 		return
@@ -13757,10 +13757,10 @@ func (m *MonitorLanipMutation) LinkAddr() (r string, exists bool) {
 	return *v, true
 }
 
-// OldLinkAddr returns the old "link_addr" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldLinkAddr returns the old "link_addr" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldLinkAddr(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldLinkAddr(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldLinkAddr is only allowed on UpdateOne operations")
 	}
@@ -13775,30 +13775,30 @@ func (m *MonitorLanipMutation) OldLinkAddr(ctx context.Context) (v string, err e
 }
 
 // ClearLinkAddr clears the value of the "link_addr" field.
-func (m *MonitorLanipMutation) ClearLinkAddr() {
+func (m *IkuaiMonitorLanipMutation) ClearLinkAddr() {
 	m.link_addr = nil
-	m.clearedFields[monitorlanip.FieldLinkAddr] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldLinkAddr] = struct{}{}
 }
 
 // LinkAddrCleared returns if the "link_addr" field was cleared in this mutation.
-func (m *MonitorLanipMutation) LinkAddrCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldLinkAddr]
+func (m *IkuaiMonitorLanipMutation) LinkAddrCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldLinkAddr]
 	return ok
 }
 
 // ResetLinkAddr resets all changes to the "link_addr" field.
-func (m *MonitorLanipMutation) ResetLinkAddr() {
+func (m *IkuaiMonitorLanipMutation) ResetLinkAddr() {
 	m.link_addr = nil
-	delete(m.clearedFields, monitorlanip.FieldLinkAddr)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldLinkAddr)
 }
 
 // SetIPVersion sets the "ip_version" field.
-func (m *MonitorLanipMutation) SetIPVersion(mv monitorlanip.IPVersion) {
-	m.ip_version = &mv
+func (m *IkuaiMonitorLanipMutation) SetIPVersion(iv ikuaimonitorlanip.IPVersion) {
+	m.ip_version = &iv
 }
 
 // IPVersion returns the value of the "ip_version" field in the mutation.
-func (m *MonitorLanipMutation) IPVersion() (r monitorlanip.IPVersion, exists bool) {
+func (m *IkuaiMonitorLanipMutation) IPVersion() (r ikuaimonitorlanip.IPVersion, exists bool) {
 	v := m.ip_version
 	if v == nil {
 		return
@@ -13806,10 +13806,10 @@ func (m *MonitorLanipMutation) IPVersion() (r monitorlanip.IPVersion, exists boo
 	return *v, true
 }
 
-// OldIPVersion returns the old "ip_version" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldIPVersion returns the old "ip_version" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldIPVersion(ctx context.Context) (v monitorlanip.IPVersion, err error) {
+func (m *IkuaiMonitorLanipMutation) OldIPVersion(ctx context.Context) (v ikuaimonitorlanip.IPVersion, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldIPVersion is only allowed on UpdateOne operations")
 	}
@@ -13824,17 +13824,17 @@ func (m *MonitorLanipMutation) OldIPVersion(ctx context.Context) (v monitorlanip
 }
 
 // ResetIPVersion resets all changes to the "ip_version" field.
-func (m *MonitorLanipMutation) ResetIPVersion() {
+func (m *IkuaiMonitorLanipMutation) ResetIPVersion() {
 	m.ip_version = nil
 }
 
 // SetMAC sets the "mac" field.
-func (m *MonitorLanipMutation) SetMAC(s string) {
+func (m *IkuaiMonitorLanipMutation) SetMAC(s string) {
 	m.mac = &s
 }
 
 // MAC returns the value of the "mac" field in the mutation.
-func (m *MonitorLanipMutation) MAC() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) MAC() (r string, exists bool) {
 	v := m.mac
 	if v == nil {
 		return
@@ -13842,10 +13842,10 @@ func (m *MonitorLanipMutation) MAC() (r string, exists bool) {
 	return *v, true
 }
 
-// OldMAC returns the old "mac" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldMAC returns the old "mac" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldMAC(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldMAC(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMAC is only allowed on UpdateOne operations")
 	}
@@ -13860,17 +13860,17 @@ func (m *MonitorLanipMutation) OldMAC(ctx context.Context) (v string, err error)
 }
 
 // ResetMAC resets all changes to the "mac" field.
-func (m *MonitorLanipMutation) ResetMAC() {
+func (m *IkuaiMonitorLanipMutation) ResetMAC() {
 	m.mac = nil
 }
 
 // SetInterface sets the "interface" field.
-func (m *MonitorLanipMutation) SetInterface(s string) {
+func (m *IkuaiMonitorLanipMutation) SetInterface(s string) {
 	m._interface = &s
 }
 
 // Interface returns the value of the "interface" field in the mutation.
-func (m *MonitorLanipMutation) Interface() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) Interface() (r string, exists bool) {
 	v := m._interface
 	if v == nil {
 		return
@@ -13878,10 +13878,10 @@ func (m *MonitorLanipMutation) Interface() (r string, exists bool) {
 	return *v, true
 }
 
-// OldInterface returns the old "interface" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldInterface returns the old "interface" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldInterface(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldInterface(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldInterface is only allowed on UpdateOne operations")
 	}
@@ -13896,31 +13896,31 @@ func (m *MonitorLanipMutation) OldInterface(ctx context.Context) (v string, err 
 }
 
 // ClearInterface clears the value of the "interface" field.
-func (m *MonitorLanipMutation) ClearInterface() {
+func (m *IkuaiMonitorLanipMutation) ClearInterface() {
 	m._interface = nil
-	m.clearedFields[monitorlanip.FieldInterface] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldInterface] = struct{}{}
 }
 
 // InterfaceCleared returns if the "interface" field was cleared in this mutation.
-func (m *MonitorLanipMutation) InterfaceCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldInterface]
+func (m *IkuaiMonitorLanipMutation) InterfaceCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldInterface]
 	return ok
 }
 
 // ResetInterface resets all changes to the "interface" field.
-func (m *MonitorLanipMutation) ResetInterface() {
+func (m *IkuaiMonitorLanipMutation) ResetInterface() {
 	m._interface = nil
-	delete(m.clearedFields, monitorlanip.FieldInterface)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldInterface)
 }
 
 // SetTotalUp sets the "total_up" field.
-func (m *MonitorLanipMutation) SetTotalUp(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTotalUp(i int64) {
 	m.total_up = &i
 	m.addtotal_up = nil
 }
 
 // TotalUp returns the value of the "total_up" field in the mutation.
-func (m *MonitorLanipMutation) TotalUp() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalUp() (r int64, exists bool) {
 	v := m.total_up
 	if v == nil {
 		return
@@ -13928,10 +13928,10 @@ func (m *MonitorLanipMutation) TotalUp() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUp returns the old "total_up" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUp returns the old "total_up" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalUp(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUp is only allowed on UpdateOne operations")
 	}
@@ -13946,7 +13946,7 @@ func (m *MonitorLanipMutation) OldTotalUp(ctx context.Context) (v int64, err err
 }
 
 // AddTotalUp adds i to the "total_up" field.
-func (m *MonitorLanipMutation) AddTotalUp(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTotalUp(i int64) {
 	if m.addtotal_up != nil {
 		*m.addtotal_up += i
 	} else {
@@ -13955,7 +13955,7 @@ func (m *MonitorLanipMutation) AddTotalUp(i int64) {
 }
 
 // AddedTotalUp returns the value that was added to the "total_up" field in this mutation.
-func (m *MonitorLanipMutation) AddedTotalUp() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTotalUp() (r int64, exists bool) {
 	v := m.addtotal_up
 	if v == nil {
 		return
@@ -13964,19 +13964,19 @@ func (m *MonitorLanipMutation) AddedTotalUp() (r int64, exists bool) {
 }
 
 // ResetTotalUp resets all changes to the "total_up" field.
-func (m *MonitorLanipMutation) ResetTotalUp() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalUp() {
 	m.total_up = nil
 	m.addtotal_up = nil
 }
 
 // SetTotalUpAPIValue sets the "total_up_api_value" field.
-func (m *MonitorLanipMutation) SetTotalUpAPIValue(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTotalUpAPIValue(i int64) {
 	m.total_up_api_value = &i
 	m.addtotal_up_api_value = nil
 }
 
 // TotalUpAPIValue returns the value of the "total_up_api_value" field in the mutation.
-func (m *MonitorLanipMutation) TotalUpAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalUpAPIValue() (r int64, exists bool) {
 	v := m.total_up_api_value
 	if v == nil {
 		return
@@ -13984,10 +13984,10 @@ func (m *MonitorLanipMutation) TotalUpAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpAPIValue returns the old "total_up_api_value" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalUpAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpAPIValue is only allowed on UpdateOne operations")
 	}
@@ -14002,7 +14002,7 @@ func (m *MonitorLanipMutation) OldTotalUpAPIValue(ctx context.Context) (v int64,
 }
 
 // AddTotalUpAPIValue adds i to the "total_up_api_value" field.
-func (m *MonitorLanipMutation) AddTotalUpAPIValue(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTotalUpAPIValue(i int64) {
 	if m.addtotal_up_api_value != nil {
 		*m.addtotal_up_api_value += i
 	} else {
@@ -14011,7 +14011,7 @@ func (m *MonitorLanipMutation) AddTotalUpAPIValue(i int64) {
 }
 
 // AddedTotalUpAPIValue returns the value that was added to the "total_up_api_value" field in this mutation.
-func (m *MonitorLanipMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
 	v := m.addtotal_up_api_value
 	if v == nil {
 		return
@@ -14020,19 +14020,19 @@ func (m *MonitorLanipMutation) AddedTotalUpAPIValue() (r int64, exists bool) {
 }
 
 // ResetTotalUpAPIValue resets all changes to the "total_up_api_value" field.
-func (m *MonitorLanipMutation) ResetTotalUpAPIValue() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalUpAPIValue() {
 	m.total_up_api_value = nil
 	m.addtotal_up_api_value = nil
 }
 
 // SetTotalUpLastMax sets the "total_up_last_max" field.
-func (m *MonitorLanipMutation) SetTotalUpLastMax(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTotalUpLastMax(i int64) {
 	m.total_up_last_max = &i
 	m.addtotal_up_last_max = nil
 }
 
 // TotalUpLastMax returns the value of the "total_up_last_max" field in the mutation.
-func (m *MonitorLanipMutation) TotalUpLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalUpLastMax() (r int64, exists bool) {
 	v := m.total_up_last_max
 	if v == nil {
 		return
@@ -14040,10 +14040,10 @@ func (m *MonitorLanipMutation) TotalUpLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpLastMax returns the old "total_up_last_max" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalUpLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpLastMax is only allowed on UpdateOne operations")
 	}
@@ -14058,7 +14058,7 @@ func (m *MonitorLanipMutation) OldTotalUpLastMax(ctx context.Context) (v int64, 
 }
 
 // AddTotalUpLastMax adds i to the "total_up_last_max" field.
-func (m *MonitorLanipMutation) AddTotalUpLastMax(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTotalUpLastMax(i int64) {
 	if m.addtotal_up_last_max != nil {
 		*m.addtotal_up_last_max += i
 	} else {
@@ -14067,7 +14067,7 @@ func (m *MonitorLanipMutation) AddTotalUpLastMax(i int64) {
 }
 
 // AddedTotalUpLastMax returns the value that was added to the "total_up_last_max" field in this mutation.
-func (m *MonitorLanipMutation) AddedTotalUpLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTotalUpLastMax() (r int64, exists bool) {
 	v := m.addtotal_up_last_max
 	if v == nil {
 		return
@@ -14076,18 +14076,18 @@ func (m *MonitorLanipMutation) AddedTotalUpLastMax() (r int64, exists bool) {
 }
 
 // ResetTotalUpLastMax resets all changes to the "total_up_last_max" field.
-func (m *MonitorLanipMutation) ResetTotalUpLastMax() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalUpLastMax() {
 	m.total_up_last_max = nil
 	m.addtotal_up_last_max = nil
 }
 
 // SetTotalUpLastTime sets the "total_up_last_time" field.
-func (m *MonitorLanipMutation) SetTotalUpLastTime(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetTotalUpLastTime(t time.Time) {
 	m.total_up_last_time = &t
 }
 
 // TotalUpLastTime returns the value of the "total_up_last_time" field in the mutation.
-func (m *MonitorLanipMutation) TotalUpLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalUpLastTime() (r time.Time, exists bool) {
 	v := m.total_up_last_time
 	if v == nil {
 		return
@@ -14095,10 +14095,10 @@ func (m *MonitorLanipMutation) TotalUpLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalUpLastTime returns the old "total_up_last_time" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalUpLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalUpLastTime is only allowed on UpdateOne operations")
 	}
@@ -14113,31 +14113,31 @@ func (m *MonitorLanipMutation) OldTotalUpLastTime(ctx context.Context) (v time.T
 }
 
 // ClearTotalUpLastTime clears the value of the "total_up_last_time" field.
-func (m *MonitorLanipMutation) ClearTotalUpLastTime() {
+func (m *IkuaiMonitorLanipMutation) ClearTotalUpLastTime() {
 	m.total_up_last_time = nil
-	m.clearedFields[monitorlanip.FieldTotalUpLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldTotalUpLastTime] = struct{}{}
 }
 
 // TotalUpLastTimeCleared returns if the "total_up_last_time" field was cleared in this mutation.
-func (m *MonitorLanipMutation) TotalUpLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldTotalUpLastTime]
+func (m *IkuaiMonitorLanipMutation) TotalUpLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldTotalUpLastTime]
 	return ok
 }
 
 // ResetTotalUpLastTime resets all changes to the "total_up_last_time" field.
-func (m *MonitorLanipMutation) ResetTotalUpLastTime() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalUpLastTime() {
 	m.total_up_last_time = nil
-	delete(m.clearedFields, monitorlanip.FieldTotalUpLastTime)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldTotalUpLastTime)
 }
 
 // SetTotalDown sets the "total_down" field.
-func (m *MonitorLanipMutation) SetTotalDown(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTotalDown(i int64) {
 	m.total_down = &i
 	m.addtotal_down = nil
 }
 
 // TotalDown returns the value of the "total_down" field in the mutation.
-func (m *MonitorLanipMutation) TotalDown() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalDown() (r int64, exists bool) {
 	v := m.total_down
 	if v == nil {
 		return
@@ -14145,10 +14145,10 @@ func (m *MonitorLanipMutation) TotalDown() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDown returns the old "total_down" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDown returns the old "total_down" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalDown(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDown is only allowed on UpdateOne operations")
 	}
@@ -14163,7 +14163,7 @@ func (m *MonitorLanipMutation) OldTotalDown(ctx context.Context) (v int64, err e
 }
 
 // AddTotalDown adds i to the "total_down" field.
-func (m *MonitorLanipMutation) AddTotalDown(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTotalDown(i int64) {
 	if m.addtotal_down != nil {
 		*m.addtotal_down += i
 	} else {
@@ -14172,7 +14172,7 @@ func (m *MonitorLanipMutation) AddTotalDown(i int64) {
 }
 
 // AddedTotalDown returns the value that was added to the "total_down" field in this mutation.
-func (m *MonitorLanipMutation) AddedTotalDown() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTotalDown() (r int64, exists bool) {
 	v := m.addtotal_down
 	if v == nil {
 		return
@@ -14181,19 +14181,19 @@ func (m *MonitorLanipMutation) AddedTotalDown() (r int64, exists bool) {
 }
 
 // ResetTotalDown resets all changes to the "total_down" field.
-func (m *MonitorLanipMutation) ResetTotalDown() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalDown() {
 	m.total_down = nil
 	m.addtotal_down = nil
 }
 
 // SetTotalDownAPIValue sets the "total_down_api_value" field.
-func (m *MonitorLanipMutation) SetTotalDownAPIValue(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTotalDownAPIValue(i int64) {
 	m.total_down_api_value = &i
 	m.addtotal_down_api_value = nil
 }
 
 // TotalDownAPIValue returns the value of the "total_down_api_value" field in the mutation.
-func (m *MonitorLanipMutation) TotalDownAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalDownAPIValue() (r int64, exists bool) {
 	v := m.total_down_api_value
 	if v == nil {
 		return
@@ -14201,10 +14201,10 @@ func (m *MonitorLanipMutation) TotalDownAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownAPIValue returns the old "total_down_api_value" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalDownAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownAPIValue is only allowed on UpdateOne operations")
 	}
@@ -14219,7 +14219,7 @@ func (m *MonitorLanipMutation) OldTotalDownAPIValue(ctx context.Context) (v int6
 }
 
 // AddTotalDownAPIValue adds i to the "total_down_api_value" field.
-func (m *MonitorLanipMutation) AddTotalDownAPIValue(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTotalDownAPIValue(i int64) {
 	if m.addtotal_down_api_value != nil {
 		*m.addtotal_down_api_value += i
 	} else {
@@ -14228,7 +14228,7 @@ func (m *MonitorLanipMutation) AddTotalDownAPIValue(i int64) {
 }
 
 // AddedTotalDownAPIValue returns the value that was added to the "total_down_api_value" field in this mutation.
-func (m *MonitorLanipMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
 	v := m.addtotal_down_api_value
 	if v == nil {
 		return
@@ -14237,19 +14237,19 @@ func (m *MonitorLanipMutation) AddedTotalDownAPIValue() (r int64, exists bool) {
 }
 
 // ResetTotalDownAPIValue resets all changes to the "total_down_api_value" field.
-func (m *MonitorLanipMutation) ResetTotalDownAPIValue() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalDownAPIValue() {
 	m.total_down_api_value = nil
 	m.addtotal_down_api_value = nil
 }
 
 // SetTotalDownLastMax sets the "total_down_last_max" field.
-func (m *MonitorLanipMutation) SetTotalDownLastMax(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTotalDownLastMax(i int64) {
 	m.total_down_last_max = &i
 	m.addtotal_down_last_max = nil
 }
 
 // TotalDownLastMax returns the value of the "total_down_last_max" field in the mutation.
-func (m *MonitorLanipMutation) TotalDownLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalDownLastMax() (r int64, exists bool) {
 	v := m.total_down_last_max
 	if v == nil {
 		return
@@ -14257,10 +14257,10 @@ func (m *MonitorLanipMutation) TotalDownLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownLastMax returns the old "total_down_last_max" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalDownLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownLastMax is only allowed on UpdateOne operations")
 	}
@@ -14275,7 +14275,7 @@ func (m *MonitorLanipMutation) OldTotalDownLastMax(ctx context.Context) (v int64
 }
 
 // AddTotalDownLastMax adds i to the "total_down_last_max" field.
-func (m *MonitorLanipMutation) AddTotalDownLastMax(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTotalDownLastMax(i int64) {
 	if m.addtotal_down_last_max != nil {
 		*m.addtotal_down_last_max += i
 	} else {
@@ -14284,7 +14284,7 @@ func (m *MonitorLanipMutation) AddTotalDownLastMax(i int64) {
 }
 
 // AddedTotalDownLastMax returns the value that was added to the "total_down_last_max" field in this mutation.
-func (m *MonitorLanipMutation) AddedTotalDownLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTotalDownLastMax() (r int64, exists bool) {
 	v := m.addtotal_down_last_max
 	if v == nil {
 		return
@@ -14293,18 +14293,18 @@ func (m *MonitorLanipMutation) AddedTotalDownLastMax() (r int64, exists bool) {
 }
 
 // ResetTotalDownLastMax resets all changes to the "total_down_last_max" field.
-func (m *MonitorLanipMutation) ResetTotalDownLastMax() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalDownLastMax() {
 	m.total_down_last_max = nil
 	m.addtotal_down_last_max = nil
 }
 
 // SetTotalDownLastTime sets the "total_down_last_time" field.
-func (m *MonitorLanipMutation) SetTotalDownLastTime(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetTotalDownLastTime(t time.Time) {
 	m.total_down_last_time = &t
 }
 
 // TotalDownLastTime returns the value of the "total_down_last_time" field in the mutation.
-func (m *MonitorLanipMutation) TotalDownLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TotalDownLastTime() (r time.Time, exists bool) {
 	v := m.total_down_last_time
 	if v == nil {
 		return
@@ -14312,10 +14312,10 @@ func (m *MonitorLanipMutation) TotalDownLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalDownLastTime returns the old "total_down_last_time" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTotalDownLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalDownLastTime is only allowed on UpdateOne operations")
 	}
@@ -14330,31 +14330,31 @@ func (m *MonitorLanipMutation) OldTotalDownLastTime(ctx context.Context) (v time
 }
 
 // ClearTotalDownLastTime clears the value of the "total_down_last_time" field.
-func (m *MonitorLanipMutation) ClearTotalDownLastTime() {
+func (m *IkuaiMonitorLanipMutation) ClearTotalDownLastTime() {
 	m.total_down_last_time = nil
-	m.clearedFields[monitorlanip.FieldTotalDownLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldTotalDownLastTime] = struct{}{}
 }
 
 // TotalDownLastTimeCleared returns if the "total_down_last_time" field was cleared in this mutation.
-func (m *MonitorLanipMutation) TotalDownLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldTotalDownLastTime]
+func (m *IkuaiMonitorLanipMutation) TotalDownLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldTotalDownLastTime]
 	return ok
 }
 
 // ResetTotalDownLastTime resets all changes to the "total_down_last_time" field.
-func (m *MonitorLanipMutation) ResetTotalDownLastTime() {
+func (m *IkuaiMonitorLanipMutation) ResetTotalDownLastTime() {
 	m.total_down_last_time = nil
-	delete(m.clearedFields, monitorlanip.FieldTotalDownLastTime)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldTotalDownLastTime)
 }
 
 // SetTodayTotal sets the "today_total" field.
-func (m *MonitorLanipMutation) SetTodayTotal(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTodayTotal(i int64) {
 	m.today_total = &i
 	m.addtoday_total = nil
 }
 
 // TodayTotal returns the value of the "today_total" field in the mutation.
-func (m *MonitorLanipMutation) TodayTotal() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TodayTotal() (r int64, exists bool) {
 	v := m.today_total
 	if v == nil {
 		return
@@ -14362,10 +14362,10 @@ func (m *MonitorLanipMutation) TodayTotal() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTodayTotal returns the old "today_total" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTodayTotal returns the old "today_total" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTodayTotal(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTodayTotal(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTodayTotal is only allowed on UpdateOne operations")
 	}
@@ -14380,7 +14380,7 @@ func (m *MonitorLanipMutation) OldTodayTotal(ctx context.Context) (v int64, err 
 }
 
 // AddTodayTotal adds i to the "today_total" field.
-func (m *MonitorLanipMutation) AddTodayTotal(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTodayTotal(i int64) {
 	if m.addtoday_total != nil {
 		*m.addtoday_total += i
 	} else {
@@ -14389,7 +14389,7 @@ func (m *MonitorLanipMutation) AddTodayTotal(i int64) {
 }
 
 // AddedTodayTotal returns the value that was added to the "today_total" field in this mutation.
-func (m *MonitorLanipMutation) AddedTodayTotal() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTodayTotal() (r int64, exists bool) {
 	v := m.addtoday_total
 	if v == nil {
 		return
@@ -14398,19 +14398,19 @@ func (m *MonitorLanipMutation) AddedTodayTotal() (r int64, exists bool) {
 }
 
 // ResetTodayTotal resets all changes to the "today_total" field.
-func (m *MonitorLanipMutation) ResetTodayTotal() {
+func (m *IkuaiMonitorLanipMutation) ResetTodayTotal() {
 	m.today_total = nil
 	m.addtoday_total = nil
 }
 
 // SetTodayTotalAPIValue sets the "today_total_api_value" field.
-func (m *MonitorLanipMutation) SetTodayTotalAPIValue(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTodayTotalAPIValue(i int64) {
 	m.today_total_api_value = &i
 	m.addtoday_total_api_value = nil
 }
 
 // TodayTotalAPIValue returns the value of the "today_total_api_value" field in the mutation.
-func (m *MonitorLanipMutation) TodayTotalAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TodayTotalAPIValue() (r int64, exists bool) {
 	v := m.today_total_api_value
 	if v == nil {
 		return
@@ -14418,10 +14418,10 @@ func (m *MonitorLanipMutation) TodayTotalAPIValue() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTodayTotalAPIValue returns the old "today_total_api_value" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTodayTotalAPIValue returns the old "today_total_api_value" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTodayTotalAPIValue(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTodayTotalAPIValue(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTodayTotalAPIValue is only allowed on UpdateOne operations")
 	}
@@ -14436,7 +14436,7 @@ func (m *MonitorLanipMutation) OldTodayTotalAPIValue(ctx context.Context) (v int
 }
 
 // AddTodayTotalAPIValue adds i to the "today_total_api_value" field.
-func (m *MonitorLanipMutation) AddTodayTotalAPIValue(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTodayTotalAPIValue(i int64) {
 	if m.addtoday_total_api_value != nil {
 		*m.addtoday_total_api_value += i
 	} else {
@@ -14445,7 +14445,7 @@ func (m *MonitorLanipMutation) AddTodayTotalAPIValue(i int64) {
 }
 
 // AddedTodayTotalAPIValue returns the value that was added to the "today_total_api_value" field in this mutation.
-func (m *MonitorLanipMutation) AddedTodayTotalAPIValue() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTodayTotalAPIValue() (r int64, exists bool) {
 	v := m.addtoday_total_api_value
 	if v == nil {
 		return
@@ -14454,19 +14454,19 @@ func (m *MonitorLanipMutation) AddedTodayTotalAPIValue() (r int64, exists bool) 
 }
 
 // ResetTodayTotalAPIValue resets all changes to the "today_total_api_value" field.
-func (m *MonitorLanipMutation) ResetTodayTotalAPIValue() {
+func (m *IkuaiMonitorLanipMutation) ResetTodayTotalAPIValue() {
 	m.today_total_api_value = nil
 	m.addtoday_total_api_value = nil
 }
 
 // SetTodayTotalLastMax sets the "today_total_last_max" field.
-func (m *MonitorLanipMutation) SetTodayTotalLastMax(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetTodayTotalLastMax(i int64) {
 	m.today_total_last_max = &i
 	m.addtoday_total_last_max = nil
 }
 
 // TodayTotalLastMax returns the value of the "today_total_last_max" field in the mutation.
-func (m *MonitorLanipMutation) TodayTotalLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TodayTotalLastMax() (r int64, exists bool) {
 	v := m.today_total_last_max
 	if v == nil {
 		return
@@ -14474,10 +14474,10 @@ func (m *MonitorLanipMutation) TodayTotalLastMax() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTodayTotalLastMax returns the old "today_total_last_max" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTodayTotalLastMax returns the old "today_total_last_max" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTodayTotalLastMax(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTodayTotalLastMax(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTodayTotalLastMax is only allowed on UpdateOne operations")
 	}
@@ -14492,7 +14492,7 @@ func (m *MonitorLanipMutation) OldTodayTotalLastMax(ctx context.Context) (v int6
 }
 
 // AddTodayTotalLastMax adds i to the "today_total_last_max" field.
-func (m *MonitorLanipMutation) AddTodayTotalLastMax(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddTodayTotalLastMax(i int64) {
 	if m.addtoday_total_last_max != nil {
 		*m.addtoday_total_last_max += i
 	} else {
@@ -14501,7 +14501,7 @@ func (m *MonitorLanipMutation) AddTodayTotalLastMax(i int64) {
 }
 
 // AddedTodayTotalLastMax returns the value that was added to the "today_total_last_max" field in this mutation.
-func (m *MonitorLanipMutation) AddedTodayTotalLastMax() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedTodayTotalLastMax() (r int64, exists bool) {
 	v := m.addtoday_total_last_max
 	if v == nil {
 		return
@@ -14510,18 +14510,18 @@ func (m *MonitorLanipMutation) AddedTodayTotalLastMax() (r int64, exists bool) {
 }
 
 // ResetTodayTotalLastMax resets all changes to the "today_total_last_max" field.
-func (m *MonitorLanipMutation) ResetTodayTotalLastMax() {
+func (m *IkuaiMonitorLanipMutation) ResetTodayTotalLastMax() {
 	m.today_total_last_max = nil
 	m.addtoday_total_last_max = nil
 }
 
 // SetTodayTotalLastTime sets the "today_total_last_time" field.
-func (m *MonitorLanipMutation) SetTodayTotalLastTime(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetTodayTotalLastTime(t time.Time) {
 	m.today_total_last_time = &t
 }
 
 // TodayTotalLastTime returns the value of the "today_total_last_time" field in the mutation.
-func (m *MonitorLanipMutation) TodayTotalLastTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) TodayTotalLastTime() (r time.Time, exists bool) {
 	v := m.today_total_last_time
 	if v == nil {
 		return
@@ -14529,10 +14529,10 @@ func (m *MonitorLanipMutation) TodayTotalLastTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldTodayTotalLastTime returns the old "today_total_last_time" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldTodayTotalLastTime returns the old "today_total_last_time" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldTodayTotalLastTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldTodayTotalLastTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTodayTotalLastTime is only allowed on UpdateOne operations")
 	}
@@ -14547,30 +14547,30 @@ func (m *MonitorLanipMutation) OldTodayTotalLastTime(ctx context.Context) (v tim
 }
 
 // ClearTodayTotalLastTime clears the value of the "today_total_last_time" field.
-func (m *MonitorLanipMutation) ClearTodayTotalLastTime() {
+func (m *IkuaiMonitorLanipMutation) ClearTodayTotalLastTime() {
 	m.today_total_last_time = nil
-	m.clearedFields[monitorlanip.FieldTodayTotalLastTime] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldTodayTotalLastTime] = struct{}{}
 }
 
 // TodayTotalLastTimeCleared returns if the "today_total_last_time" field was cleared in this mutation.
-func (m *MonitorLanipMutation) TodayTotalLastTimeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldTodayTotalLastTime]
+func (m *IkuaiMonitorLanipMutation) TodayTotalLastTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldTodayTotalLastTime]
 	return ok
 }
 
 // ResetTodayTotalLastTime resets all changes to the "today_total_last_time" field.
-func (m *MonitorLanipMutation) ResetTodayTotalLastTime() {
+func (m *IkuaiMonitorLanipMutation) ResetTodayTotalLastTime() {
 	m.today_total_last_time = nil
-	delete(m.clearedFields, monitorlanip.FieldTodayTotalLastTime)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldTodayTotalLastTime)
 }
 
 // SetUptime sets the "uptime" field.
-func (m *MonitorLanipMutation) SetUptime(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetUptime(t time.Time) {
 	m.uptime = &t
 }
 
 // Uptime returns the value of the "uptime" field in the mutation.
-func (m *MonitorLanipMutation) Uptime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) Uptime() (r time.Time, exists bool) {
 	v := m.uptime
 	if v == nil {
 		return
@@ -14578,10 +14578,10 @@ func (m *MonitorLanipMutation) Uptime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUptime returns the old "uptime" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldUptime returns the old "uptime" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldUptime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldUptime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUptime is only allowed on UpdateOne operations")
 	}
@@ -14596,30 +14596,30 @@ func (m *MonitorLanipMutation) OldUptime(ctx context.Context) (v time.Time, err 
 }
 
 // ClearUptime clears the value of the "uptime" field.
-func (m *MonitorLanipMutation) ClearUptime() {
+func (m *IkuaiMonitorLanipMutation) ClearUptime() {
 	m.uptime = nil
-	m.clearedFields[monitorlanip.FieldUptime] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldUptime] = struct{}{}
 }
 
 // UptimeCleared returns if the "uptime" field was cleared in this mutation.
-func (m *MonitorLanipMutation) UptimeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldUptime]
+func (m *IkuaiMonitorLanipMutation) UptimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldUptime]
 	return ok
 }
 
 // ResetUptime resets all changes to the "uptime" field.
-func (m *MonitorLanipMutation) ResetUptime() {
+func (m *IkuaiMonitorLanipMutation) ResetUptime() {
 	m.uptime = nil
-	delete(m.clearedFields, monitorlanip.FieldUptime)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldUptime)
 }
 
 // SetLogoutTime sets the "logout_time" field.
-func (m *MonitorLanipMutation) SetLogoutTime(t time.Time) {
+func (m *IkuaiMonitorLanipMutation) SetLogoutTime(t time.Time) {
 	m.logout_time = &t
 }
 
 // LogoutTime returns the value of the "logout_time" field in the mutation.
-func (m *MonitorLanipMutation) LogoutTime() (r time.Time, exists bool) {
+func (m *IkuaiMonitorLanipMutation) LogoutTime() (r time.Time, exists bool) {
 	v := m.logout_time
 	if v == nil {
 		return
@@ -14627,10 +14627,10 @@ func (m *MonitorLanipMutation) LogoutTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldLogoutTime returns the old "logout_time" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldLogoutTime returns the old "logout_time" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldLogoutTime(ctx context.Context) (v time.Time, err error) {
+func (m *IkuaiMonitorLanipMutation) OldLogoutTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldLogoutTime is only allowed on UpdateOne operations")
 	}
@@ -14645,30 +14645,30 @@ func (m *MonitorLanipMutation) OldLogoutTime(ctx context.Context) (v time.Time, 
 }
 
 // ClearLogoutTime clears the value of the "logout_time" field.
-func (m *MonitorLanipMutation) ClearLogoutTime() {
+func (m *IkuaiMonitorLanipMutation) ClearLogoutTime() {
 	m.logout_time = nil
-	m.clearedFields[monitorlanip.FieldLogoutTime] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldLogoutTime] = struct{}{}
 }
 
 // LogoutTimeCleared returns if the "logout_time" field was cleared in this mutation.
-func (m *MonitorLanipMutation) LogoutTimeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldLogoutTime]
+func (m *IkuaiMonitorLanipMutation) LogoutTimeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldLogoutTime]
 	return ok
 }
 
 // ResetLogoutTime resets all changes to the "logout_time" field.
-func (m *MonitorLanipMutation) ResetLogoutTime() {
+func (m *IkuaiMonitorLanipMutation) ResetLogoutTime() {
 	m.logout_time = nil
-	delete(m.clearedFields, monitorlanip.FieldLogoutTime)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldLogoutTime)
 }
 
 // SetClientType sets the "client_type" field.
-func (m *MonitorLanipMutation) SetClientType(s string) {
+func (m *IkuaiMonitorLanipMutation) SetClientType(s string) {
 	m.client_type = &s
 }
 
 // ClientType returns the value of the "client_type" field in the mutation.
-func (m *MonitorLanipMutation) ClientType() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) ClientType() (r string, exists bool) {
 	v := m.client_type
 	if v == nil {
 		return
@@ -14676,10 +14676,10 @@ func (m *MonitorLanipMutation) ClientType() (r string, exists bool) {
 	return *v, true
 }
 
-// OldClientType returns the old "client_type" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldClientType returns the old "client_type" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldClientType(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldClientType(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClientType is only allowed on UpdateOne operations")
 	}
@@ -14694,31 +14694,31 @@ func (m *MonitorLanipMutation) OldClientType(ctx context.Context) (v string, err
 }
 
 // ClearClientType clears the value of the "client_type" field.
-func (m *MonitorLanipMutation) ClearClientType() {
+func (m *IkuaiMonitorLanipMutation) ClearClientType() {
 	m.client_type = nil
-	m.clearedFields[monitorlanip.FieldClientType] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldClientType] = struct{}{}
 }
 
 // ClientTypeCleared returns if the "client_type" field was cleared in this mutation.
-func (m *MonitorLanipMutation) ClientTypeCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldClientType]
+func (m *IkuaiMonitorLanipMutation) ClientTypeCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldClientType]
 	return ok
 }
 
 // ResetClientType resets all changes to the "client_type" field.
-func (m *MonitorLanipMutation) ResetClientType() {
+func (m *IkuaiMonitorLanipMutation) ResetClientType() {
 	m.client_type = nil
-	delete(m.clearedFields, monitorlanip.FieldClientType)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldClientType)
 }
 
 // SetClientTypeid sets the "client_typeid" field.
-func (m *MonitorLanipMutation) SetClientTypeid(i int64) {
+func (m *IkuaiMonitorLanipMutation) SetClientTypeid(i int64) {
 	m.client_typeid = &i
 	m.addclient_typeid = nil
 }
 
 // ClientTypeid returns the value of the "client_typeid" field in the mutation.
-func (m *MonitorLanipMutation) ClientTypeid() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) ClientTypeid() (r int64, exists bool) {
 	v := m.client_typeid
 	if v == nil {
 		return
@@ -14726,10 +14726,10 @@ func (m *MonitorLanipMutation) ClientTypeid() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldClientTypeid returns the old "client_typeid" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldClientTypeid returns the old "client_typeid" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldClientTypeid(ctx context.Context) (v int64, err error) {
+func (m *IkuaiMonitorLanipMutation) OldClientTypeid(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClientTypeid is only allowed on UpdateOne operations")
 	}
@@ -14744,7 +14744,7 @@ func (m *MonitorLanipMutation) OldClientTypeid(ctx context.Context) (v int64, er
 }
 
 // AddClientTypeid adds i to the "client_typeid" field.
-func (m *MonitorLanipMutation) AddClientTypeid(i int64) {
+func (m *IkuaiMonitorLanipMutation) AddClientTypeid(i int64) {
 	if m.addclient_typeid != nil {
 		*m.addclient_typeid += i
 	} else {
@@ -14753,7 +14753,7 @@ func (m *MonitorLanipMutation) AddClientTypeid(i int64) {
 }
 
 // AddedClientTypeid returns the value that was added to the "client_typeid" field in this mutation.
-func (m *MonitorLanipMutation) AddedClientTypeid() (r int64, exists bool) {
+func (m *IkuaiMonitorLanipMutation) AddedClientTypeid() (r int64, exists bool) {
 	v := m.addclient_typeid
 	if v == nil {
 		return
@@ -14762,32 +14762,32 @@ func (m *MonitorLanipMutation) AddedClientTypeid() (r int64, exists bool) {
 }
 
 // ClearClientTypeid clears the value of the "client_typeid" field.
-func (m *MonitorLanipMutation) ClearClientTypeid() {
+func (m *IkuaiMonitorLanipMutation) ClearClientTypeid() {
 	m.client_typeid = nil
 	m.addclient_typeid = nil
-	m.clearedFields[monitorlanip.FieldClientTypeid] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldClientTypeid] = struct{}{}
 }
 
 // ClientTypeidCleared returns if the "client_typeid" field was cleared in this mutation.
-func (m *MonitorLanipMutation) ClientTypeidCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldClientTypeid]
+func (m *IkuaiMonitorLanipMutation) ClientTypeidCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldClientTypeid]
 	return ok
 }
 
 // ResetClientTypeid resets all changes to the "client_typeid" field.
-func (m *MonitorLanipMutation) ResetClientTypeid() {
+func (m *IkuaiMonitorLanipMutation) ResetClientTypeid() {
 	m.client_typeid = nil
 	m.addclient_typeid = nil
-	delete(m.clearedFields, monitorlanip.FieldClientTypeid)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldClientTypeid)
 }
 
 // SetClientVendor sets the "client_vendor" field.
-func (m *MonitorLanipMutation) SetClientVendor(s string) {
+func (m *IkuaiMonitorLanipMutation) SetClientVendor(s string) {
 	m.client_vendor = &s
 }
 
 // ClientVendor returns the value of the "client_vendor" field in the mutation.
-func (m *MonitorLanipMutation) ClientVendor() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) ClientVendor() (r string, exists bool) {
 	v := m.client_vendor
 	if v == nil {
 		return
@@ -14795,10 +14795,10 @@ func (m *MonitorLanipMutation) ClientVendor() (r string, exists bool) {
 	return *v, true
 }
 
-// OldClientVendor returns the old "client_vendor" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldClientVendor returns the old "client_vendor" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldClientVendor(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldClientVendor(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClientVendor is only allowed on UpdateOne operations")
 	}
@@ -14813,30 +14813,30 @@ func (m *MonitorLanipMutation) OldClientVendor(ctx context.Context) (v string, e
 }
 
 // ClearClientVendor clears the value of the "client_vendor" field.
-func (m *MonitorLanipMutation) ClearClientVendor() {
+func (m *IkuaiMonitorLanipMutation) ClearClientVendor() {
 	m.client_vendor = nil
-	m.clearedFields[monitorlanip.FieldClientVendor] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldClientVendor] = struct{}{}
 }
 
 // ClientVendorCleared returns if the "client_vendor" field was cleared in this mutation.
-func (m *MonitorLanipMutation) ClientVendorCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldClientVendor]
+func (m *IkuaiMonitorLanipMutation) ClientVendorCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldClientVendor]
 	return ok
 }
 
 // ResetClientVendor resets all changes to the "client_vendor" field.
-func (m *MonitorLanipMutation) ResetClientVendor() {
+func (m *IkuaiMonitorLanipMutation) ResetClientVendor() {
 	m.client_vendor = nil
-	delete(m.clearedFields, monitorlanip.FieldClientVendor)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldClientVendor)
 }
 
 // SetClientModel sets the "client_model" field.
-func (m *MonitorLanipMutation) SetClientModel(s string) {
+func (m *IkuaiMonitorLanipMutation) SetClientModel(s string) {
 	m.client_model = &s
 }
 
 // ClientModel returns the value of the "client_model" field in the mutation.
-func (m *MonitorLanipMutation) ClientModel() (r string, exists bool) {
+func (m *IkuaiMonitorLanipMutation) ClientModel() (r string, exists bool) {
 	v := m.client_model
 	if v == nil {
 		return
@@ -14844,10 +14844,10 @@ func (m *MonitorLanipMutation) ClientModel() (r string, exists bool) {
 	return *v, true
 }
 
-// OldClientModel returns the old "client_model" field's value of the MonitorLanip entity.
-// If the MonitorLanip object wasn't provided to the builder, the object is fetched from the database.
+// OldClientModel returns the old "client_model" field's value of the IkuaiMonitorLanip entity.
+// If the IkuaiMonitorLanip object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorLanipMutation) OldClientModel(ctx context.Context) (v string, err error) {
+func (m *IkuaiMonitorLanipMutation) OldClientModel(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClientModel is only allowed on UpdateOne operations")
 	}
@@ -14862,38 +14862,38 @@ func (m *MonitorLanipMutation) OldClientModel(ctx context.Context) (v string, er
 }
 
 // ClearClientModel clears the value of the "client_model" field.
-func (m *MonitorLanipMutation) ClearClientModel() {
+func (m *IkuaiMonitorLanipMutation) ClearClientModel() {
 	m.client_model = nil
-	m.clearedFields[monitorlanip.FieldClientModel] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldClientModel] = struct{}{}
 }
 
 // ClientModelCleared returns if the "client_model" field was cleared in this mutation.
-func (m *MonitorLanipMutation) ClientModelCleared() bool {
-	_, ok := m.clearedFields[monitorlanip.FieldClientModel]
+func (m *IkuaiMonitorLanipMutation) ClientModelCleared() bool {
+	_, ok := m.clearedFields[ikuaimonitorlanip.FieldClientModel]
 	return ok
 }
 
 // ResetClientModel resets all changes to the "client_model" field.
-func (m *MonitorLanipMutation) ResetClientModel() {
+func (m *IkuaiMonitorLanipMutation) ResetClientModel() {
 	m.client_model = nil
-	delete(m.clearedFields, monitorlanip.FieldClientModel)
+	delete(m.clearedFields, ikuaimonitorlanip.FieldClientModel)
 }
 
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorLanipMutation) ClearAccount() {
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiMonitorLanipMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[monitorlanip.FieldAccountID] = struct{}{}
+	m.clearedFields[ikuaimonitorlanip.FieldAccountID] = struct{}{}
 }
 
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorLanipMutation) AccountCleared() bool {
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiMonitorLanipMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorLanipMutation) AccountIDs() (ids []uint64) {
+func (m *IkuaiMonitorLanipMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -14901,20 +14901,20 @@ func (m *MonitorLanipMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *MonitorLanipMutation) ResetAccount() {
+func (m *IkuaiMonitorLanipMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the MonitorLanipMutation builder.
-func (m *MonitorLanipMutation) Where(ps ...predicate.MonitorLanip) {
+// Where appends a list predicates to the IkuaiMonitorLanipMutation builder.
+func (m *IkuaiMonitorLanipMutation) Where(ps ...predicate.IkuaiMonitorLanip) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the MonitorLanipMutation builder. Using this method,
+// WhereP appends storage-level predicates to the IkuaiMonitorLanipMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorLanipMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorLanip, len(ps))
+func (m *IkuaiMonitorLanipMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiMonitorLanip, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -14922,105 +14922,105 @@ func (m *MonitorLanipMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *MonitorLanipMutation) Op() Op {
+func (m *IkuaiMonitorLanipMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *MonitorLanipMutation) SetOp(op Op) {
+func (m *IkuaiMonitorLanipMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (MonitorLanip).
-func (m *MonitorLanipMutation) Type() string {
+// Type returns the node type of this mutation (IkuaiMonitorLanip).
+func (m *IkuaiMonitorLanipMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *MonitorLanipMutation) Fields() []string {
+func (m *IkuaiMonitorLanipMutation) Fields() []string {
 	fields := make([]string, 0, 27)
 	if m.created_at != nil {
-		fields = append(fields, monitorlanip.FieldCreatedAt)
+		fields = append(fields, ikuaimonitorlanip.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, monitorlanip.FieldUpdatedAt)
+		fields = append(fields, ikuaimonitorlanip.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, monitorlanip.FieldAccountID)
+		fields = append(fields, ikuaimonitorlanip.FieldAccountID)
 	}
 	if m.termname != nil {
-		fields = append(fields, monitorlanip.FieldTermname)
+		fields = append(fields, ikuaimonitorlanip.FieldTermname)
 	}
 	if m.ip_addr != nil {
-		fields = append(fields, monitorlanip.FieldIPAddr)
+		fields = append(fields, ikuaimonitorlanip.FieldIPAddr)
 	}
 	if m.link_addr != nil {
-		fields = append(fields, monitorlanip.FieldLinkAddr)
+		fields = append(fields, ikuaimonitorlanip.FieldLinkAddr)
 	}
 	if m.ip_version != nil {
-		fields = append(fields, monitorlanip.FieldIPVersion)
+		fields = append(fields, ikuaimonitorlanip.FieldIPVersion)
 	}
 	if m.mac != nil {
-		fields = append(fields, monitorlanip.FieldMAC)
+		fields = append(fields, ikuaimonitorlanip.FieldMAC)
 	}
 	if m._interface != nil {
-		fields = append(fields, monitorlanip.FieldInterface)
+		fields = append(fields, ikuaimonitorlanip.FieldInterface)
 	}
 	if m.total_up != nil {
-		fields = append(fields, monitorlanip.FieldTotalUp)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUp)
 	}
 	if m.total_up_api_value != nil {
-		fields = append(fields, monitorlanip.FieldTotalUpAPIValue)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUpAPIValue)
 	}
 	if m.total_up_last_max != nil {
-		fields = append(fields, monitorlanip.FieldTotalUpLastMax)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUpLastMax)
 	}
 	if m.total_up_last_time != nil {
-		fields = append(fields, monitorlanip.FieldTotalUpLastTime)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUpLastTime)
 	}
 	if m.total_down != nil {
-		fields = append(fields, monitorlanip.FieldTotalDown)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDown)
 	}
 	if m.total_down_api_value != nil {
-		fields = append(fields, monitorlanip.FieldTotalDownAPIValue)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDownAPIValue)
 	}
 	if m.total_down_last_max != nil {
-		fields = append(fields, monitorlanip.FieldTotalDownLastMax)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDownLastMax)
 	}
 	if m.total_down_last_time != nil {
-		fields = append(fields, monitorlanip.FieldTotalDownLastTime)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDownLastTime)
 	}
 	if m.today_total != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotal)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotal)
 	}
 	if m.today_total_api_value != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotalAPIValue)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotalAPIValue)
 	}
 	if m.today_total_last_max != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotalLastMax)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotalLastMax)
 	}
 	if m.today_total_last_time != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotalLastTime)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotalLastTime)
 	}
 	if m.uptime != nil {
-		fields = append(fields, monitorlanip.FieldUptime)
+		fields = append(fields, ikuaimonitorlanip.FieldUptime)
 	}
 	if m.logout_time != nil {
-		fields = append(fields, monitorlanip.FieldLogoutTime)
+		fields = append(fields, ikuaimonitorlanip.FieldLogoutTime)
 	}
 	if m.client_type != nil {
-		fields = append(fields, monitorlanip.FieldClientType)
+		fields = append(fields, ikuaimonitorlanip.FieldClientType)
 	}
 	if m.client_typeid != nil {
-		fields = append(fields, monitorlanip.FieldClientTypeid)
+		fields = append(fields, ikuaimonitorlanip.FieldClientTypeid)
 	}
 	if m.client_vendor != nil {
-		fields = append(fields, monitorlanip.FieldClientVendor)
+		fields = append(fields, ikuaimonitorlanip.FieldClientVendor)
 	}
 	if m.client_model != nil {
-		fields = append(fields, monitorlanip.FieldClientModel)
+		fields = append(fields, ikuaimonitorlanip.FieldClientModel)
 	}
 	return fields
 }
@@ -15028,61 +15028,61 @@ func (m *MonitorLanipMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *MonitorLanipMutation) Field(name string) (ent.Value, bool) {
+func (m *IkuaiMonitorLanipMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorlanip.FieldCreatedAt:
+	case ikuaimonitorlanip.FieldCreatedAt:
 		return m.CreatedAt()
-	case monitorlanip.FieldUpdatedAt:
+	case ikuaimonitorlanip.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case monitorlanip.FieldAccountID:
+	case ikuaimonitorlanip.FieldAccountID:
 		return m.AccountID()
-	case monitorlanip.FieldTermname:
+	case ikuaimonitorlanip.FieldTermname:
 		return m.Termname()
-	case monitorlanip.FieldIPAddr:
+	case ikuaimonitorlanip.FieldIPAddr:
 		return m.IPAddr()
-	case monitorlanip.FieldLinkAddr:
+	case ikuaimonitorlanip.FieldLinkAddr:
 		return m.LinkAddr()
-	case monitorlanip.FieldIPVersion:
+	case ikuaimonitorlanip.FieldIPVersion:
 		return m.IPVersion()
-	case monitorlanip.FieldMAC:
+	case ikuaimonitorlanip.FieldMAC:
 		return m.MAC()
-	case monitorlanip.FieldInterface:
+	case ikuaimonitorlanip.FieldInterface:
 		return m.Interface()
-	case monitorlanip.FieldTotalUp:
+	case ikuaimonitorlanip.FieldTotalUp:
 		return m.TotalUp()
-	case monitorlanip.FieldTotalUpAPIValue:
+	case ikuaimonitorlanip.FieldTotalUpAPIValue:
 		return m.TotalUpAPIValue()
-	case monitorlanip.FieldTotalUpLastMax:
+	case ikuaimonitorlanip.FieldTotalUpLastMax:
 		return m.TotalUpLastMax()
-	case monitorlanip.FieldTotalUpLastTime:
+	case ikuaimonitorlanip.FieldTotalUpLastTime:
 		return m.TotalUpLastTime()
-	case monitorlanip.FieldTotalDown:
+	case ikuaimonitorlanip.FieldTotalDown:
 		return m.TotalDown()
-	case monitorlanip.FieldTotalDownAPIValue:
+	case ikuaimonitorlanip.FieldTotalDownAPIValue:
 		return m.TotalDownAPIValue()
-	case monitorlanip.FieldTotalDownLastMax:
+	case ikuaimonitorlanip.FieldTotalDownLastMax:
 		return m.TotalDownLastMax()
-	case monitorlanip.FieldTotalDownLastTime:
+	case ikuaimonitorlanip.FieldTotalDownLastTime:
 		return m.TotalDownLastTime()
-	case monitorlanip.FieldTodayTotal:
+	case ikuaimonitorlanip.FieldTodayTotal:
 		return m.TodayTotal()
-	case monitorlanip.FieldTodayTotalAPIValue:
+	case ikuaimonitorlanip.FieldTodayTotalAPIValue:
 		return m.TodayTotalAPIValue()
-	case monitorlanip.FieldTodayTotalLastMax:
+	case ikuaimonitorlanip.FieldTodayTotalLastMax:
 		return m.TodayTotalLastMax()
-	case monitorlanip.FieldTodayTotalLastTime:
+	case ikuaimonitorlanip.FieldTodayTotalLastTime:
 		return m.TodayTotalLastTime()
-	case monitorlanip.FieldUptime:
+	case ikuaimonitorlanip.FieldUptime:
 		return m.Uptime()
-	case monitorlanip.FieldLogoutTime:
+	case ikuaimonitorlanip.FieldLogoutTime:
 		return m.LogoutTime()
-	case monitorlanip.FieldClientType:
+	case ikuaimonitorlanip.FieldClientType:
 		return m.ClientType()
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		return m.ClientTypeid()
-	case monitorlanip.FieldClientVendor:
+	case ikuaimonitorlanip.FieldClientVendor:
 		return m.ClientVendor()
-	case monitorlanip.FieldClientModel:
+	case ikuaimonitorlanip.FieldClientModel:
 		return m.ClientModel()
 	}
 	return nil, false
@@ -15091,254 +15091,254 @@ func (m *MonitorLanipMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *MonitorLanipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *IkuaiMonitorLanipMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorlanip.FieldCreatedAt:
+	case ikuaimonitorlanip.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case monitorlanip.FieldUpdatedAt:
+	case ikuaimonitorlanip.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case monitorlanip.FieldAccountID:
+	case ikuaimonitorlanip.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorlanip.FieldTermname:
+	case ikuaimonitorlanip.FieldTermname:
 		return m.OldTermname(ctx)
-	case monitorlanip.FieldIPAddr:
+	case ikuaimonitorlanip.FieldIPAddr:
 		return m.OldIPAddr(ctx)
-	case monitorlanip.FieldLinkAddr:
+	case ikuaimonitorlanip.FieldLinkAddr:
 		return m.OldLinkAddr(ctx)
-	case monitorlanip.FieldIPVersion:
+	case ikuaimonitorlanip.FieldIPVersion:
 		return m.OldIPVersion(ctx)
-	case monitorlanip.FieldMAC:
+	case ikuaimonitorlanip.FieldMAC:
 		return m.OldMAC(ctx)
-	case monitorlanip.FieldInterface:
+	case ikuaimonitorlanip.FieldInterface:
 		return m.OldInterface(ctx)
-	case monitorlanip.FieldTotalUp:
+	case ikuaimonitorlanip.FieldTotalUp:
 		return m.OldTotalUp(ctx)
-	case monitorlanip.FieldTotalUpAPIValue:
+	case ikuaimonitorlanip.FieldTotalUpAPIValue:
 		return m.OldTotalUpAPIValue(ctx)
-	case monitorlanip.FieldTotalUpLastMax:
+	case ikuaimonitorlanip.FieldTotalUpLastMax:
 		return m.OldTotalUpLastMax(ctx)
-	case monitorlanip.FieldTotalUpLastTime:
+	case ikuaimonitorlanip.FieldTotalUpLastTime:
 		return m.OldTotalUpLastTime(ctx)
-	case monitorlanip.FieldTotalDown:
+	case ikuaimonitorlanip.FieldTotalDown:
 		return m.OldTotalDown(ctx)
-	case monitorlanip.FieldTotalDownAPIValue:
+	case ikuaimonitorlanip.FieldTotalDownAPIValue:
 		return m.OldTotalDownAPIValue(ctx)
-	case monitorlanip.FieldTotalDownLastMax:
+	case ikuaimonitorlanip.FieldTotalDownLastMax:
 		return m.OldTotalDownLastMax(ctx)
-	case monitorlanip.FieldTotalDownLastTime:
+	case ikuaimonitorlanip.FieldTotalDownLastTime:
 		return m.OldTotalDownLastTime(ctx)
-	case monitorlanip.FieldTodayTotal:
+	case ikuaimonitorlanip.FieldTodayTotal:
 		return m.OldTodayTotal(ctx)
-	case monitorlanip.FieldTodayTotalAPIValue:
+	case ikuaimonitorlanip.FieldTodayTotalAPIValue:
 		return m.OldTodayTotalAPIValue(ctx)
-	case monitorlanip.FieldTodayTotalLastMax:
+	case ikuaimonitorlanip.FieldTodayTotalLastMax:
 		return m.OldTodayTotalLastMax(ctx)
-	case monitorlanip.FieldTodayTotalLastTime:
+	case ikuaimonitorlanip.FieldTodayTotalLastTime:
 		return m.OldTodayTotalLastTime(ctx)
-	case monitorlanip.FieldUptime:
+	case ikuaimonitorlanip.FieldUptime:
 		return m.OldUptime(ctx)
-	case monitorlanip.FieldLogoutTime:
+	case ikuaimonitorlanip.FieldLogoutTime:
 		return m.OldLogoutTime(ctx)
-	case monitorlanip.FieldClientType:
+	case ikuaimonitorlanip.FieldClientType:
 		return m.OldClientType(ctx)
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		return m.OldClientTypeid(ctx)
-	case monitorlanip.FieldClientVendor:
+	case ikuaimonitorlanip.FieldClientVendor:
 		return m.OldClientVendor(ctx)
-	case monitorlanip.FieldClientModel:
+	case ikuaimonitorlanip.FieldClientModel:
 		return m.OldClientModel(ctx)
 	}
-	return nil, fmt.Errorf("unknown MonitorLanip field %s", name)
+	return nil, fmt.Errorf("unknown IkuaiMonitorLanip field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
+func (m *IkuaiMonitorLanipMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorlanip.FieldCreatedAt:
+	case ikuaimonitorlanip.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case monitorlanip.FieldUpdatedAt:
+	case ikuaimonitorlanip.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case monitorlanip.FieldAccountID:
+	case ikuaimonitorlanip.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case monitorlanip.FieldTermname:
+	case ikuaimonitorlanip.FieldTermname:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTermname(v)
 		return nil
-	case monitorlanip.FieldIPAddr:
+	case ikuaimonitorlanip.FieldIPAddr:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIPAddr(v)
 		return nil
-	case monitorlanip.FieldLinkAddr:
+	case ikuaimonitorlanip.FieldLinkAddr:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLinkAddr(v)
 		return nil
-	case monitorlanip.FieldIPVersion:
-		v, ok := value.(monitorlanip.IPVersion)
+	case ikuaimonitorlanip.FieldIPVersion:
+		v, ok := value.(ikuaimonitorlanip.IPVersion)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetIPVersion(v)
 		return nil
-	case monitorlanip.FieldMAC:
+	case ikuaimonitorlanip.FieldMAC:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMAC(v)
 		return nil
-	case monitorlanip.FieldInterface:
+	case ikuaimonitorlanip.FieldInterface:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetInterface(v)
 		return nil
-	case monitorlanip.FieldTotalUp:
+	case ikuaimonitorlanip.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUp(v)
 		return nil
-	case monitorlanip.FieldTotalUpAPIValue:
+	case ikuaimonitorlanip.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpAPIValue(v)
 		return nil
-	case monitorlanip.FieldTotalUpLastMax:
+	case ikuaimonitorlanip.FieldTotalUpLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpLastMax(v)
 		return nil
-	case monitorlanip.FieldTotalUpLastTime:
+	case ikuaimonitorlanip.FieldTotalUpLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalUpLastTime(v)
 		return nil
-	case monitorlanip.FieldTotalDown:
+	case ikuaimonitorlanip.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDown(v)
 		return nil
-	case monitorlanip.FieldTotalDownAPIValue:
+	case ikuaimonitorlanip.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownAPIValue(v)
 		return nil
-	case monitorlanip.FieldTotalDownLastMax:
+	case ikuaimonitorlanip.FieldTotalDownLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownLastMax(v)
 		return nil
-	case monitorlanip.FieldTotalDownLastTime:
+	case ikuaimonitorlanip.FieldTotalDownLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalDownLastTime(v)
 		return nil
-	case monitorlanip.FieldTodayTotal:
+	case ikuaimonitorlanip.FieldTodayTotal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTodayTotal(v)
 		return nil
-	case monitorlanip.FieldTodayTotalAPIValue:
+	case ikuaimonitorlanip.FieldTodayTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTodayTotalAPIValue(v)
 		return nil
-	case monitorlanip.FieldTodayTotalLastMax:
+	case ikuaimonitorlanip.FieldTodayTotalLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTodayTotalLastMax(v)
 		return nil
-	case monitorlanip.FieldTodayTotalLastTime:
+	case ikuaimonitorlanip.FieldTodayTotalLastTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTodayTotalLastTime(v)
 		return nil
-	case monitorlanip.FieldUptime:
+	case ikuaimonitorlanip.FieldUptime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUptime(v)
 		return nil
-	case monitorlanip.FieldLogoutTime:
+	case ikuaimonitorlanip.FieldLogoutTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetLogoutTime(v)
 		return nil
-	case monitorlanip.FieldClientType:
+	case ikuaimonitorlanip.FieldClientType:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetClientType(v)
 		return nil
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetClientTypeid(v)
 		return nil
-	case monitorlanip.FieldClientVendor:
+	case ikuaimonitorlanip.FieldClientVendor:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetClientVendor(v)
 		return nil
-	case monitorlanip.FieldClientModel:
+	case ikuaimonitorlanip.FieldClientModel:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -15346,42 +15346,42 @@ func (m *MonitorLanipMutation) SetField(name string, value ent.Value) error {
 		m.SetClientModel(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorLanip field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorLanip field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *MonitorLanipMutation) AddedFields() []string {
+func (m *IkuaiMonitorLanipMutation) AddedFields() []string {
 	var fields []string
 	if m.addtotal_up != nil {
-		fields = append(fields, monitorlanip.FieldTotalUp)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUp)
 	}
 	if m.addtotal_up_api_value != nil {
-		fields = append(fields, monitorlanip.FieldTotalUpAPIValue)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUpAPIValue)
 	}
 	if m.addtotal_up_last_max != nil {
-		fields = append(fields, monitorlanip.FieldTotalUpLastMax)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUpLastMax)
 	}
 	if m.addtotal_down != nil {
-		fields = append(fields, monitorlanip.FieldTotalDown)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDown)
 	}
 	if m.addtotal_down_api_value != nil {
-		fields = append(fields, monitorlanip.FieldTotalDownAPIValue)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDownAPIValue)
 	}
 	if m.addtotal_down_last_max != nil {
-		fields = append(fields, monitorlanip.FieldTotalDownLastMax)
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDownLastMax)
 	}
 	if m.addtoday_total != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotal)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotal)
 	}
 	if m.addtoday_total_api_value != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotalAPIValue)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotalAPIValue)
 	}
 	if m.addtoday_total_last_max != nil {
-		fields = append(fields, monitorlanip.FieldTodayTotalLastMax)
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotalLastMax)
 	}
 	if m.addclient_typeid != nil {
-		fields = append(fields, monitorlanip.FieldClientTypeid)
+		fields = append(fields, ikuaimonitorlanip.FieldClientTypeid)
 	}
 	return fields
 }
@@ -15389,27 +15389,27 @@ func (m *MonitorLanipMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *MonitorLanipMutation) AddedField(name string) (ent.Value, bool) {
+func (m *IkuaiMonitorLanipMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitorlanip.FieldTotalUp:
+	case ikuaimonitorlanip.FieldTotalUp:
 		return m.AddedTotalUp()
-	case monitorlanip.FieldTotalUpAPIValue:
+	case ikuaimonitorlanip.FieldTotalUpAPIValue:
 		return m.AddedTotalUpAPIValue()
-	case monitorlanip.FieldTotalUpLastMax:
+	case ikuaimonitorlanip.FieldTotalUpLastMax:
 		return m.AddedTotalUpLastMax()
-	case monitorlanip.FieldTotalDown:
+	case ikuaimonitorlanip.FieldTotalDown:
 		return m.AddedTotalDown()
-	case monitorlanip.FieldTotalDownAPIValue:
+	case ikuaimonitorlanip.FieldTotalDownAPIValue:
 		return m.AddedTotalDownAPIValue()
-	case monitorlanip.FieldTotalDownLastMax:
+	case ikuaimonitorlanip.FieldTotalDownLastMax:
 		return m.AddedTotalDownLastMax()
-	case monitorlanip.FieldTodayTotal:
+	case ikuaimonitorlanip.FieldTodayTotal:
 		return m.AddedTodayTotal()
-	case monitorlanip.FieldTodayTotalAPIValue:
+	case ikuaimonitorlanip.FieldTodayTotalAPIValue:
 		return m.AddedTodayTotalAPIValue()
-	case monitorlanip.FieldTodayTotalLastMax:
+	case ikuaimonitorlanip.FieldTodayTotalLastMax:
 		return m.AddedTodayTotalLastMax()
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		return m.AddedClientTypeid()
 	}
 	return nil, false
@@ -15418,72 +15418,72 @@ func (m *MonitorLanipMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorLanipMutation) AddField(name string, value ent.Value) error {
+func (m *IkuaiMonitorLanipMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitorlanip.FieldTotalUp:
+	case ikuaimonitorlanip.FieldTotalUp:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUp(v)
 		return nil
-	case monitorlanip.FieldTotalUpAPIValue:
+	case ikuaimonitorlanip.FieldTotalUpAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpAPIValue(v)
 		return nil
-	case monitorlanip.FieldTotalUpLastMax:
+	case ikuaimonitorlanip.FieldTotalUpLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalUpLastMax(v)
 		return nil
-	case monitorlanip.FieldTotalDown:
+	case ikuaimonitorlanip.FieldTotalDown:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDown(v)
 		return nil
-	case monitorlanip.FieldTotalDownAPIValue:
+	case ikuaimonitorlanip.FieldTotalDownAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownAPIValue(v)
 		return nil
-	case monitorlanip.FieldTotalDownLastMax:
+	case ikuaimonitorlanip.FieldTotalDownLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalDownLastMax(v)
 		return nil
-	case monitorlanip.FieldTodayTotal:
+	case ikuaimonitorlanip.FieldTodayTotal:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTodayTotal(v)
 		return nil
-	case monitorlanip.FieldTodayTotalAPIValue:
+	case ikuaimonitorlanip.FieldTodayTotalAPIValue:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTodayTotalAPIValue(v)
 		return nil
-	case monitorlanip.FieldTodayTotalLastMax:
+	case ikuaimonitorlanip.FieldTodayTotalLastMax:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTodayTotalLastMax(v)
 		return nil
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
@@ -15491,212 +15491,212 @@ func (m *MonitorLanipMutation) AddField(name string, value ent.Value) error {
 		m.AddClientTypeid(v)
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorLanip numeric field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorLanip numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *MonitorLanipMutation) ClearedFields() []string {
+func (m *IkuaiMonitorLanipMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(monitorlanip.FieldTermname) {
-		fields = append(fields, monitorlanip.FieldTermname)
+	if m.FieldCleared(ikuaimonitorlanip.FieldTermname) {
+		fields = append(fields, ikuaimonitorlanip.FieldTermname)
 	}
-	if m.FieldCleared(monitorlanip.FieldIPAddr) {
-		fields = append(fields, monitorlanip.FieldIPAddr)
+	if m.FieldCleared(ikuaimonitorlanip.FieldIPAddr) {
+		fields = append(fields, ikuaimonitorlanip.FieldIPAddr)
 	}
-	if m.FieldCleared(monitorlanip.FieldLinkAddr) {
-		fields = append(fields, monitorlanip.FieldLinkAddr)
+	if m.FieldCleared(ikuaimonitorlanip.FieldLinkAddr) {
+		fields = append(fields, ikuaimonitorlanip.FieldLinkAddr)
 	}
-	if m.FieldCleared(monitorlanip.FieldInterface) {
-		fields = append(fields, monitorlanip.FieldInterface)
+	if m.FieldCleared(ikuaimonitorlanip.FieldInterface) {
+		fields = append(fields, ikuaimonitorlanip.FieldInterface)
 	}
-	if m.FieldCleared(monitorlanip.FieldTotalUpLastTime) {
-		fields = append(fields, monitorlanip.FieldTotalUpLastTime)
+	if m.FieldCleared(ikuaimonitorlanip.FieldTotalUpLastTime) {
+		fields = append(fields, ikuaimonitorlanip.FieldTotalUpLastTime)
 	}
-	if m.FieldCleared(monitorlanip.FieldTotalDownLastTime) {
-		fields = append(fields, monitorlanip.FieldTotalDownLastTime)
+	if m.FieldCleared(ikuaimonitorlanip.FieldTotalDownLastTime) {
+		fields = append(fields, ikuaimonitorlanip.FieldTotalDownLastTime)
 	}
-	if m.FieldCleared(monitorlanip.FieldTodayTotalLastTime) {
-		fields = append(fields, monitorlanip.FieldTodayTotalLastTime)
+	if m.FieldCleared(ikuaimonitorlanip.FieldTodayTotalLastTime) {
+		fields = append(fields, ikuaimonitorlanip.FieldTodayTotalLastTime)
 	}
-	if m.FieldCleared(monitorlanip.FieldUptime) {
-		fields = append(fields, monitorlanip.FieldUptime)
+	if m.FieldCleared(ikuaimonitorlanip.FieldUptime) {
+		fields = append(fields, ikuaimonitorlanip.FieldUptime)
 	}
-	if m.FieldCleared(monitorlanip.FieldLogoutTime) {
-		fields = append(fields, monitorlanip.FieldLogoutTime)
+	if m.FieldCleared(ikuaimonitorlanip.FieldLogoutTime) {
+		fields = append(fields, ikuaimonitorlanip.FieldLogoutTime)
 	}
-	if m.FieldCleared(monitorlanip.FieldClientType) {
-		fields = append(fields, monitorlanip.FieldClientType)
+	if m.FieldCleared(ikuaimonitorlanip.FieldClientType) {
+		fields = append(fields, ikuaimonitorlanip.FieldClientType)
 	}
-	if m.FieldCleared(monitorlanip.FieldClientTypeid) {
-		fields = append(fields, monitorlanip.FieldClientTypeid)
+	if m.FieldCleared(ikuaimonitorlanip.FieldClientTypeid) {
+		fields = append(fields, ikuaimonitorlanip.FieldClientTypeid)
 	}
-	if m.FieldCleared(monitorlanip.FieldClientVendor) {
-		fields = append(fields, monitorlanip.FieldClientVendor)
+	if m.FieldCleared(ikuaimonitorlanip.FieldClientVendor) {
+		fields = append(fields, ikuaimonitorlanip.FieldClientVendor)
 	}
-	if m.FieldCleared(monitorlanip.FieldClientModel) {
-		fields = append(fields, monitorlanip.FieldClientModel)
+	if m.FieldCleared(ikuaimonitorlanip.FieldClientModel) {
+		fields = append(fields, ikuaimonitorlanip.FieldClientModel)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *MonitorLanipMutation) FieldCleared(name string) bool {
+func (m *IkuaiMonitorLanipMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *MonitorLanipMutation) ClearField(name string) error {
+func (m *IkuaiMonitorLanipMutation) ClearField(name string) error {
 	switch name {
-	case monitorlanip.FieldTermname:
+	case ikuaimonitorlanip.FieldTermname:
 		m.ClearTermname()
 		return nil
-	case monitorlanip.FieldIPAddr:
+	case ikuaimonitorlanip.FieldIPAddr:
 		m.ClearIPAddr()
 		return nil
-	case monitorlanip.FieldLinkAddr:
+	case ikuaimonitorlanip.FieldLinkAddr:
 		m.ClearLinkAddr()
 		return nil
-	case monitorlanip.FieldInterface:
+	case ikuaimonitorlanip.FieldInterface:
 		m.ClearInterface()
 		return nil
-	case monitorlanip.FieldTotalUpLastTime:
+	case ikuaimonitorlanip.FieldTotalUpLastTime:
 		m.ClearTotalUpLastTime()
 		return nil
-	case monitorlanip.FieldTotalDownLastTime:
+	case ikuaimonitorlanip.FieldTotalDownLastTime:
 		m.ClearTotalDownLastTime()
 		return nil
-	case monitorlanip.FieldTodayTotalLastTime:
+	case ikuaimonitorlanip.FieldTodayTotalLastTime:
 		m.ClearTodayTotalLastTime()
 		return nil
-	case monitorlanip.FieldUptime:
+	case ikuaimonitorlanip.FieldUptime:
 		m.ClearUptime()
 		return nil
-	case monitorlanip.FieldLogoutTime:
+	case ikuaimonitorlanip.FieldLogoutTime:
 		m.ClearLogoutTime()
 		return nil
-	case monitorlanip.FieldClientType:
+	case ikuaimonitorlanip.FieldClientType:
 		m.ClearClientType()
 		return nil
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		m.ClearClientTypeid()
 		return nil
-	case monitorlanip.FieldClientVendor:
+	case ikuaimonitorlanip.FieldClientVendor:
 		m.ClearClientVendor()
 		return nil
-	case monitorlanip.FieldClientModel:
+	case ikuaimonitorlanip.FieldClientModel:
 		m.ClearClientModel()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorLanip nullable field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorLanip nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *MonitorLanipMutation) ResetField(name string) error {
+func (m *IkuaiMonitorLanipMutation) ResetField(name string) error {
 	switch name {
-	case monitorlanip.FieldCreatedAt:
+	case ikuaimonitorlanip.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case monitorlanip.FieldUpdatedAt:
+	case ikuaimonitorlanip.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case monitorlanip.FieldAccountID:
+	case ikuaimonitorlanip.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case monitorlanip.FieldTermname:
+	case ikuaimonitorlanip.FieldTermname:
 		m.ResetTermname()
 		return nil
-	case monitorlanip.FieldIPAddr:
+	case ikuaimonitorlanip.FieldIPAddr:
 		m.ResetIPAddr()
 		return nil
-	case monitorlanip.FieldLinkAddr:
+	case ikuaimonitorlanip.FieldLinkAddr:
 		m.ResetLinkAddr()
 		return nil
-	case monitorlanip.FieldIPVersion:
+	case ikuaimonitorlanip.FieldIPVersion:
 		m.ResetIPVersion()
 		return nil
-	case monitorlanip.FieldMAC:
+	case ikuaimonitorlanip.FieldMAC:
 		m.ResetMAC()
 		return nil
-	case monitorlanip.FieldInterface:
+	case ikuaimonitorlanip.FieldInterface:
 		m.ResetInterface()
 		return nil
-	case monitorlanip.FieldTotalUp:
+	case ikuaimonitorlanip.FieldTotalUp:
 		m.ResetTotalUp()
 		return nil
-	case monitorlanip.FieldTotalUpAPIValue:
+	case ikuaimonitorlanip.FieldTotalUpAPIValue:
 		m.ResetTotalUpAPIValue()
 		return nil
-	case monitorlanip.FieldTotalUpLastMax:
+	case ikuaimonitorlanip.FieldTotalUpLastMax:
 		m.ResetTotalUpLastMax()
 		return nil
-	case monitorlanip.FieldTotalUpLastTime:
+	case ikuaimonitorlanip.FieldTotalUpLastTime:
 		m.ResetTotalUpLastTime()
 		return nil
-	case monitorlanip.FieldTotalDown:
+	case ikuaimonitorlanip.FieldTotalDown:
 		m.ResetTotalDown()
 		return nil
-	case monitorlanip.FieldTotalDownAPIValue:
+	case ikuaimonitorlanip.FieldTotalDownAPIValue:
 		m.ResetTotalDownAPIValue()
 		return nil
-	case monitorlanip.FieldTotalDownLastMax:
+	case ikuaimonitorlanip.FieldTotalDownLastMax:
 		m.ResetTotalDownLastMax()
 		return nil
-	case monitorlanip.FieldTotalDownLastTime:
+	case ikuaimonitorlanip.FieldTotalDownLastTime:
 		m.ResetTotalDownLastTime()
 		return nil
-	case monitorlanip.FieldTodayTotal:
+	case ikuaimonitorlanip.FieldTodayTotal:
 		m.ResetTodayTotal()
 		return nil
-	case monitorlanip.FieldTodayTotalAPIValue:
+	case ikuaimonitorlanip.FieldTodayTotalAPIValue:
 		m.ResetTodayTotalAPIValue()
 		return nil
-	case monitorlanip.FieldTodayTotalLastMax:
+	case ikuaimonitorlanip.FieldTodayTotalLastMax:
 		m.ResetTodayTotalLastMax()
 		return nil
-	case monitorlanip.FieldTodayTotalLastTime:
+	case ikuaimonitorlanip.FieldTodayTotalLastTime:
 		m.ResetTodayTotalLastTime()
 		return nil
-	case monitorlanip.FieldUptime:
+	case ikuaimonitorlanip.FieldUptime:
 		m.ResetUptime()
 		return nil
-	case monitorlanip.FieldLogoutTime:
+	case ikuaimonitorlanip.FieldLogoutTime:
 		m.ResetLogoutTime()
 		return nil
-	case monitorlanip.FieldClientType:
+	case ikuaimonitorlanip.FieldClientType:
 		m.ResetClientType()
 		return nil
-	case monitorlanip.FieldClientTypeid:
+	case ikuaimonitorlanip.FieldClientTypeid:
 		m.ResetClientTypeid()
 		return nil
-	case monitorlanip.FieldClientVendor:
+	case ikuaimonitorlanip.FieldClientVendor:
 		m.ResetClientVendor()
 		return nil
-	case monitorlanip.FieldClientModel:
+	case ikuaimonitorlanip.FieldClientModel:
 		m.ResetClientModel()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorLanip field %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorLanip field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorLanipMutation) AddedEdges() []string {
+func (m *IkuaiMonitorLanipMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, monitorlanip.EdgeAccount)
+		edges = append(edges, ikuaimonitorlanip.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *MonitorLanipMutation) AddedIDs(name string) []ent.Value {
+func (m *IkuaiMonitorLanipMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case monitorlanip.EdgeAccount:
+	case ikuaimonitorlanip.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -15705,31 +15705,31 @@ func (m *MonitorLanipMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorLanipMutation) RemovedEdges() []string {
+func (m *IkuaiMonitorLanipMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *MonitorLanipMutation) RemovedIDs(name string) []ent.Value {
+func (m *IkuaiMonitorLanipMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorLanipMutation) ClearedEdges() []string {
+func (m *IkuaiMonitorLanipMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, monitorlanip.EdgeAccount)
+		edges = append(edges, ikuaimonitorlanip.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *MonitorLanipMutation) EdgeCleared(name string) bool {
+func (m *IkuaiMonitorLanipMutation) EdgeCleared(name string) bool {
 	switch name {
-	case monitorlanip.EdgeAccount:
+	case ikuaimonitorlanip.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -15737,24 +15737,1445 @@ func (m *MonitorLanipMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *MonitorLanipMutation) ClearEdge(name string) error {
+func (m *IkuaiMonitorLanipMutation) ClearEdge(name string) error {
 	switch name {
-	case monitorlanip.EdgeAccount:
+	case ikuaimonitorlanip.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorLanip unique edge %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorLanip unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *MonitorLanipMutation) ResetEdge(name string) error {
+func (m *IkuaiMonitorLanipMutation) ResetEdge(name string) error {
 	switch name {
-	case monitorlanip.EdgeAccount:
+	case ikuaimonitorlanip.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorLanip edge %s", name)
+	return fmt.Errorf("unknown IkuaiMonitorLanip edge %s", name)
+}
+
+// IkuaiMonitorSystemLoadMutation represents an operation that mutates the IkuaiMonitorSystemLoad nodes in the graph.
+type IkuaiMonitorSystemLoadMutation struct {
+	config
+	op                            Op
+	typ                           string
+	id                            *uint64
+	created_at                    *time.Time
+	updated_at                    *time.Time
+	date                          *time.Time
+	rx_packages                   *int64
+	addrx_packages                *int64
+	tx_packages                   *int64
+	addtx_packages                *int64
+	total_packages                *int64
+	addtotal_packages             *int64
+	total_packages_daily_delta    *int64
+	addtotal_packages_daily_delta *int64
+	max_upload                    *int64
+	addmax_upload                 *int64
+	max_download                  *int64
+	addmax_download               *int64
+	conn_num                      *int64
+	addconn_num                   *int64
+	conn_num_daily_delta          *int64
+	addconn_num_daily_delta       *int64
+	on_terminal                   *int64
+	addon_terminal                *int64
+	on_terminal_daily_delta       *int64
+	addon_terminal_daily_delta    *int64
+	clearedFields                 map[string]struct{}
+	account                       *uint64
+	clearedaccount                bool
+	done                          bool
+	oldValue                      func(context.Context) (*IkuaiMonitorSystemLoad, error)
+	predicates                    []predicate.IkuaiMonitorSystemLoad
+}
+
+var _ ent.Mutation = (*IkuaiMonitorSystemLoadMutation)(nil)
+
+// ikuaimonitorsystemloadOption allows management of the mutation configuration using functional options.
+type ikuaimonitorsystemloadOption func(*IkuaiMonitorSystemLoadMutation)
+
+// newIkuaiMonitorSystemLoadMutation creates new mutation for the IkuaiMonitorSystemLoad entity.
+func newIkuaiMonitorSystemLoadMutation(c config, op Op, opts ...ikuaimonitorsystemloadOption) *IkuaiMonitorSystemLoadMutation {
+	m := &IkuaiMonitorSystemLoadMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeIkuaiMonitorSystemLoad,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withIkuaiMonitorSystemLoadID sets the ID field of the mutation.
+func withIkuaiMonitorSystemLoadID(id uint64) ikuaimonitorsystemloadOption {
+	return func(m *IkuaiMonitorSystemLoadMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *IkuaiMonitorSystemLoad
+		)
+		m.oldValue = func(ctx context.Context) (*IkuaiMonitorSystemLoad, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().IkuaiMonitorSystemLoad.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withIkuaiMonitorSystemLoad sets the old IkuaiMonitorSystemLoad of the mutation.
+func withIkuaiMonitorSystemLoad(node *IkuaiMonitorSystemLoad) ikuaimonitorsystemloadOption {
+	return func(m *IkuaiMonitorSystemLoadMutation) {
+		m.oldValue = func(context.Context) (*IkuaiMonitorSystemLoad, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m IkuaiMonitorSystemLoadMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m IkuaiMonitorSystemLoadMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of IkuaiMonitorSystemLoad entities.
+func (m *IkuaiMonitorSystemLoadMutation) SetID(id uint64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *IkuaiMonitorSystemLoadMutation) ID() (id uint64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) IDs(ctx context.Context) ([]uint64, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uint64{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().IkuaiMonitorSystemLoad.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetAccountID(u uint64) {
+	m.account = &u
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AccountID() (r uint64, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetAccountID() {
+	m.account = nil
+}
+
+// SetDate sets the "date" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetDate(t time.Time) {
+	m.date = &t
+}
+
+// Date returns the value of the "date" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) Date() (r time.Time, exists bool) {
+	v := m.date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDate returns the old "date" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDate: %w", err)
+	}
+	return oldValue.Date, nil
+}
+
+// ResetDate resets all changes to the "date" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetDate() {
+	m.date = nil
+}
+
+// SetRxPackages sets the "rx_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetRxPackages(i int64) {
+	m.rx_packages = &i
+	m.addrx_packages = nil
+}
+
+// RxPackages returns the value of the "rx_packages" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) RxPackages() (r int64, exists bool) {
+	v := m.rx_packages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRxPackages returns the old "rx_packages" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldRxPackages(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRxPackages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRxPackages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRxPackages: %w", err)
+	}
+	return oldValue.RxPackages, nil
+}
+
+// AddRxPackages adds i to the "rx_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddRxPackages(i int64) {
+	if m.addrx_packages != nil {
+		*m.addrx_packages += i
+	} else {
+		m.addrx_packages = &i
+	}
+}
+
+// AddedRxPackages returns the value that was added to the "rx_packages" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedRxPackages() (r int64, exists bool) {
+	v := m.addrx_packages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRxPackages resets all changes to the "rx_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetRxPackages() {
+	m.rx_packages = nil
+	m.addrx_packages = nil
+}
+
+// SetTxPackages sets the "tx_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetTxPackages(i int64) {
+	m.tx_packages = &i
+	m.addtx_packages = nil
+}
+
+// TxPackages returns the value of the "tx_packages" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) TxPackages() (r int64, exists bool) {
+	v := m.tx_packages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTxPackages returns the old "tx_packages" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldTxPackages(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTxPackages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTxPackages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTxPackages: %w", err)
+	}
+	return oldValue.TxPackages, nil
+}
+
+// AddTxPackages adds i to the "tx_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddTxPackages(i int64) {
+	if m.addtx_packages != nil {
+		*m.addtx_packages += i
+	} else {
+		m.addtx_packages = &i
+	}
+}
+
+// AddedTxPackages returns the value that was added to the "tx_packages" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedTxPackages() (r int64, exists bool) {
+	v := m.addtx_packages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTxPackages resets all changes to the "tx_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetTxPackages() {
+	m.tx_packages = nil
+	m.addtx_packages = nil
+}
+
+// SetTotalPackages sets the "total_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetTotalPackages(i int64) {
+	m.total_packages = &i
+	m.addtotal_packages = nil
+}
+
+// TotalPackages returns the value of the "total_packages" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) TotalPackages() (r int64, exists bool) {
+	v := m.total_packages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalPackages returns the old "total_packages" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldTotalPackages(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalPackages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalPackages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalPackages: %w", err)
+	}
+	return oldValue.TotalPackages, nil
+}
+
+// AddTotalPackages adds i to the "total_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddTotalPackages(i int64) {
+	if m.addtotal_packages != nil {
+		*m.addtotal_packages += i
+	} else {
+		m.addtotal_packages = &i
+	}
+}
+
+// AddedTotalPackages returns the value that was added to the "total_packages" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedTotalPackages() (r int64, exists bool) {
+	v := m.addtotal_packages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalPackages resets all changes to the "total_packages" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetTotalPackages() {
+	m.total_packages = nil
+	m.addtotal_packages = nil
+}
+
+// SetTotalPackagesDailyDelta sets the "total_packages_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetTotalPackagesDailyDelta(i int64) {
+	m.total_packages_daily_delta = &i
+	m.addtotal_packages_daily_delta = nil
+}
+
+// TotalPackagesDailyDelta returns the value of the "total_packages_daily_delta" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) TotalPackagesDailyDelta() (r int64, exists bool) {
+	v := m.total_packages_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTotalPackagesDailyDelta returns the old "total_packages_daily_delta" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldTotalPackagesDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTotalPackagesDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTotalPackagesDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTotalPackagesDailyDelta: %w", err)
+	}
+	return oldValue.TotalPackagesDailyDelta, nil
+}
+
+// AddTotalPackagesDailyDelta adds i to the "total_packages_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddTotalPackagesDailyDelta(i int64) {
+	if m.addtotal_packages_daily_delta != nil {
+		*m.addtotal_packages_daily_delta += i
+	} else {
+		m.addtotal_packages_daily_delta = &i
+	}
+}
+
+// AddedTotalPackagesDailyDelta returns the value that was added to the "total_packages_daily_delta" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedTotalPackagesDailyDelta() (r int64, exists bool) {
+	v := m.addtotal_packages_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTotalPackagesDailyDelta resets all changes to the "total_packages_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetTotalPackagesDailyDelta() {
+	m.total_packages_daily_delta = nil
+	m.addtotal_packages_daily_delta = nil
+}
+
+// SetMaxUpload sets the "max_upload" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetMaxUpload(i int64) {
+	m.max_upload = &i
+	m.addmax_upload = nil
+}
+
+// MaxUpload returns the value of the "max_upload" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) MaxUpload() (r int64, exists bool) {
+	v := m.max_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxUpload returns the old "max_upload" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldMaxUpload(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxUpload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxUpload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxUpload: %w", err)
+	}
+	return oldValue.MaxUpload, nil
+}
+
+// AddMaxUpload adds i to the "max_upload" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddMaxUpload(i int64) {
+	if m.addmax_upload != nil {
+		*m.addmax_upload += i
+	} else {
+		m.addmax_upload = &i
+	}
+}
+
+// AddedMaxUpload returns the value that was added to the "max_upload" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedMaxUpload() (r int64, exists bool) {
+	v := m.addmax_upload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMaxUpload resets all changes to the "max_upload" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetMaxUpload() {
+	m.max_upload = nil
+	m.addmax_upload = nil
+}
+
+// SetMaxDownload sets the "max_download" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetMaxDownload(i int64) {
+	m.max_download = &i
+	m.addmax_download = nil
+}
+
+// MaxDownload returns the value of the "max_download" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) MaxDownload() (r int64, exists bool) {
+	v := m.max_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMaxDownload returns the old "max_download" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldMaxDownload(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMaxDownload is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMaxDownload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxDownload: %w", err)
+	}
+	return oldValue.MaxDownload, nil
+}
+
+// AddMaxDownload adds i to the "max_download" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddMaxDownload(i int64) {
+	if m.addmax_download != nil {
+		*m.addmax_download += i
+	} else {
+		m.addmax_download = &i
+	}
+}
+
+// AddedMaxDownload returns the value that was added to the "max_download" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedMaxDownload() (r int64, exists bool) {
+	v := m.addmax_download
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMaxDownload resets all changes to the "max_download" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetMaxDownload() {
+	m.max_download = nil
+	m.addmax_download = nil
+}
+
+// SetConnNum sets the "conn_num" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetConnNum(i int64) {
+	m.conn_num = &i
+	m.addconn_num = nil
+}
+
+// ConnNum returns the value of the "conn_num" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) ConnNum() (r int64, exists bool) {
+	v := m.conn_num
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnNum returns the old "conn_num" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldConnNum(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnNum is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnNum requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnNum: %w", err)
+	}
+	return oldValue.ConnNum, nil
+}
+
+// AddConnNum adds i to the "conn_num" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddConnNum(i int64) {
+	if m.addconn_num != nil {
+		*m.addconn_num += i
+	} else {
+		m.addconn_num = &i
+	}
+}
+
+// AddedConnNum returns the value that was added to the "conn_num" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedConnNum() (r int64, exists bool) {
+	v := m.addconn_num
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnNum resets all changes to the "conn_num" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetConnNum() {
+	m.conn_num = nil
+	m.addconn_num = nil
+}
+
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetConnNumDailyDelta(i int64) {
+	m.conn_num_daily_delta = &i
+	m.addconn_num_daily_delta = nil
+}
+
+// ConnNumDailyDelta returns the value of the "conn_num_daily_delta" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) ConnNumDailyDelta() (r int64, exists bool) {
+	v := m.conn_num_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnNumDailyDelta returns the old "conn_num_daily_delta" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldConnNumDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnNumDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnNumDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnNumDailyDelta: %w", err)
+	}
+	return oldValue.ConnNumDailyDelta, nil
+}
+
+// AddConnNumDailyDelta adds i to the "conn_num_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddConnNumDailyDelta(i int64) {
+	if m.addconn_num_daily_delta != nil {
+		*m.addconn_num_daily_delta += i
+	} else {
+		m.addconn_num_daily_delta = &i
+	}
+}
+
+// AddedConnNumDailyDelta returns the value that was added to the "conn_num_daily_delta" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedConnNumDailyDelta() (r int64, exists bool) {
+	v := m.addconn_num_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnNumDailyDelta resets all changes to the "conn_num_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetConnNumDailyDelta() {
+	m.conn_num_daily_delta = nil
+	m.addconn_num_daily_delta = nil
+}
+
+// SetOnTerminal sets the "on_terminal" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetOnTerminal(i int64) {
+	m.on_terminal = &i
+	m.addon_terminal = nil
+}
+
+// OnTerminal returns the value of the "on_terminal" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) OnTerminal() (r int64, exists bool) {
+	v := m.on_terminal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOnTerminal returns the old "on_terminal" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldOnTerminal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOnTerminal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOnTerminal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnTerminal: %w", err)
+	}
+	return oldValue.OnTerminal, nil
+}
+
+// AddOnTerminal adds i to the "on_terminal" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddOnTerminal(i int64) {
+	if m.addon_terminal != nil {
+		*m.addon_terminal += i
+	} else {
+		m.addon_terminal = &i
+	}
+}
+
+// AddedOnTerminal returns the value that was added to the "on_terminal" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedOnTerminal() (r int64, exists bool) {
+	v := m.addon_terminal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOnTerminal resets all changes to the "on_terminal" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetOnTerminal() {
+	m.on_terminal = nil
+	m.addon_terminal = nil
+}
+
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) SetOnTerminalDailyDelta(i int64) {
+	m.on_terminal_daily_delta = &i
+	m.addon_terminal_daily_delta = nil
+}
+
+// OnTerminalDailyDelta returns the value of the "on_terminal_daily_delta" field in the mutation.
+func (m *IkuaiMonitorSystemLoadMutation) OnTerminalDailyDelta() (r int64, exists bool) {
+	v := m.on_terminal_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOnTerminalDailyDelta returns the old "on_terminal_daily_delta" field's value of the IkuaiMonitorSystemLoad entity.
+// If the IkuaiMonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiMonitorSystemLoadMutation) OldOnTerminalDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOnTerminalDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOnTerminalDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnTerminalDailyDelta: %w", err)
+	}
+	return oldValue.OnTerminalDailyDelta, nil
+}
+
+// AddOnTerminalDailyDelta adds i to the "on_terminal_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) AddOnTerminalDailyDelta(i int64) {
+	if m.addon_terminal_daily_delta != nil {
+		*m.addon_terminal_daily_delta += i
+	} else {
+		m.addon_terminal_daily_delta = &i
+	}
+}
+
+// AddedOnTerminalDailyDelta returns the value that was added to the "on_terminal_daily_delta" field in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedOnTerminalDailyDelta() (r int64, exists bool) {
+	v := m.addon_terminal_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOnTerminalDailyDelta resets all changes to the "on_terminal_daily_delta" field.
+func (m *IkuaiMonitorSystemLoadMutation) ResetOnTerminalDailyDelta() {
+	m.on_terminal_daily_delta = nil
+	m.addon_terminal_daily_delta = nil
+}
+
+// ClearAccount clears the "account" edge to the IkuaiAccount entity.
+func (m *IkuaiMonitorSystemLoadMutation) ClearAccount() {
+	m.clearedaccount = true
+	m.clearedFields[ikuaimonitorsystemload.FieldAccountID] = struct{}{}
+}
+
+// AccountCleared reports if the "account" edge to the IkuaiAccount entity was cleared.
+func (m *IkuaiMonitorSystemLoadMutation) AccountCleared() bool {
+	return m.clearedaccount
+}
+
+// AccountIDs returns the "account" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AccountID instead. It exists only for internal usage by the builders.
+func (m *IkuaiMonitorSystemLoadMutation) AccountIDs() (ids []uint64) {
+	if id := m.account; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAccount resets all changes to the "account" edge.
+func (m *IkuaiMonitorSystemLoadMutation) ResetAccount() {
+	m.account = nil
+	m.clearedaccount = false
+}
+
+// Where appends a list predicates to the IkuaiMonitorSystemLoadMutation builder.
+func (m *IkuaiMonitorSystemLoadMutation) Where(ps ...predicate.IkuaiMonitorSystemLoad) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the IkuaiMonitorSystemLoadMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *IkuaiMonitorSystemLoadMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.IkuaiMonitorSystemLoad, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *IkuaiMonitorSystemLoadMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *IkuaiMonitorSystemLoadMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (IkuaiMonitorSystemLoad).
+func (m *IkuaiMonitorSystemLoadMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *IkuaiMonitorSystemLoadMutation) Fields() []string {
+	fields := make([]string, 0, 14)
+	if m.created_at != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldUpdatedAt)
+	}
+	if m.account != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldAccountID)
+	}
+	if m.date != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldDate)
+	}
+	if m.rx_packages != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldRxPackages)
+	}
+	if m.tx_packages != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldTxPackages)
+	}
+	if m.total_packages != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldTotalPackages)
+	}
+	if m.total_packages_daily_delta != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldTotalPackagesDailyDelta)
+	}
+	if m.max_upload != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldMaxUpload)
+	}
+	if m.max_download != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldMaxDownload)
+	}
+	if m.conn_num != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldConnNum)
+	}
+	if m.conn_num_daily_delta != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldConnNumDailyDelta)
+	}
+	if m.on_terminal != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldOnTerminal)
+	}
+	if m.on_terminal_daily_delta != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldOnTerminalDailyDelta)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *IkuaiMonitorSystemLoadMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case ikuaimonitorsystemload.FieldCreatedAt:
+		return m.CreatedAt()
+	case ikuaimonitorsystemload.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case ikuaimonitorsystemload.FieldAccountID:
+		return m.AccountID()
+	case ikuaimonitorsystemload.FieldDate:
+		return m.Date()
+	case ikuaimonitorsystemload.FieldRxPackages:
+		return m.RxPackages()
+	case ikuaimonitorsystemload.FieldTxPackages:
+		return m.TxPackages()
+	case ikuaimonitorsystemload.FieldTotalPackages:
+		return m.TotalPackages()
+	case ikuaimonitorsystemload.FieldTotalPackagesDailyDelta:
+		return m.TotalPackagesDailyDelta()
+	case ikuaimonitorsystemload.FieldMaxUpload:
+		return m.MaxUpload()
+	case ikuaimonitorsystemload.FieldMaxDownload:
+		return m.MaxDownload()
+	case ikuaimonitorsystemload.FieldConnNum:
+		return m.ConnNum()
+	case ikuaimonitorsystemload.FieldConnNumDailyDelta:
+		return m.ConnNumDailyDelta()
+	case ikuaimonitorsystemload.FieldOnTerminal:
+		return m.OnTerminal()
+	case ikuaimonitorsystemload.FieldOnTerminalDailyDelta:
+		return m.OnTerminalDailyDelta()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *IkuaiMonitorSystemLoadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case ikuaimonitorsystemload.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case ikuaimonitorsystemload.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case ikuaimonitorsystemload.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case ikuaimonitorsystemload.FieldDate:
+		return m.OldDate(ctx)
+	case ikuaimonitorsystemload.FieldRxPackages:
+		return m.OldRxPackages(ctx)
+	case ikuaimonitorsystemload.FieldTxPackages:
+		return m.OldTxPackages(ctx)
+	case ikuaimonitorsystemload.FieldTotalPackages:
+		return m.OldTotalPackages(ctx)
+	case ikuaimonitorsystemload.FieldTotalPackagesDailyDelta:
+		return m.OldTotalPackagesDailyDelta(ctx)
+	case ikuaimonitorsystemload.FieldMaxUpload:
+		return m.OldMaxUpload(ctx)
+	case ikuaimonitorsystemload.FieldMaxDownload:
+		return m.OldMaxDownload(ctx)
+	case ikuaimonitorsystemload.FieldConnNum:
+		return m.OldConnNum(ctx)
+	case ikuaimonitorsystemload.FieldConnNumDailyDelta:
+		return m.OldConnNumDailyDelta(ctx)
+	case ikuaimonitorsystemload.FieldOnTerminal:
+		return m.OldOnTerminal(ctx)
+	case ikuaimonitorsystemload.FieldOnTerminalDailyDelta:
+		return m.OldOnTerminalDailyDelta(ctx)
+	}
+	return nil, fmt.Errorf("unknown IkuaiMonitorSystemLoad field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *IkuaiMonitorSystemLoadMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case ikuaimonitorsystemload.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case ikuaimonitorsystemload.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case ikuaimonitorsystemload.FieldAccountID:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case ikuaimonitorsystemload.FieldDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDate(v)
+		return nil
+	case ikuaimonitorsystemload.FieldRxPackages:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRxPackages(v)
+		return nil
+	case ikuaimonitorsystemload.FieldTxPackages:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTxPackages(v)
+		return nil
+	case ikuaimonitorsystemload.FieldTotalPackages:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalPackages(v)
+		return nil
+	case ikuaimonitorsystemload.FieldTotalPackagesDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTotalPackagesDailyDelta(v)
+		return nil
+	case ikuaimonitorsystemload.FieldMaxUpload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxUpload(v)
+		return nil
+	case ikuaimonitorsystemload.FieldMaxDownload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMaxDownload(v)
+		return nil
+	case ikuaimonitorsystemload.FieldConnNum:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnNum(v)
+		return nil
+	case ikuaimonitorsystemload.FieldConnNumDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnNumDailyDelta(v)
+		return nil
+	case ikuaimonitorsystemload.FieldOnTerminal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOnTerminal(v)
+		return nil
+	case ikuaimonitorsystemload.FieldOnTerminalDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOnTerminalDailyDelta(v)
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiMonitorSystemLoad field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedFields() []string {
+	var fields []string
+	if m.addrx_packages != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldRxPackages)
+	}
+	if m.addtx_packages != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldTxPackages)
+	}
+	if m.addtotal_packages != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldTotalPackages)
+	}
+	if m.addtotal_packages_daily_delta != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldTotalPackagesDailyDelta)
+	}
+	if m.addmax_upload != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldMaxUpload)
+	}
+	if m.addmax_download != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldMaxDownload)
+	}
+	if m.addconn_num != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldConnNum)
+	}
+	if m.addconn_num_daily_delta != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldConnNumDailyDelta)
+	}
+	if m.addon_terminal != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldOnTerminal)
+	}
+	if m.addon_terminal_daily_delta != nil {
+		fields = append(fields, ikuaimonitorsystemload.FieldOnTerminalDailyDelta)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *IkuaiMonitorSystemLoadMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case ikuaimonitorsystemload.FieldRxPackages:
+		return m.AddedRxPackages()
+	case ikuaimonitorsystemload.FieldTxPackages:
+		return m.AddedTxPackages()
+	case ikuaimonitorsystemload.FieldTotalPackages:
+		return m.AddedTotalPackages()
+	case ikuaimonitorsystemload.FieldTotalPackagesDailyDelta:
+		return m.AddedTotalPackagesDailyDelta()
+	case ikuaimonitorsystemload.FieldMaxUpload:
+		return m.AddedMaxUpload()
+	case ikuaimonitorsystemload.FieldMaxDownload:
+		return m.AddedMaxDownload()
+	case ikuaimonitorsystemload.FieldConnNum:
+		return m.AddedConnNum()
+	case ikuaimonitorsystemload.FieldConnNumDailyDelta:
+		return m.AddedConnNumDailyDelta()
+	case ikuaimonitorsystemload.FieldOnTerminal:
+		return m.AddedOnTerminal()
+	case ikuaimonitorsystemload.FieldOnTerminalDailyDelta:
+		return m.AddedOnTerminalDailyDelta()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *IkuaiMonitorSystemLoadMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case ikuaimonitorsystemload.FieldRxPackages:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRxPackages(v)
+		return nil
+	case ikuaimonitorsystemload.FieldTxPackages:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTxPackages(v)
+		return nil
+	case ikuaimonitorsystemload.FieldTotalPackages:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalPackages(v)
+		return nil
+	case ikuaimonitorsystemload.FieldTotalPackagesDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTotalPackagesDailyDelta(v)
+		return nil
+	case ikuaimonitorsystemload.FieldMaxUpload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxUpload(v)
+		return nil
+	case ikuaimonitorsystemload.FieldMaxDownload:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddMaxDownload(v)
+		return nil
+	case ikuaimonitorsystemload.FieldConnNum:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnNum(v)
+		return nil
+	case ikuaimonitorsystemload.FieldConnNumDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnNumDailyDelta(v)
+		return nil
+	case ikuaimonitorsystemload.FieldOnTerminal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOnTerminal(v)
+		return nil
+	case ikuaimonitorsystemload.FieldOnTerminalDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOnTerminalDailyDelta(v)
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiMonitorSystemLoad numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *IkuaiMonitorSystemLoadMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *IkuaiMonitorSystemLoadMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown IkuaiMonitorSystemLoad nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *IkuaiMonitorSystemLoadMutation) ResetField(name string) error {
+	switch name {
+	case ikuaimonitorsystemload.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case ikuaimonitorsystemload.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case ikuaimonitorsystemload.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case ikuaimonitorsystemload.FieldDate:
+		m.ResetDate()
+		return nil
+	case ikuaimonitorsystemload.FieldRxPackages:
+		m.ResetRxPackages()
+		return nil
+	case ikuaimonitorsystemload.FieldTxPackages:
+		m.ResetTxPackages()
+		return nil
+	case ikuaimonitorsystemload.FieldTotalPackages:
+		m.ResetTotalPackages()
+		return nil
+	case ikuaimonitorsystemload.FieldTotalPackagesDailyDelta:
+		m.ResetTotalPackagesDailyDelta()
+		return nil
+	case ikuaimonitorsystemload.FieldMaxUpload:
+		m.ResetMaxUpload()
+		return nil
+	case ikuaimonitorsystemload.FieldMaxDownload:
+		m.ResetMaxDownload()
+		return nil
+	case ikuaimonitorsystemload.FieldConnNum:
+		m.ResetConnNum()
+		return nil
+	case ikuaimonitorsystemload.FieldConnNumDailyDelta:
+		m.ResetConnNumDailyDelta()
+		return nil
+	case ikuaimonitorsystemload.FieldOnTerminal:
+		m.ResetOnTerminal()
+		return nil
+	case ikuaimonitorsystemload.FieldOnTerminalDailyDelta:
+		m.ResetOnTerminalDailyDelta()
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiMonitorSystemLoad field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.account != nil {
+		edges = append(edges, ikuaimonitorsystemload.EdgeAccount)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case ikuaimonitorsystemload.EdgeAccount:
+		if id := m.account; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedaccount {
+		edges = append(edges, ikuaimonitorsystemload.EdgeAccount)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *IkuaiMonitorSystemLoadMutation) EdgeCleared(name string) bool {
+	switch name {
+	case ikuaimonitorsystemload.EdgeAccount:
+		return m.clearedaccount
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *IkuaiMonitorSystemLoadMutation) ClearEdge(name string) error {
+	switch name {
+	case ikuaimonitorsystemload.EdgeAccount:
+		m.ClearAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiMonitorSystemLoad unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *IkuaiMonitorSystemLoadMutation) ResetEdge(name string) error {
+	switch name {
+	case ikuaimonitorsystemload.EdgeAccount:
+		m.ResetAccount()
+		return nil
+	}
+	return fmt.Errorf("unknown IkuaiMonitorSystemLoad edge %s", name)
 }
 
 // MonitorMetricRawMutation represents an operation that mutates the MonitorMetricRaw nodes in the graph.
@@ -16480,1427 +17901,6 @@ func (m *MonitorMetricRawMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *MonitorMetricRawMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown MonitorMetricRaw edge %s", name)
-}
-
-// MonitorSystemLoadMutation represents an operation that mutates the MonitorSystemLoad nodes in the graph.
-type MonitorSystemLoadMutation struct {
-	config
-	op                            Op
-	typ                           string
-	id                            *uint64
-	created_at                    *time.Time
-	updated_at                    *time.Time
-	date                          *time.Time
-	rx_packages                   *int64
-	addrx_packages                *int64
-	tx_packages                   *int64
-	addtx_packages                *int64
-	total_packages                *int64
-	addtotal_packages             *int64
-	total_packages_daily_delta    *int64
-	addtotal_packages_daily_delta *int64
-	max_upload                    *int64
-	addmax_upload                 *int64
-	max_download                  *int64
-	addmax_download               *int64
-	conn_num                      *int64
-	addconn_num                   *int64
-	conn_num_daily_delta          *int64
-	addconn_num_daily_delta       *int64
-	on_terminal                   *int64
-	addon_terminal                *int64
-	on_terminal_daily_delta       *int64
-	addon_terminal_daily_delta    *int64
-	clearedFields                 map[string]struct{}
-	account                       *uint64
-	clearedaccount                bool
-	done                          bool
-	oldValue                      func(context.Context) (*MonitorSystemLoad, error)
-	predicates                    []predicate.MonitorSystemLoad
-}
-
-var _ ent.Mutation = (*MonitorSystemLoadMutation)(nil)
-
-// monitorsystemloadOption allows management of the mutation configuration using functional options.
-type monitorsystemloadOption func(*MonitorSystemLoadMutation)
-
-// newMonitorSystemLoadMutation creates new mutation for the MonitorSystemLoad entity.
-func newMonitorSystemLoadMutation(c config, op Op, opts ...monitorsystemloadOption) *MonitorSystemLoadMutation {
-	m := &MonitorSystemLoadMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeMonitorSystemLoad,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withMonitorSystemLoadID sets the ID field of the mutation.
-func withMonitorSystemLoadID(id uint64) monitorsystemloadOption {
-	return func(m *MonitorSystemLoadMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *MonitorSystemLoad
-		)
-		m.oldValue = func(ctx context.Context) (*MonitorSystemLoad, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().MonitorSystemLoad.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withMonitorSystemLoad sets the old MonitorSystemLoad of the mutation.
-func withMonitorSystemLoad(node *MonitorSystemLoad) monitorsystemloadOption {
-	return func(m *MonitorSystemLoadMutation) {
-		m.oldValue = func(context.Context) (*MonitorSystemLoad, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorSystemLoadMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m MonitorSystemLoadMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorSystemLoad entities.
-func (m *MonitorSystemLoadMutation) SetID(id uint64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *MonitorSystemLoadMutation) ID() (id uint64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *MonitorSystemLoadMutation) IDs(ctx context.Context) ([]uint64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uint64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorSystemLoad.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *MonitorSystemLoadMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorSystemLoadMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorSystemLoadMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorSystemLoadMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorSystemLoadMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorSystemLoadMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetAccountID sets the "account_id" field.
-func (m *MonitorSystemLoadMutation) SetAccountID(u uint64) {
-	m.account = &u
-}
-
-// AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorSystemLoadMutation) AccountID() (r uint64, exists bool) {
-	v := m.account
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccountID returns the old "account_id" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccountID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
-	}
-	return oldValue.AccountID, nil
-}
-
-// ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorSystemLoadMutation) ResetAccountID() {
-	m.account = nil
-}
-
-// SetDate sets the "date" field.
-func (m *MonitorSystemLoadMutation) SetDate(t time.Time) {
-	m.date = &t
-}
-
-// Date returns the value of the "date" field in the mutation.
-func (m *MonitorSystemLoadMutation) Date() (r time.Time, exists bool) {
-	v := m.date
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDate returns the old "date" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldDate(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDate: %w", err)
-	}
-	return oldValue.Date, nil
-}
-
-// ResetDate resets all changes to the "date" field.
-func (m *MonitorSystemLoadMutation) ResetDate() {
-	m.date = nil
-}
-
-// SetRxPackages sets the "rx_packages" field.
-func (m *MonitorSystemLoadMutation) SetRxPackages(i int64) {
-	m.rx_packages = &i
-	m.addrx_packages = nil
-}
-
-// RxPackages returns the value of the "rx_packages" field in the mutation.
-func (m *MonitorSystemLoadMutation) RxPackages() (r int64, exists bool) {
-	v := m.rx_packages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRxPackages returns the old "rx_packages" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldRxPackages(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRxPackages is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRxPackages requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRxPackages: %w", err)
-	}
-	return oldValue.RxPackages, nil
-}
-
-// AddRxPackages adds i to the "rx_packages" field.
-func (m *MonitorSystemLoadMutation) AddRxPackages(i int64) {
-	if m.addrx_packages != nil {
-		*m.addrx_packages += i
-	} else {
-		m.addrx_packages = &i
-	}
-}
-
-// AddedRxPackages returns the value that was added to the "rx_packages" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedRxPackages() (r int64, exists bool) {
-	v := m.addrx_packages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRxPackages resets all changes to the "rx_packages" field.
-func (m *MonitorSystemLoadMutation) ResetRxPackages() {
-	m.rx_packages = nil
-	m.addrx_packages = nil
-}
-
-// SetTxPackages sets the "tx_packages" field.
-func (m *MonitorSystemLoadMutation) SetTxPackages(i int64) {
-	m.tx_packages = &i
-	m.addtx_packages = nil
-}
-
-// TxPackages returns the value of the "tx_packages" field in the mutation.
-func (m *MonitorSystemLoadMutation) TxPackages() (r int64, exists bool) {
-	v := m.tx_packages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTxPackages returns the old "tx_packages" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldTxPackages(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTxPackages is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTxPackages requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTxPackages: %w", err)
-	}
-	return oldValue.TxPackages, nil
-}
-
-// AddTxPackages adds i to the "tx_packages" field.
-func (m *MonitorSystemLoadMutation) AddTxPackages(i int64) {
-	if m.addtx_packages != nil {
-		*m.addtx_packages += i
-	} else {
-		m.addtx_packages = &i
-	}
-}
-
-// AddedTxPackages returns the value that was added to the "tx_packages" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedTxPackages() (r int64, exists bool) {
-	v := m.addtx_packages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetTxPackages resets all changes to the "tx_packages" field.
-func (m *MonitorSystemLoadMutation) ResetTxPackages() {
-	m.tx_packages = nil
-	m.addtx_packages = nil
-}
-
-// SetTotalPackages sets the "total_packages" field.
-func (m *MonitorSystemLoadMutation) SetTotalPackages(i int64) {
-	m.total_packages = &i
-	m.addtotal_packages = nil
-}
-
-// TotalPackages returns the value of the "total_packages" field in the mutation.
-func (m *MonitorSystemLoadMutation) TotalPackages() (r int64, exists bool) {
-	v := m.total_packages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotalPackages returns the old "total_packages" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldTotalPackages(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotalPackages is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotalPackages requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotalPackages: %w", err)
-	}
-	return oldValue.TotalPackages, nil
-}
-
-// AddTotalPackages adds i to the "total_packages" field.
-func (m *MonitorSystemLoadMutation) AddTotalPackages(i int64) {
-	if m.addtotal_packages != nil {
-		*m.addtotal_packages += i
-	} else {
-		m.addtotal_packages = &i
-	}
-}
-
-// AddedTotalPackages returns the value that was added to the "total_packages" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedTotalPackages() (r int64, exists bool) {
-	v := m.addtotal_packages
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetTotalPackages resets all changes to the "total_packages" field.
-func (m *MonitorSystemLoadMutation) ResetTotalPackages() {
-	m.total_packages = nil
-	m.addtotal_packages = nil
-}
-
-// SetTotalPackagesDailyDelta sets the "total_packages_daily_delta" field.
-func (m *MonitorSystemLoadMutation) SetTotalPackagesDailyDelta(i int64) {
-	m.total_packages_daily_delta = &i
-	m.addtotal_packages_daily_delta = nil
-}
-
-// TotalPackagesDailyDelta returns the value of the "total_packages_daily_delta" field in the mutation.
-func (m *MonitorSystemLoadMutation) TotalPackagesDailyDelta() (r int64, exists bool) {
-	v := m.total_packages_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTotalPackagesDailyDelta returns the old "total_packages_daily_delta" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldTotalPackagesDailyDelta(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTotalPackagesDailyDelta is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTotalPackagesDailyDelta requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTotalPackagesDailyDelta: %w", err)
-	}
-	return oldValue.TotalPackagesDailyDelta, nil
-}
-
-// AddTotalPackagesDailyDelta adds i to the "total_packages_daily_delta" field.
-func (m *MonitorSystemLoadMutation) AddTotalPackagesDailyDelta(i int64) {
-	if m.addtotal_packages_daily_delta != nil {
-		*m.addtotal_packages_daily_delta += i
-	} else {
-		m.addtotal_packages_daily_delta = &i
-	}
-}
-
-// AddedTotalPackagesDailyDelta returns the value that was added to the "total_packages_daily_delta" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedTotalPackagesDailyDelta() (r int64, exists bool) {
-	v := m.addtotal_packages_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetTotalPackagesDailyDelta resets all changes to the "total_packages_daily_delta" field.
-func (m *MonitorSystemLoadMutation) ResetTotalPackagesDailyDelta() {
-	m.total_packages_daily_delta = nil
-	m.addtotal_packages_daily_delta = nil
-}
-
-// SetMaxUpload sets the "max_upload" field.
-func (m *MonitorSystemLoadMutation) SetMaxUpload(i int64) {
-	m.max_upload = &i
-	m.addmax_upload = nil
-}
-
-// MaxUpload returns the value of the "max_upload" field in the mutation.
-func (m *MonitorSystemLoadMutation) MaxUpload() (r int64, exists bool) {
-	v := m.max_upload
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMaxUpload returns the old "max_upload" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldMaxUpload(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMaxUpload is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMaxUpload requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMaxUpload: %w", err)
-	}
-	return oldValue.MaxUpload, nil
-}
-
-// AddMaxUpload adds i to the "max_upload" field.
-func (m *MonitorSystemLoadMutation) AddMaxUpload(i int64) {
-	if m.addmax_upload != nil {
-		*m.addmax_upload += i
-	} else {
-		m.addmax_upload = &i
-	}
-}
-
-// AddedMaxUpload returns the value that was added to the "max_upload" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedMaxUpload() (r int64, exists bool) {
-	v := m.addmax_upload
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMaxUpload resets all changes to the "max_upload" field.
-func (m *MonitorSystemLoadMutation) ResetMaxUpload() {
-	m.max_upload = nil
-	m.addmax_upload = nil
-}
-
-// SetMaxDownload sets the "max_download" field.
-func (m *MonitorSystemLoadMutation) SetMaxDownload(i int64) {
-	m.max_download = &i
-	m.addmax_download = nil
-}
-
-// MaxDownload returns the value of the "max_download" field in the mutation.
-func (m *MonitorSystemLoadMutation) MaxDownload() (r int64, exists bool) {
-	v := m.max_download
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMaxDownload returns the old "max_download" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldMaxDownload(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMaxDownload is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMaxDownload requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMaxDownload: %w", err)
-	}
-	return oldValue.MaxDownload, nil
-}
-
-// AddMaxDownload adds i to the "max_download" field.
-func (m *MonitorSystemLoadMutation) AddMaxDownload(i int64) {
-	if m.addmax_download != nil {
-		*m.addmax_download += i
-	} else {
-		m.addmax_download = &i
-	}
-}
-
-// AddedMaxDownload returns the value that was added to the "max_download" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedMaxDownload() (r int64, exists bool) {
-	v := m.addmax_download
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMaxDownload resets all changes to the "max_download" field.
-func (m *MonitorSystemLoadMutation) ResetMaxDownload() {
-	m.max_download = nil
-	m.addmax_download = nil
-}
-
-// SetConnNum sets the "conn_num" field.
-func (m *MonitorSystemLoadMutation) SetConnNum(i int64) {
-	m.conn_num = &i
-	m.addconn_num = nil
-}
-
-// ConnNum returns the value of the "conn_num" field in the mutation.
-func (m *MonitorSystemLoadMutation) ConnNum() (r int64, exists bool) {
-	v := m.conn_num
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnNum returns the old "conn_num" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldConnNum(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnNum is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnNum requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnNum: %w", err)
-	}
-	return oldValue.ConnNum, nil
-}
-
-// AddConnNum adds i to the "conn_num" field.
-func (m *MonitorSystemLoadMutation) AddConnNum(i int64) {
-	if m.addconn_num != nil {
-		*m.addconn_num += i
-	} else {
-		m.addconn_num = &i
-	}
-}
-
-// AddedConnNum returns the value that was added to the "conn_num" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedConnNum() (r int64, exists bool) {
-	v := m.addconn_num
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnNum resets all changes to the "conn_num" field.
-func (m *MonitorSystemLoadMutation) ResetConnNum() {
-	m.conn_num = nil
-	m.addconn_num = nil
-}
-
-// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
-func (m *MonitorSystemLoadMutation) SetConnNumDailyDelta(i int64) {
-	m.conn_num_daily_delta = &i
-	m.addconn_num_daily_delta = nil
-}
-
-// ConnNumDailyDelta returns the value of the "conn_num_daily_delta" field in the mutation.
-func (m *MonitorSystemLoadMutation) ConnNumDailyDelta() (r int64, exists bool) {
-	v := m.conn_num_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnNumDailyDelta returns the old "conn_num_daily_delta" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldConnNumDailyDelta(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnNumDailyDelta is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnNumDailyDelta requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnNumDailyDelta: %w", err)
-	}
-	return oldValue.ConnNumDailyDelta, nil
-}
-
-// AddConnNumDailyDelta adds i to the "conn_num_daily_delta" field.
-func (m *MonitorSystemLoadMutation) AddConnNumDailyDelta(i int64) {
-	if m.addconn_num_daily_delta != nil {
-		*m.addconn_num_daily_delta += i
-	} else {
-		m.addconn_num_daily_delta = &i
-	}
-}
-
-// AddedConnNumDailyDelta returns the value that was added to the "conn_num_daily_delta" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedConnNumDailyDelta() (r int64, exists bool) {
-	v := m.addconn_num_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnNumDailyDelta resets all changes to the "conn_num_daily_delta" field.
-func (m *MonitorSystemLoadMutation) ResetConnNumDailyDelta() {
-	m.conn_num_daily_delta = nil
-	m.addconn_num_daily_delta = nil
-}
-
-// SetOnTerminal sets the "on_terminal" field.
-func (m *MonitorSystemLoadMutation) SetOnTerminal(i int64) {
-	m.on_terminal = &i
-	m.addon_terminal = nil
-}
-
-// OnTerminal returns the value of the "on_terminal" field in the mutation.
-func (m *MonitorSystemLoadMutation) OnTerminal() (r int64, exists bool) {
-	v := m.on_terminal
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnTerminal returns the old "on_terminal" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldOnTerminal(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnTerminal is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnTerminal requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnTerminal: %w", err)
-	}
-	return oldValue.OnTerminal, nil
-}
-
-// AddOnTerminal adds i to the "on_terminal" field.
-func (m *MonitorSystemLoadMutation) AddOnTerminal(i int64) {
-	if m.addon_terminal != nil {
-		*m.addon_terminal += i
-	} else {
-		m.addon_terminal = &i
-	}
-}
-
-// AddedOnTerminal returns the value that was added to the "on_terminal" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedOnTerminal() (r int64, exists bool) {
-	v := m.addon_terminal
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOnTerminal resets all changes to the "on_terminal" field.
-func (m *MonitorSystemLoadMutation) ResetOnTerminal() {
-	m.on_terminal = nil
-	m.addon_terminal = nil
-}
-
-// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
-func (m *MonitorSystemLoadMutation) SetOnTerminalDailyDelta(i int64) {
-	m.on_terminal_daily_delta = &i
-	m.addon_terminal_daily_delta = nil
-}
-
-// OnTerminalDailyDelta returns the value of the "on_terminal_daily_delta" field in the mutation.
-func (m *MonitorSystemLoadMutation) OnTerminalDailyDelta() (r int64, exists bool) {
-	v := m.on_terminal_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnTerminalDailyDelta returns the old "on_terminal_daily_delta" field's value of the MonitorSystemLoad entity.
-// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemLoadMutation) OldOnTerminalDailyDelta(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnTerminalDailyDelta is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnTerminalDailyDelta requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnTerminalDailyDelta: %w", err)
-	}
-	return oldValue.OnTerminalDailyDelta, nil
-}
-
-// AddOnTerminalDailyDelta adds i to the "on_terminal_daily_delta" field.
-func (m *MonitorSystemLoadMutation) AddOnTerminalDailyDelta(i int64) {
-	if m.addon_terminal_daily_delta != nil {
-		*m.addon_terminal_daily_delta += i
-	} else {
-		m.addon_terminal_daily_delta = &i
-	}
-}
-
-// AddedOnTerminalDailyDelta returns the value that was added to the "on_terminal_daily_delta" field in this mutation.
-func (m *MonitorSystemLoadMutation) AddedOnTerminalDailyDelta() (r int64, exists bool) {
-	v := m.addon_terminal_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOnTerminalDailyDelta resets all changes to the "on_terminal_daily_delta" field.
-func (m *MonitorSystemLoadMutation) ResetOnTerminalDailyDelta() {
-	m.on_terminal_daily_delta = nil
-	m.addon_terminal_daily_delta = nil
-}
-
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorSystemLoadMutation) ClearAccount() {
-	m.clearedaccount = true
-	m.clearedFields[monitorsystemload.FieldAccountID] = struct{}{}
-}
-
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorSystemLoadMutation) AccountCleared() bool {
-	return m.clearedaccount
-}
-
-// AccountIDs returns the "account" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorSystemLoadMutation) AccountIDs() (ids []uint64) {
-	if id := m.account; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAccount resets all changes to the "account" edge.
-func (m *MonitorSystemLoadMutation) ResetAccount() {
-	m.account = nil
-	m.clearedaccount = false
-}
-
-// Where appends a list predicates to the MonitorSystemLoadMutation builder.
-func (m *MonitorSystemLoadMutation) Where(ps ...predicate.MonitorSystemLoad) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the MonitorSystemLoadMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorSystemLoadMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorSystemLoad, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *MonitorSystemLoadMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *MonitorSystemLoadMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (MonitorSystemLoad).
-func (m *MonitorSystemLoadMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *MonitorSystemLoadMutation) Fields() []string {
-	fields := make([]string, 0, 14)
-	if m.created_at != nil {
-		fields = append(fields, monitorsystemload.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, monitorsystemload.FieldUpdatedAt)
-	}
-	if m.account != nil {
-		fields = append(fields, monitorsystemload.FieldAccountID)
-	}
-	if m.date != nil {
-		fields = append(fields, monitorsystemload.FieldDate)
-	}
-	if m.rx_packages != nil {
-		fields = append(fields, monitorsystemload.FieldRxPackages)
-	}
-	if m.tx_packages != nil {
-		fields = append(fields, monitorsystemload.FieldTxPackages)
-	}
-	if m.total_packages != nil {
-		fields = append(fields, monitorsystemload.FieldTotalPackages)
-	}
-	if m.total_packages_daily_delta != nil {
-		fields = append(fields, monitorsystemload.FieldTotalPackagesDailyDelta)
-	}
-	if m.max_upload != nil {
-		fields = append(fields, monitorsystemload.FieldMaxUpload)
-	}
-	if m.max_download != nil {
-		fields = append(fields, monitorsystemload.FieldMaxDownload)
-	}
-	if m.conn_num != nil {
-		fields = append(fields, monitorsystemload.FieldConnNum)
-	}
-	if m.conn_num_daily_delta != nil {
-		fields = append(fields, monitorsystemload.FieldConnNumDailyDelta)
-	}
-	if m.on_terminal != nil {
-		fields = append(fields, monitorsystemload.FieldOnTerminal)
-	}
-	if m.on_terminal_daily_delta != nil {
-		fields = append(fields, monitorsystemload.FieldOnTerminalDailyDelta)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *MonitorSystemLoadMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case monitorsystemload.FieldCreatedAt:
-		return m.CreatedAt()
-	case monitorsystemload.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case monitorsystemload.FieldAccountID:
-		return m.AccountID()
-	case monitorsystemload.FieldDate:
-		return m.Date()
-	case monitorsystemload.FieldRxPackages:
-		return m.RxPackages()
-	case monitorsystemload.FieldTxPackages:
-		return m.TxPackages()
-	case monitorsystemload.FieldTotalPackages:
-		return m.TotalPackages()
-	case monitorsystemload.FieldTotalPackagesDailyDelta:
-		return m.TotalPackagesDailyDelta()
-	case monitorsystemload.FieldMaxUpload:
-		return m.MaxUpload()
-	case monitorsystemload.FieldMaxDownload:
-		return m.MaxDownload()
-	case monitorsystemload.FieldConnNum:
-		return m.ConnNum()
-	case monitorsystemload.FieldConnNumDailyDelta:
-		return m.ConnNumDailyDelta()
-	case monitorsystemload.FieldOnTerminal:
-		return m.OnTerminal()
-	case monitorsystemload.FieldOnTerminalDailyDelta:
-		return m.OnTerminalDailyDelta()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *MonitorSystemLoadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case monitorsystemload.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case monitorsystemload.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case monitorsystemload.FieldAccountID:
-		return m.OldAccountID(ctx)
-	case monitorsystemload.FieldDate:
-		return m.OldDate(ctx)
-	case monitorsystemload.FieldRxPackages:
-		return m.OldRxPackages(ctx)
-	case monitorsystemload.FieldTxPackages:
-		return m.OldTxPackages(ctx)
-	case monitorsystemload.FieldTotalPackages:
-		return m.OldTotalPackages(ctx)
-	case monitorsystemload.FieldTotalPackagesDailyDelta:
-		return m.OldTotalPackagesDailyDelta(ctx)
-	case monitorsystemload.FieldMaxUpload:
-		return m.OldMaxUpload(ctx)
-	case monitorsystemload.FieldMaxDownload:
-		return m.OldMaxDownload(ctx)
-	case monitorsystemload.FieldConnNum:
-		return m.OldConnNum(ctx)
-	case monitorsystemload.FieldConnNumDailyDelta:
-		return m.OldConnNumDailyDelta(ctx)
-	case monitorsystemload.FieldOnTerminal:
-		return m.OldOnTerminal(ctx)
-	case monitorsystemload.FieldOnTerminalDailyDelta:
-		return m.OldOnTerminalDailyDelta(ctx)
-	}
-	return nil, fmt.Errorf("unknown MonitorSystemLoad field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MonitorSystemLoadMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case monitorsystemload.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case monitorsystemload.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case monitorsystemload.FieldAccountID:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccountID(v)
-		return nil
-	case monitorsystemload.FieldDate:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDate(v)
-		return nil
-	case monitorsystemload.FieldRxPackages:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRxPackages(v)
-		return nil
-	case monitorsystemload.FieldTxPackages:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTxPackages(v)
-		return nil
-	case monitorsystemload.FieldTotalPackages:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotalPackages(v)
-		return nil
-	case monitorsystemload.FieldTotalPackagesDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTotalPackagesDailyDelta(v)
-		return nil
-	case monitorsystemload.FieldMaxUpload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMaxUpload(v)
-		return nil
-	case monitorsystemload.FieldMaxDownload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMaxDownload(v)
-		return nil
-	case monitorsystemload.FieldConnNum:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnNum(v)
-		return nil
-	case monitorsystemload.FieldConnNumDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnNumDailyDelta(v)
-		return nil
-	case monitorsystemload.FieldOnTerminal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnTerminal(v)
-		return nil
-	case monitorsystemload.FieldOnTerminalDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnTerminalDailyDelta(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemLoad field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *MonitorSystemLoadMutation) AddedFields() []string {
-	var fields []string
-	if m.addrx_packages != nil {
-		fields = append(fields, monitorsystemload.FieldRxPackages)
-	}
-	if m.addtx_packages != nil {
-		fields = append(fields, monitorsystemload.FieldTxPackages)
-	}
-	if m.addtotal_packages != nil {
-		fields = append(fields, monitorsystemload.FieldTotalPackages)
-	}
-	if m.addtotal_packages_daily_delta != nil {
-		fields = append(fields, monitorsystemload.FieldTotalPackagesDailyDelta)
-	}
-	if m.addmax_upload != nil {
-		fields = append(fields, monitorsystemload.FieldMaxUpload)
-	}
-	if m.addmax_download != nil {
-		fields = append(fields, monitorsystemload.FieldMaxDownload)
-	}
-	if m.addconn_num != nil {
-		fields = append(fields, monitorsystemload.FieldConnNum)
-	}
-	if m.addconn_num_daily_delta != nil {
-		fields = append(fields, monitorsystemload.FieldConnNumDailyDelta)
-	}
-	if m.addon_terminal != nil {
-		fields = append(fields, monitorsystemload.FieldOnTerminal)
-	}
-	if m.addon_terminal_daily_delta != nil {
-		fields = append(fields, monitorsystemload.FieldOnTerminalDailyDelta)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *MonitorSystemLoadMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case monitorsystemload.FieldRxPackages:
-		return m.AddedRxPackages()
-	case monitorsystemload.FieldTxPackages:
-		return m.AddedTxPackages()
-	case monitorsystemload.FieldTotalPackages:
-		return m.AddedTotalPackages()
-	case monitorsystemload.FieldTotalPackagesDailyDelta:
-		return m.AddedTotalPackagesDailyDelta()
-	case monitorsystemload.FieldMaxUpload:
-		return m.AddedMaxUpload()
-	case monitorsystemload.FieldMaxDownload:
-		return m.AddedMaxDownload()
-	case monitorsystemload.FieldConnNum:
-		return m.AddedConnNum()
-	case monitorsystemload.FieldConnNumDailyDelta:
-		return m.AddedConnNumDailyDelta()
-	case monitorsystemload.FieldOnTerminal:
-		return m.AddedOnTerminal()
-	case monitorsystemload.FieldOnTerminalDailyDelta:
-		return m.AddedOnTerminalDailyDelta()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MonitorSystemLoadMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case monitorsystemload.FieldRxPackages:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRxPackages(v)
-		return nil
-	case monitorsystemload.FieldTxPackages:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddTxPackages(v)
-		return nil
-	case monitorsystemload.FieldTotalPackages:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddTotalPackages(v)
-		return nil
-	case monitorsystemload.FieldTotalPackagesDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddTotalPackagesDailyDelta(v)
-		return nil
-	case monitorsystemload.FieldMaxUpload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMaxUpload(v)
-		return nil
-	case monitorsystemload.FieldMaxDownload:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMaxDownload(v)
-		return nil
-	case monitorsystemload.FieldConnNum:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnNum(v)
-		return nil
-	case monitorsystemload.FieldConnNumDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnNumDailyDelta(v)
-		return nil
-	case monitorsystemload.FieldOnTerminal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOnTerminal(v)
-		return nil
-	case monitorsystemload.FieldOnTerminalDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOnTerminalDailyDelta(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemLoad numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *MonitorSystemLoadMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *MonitorSystemLoadMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *MonitorSystemLoadMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown MonitorSystemLoad nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *MonitorSystemLoadMutation) ResetField(name string) error {
-	switch name {
-	case monitorsystemload.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case monitorsystemload.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case monitorsystemload.FieldAccountID:
-		m.ResetAccountID()
-		return nil
-	case monitorsystemload.FieldDate:
-		m.ResetDate()
-		return nil
-	case monitorsystemload.FieldRxPackages:
-		m.ResetRxPackages()
-		return nil
-	case monitorsystemload.FieldTxPackages:
-		m.ResetTxPackages()
-		return nil
-	case monitorsystemload.FieldTotalPackages:
-		m.ResetTotalPackages()
-		return nil
-	case monitorsystemload.FieldTotalPackagesDailyDelta:
-		m.ResetTotalPackagesDailyDelta()
-		return nil
-	case monitorsystemload.FieldMaxUpload:
-		m.ResetMaxUpload()
-		return nil
-	case monitorsystemload.FieldMaxDownload:
-		m.ResetMaxDownload()
-		return nil
-	case monitorsystemload.FieldConnNum:
-		m.ResetConnNum()
-		return nil
-	case monitorsystemload.FieldConnNumDailyDelta:
-		m.ResetConnNumDailyDelta()
-		return nil
-	case monitorsystemload.FieldOnTerminal:
-		m.ResetOnTerminal()
-		return nil
-	case monitorsystemload.FieldOnTerminalDailyDelta:
-		m.ResetOnTerminalDailyDelta()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemLoad field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorSystemLoadMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.account != nil {
-		edges = append(edges, monitorsystemload.EdgeAccount)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *MonitorSystemLoadMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case monitorsystemload.EdgeAccount:
-		if id := m.account; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorSystemLoadMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *MonitorSystemLoadMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorSystemLoadMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedaccount {
-		edges = append(edges, monitorsystemload.EdgeAccount)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *MonitorSystemLoadMutation) EdgeCleared(name string) bool {
-	switch name {
-	case monitorsystemload.EdgeAccount:
-		return m.clearedaccount
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *MonitorSystemLoadMutation) ClearEdge(name string) error {
-	switch name {
-	case monitorsystemload.EdgeAccount:
-		m.ClearAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemLoad unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *MonitorSystemLoadMutation) ResetEdge(name string) error {
-	switch name {
-	case monitorsystemload.EdgeAccount:
-		m.ResetAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemLoad edge %s", name)
 }
 
 // SmartDnsAccountMutation represents an operation that mutates the SmartDnsAccount nodes in the graph.

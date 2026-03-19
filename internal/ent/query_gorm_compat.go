@@ -4,20 +4,20 @@ package ent
 
 import (
 	"context"
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -25,25 +25,6 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 )
-
-// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
-// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *AccountQuery) Take(ctx context.Context) (*Account, error) {
-	return q.Limit(1).First(ctx)
-}
-
-// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
-// 行为与 GORM 的 Last(ctx) 一致。
-// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *AccountQuery) Last(ctx context.Context) (*Account, error) {
-	return q.Order(account.ByID(sql.OrderDesc())).First(ctx)
-}
-
-// Find 获取所有匹配的记录。
-// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *AccountQuery) Find(ctx context.Context) ([]*Account, error) {
-	return q.All(ctx)
-}
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
@@ -123,134 +104,172 @@ func (q *AdGuardHomeDomainTopQuery) Find(ctx context.Context) ([]*AdGuardHomeDom
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *DnsDnsCacheQuery) Take(ctx context.Context) (*DnsDnsCache, error) {
+func (q *IkuaiAccountQuery) Take(ctx context.Context) (*IkuaiAccount, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *DnsDnsCacheQuery) Last(ctx context.Context) (*DnsDnsCache, error) {
-	return q.Order(dnsdnscache.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiAccountQuery) Last(ctx context.Context) (*IkuaiAccount, error) {
+	return q.Order(ikuaiaccount.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *DnsDnsCacheQuery) Find(ctx context.Context) ([]*DnsDnsCache, error) {
+func (q *IkuaiAccountQuery) Find(ctx context.Context) ([]*IkuaiAccount, error) {
 	return q.All(ctx)
 }
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *DnsDnsCacheTotalQuery) Take(ctx context.Context) (*DnsDnsCacheTotal, error) {
+func (q *IkuaiDnsDnsCacheQuery) Take(ctx context.Context) (*IkuaiDnsDnsCache, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *DnsDnsCacheTotalQuery) Last(ctx context.Context) (*DnsDnsCacheTotal, error) {
-	return q.Order(dnsdnscachetotal.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiDnsDnsCacheQuery) Last(ctx context.Context) (*IkuaiDnsDnsCache, error) {
+	return q.Order(ikuaidnsdnscache.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *DnsDnsCacheTotalQuery) Find(ctx context.Context) ([]*DnsDnsCacheTotal, error) {
+func (q *IkuaiDnsDnsCacheQuery) Find(ctx context.Context) ([]*IkuaiDnsDnsCache, error) {
 	return q.All(ctx)
 }
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *HomepageWanStatQuery) Take(ctx context.Context) (*HomepageWanStat, error) {
+func (q *IkuaiDnsDnsCacheTotalQuery) Take(ctx context.Context) (*IkuaiDnsDnsCacheTotal, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *HomepageWanStatQuery) Last(ctx context.Context) (*HomepageWanStat, error) {
-	return q.Order(homepagewanstat.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiDnsDnsCacheTotalQuery) Last(ctx context.Context) (*IkuaiDnsDnsCacheTotal, error) {
+	return q.Order(ikuaidnsdnscachetotal.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *HomepageWanStatQuery) Find(ctx context.Context) ([]*HomepageWanStat, error) {
+func (q *IkuaiDnsDnsCacheTotalQuery) Find(ctx context.Context) ([]*IkuaiDnsDnsCacheTotal, error) {
 	return q.All(ctx)
 }
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *Ipv6StreamQuery) Take(ctx context.Context) (*Ipv6Stream, error) {
+func (q *IkuaiHomepageWanStatQuery) Take(ctx context.Context) (*IkuaiHomepageWanStat, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *Ipv6StreamQuery) Last(ctx context.Context) (*Ipv6Stream, error) {
-	return q.Order(ipv6stream.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiHomepageWanStatQuery) Last(ctx context.Context) (*IkuaiHomepageWanStat, error) {
+	return q.Order(ikuaihomepagewanstat.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *Ipv6StreamQuery) Find(ctx context.Context) ([]*Ipv6Stream, error) {
+func (q *IkuaiHomepageWanStatQuery) Find(ctx context.Context) ([]*IkuaiHomepageWanStat, error) {
 	return q.All(ctx)
 }
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *MonitorAppFlowProto3ListQuery) Take(ctx context.Context) (*MonitorAppFlowProto3List, error) {
+func (q *IkuaiIpv6StreamQuery) Take(ctx context.Context) (*IkuaiIpv6Stream, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *MonitorAppFlowProto3ListQuery) Last(ctx context.Context) (*MonitorAppFlowProto3List, error) {
-	return q.Order(monitorappflowproto3list.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiIpv6StreamQuery) Last(ctx context.Context) (*IkuaiIpv6Stream, error) {
+	return q.Order(ikuaiipv6stream.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *MonitorAppFlowProto3ListQuery) Find(ctx context.Context) ([]*MonitorAppFlowProto3List, error) {
+func (q *IkuaiIpv6StreamQuery) Find(ctx context.Context) ([]*IkuaiIpv6Stream, error) {
 	return q.All(ctx)
 }
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *MonitorIfaceIfaceStreamQuery) Take(ctx context.Context) (*MonitorIfaceIfaceStream, error) {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) Take(ctx context.Context) (*IkuaiMonitorAppFlowProto3List, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *MonitorIfaceIfaceStreamQuery) Last(ctx context.Context) (*MonitorIfaceIfaceStream, error) {
-	return q.Order(monitorifaceifacestream.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiMonitorAppFlowProto3ListQuery) Last(ctx context.Context) (*IkuaiMonitorAppFlowProto3List, error) {
+	return q.Order(ikuaimonitorappflowproto3list.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *MonitorIfaceIfaceStreamQuery) Find(ctx context.Context) ([]*MonitorIfaceIfaceStream, error) {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) Find(ctx context.Context) ([]*IkuaiMonitorAppFlowProto3List, error) {
 	return q.All(ctx)
 }
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *MonitorLanipQuery) Take(ctx context.Context) (*MonitorLanip, error) {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) Take(ctx context.Context) (*IkuaiMonitorIfaceIfaceStream, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *MonitorLanipQuery) Last(ctx context.Context) (*MonitorLanip, error) {
-	return q.Order(monitorlanip.ByID(sql.OrderDesc())).First(ctx)
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) Last(ctx context.Context) (*IkuaiMonitorIfaceIfaceStream, error) {
+	return q.Order(ikuaimonitorifaceifacestream.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *MonitorLanipQuery) Find(ctx context.Context) ([]*MonitorLanip, error) {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) Find(ctx context.Context) ([]*IkuaiMonitorIfaceIfaceStream, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *IkuaiMonitorLanipQuery) Take(ctx context.Context) (*IkuaiMonitorLanip, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *IkuaiMonitorLanipQuery) Last(ctx context.Context) (*IkuaiMonitorLanip, error) {
+	return q.Order(ikuaimonitorlanip.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *IkuaiMonitorLanipQuery) Find(ctx context.Context) ([]*IkuaiMonitorLanip, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *IkuaiMonitorSystemLoadQuery) Take(ctx context.Context) (*IkuaiMonitorSystemLoad, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *IkuaiMonitorSystemLoadQuery) Last(ctx context.Context) (*IkuaiMonitorSystemLoad, error) {
+	return q.Order(ikuaimonitorsystemload.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *IkuaiMonitorSystemLoadQuery) Find(ctx context.Context) ([]*IkuaiMonitorSystemLoad, error) {
 	return q.All(ctx)
 }
 
@@ -270,25 +289,6 @@ func (q *MonitorMetricRawQuery) Last(ctx context.Context) (*MonitorMetricRaw, er
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
 func (q *MonitorMetricRawQuery) Find(ctx context.Context) ([]*MonitorMetricRaw, error) {
-	return q.All(ctx)
-}
-
-// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
-// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *MonitorSystemLoadQuery) Take(ctx context.Context) (*MonitorSystemLoad, error) {
-	return q.Limit(1).First(ctx)
-}
-
-// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
-// 行为与 GORM 的 Last(ctx) 一致。
-// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *MonitorSystemLoadQuery) Last(ctx context.Context) (*MonitorSystemLoad, error) {
-	return q.Order(monitorsystemload.ByID(sql.OrderDesc())).First(ctx)
-}
-
-// Find 获取所有匹配的记录。
-// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *MonitorSystemLoadQuery) Find(ctx context.Context) ([]*MonitorSystemLoad, error) {
 	return q.All(ctx)
 }
 

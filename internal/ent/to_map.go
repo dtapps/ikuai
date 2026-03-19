@@ -2,17 +2,6 @@
 
 package ent
 
-// ToMap 将 Account 实体转换为 map[string]any。
-// 键为数据库列名（snake_case），值为字段当前值。
-// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *Account) ToMap() map[string]any {
-	if t == nil {
-		return nil
-	}
-	m := make(map[string]any)
-	return m
-}
-
 // ToMap 将 AdGuardHomeAccount 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
@@ -57,10 +46,10 @@ func (t *AdGuardHomeDomainTop) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 DnsDnsCache 实体转换为 map[string]any。
+// ToMap 将 IkuaiAccount 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *DnsDnsCache) ToMap() map[string]any {
+func (t *IkuaiAccount) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -68,10 +57,10 @@ func (t *DnsDnsCache) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 DnsDnsCacheTotal 实体转换为 map[string]any。
+// ToMap 将 IkuaiDnsDnsCache 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *DnsDnsCacheTotal) ToMap() map[string]any {
+func (t *IkuaiDnsDnsCache) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -79,10 +68,10 @@ func (t *DnsDnsCacheTotal) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 HomepageWanStat 实体转换为 map[string]any。
+// ToMap 将 IkuaiDnsDnsCacheTotal 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *HomepageWanStat) ToMap() map[string]any {
+func (t *IkuaiDnsDnsCacheTotal) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -90,10 +79,10 @@ func (t *HomepageWanStat) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 Ipv6Stream 实体转换为 map[string]any。
+// ToMap 将 IkuaiHomepageWanStat 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *Ipv6Stream) ToMap() map[string]any {
+func (t *IkuaiHomepageWanStat) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -101,10 +90,10 @@ func (t *Ipv6Stream) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 MonitorAppFlowProto3List 实体转换为 map[string]any。
+// ToMap 将 IkuaiIpv6Stream 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorAppFlowProto3List) ToMap() map[string]any {
+func (t *IkuaiIpv6Stream) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -112,10 +101,10 @@ func (t *MonitorAppFlowProto3List) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 MonitorIfaceIfaceStream 实体转换为 map[string]any。
+// ToMap 将 IkuaiMonitorAppFlowProto3List 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorIfaceIfaceStream) ToMap() map[string]any {
+func (t *IkuaiMonitorAppFlowProto3List) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -123,10 +112,32 @@ func (t *MonitorIfaceIfaceStream) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 MonitorLanip 实体转换为 map[string]any。
+// ToMap 将 IkuaiMonitorIfaceIfaceStream 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorLanip) ToMap() map[string]any {
+func (t *IkuaiMonitorIfaceIfaceStream) ToMap() map[string]any {
+	if t == nil {
+		return nil
+	}
+	m := make(map[string]any)
+	return m
+}
+
+// ToMap 将 IkuaiMonitorLanip 实体转换为 map[string]any。
+// 键为数据库列名（snake_case），值为字段当前值。
+// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
+func (t *IkuaiMonitorLanip) ToMap() map[string]any {
+	if t == nil {
+		return nil
+	}
+	m := make(map[string]any)
+	return m
+}
+
+// ToMap 将 IkuaiMonitorSystemLoad 实体转换为 map[string]any。
+// 键为数据库列名（snake_case），值为字段当前值。
+// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
+func (t *IkuaiMonitorSystemLoad) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}
@@ -138,17 +149,6 @@ func (t *MonitorLanip) ToMap() map[string]any {
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
 func (t *MonitorMetricRaw) ToMap() map[string]any {
-	if t == nil {
-		return nil
-	}
-	m := make(map[string]any)
-	return m
-}
-
-// ToMap 将 MonitorSystemLoad 实体转换为 map[string]any。
-// 键为数据库列名（snake_case），值为字段当前值。
-// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorSystemLoad) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}

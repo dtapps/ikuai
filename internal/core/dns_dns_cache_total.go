@@ -11,14 +11,14 @@ import (
 	"github.com/spf13/cast"
 )
 
-func CalcDnsDnsCacheTotalAll(ctx context.Context) error {
-	list, err := coreDb.DnsDnsCacheTotal.Query().
+func CalcIkuaiDnsDnsCacheTotalAll(ctx context.Context) error {
+	list, err := coreDb.IkuaiDnsDnsCacheTotal.Query().
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range list {
-		err = CalcDnsDnsCacheTotalItem(ctx, item)
+		err = CalcIkuaiDnsDnsCacheTotalItem(ctx, item)
 		if err != nil {
 			return err
 		}
@@ -26,15 +26,15 @@ func CalcDnsDnsCacheTotalAll(ctx context.Context) error {
 	return nil
 }
 
-func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) error {
+func CalcIkuaiDnsDnsCacheTotalItem(ctx context.Context, item *ent.IkuaiDnsDnsCacheTotal) error {
 	now := time.Now()
 
 	identifier := fmt.Sprintf("%d", item.AccountID)
-	metricType := monitormetricraw.MetricTypeDnsDnsCacheTotal
+	metricType := monitormetricraw.MetricTypeIkuaiDnsDnsCacheTotal
 
 	// 初始化
 	if item.HitLastTime.IsZero() || item.MissLastTime.IsZero() || item.RequestLastTime.IsZero() {
-		return coreDb.DnsDnsCacheTotal.UpdateOne(item).
+		return coreDb.IkuaiDnsDnsCacheTotal.UpdateOne(item).
 			SetHit(item.HitAPIValue).
 			SetHitLastMax(item.HitAPIValue).
 			SetHitLastTime(now).
@@ -86,7 +86,7 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 	}
 
 	// 更新
-	return coreDb.DnsDnsCacheTotal.UpdateOne(item).
+	return coreDb.IkuaiDnsDnsCacheTotal.UpdateOne(item).
 		AddHit(hitDelta).
 		SetHitLastMax(hitNewMax).
 		SetHitLastTime(now).
@@ -99,7 +99,7 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 		Exec(ctx)
 }
 
-func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ikuai.DNSCacheItem) error {
+func SyncIkuaiDnsDnsCacheTotalItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.DNSCacheItem) error {
 
 	// 日期
 	date := cast.ToString(item.Date)
@@ -112,7 +112,7 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 	currRequest := item.Request
 
 	identifier := fmt.Sprintf("%d", account.ID)
-	metricType := monitormetricraw.MetricTypeDnsDnsCacheTotal
+	metricType := monitormetricraw.MetricTypeIkuaiDnsDnsCacheTotal
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
@@ -157,7 +157,7 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 			return err
 		}
 		// 创建记录
-		err = coreDb.DnsDnsCacheTotal.Create().
+		err = coreDb.IkuaiDnsDnsCacheTotal.Create().
 			SetAccountID(account.ID).
 			SetHitAPIValue(currHit).
 			SetMissAPIValue(currMiss).
@@ -169,7 +169,7 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 	} else {
 		// 更新记录
 		if currHit != first.HitAPIValue || currMiss != first.MissAPIValue || currRequest != first.RequestAPIValue {
-			err = coreDb.DnsDnsCacheTotal.UpdateOne(first).
+			err = first.Update().
 				SetHitAPIValue(currHit).
 				SetMissAPIValue(currMiss).
 				SetRequestAPIValue(currRequest).

@@ -3,200 +3,25 @@
 package ent
 
 import (
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/ent/smartdnsdomaintop"
 )
-
-// OrderByIDDesc 按主键 ID 降序排列查询结果。
-// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByIDDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByIDDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldID))
-}
-
-// OrderByIDAsc 按主键 ID 升序排列查询结果。
-// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByIDAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByIDAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldID))
-}
-
-// OrderByNameDesc 按字段 name 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByNameDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByNameDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldName))
-}
-
-// OrderByNameAsc 按字段 name 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByNameAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByNameAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldName))
-}
-
-// OrderByBaseURLDesc 按字段 base_url 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByBaseURLDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByBaseURLDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldBaseURL))
-}
-
-// OrderByBaseURLAsc 按字段 base_url 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByBaseURLAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByBaseURLAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldBaseURL))
-}
-
-// OrderByUsernameDesc 按字段 username 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByUsernameDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByUsernameDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldUsername))
-}
-
-// OrderByUsernameAsc 按字段 username 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByUsernameAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByUsernameAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldUsername))
-}
-
-// OrderByPasswordDesc 按字段 password 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByPasswordDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByPasswordDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldPassword))
-}
-
-// OrderByPasswordAsc 按字段 password 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByPasswordAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByPasswordAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldPassword))
-}
-
-// OrderByIsOnlineDesc 按字段 is_online 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByIsOnlineDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByIsOnlineDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldIsOnline))
-}
-
-// OrderByIsOnlineAsc 按字段 is_online 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByIsOnlineAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByIsOnlineAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldIsOnline))
-}
-
-// OrderByRemarkDesc 按字段 remark 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByRemarkDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *AccountQuery) OrderByRemarkDesc() *AccountQuery {
-	return q.Order(Desc(account.FieldRemark))
-}
-
-// OrderByRemarkAsc 按字段 remark 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *AccountQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.Account.Query().
-//	    OrderByRemarkAsc().
-//	    All(ctx)
-func (q *AccountQuery) OrderByRemarkAsc() *AccountQuery {
-	return q.Order(Asc(account.FieldRemark))
-}
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
@@ -925,2902 +750,3427 @@ func (q *AdGuardHomeDomainTopQuery) OrderByCountLastTimeAsc() *AdGuardHomeDomain
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiAccount.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByIDDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldID))
+func (q *IkuaiAccountQuery) OrderByIDDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiAccount.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByIDAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldID))
+func (q *IkuaiAccountQuery) OrderByIDAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldID))
+}
+
+// OrderByNameDesc 按字段 name 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByNameDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByNameDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldName))
+}
+
+// OrderByNameAsc 按字段 name 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByNameAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByNameAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldName))
+}
+
+// OrderByBaseURLDesc 按字段 base_url 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByBaseURLDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByBaseURLDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldBaseURL))
+}
+
+// OrderByBaseURLAsc 按字段 base_url 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByBaseURLAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByBaseURLAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldBaseURL))
+}
+
+// OrderByUsernameDesc 按字段 username 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByUsernameDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByUsernameDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldUsername))
+}
+
+// OrderByUsernameAsc 按字段 username 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByUsernameAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByUsernameAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldUsername))
+}
+
+// OrderByPasswordDesc 按字段 password 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByPasswordDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByPasswordDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldPassword))
+}
+
+// OrderByPasswordAsc 按字段 password 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByPasswordAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByPasswordAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldPassword))
+}
+
+// OrderByIsOnlineDesc 按字段 is_online 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByIsOnlineDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByIsOnlineDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldIsOnline))
+}
+
+// OrderByIsOnlineAsc 按字段 is_online 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByIsOnlineAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByIsOnlineAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldIsOnline))
+}
+
+// OrderByRemarkDesc 按字段 remark 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByRemarkDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByRemarkDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldRemark))
+}
+
+// OrderByRemarkAsc 按字段 remark 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByRemarkAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByRemarkAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldRemark))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiDnsDnsCache.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiDnsDnsCacheQuery) OrderByIDDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiDnsDnsCache.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *IkuaiDnsDnsCacheQuery) OrderByIDAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByCreatedAtDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldCreatedAt))
+func (q *IkuaiDnsDnsCacheQuery) OrderByCreatedAtDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByCreatedAtAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldCreatedAt))
+func (q *IkuaiDnsDnsCacheQuery) OrderByCreatedAtAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByUpdatedAtDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldUpdatedAt))
+func (q *IkuaiDnsDnsCacheQuery) OrderByUpdatedAtDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByUpdatedAtAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldUpdatedAt))
+func (q *IkuaiDnsDnsCacheQuery) OrderByUpdatedAtAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldUpdatedAt))
 }
 
 // OrderByDateDesc 按字段 date 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByDateDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByDateDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldDate))
+func (q *IkuaiDnsDnsCacheQuery) OrderByDateDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldDate))
 }
 
 // OrderByDateAsc 按字段 date 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByDateAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByDateAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldDate))
+func (q *IkuaiDnsDnsCacheQuery) OrderByDateAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldDate))
 }
 
 // OrderByHitDesc 按字段 hit 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByHitDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByHitDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldHit))
+func (q *IkuaiDnsDnsCacheQuery) OrderByHitDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldHit))
 }
 
 // OrderByHitAsc 按字段 hit 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByHitAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByHitAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldHit))
+func (q *IkuaiDnsDnsCacheQuery) OrderByHitAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldHit))
 }
 
 // OrderByHitDailyDeltaDesc 按字段 hit_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByHitDailyDeltaDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByHitDailyDeltaDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldHitDailyDelta))
+func (q *IkuaiDnsDnsCacheQuery) OrderByHitDailyDeltaDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldHitDailyDelta))
 }
 
 // OrderByHitDailyDeltaAsc 按字段 hit_daily_delta 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByHitDailyDeltaAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByHitDailyDeltaAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldHitDailyDelta))
+func (q *IkuaiDnsDnsCacheQuery) OrderByHitDailyDeltaAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldHitDailyDelta))
 }
 
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByMissDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByMissDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldMiss))
+func (q *IkuaiDnsDnsCacheQuery) OrderByMissDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldMiss))
 }
 
 // OrderByMissAsc 按字段 miss 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByMissAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByMissAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldMiss))
+func (q *IkuaiDnsDnsCacheQuery) OrderByMissAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldMiss))
 }
 
 // OrderByMissDailyDeltaDesc 按字段 miss_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByMissDailyDeltaDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByMissDailyDeltaDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldMissDailyDelta))
+func (q *IkuaiDnsDnsCacheQuery) OrderByMissDailyDeltaDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldMissDailyDelta))
 }
 
 // OrderByMissDailyDeltaAsc 按字段 miss_daily_delta 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByMissDailyDeltaAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByMissDailyDeltaAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldMissDailyDelta))
+func (q *IkuaiDnsDnsCacheQuery) OrderByMissDailyDeltaAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldMissDailyDelta))
 }
 
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByRequestDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByRequestDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldRequest))
+func (q *IkuaiDnsDnsCacheQuery) OrderByRequestDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldRequest))
 }
 
 // OrderByRequestAsc 按字段 request 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByRequestAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByRequestAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldRequest))
+func (q *IkuaiDnsDnsCacheQuery) OrderByRequestAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldRequest))
 }
 
 // OrderByRequestDailyDeltaDesc 按字段 request_daily_delta 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByRequestDailyDeltaDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByRequestDailyDeltaDesc() *DnsDnsCacheQuery {
-	return q.Order(Desc(dnsdnscache.FieldRequestDailyDelta))
+func (q *IkuaiDnsDnsCacheQuery) OrderByRequestDailyDeltaDesc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Desc(ikuaidnsdnscache.FieldRequestDailyDelta))
 }
 
 // OrderByRequestDailyDeltaAsc 按字段 request_daily_delta 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCache.Query().
+//	records, err := client.IkuaiDnsDnsCache.Query().
 //	    OrderByRequestDailyDeltaAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheQuery) OrderByRequestDailyDeltaAsc() *DnsDnsCacheQuery {
-	return q.Order(Asc(dnsdnscache.FieldRequestDailyDelta))
+func (q *IkuaiDnsDnsCacheQuery) OrderByRequestDailyDeltaAsc() *IkuaiDnsDnsCacheQuery {
+	return q.Order(Asc(ikuaidnsdnscache.FieldRequestDailyDelta))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByIDDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldID))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByIDDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByIDAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldID))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByIDAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByCreatedAtDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldCreatedAt))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByCreatedAtDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByCreatedAtAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldCreatedAt))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByCreatedAtAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByUpdatedAtDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldUpdatedAt))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByUpdatedAtDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByUpdatedAtAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldUpdatedAt))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByUpdatedAtAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldUpdatedAt))
 }
 
 // OrderByHitDesc 按字段 hit 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldHit))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldHit))
 }
 
 // OrderByHitAsc 按字段 hit 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldHit))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldHit))
 }
 
 // OrderByHitAPIValueDesc 按字段 hit_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitAPIValueDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldHitAPIValue))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitAPIValueDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldHitAPIValue))
 }
 
 // OrderByHitAPIValueAsc 按字段 hit_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitAPIValueAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitAPIValueAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldHitAPIValue))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitAPIValueAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldHitAPIValue))
 }
 
 // OrderByHitLastMaxDesc 按字段 hit_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitLastMaxDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldHitLastMax))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitLastMaxDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldHitLastMax))
 }
 
 // OrderByHitLastMaxAsc 按字段 hit_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitLastMaxAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitLastMaxAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldHitLastMax))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitLastMaxAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldHitLastMax))
 }
 
 // OrderByHitLastTimeDesc 按字段 hit_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitLastTimeDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldHitLastTime))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitLastTimeDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldHitLastTime))
 }
 
 // OrderByHitLastTimeAsc 按字段 hit_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByHitLastTimeAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByHitLastTimeAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldHitLastTime))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByHitLastTimeAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldHitLastTime))
 }
 
 // OrderByMissDesc 按字段 miss 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldMiss))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldMiss))
 }
 
 // OrderByMissAsc 按字段 miss 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldMiss))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldMiss))
 }
 
 // OrderByMissAPIValueDesc 按字段 miss_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissAPIValueDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldMissAPIValue))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissAPIValueDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldMissAPIValue))
 }
 
 // OrderByMissAPIValueAsc 按字段 miss_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissAPIValueAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissAPIValueAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldMissAPIValue))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissAPIValueAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldMissAPIValue))
 }
 
 // OrderByMissLastMaxDesc 按字段 miss_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissLastMaxDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldMissLastMax))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissLastMaxDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldMissLastMax))
 }
 
 // OrderByMissLastMaxAsc 按字段 miss_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissLastMaxAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissLastMaxAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldMissLastMax))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissLastMaxAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldMissLastMax))
 }
 
 // OrderByMissLastTimeDesc 按字段 miss_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissLastTimeDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldMissLastTime))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissLastTimeDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldMissLastTime))
 }
 
 // OrderByMissLastTimeAsc 按字段 miss_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByMissLastTimeAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByMissLastTimeAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldMissLastTime))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByMissLastTimeAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldMissLastTime))
 }
 
 // OrderByRequestDesc 按字段 request 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldRequest))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldRequest))
 }
 
 // OrderByRequestAsc 按字段 request 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldRequest))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldRequest))
 }
 
 // OrderByRequestAPIValueDesc 按字段 request_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestAPIValueDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldRequestAPIValue))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestAPIValueDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldRequestAPIValue))
 }
 
 // OrderByRequestAPIValueAsc 按字段 request_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestAPIValueAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestAPIValueAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldRequestAPIValue))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestAPIValueAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldRequestAPIValue))
 }
 
 // OrderByRequestLastMaxDesc 按字段 request_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestLastMaxDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldRequestLastMax))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestLastMaxDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldRequestLastMax))
 }
 
 // OrderByRequestLastMaxAsc 按字段 request_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestLastMaxAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestLastMaxAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldRequestLastMax))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestLastMaxAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldRequestLastMax))
 }
 
 // OrderByRequestLastTimeDesc 按字段 request_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestLastTimeDesc() *DnsDnsCacheTotalQuery {
-	return q.Order(Desc(dnsdnscachetotal.FieldRequestLastTime))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestLastTimeDesc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Desc(ikuaidnsdnscachetotal.FieldRequestLastTime))
 }
 
 // OrderByRequestLastTimeAsc 按字段 request_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *DnsDnsCacheTotalQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiDnsDnsCacheTotalQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.DnsDnsCacheTotal.Query().
+//	records, err := client.IkuaiDnsDnsCacheTotal.Query().
 //	    OrderByRequestLastTimeAsc().
 //	    All(ctx)
-func (q *DnsDnsCacheTotalQuery) OrderByRequestLastTimeAsc() *DnsDnsCacheTotalQuery {
-	return q.Order(Asc(dnsdnscachetotal.FieldRequestLastTime))
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByRequestLastTimeAsc() *IkuaiDnsDnsCacheTotalQuery {
+	return q.Order(Asc(ikuaidnsdnscachetotal.FieldRequestLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByIDDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldID))
+func (q *IkuaiHomepageWanStatQuery) OrderByIDDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByIDAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldID))
+func (q *IkuaiHomepageWanStatQuery) OrderByIDAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByCreatedAtDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldCreatedAt))
+func (q *IkuaiHomepageWanStatQuery) OrderByCreatedAtDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByCreatedAtAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldCreatedAt))
+func (q *IkuaiHomepageWanStatQuery) OrderByCreatedAtAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByUpdatedAtDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldUpdatedAt))
+func (q *IkuaiHomepageWanStatQuery) OrderByUpdatedAtDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByUpdatedAtAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldUpdatedAt))
+func (q *IkuaiHomepageWanStatQuery) OrderByUpdatedAtAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldUpdatedAt))
 }
 
 // OrderByInterfaceDesc 按字段 interface 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByInterfaceDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByInterfaceDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldInterface))
+func (q *IkuaiHomepageWanStatQuery) OrderByInterfaceDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldInterface))
 }
 
 // OrderByInterfaceAsc 按字段 interface 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByInterfaceAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByInterfaceAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldInterface))
+func (q *IkuaiHomepageWanStatQuery) OrderByInterfaceAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldInterface))
 }
 
 // OrderByParentInterfaceDesc 按字段 parent_interface 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByParentInterfaceDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByParentInterfaceDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldParentInterface))
+func (q *IkuaiHomepageWanStatQuery) OrderByParentInterfaceDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldParentInterface))
 }
 
 // OrderByParentInterfaceAsc 按字段 parent_interface 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByParentInterfaceAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByParentInterfaceAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldParentInterface))
+func (q *IkuaiHomepageWanStatQuery) OrderByParentInterfaceAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldParentInterface))
 }
 
 // OrderByIPAddrDesc 按字段 ip_addr 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByIPAddrDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByIPAddrDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldIPAddr))
+func (q *IkuaiHomepageWanStatQuery) OrderByIPAddrDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldIPAddr))
 }
 
 // OrderByIPAddrAsc 按字段 ip_addr 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByIPAddrAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByIPAddrAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldIPAddr))
+func (q *IkuaiHomepageWanStatQuery) OrderByIPAddrAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldIPAddr))
 }
 
 // OrderByGatewayDesc 按字段 gateway 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByGatewayDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByGatewayDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldGateway))
+func (q *IkuaiHomepageWanStatQuery) OrderByGatewayDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldGateway))
 }
 
 // OrderByGatewayAsc 按字段 gateway 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByGatewayAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByGatewayAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldGateway))
+func (q *IkuaiHomepageWanStatQuery) OrderByGatewayAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldGateway))
 }
 
 // OrderByInternetDesc 按字段 internet 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByInternetDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByInternetDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldInternet))
+func (q *IkuaiHomepageWanStatQuery) OrderByInternetDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldInternet))
 }
 
 // OrderByInternetAsc 按字段 internet 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByInternetAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByInternetAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldInternet))
+func (q *IkuaiHomepageWanStatQuery) OrderByInternetAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldInternet))
 }
 
 // OrderByAutoSwitchDesc 按字段 auto_switch 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByAutoSwitchDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByAutoSwitchDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldAutoSwitch))
+func (q *IkuaiHomepageWanStatQuery) OrderByAutoSwitchDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldAutoSwitch))
 }
 
 // OrderByAutoSwitchAsc 按字段 auto_switch 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByAutoSwitchAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByAutoSwitchAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldAutoSwitch))
+func (q *IkuaiHomepageWanStatQuery) OrderByAutoSwitchAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldAutoSwitch))
 }
 
 // OrderByResultDesc 按字段 result 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByResultDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByResultDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldResult))
+func (q *IkuaiHomepageWanStatQuery) OrderByResultDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldResult))
 }
 
 // OrderByResultAsc 按字段 result 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByResultAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByResultAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldResult))
+func (q *IkuaiHomepageWanStatQuery) OrderByResultAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldResult))
 }
 
 // OrderByErrmsgDesc 按字段 errmsg 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByErrmsgDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByErrmsgDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldErrmsg))
+func (q *IkuaiHomepageWanStatQuery) OrderByErrmsgDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldErrmsg))
 }
 
 // OrderByErrmsgAsc 按字段 errmsg 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByErrmsgAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByErrmsgAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldErrmsg))
+func (q *IkuaiHomepageWanStatQuery) OrderByErrmsgAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldErrmsg))
 }
 
 // OrderByCommentDesc 按字段 comment 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByCommentDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByCommentDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldComment))
+func (q *IkuaiHomepageWanStatQuery) OrderByCommentDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldComment))
 }
 
 // OrderByCommentAsc 按字段 comment 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByCommentAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByCommentAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldComment))
+func (q *IkuaiHomepageWanStatQuery) OrderByCommentAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldComment))
 }
 
 // OrderByIspDesc 按字段 isp 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByIspDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByIspDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldIsp))
+func (q *IkuaiHomepageWanStatQuery) OrderByIspDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldIsp))
 }
 
 // OrderByIspAsc 按字段 isp 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByIspAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByIspAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldIsp))
+func (q *IkuaiHomepageWanStatQuery) OrderByIspAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldIsp))
 }
 
 // OrderByRttDesc 按字段 rtt 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByRttDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByRttDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldRtt))
+func (q *IkuaiHomepageWanStatQuery) OrderByRttDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldRtt))
 }
 
 // OrderByRttAsc 按字段 rtt 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByRttAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByRttAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldRtt))
+func (q *IkuaiHomepageWanStatQuery) OrderByRttAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldRtt))
 }
 
 // OrderByTotalDesc 按字段 total 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldTotal))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldTotal))
 }
 
 // OrderByTotalAsc 按字段 total 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldTotal))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldTotal))
 }
 
 // OrderByTotalAPIValueDesc 按字段 total_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalAPIValueDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldTotalAPIValue))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalAPIValueDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldTotalAPIValue))
 }
 
 // OrderByTotalAPIValueAsc 按字段 total_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalAPIValueAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalAPIValueAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldTotalAPIValue))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalAPIValueAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldTotalAPIValue))
 }
 
 // OrderByTotalLastMaxDesc 按字段 total_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalLastMaxDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldTotalLastMax))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalLastMaxDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldTotalLastMax))
 }
 
 // OrderByTotalLastMaxAsc 按字段 total_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalLastMaxAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalLastMaxAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldTotalLastMax))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalLastMaxAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldTotalLastMax))
 }
 
 // OrderByTotalLastTimeDesc 按字段 total_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalLastTimeDesc() *HomepageWanStatQuery {
-	return q.Order(Desc(homepagewanstat.FieldTotalLastTime))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalLastTimeDesc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Desc(ikuaihomepagewanstat.FieldTotalLastTime))
 }
 
 // OrderByTotalLastTimeAsc 按字段 total_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *HomepageWanStatQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiHomepageWanStatQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.HomepageWanStat.Query().
+//	records, err := client.IkuaiHomepageWanStat.Query().
 //	    OrderByTotalLastTimeAsc().
 //	    All(ctx)
-func (q *HomepageWanStatQuery) OrderByTotalLastTimeAsc() *HomepageWanStatQuery {
-	return q.Order(Asc(homepagewanstat.FieldTotalLastTime))
+func (q *IkuaiHomepageWanStatQuery) OrderByTotalLastTimeAsc() *IkuaiHomepageWanStatQuery {
+	return q.Order(Asc(ikuaihomepagewanstat.FieldTotalLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByIDDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldID))
+func (q *IkuaiIpv6StreamQuery) OrderByIDDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByIDAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldID))
+func (q *IkuaiIpv6StreamQuery) OrderByIDAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByCreatedAtDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldCreatedAt))
+func (q *IkuaiIpv6StreamQuery) OrderByCreatedAtDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByCreatedAtAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldCreatedAt))
+func (q *IkuaiIpv6StreamQuery) OrderByCreatedAtAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByUpdatedAtDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldUpdatedAt))
+func (q *IkuaiIpv6StreamQuery) OrderByUpdatedAtDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByUpdatedAtAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldUpdatedAt))
+func (q *IkuaiIpv6StreamQuery) OrderByUpdatedAtAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldUpdatedAt))
 }
 
 // OrderByInterfaceDesc 按字段 interface 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByInterfaceDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByInterfaceDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldInterface))
+func (q *IkuaiIpv6StreamQuery) OrderByInterfaceDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldInterface))
 }
 
 // OrderByInterfaceAsc 按字段 interface 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByInterfaceAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByInterfaceAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldInterface))
+func (q *IkuaiIpv6StreamQuery) OrderByInterfaceAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldInterface))
 }
 
 // OrderByTotalUploadDesc 按字段 total_upload 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalUpload))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalUpload))
 }
 
 // OrderByTotalUploadAsc 按字段 total_upload 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalUpload))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalUpload))
 }
 
 // OrderByTotalUploadAPIValueDesc 按字段 total_upload_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadAPIValueDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalUploadAPIValue))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadAPIValueDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalUploadAPIValue))
 }
 
 // OrderByTotalUploadAPIValueAsc 按字段 total_upload_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadAPIValueAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadAPIValueAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalUploadAPIValue))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadAPIValueAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalUploadAPIValue))
 }
 
 // OrderByTotalUploadLastMaxDesc 按字段 total_upload_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadLastMaxDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalUploadLastMax))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadLastMaxDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalUploadLastMax))
 }
 
 // OrderByTotalUploadLastMaxAsc 按字段 total_upload_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadLastMaxAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadLastMaxAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalUploadLastMax))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadLastMaxAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalUploadLastMax))
 }
 
 // OrderByTotalUploadLastTimeDesc 按字段 total_upload_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadLastTimeDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalUploadLastTime))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadLastTimeDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalUploadLastTime))
 }
 
 // OrderByTotalUploadLastTimeAsc 按字段 total_upload_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalUploadLastTimeAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalUploadLastTimeAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalUploadLastTime))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalUploadLastTimeAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalUploadLastTime))
 }
 
 // OrderByTotalDownloadDesc 按字段 total_download 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalDownload))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalDownload))
 }
 
 // OrderByTotalDownloadAsc 按字段 total_download 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalDownload))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalDownload))
 }
 
 // OrderByTotalDownloadAPIValueDesc 按字段 total_download_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadAPIValueDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalDownloadAPIValue))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadAPIValueDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalDownloadAPIValue))
 }
 
 // OrderByTotalDownloadAPIValueAsc 按字段 total_download_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadAPIValueAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadAPIValueAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalDownloadAPIValue))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadAPIValueAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalDownloadAPIValue))
 }
 
 // OrderByTotalDownloadLastMaxDesc 按字段 total_download_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadLastMaxDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalDownloadLastMax))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadLastMaxDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalDownloadLastMax))
 }
 
 // OrderByTotalDownloadLastMaxAsc 按字段 total_download_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadLastMaxAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadLastMaxAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalDownloadLastMax))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadLastMaxAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalDownloadLastMax))
 }
 
 // OrderByTotalDownloadLastTimeDesc 按字段 total_download_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadLastTimeDesc() *Ipv6StreamQuery {
-	return q.Order(Desc(ipv6stream.FieldTotalDownloadLastTime))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadLastTimeDesc() *IkuaiIpv6StreamQuery {
+	return q.Order(Desc(ikuaiipv6stream.FieldTotalDownloadLastTime))
 }
 
 // OrderByTotalDownloadLastTimeAsc 按字段 total_download_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *Ipv6StreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiIpv6StreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.Ipv6Stream.Query().
+//	records, err := client.IkuaiIpv6Stream.Query().
 //	    OrderByTotalDownloadLastTimeAsc().
 //	    All(ctx)
-func (q *Ipv6StreamQuery) OrderByTotalDownloadLastTimeAsc() *Ipv6StreamQuery {
-	return q.Order(Asc(ipv6stream.FieldTotalDownloadLastTime))
+func (q *IkuaiIpv6StreamQuery) OrderByTotalDownloadLastTimeAsc() *IkuaiIpv6StreamQuery {
+	return q.Order(Asc(ikuaiipv6stream.FieldTotalDownloadLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByIDDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldID))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByIDDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByIDAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldID))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByIDAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByCreatedAtDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldCreatedAt))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByCreatedAtDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByCreatedAtAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldCreatedAt))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByCreatedAtAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByUpdatedAtDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldUpdatedAt))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByUpdatedAtDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByUpdatedAtAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldUpdatedAt))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByUpdatedAtAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldUpdatedAt))
 }
 
 // OrderByAppidDesc 按字段 appid 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByAppidDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByAppidDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldAppid))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByAppidDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldAppid))
 }
 
 // OrderByAppidAsc 按字段 appid 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByAppidAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByAppidAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldAppid))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByAppidAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldAppid))
 }
 
 // OrderByAppnameDesc 按字段 appname 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByAppnameDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByAppnameDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldAppname))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByAppnameDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldAppname))
 }
 
 // OrderByAppnameAsc 按字段 appname 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByAppnameAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByAppnameAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldAppname))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByAppnameAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldAppname))
 }
 
 // OrderByProto1IDDesc 按字段 proto1_id 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto1IDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto1IDDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldProto1ID))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto1IDDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldProto1ID))
 }
 
 // OrderByProto1IDAsc 按字段 proto1_id 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto1IDAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto1IDAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldProto1ID))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto1IDAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldProto1ID))
 }
 
 // OrderByProto1NameDesc 按字段 proto1_name 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto1NameDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto1NameDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldProto1Name))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto1NameDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldProto1Name))
 }
 
 // OrderByProto1NameAsc 按字段 proto1_name 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto1NameAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto1NameAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldProto1Name))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto1NameAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldProto1Name))
 }
 
 // OrderByProto2IDDesc 按字段 proto2_id 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto2IDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto2IDDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldProto2ID))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto2IDDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldProto2ID))
 }
 
 // OrderByProto2IDAsc 按字段 proto2_id 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto2IDAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto2IDAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldProto2ID))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto2IDAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldProto2ID))
 }
 
 // OrderByProto2NameDesc 按字段 proto2_name 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto2NameDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto2NameDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldProto2Name))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto2NameDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldProto2Name))
 }
 
 // OrderByProto2NameAsc 按字段 proto2_name 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByProto2NameAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByProto2NameAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldProto2Name))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByProto2NameAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldProto2Name))
 }
 
 // OrderByTotalUpDesc 按字段 total_up 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalUp))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalUp))
 }
 
 // OrderByTotalUpAsc 按字段 total_up 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalUp))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalUp))
 }
 
 // OrderByTotalUpAPIValueDesc 按字段 total_up_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalUpAPIValue))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalUpAPIValue))
 }
 
 // OrderByTotalUpAPIValueAsc 按字段 total_up_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpAPIValue))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpAPIValueAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalUpAPIValue))
 }
 
 // OrderByTotalUpLastMaxDesc 按字段 total_up_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastMaxDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalUpLastMax))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpLastMaxDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalUpLastMax))
 }
 
 // OrderByTotalUpLastMaxAsc 按字段 total_up_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastMaxAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpLastMax))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpLastMaxAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalUpLastMax))
 }
 
 // OrderByTotalUpLastTimeDesc 按字段 total_up_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastTimeDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalUpLastTime))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpLastTimeDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalUpLastTime))
 }
 
 // OrderByTotalUpLastTimeAsc 按字段 total_up_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalUpLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalUpLastTimeAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalUpLastTime))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalUpLastTimeAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalUpLastTime))
 }
 
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalDown))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalDown))
 }
 
 // OrderByTotalDownAsc 按字段 total_down 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalDown))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalDown))
 }
 
 // OrderByTotalDownAPIValueDesc 按字段 total_down_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalDownAPIValue))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalDownAPIValue))
 }
 
 // OrderByTotalDownAPIValueAsc 按字段 total_down_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownAPIValue))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownAPIValueAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalDownAPIValue))
 }
 
 // OrderByTotalDownLastMaxDesc 按字段 total_down_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastMaxDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalDownLastMax))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownLastMaxDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalDownLastMax))
 }
 
 // OrderByTotalDownLastMaxAsc 按字段 total_down_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastMaxAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownLastMax))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownLastMaxAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalDownLastMax))
 }
 
 // OrderByTotalDownLastTimeDesc 按字段 total_down_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastTimeDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalDownLastTime))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownLastTimeDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalDownLastTime))
 }
 
 // OrderByTotalDownLastTimeAsc 按字段 total_down_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDownLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDownLastTimeAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalDownLastTime))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDownLastTimeAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalDownLastTime))
 }
 
 // OrderByTotalDesc 按字段 total 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotal))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotal))
 }
 
 // OrderByTotalAsc 按字段 total 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotal))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotal))
 }
 
 // OrderByTotalAPIValueDesc 按字段 total_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAPIValueDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalAPIValue))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalAPIValueDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalAPIValue))
 }
 
 // OrderByTotalAPIValueAsc 按字段 total_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalAPIValueAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalAPIValue))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalAPIValueAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalAPIValue))
 }
 
 // OrderByTotalLastMaxDesc 按字段 total_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastMaxDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalLastMax))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalLastMaxDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalLastMax))
 }
 
 // OrderByTotalLastMaxAsc 按字段 total_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastMaxAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalLastMax))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalLastMaxAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalLastMax))
 }
 
 // OrderByTotalLastTimeDesc 按字段 total_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastTimeDesc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Desc(monitorappflowproto3list.FieldTotalLastTime))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalLastTimeDesc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Desc(ikuaimonitorappflowproto3list.FieldTotalLastTime))
 }
 
 // OrderByTotalLastTimeAsc 按字段 total_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorAppFlowProto3ListQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorAppFlowProto3List.Query().
+//	records, err := client.IkuaiMonitorAppFlowProto3List.Query().
 //	    OrderByTotalLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorAppFlowProto3ListQuery) OrderByTotalLastTimeAsc() *MonitorAppFlowProto3ListQuery {
-	return q.Order(Asc(monitorappflowproto3list.FieldTotalLastTime))
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByTotalLastTimeAsc() *IkuaiMonitorAppFlowProto3ListQuery {
+	return q.Order(Asc(ikuaimonitorappflowproto3list.FieldTotalLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByIDDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldID))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByIDDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByIDAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldID))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByIDAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByCreatedAtDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldCreatedAt))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByCreatedAtDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByCreatedAtAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldCreatedAt))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByCreatedAtAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByUpdatedAtDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldUpdatedAt))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByUpdatedAtDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByUpdatedAtAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldUpdatedAt))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByUpdatedAtAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldUpdatedAt))
 }
 
 // OrderByInterfaceDesc 按字段 interface 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByInterfaceDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByInterfaceDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldInterface))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByInterfaceDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldInterface))
 }
 
 // OrderByInterfaceAsc 按字段 interface 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByInterfaceAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByInterfaceAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldInterface))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByInterfaceAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldInterface))
 }
 
 // OrderByIPAddrDesc 按字段 ip_addr 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByIPAddrDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByIPAddrDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldIPAddr))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByIPAddrDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldIPAddr))
 }
 
 // OrderByIPAddrAsc 按字段 ip_addr 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByIPAddrAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByIPAddrAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldIPAddr))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByIPAddrAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldIPAddr))
 }
 
 // OrderByTotalUpDesc 按字段 total_up 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalUp))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalUp))
 }
 
 // OrderByTotalUpAsc 按字段 total_up 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalUp))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalUp))
 }
 
 // OrderByTotalUpAPIValueDesc 按字段 total_up_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalUpAPIValue))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalUpAPIValue))
 }
 
 // OrderByTotalUpAPIValueAsc 按字段 total_up_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpAPIValue))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpAPIValueAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalUpAPIValue))
 }
 
 // OrderByTotalUpLastMaxDesc 按字段 total_up_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastMaxDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalUpLastMax))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpLastMaxDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalUpLastMax))
 }
 
 // OrderByTotalUpLastMaxAsc 按字段 total_up_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastMaxAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpLastMax))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpLastMaxAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalUpLastMax))
 }
 
 // OrderByTotalUpLastTimeDesc 按字段 total_up_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastTimeDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalUpLastTime))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpLastTimeDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalUpLastTime))
 }
 
 // OrderByTotalUpLastTimeAsc 按字段 total_up_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalUpLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalUpLastTimeAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalUpLastTime))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalUpLastTimeAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalUpLastTime))
 }
 
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalDown))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalDown))
 }
 
 // OrderByTotalDownAsc 按字段 total_down 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalDown))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalDown))
 }
 
 // OrderByTotalDownAPIValueDesc 按字段 total_down_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalDownAPIValue))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalDownAPIValue))
 }
 
 // OrderByTotalDownAPIValueAsc 按字段 total_down_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownAPIValue))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownAPIValueAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalDownAPIValue))
 }
 
 // OrderByTotalDownLastMaxDesc 按字段 total_down_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastMaxDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalDownLastMax))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownLastMaxDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalDownLastMax))
 }
 
 // OrderByTotalDownLastMaxAsc 按字段 total_down_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastMaxAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownLastMax))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownLastMaxAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalDownLastMax))
 }
 
 // OrderByTotalDownLastTimeDesc 按字段 total_down_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastTimeDesc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Desc(monitorifaceifacestream.FieldTotalDownLastTime))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownLastTimeDesc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Desc(ikuaimonitorifaceifacestream.FieldTotalDownLastTime))
 }
 
 // OrderByTotalDownLastTimeAsc 按字段 total_down_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorIfaceIfaceStreamQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorIfaceIfaceStream.Query().
+//	records, err := client.IkuaiMonitorIfaceIfaceStream.Query().
 //	    OrderByTotalDownLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorIfaceIfaceStreamQuery) OrderByTotalDownLastTimeAsc() *MonitorIfaceIfaceStreamQuery {
-	return q.Order(Asc(monitorifaceifacestream.FieldTotalDownLastTime))
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByTotalDownLastTimeAsc() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return q.Order(Asc(ikuaimonitorifaceifacestream.FieldTotalDownLastTime))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
 // 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByIDDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByIDDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldID))
+func (q *IkuaiMonitorLanipQuery) OrderByIDDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldID))
 }
 
 // OrderByIDAsc 按主键 ID 升序排列查询结果。
 // 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByIDAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByIDAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldID))
+func (q *IkuaiMonitorLanipQuery) OrderByIDAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldID))
 }
 
 // OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByCreatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByCreatedAtDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldCreatedAt))
+func (q *IkuaiMonitorLanipQuery) OrderByCreatedAtDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldCreatedAt))
 }
 
 // OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByCreatedAtAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByCreatedAtAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldCreatedAt))
+func (q *IkuaiMonitorLanipQuery) OrderByCreatedAtAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldCreatedAt))
 }
 
 // OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByUpdatedAtDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByUpdatedAtDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldUpdatedAt))
+func (q *IkuaiMonitorLanipQuery) OrderByUpdatedAtDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldUpdatedAt))
 }
 
 // OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByUpdatedAtAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByUpdatedAtAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldUpdatedAt))
+func (q *IkuaiMonitorLanipQuery) OrderByUpdatedAtAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldUpdatedAt))
 }
 
 // OrderByTermnameDesc 按字段 termname 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTermnameDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTermnameDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTermname))
+func (q *IkuaiMonitorLanipQuery) OrderByTermnameDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTermname))
 }
 
 // OrderByTermnameAsc 按字段 termname 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTermnameAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTermnameAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTermname))
+func (q *IkuaiMonitorLanipQuery) OrderByTermnameAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTermname))
 }
 
 // OrderByIPAddrDesc 按字段 ip_addr 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByIPAddrDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByIPAddrDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldIPAddr))
+func (q *IkuaiMonitorLanipQuery) OrderByIPAddrDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldIPAddr))
 }
 
 // OrderByIPAddrAsc 按字段 ip_addr 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByIPAddrAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByIPAddrAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldIPAddr))
+func (q *IkuaiMonitorLanipQuery) OrderByIPAddrAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldIPAddr))
 }
 
 // OrderByLinkAddrDesc 按字段 link_addr 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByLinkAddrDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByLinkAddrDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldLinkAddr))
+func (q *IkuaiMonitorLanipQuery) OrderByLinkAddrDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldLinkAddr))
 }
 
 // OrderByLinkAddrAsc 按字段 link_addr 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByLinkAddrAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByLinkAddrAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldLinkAddr))
+func (q *IkuaiMonitorLanipQuery) OrderByLinkAddrAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldLinkAddr))
 }
 
 // OrderByIPVersionDesc 按字段 ip_version 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByIPVersionDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByIPVersionDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldIPVersion))
+func (q *IkuaiMonitorLanipQuery) OrderByIPVersionDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldIPVersion))
 }
 
 // OrderByIPVersionAsc 按字段 ip_version 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByIPVersionAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByIPVersionAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldIPVersion))
+func (q *IkuaiMonitorLanipQuery) OrderByIPVersionAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldIPVersion))
 }
 
 // OrderByMACDesc 按字段 mac 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByMACDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByMACDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldMAC))
+func (q *IkuaiMonitorLanipQuery) OrderByMACDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldMAC))
 }
 
 // OrderByMACAsc 按字段 mac 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByMACAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByMACAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldMAC))
+func (q *IkuaiMonitorLanipQuery) OrderByMACAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldMAC))
 }
 
 // OrderByInterfaceDesc 按字段 interface 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByInterfaceDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByInterfaceDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldInterface))
+func (q *IkuaiMonitorLanipQuery) OrderByInterfaceDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldInterface))
 }
 
 // OrderByInterfaceAsc 按字段 interface 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByInterfaceAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByInterfaceAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldInterface))
+func (q *IkuaiMonitorLanipQuery) OrderByInterfaceAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldInterface))
 }
 
 // OrderByTotalUpDesc 按字段 total_up 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalUp))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalUp))
 }
 
 // OrderByTotalUpAsc 按字段 total_up 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalUp))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalUp))
 }
 
 // OrderByTotalUpAPIValueDesc 按字段 total_up_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpAPIValueDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalUpAPIValue))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpAPIValueDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalUpAPIValue))
 }
 
 // OrderByTotalUpAPIValueAsc 按字段 total_up_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpAPIValueAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalUpAPIValue))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpAPIValueAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalUpAPIValue))
 }
 
 // OrderByTotalUpLastMaxDesc 按字段 total_up_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpLastMaxDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalUpLastMax))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpLastMaxDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalUpLastMax))
 }
 
 // OrderByTotalUpLastMaxAsc 按字段 total_up_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpLastMaxAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalUpLastMax))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpLastMaxAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalUpLastMax))
 }
 
 // OrderByTotalUpLastTimeDesc 按字段 total_up_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpLastTimeDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalUpLastTime))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpLastTimeDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalUpLastTime))
 }
 
 // OrderByTotalUpLastTimeAsc 按字段 total_up_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalUpLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalUpLastTimeAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalUpLastTime))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalUpLastTimeAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalUpLastTime))
 }
 
 // OrderByTotalDownDesc 按字段 total_down 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalDown))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalDown))
 }
 
 // OrderByTotalDownAsc 按字段 total_down 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalDown))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalDown))
 }
 
 // OrderByTotalDownAPIValueDesc 按字段 total_down_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownAPIValueDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalDownAPIValue))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownAPIValueDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalDownAPIValue))
 }
 
 // OrderByTotalDownAPIValueAsc 按字段 total_down_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownAPIValueAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalDownAPIValue))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownAPIValueAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalDownAPIValue))
 }
 
 // OrderByTotalDownLastMaxDesc 按字段 total_down_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownLastMaxDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalDownLastMax))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownLastMaxDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalDownLastMax))
 }
 
 // OrderByTotalDownLastMaxAsc 按字段 total_down_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownLastMaxAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalDownLastMax))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownLastMaxAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalDownLastMax))
 }
 
 // OrderByTotalDownLastTimeDesc 按字段 total_down_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownLastTimeDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTotalDownLastTime))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownLastTimeDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTotalDownLastTime))
 }
 
 // OrderByTotalDownLastTimeAsc 按字段 total_down_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTotalDownLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTotalDownLastTimeAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTotalDownLastTime))
+func (q *IkuaiMonitorLanipQuery) OrderByTotalDownLastTimeAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTotalDownLastTime))
 }
 
 // OrderByTodayTotalDesc 按字段 today_total 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTodayTotal))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTodayTotal))
 }
 
 // OrderByTodayTotalAsc 按字段 today_total 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTodayTotal))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTodayTotal))
 }
 
 // OrderByTodayTotalAPIValueDesc 按字段 today_total_api_value 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalAPIValueDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalAPIValueDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTodayTotalAPIValue))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalAPIValueDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTodayTotalAPIValue))
 }
 
 // OrderByTodayTotalAPIValueAsc 按字段 today_total_api_value 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalAPIValueAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalAPIValueAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTodayTotalAPIValue))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalAPIValueAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTodayTotalAPIValue))
 }
 
 // OrderByTodayTotalLastMaxDesc 按字段 today_total_last_max 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalLastMaxDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalLastMaxDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTodayTotalLastMax))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalLastMaxDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTodayTotalLastMax))
 }
 
 // OrderByTodayTotalLastMaxAsc 按字段 today_total_last_max 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalLastMaxAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalLastMaxAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTodayTotalLastMax))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalLastMaxAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTodayTotalLastMax))
 }
 
 // OrderByTodayTotalLastTimeDesc 按字段 today_total_last_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalLastTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalLastTimeDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldTodayTotalLastTime))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalLastTimeDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldTodayTotalLastTime))
 }
 
 // OrderByTodayTotalLastTimeAsc 按字段 today_total_last_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByTodayTotalLastTimeAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByTodayTotalLastTimeAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldTodayTotalLastTime))
+func (q *IkuaiMonitorLanipQuery) OrderByTodayTotalLastTimeAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldTodayTotalLastTime))
 }
 
 // OrderByUptimeDesc 按字段 uptime 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByUptimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByUptimeDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldUptime))
+func (q *IkuaiMonitorLanipQuery) OrderByUptimeDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldUptime))
 }
 
 // OrderByUptimeAsc 按字段 uptime 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByUptimeAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByUptimeAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldUptime))
+func (q *IkuaiMonitorLanipQuery) OrderByUptimeAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldUptime))
 }
 
 // OrderByLogoutTimeDesc 按字段 logout_time 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByLogoutTimeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByLogoutTimeDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldLogoutTime))
+func (q *IkuaiMonitorLanipQuery) OrderByLogoutTimeDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldLogoutTime))
 }
 
 // OrderByLogoutTimeAsc 按字段 logout_time 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByLogoutTimeAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByLogoutTimeAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldLogoutTime))
+func (q *IkuaiMonitorLanipQuery) OrderByLogoutTimeAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldLogoutTime))
 }
 
 // OrderByClientTypeDesc 按字段 client_type 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientTypeDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientTypeDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldClientType))
+func (q *IkuaiMonitorLanipQuery) OrderByClientTypeDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldClientType))
 }
 
 // OrderByClientTypeAsc 按字段 client_type 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientTypeAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientTypeAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldClientType))
+func (q *IkuaiMonitorLanipQuery) OrderByClientTypeAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldClientType))
 }
 
 // OrderByClientTypeidDesc 按字段 client_typeid 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientTypeidDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientTypeidDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldClientTypeid))
+func (q *IkuaiMonitorLanipQuery) OrderByClientTypeidDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldClientTypeid))
 }
 
 // OrderByClientTypeidAsc 按字段 client_typeid 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientTypeidAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientTypeidAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldClientTypeid))
+func (q *IkuaiMonitorLanipQuery) OrderByClientTypeidAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldClientTypeid))
 }
 
 // OrderByClientVendorDesc 按字段 client_vendor 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientVendorDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientVendorDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldClientVendor))
+func (q *IkuaiMonitorLanipQuery) OrderByClientVendorDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldClientVendor))
 }
 
 // OrderByClientVendorAsc 按字段 client_vendor 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientVendorAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientVendorAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldClientVendor))
+func (q *IkuaiMonitorLanipQuery) OrderByClientVendorAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldClientVendor))
 }
 
 // OrderByClientModelDesc 按字段 client_model 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientModelDesc().
 //	    Limit(10).
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientModelDesc() *MonitorLanipQuery {
-	return q.Order(Desc(monitorlanip.FieldClientModel))
+func (q *IkuaiMonitorLanipQuery) OrderByClientModelDesc() *IkuaiMonitorLanipQuery {
+	return q.Order(Desc(ikuaimonitorlanip.FieldClientModel))
 }
 
 // OrderByClientModelAsc 按字段 client_model 升序排列查询结果。
 // 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorLanipQuery，支持链式调用其他查询方法。
+// 返回值类型为 *IkuaiMonitorLanipQuery，支持链式调用其他查询方法。
 // 示例：
 //
-//	records, err := client.MonitorLanip.Query().
+//	records, err := client.IkuaiMonitorLanip.Query().
 //	    OrderByClientModelAsc().
 //	    All(ctx)
-func (q *MonitorLanipQuery) OrderByClientModelAsc() *MonitorLanipQuery {
-	return q.Order(Asc(monitorlanip.FieldClientModel))
+func (q *IkuaiMonitorLanipQuery) OrderByClientModelAsc() *IkuaiMonitorLanipQuery {
+	return q.Order(Asc(ikuaimonitorlanip.FieldClientModel))
+}
+
+// OrderByIDDesc 按主键 ID 降序排列查询结果。
+// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByIDDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByIDDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldID))
+}
+
+// OrderByIDAsc 按主键 ID 升序排列查询结果。
+// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByIDAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByIDAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldID))
+}
+
+// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByCreatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByCreatedAtDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldCreatedAt))
+}
+
+// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByCreatedAtAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByCreatedAtAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldCreatedAt))
+}
+
+// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByUpdatedAtDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByUpdatedAtDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldUpdatedAt))
+}
+
+// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByUpdatedAtAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByUpdatedAtAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldUpdatedAt))
+}
+
+// OrderByDateDesc 按字段 date 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByDateDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByDateDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldDate))
+}
+
+// OrderByDateAsc 按字段 date 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByDateAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByDateAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldDate))
+}
+
+// OrderByRxPackagesDesc 按字段 rx_packages 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByRxPackagesDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByRxPackagesDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldRxPackages))
+}
+
+// OrderByRxPackagesAsc 按字段 rx_packages 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByRxPackagesAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByRxPackagesAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldRxPackages))
+}
+
+// OrderByTxPackagesDesc 按字段 tx_packages 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByTxPackagesDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByTxPackagesDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldTxPackages))
+}
+
+// OrderByTxPackagesAsc 按字段 tx_packages 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByTxPackagesAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByTxPackagesAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldTxPackages))
+}
+
+// OrderByTotalPackagesDesc 按字段 total_packages 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByTotalPackagesDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByTotalPackagesDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldTotalPackages))
+}
+
+// OrderByTotalPackagesAsc 按字段 total_packages 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByTotalPackagesAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByTotalPackagesAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldTotalPackages))
+}
+
+// OrderByTotalPackagesDailyDeltaDesc 按字段 total_packages_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByTotalPackagesDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByTotalPackagesDailyDeltaDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldTotalPackagesDailyDelta))
+}
+
+// OrderByTotalPackagesDailyDeltaAsc 按字段 total_packages_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByTotalPackagesDailyDeltaAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByTotalPackagesDailyDeltaAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldTotalPackagesDailyDelta))
+}
+
+// OrderByMaxUploadDesc 按字段 max_upload 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByMaxUploadDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByMaxUploadDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldMaxUpload))
+}
+
+// OrderByMaxUploadAsc 按字段 max_upload 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByMaxUploadAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByMaxUploadAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldMaxUpload))
+}
+
+// OrderByMaxDownloadDesc 按字段 max_download 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByMaxDownloadDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByMaxDownloadDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldMaxDownload))
+}
+
+// OrderByMaxDownloadAsc 按字段 max_download 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByMaxDownloadAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByMaxDownloadAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldMaxDownload))
+}
+
+// OrderByConnNumDesc 按字段 conn_num 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByConnNumDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByConnNumDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldConnNum))
+}
+
+// OrderByConnNumAsc 按字段 conn_num 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByConnNumAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByConnNumAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldConnNum))
+}
+
+// OrderByConnNumDailyDeltaDesc 按字段 conn_num_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByConnNumDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByConnNumDailyDeltaDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldConnNumDailyDelta))
+}
+
+// OrderByConnNumDailyDeltaAsc 按字段 conn_num_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByConnNumDailyDeltaAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByConnNumDailyDeltaAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldConnNumDailyDelta))
+}
+
+// OrderByOnTerminalDesc 按字段 on_terminal 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByOnTerminalDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByOnTerminalDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldOnTerminal))
+}
+
+// OrderByOnTerminalAsc 按字段 on_terminal 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByOnTerminalAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByOnTerminalAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldOnTerminal))
+}
+
+// OrderByOnTerminalDailyDeltaDesc 按字段 on_terminal_daily_delta 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByOnTerminalDailyDeltaDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByOnTerminalDailyDeltaDesc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Desc(ikuaimonitorsystemload.FieldOnTerminalDailyDelta))
+}
+
+// OrderByOnTerminalDailyDeltaAsc 按字段 on_terminal_daily_delta 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiMonitorSystemLoadQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiMonitorSystemLoad.Query().
+//	    OrderByOnTerminalDailyDeltaAsc().
+//	    All(ctx)
+func (q *IkuaiMonitorSystemLoadQuery) OrderByOnTerminalDailyDeltaAsc() *IkuaiMonitorSystemLoadQuery {
+	return q.Order(Asc(ikuaimonitorsystemload.FieldOnTerminalDailyDelta))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。
@@ -4021,356 +4371,6 @@ func (q *MonitorMetricRawQuery) OrderByValueDesc() *MonitorMetricRawQuery {
 //	    All(ctx)
 func (q *MonitorMetricRawQuery) OrderByValueAsc() *MonitorMetricRawQuery {
 	return q.Order(Asc(monitormetricraw.FieldValue))
-}
-
-// OrderByIDDesc 按主键 ID 降序排列查询结果。
-// 降序排列表示从大到小的顺序，通常用于获取最新创建的记录（自增ID场景下）。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByIDDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByIDDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldID))
-}
-
-// OrderByIDAsc 按主键 ID 升序排列查询结果。
-// 升序排列表示从小到大的顺序，通常用于按创建时间正序获取记录（自增ID场景下）。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByIDAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByIDAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldID))
-}
-
-// OrderByCreatedAtDesc 按字段 created_at 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByCreatedAtDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByCreatedAtDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldCreatedAt))
-}
-
-// OrderByCreatedAtAsc 按字段 created_at 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByCreatedAtAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByCreatedAtAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldCreatedAt))
-}
-
-// OrderByUpdatedAtDesc 按字段 updated_at 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByUpdatedAtDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByUpdatedAtDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldUpdatedAt))
-}
-
-// OrderByUpdatedAtAsc 按字段 updated_at 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByUpdatedAtAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByUpdatedAtAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldUpdatedAt))
-}
-
-// OrderByDateDesc 按字段 date 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByDateDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByDateDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldDate))
-}
-
-// OrderByDateAsc 按字段 date 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByDateAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByDateAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldDate))
-}
-
-// OrderByRxPackagesDesc 按字段 rx_packages 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByRxPackagesDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByRxPackagesDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldRxPackages))
-}
-
-// OrderByRxPackagesAsc 按字段 rx_packages 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByRxPackagesAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByRxPackagesAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldRxPackages))
-}
-
-// OrderByTxPackagesDesc 按字段 tx_packages 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByTxPackagesDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByTxPackagesDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldTxPackages))
-}
-
-// OrderByTxPackagesAsc 按字段 tx_packages 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByTxPackagesAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByTxPackagesAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldTxPackages))
-}
-
-// OrderByTotalPackagesDesc 按字段 total_packages 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByTotalPackagesDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByTotalPackagesDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldTotalPackages))
-}
-
-// OrderByTotalPackagesAsc 按字段 total_packages 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByTotalPackagesAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByTotalPackagesAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldTotalPackages))
-}
-
-// OrderByTotalPackagesDailyDeltaDesc 按字段 total_packages_daily_delta 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByTotalPackagesDailyDeltaDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByTotalPackagesDailyDeltaDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldTotalPackagesDailyDelta))
-}
-
-// OrderByTotalPackagesDailyDeltaAsc 按字段 total_packages_daily_delta 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByTotalPackagesDailyDeltaAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByTotalPackagesDailyDeltaAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldTotalPackagesDailyDelta))
-}
-
-// OrderByMaxUploadDesc 按字段 max_upload 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByMaxUploadDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByMaxUploadDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldMaxUpload))
-}
-
-// OrderByMaxUploadAsc 按字段 max_upload 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByMaxUploadAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByMaxUploadAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldMaxUpload))
-}
-
-// OrderByMaxDownloadDesc 按字段 max_download 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByMaxDownloadDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByMaxDownloadDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldMaxDownload))
-}
-
-// OrderByMaxDownloadAsc 按字段 max_download 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByMaxDownloadAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByMaxDownloadAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldMaxDownload))
-}
-
-// OrderByConnNumDesc 按字段 conn_num 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByConnNumDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByConnNumDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldConnNum))
-}
-
-// OrderByConnNumAsc 按字段 conn_num 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByConnNumAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByConnNumAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldConnNum))
-}
-
-// OrderByConnNumDailyDeltaDesc 按字段 conn_num_daily_delta 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByConnNumDailyDeltaDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByConnNumDailyDeltaDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldConnNumDailyDelta))
-}
-
-// OrderByConnNumDailyDeltaAsc 按字段 conn_num_daily_delta 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByConnNumDailyDeltaAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByConnNumDailyDeltaAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldConnNumDailyDelta))
-}
-
-// OrderByOnTerminalDesc 按字段 on_terminal 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByOnTerminalDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByOnTerminalDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldOnTerminal))
-}
-
-// OrderByOnTerminalAsc 按字段 on_terminal 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByOnTerminalAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByOnTerminalAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldOnTerminal))
-}
-
-// OrderByOnTerminalDailyDeltaDesc 按字段 on_terminal_daily_delta 降序排列查询结果。
-// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByOnTerminalDailyDeltaDesc().
-//	    Limit(10).
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByOnTerminalDailyDeltaDesc() *MonitorSystemLoadQuery {
-	return q.Order(Desc(monitorsystemload.FieldOnTerminalDailyDelta))
-}
-
-// OrderByOnTerminalDailyDeltaAsc 按字段 on_terminal_daily_delta 升序排列查询结果。
-// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
-// 返回值类型为 *MonitorSystemLoadQuery，支持链式调用其他查询方法。
-// 示例：
-//
-//	records, err := client.MonitorSystemLoad.Query().
-//	    OrderByOnTerminalDailyDeltaAsc().
-//	    All(ctx)
-func (q *MonitorSystemLoadQuery) OrderByOnTerminalDailyDeltaAsc() *MonitorSystemLoadQuery {
-	return q.Order(Asc(monitorsystemload.FieldOnTerminalDailyDelta))
 }
 
 // OrderByIDDesc 按主键 ID 降序排列查询结果。

@@ -4,23 +4,22 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/global"
 	"ikuai/internal/helper/ikuai"
 	"time"
 
 	"github.com/spf13/cast"
 )
 
-func CalcMonitorAppFlowProto3ListAll(ctx context.Context) error {
-	list, err := coreDb.MonitorAppFlowProto3List.Query().
+func CalcIkuaiMonitorAppFlowProto3ListAll(ctx context.Context) error {
+	list, err := coreDb.IkuaiMonitorAppFlowProto3List.Query().
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range list {
-		err = CalcMonitorAppFlowProto3ListItem(ctx, item)
+		err = CalcIkuaiMonitorAppFlowProto3ListItem(ctx, item)
 		if err != nil {
 			return err
 		}
@@ -28,15 +27,15 @@ func CalcMonitorAppFlowProto3ListAll(ctx context.Context) error {
 	return nil
 }
 
-func CalcMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.MonitorAppFlowProto3List) error {
+func CalcIkuaiMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.IkuaiMonitorAppFlowProto3List) error {
 	now := time.Now()
 
 	identifier := fmt.Sprintf("%d-%s-%s", item.Appid, item.Proto1ID, item.Proto2ID)
-	metricType := monitormetricraw.MetricTypeMonitorAppFlowProto3List
+	metricType := monitormetricraw.MetricTypeIkuaiMonitorAppFlowProto3List
 
 	// 初始化
 	if item.TotalUpLastTime.IsZero() || item.TotalDownLastTime.IsZero() || item.TotalLastTime.IsZero() {
-		return coreDb.MonitorAppFlowProto3List.UpdateOne(item).
+		return coreDb.IkuaiMonitorAppFlowProto3List.UpdateOne(item).
 			SetTotalUp(item.TotalUpAPIValue).
 			SetTotalUpLastMax(item.TotalUpAPIValue).
 			SetTotalUpLastTime(now).
@@ -88,7 +87,7 @@ func CalcMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.MonitorAppF
 	}
 
 	// 更新
-	return coreDb.MonitorAppFlowProto3List.UpdateOne(item).
+	return coreDb.IkuaiMonitorAppFlowProto3List.UpdateOne(item).
 		AddTotalUp(totalUpDelta).
 		SetTotalUpLastMax(totalUpNewMax).
 		SetTotalUpLastTime(now).
@@ -101,7 +100,7 @@ func CalcMonitorAppFlowProto3ListItem(ctx context.Context, item *ent.MonitorAppF
 		Exec(ctx)
 }
 
-func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account, item ikuai.ProtocolListItem, protocolMapping map[string]string) error {
+func SyncIkuaiMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.ProtocolListItem, protocolMapping map[string]string) error {
 
 	// 协议名称
 	appname := protocolMapping[cast.ToString(item.AppID)]
@@ -113,7 +112,7 @@ func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account,
 	currTotal := currTotalUp + currTotalDown
 
 	identifier := fmt.Sprintf("%d-%s-%s", item.AppID, item.Proto1Name, item.Proto2Name)
-	metricType := monitormetricraw.MetricTypeMonitorAppFlowProto3List
+	metricType := monitormetricraw.MetricTypeIkuaiMonitorAppFlowProto3List
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
@@ -152,16 +151,16 @@ func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account,
 
 	// 查询记录
 	first, err := account.QueryMonitorAppFlowProto3Lists().
-		Where(monitorappflowproto3list.AppidEQ(item.AppID)).
-		Where(monitorappflowproto3list.Proto1IDEQ(item.Proto1Name)).
-		Where(monitorappflowproto3list.Proto2IDEQ(item.Proto2Name)).
+		Where(ikuaimonitorappflowproto3list.AppidEQ(item.AppID)).
+		Where(ikuaimonitorappflowproto3list.Proto1IDEQ(item.Proto1Name)).
+		Where(ikuaimonitorappflowproto3list.Proto2IDEQ(item.Proto2Name)).
 		First(ctx)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
 		}
 		// 创建记录
-		err = global.GvaEntDb.MonitorAppFlowProto3List.Create().
+		err = coreDb.IkuaiMonitorAppFlowProto3List.Create().
 			SetAccountID(account.ID).
 			SetAppid(item.AppID).
 			SetAppname(appname).
@@ -178,7 +177,7 @@ func SyncMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Account,
 		}
 	} else {
 		// 更新记录
-		err = global.GvaEntDb.MonitorAppFlowProto3List.UpdateOne(first).
+		err = first.Update().
 			SetAppname(appname).
 			SetProto1Name(proto1Name).
 			SetProto2Name(proto2Name).

@@ -11,20 +11,20 @@ import (
 
 	"ikuai/internal/ent/migrate"
 
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -43,8 +43,6 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
-	// Account is the client for interacting with the Account builders.
-	Account *AccountClient
 	// AdGuardHomeAccount is the client for interacting with the AdGuardHomeAccount builders.
 	AdGuardHomeAccount *AdGuardHomeAccountClient
 	// AdGuardHomeClientTop is the client for interacting with the AdGuardHomeClientTop builders.
@@ -53,24 +51,26 @@ type Client struct {
 	AdGuardHomeDnsQuery *AdGuardHomeDnsQueryClient
 	// AdGuardHomeDomainTop is the client for interacting with the AdGuardHomeDomainTop builders.
 	AdGuardHomeDomainTop *AdGuardHomeDomainTopClient
-	// DnsDnsCache is the client for interacting with the DnsDnsCache builders.
-	DnsDnsCache *DnsDnsCacheClient
-	// DnsDnsCacheTotal is the client for interacting with the DnsDnsCacheTotal builders.
-	DnsDnsCacheTotal *DnsDnsCacheTotalClient
-	// HomepageWanStat is the client for interacting with the HomepageWanStat builders.
-	HomepageWanStat *HomepageWanStatClient
-	// Ipv6Stream is the client for interacting with the Ipv6Stream builders.
-	Ipv6Stream *Ipv6StreamClient
-	// MonitorAppFlowProto3List is the client for interacting with the MonitorAppFlowProto3List builders.
-	MonitorAppFlowProto3List *MonitorAppFlowProto3ListClient
-	// MonitorIfaceIfaceStream is the client for interacting with the MonitorIfaceIfaceStream builders.
-	MonitorIfaceIfaceStream *MonitorIfaceIfaceStreamClient
-	// MonitorLanip is the client for interacting with the MonitorLanip builders.
-	MonitorLanip *MonitorLanipClient
+	// IkuaiAccount is the client for interacting with the IkuaiAccount builders.
+	IkuaiAccount *IkuaiAccountClient
+	// IkuaiDnsDnsCache is the client for interacting with the IkuaiDnsDnsCache builders.
+	IkuaiDnsDnsCache *IkuaiDnsDnsCacheClient
+	// IkuaiDnsDnsCacheTotal is the client for interacting with the IkuaiDnsDnsCacheTotal builders.
+	IkuaiDnsDnsCacheTotal *IkuaiDnsDnsCacheTotalClient
+	// IkuaiHomepageWanStat is the client for interacting with the IkuaiHomepageWanStat builders.
+	IkuaiHomepageWanStat *IkuaiHomepageWanStatClient
+	// IkuaiIpv6Stream is the client for interacting with the IkuaiIpv6Stream builders.
+	IkuaiIpv6Stream *IkuaiIpv6StreamClient
+	// IkuaiMonitorAppFlowProto3List is the client for interacting with the IkuaiMonitorAppFlowProto3List builders.
+	IkuaiMonitorAppFlowProto3List *IkuaiMonitorAppFlowProto3ListClient
+	// IkuaiMonitorIfaceIfaceStream is the client for interacting with the IkuaiMonitorIfaceIfaceStream builders.
+	IkuaiMonitorIfaceIfaceStream *IkuaiMonitorIfaceIfaceStreamClient
+	// IkuaiMonitorLanip is the client for interacting with the IkuaiMonitorLanip builders.
+	IkuaiMonitorLanip *IkuaiMonitorLanipClient
+	// IkuaiMonitorSystemLoad is the client for interacting with the IkuaiMonitorSystemLoad builders.
+	IkuaiMonitorSystemLoad *IkuaiMonitorSystemLoadClient
 	// MonitorMetricRaw is the client for interacting with the MonitorMetricRaw builders.
 	MonitorMetricRaw *MonitorMetricRawClient
-	// MonitorSystemLoad is the client for interacting with the MonitorSystemLoad builders.
-	MonitorSystemLoad *MonitorSystemLoadClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
@@ -90,20 +90,20 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
-	c.Account = NewAccountClient(c.config)
 	c.AdGuardHomeAccount = NewAdGuardHomeAccountClient(c.config)
 	c.AdGuardHomeClientTop = NewAdGuardHomeClientTopClient(c.config)
 	c.AdGuardHomeDnsQuery = NewAdGuardHomeDnsQueryClient(c.config)
 	c.AdGuardHomeDomainTop = NewAdGuardHomeDomainTopClient(c.config)
-	c.DnsDnsCache = NewDnsDnsCacheClient(c.config)
-	c.DnsDnsCacheTotal = NewDnsDnsCacheTotalClient(c.config)
-	c.HomepageWanStat = NewHomepageWanStatClient(c.config)
-	c.Ipv6Stream = NewIpv6StreamClient(c.config)
-	c.MonitorAppFlowProto3List = NewMonitorAppFlowProto3ListClient(c.config)
-	c.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(c.config)
-	c.MonitorLanip = NewMonitorLanipClient(c.config)
+	c.IkuaiAccount = NewIkuaiAccountClient(c.config)
+	c.IkuaiDnsDnsCache = NewIkuaiDnsDnsCacheClient(c.config)
+	c.IkuaiDnsDnsCacheTotal = NewIkuaiDnsDnsCacheTotalClient(c.config)
+	c.IkuaiHomepageWanStat = NewIkuaiHomepageWanStatClient(c.config)
+	c.IkuaiIpv6Stream = NewIkuaiIpv6StreamClient(c.config)
+	c.IkuaiMonitorAppFlowProto3List = NewIkuaiMonitorAppFlowProto3ListClient(c.config)
+	c.IkuaiMonitorIfaceIfaceStream = NewIkuaiMonitorIfaceIfaceStreamClient(c.config)
+	c.IkuaiMonitorLanip = NewIkuaiMonitorLanipClient(c.config)
+	c.IkuaiMonitorSystemLoad = NewIkuaiMonitorSystemLoadClient(c.config)
 	c.MonitorMetricRaw = NewMonitorMetricRawClient(c.config)
-	c.MonitorSystemLoad = NewMonitorSystemLoadClient(c.config)
 	c.SmartDnsAccount = NewSmartDnsAccountClient(c.config)
 	c.SmartDnsClientTop = NewSmartDnsClientTopClient(c.config)
 	c.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(c.config)
@@ -198,26 +198,26 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:                      ctx,
-		config:                   cfg,
-		Account:                  NewAccountClient(cfg),
-		AdGuardHomeAccount:       NewAdGuardHomeAccountClient(cfg),
-		AdGuardHomeClientTop:     NewAdGuardHomeClientTopClient(cfg),
-		AdGuardHomeDnsQuery:      NewAdGuardHomeDnsQueryClient(cfg),
-		AdGuardHomeDomainTop:     NewAdGuardHomeDomainTopClient(cfg),
-		DnsDnsCache:              NewDnsDnsCacheClient(cfg),
-		DnsDnsCacheTotal:         NewDnsDnsCacheTotalClient(cfg),
-		HomepageWanStat:          NewHomepageWanStatClient(cfg),
-		Ipv6Stream:               NewIpv6StreamClient(cfg),
-		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
-		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
-		MonitorLanip:             NewMonitorLanipClient(cfg),
-		MonitorMetricRaw:         NewMonitorMetricRawClient(cfg),
-		MonitorSystemLoad:        NewMonitorSystemLoadClient(cfg),
-		SmartDnsAccount:          NewSmartDnsAccountClient(cfg),
-		SmartDnsClientTop:        NewSmartDnsClientTopClient(cfg),
-		SmartDnsDnsQuery:         NewSmartDnsDnsQueryClient(cfg),
-		SmartDnsDomainTop:        NewSmartDnsDomainTopClient(cfg),
+		ctx:                           ctx,
+		config:                        cfg,
+		AdGuardHomeAccount:            NewAdGuardHomeAccountClient(cfg),
+		AdGuardHomeClientTop:          NewAdGuardHomeClientTopClient(cfg),
+		AdGuardHomeDnsQuery:           NewAdGuardHomeDnsQueryClient(cfg),
+		AdGuardHomeDomainTop:          NewAdGuardHomeDomainTopClient(cfg),
+		IkuaiAccount:                  NewIkuaiAccountClient(cfg),
+		IkuaiDnsDnsCache:              NewIkuaiDnsDnsCacheClient(cfg),
+		IkuaiDnsDnsCacheTotal:         NewIkuaiDnsDnsCacheTotalClient(cfg),
+		IkuaiHomepageWanStat:          NewIkuaiHomepageWanStatClient(cfg),
+		IkuaiIpv6Stream:               NewIkuaiIpv6StreamClient(cfg),
+		IkuaiMonitorAppFlowProto3List: NewIkuaiMonitorAppFlowProto3ListClient(cfg),
+		IkuaiMonitorIfaceIfaceStream:  NewIkuaiMonitorIfaceIfaceStreamClient(cfg),
+		IkuaiMonitorLanip:             NewIkuaiMonitorLanipClient(cfg),
+		IkuaiMonitorSystemLoad:        NewIkuaiMonitorSystemLoadClient(cfg),
+		MonitorMetricRaw:              NewMonitorMetricRawClient(cfg),
+		SmartDnsAccount:               NewSmartDnsAccountClient(cfg),
+		SmartDnsClientTop:             NewSmartDnsClientTopClient(cfg),
+		SmartDnsDnsQuery:              NewSmartDnsDnsQueryClient(cfg),
+		SmartDnsDomainTop:             NewSmartDnsDomainTopClient(cfg),
 	}, nil
 }
 
@@ -235,33 +235,33 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:                      ctx,
-		config:                   cfg,
-		Account:                  NewAccountClient(cfg),
-		AdGuardHomeAccount:       NewAdGuardHomeAccountClient(cfg),
-		AdGuardHomeClientTop:     NewAdGuardHomeClientTopClient(cfg),
-		AdGuardHomeDnsQuery:      NewAdGuardHomeDnsQueryClient(cfg),
-		AdGuardHomeDomainTop:     NewAdGuardHomeDomainTopClient(cfg),
-		DnsDnsCache:              NewDnsDnsCacheClient(cfg),
-		DnsDnsCacheTotal:         NewDnsDnsCacheTotalClient(cfg),
-		HomepageWanStat:          NewHomepageWanStatClient(cfg),
-		Ipv6Stream:               NewIpv6StreamClient(cfg),
-		MonitorAppFlowProto3List: NewMonitorAppFlowProto3ListClient(cfg),
-		MonitorIfaceIfaceStream:  NewMonitorIfaceIfaceStreamClient(cfg),
-		MonitorLanip:             NewMonitorLanipClient(cfg),
-		MonitorMetricRaw:         NewMonitorMetricRawClient(cfg),
-		MonitorSystemLoad:        NewMonitorSystemLoadClient(cfg),
-		SmartDnsAccount:          NewSmartDnsAccountClient(cfg),
-		SmartDnsClientTop:        NewSmartDnsClientTopClient(cfg),
-		SmartDnsDnsQuery:         NewSmartDnsDnsQueryClient(cfg),
-		SmartDnsDomainTop:        NewSmartDnsDomainTopClient(cfg),
+		ctx:                           ctx,
+		config:                        cfg,
+		AdGuardHomeAccount:            NewAdGuardHomeAccountClient(cfg),
+		AdGuardHomeClientTop:          NewAdGuardHomeClientTopClient(cfg),
+		AdGuardHomeDnsQuery:           NewAdGuardHomeDnsQueryClient(cfg),
+		AdGuardHomeDomainTop:          NewAdGuardHomeDomainTopClient(cfg),
+		IkuaiAccount:                  NewIkuaiAccountClient(cfg),
+		IkuaiDnsDnsCache:              NewIkuaiDnsDnsCacheClient(cfg),
+		IkuaiDnsDnsCacheTotal:         NewIkuaiDnsDnsCacheTotalClient(cfg),
+		IkuaiHomepageWanStat:          NewIkuaiHomepageWanStatClient(cfg),
+		IkuaiIpv6Stream:               NewIkuaiIpv6StreamClient(cfg),
+		IkuaiMonitorAppFlowProto3List: NewIkuaiMonitorAppFlowProto3ListClient(cfg),
+		IkuaiMonitorIfaceIfaceStream:  NewIkuaiMonitorIfaceIfaceStreamClient(cfg),
+		IkuaiMonitorLanip:             NewIkuaiMonitorLanipClient(cfg),
+		IkuaiMonitorSystemLoad:        NewIkuaiMonitorSystemLoadClient(cfg),
+		MonitorMetricRaw:              NewMonitorMetricRawClient(cfg),
+		SmartDnsAccount:               NewSmartDnsAccountClient(cfg),
+		SmartDnsClientTop:             NewSmartDnsClientTopClient(cfg),
+		SmartDnsDnsQuery:              NewSmartDnsDnsQueryClient(cfg),
+		SmartDnsDomainTop:             NewSmartDnsDomainTopClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		Account.
+//		AdGuardHomeAccount.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -284,11 +284,13 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
-		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
-		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream,
-		c.MonitorLanip, c.MonitorMetricRaw, c.MonitorSystemLoad, c.SmartDnsAccount,
-		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
+		c.AdGuardHomeDomainTop, c.IkuaiAccount, c.IkuaiDnsDnsCache,
+		c.IkuaiDnsDnsCacheTotal, c.IkuaiHomepageWanStat, c.IkuaiIpv6Stream,
+		c.IkuaiMonitorAppFlowProto3List, c.IkuaiMonitorIfaceIfaceStream,
+		c.IkuaiMonitorLanip, c.IkuaiMonitorSystemLoad, c.MonitorMetricRaw,
+		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
+		c.SmartDnsDomainTop,
 	} {
 		n.Use(hooks...)
 	}
@@ -298,11 +300,13 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.Account, c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
-		c.AdGuardHomeDomainTop, c.DnsDnsCache, c.DnsDnsCacheTotal, c.HomepageWanStat,
-		c.Ipv6Stream, c.MonitorAppFlowProto3List, c.MonitorIfaceIfaceStream,
-		c.MonitorLanip, c.MonitorMetricRaw, c.MonitorSystemLoad, c.SmartDnsAccount,
-		c.SmartDnsClientTop, c.SmartDnsDnsQuery, c.SmartDnsDomainTop,
+		c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
+		c.AdGuardHomeDomainTop, c.IkuaiAccount, c.IkuaiDnsDnsCache,
+		c.IkuaiDnsDnsCacheTotal, c.IkuaiHomepageWanStat, c.IkuaiIpv6Stream,
+		c.IkuaiMonitorAppFlowProto3List, c.IkuaiMonitorIfaceIfaceStream,
+		c.IkuaiMonitorLanip, c.IkuaiMonitorSystemLoad, c.MonitorMetricRaw,
+		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
+		c.SmartDnsDomainTop,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -311,8 +315,6 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
-	case *AccountMutation:
-		return c.Account.mutate(ctx, m)
 	case *AdGuardHomeAccountMutation:
 		return c.AdGuardHomeAccount.mutate(ctx, m)
 	case *AdGuardHomeClientTopMutation:
@@ -321,24 +323,26 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AdGuardHomeDnsQuery.mutate(ctx, m)
 	case *AdGuardHomeDomainTopMutation:
 		return c.AdGuardHomeDomainTop.mutate(ctx, m)
-	case *DnsDnsCacheMutation:
-		return c.DnsDnsCache.mutate(ctx, m)
-	case *DnsDnsCacheTotalMutation:
-		return c.DnsDnsCacheTotal.mutate(ctx, m)
-	case *HomepageWanStatMutation:
-		return c.HomepageWanStat.mutate(ctx, m)
-	case *Ipv6StreamMutation:
-		return c.Ipv6Stream.mutate(ctx, m)
-	case *MonitorAppFlowProto3ListMutation:
-		return c.MonitorAppFlowProto3List.mutate(ctx, m)
-	case *MonitorIfaceIfaceStreamMutation:
-		return c.MonitorIfaceIfaceStream.mutate(ctx, m)
-	case *MonitorLanipMutation:
-		return c.MonitorLanip.mutate(ctx, m)
+	case *IkuaiAccountMutation:
+		return c.IkuaiAccount.mutate(ctx, m)
+	case *IkuaiDnsDnsCacheMutation:
+		return c.IkuaiDnsDnsCache.mutate(ctx, m)
+	case *IkuaiDnsDnsCacheTotalMutation:
+		return c.IkuaiDnsDnsCacheTotal.mutate(ctx, m)
+	case *IkuaiHomepageWanStatMutation:
+		return c.IkuaiHomepageWanStat.mutate(ctx, m)
+	case *IkuaiIpv6StreamMutation:
+		return c.IkuaiIpv6Stream.mutate(ctx, m)
+	case *IkuaiMonitorAppFlowProto3ListMutation:
+		return c.IkuaiMonitorAppFlowProto3List.mutate(ctx, m)
+	case *IkuaiMonitorIfaceIfaceStreamMutation:
+		return c.IkuaiMonitorIfaceIfaceStream.mutate(ctx, m)
+	case *IkuaiMonitorLanipMutation:
+		return c.IkuaiMonitorLanip.mutate(ctx, m)
+	case *IkuaiMonitorSystemLoadMutation:
+		return c.IkuaiMonitorSystemLoad.mutate(ctx, m)
 	case *MonitorMetricRawMutation:
 		return c.MonitorMetricRaw.mutate(ctx, m)
-	case *MonitorSystemLoadMutation:
-		return c.MonitorSystemLoad.mutate(ctx, m)
 	case *SmartDnsAccountMutation:
 		return c.SmartDnsAccount.mutate(ctx, m)
 	case *SmartDnsClientTopMutation:
@@ -349,267 +353,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SmartDnsDomainTop.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
-	}
-}
-
-// AccountClient is a client for the Account schema.
-type AccountClient struct {
-	config
-}
-
-// NewAccountClient returns a client for the Account from the given config.
-func NewAccountClient(c config) *AccountClient {
-	return &AccountClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `account.Hooks(f(g(h())))`.
-func (c *AccountClient) Use(hooks ...Hook) {
-	c.hooks.Account = append(c.hooks.Account, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `account.Intercept(f(g(h())))`.
-func (c *AccountClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Account = append(c.inters.Account, interceptors...)
-}
-
-// Create returns a builder for creating a Account entity.
-func (c *AccountClient) Create() *AccountCreate {
-	mutation := newAccountMutation(c.config, OpCreate)
-	return &AccountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of Account entities.
-func (c *AccountClient) CreateBulk(builders ...*AccountCreate) *AccountCreateBulk {
-	return &AccountCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AccountClient) MapCreateBulk(slice any, setFunc func(*AccountCreate, int)) *AccountCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AccountCreateBulk{err: fmt.Errorf("calling to AccountClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AccountCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AccountCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for Account.
-func (c *AccountClient) Update() *AccountUpdate {
-	mutation := newAccountMutation(c.config, OpUpdate)
-	return &AccountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AccountClient) UpdateOne(_m *Account) *AccountUpdateOne {
-	mutation := newAccountMutation(c.config, OpUpdateOne, withAccount(_m))
-	return &AccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AccountClient) UpdateOneID(id uint64) *AccountUpdateOne {
-	mutation := newAccountMutation(c.config, OpUpdateOne, withAccountID(id))
-	return &AccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for Account.
-func (c *AccountClient) Delete() *AccountDelete {
-	mutation := newAccountMutation(c.config, OpDelete)
-	return &AccountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AccountClient) DeleteOne(_m *Account) *AccountDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AccountClient) DeleteOneID(id uint64) *AccountDeleteOne {
-	builder := c.Delete().Where(account.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AccountDeleteOne{builder}
-}
-
-// Query returns a query builder for Account.
-func (c *AccountClient) Query() *AccountQuery {
-	return &AccountQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAccount},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a Account entity by its id.
-func (c *AccountClient) Get(ctx context.Context, id uint64) (*Account, error) {
-	return c.Query().Where(account.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AccountClient) GetX(ctx context.Context, id uint64) *Account {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryHomepageWanStats queries the homepage_wan_stats edge of a Account.
-func (c *AccountClient) QueryHomepageWanStats(_m *Account) *HomepageWanStatQuery {
-	query := (&HomepageWanStatClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(homepagewanstat.Table, homepagewanstat.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.HomepageWanStatsTable, account.HomepageWanStatsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryMonitorIfaceIfaceStreams queries the monitor_iface_iface_streams edge of a Account.
-func (c *AccountClient) QueryMonitorIfaceIfaceStreams(_m *Account) *MonitorIfaceIfaceStreamQuery {
-	query := (&MonitorIfaceIfaceStreamClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(monitorifaceifacestream.Table, monitorifaceifacestream.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorIfaceIfaceStreamsTable, account.MonitorIfaceIfaceStreamsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryIpv6Streams queries the ipv6_streams edge of a Account.
-func (c *AccountClient) QueryIpv6Streams(_m *Account) *Ipv6StreamQuery {
-	query := (&Ipv6StreamClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(ipv6stream.Table, ipv6stream.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.Ipv6StreamsTable, account.Ipv6StreamsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryMonitorSystemLoads queries the monitor_system_loads edge of a Account.
-func (c *AccountClient) QueryMonitorSystemLoads(_m *Account) *MonitorSystemLoadQuery {
-	query := (&MonitorSystemLoadClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(monitorsystemload.Table, monitorsystemload.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorSystemLoadsTable, account.MonitorSystemLoadsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryMonitorAppFlowProto3Lists queries the monitor_app_flow_proto3_lists edge of a Account.
-func (c *AccountClient) QueryMonitorAppFlowProto3Lists(_m *Account) *MonitorAppFlowProto3ListQuery {
-	query := (&MonitorAppFlowProto3ListClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorAppFlowProto3ListsTable, account.MonitorAppFlowProto3ListsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryDNSDNSCaches queries the dns_dns_caches edge of a Account.
-func (c *AccountClient) QueryDNSDNSCaches(_m *Account) *DnsDnsCacheQuery {
-	query := (&DnsDnsCacheClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(dnsdnscache.Table, dnsdnscache.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.DNSDNSCachesTable, account.DNSDNSCachesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryDNSDNSCacheTotals queries the dns_dns_cache_totals edge of a Account.
-func (c *AccountClient) QueryDNSDNSCacheTotals(_m *Account) *DnsDnsCacheTotalQuery {
-	query := (&DnsDnsCacheTotalClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(dnsdnscachetotal.Table, dnsdnscachetotal.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.DNSDNSCacheTotalsTable, account.DNSDNSCacheTotalsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryMonitorLanips queries the monitor_lanips edge of a Account.
-func (c *AccountClient) QueryMonitorLanips(_m *Account) *MonitorLanipQuery {
-	query := (&MonitorLanipClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(account.Table, account.FieldID, id),
-			sqlgraph.To(monitorlanip.Table, monitorlanip.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, account.MonitorLanipsTable, account.MonitorLanipsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *AccountClient) Hooks() []Hook {
-	return c.hooks.Account
-}
-
-// Interceptors returns the client interceptors.
-func (c *AccountClient) Interceptors() []Interceptor {
-	return c.inters.Account
-}
-
-func (c *AccountClient) mutate(ctx context.Context, m *AccountMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AccountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AccountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown Account mutation op: %q", m.Op())
 	}
 }
 
@@ -1241,107 +984,107 @@ func (c *AdGuardHomeDomainTopClient) mutate(ctx context.Context, m *AdGuardHomeD
 	}
 }
 
-// DnsDnsCacheClient is a client for the DnsDnsCache schema.
-type DnsDnsCacheClient struct {
+// IkuaiAccountClient is a client for the IkuaiAccount schema.
+type IkuaiAccountClient struct {
 	config
 }
 
-// NewDnsDnsCacheClient returns a client for the DnsDnsCache from the given config.
-func NewDnsDnsCacheClient(c config) *DnsDnsCacheClient {
-	return &DnsDnsCacheClient{config: c}
+// NewIkuaiAccountClient returns a client for the IkuaiAccount from the given config.
+func NewIkuaiAccountClient(c config) *IkuaiAccountClient {
+	return &IkuaiAccountClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `dnsdnscache.Hooks(f(g(h())))`.
-func (c *DnsDnsCacheClient) Use(hooks ...Hook) {
-	c.hooks.DnsDnsCache = append(c.hooks.DnsDnsCache, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaiaccount.Hooks(f(g(h())))`.
+func (c *IkuaiAccountClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiAccount = append(c.hooks.IkuaiAccount, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `dnsdnscache.Intercept(f(g(h())))`.
-func (c *DnsDnsCacheClient) Intercept(interceptors ...Interceptor) {
-	c.inters.DnsDnsCache = append(c.inters.DnsDnsCache, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaiaccount.Intercept(f(g(h())))`.
+func (c *IkuaiAccountClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiAccount = append(c.inters.IkuaiAccount, interceptors...)
 }
 
-// Create returns a builder for creating a DnsDnsCache entity.
-func (c *DnsDnsCacheClient) Create() *DnsDnsCacheCreate {
-	mutation := newDnsDnsCacheMutation(c.config, OpCreate)
-	return &DnsDnsCacheCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiAccount entity.
+func (c *IkuaiAccountClient) Create() *IkuaiAccountCreate {
+	mutation := newIkuaiAccountMutation(c.config, OpCreate)
+	return &IkuaiAccountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of DnsDnsCache entities.
-func (c *DnsDnsCacheClient) CreateBulk(builders ...*DnsDnsCacheCreate) *DnsDnsCacheCreateBulk {
-	return &DnsDnsCacheCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiAccount entities.
+func (c *IkuaiAccountClient) CreateBulk(builders ...*IkuaiAccountCreate) *IkuaiAccountCreateBulk {
+	return &IkuaiAccountCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *DnsDnsCacheClient) MapCreateBulk(slice any, setFunc func(*DnsDnsCacheCreate, int)) *DnsDnsCacheCreateBulk {
+func (c *IkuaiAccountClient) MapCreateBulk(slice any, setFunc func(*IkuaiAccountCreate, int)) *IkuaiAccountCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &DnsDnsCacheCreateBulk{err: fmt.Errorf("calling to DnsDnsCacheClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiAccountCreateBulk{err: fmt.Errorf("calling to IkuaiAccountClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*DnsDnsCacheCreate, rv.Len())
+	builders := make([]*IkuaiAccountCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &DnsDnsCacheCreateBulk{config: c.config, builders: builders}
+	return &IkuaiAccountCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for DnsDnsCache.
-func (c *DnsDnsCacheClient) Update() *DnsDnsCacheUpdate {
-	mutation := newDnsDnsCacheMutation(c.config, OpUpdate)
-	return &DnsDnsCacheUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiAccount.
+func (c *IkuaiAccountClient) Update() *IkuaiAccountUpdate {
+	mutation := newIkuaiAccountMutation(c.config, OpUpdate)
+	return &IkuaiAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *DnsDnsCacheClient) UpdateOne(_m *DnsDnsCache) *DnsDnsCacheUpdateOne {
-	mutation := newDnsDnsCacheMutation(c.config, OpUpdateOne, withDnsDnsCache(_m))
-	return &DnsDnsCacheUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiAccountClient) UpdateOne(_m *IkuaiAccount) *IkuaiAccountUpdateOne {
+	mutation := newIkuaiAccountMutation(c.config, OpUpdateOne, withIkuaiAccount(_m))
+	return &IkuaiAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *DnsDnsCacheClient) UpdateOneID(id uint64) *DnsDnsCacheUpdateOne {
-	mutation := newDnsDnsCacheMutation(c.config, OpUpdateOne, withDnsDnsCacheID(id))
-	return &DnsDnsCacheUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiAccountClient) UpdateOneID(id uint64) *IkuaiAccountUpdateOne {
+	mutation := newIkuaiAccountMutation(c.config, OpUpdateOne, withIkuaiAccountID(id))
+	return &IkuaiAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for DnsDnsCache.
-func (c *DnsDnsCacheClient) Delete() *DnsDnsCacheDelete {
-	mutation := newDnsDnsCacheMutation(c.config, OpDelete)
-	return &DnsDnsCacheDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiAccount.
+func (c *IkuaiAccountClient) Delete() *IkuaiAccountDelete {
+	mutation := newIkuaiAccountMutation(c.config, OpDelete)
+	return &IkuaiAccountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *DnsDnsCacheClient) DeleteOne(_m *DnsDnsCache) *DnsDnsCacheDeleteOne {
+func (c *IkuaiAccountClient) DeleteOne(_m *IkuaiAccount) *IkuaiAccountDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *DnsDnsCacheClient) DeleteOneID(id uint64) *DnsDnsCacheDeleteOne {
-	builder := c.Delete().Where(dnsdnscache.ID(id))
+func (c *IkuaiAccountClient) DeleteOneID(id uint64) *IkuaiAccountDeleteOne {
+	builder := c.Delete().Where(ikuaiaccount.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &DnsDnsCacheDeleteOne{builder}
+	return &IkuaiAccountDeleteOne{builder}
 }
 
-// Query returns a query builder for DnsDnsCache.
-func (c *DnsDnsCacheClient) Query() *DnsDnsCacheQuery {
-	return &DnsDnsCacheQuery{
+// Query returns a query builder for IkuaiAccount.
+func (c *IkuaiAccountClient) Query() *IkuaiAccountQuery {
+	return &IkuaiAccountQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeDnsDnsCache},
+		ctx:    &QueryContext{Type: TypeIkuaiAccount},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a DnsDnsCache entity by its id.
-func (c *DnsDnsCacheClient) Get(ctx context.Context, id uint64) (*DnsDnsCache, error) {
-	return c.Query().Where(dnsdnscache.ID(id)).Only(ctx)
+// Get returns a IkuaiAccount entity by its id.
+func (c *IkuaiAccountClient) Get(ctx context.Context, id uint64) (*IkuaiAccount, error) {
+	return c.Query().Where(ikuaiaccount.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *DnsDnsCacheClient) GetX(ctx context.Context, id uint64) *DnsDnsCache {
+func (c *IkuaiAccountClient) GetX(ctx context.Context, id uint64) *IkuaiAccount {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1349,15 +1092,127 @@ func (c *DnsDnsCacheClient) GetX(ctx context.Context, id uint64) *DnsDnsCache {
 	return obj
 }
 
-// QueryAccount queries the account edge of a DnsDnsCache.
-func (c *DnsDnsCacheClient) QueryAccount(_m *DnsDnsCache) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryHomepageWanStats queries the homepage_wan_stats edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryHomepageWanStats(_m *IkuaiAccount) *IkuaiHomepageWanStatQuery {
+	query := (&IkuaiHomepageWanStatClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(dnsdnscache.Table, dnsdnscache.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, dnsdnscache.AccountTable, dnsdnscache.AccountColumn),
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaihomepagewanstat.Table, ikuaihomepagewanstat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.HomepageWanStatsTable, ikuaiaccount.HomepageWanStatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorIfaceIfaceStreams queries the monitor_iface_iface_streams edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryMonitorIfaceIfaceStreams(_m *IkuaiAccount) *IkuaiMonitorIfaceIfaceStreamQuery {
+	query := (&IkuaiMonitorIfaceIfaceStreamClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaimonitorifaceifacestream.Table, ikuaimonitorifaceifacestream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.MonitorIfaceIfaceStreamsTable, ikuaiaccount.MonitorIfaceIfaceStreamsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIpv6Streams queries the ipv6_streams edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryIpv6Streams(_m *IkuaiAccount) *IkuaiIpv6StreamQuery {
+	query := (&IkuaiIpv6StreamClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaiipv6stream.Table, ikuaiipv6stream.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.Ipv6StreamsTable, ikuaiaccount.Ipv6StreamsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorSystemLoads queries the monitor_system_loads edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryMonitorSystemLoads(_m *IkuaiAccount) *IkuaiMonitorSystemLoadQuery {
+	query := (&IkuaiMonitorSystemLoadClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaimonitorsystemload.Table, ikuaimonitorsystemload.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.MonitorSystemLoadsTable, ikuaiaccount.MonitorSystemLoadsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorAppFlowProto3Lists queries the monitor_app_flow_proto3_lists edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryMonitorAppFlowProto3Lists(_m *IkuaiAccount) *IkuaiMonitorAppFlowProto3ListQuery {
+	query := (&IkuaiMonitorAppFlowProto3ListClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaimonitorappflowproto3list.Table, ikuaimonitorappflowproto3list.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.MonitorAppFlowProto3ListsTable, ikuaiaccount.MonitorAppFlowProto3ListsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDNSDNSCaches queries the dns_dns_caches edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryDNSDNSCaches(_m *IkuaiAccount) *IkuaiDnsDnsCacheQuery {
+	query := (&IkuaiDnsDnsCacheClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaidnsdnscache.Table, ikuaidnsdnscache.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.DNSDNSCachesTable, ikuaiaccount.DNSDNSCachesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDNSDNSCacheTotals queries the dns_dns_cache_totals edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryDNSDNSCacheTotals(_m *IkuaiAccount) *IkuaiDnsDnsCacheTotalQuery {
+	query := (&IkuaiDnsDnsCacheTotalClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaidnsdnscachetotal.Table, ikuaidnsdnscachetotal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.DNSDNSCacheTotalsTable, ikuaiaccount.DNSDNSCacheTotalsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryMonitorLanips queries the monitor_lanips edge of a IkuaiAccount.
+func (c *IkuaiAccountClient) QueryMonitorLanips(_m *IkuaiAccount) *IkuaiMonitorLanipQuery {
+	query := (&IkuaiMonitorLanipClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaiaccount.Table, ikuaiaccount.FieldID, id),
+			sqlgraph.To(ikuaimonitorlanip.Table, ikuaimonitorlanip.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ikuaiaccount.MonitorLanipsTable, ikuaiaccount.MonitorLanipsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1366,131 +1221,131 @@ func (c *DnsDnsCacheClient) QueryAccount(_m *DnsDnsCache) *AccountQuery {
 }
 
 // Hooks returns the client hooks.
-func (c *DnsDnsCacheClient) Hooks() []Hook {
-	return c.hooks.DnsDnsCache
+func (c *IkuaiAccountClient) Hooks() []Hook {
+	return c.hooks.IkuaiAccount
 }
 
 // Interceptors returns the client interceptors.
-func (c *DnsDnsCacheClient) Interceptors() []Interceptor {
-	return c.inters.DnsDnsCache
+func (c *IkuaiAccountClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiAccount
 }
 
-func (c *DnsDnsCacheClient) mutate(ctx context.Context, m *DnsDnsCacheMutation) (Value, error) {
+func (c *IkuaiAccountClient) mutate(ctx context.Context, m *IkuaiAccountMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&DnsDnsCacheCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiAccountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&DnsDnsCacheUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&DnsDnsCacheUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&DnsDnsCacheDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown DnsDnsCache mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiAccount mutation op: %q", m.Op())
 	}
 }
 
-// DnsDnsCacheTotalClient is a client for the DnsDnsCacheTotal schema.
-type DnsDnsCacheTotalClient struct {
+// IkuaiDnsDnsCacheClient is a client for the IkuaiDnsDnsCache schema.
+type IkuaiDnsDnsCacheClient struct {
 	config
 }
 
-// NewDnsDnsCacheTotalClient returns a client for the DnsDnsCacheTotal from the given config.
-func NewDnsDnsCacheTotalClient(c config) *DnsDnsCacheTotalClient {
-	return &DnsDnsCacheTotalClient{config: c}
+// NewIkuaiDnsDnsCacheClient returns a client for the IkuaiDnsDnsCache from the given config.
+func NewIkuaiDnsDnsCacheClient(c config) *IkuaiDnsDnsCacheClient {
+	return &IkuaiDnsDnsCacheClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `dnsdnscachetotal.Hooks(f(g(h())))`.
-func (c *DnsDnsCacheTotalClient) Use(hooks ...Hook) {
-	c.hooks.DnsDnsCacheTotal = append(c.hooks.DnsDnsCacheTotal, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaidnsdnscache.Hooks(f(g(h())))`.
+func (c *IkuaiDnsDnsCacheClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiDnsDnsCache = append(c.hooks.IkuaiDnsDnsCache, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `dnsdnscachetotal.Intercept(f(g(h())))`.
-func (c *DnsDnsCacheTotalClient) Intercept(interceptors ...Interceptor) {
-	c.inters.DnsDnsCacheTotal = append(c.inters.DnsDnsCacheTotal, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaidnsdnscache.Intercept(f(g(h())))`.
+func (c *IkuaiDnsDnsCacheClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiDnsDnsCache = append(c.inters.IkuaiDnsDnsCache, interceptors...)
 }
 
-// Create returns a builder for creating a DnsDnsCacheTotal entity.
-func (c *DnsDnsCacheTotalClient) Create() *DnsDnsCacheTotalCreate {
-	mutation := newDnsDnsCacheTotalMutation(c.config, OpCreate)
-	return &DnsDnsCacheTotalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiDnsDnsCache entity.
+func (c *IkuaiDnsDnsCacheClient) Create() *IkuaiDnsDnsCacheCreate {
+	mutation := newIkuaiDnsDnsCacheMutation(c.config, OpCreate)
+	return &IkuaiDnsDnsCacheCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of DnsDnsCacheTotal entities.
-func (c *DnsDnsCacheTotalClient) CreateBulk(builders ...*DnsDnsCacheTotalCreate) *DnsDnsCacheTotalCreateBulk {
-	return &DnsDnsCacheTotalCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiDnsDnsCache entities.
+func (c *IkuaiDnsDnsCacheClient) CreateBulk(builders ...*IkuaiDnsDnsCacheCreate) *IkuaiDnsDnsCacheCreateBulk {
+	return &IkuaiDnsDnsCacheCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *DnsDnsCacheTotalClient) MapCreateBulk(slice any, setFunc func(*DnsDnsCacheTotalCreate, int)) *DnsDnsCacheTotalCreateBulk {
+func (c *IkuaiDnsDnsCacheClient) MapCreateBulk(slice any, setFunc func(*IkuaiDnsDnsCacheCreate, int)) *IkuaiDnsDnsCacheCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &DnsDnsCacheTotalCreateBulk{err: fmt.Errorf("calling to DnsDnsCacheTotalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiDnsDnsCacheCreateBulk{err: fmt.Errorf("calling to IkuaiDnsDnsCacheClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*DnsDnsCacheTotalCreate, rv.Len())
+	builders := make([]*IkuaiDnsDnsCacheCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &DnsDnsCacheTotalCreateBulk{config: c.config, builders: builders}
+	return &IkuaiDnsDnsCacheCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for DnsDnsCacheTotal.
-func (c *DnsDnsCacheTotalClient) Update() *DnsDnsCacheTotalUpdate {
-	mutation := newDnsDnsCacheTotalMutation(c.config, OpUpdate)
-	return &DnsDnsCacheTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiDnsDnsCache.
+func (c *IkuaiDnsDnsCacheClient) Update() *IkuaiDnsDnsCacheUpdate {
+	mutation := newIkuaiDnsDnsCacheMutation(c.config, OpUpdate)
+	return &IkuaiDnsDnsCacheUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *DnsDnsCacheTotalClient) UpdateOne(_m *DnsDnsCacheTotal) *DnsDnsCacheTotalUpdateOne {
-	mutation := newDnsDnsCacheTotalMutation(c.config, OpUpdateOne, withDnsDnsCacheTotal(_m))
-	return &DnsDnsCacheTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiDnsDnsCacheClient) UpdateOne(_m *IkuaiDnsDnsCache) *IkuaiDnsDnsCacheUpdateOne {
+	mutation := newIkuaiDnsDnsCacheMutation(c.config, OpUpdateOne, withIkuaiDnsDnsCache(_m))
+	return &IkuaiDnsDnsCacheUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *DnsDnsCacheTotalClient) UpdateOneID(id uint64) *DnsDnsCacheTotalUpdateOne {
-	mutation := newDnsDnsCacheTotalMutation(c.config, OpUpdateOne, withDnsDnsCacheTotalID(id))
-	return &DnsDnsCacheTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiDnsDnsCacheClient) UpdateOneID(id uint64) *IkuaiDnsDnsCacheUpdateOne {
+	mutation := newIkuaiDnsDnsCacheMutation(c.config, OpUpdateOne, withIkuaiDnsDnsCacheID(id))
+	return &IkuaiDnsDnsCacheUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for DnsDnsCacheTotal.
-func (c *DnsDnsCacheTotalClient) Delete() *DnsDnsCacheTotalDelete {
-	mutation := newDnsDnsCacheTotalMutation(c.config, OpDelete)
-	return &DnsDnsCacheTotalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiDnsDnsCache.
+func (c *IkuaiDnsDnsCacheClient) Delete() *IkuaiDnsDnsCacheDelete {
+	mutation := newIkuaiDnsDnsCacheMutation(c.config, OpDelete)
+	return &IkuaiDnsDnsCacheDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *DnsDnsCacheTotalClient) DeleteOne(_m *DnsDnsCacheTotal) *DnsDnsCacheTotalDeleteOne {
+func (c *IkuaiDnsDnsCacheClient) DeleteOne(_m *IkuaiDnsDnsCache) *IkuaiDnsDnsCacheDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *DnsDnsCacheTotalClient) DeleteOneID(id uint64) *DnsDnsCacheTotalDeleteOne {
-	builder := c.Delete().Where(dnsdnscachetotal.ID(id))
+func (c *IkuaiDnsDnsCacheClient) DeleteOneID(id uint64) *IkuaiDnsDnsCacheDeleteOne {
+	builder := c.Delete().Where(ikuaidnsdnscache.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &DnsDnsCacheTotalDeleteOne{builder}
+	return &IkuaiDnsDnsCacheDeleteOne{builder}
 }
 
-// Query returns a query builder for DnsDnsCacheTotal.
-func (c *DnsDnsCacheTotalClient) Query() *DnsDnsCacheTotalQuery {
-	return &DnsDnsCacheTotalQuery{
+// Query returns a query builder for IkuaiDnsDnsCache.
+func (c *IkuaiDnsDnsCacheClient) Query() *IkuaiDnsDnsCacheQuery {
+	return &IkuaiDnsDnsCacheQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeDnsDnsCacheTotal},
+		ctx:    &QueryContext{Type: TypeIkuaiDnsDnsCache},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a DnsDnsCacheTotal entity by its id.
-func (c *DnsDnsCacheTotalClient) Get(ctx context.Context, id uint64) (*DnsDnsCacheTotal, error) {
-	return c.Query().Where(dnsdnscachetotal.ID(id)).Only(ctx)
+// Get returns a IkuaiDnsDnsCache entity by its id.
+func (c *IkuaiDnsDnsCacheClient) Get(ctx context.Context, id uint64) (*IkuaiDnsDnsCache, error) {
+	return c.Query().Where(ikuaidnsdnscache.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *DnsDnsCacheTotalClient) GetX(ctx context.Context, id uint64) *DnsDnsCacheTotal {
+func (c *IkuaiDnsDnsCacheClient) GetX(ctx context.Context, id uint64) *IkuaiDnsDnsCache {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1498,15 +1353,15 @@ func (c *DnsDnsCacheTotalClient) GetX(ctx context.Context, id uint64) *DnsDnsCac
 	return obj
 }
 
-// QueryAccount queries the account edge of a DnsDnsCacheTotal.
-func (c *DnsDnsCacheTotalClient) QueryAccount(_m *DnsDnsCacheTotal) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryAccount queries the account edge of a IkuaiDnsDnsCache.
+func (c *IkuaiDnsDnsCacheClient) QueryAccount(_m *IkuaiDnsDnsCache) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(dnsdnscachetotal.Table, dnsdnscachetotal.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, dnsdnscachetotal.AccountTable, dnsdnscachetotal.AccountColumn),
+			sqlgraph.From(ikuaidnsdnscache.Table, ikuaidnsdnscache.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaidnsdnscache.AccountTable, ikuaidnsdnscache.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1515,131 +1370,131 @@ func (c *DnsDnsCacheTotalClient) QueryAccount(_m *DnsDnsCacheTotal) *AccountQuer
 }
 
 // Hooks returns the client hooks.
-func (c *DnsDnsCacheTotalClient) Hooks() []Hook {
-	return c.hooks.DnsDnsCacheTotal
+func (c *IkuaiDnsDnsCacheClient) Hooks() []Hook {
+	return c.hooks.IkuaiDnsDnsCache
 }
 
 // Interceptors returns the client interceptors.
-func (c *DnsDnsCacheTotalClient) Interceptors() []Interceptor {
-	return c.inters.DnsDnsCacheTotal
+func (c *IkuaiDnsDnsCacheClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiDnsDnsCache
 }
 
-func (c *DnsDnsCacheTotalClient) mutate(ctx context.Context, m *DnsDnsCacheTotalMutation) (Value, error) {
+func (c *IkuaiDnsDnsCacheClient) mutate(ctx context.Context, m *IkuaiDnsDnsCacheMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&DnsDnsCacheTotalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiDnsDnsCacheCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&DnsDnsCacheTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiDnsDnsCacheUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&DnsDnsCacheTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiDnsDnsCacheUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&DnsDnsCacheTotalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiDnsDnsCacheDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown DnsDnsCacheTotal mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiDnsDnsCache mutation op: %q", m.Op())
 	}
 }
 
-// HomepageWanStatClient is a client for the HomepageWanStat schema.
-type HomepageWanStatClient struct {
+// IkuaiDnsDnsCacheTotalClient is a client for the IkuaiDnsDnsCacheTotal schema.
+type IkuaiDnsDnsCacheTotalClient struct {
 	config
 }
 
-// NewHomepageWanStatClient returns a client for the HomepageWanStat from the given config.
-func NewHomepageWanStatClient(c config) *HomepageWanStatClient {
-	return &HomepageWanStatClient{config: c}
+// NewIkuaiDnsDnsCacheTotalClient returns a client for the IkuaiDnsDnsCacheTotal from the given config.
+func NewIkuaiDnsDnsCacheTotalClient(c config) *IkuaiDnsDnsCacheTotalClient {
+	return &IkuaiDnsDnsCacheTotalClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `homepagewanstat.Hooks(f(g(h())))`.
-func (c *HomepageWanStatClient) Use(hooks ...Hook) {
-	c.hooks.HomepageWanStat = append(c.hooks.HomepageWanStat, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaidnsdnscachetotal.Hooks(f(g(h())))`.
+func (c *IkuaiDnsDnsCacheTotalClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiDnsDnsCacheTotal = append(c.hooks.IkuaiDnsDnsCacheTotal, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `homepagewanstat.Intercept(f(g(h())))`.
-func (c *HomepageWanStatClient) Intercept(interceptors ...Interceptor) {
-	c.inters.HomepageWanStat = append(c.inters.HomepageWanStat, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaidnsdnscachetotal.Intercept(f(g(h())))`.
+func (c *IkuaiDnsDnsCacheTotalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiDnsDnsCacheTotal = append(c.inters.IkuaiDnsDnsCacheTotal, interceptors...)
 }
 
-// Create returns a builder for creating a HomepageWanStat entity.
-func (c *HomepageWanStatClient) Create() *HomepageWanStatCreate {
-	mutation := newHomepageWanStatMutation(c.config, OpCreate)
-	return &HomepageWanStatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiDnsDnsCacheTotal entity.
+func (c *IkuaiDnsDnsCacheTotalClient) Create() *IkuaiDnsDnsCacheTotalCreate {
+	mutation := newIkuaiDnsDnsCacheTotalMutation(c.config, OpCreate)
+	return &IkuaiDnsDnsCacheTotalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of HomepageWanStat entities.
-func (c *HomepageWanStatClient) CreateBulk(builders ...*HomepageWanStatCreate) *HomepageWanStatCreateBulk {
-	return &HomepageWanStatCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiDnsDnsCacheTotal entities.
+func (c *IkuaiDnsDnsCacheTotalClient) CreateBulk(builders ...*IkuaiDnsDnsCacheTotalCreate) *IkuaiDnsDnsCacheTotalCreateBulk {
+	return &IkuaiDnsDnsCacheTotalCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *HomepageWanStatClient) MapCreateBulk(slice any, setFunc func(*HomepageWanStatCreate, int)) *HomepageWanStatCreateBulk {
+func (c *IkuaiDnsDnsCacheTotalClient) MapCreateBulk(slice any, setFunc func(*IkuaiDnsDnsCacheTotalCreate, int)) *IkuaiDnsDnsCacheTotalCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &HomepageWanStatCreateBulk{err: fmt.Errorf("calling to HomepageWanStatClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiDnsDnsCacheTotalCreateBulk{err: fmt.Errorf("calling to IkuaiDnsDnsCacheTotalClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*HomepageWanStatCreate, rv.Len())
+	builders := make([]*IkuaiDnsDnsCacheTotalCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &HomepageWanStatCreateBulk{config: c.config, builders: builders}
+	return &IkuaiDnsDnsCacheTotalCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for HomepageWanStat.
-func (c *HomepageWanStatClient) Update() *HomepageWanStatUpdate {
-	mutation := newHomepageWanStatMutation(c.config, OpUpdate)
-	return &HomepageWanStatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiDnsDnsCacheTotal.
+func (c *IkuaiDnsDnsCacheTotalClient) Update() *IkuaiDnsDnsCacheTotalUpdate {
+	mutation := newIkuaiDnsDnsCacheTotalMutation(c.config, OpUpdate)
+	return &IkuaiDnsDnsCacheTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *HomepageWanStatClient) UpdateOne(_m *HomepageWanStat) *HomepageWanStatUpdateOne {
-	mutation := newHomepageWanStatMutation(c.config, OpUpdateOne, withHomepageWanStat(_m))
-	return &HomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiDnsDnsCacheTotalClient) UpdateOne(_m *IkuaiDnsDnsCacheTotal) *IkuaiDnsDnsCacheTotalUpdateOne {
+	mutation := newIkuaiDnsDnsCacheTotalMutation(c.config, OpUpdateOne, withIkuaiDnsDnsCacheTotal(_m))
+	return &IkuaiDnsDnsCacheTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *HomepageWanStatClient) UpdateOneID(id uint64) *HomepageWanStatUpdateOne {
-	mutation := newHomepageWanStatMutation(c.config, OpUpdateOne, withHomepageWanStatID(id))
-	return &HomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiDnsDnsCacheTotalClient) UpdateOneID(id uint64) *IkuaiDnsDnsCacheTotalUpdateOne {
+	mutation := newIkuaiDnsDnsCacheTotalMutation(c.config, OpUpdateOne, withIkuaiDnsDnsCacheTotalID(id))
+	return &IkuaiDnsDnsCacheTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for HomepageWanStat.
-func (c *HomepageWanStatClient) Delete() *HomepageWanStatDelete {
-	mutation := newHomepageWanStatMutation(c.config, OpDelete)
-	return &HomepageWanStatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiDnsDnsCacheTotal.
+func (c *IkuaiDnsDnsCacheTotalClient) Delete() *IkuaiDnsDnsCacheTotalDelete {
+	mutation := newIkuaiDnsDnsCacheTotalMutation(c.config, OpDelete)
+	return &IkuaiDnsDnsCacheTotalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *HomepageWanStatClient) DeleteOne(_m *HomepageWanStat) *HomepageWanStatDeleteOne {
+func (c *IkuaiDnsDnsCacheTotalClient) DeleteOne(_m *IkuaiDnsDnsCacheTotal) *IkuaiDnsDnsCacheTotalDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *HomepageWanStatClient) DeleteOneID(id uint64) *HomepageWanStatDeleteOne {
-	builder := c.Delete().Where(homepagewanstat.ID(id))
+func (c *IkuaiDnsDnsCacheTotalClient) DeleteOneID(id uint64) *IkuaiDnsDnsCacheTotalDeleteOne {
+	builder := c.Delete().Where(ikuaidnsdnscachetotal.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &HomepageWanStatDeleteOne{builder}
+	return &IkuaiDnsDnsCacheTotalDeleteOne{builder}
 }
 
-// Query returns a query builder for HomepageWanStat.
-func (c *HomepageWanStatClient) Query() *HomepageWanStatQuery {
-	return &HomepageWanStatQuery{
+// Query returns a query builder for IkuaiDnsDnsCacheTotal.
+func (c *IkuaiDnsDnsCacheTotalClient) Query() *IkuaiDnsDnsCacheTotalQuery {
+	return &IkuaiDnsDnsCacheTotalQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeHomepageWanStat},
+		ctx:    &QueryContext{Type: TypeIkuaiDnsDnsCacheTotal},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a HomepageWanStat entity by its id.
-func (c *HomepageWanStatClient) Get(ctx context.Context, id uint64) (*HomepageWanStat, error) {
-	return c.Query().Where(homepagewanstat.ID(id)).Only(ctx)
+// Get returns a IkuaiDnsDnsCacheTotal entity by its id.
+func (c *IkuaiDnsDnsCacheTotalClient) Get(ctx context.Context, id uint64) (*IkuaiDnsDnsCacheTotal, error) {
+	return c.Query().Where(ikuaidnsdnscachetotal.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *HomepageWanStatClient) GetX(ctx context.Context, id uint64) *HomepageWanStat {
+func (c *IkuaiDnsDnsCacheTotalClient) GetX(ctx context.Context, id uint64) *IkuaiDnsDnsCacheTotal {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1647,15 +1502,15 @@ func (c *HomepageWanStatClient) GetX(ctx context.Context, id uint64) *HomepageWa
 	return obj
 }
 
-// QueryAccount queries the account edge of a HomepageWanStat.
-func (c *HomepageWanStatClient) QueryAccount(_m *HomepageWanStat) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryAccount queries the account edge of a IkuaiDnsDnsCacheTotal.
+func (c *IkuaiDnsDnsCacheTotalClient) QueryAccount(_m *IkuaiDnsDnsCacheTotal) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(homepagewanstat.Table, homepagewanstat.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, homepagewanstat.AccountTable, homepagewanstat.AccountColumn),
+			sqlgraph.From(ikuaidnsdnscachetotal.Table, ikuaidnsdnscachetotal.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaidnsdnscachetotal.AccountTable, ikuaidnsdnscachetotal.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1664,131 +1519,131 @@ func (c *HomepageWanStatClient) QueryAccount(_m *HomepageWanStat) *AccountQuery 
 }
 
 // Hooks returns the client hooks.
-func (c *HomepageWanStatClient) Hooks() []Hook {
-	return c.hooks.HomepageWanStat
+func (c *IkuaiDnsDnsCacheTotalClient) Hooks() []Hook {
+	return c.hooks.IkuaiDnsDnsCacheTotal
 }
 
 // Interceptors returns the client interceptors.
-func (c *HomepageWanStatClient) Interceptors() []Interceptor {
-	return c.inters.HomepageWanStat
+func (c *IkuaiDnsDnsCacheTotalClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiDnsDnsCacheTotal
 }
 
-func (c *HomepageWanStatClient) mutate(ctx context.Context, m *HomepageWanStatMutation) (Value, error) {
+func (c *IkuaiDnsDnsCacheTotalClient) mutate(ctx context.Context, m *IkuaiDnsDnsCacheTotalMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&HomepageWanStatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiDnsDnsCacheTotalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&HomepageWanStatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiDnsDnsCacheTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&HomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiDnsDnsCacheTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&HomepageWanStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiDnsDnsCacheTotalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown HomepageWanStat mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiDnsDnsCacheTotal mutation op: %q", m.Op())
 	}
 }
 
-// Ipv6StreamClient is a client for the Ipv6Stream schema.
-type Ipv6StreamClient struct {
+// IkuaiHomepageWanStatClient is a client for the IkuaiHomepageWanStat schema.
+type IkuaiHomepageWanStatClient struct {
 	config
 }
 
-// NewIpv6StreamClient returns a client for the Ipv6Stream from the given config.
-func NewIpv6StreamClient(c config) *Ipv6StreamClient {
-	return &Ipv6StreamClient{config: c}
+// NewIkuaiHomepageWanStatClient returns a client for the IkuaiHomepageWanStat from the given config.
+func NewIkuaiHomepageWanStatClient(c config) *IkuaiHomepageWanStatClient {
+	return &IkuaiHomepageWanStatClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `ipv6stream.Hooks(f(g(h())))`.
-func (c *Ipv6StreamClient) Use(hooks ...Hook) {
-	c.hooks.Ipv6Stream = append(c.hooks.Ipv6Stream, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaihomepagewanstat.Hooks(f(g(h())))`.
+func (c *IkuaiHomepageWanStatClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiHomepageWanStat = append(c.hooks.IkuaiHomepageWanStat, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `ipv6stream.Intercept(f(g(h())))`.
-func (c *Ipv6StreamClient) Intercept(interceptors ...Interceptor) {
-	c.inters.Ipv6Stream = append(c.inters.Ipv6Stream, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaihomepagewanstat.Intercept(f(g(h())))`.
+func (c *IkuaiHomepageWanStatClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiHomepageWanStat = append(c.inters.IkuaiHomepageWanStat, interceptors...)
 }
 
-// Create returns a builder for creating a Ipv6Stream entity.
-func (c *Ipv6StreamClient) Create() *Ipv6StreamCreate {
-	mutation := newIpv6StreamMutation(c.config, OpCreate)
-	return &Ipv6StreamCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiHomepageWanStat entity.
+func (c *IkuaiHomepageWanStatClient) Create() *IkuaiHomepageWanStatCreate {
+	mutation := newIkuaiHomepageWanStatMutation(c.config, OpCreate)
+	return &IkuaiHomepageWanStatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of Ipv6Stream entities.
-func (c *Ipv6StreamClient) CreateBulk(builders ...*Ipv6StreamCreate) *Ipv6StreamCreateBulk {
-	return &Ipv6StreamCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiHomepageWanStat entities.
+func (c *IkuaiHomepageWanStatClient) CreateBulk(builders ...*IkuaiHomepageWanStatCreate) *IkuaiHomepageWanStatCreateBulk {
+	return &IkuaiHomepageWanStatCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *Ipv6StreamClient) MapCreateBulk(slice any, setFunc func(*Ipv6StreamCreate, int)) *Ipv6StreamCreateBulk {
+func (c *IkuaiHomepageWanStatClient) MapCreateBulk(slice any, setFunc func(*IkuaiHomepageWanStatCreate, int)) *IkuaiHomepageWanStatCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &Ipv6StreamCreateBulk{err: fmt.Errorf("calling to Ipv6StreamClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiHomepageWanStatCreateBulk{err: fmt.Errorf("calling to IkuaiHomepageWanStatClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*Ipv6StreamCreate, rv.Len())
+	builders := make([]*IkuaiHomepageWanStatCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &Ipv6StreamCreateBulk{config: c.config, builders: builders}
+	return &IkuaiHomepageWanStatCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for Ipv6Stream.
-func (c *Ipv6StreamClient) Update() *Ipv6StreamUpdate {
-	mutation := newIpv6StreamMutation(c.config, OpUpdate)
-	return &Ipv6StreamUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiHomepageWanStat.
+func (c *IkuaiHomepageWanStatClient) Update() *IkuaiHomepageWanStatUpdate {
+	mutation := newIkuaiHomepageWanStatMutation(c.config, OpUpdate)
+	return &IkuaiHomepageWanStatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *Ipv6StreamClient) UpdateOne(_m *Ipv6Stream) *Ipv6StreamUpdateOne {
-	mutation := newIpv6StreamMutation(c.config, OpUpdateOne, withIpv6Stream(_m))
-	return &Ipv6StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiHomepageWanStatClient) UpdateOne(_m *IkuaiHomepageWanStat) *IkuaiHomepageWanStatUpdateOne {
+	mutation := newIkuaiHomepageWanStatMutation(c.config, OpUpdateOne, withIkuaiHomepageWanStat(_m))
+	return &IkuaiHomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *Ipv6StreamClient) UpdateOneID(id uint64) *Ipv6StreamUpdateOne {
-	mutation := newIpv6StreamMutation(c.config, OpUpdateOne, withIpv6StreamID(id))
-	return &Ipv6StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiHomepageWanStatClient) UpdateOneID(id uint64) *IkuaiHomepageWanStatUpdateOne {
+	mutation := newIkuaiHomepageWanStatMutation(c.config, OpUpdateOne, withIkuaiHomepageWanStatID(id))
+	return &IkuaiHomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for Ipv6Stream.
-func (c *Ipv6StreamClient) Delete() *Ipv6StreamDelete {
-	mutation := newIpv6StreamMutation(c.config, OpDelete)
-	return &Ipv6StreamDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiHomepageWanStat.
+func (c *IkuaiHomepageWanStatClient) Delete() *IkuaiHomepageWanStatDelete {
+	mutation := newIkuaiHomepageWanStatMutation(c.config, OpDelete)
+	return &IkuaiHomepageWanStatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *Ipv6StreamClient) DeleteOne(_m *Ipv6Stream) *Ipv6StreamDeleteOne {
+func (c *IkuaiHomepageWanStatClient) DeleteOne(_m *IkuaiHomepageWanStat) *IkuaiHomepageWanStatDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *Ipv6StreamClient) DeleteOneID(id uint64) *Ipv6StreamDeleteOne {
-	builder := c.Delete().Where(ipv6stream.ID(id))
+func (c *IkuaiHomepageWanStatClient) DeleteOneID(id uint64) *IkuaiHomepageWanStatDeleteOne {
+	builder := c.Delete().Where(ikuaihomepagewanstat.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &Ipv6StreamDeleteOne{builder}
+	return &IkuaiHomepageWanStatDeleteOne{builder}
 }
 
-// Query returns a query builder for Ipv6Stream.
-func (c *Ipv6StreamClient) Query() *Ipv6StreamQuery {
-	return &Ipv6StreamQuery{
+// Query returns a query builder for IkuaiHomepageWanStat.
+func (c *IkuaiHomepageWanStatClient) Query() *IkuaiHomepageWanStatQuery {
+	return &IkuaiHomepageWanStatQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeIpv6Stream},
+		ctx:    &QueryContext{Type: TypeIkuaiHomepageWanStat},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a Ipv6Stream entity by its id.
-func (c *Ipv6StreamClient) Get(ctx context.Context, id uint64) (*Ipv6Stream, error) {
-	return c.Query().Where(ipv6stream.ID(id)).Only(ctx)
+// Get returns a IkuaiHomepageWanStat entity by its id.
+func (c *IkuaiHomepageWanStatClient) Get(ctx context.Context, id uint64) (*IkuaiHomepageWanStat, error) {
+	return c.Query().Where(ikuaihomepagewanstat.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *Ipv6StreamClient) GetX(ctx context.Context, id uint64) *Ipv6Stream {
+func (c *IkuaiHomepageWanStatClient) GetX(ctx context.Context, id uint64) *IkuaiHomepageWanStat {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1796,15 +1651,15 @@ func (c *Ipv6StreamClient) GetX(ctx context.Context, id uint64) *Ipv6Stream {
 	return obj
 }
 
-// QueryAccount queries the account edge of a Ipv6Stream.
-func (c *Ipv6StreamClient) QueryAccount(_m *Ipv6Stream) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryAccount queries the account edge of a IkuaiHomepageWanStat.
+func (c *IkuaiHomepageWanStatClient) QueryAccount(_m *IkuaiHomepageWanStat) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(ipv6stream.Table, ipv6stream.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, ipv6stream.AccountTable, ipv6stream.AccountColumn),
+			sqlgraph.From(ikuaihomepagewanstat.Table, ikuaihomepagewanstat.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaihomepagewanstat.AccountTable, ikuaihomepagewanstat.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1813,131 +1668,131 @@ func (c *Ipv6StreamClient) QueryAccount(_m *Ipv6Stream) *AccountQuery {
 }
 
 // Hooks returns the client hooks.
-func (c *Ipv6StreamClient) Hooks() []Hook {
-	return c.hooks.Ipv6Stream
+func (c *IkuaiHomepageWanStatClient) Hooks() []Hook {
+	return c.hooks.IkuaiHomepageWanStat
 }
 
 // Interceptors returns the client interceptors.
-func (c *Ipv6StreamClient) Interceptors() []Interceptor {
-	return c.inters.Ipv6Stream
+func (c *IkuaiHomepageWanStatClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiHomepageWanStat
 }
 
-func (c *Ipv6StreamClient) mutate(ctx context.Context, m *Ipv6StreamMutation) (Value, error) {
+func (c *IkuaiHomepageWanStatClient) mutate(ctx context.Context, m *IkuaiHomepageWanStatMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&Ipv6StreamCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiHomepageWanStatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&Ipv6StreamUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiHomepageWanStatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&Ipv6StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiHomepageWanStatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&Ipv6StreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiHomepageWanStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown Ipv6Stream mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiHomepageWanStat mutation op: %q", m.Op())
 	}
 }
 
-// MonitorAppFlowProto3ListClient is a client for the MonitorAppFlowProto3List schema.
-type MonitorAppFlowProto3ListClient struct {
+// IkuaiIpv6StreamClient is a client for the IkuaiIpv6Stream schema.
+type IkuaiIpv6StreamClient struct {
 	config
 }
 
-// NewMonitorAppFlowProto3ListClient returns a client for the MonitorAppFlowProto3List from the given config.
-func NewMonitorAppFlowProto3ListClient(c config) *MonitorAppFlowProto3ListClient {
-	return &MonitorAppFlowProto3ListClient{config: c}
+// NewIkuaiIpv6StreamClient returns a client for the IkuaiIpv6Stream from the given config.
+func NewIkuaiIpv6StreamClient(c config) *IkuaiIpv6StreamClient {
+	return &IkuaiIpv6StreamClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `monitorappflowproto3list.Hooks(f(g(h())))`.
-func (c *MonitorAppFlowProto3ListClient) Use(hooks ...Hook) {
-	c.hooks.MonitorAppFlowProto3List = append(c.hooks.MonitorAppFlowProto3List, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaiipv6stream.Hooks(f(g(h())))`.
+func (c *IkuaiIpv6StreamClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiIpv6Stream = append(c.hooks.IkuaiIpv6Stream, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `monitorappflowproto3list.Intercept(f(g(h())))`.
-func (c *MonitorAppFlowProto3ListClient) Intercept(interceptors ...Interceptor) {
-	c.inters.MonitorAppFlowProto3List = append(c.inters.MonitorAppFlowProto3List, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaiipv6stream.Intercept(f(g(h())))`.
+func (c *IkuaiIpv6StreamClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiIpv6Stream = append(c.inters.IkuaiIpv6Stream, interceptors...)
 }
 
-// Create returns a builder for creating a MonitorAppFlowProto3List entity.
-func (c *MonitorAppFlowProto3ListClient) Create() *MonitorAppFlowProto3ListCreate {
-	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpCreate)
-	return &MonitorAppFlowProto3ListCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiIpv6Stream entity.
+func (c *IkuaiIpv6StreamClient) Create() *IkuaiIpv6StreamCreate {
+	mutation := newIkuaiIpv6StreamMutation(c.config, OpCreate)
+	return &IkuaiIpv6StreamCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of MonitorAppFlowProto3List entities.
-func (c *MonitorAppFlowProto3ListClient) CreateBulk(builders ...*MonitorAppFlowProto3ListCreate) *MonitorAppFlowProto3ListCreateBulk {
-	return &MonitorAppFlowProto3ListCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiIpv6Stream entities.
+func (c *IkuaiIpv6StreamClient) CreateBulk(builders ...*IkuaiIpv6StreamCreate) *IkuaiIpv6StreamCreateBulk {
+	return &IkuaiIpv6StreamCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *MonitorAppFlowProto3ListClient) MapCreateBulk(slice any, setFunc func(*MonitorAppFlowProto3ListCreate, int)) *MonitorAppFlowProto3ListCreateBulk {
+func (c *IkuaiIpv6StreamClient) MapCreateBulk(slice any, setFunc func(*IkuaiIpv6StreamCreate, int)) *IkuaiIpv6StreamCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &MonitorAppFlowProto3ListCreateBulk{err: fmt.Errorf("calling to MonitorAppFlowProto3ListClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiIpv6StreamCreateBulk{err: fmt.Errorf("calling to IkuaiIpv6StreamClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*MonitorAppFlowProto3ListCreate, rv.Len())
+	builders := make([]*IkuaiIpv6StreamCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &MonitorAppFlowProto3ListCreateBulk{config: c.config, builders: builders}
+	return &IkuaiIpv6StreamCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for MonitorAppFlowProto3List.
-func (c *MonitorAppFlowProto3ListClient) Update() *MonitorAppFlowProto3ListUpdate {
-	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpUpdate)
-	return &MonitorAppFlowProto3ListUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiIpv6Stream.
+func (c *IkuaiIpv6StreamClient) Update() *IkuaiIpv6StreamUpdate {
+	mutation := newIkuaiIpv6StreamMutation(c.config, OpUpdate)
+	return &IkuaiIpv6StreamUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *MonitorAppFlowProto3ListClient) UpdateOne(_m *MonitorAppFlowProto3List) *MonitorAppFlowProto3ListUpdateOne {
-	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpUpdateOne, withMonitorAppFlowProto3List(_m))
-	return &MonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiIpv6StreamClient) UpdateOne(_m *IkuaiIpv6Stream) *IkuaiIpv6StreamUpdateOne {
+	mutation := newIkuaiIpv6StreamMutation(c.config, OpUpdateOne, withIkuaiIpv6Stream(_m))
+	return &IkuaiIpv6StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *MonitorAppFlowProto3ListClient) UpdateOneID(id uint64) *MonitorAppFlowProto3ListUpdateOne {
-	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpUpdateOne, withMonitorAppFlowProto3ListID(id))
-	return &MonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiIpv6StreamClient) UpdateOneID(id uint64) *IkuaiIpv6StreamUpdateOne {
+	mutation := newIkuaiIpv6StreamMutation(c.config, OpUpdateOne, withIkuaiIpv6StreamID(id))
+	return &IkuaiIpv6StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for MonitorAppFlowProto3List.
-func (c *MonitorAppFlowProto3ListClient) Delete() *MonitorAppFlowProto3ListDelete {
-	mutation := newMonitorAppFlowProto3ListMutation(c.config, OpDelete)
-	return &MonitorAppFlowProto3ListDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiIpv6Stream.
+func (c *IkuaiIpv6StreamClient) Delete() *IkuaiIpv6StreamDelete {
+	mutation := newIkuaiIpv6StreamMutation(c.config, OpDelete)
+	return &IkuaiIpv6StreamDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *MonitorAppFlowProto3ListClient) DeleteOne(_m *MonitorAppFlowProto3List) *MonitorAppFlowProto3ListDeleteOne {
+func (c *IkuaiIpv6StreamClient) DeleteOne(_m *IkuaiIpv6Stream) *IkuaiIpv6StreamDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *MonitorAppFlowProto3ListClient) DeleteOneID(id uint64) *MonitorAppFlowProto3ListDeleteOne {
-	builder := c.Delete().Where(monitorappflowproto3list.ID(id))
+func (c *IkuaiIpv6StreamClient) DeleteOneID(id uint64) *IkuaiIpv6StreamDeleteOne {
+	builder := c.Delete().Where(ikuaiipv6stream.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &MonitorAppFlowProto3ListDeleteOne{builder}
+	return &IkuaiIpv6StreamDeleteOne{builder}
 }
 
-// Query returns a query builder for MonitorAppFlowProto3List.
-func (c *MonitorAppFlowProto3ListClient) Query() *MonitorAppFlowProto3ListQuery {
-	return &MonitorAppFlowProto3ListQuery{
+// Query returns a query builder for IkuaiIpv6Stream.
+func (c *IkuaiIpv6StreamClient) Query() *IkuaiIpv6StreamQuery {
+	return &IkuaiIpv6StreamQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeMonitorAppFlowProto3List},
+		ctx:    &QueryContext{Type: TypeIkuaiIpv6Stream},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a MonitorAppFlowProto3List entity by its id.
-func (c *MonitorAppFlowProto3ListClient) Get(ctx context.Context, id uint64) (*MonitorAppFlowProto3List, error) {
-	return c.Query().Where(monitorappflowproto3list.ID(id)).Only(ctx)
+// Get returns a IkuaiIpv6Stream entity by its id.
+func (c *IkuaiIpv6StreamClient) Get(ctx context.Context, id uint64) (*IkuaiIpv6Stream, error) {
+	return c.Query().Where(ikuaiipv6stream.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *MonitorAppFlowProto3ListClient) GetX(ctx context.Context, id uint64) *MonitorAppFlowProto3List {
+func (c *IkuaiIpv6StreamClient) GetX(ctx context.Context, id uint64) *IkuaiIpv6Stream {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1945,15 +1800,15 @@ func (c *MonitorAppFlowProto3ListClient) GetX(ctx context.Context, id uint64) *M
 	return obj
 }
 
-// QueryAccount queries the account edge of a MonitorAppFlowProto3List.
-func (c *MonitorAppFlowProto3ListClient) QueryAccount(_m *MonitorAppFlowProto3List) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryAccount queries the account edge of a IkuaiIpv6Stream.
+func (c *IkuaiIpv6StreamClient) QueryAccount(_m *IkuaiIpv6Stream) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitorappflowproto3list.Table, monitorappflowproto3list.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitorappflowproto3list.AccountTable, monitorappflowproto3list.AccountColumn),
+			sqlgraph.From(ikuaiipv6stream.Table, ikuaiipv6stream.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaiipv6stream.AccountTable, ikuaiipv6stream.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1962,131 +1817,131 @@ func (c *MonitorAppFlowProto3ListClient) QueryAccount(_m *MonitorAppFlowProto3Li
 }
 
 // Hooks returns the client hooks.
-func (c *MonitorAppFlowProto3ListClient) Hooks() []Hook {
-	return c.hooks.MonitorAppFlowProto3List
+func (c *IkuaiIpv6StreamClient) Hooks() []Hook {
+	return c.hooks.IkuaiIpv6Stream
 }
 
 // Interceptors returns the client interceptors.
-func (c *MonitorAppFlowProto3ListClient) Interceptors() []Interceptor {
-	return c.inters.MonitorAppFlowProto3List
+func (c *IkuaiIpv6StreamClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiIpv6Stream
 }
 
-func (c *MonitorAppFlowProto3ListClient) mutate(ctx context.Context, m *MonitorAppFlowProto3ListMutation) (Value, error) {
+func (c *IkuaiIpv6StreamClient) mutate(ctx context.Context, m *IkuaiIpv6StreamMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&MonitorAppFlowProto3ListCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiIpv6StreamCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&MonitorAppFlowProto3ListUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiIpv6StreamUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&MonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiIpv6StreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&MonitorAppFlowProto3ListDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiIpv6StreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown MonitorAppFlowProto3List mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiIpv6Stream mutation op: %q", m.Op())
 	}
 }
 
-// MonitorIfaceIfaceStreamClient is a client for the MonitorIfaceIfaceStream schema.
-type MonitorIfaceIfaceStreamClient struct {
+// IkuaiMonitorAppFlowProto3ListClient is a client for the IkuaiMonitorAppFlowProto3List schema.
+type IkuaiMonitorAppFlowProto3ListClient struct {
 	config
 }
 
-// NewMonitorIfaceIfaceStreamClient returns a client for the MonitorIfaceIfaceStream from the given config.
-func NewMonitorIfaceIfaceStreamClient(c config) *MonitorIfaceIfaceStreamClient {
-	return &MonitorIfaceIfaceStreamClient{config: c}
+// NewIkuaiMonitorAppFlowProto3ListClient returns a client for the IkuaiMonitorAppFlowProto3List from the given config.
+func NewIkuaiMonitorAppFlowProto3ListClient(c config) *IkuaiMonitorAppFlowProto3ListClient {
+	return &IkuaiMonitorAppFlowProto3ListClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `monitorifaceifacestream.Hooks(f(g(h())))`.
-func (c *MonitorIfaceIfaceStreamClient) Use(hooks ...Hook) {
-	c.hooks.MonitorIfaceIfaceStream = append(c.hooks.MonitorIfaceIfaceStream, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaimonitorappflowproto3list.Hooks(f(g(h())))`.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiMonitorAppFlowProto3List = append(c.hooks.IkuaiMonitorAppFlowProto3List, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `monitorifaceifacestream.Intercept(f(g(h())))`.
-func (c *MonitorIfaceIfaceStreamClient) Intercept(interceptors ...Interceptor) {
-	c.inters.MonitorIfaceIfaceStream = append(c.inters.MonitorIfaceIfaceStream, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaimonitorappflowproto3list.Intercept(f(g(h())))`.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiMonitorAppFlowProto3List = append(c.inters.IkuaiMonitorAppFlowProto3List, interceptors...)
 }
 
-// Create returns a builder for creating a MonitorIfaceIfaceStream entity.
-func (c *MonitorIfaceIfaceStreamClient) Create() *MonitorIfaceIfaceStreamCreate {
-	mutation := newMonitorIfaceIfaceStreamMutation(c.config, OpCreate)
-	return &MonitorIfaceIfaceStreamCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiMonitorAppFlowProto3List entity.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Create() *IkuaiMonitorAppFlowProto3ListCreate {
+	mutation := newIkuaiMonitorAppFlowProto3ListMutation(c.config, OpCreate)
+	return &IkuaiMonitorAppFlowProto3ListCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of MonitorIfaceIfaceStream entities.
-func (c *MonitorIfaceIfaceStreamClient) CreateBulk(builders ...*MonitorIfaceIfaceStreamCreate) *MonitorIfaceIfaceStreamCreateBulk {
-	return &MonitorIfaceIfaceStreamCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiMonitorAppFlowProto3List entities.
+func (c *IkuaiMonitorAppFlowProto3ListClient) CreateBulk(builders ...*IkuaiMonitorAppFlowProto3ListCreate) *IkuaiMonitorAppFlowProto3ListCreateBulk {
+	return &IkuaiMonitorAppFlowProto3ListCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *MonitorIfaceIfaceStreamClient) MapCreateBulk(slice any, setFunc func(*MonitorIfaceIfaceStreamCreate, int)) *MonitorIfaceIfaceStreamCreateBulk {
+func (c *IkuaiMonitorAppFlowProto3ListClient) MapCreateBulk(slice any, setFunc func(*IkuaiMonitorAppFlowProto3ListCreate, int)) *IkuaiMonitorAppFlowProto3ListCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &MonitorIfaceIfaceStreamCreateBulk{err: fmt.Errorf("calling to MonitorIfaceIfaceStreamClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiMonitorAppFlowProto3ListCreateBulk{err: fmt.Errorf("calling to IkuaiMonitorAppFlowProto3ListClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*MonitorIfaceIfaceStreamCreate, rv.Len())
+	builders := make([]*IkuaiMonitorAppFlowProto3ListCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &MonitorIfaceIfaceStreamCreateBulk{config: c.config, builders: builders}
+	return &IkuaiMonitorAppFlowProto3ListCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for MonitorIfaceIfaceStream.
-func (c *MonitorIfaceIfaceStreamClient) Update() *MonitorIfaceIfaceStreamUpdate {
-	mutation := newMonitorIfaceIfaceStreamMutation(c.config, OpUpdate)
-	return &MonitorIfaceIfaceStreamUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiMonitorAppFlowProto3List.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Update() *IkuaiMonitorAppFlowProto3ListUpdate {
+	mutation := newIkuaiMonitorAppFlowProto3ListMutation(c.config, OpUpdate)
+	return &IkuaiMonitorAppFlowProto3ListUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *MonitorIfaceIfaceStreamClient) UpdateOne(_m *MonitorIfaceIfaceStream) *MonitorIfaceIfaceStreamUpdateOne {
-	mutation := newMonitorIfaceIfaceStreamMutation(c.config, OpUpdateOne, withMonitorIfaceIfaceStream(_m))
-	return &MonitorIfaceIfaceStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiMonitorAppFlowProto3ListClient) UpdateOne(_m *IkuaiMonitorAppFlowProto3List) *IkuaiMonitorAppFlowProto3ListUpdateOne {
+	mutation := newIkuaiMonitorAppFlowProto3ListMutation(c.config, OpUpdateOne, withIkuaiMonitorAppFlowProto3List(_m))
+	return &IkuaiMonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *MonitorIfaceIfaceStreamClient) UpdateOneID(id uint64) *MonitorIfaceIfaceStreamUpdateOne {
-	mutation := newMonitorIfaceIfaceStreamMutation(c.config, OpUpdateOne, withMonitorIfaceIfaceStreamID(id))
-	return &MonitorIfaceIfaceStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiMonitorAppFlowProto3ListClient) UpdateOneID(id uint64) *IkuaiMonitorAppFlowProto3ListUpdateOne {
+	mutation := newIkuaiMonitorAppFlowProto3ListMutation(c.config, OpUpdateOne, withIkuaiMonitorAppFlowProto3ListID(id))
+	return &IkuaiMonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for MonitorIfaceIfaceStream.
-func (c *MonitorIfaceIfaceStreamClient) Delete() *MonitorIfaceIfaceStreamDelete {
-	mutation := newMonitorIfaceIfaceStreamMutation(c.config, OpDelete)
-	return &MonitorIfaceIfaceStreamDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiMonitorAppFlowProto3List.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Delete() *IkuaiMonitorAppFlowProto3ListDelete {
+	mutation := newIkuaiMonitorAppFlowProto3ListMutation(c.config, OpDelete)
+	return &IkuaiMonitorAppFlowProto3ListDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *MonitorIfaceIfaceStreamClient) DeleteOne(_m *MonitorIfaceIfaceStream) *MonitorIfaceIfaceStreamDeleteOne {
+func (c *IkuaiMonitorAppFlowProto3ListClient) DeleteOne(_m *IkuaiMonitorAppFlowProto3List) *IkuaiMonitorAppFlowProto3ListDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *MonitorIfaceIfaceStreamClient) DeleteOneID(id uint64) *MonitorIfaceIfaceStreamDeleteOne {
-	builder := c.Delete().Where(monitorifaceifacestream.ID(id))
+func (c *IkuaiMonitorAppFlowProto3ListClient) DeleteOneID(id uint64) *IkuaiMonitorAppFlowProto3ListDeleteOne {
+	builder := c.Delete().Where(ikuaimonitorappflowproto3list.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &MonitorIfaceIfaceStreamDeleteOne{builder}
+	return &IkuaiMonitorAppFlowProto3ListDeleteOne{builder}
 }
 
-// Query returns a query builder for MonitorIfaceIfaceStream.
-func (c *MonitorIfaceIfaceStreamClient) Query() *MonitorIfaceIfaceStreamQuery {
-	return &MonitorIfaceIfaceStreamQuery{
+// Query returns a query builder for IkuaiMonitorAppFlowProto3List.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Query() *IkuaiMonitorAppFlowProto3ListQuery {
+	return &IkuaiMonitorAppFlowProto3ListQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeMonitorIfaceIfaceStream},
+		ctx:    &QueryContext{Type: TypeIkuaiMonitorAppFlowProto3List},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a MonitorIfaceIfaceStream entity by its id.
-func (c *MonitorIfaceIfaceStreamClient) Get(ctx context.Context, id uint64) (*MonitorIfaceIfaceStream, error) {
-	return c.Query().Where(monitorifaceifacestream.ID(id)).Only(ctx)
+// Get returns a IkuaiMonitorAppFlowProto3List entity by its id.
+func (c *IkuaiMonitorAppFlowProto3ListClient) Get(ctx context.Context, id uint64) (*IkuaiMonitorAppFlowProto3List, error) {
+	return c.Query().Where(ikuaimonitorappflowproto3list.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *MonitorIfaceIfaceStreamClient) GetX(ctx context.Context, id uint64) *MonitorIfaceIfaceStream {
+func (c *IkuaiMonitorAppFlowProto3ListClient) GetX(ctx context.Context, id uint64) *IkuaiMonitorAppFlowProto3List {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -2094,15 +1949,15 @@ func (c *MonitorIfaceIfaceStreamClient) GetX(ctx context.Context, id uint64) *Mo
 	return obj
 }
 
-// QueryAccount queries the account edge of a MonitorIfaceIfaceStream.
-func (c *MonitorIfaceIfaceStreamClient) QueryAccount(_m *MonitorIfaceIfaceStream) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryAccount queries the account edge of a IkuaiMonitorAppFlowProto3List.
+func (c *IkuaiMonitorAppFlowProto3ListClient) QueryAccount(_m *IkuaiMonitorAppFlowProto3List) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitorifaceifacestream.Table, monitorifaceifacestream.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitorifaceifacestream.AccountTable, monitorifaceifacestream.AccountColumn),
+			sqlgraph.From(ikuaimonitorappflowproto3list.Table, ikuaimonitorappflowproto3list.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaimonitorappflowproto3list.AccountTable, ikuaimonitorappflowproto3list.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2111,131 +1966,131 @@ func (c *MonitorIfaceIfaceStreamClient) QueryAccount(_m *MonitorIfaceIfaceStream
 }
 
 // Hooks returns the client hooks.
-func (c *MonitorIfaceIfaceStreamClient) Hooks() []Hook {
-	return c.hooks.MonitorIfaceIfaceStream
+func (c *IkuaiMonitorAppFlowProto3ListClient) Hooks() []Hook {
+	return c.hooks.IkuaiMonitorAppFlowProto3List
 }
 
 // Interceptors returns the client interceptors.
-func (c *MonitorIfaceIfaceStreamClient) Interceptors() []Interceptor {
-	return c.inters.MonitorIfaceIfaceStream
+func (c *IkuaiMonitorAppFlowProto3ListClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiMonitorAppFlowProto3List
 }
 
-func (c *MonitorIfaceIfaceStreamClient) mutate(ctx context.Context, m *MonitorIfaceIfaceStreamMutation) (Value, error) {
+func (c *IkuaiMonitorAppFlowProto3ListClient) mutate(ctx context.Context, m *IkuaiMonitorAppFlowProto3ListMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&MonitorIfaceIfaceStreamCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiMonitorAppFlowProto3ListCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&MonitorIfaceIfaceStreamUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiMonitorAppFlowProto3ListUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&MonitorIfaceIfaceStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiMonitorAppFlowProto3ListUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&MonitorIfaceIfaceStreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiMonitorAppFlowProto3ListDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown MonitorIfaceIfaceStream mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiMonitorAppFlowProto3List mutation op: %q", m.Op())
 	}
 }
 
-// MonitorLanipClient is a client for the MonitorLanip schema.
-type MonitorLanipClient struct {
+// IkuaiMonitorIfaceIfaceStreamClient is a client for the IkuaiMonitorIfaceIfaceStream schema.
+type IkuaiMonitorIfaceIfaceStreamClient struct {
 	config
 }
 
-// NewMonitorLanipClient returns a client for the MonitorLanip from the given config.
-func NewMonitorLanipClient(c config) *MonitorLanipClient {
-	return &MonitorLanipClient{config: c}
+// NewIkuaiMonitorIfaceIfaceStreamClient returns a client for the IkuaiMonitorIfaceIfaceStream from the given config.
+func NewIkuaiMonitorIfaceIfaceStreamClient(c config) *IkuaiMonitorIfaceIfaceStreamClient {
+	return &IkuaiMonitorIfaceIfaceStreamClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `monitorlanip.Hooks(f(g(h())))`.
-func (c *MonitorLanipClient) Use(hooks ...Hook) {
-	c.hooks.MonitorLanip = append(c.hooks.MonitorLanip, hooks...)
+// A call to `Use(f, g, h)` equals to `ikuaimonitorifaceifacestream.Hooks(f(g(h())))`.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiMonitorIfaceIfaceStream = append(c.hooks.IkuaiMonitorIfaceIfaceStream, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `monitorlanip.Intercept(f(g(h())))`.
-func (c *MonitorLanipClient) Intercept(interceptors ...Interceptor) {
-	c.inters.MonitorLanip = append(c.inters.MonitorLanip, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `ikuaimonitorifaceifacestream.Intercept(f(g(h())))`.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiMonitorIfaceIfaceStream = append(c.inters.IkuaiMonitorIfaceIfaceStream, interceptors...)
 }
 
-// Create returns a builder for creating a MonitorLanip entity.
-func (c *MonitorLanipClient) Create() *MonitorLanipCreate {
-	mutation := newMonitorLanipMutation(c.config, OpCreate)
-	return &MonitorLanipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a IkuaiMonitorIfaceIfaceStream entity.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Create() *IkuaiMonitorIfaceIfaceStreamCreate {
+	mutation := newIkuaiMonitorIfaceIfaceStreamMutation(c.config, OpCreate)
+	return &IkuaiMonitorIfaceIfaceStreamCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of MonitorLanip entities.
-func (c *MonitorLanipClient) CreateBulk(builders ...*MonitorLanipCreate) *MonitorLanipCreateBulk {
-	return &MonitorLanipCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of IkuaiMonitorIfaceIfaceStream entities.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) CreateBulk(builders ...*IkuaiMonitorIfaceIfaceStreamCreate) *IkuaiMonitorIfaceIfaceStreamCreateBulk {
+	return &IkuaiMonitorIfaceIfaceStreamCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *MonitorLanipClient) MapCreateBulk(slice any, setFunc func(*MonitorLanipCreate, int)) *MonitorLanipCreateBulk {
+func (c *IkuaiMonitorIfaceIfaceStreamClient) MapCreateBulk(slice any, setFunc func(*IkuaiMonitorIfaceIfaceStreamCreate, int)) *IkuaiMonitorIfaceIfaceStreamCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &MonitorLanipCreateBulk{err: fmt.Errorf("calling to MonitorLanipClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &IkuaiMonitorIfaceIfaceStreamCreateBulk{err: fmt.Errorf("calling to IkuaiMonitorIfaceIfaceStreamClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*MonitorLanipCreate, rv.Len())
+	builders := make([]*IkuaiMonitorIfaceIfaceStreamCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &MonitorLanipCreateBulk{config: c.config, builders: builders}
+	return &IkuaiMonitorIfaceIfaceStreamCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for MonitorLanip.
-func (c *MonitorLanipClient) Update() *MonitorLanipUpdate {
-	mutation := newMonitorLanipMutation(c.config, OpUpdate)
-	return &MonitorLanipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for IkuaiMonitorIfaceIfaceStream.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Update() *IkuaiMonitorIfaceIfaceStreamUpdate {
+	mutation := newIkuaiMonitorIfaceIfaceStreamMutation(c.config, OpUpdate)
+	return &IkuaiMonitorIfaceIfaceStreamUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *MonitorLanipClient) UpdateOne(_m *MonitorLanip) *MonitorLanipUpdateOne {
-	mutation := newMonitorLanipMutation(c.config, OpUpdateOne, withMonitorLanip(_m))
-	return &MonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiMonitorIfaceIfaceStreamClient) UpdateOne(_m *IkuaiMonitorIfaceIfaceStream) *IkuaiMonitorIfaceIfaceStreamUpdateOne {
+	mutation := newIkuaiMonitorIfaceIfaceStreamMutation(c.config, OpUpdateOne, withIkuaiMonitorIfaceIfaceStream(_m))
+	return &IkuaiMonitorIfaceIfaceStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *MonitorLanipClient) UpdateOneID(id uint64) *MonitorLanipUpdateOne {
-	mutation := newMonitorLanipMutation(c.config, OpUpdateOne, withMonitorLanipID(id))
-	return &MonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *IkuaiMonitorIfaceIfaceStreamClient) UpdateOneID(id uint64) *IkuaiMonitorIfaceIfaceStreamUpdateOne {
+	mutation := newIkuaiMonitorIfaceIfaceStreamMutation(c.config, OpUpdateOne, withIkuaiMonitorIfaceIfaceStreamID(id))
+	return &IkuaiMonitorIfaceIfaceStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for MonitorLanip.
-func (c *MonitorLanipClient) Delete() *MonitorLanipDelete {
-	mutation := newMonitorLanipMutation(c.config, OpDelete)
-	return &MonitorLanipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for IkuaiMonitorIfaceIfaceStream.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Delete() *IkuaiMonitorIfaceIfaceStreamDelete {
+	mutation := newIkuaiMonitorIfaceIfaceStreamMutation(c.config, OpDelete)
+	return &IkuaiMonitorIfaceIfaceStreamDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *MonitorLanipClient) DeleteOne(_m *MonitorLanip) *MonitorLanipDeleteOne {
+func (c *IkuaiMonitorIfaceIfaceStreamClient) DeleteOne(_m *IkuaiMonitorIfaceIfaceStream) *IkuaiMonitorIfaceIfaceStreamDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *MonitorLanipClient) DeleteOneID(id uint64) *MonitorLanipDeleteOne {
-	builder := c.Delete().Where(monitorlanip.ID(id))
+func (c *IkuaiMonitorIfaceIfaceStreamClient) DeleteOneID(id uint64) *IkuaiMonitorIfaceIfaceStreamDeleteOne {
+	builder := c.Delete().Where(ikuaimonitorifaceifacestream.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &MonitorLanipDeleteOne{builder}
+	return &IkuaiMonitorIfaceIfaceStreamDeleteOne{builder}
 }
 
-// Query returns a query builder for MonitorLanip.
-func (c *MonitorLanipClient) Query() *MonitorLanipQuery {
-	return &MonitorLanipQuery{
+// Query returns a query builder for IkuaiMonitorIfaceIfaceStream.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Query() *IkuaiMonitorIfaceIfaceStreamQuery {
+	return &IkuaiMonitorIfaceIfaceStreamQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeMonitorLanip},
+		ctx:    &QueryContext{Type: TypeIkuaiMonitorIfaceIfaceStream},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a MonitorLanip entity by its id.
-func (c *MonitorLanipClient) Get(ctx context.Context, id uint64) (*MonitorLanip, error) {
-	return c.Query().Where(monitorlanip.ID(id)).Only(ctx)
+// Get returns a IkuaiMonitorIfaceIfaceStream entity by its id.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Get(ctx context.Context, id uint64) (*IkuaiMonitorIfaceIfaceStream, error) {
+	return c.Query().Where(ikuaimonitorifaceifacestream.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *MonitorLanipClient) GetX(ctx context.Context, id uint64) *MonitorLanip {
+func (c *IkuaiMonitorIfaceIfaceStreamClient) GetX(ctx context.Context, id uint64) *IkuaiMonitorIfaceIfaceStream {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -2243,15 +2098,15 @@ func (c *MonitorLanipClient) GetX(ctx context.Context, id uint64) *MonitorLanip 
 	return obj
 }
 
-// QueryAccount queries the account edge of a MonitorLanip.
-func (c *MonitorLanipClient) QueryAccount(_m *MonitorLanip) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
+// QueryAccount queries the account edge of a IkuaiMonitorIfaceIfaceStream.
+func (c *IkuaiMonitorIfaceIfaceStreamClient) QueryAccount(_m *IkuaiMonitorIfaceIfaceStream) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitorlanip.Table, monitorlanip.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitorlanip.AccountTable, monitorlanip.AccountColumn),
+			sqlgraph.From(ikuaimonitorifaceifacestream.Table, ikuaimonitorifaceifacestream.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaimonitorifaceifacestream.AccountTable, ikuaimonitorifaceifacestream.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2260,27 +2115,325 @@ func (c *MonitorLanipClient) QueryAccount(_m *MonitorLanip) *AccountQuery {
 }
 
 // Hooks returns the client hooks.
-func (c *MonitorLanipClient) Hooks() []Hook {
-	return c.hooks.MonitorLanip
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Hooks() []Hook {
+	return c.hooks.IkuaiMonitorIfaceIfaceStream
 }
 
 // Interceptors returns the client interceptors.
-func (c *MonitorLanipClient) Interceptors() []Interceptor {
-	return c.inters.MonitorLanip
+func (c *IkuaiMonitorIfaceIfaceStreamClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiMonitorIfaceIfaceStream
 }
 
-func (c *MonitorLanipClient) mutate(ctx context.Context, m *MonitorLanipMutation) (Value, error) {
+func (c *IkuaiMonitorIfaceIfaceStreamClient) mutate(ctx context.Context, m *IkuaiMonitorIfaceIfaceStreamMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&MonitorLanipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiMonitorIfaceIfaceStreamCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&MonitorLanipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiMonitorIfaceIfaceStreamUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&MonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&IkuaiMonitorIfaceIfaceStreamUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&MonitorLanipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&IkuaiMonitorIfaceIfaceStreamDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown MonitorLanip mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown IkuaiMonitorIfaceIfaceStream mutation op: %q", m.Op())
+	}
+}
+
+// IkuaiMonitorLanipClient is a client for the IkuaiMonitorLanip schema.
+type IkuaiMonitorLanipClient struct {
+	config
+}
+
+// NewIkuaiMonitorLanipClient returns a client for the IkuaiMonitorLanip from the given config.
+func NewIkuaiMonitorLanipClient(c config) *IkuaiMonitorLanipClient {
+	return &IkuaiMonitorLanipClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ikuaimonitorlanip.Hooks(f(g(h())))`.
+func (c *IkuaiMonitorLanipClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiMonitorLanip = append(c.hooks.IkuaiMonitorLanip, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ikuaimonitorlanip.Intercept(f(g(h())))`.
+func (c *IkuaiMonitorLanipClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiMonitorLanip = append(c.inters.IkuaiMonitorLanip, interceptors...)
+}
+
+// Create returns a builder for creating a IkuaiMonitorLanip entity.
+func (c *IkuaiMonitorLanipClient) Create() *IkuaiMonitorLanipCreate {
+	mutation := newIkuaiMonitorLanipMutation(c.config, OpCreate)
+	return &IkuaiMonitorLanipCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of IkuaiMonitorLanip entities.
+func (c *IkuaiMonitorLanipClient) CreateBulk(builders ...*IkuaiMonitorLanipCreate) *IkuaiMonitorLanipCreateBulk {
+	return &IkuaiMonitorLanipCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IkuaiMonitorLanipClient) MapCreateBulk(slice any, setFunc func(*IkuaiMonitorLanipCreate, int)) *IkuaiMonitorLanipCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IkuaiMonitorLanipCreateBulk{err: fmt.Errorf("calling to IkuaiMonitorLanipClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IkuaiMonitorLanipCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IkuaiMonitorLanipCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for IkuaiMonitorLanip.
+func (c *IkuaiMonitorLanipClient) Update() *IkuaiMonitorLanipUpdate {
+	mutation := newIkuaiMonitorLanipMutation(c.config, OpUpdate)
+	return &IkuaiMonitorLanipUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IkuaiMonitorLanipClient) UpdateOne(_m *IkuaiMonitorLanip) *IkuaiMonitorLanipUpdateOne {
+	mutation := newIkuaiMonitorLanipMutation(c.config, OpUpdateOne, withIkuaiMonitorLanip(_m))
+	return &IkuaiMonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IkuaiMonitorLanipClient) UpdateOneID(id uint64) *IkuaiMonitorLanipUpdateOne {
+	mutation := newIkuaiMonitorLanipMutation(c.config, OpUpdateOne, withIkuaiMonitorLanipID(id))
+	return &IkuaiMonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for IkuaiMonitorLanip.
+func (c *IkuaiMonitorLanipClient) Delete() *IkuaiMonitorLanipDelete {
+	mutation := newIkuaiMonitorLanipMutation(c.config, OpDelete)
+	return &IkuaiMonitorLanipDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IkuaiMonitorLanipClient) DeleteOne(_m *IkuaiMonitorLanip) *IkuaiMonitorLanipDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IkuaiMonitorLanipClient) DeleteOneID(id uint64) *IkuaiMonitorLanipDeleteOne {
+	builder := c.Delete().Where(ikuaimonitorlanip.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &IkuaiMonitorLanipDeleteOne{builder}
+}
+
+// Query returns a query builder for IkuaiMonitorLanip.
+func (c *IkuaiMonitorLanipClient) Query() *IkuaiMonitorLanipQuery {
+	return &IkuaiMonitorLanipQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIkuaiMonitorLanip},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a IkuaiMonitorLanip entity by its id.
+func (c *IkuaiMonitorLanipClient) Get(ctx context.Context, id uint64) (*IkuaiMonitorLanip, error) {
+	return c.Query().Where(ikuaimonitorlanip.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IkuaiMonitorLanipClient) GetX(ctx context.Context, id uint64) *IkuaiMonitorLanip {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a IkuaiMonitorLanip.
+func (c *IkuaiMonitorLanipClient) QueryAccount(_m *IkuaiMonitorLanip) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaimonitorlanip.Table, ikuaimonitorlanip.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaimonitorlanip.AccountTable, ikuaimonitorlanip.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IkuaiMonitorLanipClient) Hooks() []Hook {
+	return c.hooks.IkuaiMonitorLanip
+}
+
+// Interceptors returns the client interceptors.
+func (c *IkuaiMonitorLanipClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiMonitorLanip
+}
+
+func (c *IkuaiMonitorLanipClient) mutate(ctx context.Context, m *IkuaiMonitorLanipMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IkuaiMonitorLanipCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IkuaiMonitorLanipUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IkuaiMonitorLanipUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IkuaiMonitorLanipDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown IkuaiMonitorLanip mutation op: %q", m.Op())
+	}
+}
+
+// IkuaiMonitorSystemLoadClient is a client for the IkuaiMonitorSystemLoad schema.
+type IkuaiMonitorSystemLoadClient struct {
+	config
+}
+
+// NewIkuaiMonitorSystemLoadClient returns a client for the IkuaiMonitorSystemLoad from the given config.
+func NewIkuaiMonitorSystemLoadClient(c config) *IkuaiMonitorSystemLoadClient {
+	return &IkuaiMonitorSystemLoadClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `ikuaimonitorsystemload.Hooks(f(g(h())))`.
+func (c *IkuaiMonitorSystemLoadClient) Use(hooks ...Hook) {
+	c.hooks.IkuaiMonitorSystemLoad = append(c.hooks.IkuaiMonitorSystemLoad, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `ikuaimonitorsystemload.Intercept(f(g(h())))`.
+func (c *IkuaiMonitorSystemLoadClient) Intercept(interceptors ...Interceptor) {
+	c.inters.IkuaiMonitorSystemLoad = append(c.inters.IkuaiMonitorSystemLoad, interceptors...)
+}
+
+// Create returns a builder for creating a IkuaiMonitorSystemLoad entity.
+func (c *IkuaiMonitorSystemLoadClient) Create() *IkuaiMonitorSystemLoadCreate {
+	mutation := newIkuaiMonitorSystemLoadMutation(c.config, OpCreate)
+	return &IkuaiMonitorSystemLoadCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of IkuaiMonitorSystemLoad entities.
+func (c *IkuaiMonitorSystemLoadClient) CreateBulk(builders ...*IkuaiMonitorSystemLoadCreate) *IkuaiMonitorSystemLoadCreateBulk {
+	return &IkuaiMonitorSystemLoadCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *IkuaiMonitorSystemLoadClient) MapCreateBulk(slice any, setFunc func(*IkuaiMonitorSystemLoadCreate, int)) *IkuaiMonitorSystemLoadCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &IkuaiMonitorSystemLoadCreateBulk{err: fmt.Errorf("calling to IkuaiMonitorSystemLoadClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*IkuaiMonitorSystemLoadCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &IkuaiMonitorSystemLoadCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for IkuaiMonitorSystemLoad.
+func (c *IkuaiMonitorSystemLoadClient) Update() *IkuaiMonitorSystemLoadUpdate {
+	mutation := newIkuaiMonitorSystemLoadMutation(c.config, OpUpdate)
+	return &IkuaiMonitorSystemLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *IkuaiMonitorSystemLoadClient) UpdateOne(_m *IkuaiMonitorSystemLoad) *IkuaiMonitorSystemLoadUpdateOne {
+	mutation := newIkuaiMonitorSystemLoadMutation(c.config, OpUpdateOne, withIkuaiMonitorSystemLoad(_m))
+	return &IkuaiMonitorSystemLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *IkuaiMonitorSystemLoadClient) UpdateOneID(id uint64) *IkuaiMonitorSystemLoadUpdateOne {
+	mutation := newIkuaiMonitorSystemLoadMutation(c.config, OpUpdateOne, withIkuaiMonitorSystemLoadID(id))
+	return &IkuaiMonitorSystemLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for IkuaiMonitorSystemLoad.
+func (c *IkuaiMonitorSystemLoadClient) Delete() *IkuaiMonitorSystemLoadDelete {
+	mutation := newIkuaiMonitorSystemLoadMutation(c.config, OpDelete)
+	return &IkuaiMonitorSystemLoadDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *IkuaiMonitorSystemLoadClient) DeleteOne(_m *IkuaiMonitorSystemLoad) *IkuaiMonitorSystemLoadDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *IkuaiMonitorSystemLoadClient) DeleteOneID(id uint64) *IkuaiMonitorSystemLoadDeleteOne {
+	builder := c.Delete().Where(ikuaimonitorsystemload.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &IkuaiMonitorSystemLoadDeleteOne{builder}
+}
+
+// Query returns a query builder for IkuaiMonitorSystemLoad.
+func (c *IkuaiMonitorSystemLoadClient) Query() *IkuaiMonitorSystemLoadQuery {
+	return &IkuaiMonitorSystemLoadQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeIkuaiMonitorSystemLoad},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a IkuaiMonitorSystemLoad entity by its id.
+func (c *IkuaiMonitorSystemLoadClient) Get(ctx context.Context, id uint64) (*IkuaiMonitorSystemLoad, error) {
+	return c.Query().Where(ikuaimonitorsystemload.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *IkuaiMonitorSystemLoadClient) GetX(ctx context.Context, id uint64) *IkuaiMonitorSystemLoad {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a IkuaiMonitorSystemLoad.
+func (c *IkuaiMonitorSystemLoadClient) QueryAccount(_m *IkuaiMonitorSystemLoad) *IkuaiAccountQuery {
+	query := (&IkuaiAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(ikuaimonitorsystemload.Table, ikuaimonitorsystemload.FieldID, id),
+			sqlgraph.To(ikuaiaccount.Table, ikuaiaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ikuaimonitorsystemload.AccountTable, ikuaimonitorsystemload.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *IkuaiMonitorSystemLoadClient) Hooks() []Hook {
+	return c.hooks.IkuaiMonitorSystemLoad
+}
+
+// Interceptors returns the client interceptors.
+func (c *IkuaiMonitorSystemLoadClient) Interceptors() []Interceptor {
+	return c.inters.IkuaiMonitorSystemLoad
+}
+
+func (c *IkuaiMonitorSystemLoadClient) mutate(ctx context.Context, m *IkuaiMonitorSystemLoadMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&IkuaiMonitorSystemLoadCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&IkuaiMonitorSystemLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&IkuaiMonitorSystemLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&IkuaiMonitorSystemLoadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown IkuaiMonitorSystemLoad mutation op: %q", m.Op())
 	}
 }
 
@@ -2415,155 +2568,6 @@ func (c *MonitorMetricRawClient) mutate(ctx context.Context, m *MonitorMetricRaw
 		return (&MonitorMetricRawDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown MonitorMetricRaw mutation op: %q", m.Op())
-	}
-}
-
-// MonitorSystemLoadClient is a client for the MonitorSystemLoad schema.
-type MonitorSystemLoadClient struct {
-	config
-}
-
-// NewMonitorSystemLoadClient returns a client for the MonitorSystemLoad from the given config.
-func NewMonitorSystemLoadClient(c config) *MonitorSystemLoadClient {
-	return &MonitorSystemLoadClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `monitorsystemload.Hooks(f(g(h())))`.
-func (c *MonitorSystemLoadClient) Use(hooks ...Hook) {
-	c.hooks.MonitorSystemLoad = append(c.hooks.MonitorSystemLoad, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `monitorsystemload.Intercept(f(g(h())))`.
-func (c *MonitorSystemLoadClient) Intercept(interceptors ...Interceptor) {
-	c.inters.MonitorSystemLoad = append(c.inters.MonitorSystemLoad, interceptors...)
-}
-
-// Create returns a builder for creating a MonitorSystemLoad entity.
-func (c *MonitorSystemLoadClient) Create() *MonitorSystemLoadCreate {
-	mutation := newMonitorSystemLoadMutation(c.config, OpCreate)
-	return &MonitorSystemLoadCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of MonitorSystemLoad entities.
-func (c *MonitorSystemLoadClient) CreateBulk(builders ...*MonitorSystemLoadCreate) *MonitorSystemLoadCreateBulk {
-	return &MonitorSystemLoadCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *MonitorSystemLoadClient) MapCreateBulk(slice any, setFunc func(*MonitorSystemLoadCreate, int)) *MonitorSystemLoadCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &MonitorSystemLoadCreateBulk{err: fmt.Errorf("calling to MonitorSystemLoadClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*MonitorSystemLoadCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &MonitorSystemLoadCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for MonitorSystemLoad.
-func (c *MonitorSystemLoadClient) Update() *MonitorSystemLoadUpdate {
-	mutation := newMonitorSystemLoadMutation(c.config, OpUpdate)
-	return &MonitorSystemLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *MonitorSystemLoadClient) UpdateOne(_m *MonitorSystemLoad) *MonitorSystemLoadUpdateOne {
-	mutation := newMonitorSystemLoadMutation(c.config, OpUpdateOne, withMonitorSystemLoad(_m))
-	return &MonitorSystemLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *MonitorSystemLoadClient) UpdateOneID(id uint64) *MonitorSystemLoadUpdateOne {
-	mutation := newMonitorSystemLoadMutation(c.config, OpUpdateOne, withMonitorSystemLoadID(id))
-	return &MonitorSystemLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for MonitorSystemLoad.
-func (c *MonitorSystemLoadClient) Delete() *MonitorSystemLoadDelete {
-	mutation := newMonitorSystemLoadMutation(c.config, OpDelete)
-	return &MonitorSystemLoadDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *MonitorSystemLoadClient) DeleteOne(_m *MonitorSystemLoad) *MonitorSystemLoadDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *MonitorSystemLoadClient) DeleteOneID(id uint64) *MonitorSystemLoadDeleteOne {
-	builder := c.Delete().Where(monitorsystemload.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &MonitorSystemLoadDeleteOne{builder}
-}
-
-// Query returns a query builder for MonitorSystemLoad.
-func (c *MonitorSystemLoadClient) Query() *MonitorSystemLoadQuery {
-	return &MonitorSystemLoadQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeMonitorSystemLoad},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a MonitorSystemLoad entity by its id.
-func (c *MonitorSystemLoadClient) Get(ctx context.Context, id uint64) (*MonitorSystemLoad, error) {
-	return c.Query().Where(monitorsystemload.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *MonitorSystemLoadClient) GetX(ctx context.Context, id uint64) *MonitorSystemLoad {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryAccount queries the account edge of a MonitorSystemLoad.
-func (c *MonitorSystemLoadClient) QueryAccount(_m *MonitorSystemLoad) *AccountQuery {
-	query := (&AccountClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(monitorsystemload.Table, monitorsystemload.FieldID, id),
-			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitorsystemload.AccountTable, monitorsystemload.AccountColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *MonitorSystemLoadClient) Hooks() []Hook {
-	return c.hooks.MonitorSystemLoad
-}
-
-// Interceptors returns the client interceptors.
-func (c *MonitorSystemLoadClient) Interceptors() []Interceptor {
-	return c.inters.MonitorSystemLoad
-}
-
-func (c *MonitorSystemLoadClient) mutate(ctx context.Context, m *MonitorSystemLoadMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&MonitorSystemLoadCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&MonitorSystemLoadUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&MonitorSystemLoadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&MonitorSystemLoadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown MonitorSystemLoad mutation op: %q", m.Op())
 	}
 }
 
@@ -3198,18 +3202,20 @@ func (c *SmartDnsDomainTopClient) mutate(ctx context.Context, m *SmartDnsDomainT
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
-		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
-		Ipv6Stream, MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
-		MonitorMetricRaw, MonitorSystemLoad, SmartDnsAccount, SmartDnsClientTop,
-		SmartDnsDnsQuery, SmartDnsDomainTop []ent.Hook
+		AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
+		AdGuardHomeDomainTop, IkuaiAccount, IkuaiDnsDnsCache, IkuaiDnsDnsCacheTotal,
+		IkuaiHomepageWanStat, IkuaiIpv6Stream, IkuaiMonitorAppFlowProto3List,
+		IkuaiMonitorIfaceIfaceStream, IkuaiMonitorLanip, IkuaiMonitorSystemLoad,
+		MonitorMetricRaw, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
+		SmartDnsDomainTop []ent.Hook
 	}
 	inters struct {
-		Account, AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
-		AdGuardHomeDomainTop, DnsDnsCache, DnsDnsCacheTotal, HomepageWanStat,
-		Ipv6Stream, MonitorAppFlowProto3List, MonitorIfaceIfaceStream, MonitorLanip,
-		MonitorMetricRaw, MonitorSystemLoad, SmartDnsAccount, SmartDnsClientTop,
-		SmartDnsDnsQuery, SmartDnsDomainTop []ent.Interceptor
+		AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
+		AdGuardHomeDomainTop, IkuaiAccount, IkuaiDnsDnsCache, IkuaiDnsDnsCacheTotal,
+		IkuaiHomepageWanStat, IkuaiIpv6Stream, IkuaiMonitorAppFlowProto3List,
+		IkuaiMonitorIfaceIfaceStream, IkuaiMonitorLanip, IkuaiMonitorSystemLoad,
+		MonitorMetricRaw, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
+		SmartDnsDomainTop []ent.Interceptor
 	}
 )
 

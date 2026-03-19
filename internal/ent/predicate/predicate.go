@@ -6,9 +6,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// Account is the predicate function for account builders.
-type Account func(*sql.Selector)
-
 // AdGuardHomeAccount is the predicate function for adguardhomeaccount builders.
 type AdGuardHomeAccount func(*sql.Selector)
 
@@ -21,32 +18,35 @@ type AdGuardHomeDnsQuery func(*sql.Selector)
 // AdGuardHomeDomainTop is the predicate function for adguardhomedomaintop builders.
 type AdGuardHomeDomainTop func(*sql.Selector)
 
-// DnsDnsCache is the predicate function for dnsdnscache builders.
-type DnsDnsCache func(*sql.Selector)
+// IkuaiAccount is the predicate function for ikuaiaccount builders.
+type IkuaiAccount func(*sql.Selector)
 
-// DnsDnsCacheTotal is the predicate function for dnsdnscachetotal builders.
-type DnsDnsCacheTotal func(*sql.Selector)
+// IkuaiDnsDnsCache is the predicate function for ikuaidnsdnscache builders.
+type IkuaiDnsDnsCache func(*sql.Selector)
 
-// HomepageWanStat is the predicate function for homepagewanstat builders.
-type HomepageWanStat func(*sql.Selector)
+// IkuaiDnsDnsCacheTotal is the predicate function for ikuaidnsdnscachetotal builders.
+type IkuaiDnsDnsCacheTotal func(*sql.Selector)
 
-// Ipv6Stream is the predicate function for ipv6stream builders.
-type Ipv6Stream func(*sql.Selector)
+// IkuaiHomepageWanStat is the predicate function for ikuaihomepagewanstat builders.
+type IkuaiHomepageWanStat func(*sql.Selector)
 
-// MonitorAppFlowProto3List is the predicate function for monitorappflowproto3list builders.
-type MonitorAppFlowProto3List func(*sql.Selector)
+// IkuaiIpv6Stream is the predicate function for ikuaiipv6stream builders.
+type IkuaiIpv6Stream func(*sql.Selector)
 
-// MonitorIfaceIfaceStream is the predicate function for monitorifaceifacestream builders.
-type MonitorIfaceIfaceStream func(*sql.Selector)
+// IkuaiMonitorAppFlowProto3List is the predicate function for ikuaimonitorappflowproto3list builders.
+type IkuaiMonitorAppFlowProto3List func(*sql.Selector)
 
-// MonitorLanip is the predicate function for monitorlanip builders.
-type MonitorLanip func(*sql.Selector)
+// IkuaiMonitorIfaceIfaceStream is the predicate function for ikuaimonitorifaceifacestream builders.
+type IkuaiMonitorIfaceIfaceStream func(*sql.Selector)
+
+// IkuaiMonitorLanip is the predicate function for ikuaimonitorlanip builders.
+type IkuaiMonitorLanip func(*sql.Selector)
+
+// IkuaiMonitorSystemLoad is the predicate function for ikuaimonitorsystemload builders.
+type IkuaiMonitorSystemLoad func(*sql.Selector)
 
 // MonitorMetricRaw is the predicate function for monitormetricraw builders.
 type MonitorMetricRaw func(*sql.Selector)
-
-// MonitorSystemLoad is the predicate function for monitorsystemload builders.
-type MonitorSystemLoad func(*sql.Selector)
 
 // SmartDnsAccount is the predicate function for smartdnsaccount builders.
 type SmartDnsAccount func(*sql.Selector)

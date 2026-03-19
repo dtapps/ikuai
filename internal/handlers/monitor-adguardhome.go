@@ -6,7 +6,7 @@ import (
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
@@ -88,8 +88,6 @@ func MonitorAdGuardHome(c *gin.Context) {
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
-					// sql.As(sql.Min(adguardhomednsquery.FieldCreatedAt), adguardhomednsquery.FieldCreatedAt),
-					// sql.As(sql.Max(adguardhomednsquery.FieldUpdatedAt), adguardhomednsquery.FieldUpdatedAt),
 					adguardhomednsquery.FieldID,
 					adguardhomednsquery.FieldCreatedAt,
 					adguardhomednsquery.FieldUpdatedAt,
@@ -176,7 +174,7 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 		DomainTops:       []*ent.AdGuardHomeDomainTop{},  // AdGuardHome 域名Top
 		MaxCount:         0,                              // 最大查询次数
 		MaxCountAPIValue: 0,                              // 最大查询次数（API返回值）
-		Devices:          []*ent.MonitorLanip{},          // 监控中心 终端监控
+		Devices:          []*ent.IkuaiMonitorLanip{},     // 监控中心 终端监控
 	}
 
 	// 查询账号列表
@@ -305,8 +303,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 				Limit(int(requestParams.PageSize)).
 				Modify(func(s *sql.Selector) {
 					s.Select(
-						// sql.As(sql.Min(adguardhomeclienttop.FieldCreatedAt), adguardhomeclienttop.FieldCreatedAt),
-						// sql.As(sql.Max(adguardhomeclienttop.FieldUpdatedAt), adguardhomeclienttop.FieldUpdatedAt),
 						adguardhomeclienttop.FieldID,
 						adguardhomeclienttop.FieldCreatedAt,
 						adguardhomeclienttop.FieldUpdatedAt,
@@ -380,8 +376,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 				Limit(int(requestParams.PageSize)).
 				Modify(func(s *sql.Selector) {
 					s.Select(
-						// sql.As(sql.Min(adguardhomedomaintop.FieldCreatedAt), adguardhomedomaintop.FieldCreatedAt),
-						// sql.As(sql.Max(adguardhomedomaintop.FieldUpdatedAt), adguardhomedomaintop.FieldUpdatedAt),
 						adguardhomedomaintop.FieldID,
 						adguardhomedomaintop.FieldCreatedAt,
 						adguardhomedomaintop.FieldUpdatedAt,
@@ -445,10 +439,10 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 				deviceIps = append(deviceIps, item.ClientIP)
 			}
 		}
-		allDevice, err := handlerDb.MonitorLanip.Query().
-			Where(monitorlanip.Or(
-				monitorlanip.IPAddrIn(deviceIps...),
-				monitorlanip.LinkAddrIn(deviceIps...),
+		allDevice, err := handlerDb.IkuaiMonitorLanip.Query().
+			Where(ikuaimonitorlanip.Or(
+				ikuaimonitorlanip.IPAddrIn(deviceIps...),
+				ikuaimonitorlanip.LinkAddrIn(deviceIps...),
 			)).
 			All(c)
 		if err == nil {

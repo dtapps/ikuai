@@ -3,14 +3,14 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/dnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/helper/ikuai"
 
 	"github.com/spf13/cast"
 	"go.dtapp.net/library/utils/gotime"
 )
 
-func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.DNSCacheItem) error {
+func SyncIkuaiDnsDnsCacheItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.DNSCacheItem) error {
 
 	// 日期
 	date := cast.ToString(item.Date)
@@ -25,12 +25,12 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 
 	// 查询记录
 	first, err := account.QueryDNSDNSCaches().
-		Where(dnsdnscache.DateEQ(dateTime)).
+		Where(ikuaidnsdnscache.DateEQ(dateTime)).
 		Select(
-			dnsdnscache.FieldID,
-			dnsdnscache.FieldHit,
-			dnsdnscache.FieldMiss,
-			dnsdnscache.FieldRequest,
+			ikuaidnsdnscache.FieldID,
+			ikuaidnsdnscache.FieldHit,
+			ikuaidnsdnscache.FieldMiss,
+			ikuaidnsdnscache.FieldRequest,
 		).
 		First(ctx)
 	if err != nil {
@@ -38,7 +38,7 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 			return err
 		}
 		// 创建记录
-		err = coreDb.DnsDnsCache.Create().
+		err = coreDb.IkuaiDnsDnsCache.Create().
 			SetAccountID(account.ID).
 			SetDate(dateTime).
 			SetHit(currHit).
@@ -51,7 +51,7 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 	} else {
 		// 更新记录
 		if currHit != first.Hit || currMiss != first.Miss || currRequest != first.Request {
-			err = coreDb.DnsDnsCache.UpdateOne(first).
+			err = first.Update().
 				SetHit(currHit).
 				SetMiss(currMiss).
 				SetRequest(currRequest).
@@ -65,7 +65,7 @@ func SyncDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.D
 	return nil
 }
 
-func IncreasedDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ikuai.DNSCacheItem) error {
+func IncreasedIkuaiDnsDnsCacheItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.DNSCacheItem) error {
 
 	// 日期
 	date := cast.ToString(item.Date)
@@ -84,11 +84,11 @@ func IncreasedDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ik
 	var prevMiss int64 = 0
 	var prevRequest int64 = 0
 	prev, err := account.QueryDNSDNSCaches().
-		Where(dnsdnscache.DateEQ(prevDay)).
+		Where(ikuaidnsdnscache.DateEQ(prevDay)).
 		Select(
-			dnsdnscache.FieldHit,
-			dnsdnscache.FieldMiss,
-			dnsdnscache.FieldRequest,
+			ikuaidnsdnscache.FieldHit,
+			ikuaidnsdnscache.FieldMiss,
+			ikuaidnsdnscache.FieldRequest,
 		).
 		First(ctx)
 	if err == nil {
@@ -102,18 +102,18 @@ func IncreasedDnsDnsCacheItem(ctx context.Context, account *ent.Account, item ik
 
 	// 查询记录
 	first, err := account.QueryDNSDNSCaches().
-		Where(dnsdnscache.DateEQ(dateTime)).
+		Where(ikuaidnsdnscache.DateEQ(dateTime)).
 		Select(
-			dnsdnscache.FieldID,
-			dnsdnscache.FieldHitDailyDelta,
-			dnsdnscache.FieldMissDailyDelta,
-			dnsdnscache.FieldRequestDailyDelta,
+			ikuaidnsdnscache.FieldID,
+			ikuaidnsdnscache.FieldHitDailyDelta,
+			ikuaidnsdnscache.FieldMissDailyDelta,
+			ikuaidnsdnscache.FieldRequestDailyDelta,
 		).
 		First(ctx)
 	if err == nil {
 		// 更新记录
 		if dailyDeltaHit != first.HitDailyDelta || dailyDeltaMiss != first.MissDailyDelta || dailyDeltaRequest != first.RequestDailyDelta {
-			err = coreDb.DnsDnsCache.UpdateOne(first).
+			err = first.Update().
 				SetHitDailyDelta(dailyDeltaHit).
 				SetMissDailyDelta(dailyDeltaMiss).
 				SetRequestDailyDelta(dailyDeltaRequest).

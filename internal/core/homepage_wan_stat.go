@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/homepagewanstat"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/helper/ikuai"
 	"time"
@@ -11,14 +11,14 @@ import (
 	"github.com/spf13/cast"
 )
 
-func CalcHomepageWanStatAll(ctx context.Context) error {
-	list, err := coreDb.HomepageWanStat.Query().
+func CalcIkuaiHomepageWanStatAll(ctx context.Context) error {
+	list, err := coreDb.IkuaiHomepageWanStat.Query().
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range list {
-		err = CalcHomepageWanStatItem(ctx, item)
+		err = CalcIkuaiHomepageWanStatItem(ctx, item)
 		if err != nil {
 			return err
 		}
@@ -26,15 +26,15 @@ func CalcHomepageWanStatAll(ctx context.Context) error {
 	return nil
 }
 
-func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) error {
+func CalcIkuaiHomepageWanStatItem(ctx context.Context, item *ent.IkuaiHomepageWanStat) error {
 	now := time.Now()
 
 	identifier := item.Interface
-	metricType := monitormetricraw.MetricTypeHomepageWanStat
+	metricType := monitormetricraw.MetricTypeIkuaiHomepageWanStat
 
 	// 初始化
 	if item.TotalLastTime.IsZero() {
-		return coreDb.HomepageWanStat.UpdateOne(item).
+		return coreDb.IkuaiHomepageWanStat.UpdateOne(item).
 			SetTotal(item.TotalAPIValue).
 			SetTotalLastMax(item.TotalAPIValue).
 			SetTotalLastTime(now).
@@ -56,20 +56,20 @@ func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) err
 	}
 
 	// 更新
-	return coreDb.HomepageWanStat.UpdateOne(item).
+	return coreDb.IkuaiHomepageWanStat.UpdateOne(item).
 		AddTotal(totalDelta).
 		SetTotalLastMax(totalNewMax).
 		SetTotalLastTime(now).
 		Exec(ctx)
 }
 
-func SyncHomepageWanStatItem(ctx context.Context, account *ent.Account, item ikuai.WANInfo) error {
+func SyncIkuaiHomepageWanStatItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.WANInfo) error {
 
 	currRtt := cast.ToFloat64(item.WanStat.Rtt)
 	currTotal := item.WanStat.Total
 
 	identifier := item.WanStat.Interface
-	metricType := monitormetricraw.MetricTypeHomepageWanStat
+	metricType := monitormetricraw.MetricTypeIkuaiHomepageWanStat
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
@@ -86,14 +86,14 @@ func SyncHomepageWanStatItem(ctx context.Context, account *ent.Account, item iku
 
 	// 查询记录
 	first, err := account.QueryHomepageWanStats().
-		Where(homepagewanstat.InterfaceEQ(item.WanStat.Interface)).
+		Where(ikuaihomepagewanstat.InterfaceEQ(item.WanStat.Interface)).
 		First(ctx)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
 		}
 		// 创建记录
-		err = coreDb.HomepageWanStat.Create().
+		err = coreDb.IkuaiHomepageWanStat.Create().
 			SetAccountID(account.ID).
 			SetInterface(item.WanStat.Interface).
 			SetParentInterface(item.WanStat.ParentInterface).
@@ -113,7 +113,7 @@ func SyncHomepageWanStatItem(ctx context.Context, account *ent.Account, item iku
 		}
 	} else {
 		// 更新记录
-		err = coreDb.HomepageWanStat.UpdateOne(first).
+		err = first.Update().
 			SetParentInterface(item.WanStat.ParentInterface).
 			SetIPAddr(item.WanStat.IpAddr).
 			SetGateway(item.WanStat.Gateway).

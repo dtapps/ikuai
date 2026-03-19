@@ -113,7 +113,7 @@ func SyncSmartDnsClientTopItem(ctx context.Context, account *ent.SmartDnsAccount
 	} else {
 		// 更新记录
 		if currQueryCount != first.CountAPIValue {
-			err = coreDb.SmartDnsClientTop.UpdateOne(first).
+			err = first.Update().
 				SetCountAPIValue(currQueryCount).
 				Exec(ctx)
 			if err != nil {

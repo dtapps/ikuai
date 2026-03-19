@@ -3,20 +3,20 @@
 package ent
 
 import (
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -112,38 +112,6 @@ func parseSortExpr(expr string) ([]OrderItem, error) {
 // ==========================
 // 每个模型的 OrderByExpr 方法
 // ==========================
-
-// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
-// 表达式格式： "field1,field2 ASC; field3 DESC"
-// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
-// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *AccountQuery) OrderByExpr(expr string) *AccountQuery {
-	q.log("OrderByExpr: expr=", expr)
-	if expr == "" {
-		return q
-	}
-
-	items, _ := parseSortExpr(expr)
-
-	for _, item := range items {
-		var fields []string
-		for _, f := range item.Fields {
-			// 校验字段是否为该实体的有效列
-			if account.ValidColumn(f) {
-				fields = append(fields, f)
-			}
-		}
-
-		if len(fields) > 0 {
-			if item.Direction == orderAsc {
-				q = q.Order(Asc(fields...))
-			} else {
-				q = q.Order(Desc(fields...))
-			}
-		}
-	}
-	return q
-}
 
 // OrderByExpr 根据给定的排序表达式对查询结果进行排序。
 // 表达式格式： "field1,field2 ASC; field3 DESC"
@@ -277,7 +245,7 @@ func (q *AdGuardHomeDomainTopQuery) OrderByExpr(expr string) *AdGuardHomeDomainT
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *DnsDnsCacheQuery) OrderByExpr(expr string) *DnsDnsCacheQuery {
+func (q *IkuaiAccountQuery) OrderByExpr(expr string) *IkuaiAccountQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -289,7 +257,7 @@ func (q *DnsDnsCacheQuery) OrderByExpr(expr string) *DnsDnsCacheQuery {
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if dnsdnscache.ValidColumn(f) {
+			if ikuaiaccount.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -309,7 +277,7 @@ func (q *DnsDnsCacheQuery) OrderByExpr(expr string) *DnsDnsCacheQuery {
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *DnsDnsCacheTotalQuery) OrderByExpr(expr string) *DnsDnsCacheTotalQuery {
+func (q *IkuaiDnsDnsCacheQuery) OrderByExpr(expr string) *IkuaiDnsDnsCacheQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -321,7 +289,7 @@ func (q *DnsDnsCacheTotalQuery) OrderByExpr(expr string) *DnsDnsCacheTotalQuery 
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if dnsdnscachetotal.ValidColumn(f) {
+			if ikuaidnsdnscache.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -341,7 +309,7 @@ func (q *DnsDnsCacheTotalQuery) OrderByExpr(expr string) *DnsDnsCacheTotalQuery 
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *HomepageWanStatQuery) OrderByExpr(expr string) *HomepageWanStatQuery {
+func (q *IkuaiDnsDnsCacheTotalQuery) OrderByExpr(expr string) *IkuaiDnsDnsCacheTotalQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -353,7 +321,7 @@ func (q *HomepageWanStatQuery) OrderByExpr(expr string) *HomepageWanStatQuery {
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if homepagewanstat.ValidColumn(f) {
+			if ikuaidnsdnscachetotal.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -373,7 +341,7 @@ func (q *HomepageWanStatQuery) OrderByExpr(expr string) *HomepageWanStatQuery {
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *Ipv6StreamQuery) OrderByExpr(expr string) *Ipv6StreamQuery {
+func (q *IkuaiHomepageWanStatQuery) OrderByExpr(expr string) *IkuaiHomepageWanStatQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -385,7 +353,7 @@ func (q *Ipv6StreamQuery) OrderByExpr(expr string) *Ipv6StreamQuery {
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if ipv6stream.ValidColumn(f) {
+			if ikuaihomepagewanstat.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -405,7 +373,7 @@ func (q *Ipv6StreamQuery) OrderByExpr(expr string) *Ipv6StreamQuery {
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *MonitorAppFlowProto3ListQuery) OrderByExpr(expr string) *MonitorAppFlowProto3ListQuery {
+func (q *IkuaiIpv6StreamQuery) OrderByExpr(expr string) *IkuaiIpv6StreamQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -417,7 +385,7 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByExpr(expr string) *MonitorAppFlow
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if monitorappflowproto3list.ValidColumn(f) {
+			if ikuaiipv6stream.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -437,7 +405,7 @@ func (q *MonitorAppFlowProto3ListQuery) OrderByExpr(expr string) *MonitorAppFlow
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *MonitorIfaceIfaceStreamQuery) OrderByExpr(expr string) *MonitorIfaceIfaceStreamQuery {
+func (q *IkuaiMonitorAppFlowProto3ListQuery) OrderByExpr(expr string) *IkuaiMonitorAppFlowProto3ListQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -449,7 +417,7 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByExpr(expr string) *MonitorIfaceIfa
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if monitorifaceifacestream.ValidColumn(f) {
+			if ikuaimonitorappflowproto3list.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -469,7 +437,7 @@ func (q *MonitorIfaceIfaceStreamQuery) OrderByExpr(expr string) *MonitorIfaceIfa
 // 表达式格式： "field1,field2 ASC; field3 DESC"
 // 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
 // 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *MonitorLanipQuery) OrderByExpr(expr string) *MonitorLanipQuery {
+func (q *IkuaiMonitorIfaceIfaceStreamQuery) OrderByExpr(expr string) *IkuaiMonitorIfaceIfaceStreamQuery {
 	q.log("OrderByExpr: expr=", expr)
 	if expr == "" {
 		return q
@@ -481,7 +449,71 @@ func (q *MonitorLanipQuery) OrderByExpr(expr string) *MonitorLanipQuery {
 		var fields []string
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
-			if monitorlanip.ValidColumn(f) {
+			if ikuaimonitorifaceifacestream.ValidColumn(f) {
+				fields = append(fields, f)
+			}
+		}
+
+		if len(fields) > 0 {
+			if item.Direction == orderAsc {
+				q = q.Order(Asc(fields...))
+			} else {
+				q = q.Order(Desc(fields...))
+			}
+		}
+	}
+	return q
+}
+
+// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
+// 表达式格式： "field1,field2 ASC; field3 DESC"
+// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
+// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
+func (q *IkuaiMonitorLanipQuery) OrderByExpr(expr string) *IkuaiMonitorLanipQuery {
+	q.log("OrderByExpr: expr=", expr)
+	if expr == "" {
+		return q
+	}
+
+	items, _ := parseSortExpr(expr)
+
+	for _, item := range items {
+		var fields []string
+		for _, f := range item.Fields {
+			// 校验字段是否为该实体的有效列
+			if ikuaimonitorlanip.ValidColumn(f) {
+				fields = append(fields, f)
+			}
+		}
+
+		if len(fields) > 0 {
+			if item.Direction == orderAsc {
+				q = q.Order(Asc(fields...))
+			} else {
+				q = q.Order(Desc(fields...))
+			}
+		}
+	}
+	return q
+}
+
+// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
+// 表达式格式： "field1,field2 ASC; field3 DESC"
+// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
+// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
+func (q *IkuaiMonitorSystemLoadQuery) OrderByExpr(expr string) *IkuaiMonitorSystemLoadQuery {
+	q.log("OrderByExpr: expr=", expr)
+	if expr == "" {
+		return q
+	}
+
+	items, _ := parseSortExpr(expr)
+
+	for _, item := range items {
+		var fields []string
+		for _, f := range item.Fields {
+			// 校验字段是否为该实体的有效列
+			if ikuaimonitorsystemload.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}
@@ -514,38 +546,6 @@ func (q *MonitorMetricRawQuery) OrderByExpr(expr string) *MonitorMetricRawQuery 
 		for _, f := range item.Fields {
 			// 校验字段是否为该实体的有效列
 			if monitormetricraw.ValidColumn(f) {
-				fields = append(fields, f)
-			}
-		}
-
-		if len(fields) > 0 {
-			if item.Direction == orderAsc {
-				q = q.Order(Asc(fields...))
-			} else {
-				q = q.Order(Desc(fields...))
-			}
-		}
-	}
-	return q
-}
-
-// OrderByExpr 根据给定的排序表达式对查询结果进行排序。
-// 表达式格式： "field1,field2 ASC; field3 DESC"
-// 字段名支持 CamelCase（自动转为 snake_case），并会校验是否为有效列。
-// 无效字段将被忽略，至少有一个有效字段时才会应用排序。
-func (q *MonitorSystemLoadQuery) OrderByExpr(expr string) *MonitorSystemLoadQuery {
-	q.log("OrderByExpr: expr=", expr)
-	if expr == "" {
-		return q
-	}
-
-	items, _ := parseSortExpr(expr)
-
-	for _, item := range items {
-		var fields []string
-		for _, f := range item.Fields {
-			// 校验字段是否为该实体的有效列
-			if monitorsystemload.ValidColumn(f) {
 				fields = append(fields, f)
 			}
 		}

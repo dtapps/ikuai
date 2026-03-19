@@ -3,7 +3,7 @@ package core
 import (
 	"context"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/monitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/helper/ikuai"
 	"time"
@@ -11,14 +11,14 @@ import (
 	"github.com/spf13/cast"
 )
 
-func CalcMonitorIfaceIfaceStreamAll(ctx context.Context) error {
-	list, err := coreDb.MonitorIfaceIfaceStream.Query().
+func CalcIkuaiMonitorIfaceIfaceStreamAll(ctx context.Context) error {
+	list, err := coreDb.IkuaiMonitorIfaceIfaceStream.Query().
 		All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, item := range list {
-		err = CalcMonitorIfaceIfaceStreamItem(ctx, item)
+		err = CalcIkuaiMonitorIfaceIfaceStreamItem(ctx, item)
 		if err != nil {
 			return err
 		}
@@ -26,15 +26,15 @@ func CalcMonitorIfaceIfaceStreamAll(ctx context.Context) error {
 	return nil
 }
 
-func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIfaceIfaceStream) error {
+func CalcIkuaiMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.IkuaiMonitorIfaceIfaceStream) error {
 	now := time.Now()
 
 	identifier := item.Interface
-	metricType := monitormetricraw.MetricTypeMonitorIfaceIfaceStream
+	metricType := monitormetricraw.MetricTypeIkuaiMonitorIfaceIfaceStream
 
 	// 初始化
 	if item.TotalUpLastTime.IsZero() || item.TotalDownLastTime.IsZero() {
-		return coreDb.MonitorIfaceIfaceStream.UpdateOne(item).
+		return coreDb.IkuaiMonitorIfaceIfaceStream.UpdateOne(item).
 			SetTotalUp(item.TotalUpAPIValue).
 			SetTotalUpLastMax(item.TotalUpAPIValue).
 			SetTotalUpLastTime(now).
@@ -71,7 +71,7 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 	}
 
 	// 更新
-	return coreDb.MonitorIfaceIfaceStream.UpdateOne(item).
+	return coreDb.IkuaiMonitorIfaceIfaceStream.UpdateOne(item).
 		AddTotalUp(totalUpDelta).
 		SetTotalUpLastMax(totalUpNewMax).
 		SetTotalUpLastTime(now).
@@ -81,13 +81,13 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 		Exec(ctx)
 }
 
-func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, item ikuai.LineMonitoringItem) error {
+func SyncIkuaiMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.IkuaiAccount, item ikuai.LineMonitoringItem) error {
 
 	currTotalUp := cast.ToInt64(item.TotalUp)
 	currTotalDown := cast.ToInt64(item.TotalDown)
 
 	identifier := item.Interface
-	metricType := monitormetricraw.MetricTypeMonitorIfaceIfaceStream
+	metricType := monitormetricraw.MetricTypeIkuaiMonitorIfaceIfaceStream
 
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
@@ -115,14 +115,14 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 
 	// 查询记录
 	first, err := account.QueryMonitorIfaceIfaceStreams().
-		Where(monitorifaceifacestream.InterfaceEQ(item.Interface)).
+		Where(ikuaimonitorifaceifacestream.InterfaceEQ(item.Interface)).
 		First(ctx)
 	if err != nil {
 		if !ent.IsNotFound(err) {
 			return err
 		}
 		// 创建记录
-		err = coreDb.MonitorIfaceIfaceStream.Create().
+		err = coreDb.IkuaiMonitorIfaceIfaceStream.Create().
 			SetAccountID(account.ID).
 			SetInterface(item.Interface).
 			SetIPAddr(item.IpAddr).
@@ -135,7 +135,7 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 	} else {
 		// 更新记录
 		if item.IpAddr != first.IPAddr || currTotalUp != first.TotalUpAPIValue || currTotalDown != first.TotalDownAPIValue {
-			err = coreDb.MonitorIfaceIfaceStream.UpdateOne(first).
+			err = first.Update().
 				SetIPAddr(item.IpAddr).
 				SetTotalUpAPIValue(currTotalUp).
 				SetTotalDownAPIValue(currTotalDown).

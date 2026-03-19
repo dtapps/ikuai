@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"net/http"
@@ -29,14 +29,14 @@ func MonitorDevices(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 		}, // 分页
 		UpdateTime:       time.Time{},                    // 更新时间
-		Accounts:         []*ent.Account{},               // 账号列表
+		Accounts:         []*ent.IkuaiAccount{},          // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
-		Devices:          []*ent.MonitorLanip{},          // 监控中心 终端监控
+		Devices:          []*ent.IkuaiMonitorLanip{},     // 监控中心 终端监控
 	}
 
 	// 查询账号列表
-	allAccount, err := handlerDb.Account.Query().
-		Order(ent.Asc(account.FieldID)).
+	allAccount, err := handlerDb.IkuaiAccount.Query().
+		Order(ent.Asc(ikuaiaccount.FieldID)).
 		All(c)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -45,9 +45,9 @@ func MonitorDevices(c *gin.Context) {
 	pageData.Accounts = allAccount
 
 	// 监控中心 终端监控
-	allDevice, err := handlerDb.MonitorLanip.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorlanip.FieldTodayTotalAPIValue)).
+	allDevice, err := handlerDb.IkuaiMonitorLanip.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
+		Order(ent.Desc(ikuaimonitorlanip.FieldTodayTotalAPIValue)).
 		Paginate(c, requestParams.Page, requestParams.PageSize)
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -61,10 +61,10 @@ func MonitorDevices(c *gin.Context) {
 	pageData.Total = allDevice.Total
 
 	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.MonitorLanip.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, monitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(monitorlanip.FieldUpdatedAt)).
-		Select(monitorlanip.FieldUpdatedAt).
+	firstLastDate, err := handlerDb.IkuaiMonitorLanip.Query().
+		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
+		Order(ent.Desc(ikuaimonitorlanip.FieldUpdatedAt)).
+		Select(ikuaimonitorlanip.FieldUpdatedAt).
 		First(c)
 	if err == nil {
 		pageData.UpdateTime = firstLastDate.UpdatedAt

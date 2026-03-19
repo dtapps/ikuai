@@ -6,20 +6,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"ikuai/internal/ent/account"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
 	"ikuai/internal/ent/adguardhomednsquery"
 	"ikuai/internal/ent/adguardhomedomaintop"
-	"ikuai/internal/ent/dnsdnscache"
-	"ikuai/internal/ent/dnsdnscachetotal"
-	"ikuai/internal/ent/homepagewanstat"
-	"ikuai/internal/ent/ipv6stream"
-	"ikuai/internal/ent/monitorappflowproto3list"
-	"ikuai/internal/ent/monitorifaceifacestream"
-	"ikuai/internal/ent/monitorlanip"
+	"ikuai/internal/ent/ikuaiaccount"
+	"ikuai/internal/ent/ikuaidnsdnscache"
+	"ikuai/internal/ent/ikuaidnsdnscachetotal"
+	"ikuai/internal/ent/ikuaihomepagewanstat"
+	"ikuai/internal/ent/ikuaiipv6stream"
+	"ikuai/internal/ent/ikuaimonitorappflowproto3list"
+	"ikuai/internal/ent/ikuaimonitorifaceifacestream"
+	"ikuai/internal/ent/ikuaimonitorlanip"
+	"ikuai/internal/ent/ikuaimonitorsystemload"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -90,24 +90,24 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			account.Table:                  account.ValidColumn,
-			adguardhomeaccount.Table:       adguardhomeaccount.ValidColumn,
-			adguardhomeclienttop.Table:     adguardhomeclienttop.ValidColumn,
-			adguardhomednsquery.Table:      adguardhomednsquery.ValidColumn,
-			adguardhomedomaintop.Table:     adguardhomedomaintop.ValidColumn,
-			dnsdnscache.Table:              dnsdnscache.ValidColumn,
-			dnsdnscachetotal.Table:         dnsdnscachetotal.ValidColumn,
-			homepagewanstat.Table:          homepagewanstat.ValidColumn,
-			ipv6stream.Table:               ipv6stream.ValidColumn,
-			monitorappflowproto3list.Table: monitorappflowproto3list.ValidColumn,
-			monitorifaceifacestream.Table:  monitorifaceifacestream.ValidColumn,
-			monitorlanip.Table:             monitorlanip.ValidColumn,
-			monitormetricraw.Table:         monitormetricraw.ValidColumn,
-			monitorsystemload.Table:        monitorsystemload.ValidColumn,
-			smartdnsaccount.Table:          smartdnsaccount.ValidColumn,
-			smartdnsclienttop.Table:        smartdnsclienttop.ValidColumn,
-			smartdnsdnsquery.Table:         smartdnsdnsquery.ValidColumn,
-			smartdnsdomaintop.Table:        smartdnsdomaintop.ValidColumn,
+			adguardhomeaccount.Table:            adguardhomeaccount.ValidColumn,
+			adguardhomeclienttop.Table:          adguardhomeclienttop.ValidColumn,
+			adguardhomednsquery.Table:           adguardhomednsquery.ValidColumn,
+			adguardhomedomaintop.Table:          adguardhomedomaintop.ValidColumn,
+			ikuaiaccount.Table:                  ikuaiaccount.ValidColumn,
+			ikuaidnsdnscache.Table:              ikuaidnsdnscache.ValidColumn,
+			ikuaidnsdnscachetotal.Table:         ikuaidnsdnscachetotal.ValidColumn,
+			ikuaihomepagewanstat.Table:          ikuaihomepagewanstat.ValidColumn,
+			ikuaiipv6stream.Table:               ikuaiipv6stream.ValidColumn,
+			ikuaimonitorappflowproto3list.Table: ikuaimonitorappflowproto3list.ValidColumn,
+			ikuaimonitorifaceifacestream.Table:  ikuaimonitorifaceifacestream.ValidColumn,
+			ikuaimonitorlanip.Table:             ikuaimonitorlanip.ValidColumn,
+			ikuaimonitorsystemload.Table:        ikuaimonitorsystemload.ValidColumn,
+			monitormetricraw.Table:              monitormetricraw.ValidColumn,
+			smartdnsaccount.Table:               smartdnsaccount.ValidColumn,
+			smartdnsclienttop.Table:             smartdnsclienttop.ValidColumn,
+			smartdnsdnsquery.Table:              smartdnsdnsquery.ValidColumn,
+			smartdnsdomaintop.Table:             smartdnsdomaintop.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

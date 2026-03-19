@@ -13,9 +13,9 @@ type MonitorDevicesRequest struct {
 
 // MonitorDevicesResponse 终端监控页面 响应结构
 type MonitorDevicesResponse struct {
-	CommonPageResponse[any, any]                     // 分页
-	UpdateTime                   time.Time           // 更新时间
-	Accounts                     []*ent.Account      // 账号列表
-	CurrentAccountID             uint64              // 当前选中的账号ID
-	Devices                      []*ent.MonitorLanip // 监控中心 终端监控
+	CommonPageResponse[any, any]                          // 分页
+	UpdateTime                   time.Time                // 更新时间
+	Accounts                     []*ent.IkuaiAccount      // 账号列表
+	CurrentAccountID             uint64                   // 当前选中的账号ID
+	Devices                      []*ent.IkuaiMonitorLanip // 监控中心 终端监控
 }

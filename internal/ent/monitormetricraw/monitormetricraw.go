@@ -81,18 +81,18 @@ type MetricType string
 
 // MetricType values.
 const (
-	MetricTypeAdGuardHomeClientTop     MetricType = "AdGuardHomeClientTop"
-	MetricTypeAdGuardHomeDnsQuery      MetricType = "AdGuardHomeDnsQuery"
-	MetricTypeAdGuardHomeDomainTop     MetricType = "AdGuardHomeDomainTop"
-	MetricTypeSmartDnsClientTop        MetricType = "SmartDnsClientTop"
-	MetricTypeSmartDnsDnsQuery         MetricType = "SmartDnsDnsQuery"
-	MetricTypeSmartDnsDomainTop        MetricType = "SmartDnsDomainTop"
-	MetricTypeDnsDnsCacheTotal         MetricType = "DnsDnsCacheTotal"
-	MetricTypeHomepageWanStat          MetricType = "HomepageWanStat"
-	MetricTypeIpv6Stream               MetricType = "Ipv6Stream"
-	MetricTypeMonitorIfaceIfaceStream  MetricType = "MonitorIfaceIfaceStream"
-	MetricTypeMonitorAppFlowProto3List MetricType = "MonitorAppFlowProto3List"
-	MetricTypeMonitorLanip             MetricType = "MonitorLanip"
+	MetricTypeAdGuardHomeClientTop          MetricType = "AdGuardHomeClientTop"
+	MetricTypeAdGuardHomeDnsQuery           MetricType = "AdGuardHomeDnsQuery"
+	MetricTypeAdGuardHomeDomainTop          MetricType = "AdGuardHomeDomainTop"
+	MetricTypeSmartDnsClientTop             MetricType = "SmartDnsClientTop"
+	MetricTypeSmartDnsDnsQuery              MetricType = "SmartDnsDnsQuery"
+	MetricTypeSmartDnsDomainTop             MetricType = "SmartDnsDomainTop"
+	MetricTypeIkuaiDnsDnsCacheTotal         MetricType = "IkuaiDnsDnsCacheTotal"
+	MetricTypeIkuaiHomepageWanStat          MetricType = "IkuaiHomepageWanStat"
+	MetricTypeIkuaiIpv6Stream               MetricType = "IkuaiIpv6Stream"
+	MetricTypeIkuaiMonitorIfaceIfaceStream  MetricType = "IkuaiMonitorIfaceIfaceStream"
+	MetricTypeIkuaiMonitorAppFlowProto3List MetricType = "IkuaiMonitorAppFlowProto3List"
+	MetricTypeIkuaiMonitorLanip             MetricType = "IkuaiMonitorLanip"
 )
 
 func (mt MetricType) String() string {
@@ -102,7 +102,7 @@ func (mt MetricType) String() string {
 // MetricTypeValidator is a validator for the "metric_type" field enum values. It is called by the builders before save.
 func MetricTypeValidator(mt MetricType) error {
 	switch mt {
-	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeDnsDnsCacheTotal, MetricTypeHomepageWanStat, MetricTypeIpv6Stream, MetricTypeMonitorIfaceIfaceStream, MetricTypeMonitorAppFlowProto3List, MetricTypeMonitorLanip:
+	case MetricTypeAdGuardHomeClientTop, MetricTypeAdGuardHomeDnsQuery, MetricTypeAdGuardHomeDomainTop, MetricTypeSmartDnsClientTop, MetricTypeSmartDnsDnsQuery, MetricTypeSmartDnsDomainTop, MetricTypeIkuaiDnsDnsCacheTotal, MetricTypeIkuaiHomepageWanStat, MetricTypeIkuaiIpv6Stream, MetricTypeIkuaiMonitorIfaceIfaceStream, MetricTypeIkuaiMonitorAppFlowProto3List, MetricTypeIkuaiMonitorLanip:
 		return nil
 	default:
 		return fmt.Errorf("monitormetricraw: invalid enum value for metric_type field: %q", mt)
