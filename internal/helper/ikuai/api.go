@@ -3,7 +3,9 @@ package ikuai
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/spf13/cast"
 )
@@ -473,18 +475,59 @@ func (c *IKuaiClient) GetProtocolList(ctx context.Context) (*ProtocolList, error
 	return result, nil
 }
 
+const protocolMappingCacheKey = "protocol_mapping_v1" // 缓存 Key
+
 // 行为洞察 协议对照
 // /login#/monitoringCenter/protocolMonitoring
-func (c *IKuaiClient) GetProtocolMapping(ctx context.Context) (result map[string]string, err error) {
-	// 发送请求
-	_, err = c.R().
-		SetResult(&result).
-		SetContext(ctx).
-		Get("/json/protocols_appid_cn.json")
-	if err != nil {
-		return nil, fmt.Errorf("get protocol mapping failed: %v", err)
+func (c *IKuaiClient) GetProtocolMapping(ctx context.Context) (map[string]string, error) {
+	// 1. 尝试直接从缓存获取 (快速路径)
+	item := c.protocolCache.Get(protocolMappingCacheKey)
+	if item != nil {
+		c.logger.DebugContext(ctx, "从缓存里成功获取到协议映射")
+		return item.Value(), nil
 	}
-	return result, nil
+
+	// 2. 缓存未命中，使用 singleflight 合并并发请求
+	// Do 方法保证同一时间只有一个 goroutine 执行 fn
+	v, err, _ := c.sf.Do(protocolMappingCacheKey, func() (any, error) {
+		// 再次检查缓存！(Double Check)
+		// 防止在等待 singleflight 锁的时候，其他协程已经写入了缓存
+		if item := c.protocolCache.Get(protocolMappingCacheKey); item != nil {
+			return item.Value(), nil
+		}
+
+		// 执行实际网络请求
+		c.logger.DebugContext(ctx, "准备从接口获取协议映射，并缓存到本地缓存...")
+
+		var res map[string]string
+		_, err := c.R().
+			SetResult(&res).
+			SetContext(ctx).
+			Get("/json/protocols_appid_cn.json")
+
+		if err != nil {
+			return nil, fmt.Errorf("从接口获取协议映射失败: %w", err)
+		}
+		if len(res) == 0 {
+			return nil, fmt.Errorf("从接口获取协议映射失败")
+		}
+
+		// 写入缓存
+		c.protocolCache.Set(protocolMappingCacheKey, res, 12*time.Hour)
+
+		c.logger.DebugContext(ctx, "从接口成功获取到协议映射并缓存到本地缓存",
+			slog.Int("count", len(res)),
+		)
+		return res, nil
+	})
+	if err != nil {
+		c.logger.ErrorContext(ctx, "从接口获取协议映射失败",
+			slog.Any("err", err),
+		)
+		return nil, err
+	}
+
+	return v.(map[string]string), nil
 }
 
 // 行为洞察 协议分类流量

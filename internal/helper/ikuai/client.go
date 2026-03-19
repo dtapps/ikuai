@@ -10,7 +10,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/jellydator/ttlcache/v3"
 	"golang.org/x/net/publicsuffix"
+	"golang.org/x/sync/singleflight"
 	"resty.dev/v3"
 )
 
@@ -52,6 +54,13 @@ type IKuaiClient struct {
 	jar      *cookiejar.Jar
 	logger   *slog.Logger
 	loginMu  sync.Mutex
+
+	// 协议映射缓存 (TTL 12小时)
+	protocolCache *ttlcache.Cache[string, map[string]string]
+
+	// 用于防止缓存击穿的 singleflight 组
+	// key 是缓存的 key，value 是共享的结果
+	sf singleflight.Group
 }
 
 // NewIKuaiClient 创建一个新的 爱快 客户端
@@ -71,7 +80,14 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 		SetTimeout(30 * time.Second).
 		SetDebug(sys_env.GvaEnv.DEBUG)
 
-	return &IKuaiClient{
+	// 初始化 ttlcache
+	cache := ttlcache.New(
+		ttlcache.WithTTL[string, map[string]string](12*time.Hour),
+		// 禁止在命中时刷新 TTL (我们希望固定 12 小时过期，而不是每次读取都续期)
+		ttlcache.WithDisableTouchOnHit[string, map[string]string](),
+	)
+
+	iClient := &IKuaiClient{
 		Client:   client,
 		BaseURL:  baseURL,
 		Username: username,
@@ -82,7 +98,13 @@ func NewIKuaiClient(ctx context.Context, baseURL string, username string, passwo
 			"baseURL", baseURL,
 			"username", username,
 		),
-	}, nil
+		protocolCache: cache,
+	}
+
+	// 启动后台清理协程 (自动删除过期数据)
+	go iClient.protocolCache.Start()
+
+	return iClient, nil
 }
 
 var (
