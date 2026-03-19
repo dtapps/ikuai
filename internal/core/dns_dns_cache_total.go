@@ -63,8 +63,8 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 		dnsdnscachetotal.FieldMiss,
 		monitormetricraw.MetricTypeDnsDnsCacheTotal,
 		monitormetricraw.SubTypeMiss,
-		item.HitLastTime,
-		item.HitLastMax,
+		item.MissLastTime,
+		item.MissLastMax,
 	)
 	if err != nil {
 		return err
@@ -75,8 +75,8 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 		dnsdnscachetotal.FieldRequest,
 		monitormetricraw.MetricTypeDnsDnsCacheTotal,
 		monitormetricraw.SubTypeRequest,
-		item.HitLastTime,
-		item.HitLastMax,
+		item.RequestLastTime,
+		item.RequestLastMax,
 	)
 	if err != nil {
 		return err

@@ -42,7 +42,7 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 	}
 
 	// 计算新增数据
-	hitDelta, hitNewMax, err := CalcDeltaFromRaw(
+	totalUpDelta, totalUpNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Interface,
@@ -54,7 +54,7 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 	if err != nil {
 		return err
 	}
-	missDelta, missNewMax, err := CalcDeltaFromRaw(
+	totalDownDelta, totalDownNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Interface,
@@ -69,11 +69,11 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 
 	// 更新
 	return coreDb.MonitorIfaceIfaceStream.UpdateOne(item).
-		AddTotalUp(hitDelta).
-		SetTotalUpLastMax(hitNewMax).
+		AddTotalUp(totalUpDelta).
+		SetTotalUpLastMax(totalUpNewMax).
 		SetTotalUpLastTime(now).
-		AddTotalDown(missDelta).
-		SetTotalDownLastMax(missNewMax).
+		AddTotalDown(totalDownDelta).
+		SetTotalDownLastMax(totalDownNewMax).
 		SetTotalDownLastTime(now).
 		Exec(ctx)
 }

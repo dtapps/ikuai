@@ -39,7 +39,7 @@ func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) err
 	}
 
 	// 计算新增数据
-	hitDelta, hitNewMax, err := CalcDeltaFromRaw(
+	totalDelta, totalNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Interface,
@@ -54,8 +54,8 @@ func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) err
 
 	// 更新
 	return coreDb.HomepageWanStat.UpdateOne(item).
-		AddTotal(hitDelta).
-		SetTotalLastMax(hitNewMax).
+		AddTotal(totalDelta).
+		SetTotalLastMax(totalNewMax).
 		SetTotalLastTime(now).
 		Exec(ctx)
 }

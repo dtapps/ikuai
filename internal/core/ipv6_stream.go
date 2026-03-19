@@ -42,7 +42,7 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 	}
 
 	// 计算新增数据
-	hitDelta, hitNewMax, err := CalcDeltaFromRaw(
+	totalUploadDelta, totalUploadNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Interface,
@@ -54,7 +54,7 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 	if err != nil {
 		return err
 	}
-	missDelta, missNewMax, err := CalcDeltaFromRaw(
+	totalDownloadDelta, totalDownloadNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
 		item.Interface,
@@ -69,11 +69,11 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 
 	// 更新
 	return coreDb.Ipv6Stream.UpdateOne(item).
-		AddTotalUpload(hitDelta).
-		SetTotalUploadLastMax(hitNewMax).
+		AddTotalUpload(totalUploadDelta).
+		SetTotalUploadLastMax(totalUploadNewMax).
 		SetTotalUploadLastTime(now).
-		AddTotalDownload(missDelta).
-		SetTotalDownloadLastMax(missNewMax).
+		AddTotalDownload(totalDownloadDelta).
+		SetTotalDownloadLastMax(totalDownloadNewMax).
 		SetTotalDownloadLastTime(now).
 		Exec(ctx)
 }
