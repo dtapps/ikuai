@@ -498,44 +498,21 @@ func HasIpv6StreamsWith(preds ...predicate.Ipv6Stream) predicate.Account {
 	})
 }
 
-// HasMonitorSystemConnNums applies the HasEdge predicate on the "monitor_system_conn_nums" edge.
-func HasMonitorSystemConnNums() predicate.Account {
+// HasMonitorSystemLoads applies the HasEdge predicate on the "monitor_system_loads" edge.
+func HasMonitorSystemLoads() predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemConnNumsTable, MonitorSystemConnNumsColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemLoadsTable, MonitorSystemLoadsColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasMonitorSystemConnNumsWith applies the HasEdge predicate on the "monitor_system_conn_nums" edge with a given conditions (other predicates).
-func HasMonitorSystemConnNumsWith(preds ...predicate.MonitorSystemConnNum) predicate.Account {
+// HasMonitorSystemLoadsWith applies the HasEdge predicate on the "monitor_system_loads" edge with a given conditions (other predicates).
+func HasMonitorSystemLoadsWith(preds ...predicate.MonitorSystemLoad) predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
-		step := newMonitorSystemConnNumsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasMonitorSystemOnTerminals applies the HasEdge predicate on the "monitor_system_on_terminals" edge.
-func HasMonitorSystemOnTerminals() predicate.Account {
-	return predicate.Account(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemOnTerminalsTable, MonitorSystemOnTerminalsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasMonitorSystemOnTerminalsWith applies the HasEdge predicate on the "monitor_system_on_terminals" edge with a given conditions (other predicates).
-func HasMonitorSystemOnTerminalsWith(preds ...predicate.MonitorSystemOnTerminal) predicate.Account {
-	return predicate.Account(func(s *sql.Selector) {
-		step := newMonitorSystemOnTerminalsStep()
+		step := newMonitorSystemLoadsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
@@ -605,29 +582,6 @@ func HasDNSDNSCacheTotals() predicate.Account {
 func HasDNSDNSCacheTotalsWith(preds ...predicate.DnsDnsCacheTotal) predicate.Account {
 	return predicate.Account(func(s *sql.Selector) {
 		step := newDNSDNSCacheTotalsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasMonitorSystemRateStats applies the HasEdge predicate on the "monitor_system_rate_stats" edge.
-func HasMonitorSystemRateStats() predicate.Account {
-	return predicate.Account(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemRateStatsTable, MonitorSystemRateStatsColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasMonitorSystemRateStatsWith applies the HasEdge predicate on the "monitor_system_rate_stats" edge with a given conditions (other predicates).
-func HasMonitorSystemRateStatsWith(preds ...predicate.MonitorSystemRateStat) predicate.Account {
-	return predicate.Account(func(s *sql.Selector) {
-		step := newMonitorSystemRateStatsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

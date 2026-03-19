@@ -14,9 +14,7 @@ import (
 	"ikuai/internal/ent/monitorappflowproto3list"
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
-	"ikuai/internal/ent/monitorsystemconnnum"
-	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/monitorsystemratestat"
+	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
@@ -173,34 +171,19 @@ func (_u *AccountUpdate) AddIpv6Streams(v ...*Ipv6Stream) *AccountUpdate {
 	return _u.AddIpv6StreamIDs(ids...)
 }
 
-// AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
-func (_u *AccountUpdate) AddMonitorSystemConnNumIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.AddMonitorSystemConnNumIDs(ids...)
+// AddMonitorSystemLoadIDs adds the "monitor_system_loads" edge to the MonitorSystemLoad entity by IDs.
+func (_u *AccountUpdate) AddMonitorSystemLoadIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.AddMonitorSystemLoadIDs(ids...)
 	return _u
 }
 
-// AddMonitorSystemConnNums adds the "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
-func (_u *AccountUpdate) AddMonitorSystemConnNums(v ...*MonitorSystemConnNum) *AccountUpdate {
+// AddMonitorSystemLoads adds the "monitor_system_loads" edges to the MonitorSystemLoad entity.
+func (_u *AccountUpdate) AddMonitorSystemLoads(v ...*MonitorSystemLoad) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddMonitorSystemConnNumIDs(ids...)
-}
-
-// AddMonitorSystemOnTerminalIDs adds the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by IDs.
-func (_u *AccountUpdate) AddMonitorSystemOnTerminalIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.AddMonitorSystemOnTerminalIDs(ids...)
-	return _u
-}
-
-// AddMonitorSystemOnTerminals adds the "monitor_system_on_terminals" edges to the MonitorSystemOnTerminal entity.
-func (_u *AccountUpdate) AddMonitorSystemOnTerminals(v ...*MonitorSystemOnTerminal) *AccountUpdate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddMonitorSystemOnTerminalIDs(ids...)
+	return _u.AddMonitorSystemLoadIDs(ids...)
 }
 
 // AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by IDs.
@@ -246,21 +229,6 @@ func (_u *AccountUpdate) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *AccountUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddDNSDNSCacheTotalIDs(ids...)
-}
-
-// AddMonitorSystemRateStatIDs adds the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by IDs.
-func (_u *AccountUpdate) AddMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.AddMonitorSystemRateStatIDs(ids...)
-	return _u
-}
-
-// AddMonitorSystemRateStats adds the "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
-func (_u *AccountUpdate) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddMonitorSystemRateStatIDs(ids...)
 }
 
 // AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by IDs.
@@ -346,46 +314,25 @@ func (_u *AccountUpdate) RemoveIpv6Streams(v ...*Ipv6Stream) *AccountUpdate {
 	return _u.RemoveIpv6StreamIDs(ids...)
 }
 
-// ClearMonitorSystemConnNums clears all "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
-func (_u *AccountUpdate) ClearMonitorSystemConnNums() *AccountUpdate {
-	_u.mutation.ClearMonitorSystemConnNums()
+// ClearMonitorSystemLoads clears all "monitor_system_loads" edges to the MonitorSystemLoad entity.
+func (_u *AccountUpdate) ClearMonitorSystemLoads() *AccountUpdate {
+	_u.mutation.ClearMonitorSystemLoads()
 	return _u
 }
 
-// RemoveMonitorSystemConnNumIDs removes the "monitor_system_conn_nums" edge to MonitorSystemConnNum entities by IDs.
-func (_u *AccountUpdate) RemoveMonitorSystemConnNumIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.RemoveMonitorSystemConnNumIDs(ids...)
+// RemoveMonitorSystemLoadIDs removes the "monitor_system_loads" edge to MonitorSystemLoad entities by IDs.
+func (_u *AccountUpdate) RemoveMonitorSystemLoadIDs(ids ...uint64) *AccountUpdate {
+	_u.mutation.RemoveMonitorSystemLoadIDs(ids...)
 	return _u
 }
 
-// RemoveMonitorSystemConnNums removes "monitor_system_conn_nums" edges to MonitorSystemConnNum entities.
-func (_u *AccountUpdate) RemoveMonitorSystemConnNums(v ...*MonitorSystemConnNum) *AccountUpdate {
+// RemoveMonitorSystemLoads removes "monitor_system_loads" edges to MonitorSystemLoad entities.
+func (_u *AccountUpdate) RemoveMonitorSystemLoads(v ...*MonitorSystemLoad) *AccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveMonitorSystemConnNumIDs(ids...)
-}
-
-// ClearMonitorSystemOnTerminals clears all "monitor_system_on_terminals" edges to the MonitorSystemOnTerminal entity.
-func (_u *AccountUpdate) ClearMonitorSystemOnTerminals() *AccountUpdate {
-	_u.mutation.ClearMonitorSystemOnTerminals()
-	return _u
-}
-
-// RemoveMonitorSystemOnTerminalIDs removes the "monitor_system_on_terminals" edge to MonitorSystemOnTerminal entities by IDs.
-func (_u *AccountUpdate) RemoveMonitorSystemOnTerminalIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.RemoveMonitorSystemOnTerminalIDs(ids...)
-	return _u
-}
-
-// RemoveMonitorSystemOnTerminals removes "monitor_system_on_terminals" edges to MonitorSystemOnTerminal entities.
-func (_u *AccountUpdate) RemoveMonitorSystemOnTerminals(v ...*MonitorSystemOnTerminal) *AccountUpdate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveMonitorSystemOnTerminalIDs(ids...)
+	return _u.RemoveMonitorSystemLoadIDs(ids...)
 }
 
 // ClearMonitorAppFlowProto3Lists clears all "monitor_app_flow_proto3_lists" edges to the MonitorAppFlowProto3List entity.
@@ -449,27 +396,6 @@ func (_u *AccountUpdate) RemoveDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDNSDNSCacheTotalIDs(ids...)
-}
-
-// ClearMonitorSystemRateStats clears all "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
-func (_u *AccountUpdate) ClearMonitorSystemRateStats() *AccountUpdate {
-	_u.mutation.ClearMonitorSystemRateStats()
-	return _u
-}
-
-// RemoveMonitorSystemRateStatIDs removes the "monitor_system_rate_stats" edge to MonitorSystemRateStat entities by IDs.
-func (_u *AccountUpdate) RemoveMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdate {
-	_u.mutation.RemoveMonitorSystemRateStatIDs(ids...)
-	return _u
-}
-
-// RemoveMonitorSystemRateStats removes "monitor_system_rate_stats" edges to MonitorSystemRateStat entities.
-func (_u *AccountUpdate) RemoveMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveMonitorSystemRateStatIDs(ids...)
 }
 
 // ClearMonitorLanips clears all "monitor_lanips" edges to the MonitorLanip entity.
@@ -719,28 +645,28 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.MonitorSystemConnNumsCleared() {
+	if _u.mutation.MonitorSystemLoadsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorSystemConnNumsTable,
-			Columns: []string{account.MonitorSystemConnNumsColumn},
+			Table:   account.MonitorSystemLoadsTable,
+			Columns: []string{account.MonitorSystemLoadsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedMonitorSystemConnNumsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemConnNumsCleared() {
+	if nodes := _u.mutation.RemovedMonitorSystemLoadsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemLoadsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorSystemConnNumsTable,
-			Columns: []string{account.MonitorSystemConnNumsColumn},
+			Table:   account.MonitorSystemLoadsTable,
+			Columns: []string{account.MonitorSystemLoadsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -748,60 +674,15 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.MonitorSystemConnNumsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.MonitorSystemLoadsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorSystemConnNumsTable,
-			Columns: []string{account.MonitorSystemConnNumsColumn},
+			Table:   account.MonitorSystemLoadsTable,
+			Columns: []string{account.MonitorSystemLoadsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.MonitorSystemOnTerminalsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemOnTerminalsTable,
-			Columns: []string{account.MonitorSystemOnTerminalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedMonitorSystemOnTerminalsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemOnTerminalsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemOnTerminalsTable,
-			Columns: []string{account.MonitorSystemOnTerminalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.MonitorSystemOnTerminalsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemOnTerminalsTable,
-			Columns: []string{account.MonitorSystemOnTerminalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -937,51 +818,6 @@ func (_u *AccountUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.MonitorSystemRateStatsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemRateStatsTable,
-			Columns: []string{account.MonitorSystemRateStatsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedMonitorSystemRateStatsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemRateStatsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemRateStatsTable,
-			Columns: []string{account.MonitorSystemRateStatsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.MonitorSystemRateStatsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemRateStatsTable,
-			Columns: []string{account.MonitorSystemRateStatsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1191,34 +1027,19 @@ func (_u *AccountUpdateOne) AddIpv6Streams(v ...*Ipv6Stream) *AccountUpdateOne {
 	return _u.AddIpv6StreamIDs(ids...)
 }
 
-// AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
-func (_u *AccountUpdateOne) AddMonitorSystemConnNumIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.AddMonitorSystemConnNumIDs(ids...)
+// AddMonitorSystemLoadIDs adds the "monitor_system_loads" edge to the MonitorSystemLoad entity by IDs.
+func (_u *AccountUpdateOne) AddMonitorSystemLoadIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.AddMonitorSystemLoadIDs(ids...)
 	return _u
 }
 
-// AddMonitorSystemConnNums adds the "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
-func (_u *AccountUpdateOne) AddMonitorSystemConnNums(v ...*MonitorSystemConnNum) *AccountUpdateOne {
+// AddMonitorSystemLoads adds the "monitor_system_loads" edges to the MonitorSystemLoad entity.
+func (_u *AccountUpdateOne) AddMonitorSystemLoads(v ...*MonitorSystemLoad) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddMonitorSystemConnNumIDs(ids...)
-}
-
-// AddMonitorSystemOnTerminalIDs adds the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by IDs.
-func (_u *AccountUpdateOne) AddMonitorSystemOnTerminalIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.AddMonitorSystemOnTerminalIDs(ids...)
-	return _u
-}
-
-// AddMonitorSystemOnTerminals adds the "monitor_system_on_terminals" edges to the MonitorSystemOnTerminal entity.
-func (_u *AccountUpdateOne) AddMonitorSystemOnTerminals(v ...*MonitorSystemOnTerminal) *AccountUpdateOne {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddMonitorSystemOnTerminalIDs(ids...)
+	return _u.AddMonitorSystemLoadIDs(ids...)
 }
 
 // AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by IDs.
@@ -1264,21 +1085,6 @@ func (_u *AccountUpdateOne) AddDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *Accoun
 		ids[i] = v[i].ID
 	}
 	return _u.AddDNSDNSCacheTotalIDs(ids...)
-}
-
-// AddMonitorSystemRateStatIDs adds the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by IDs.
-func (_u *AccountUpdateOne) AddMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.AddMonitorSystemRateStatIDs(ids...)
-	return _u
-}
-
-// AddMonitorSystemRateStats adds the "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
-func (_u *AccountUpdateOne) AddMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdateOne {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddMonitorSystemRateStatIDs(ids...)
 }
 
 // AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by IDs.
@@ -1364,46 +1170,25 @@ func (_u *AccountUpdateOne) RemoveIpv6Streams(v ...*Ipv6Stream) *AccountUpdateOn
 	return _u.RemoveIpv6StreamIDs(ids...)
 }
 
-// ClearMonitorSystemConnNums clears all "monitor_system_conn_nums" edges to the MonitorSystemConnNum entity.
-func (_u *AccountUpdateOne) ClearMonitorSystemConnNums() *AccountUpdateOne {
-	_u.mutation.ClearMonitorSystemConnNums()
+// ClearMonitorSystemLoads clears all "monitor_system_loads" edges to the MonitorSystemLoad entity.
+func (_u *AccountUpdateOne) ClearMonitorSystemLoads() *AccountUpdateOne {
+	_u.mutation.ClearMonitorSystemLoads()
 	return _u
 }
 
-// RemoveMonitorSystemConnNumIDs removes the "monitor_system_conn_nums" edge to MonitorSystemConnNum entities by IDs.
-func (_u *AccountUpdateOne) RemoveMonitorSystemConnNumIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.RemoveMonitorSystemConnNumIDs(ids...)
+// RemoveMonitorSystemLoadIDs removes the "monitor_system_loads" edge to MonitorSystemLoad entities by IDs.
+func (_u *AccountUpdateOne) RemoveMonitorSystemLoadIDs(ids ...uint64) *AccountUpdateOne {
+	_u.mutation.RemoveMonitorSystemLoadIDs(ids...)
 	return _u
 }
 
-// RemoveMonitorSystemConnNums removes "monitor_system_conn_nums" edges to MonitorSystemConnNum entities.
-func (_u *AccountUpdateOne) RemoveMonitorSystemConnNums(v ...*MonitorSystemConnNum) *AccountUpdateOne {
+// RemoveMonitorSystemLoads removes "monitor_system_loads" edges to MonitorSystemLoad entities.
+func (_u *AccountUpdateOne) RemoveMonitorSystemLoads(v ...*MonitorSystemLoad) *AccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveMonitorSystemConnNumIDs(ids...)
-}
-
-// ClearMonitorSystemOnTerminals clears all "monitor_system_on_terminals" edges to the MonitorSystemOnTerminal entity.
-func (_u *AccountUpdateOne) ClearMonitorSystemOnTerminals() *AccountUpdateOne {
-	_u.mutation.ClearMonitorSystemOnTerminals()
-	return _u
-}
-
-// RemoveMonitorSystemOnTerminalIDs removes the "monitor_system_on_terminals" edge to MonitorSystemOnTerminal entities by IDs.
-func (_u *AccountUpdateOne) RemoveMonitorSystemOnTerminalIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.RemoveMonitorSystemOnTerminalIDs(ids...)
-	return _u
-}
-
-// RemoveMonitorSystemOnTerminals removes "monitor_system_on_terminals" edges to MonitorSystemOnTerminal entities.
-func (_u *AccountUpdateOne) RemoveMonitorSystemOnTerminals(v ...*MonitorSystemOnTerminal) *AccountUpdateOne {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveMonitorSystemOnTerminalIDs(ids...)
+	return _u.RemoveMonitorSystemLoadIDs(ids...)
 }
 
 // ClearMonitorAppFlowProto3Lists clears all "monitor_app_flow_proto3_lists" edges to the MonitorAppFlowProto3List entity.
@@ -1467,27 +1252,6 @@ func (_u *AccountUpdateOne) RemoveDNSDNSCacheTotals(v ...*DnsDnsCacheTotal) *Acc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDNSDNSCacheTotalIDs(ids...)
-}
-
-// ClearMonitorSystemRateStats clears all "monitor_system_rate_stats" edges to the MonitorSystemRateStat entity.
-func (_u *AccountUpdateOne) ClearMonitorSystemRateStats() *AccountUpdateOne {
-	_u.mutation.ClearMonitorSystemRateStats()
-	return _u
-}
-
-// RemoveMonitorSystemRateStatIDs removes the "monitor_system_rate_stats" edge to MonitorSystemRateStat entities by IDs.
-func (_u *AccountUpdateOne) RemoveMonitorSystemRateStatIDs(ids ...uint64) *AccountUpdateOne {
-	_u.mutation.RemoveMonitorSystemRateStatIDs(ids...)
-	return _u
-}
-
-// RemoveMonitorSystemRateStats removes "monitor_system_rate_stats" edges to MonitorSystemRateStat entities.
-func (_u *AccountUpdateOne) RemoveMonitorSystemRateStats(v ...*MonitorSystemRateStat) *AccountUpdateOne {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveMonitorSystemRateStatIDs(ids...)
 }
 
 // ClearMonitorLanips clears all "monitor_lanips" edges to the MonitorLanip entity.
@@ -1767,28 +1531,28 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.MonitorSystemConnNumsCleared() {
+	if _u.mutation.MonitorSystemLoadsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorSystemConnNumsTable,
-			Columns: []string{account.MonitorSystemConnNumsColumn},
+			Table:   account.MonitorSystemLoadsTable,
+			Columns: []string{account.MonitorSystemLoadsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedMonitorSystemConnNumsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemConnNumsCleared() {
+	if nodes := _u.mutation.RemovedMonitorSystemLoadsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemLoadsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorSystemConnNumsTable,
-			Columns: []string{account.MonitorSystemConnNumsColumn},
+			Table:   account.MonitorSystemLoadsTable,
+			Columns: []string{account.MonitorSystemLoadsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1796,60 +1560,15 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.MonitorSystemConnNumsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.MonitorSystemLoadsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   account.MonitorSystemConnNumsTable,
-			Columns: []string{account.MonitorSystemConnNumsColumn},
+			Table:   account.MonitorSystemLoadsTable,
+			Columns: []string{account.MonitorSystemLoadsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.MonitorSystemOnTerminalsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemOnTerminalsTable,
-			Columns: []string{account.MonitorSystemOnTerminalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedMonitorSystemOnTerminalsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemOnTerminalsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemOnTerminalsTable,
-			Columns: []string{account.MonitorSystemOnTerminalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.MonitorSystemOnTerminalsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemOnTerminalsTable,
-			Columns: []string{account.MonitorSystemOnTerminalsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemonterminal.FieldID, field.TypeUint64),
+				IDSpec: sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -1985,51 +1704,6 @@ func (_u *AccountUpdateOne) sqlSave(ctx context.Context) (_node *Account, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dnsdnscachetotal.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.MonitorSystemRateStatsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemRateStatsTable,
-			Columns: []string{account.MonitorSystemRateStatsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedMonitorSystemRateStatsIDs(); len(nodes) > 0 && !_u.mutation.MonitorSystemRateStatsCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemRateStatsTable,
-			Columns: []string{account.MonitorSystemRateStatsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.MonitorSystemRateStatsIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   account.MonitorSystemRateStatsTable,
-			Columns: []string{account.MonitorSystemRateStatsColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(monitorsystemratestat.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

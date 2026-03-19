@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitorsystemconnnum"
+	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/predicate"
 	"math"
 
@@ -16,13 +16,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// MonitorSystemConnNumQuery is the builder for querying MonitorSystemConnNum entities.
-type MonitorSystemConnNumQuery struct {
+// MonitorSystemLoadQuery is the builder for querying MonitorSystemLoad entities.
+type MonitorSystemLoadQuery struct {
 	config
 	ctx         *QueryContext
-	order       []monitorsystemconnnum.OrderOption
+	order       []monitorsystemload.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.MonitorSystemConnNum
+	predicates  []predicate.MonitorSystemLoad
 	withAccount *AccountQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -30,39 +30,39 @@ type MonitorSystemConnNumQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the MonitorSystemConnNumQuery builder.
-func (_q *MonitorSystemConnNumQuery) Where(ps ...predicate.MonitorSystemConnNum) *MonitorSystemConnNumQuery {
+// Where adds a new predicate for the MonitorSystemLoadQuery builder.
+func (_q *MonitorSystemLoadQuery) Where(ps ...predicate.MonitorSystemLoad) *MonitorSystemLoadQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *MonitorSystemConnNumQuery) Limit(limit int) *MonitorSystemConnNumQuery {
+func (_q *MonitorSystemLoadQuery) Limit(limit int) *MonitorSystemLoadQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *MonitorSystemConnNumQuery) Offset(offset int) *MonitorSystemConnNumQuery {
+func (_q *MonitorSystemLoadQuery) Offset(offset int) *MonitorSystemLoadQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *MonitorSystemConnNumQuery) Unique(unique bool) *MonitorSystemConnNumQuery {
+func (_q *MonitorSystemLoadQuery) Unique(unique bool) *MonitorSystemLoadQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *MonitorSystemConnNumQuery) Order(o ...monitorsystemconnnum.OrderOption) *MonitorSystemConnNumQuery {
+func (_q *MonitorSystemLoadQuery) Order(o ...monitorsystemload.OrderOption) *MonitorSystemLoadQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryAccount chains the current query on the "account" edge.
-func (_q *MonitorSystemConnNumQuery) QueryAccount() *AccountQuery {
+func (_q *MonitorSystemLoadQuery) QueryAccount() *AccountQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -73,9 +73,9 @@ func (_q *MonitorSystemConnNumQuery) QueryAccount() *AccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(monitorsystemconnnum.Table, monitorsystemconnnum.FieldID, selector),
+			sqlgraph.From(monitorsystemload.Table, monitorsystemload.FieldID, selector),
 			sqlgraph.To(account.Table, account.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, monitorsystemconnnum.AccountTable, monitorsystemconnnum.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, monitorsystemload.AccountTable, monitorsystemload.AccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -83,21 +83,21 @@ func (_q *MonitorSystemConnNumQuery) QueryAccount() *AccountQuery {
 	return query
 }
 
-// First returns the first MonitorSystemConnNum entity from the query.
-// Returns a *NotFoundError when no MonitorSystemConnNum was found.
-func (_q *MonitorSystemConnNumQuery) First(ctx context.Context) (*MonitorSystemConnNum, error) {
+// First returns the first MonitorSystemLoad entity from the query.
+// Returns a *NotFoundError when no MonitorSystemLoad was found.
+func (_q *MonitorSystemLoadQuery) First(ctx context.Context) (*MonitorSystemLoad, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{monitorsystemconnnum.Label}
+		return nil, &NotFoundError{monitorsystemload.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) FirstX(ctx context.Context) *MonitorSystemConnNum {
+func (_q *MonitorSystemLoadQuery) FirstX(ctx context.Context) *MonitorSystemLoad {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -105,22 +105,22 @@ func (_q *MonitorSystemConnNumQuery) FirstX(ctx context.Context) *MonitorSystemC
 	return node
 }
 
-// FirstID returns the first MonitorSystemConnNum ID from the query.
-// Returns a *NotFoundError when no MonitorSystemConnNum ID was found.
-func (_q *MonitorSystemConnNumQuery) FirstID(ctx context.Context) (id uint64, err error) {
+// FirstID returns the first MonitorSystemLoad ID from the query.
+// Returns a *NotFoundError when no MonitorSystemLoad ID was found.
+func (_q *MonitorSystemLoadQuery) FirstID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{monitorsystemconnnum.Label}
+		err = &NotFoundError{monitorsystemload.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) FirstIDX(ctx context.Context) uint64 {
+func (_q *MonitorSystemLoadQuery) FirstIDX(ctx context.Context) uint64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -128,10 +128,10 @@ func (_q *MonitorSystemConnNumQuery) FirstIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Only returns a single MonitorSystemConnNum entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one MonitorSystemConnNum entity is found.
-// Returns a *NotFoundError when no MonitorSystemConnNum entities are found.
-func (_q *MonitorSystemConnNumQuery) Only(ctx context.Context) (*MonitorSystemConnNum, error) {
+// Only returns a single MonitorSystemLoad entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one MonitorSystemLoad entity is found.
+// Returns a *NotFoundError when no MonitorSystemLoad entities are found.
+func (_q *MonitorSystemLoadQuery) Only(ctx context.Context) (*MonitorSystemLoad, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -140,14 +140,14 @@ func (_q *MonitorSystemConnNumQuery) Only(ctx context.Context) (*MonitorSystemCo
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{monitorsystemconnnum.Label}
+		return nil, &NotFoundError{monitorsystemload.Label}
 	default:
-		return nil, &NotSingularError{monitorsystemconnnum.Label}
+		return nil, &NotSingularError{monitorsystemload.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) OnlyX(ctx context.Context) *MonitorSystemConnNum {
+func (_q *MonitorSystemLoadQuery) OnlyX(ctx context.Context) *MonitorSystemLoad {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -155,10 +155,10 @@ func (_q *MonitorSystemConnNumQuery) OnlyX(ctx context.Context) *MonitorSystemCo
 	return node
 }
 
-// OnlyID is like Only, but returns the only MonitorSystemConnNum ID in the query.
-// Returns a *NotSingularError when more than one MonitorSystemConnNum ID is found.
+// OnlyID is like Only, but returns the only MonitorSystemLoad ID in the query.
+// Returns a *NotSingularError when more than one MonitorSystemLoad ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *MonitorSystemConnNumQuery) OnlyID(ctx context.Context) (id uint64, err error) {
+func (_q *MonitorSystemLoadQuery) OnlyID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -167,15 +167,15 @@ func (_q *MonitorSystemConnNumQuery) OnlyID(ctx context.Context) (id uint64, err
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{monitorsystemconnnum.Label}
+		err = &NotFoundError{monitorsystemload.Label}
 	default:
-		err = &NotSingularError{monitorsystemconnnum.Label}
+		err = &NotSingularError{monitorsystemload.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) OnlyIDX(ctx context.Context) uint64 {
+func (_q *MonitorSystemLoadQuery) OnlyIDX(ctx context.Context) uint64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -183,18 +183,18 @@ func (_q *MonitorSystemConnNumQuery) OnlyIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// All executes the query and returns a list of MonitorSystemConnNums.
-func (_q *MonitorSystemConnNumQuery) All(ctx context.Context) ([]*MonitorSystemConnNum, error) {
+// All executes the query and returns a list of MonitorSystemLoads.
+func (_q *MonitorSystemLoadQuery) All(ctx context.Context) ([]*MonitorSystemLoad, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*MonitorSystemConnNum, *MonitorSystemConnNumQuery]()
-	return withInterceptors[[]*MonitorSystemConnNum](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*MonitorSystemLoad, *MonitorSystemLoadQuery]()
+	return withInterceptors[[]*MonitorSystemLoad](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) AllX(ctx context.Context) []*MonitorSystemConnNum {
+func (_q *MonitorSystemLoadQuery) AllX(ctx context.Context) []*MonitorSystemLoad {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -202,20 +202,20 @@ func (_q *MonitorSystemConnNumQuery) AllX(ctx context.Context) []*MonitorSystemC
 	return nodes
 }
 
-// IDs executes the query and returns a list of MonitorSystemConnNum IDs.
-func (_q *MonitorSystemConnNumQuery) IDs(ctx context.Context) (ids []uint64, err error) {
+// IDs executes the query and returns a list of MonitorSystemLoad IDs.
+func (_q *MonitorSystemLoadQuery) IDs(ctx context.Context) (ids []uint64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(monitorsystemconnnum.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(monitorsystemload.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) IDsX(ctx context.Context) []uint64 {
+func (_q *MonitorSystemLoadQuery) IDsX(ctx context.Context) []uint64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -224,16 +224,16 @@ func (_q *MonitorSystemConnNumQuery) IDsX(ctx context.Context) []uint64 {
 }
 
 // Count returns the count of the given query.
-func (_q *MonitorSystemConnNumQuery) Count(ctx context.Context) (int, error) {
+func (_q *MonitorSystemLoadQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*MonitorSystemConnNumQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*MonitorSystemLoadQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) CountX(ctx context.Context) int {
+func (_q *MonitorSystemLoadQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -242,7 +242,7 @@ func (_q *MonitorSystemConnNumQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *MonitorSystemConnNumQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *MonitorSystemLoadQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -255,7 +255,7 @@ func (_q *MonitorSystemConnNumQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *MonitorSystemConnNumQuery) ExistX(ctx context.Context) bool {
+func (_q *MonitorSystemLoadQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -263,18 +263,18 @@ func (_q *MonitorSystemConnNumQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the MonitorSystemConnNumQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the MonitorSystemLoadQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *MonitorSystemConnNumQuery) Clone() *MonitorSystemConnNumQuery {
+func (_q *MonitorSystemLoadQuery) Clone() *MonitorSystemLoadQuery {
 	if _q == nil {
 		return nil
 	}
-	return &MonitorSystemConnNumQuery{
+	return &MonitorSystemLoadQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]monitorsystemconnnum.OrderOption{}, _q.order...),
+		order:       append([]monitorsystemload.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.MonitorSystemConnNum{}, _q.predicates...),
+		predicates:  append([]predicate.MonitorSystemLoad{}, _q.predicates...),
 		withAccount: _q.withAccount.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -285,7 +285,7 @@ func (_q *MonitorSystemConnNumQuery) Clone() *MonitorSystemConnNumQuery {
 
 // WithAccount tells the query-builder to eager-load the nodes that are connected to
 // the "account" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *MonitorSystemConnNumQuery) WithAccount(opts ...func(*AccountQuery)) *MonitorSystemConnNumQuery {
+func (_q *MonitorSystemLoadQuery) WithAccount(opts ...func(*AccountQuery)) *MonitorSystemLoadQuery {
 	query := (&AccountClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -304,15 +304,15 @@ func (_q *MonitorSystemConnNumQuery) WithAccount(opts ...func(*AccountQuery)) *M
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.MonitorSystemConnNum.Query().
-//		GroupBy(monitorsystemconnnum.FieldCreatedAt).
+//	client.MonitorSystemLoad.Query().
+//		GroupBy(monitorsystemload.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *MonitorSystemConnNumQuery) GroupBy(field string, fields ...string) *MonitorSystemConnNumGroupBy {
+func (_q *MonitorSystemLoadQuery) GroupBy(field string, fields ...string) *MonitorSystemLoadGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &MonitorSystemConnNumGroupBy{build: _q}
+	grbuild := &MonitorSystemLoadGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = monitorsystemconnnum.Label
+	grbuild.label = monitorsystemload.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -326,23 +326,23 @@ func (_q *MonitorSystemConnNumQuery) GroupBy(field string, fields ...string) *Mo
 //		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.MonitorSystemConnNum.Query().
-//		Select(monitorsystemconnnum.FieldCreatedAt).
+//	client.MonitorSystemLoad.Query().
+//		Select(monitorsystemload.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *MonitorSystemConnNumQuery) Select(fields ...string) *MonitorSystemConnNumSelect {
+func (_q *MonitorSystemLoadQuery) Select(fields ...string) *MonitorSystemLoadSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &MonitorSystemConnNumSelect{MonitorSystemConnNumQuery: _q}
-	sbuild.label = monitorsystemconnnum.Label
+	sbuild := &MonitorSystemLoadSelect{MonitorSystemLoadQuery: _q}
+	sbuild.label = monitorsystemload.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a MonitorSystemConnNumSelect configured with the given aggregations.
-func (_q *MonitorSystemConnNumQuery) Aggregate(fns ...AggregateFunc) *MonitorSystemConnNumSelect {
+// Aggregate returns a MonitorSystemLoadSelect configured with the given aggregations.
+func (_q *MonitorSystemLoadQuery) Aggregate(fns ...AggregateFunc) *MonitorSystemLoadSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *MonitorSystemConnNumQuery) prepareQuery(ctx context.Context) error {
+func (_q *MonitorSystemLoadQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +354,7 @@ func (_q *MonitorSystemConnNumQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !monitorsystemconnnum.ValidColumn(f) {
+		if !monitorsystemload.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,19 +368,19 @@ func (_q *MonitorSystemConnNumQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *MonitorSystemConnNumQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*MonitorSystemConnNum, error) {
+func (_q *MonitorSystemLoadQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*MonitorSystemLoad, error) {
 	var (
-		nodes       = []*MonitorSystemConnNum{}
+		nodes       = []*MonitorSystemLoad{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withAccount != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*MonitorSystemConnNum).scanValues(nil, columns)
+		return (*MonitorSystemLoad).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &MonitorSystemConnNum{config: _q.config}
+		node := &MonitorSystemLoad{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -399,16 +399,16 @@ func (_q *MonitorSystemConnNumQuery) sqlAll(ctx context.Context, hooks ...queryH
 	}
 	if query := _q.withAccount; query != nil {
 		if err := _q.loadAccount(ctx, query, nodes, nil,
-			func(n *MonitorSystemConnNum, e *Account) { n.Edges.Account = e }); err != nil {
+			func(n *MonitorSystemLoad, e *Account) { n.Edges.Account = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *MonitorSystemConnNumQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*MonitorSystemConnNum, init func(*MonitorSystemConnNum), assign func(*MonitorSystemConnNum, *Account)) error {
+func (_q *MonitorSystemLoadQuery) loadAccount(ctx context.Context, query *AccountQuery, nodes []*MonitorSystemLoad, init func(*MonitorSystemLoad), assign func(*MonitorSystemLoad, *Account)) error {
 	ids := make([]uint64, 0, len(nodes))
-	nodeids := make(map[uint64][]*MonitorSystemConnNum)
+	nodeids := make(map[uint64][]*MonitorSystemLoad)
 	for i := range nodes {
 		fk := nodes[i].AccountID
 		if _, ok := nodeids[fk]; !ok {
@@ -436,7 +436,7 @@ func (_q *MonitorSystemConnNumQuery) loadAccount(ctx context.Context, query *Acc
 	return nil
 }
 
-func (_q *MonitorSystemConnNumQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *MonitorSystemLoadQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +448,8 @@ func (_q *MonitorSystemConnNumQuery) sqlCount(ctx context.Context) (int, error) 
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *MonitorSystemConnNumQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(monitorsystemconnnum.Table, monitorsystemconnnum.Columns, sqlgraph.NewFieldSpec(monitorsystemconnnum.FieldID, field.TypeUint64))
+func (_q *MonitorSystemLoadQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(monitorsystemload.Table, monitorsystemload.Columns, sqlgraph.NewFieldSpec(monitorsystemload.FieldID, field.TypeUint64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +458,14 @@ func (_q *MonitorSystemConnNumQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, monitorsystemconnnum.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, monitorsystemload.FieldID)
 		for i := range fields {
-			if fields[i] != monitorsystemconnnum.FieldID {
+			if fields[i] != monitorsystemload.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withAccount != nil {
-			_spec.Node.AddColumnOnce(monitorsystemconnnum.FieldAccountID)
+			_spec.Node.AddColumnOnce(monitorsystemload.FieldAccountID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +491,12 @@ func (_q *MonitorSystemConnNumQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *MonitorSystemConnNumQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *MonitorSystemLoadQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(monitorsystemconnnum.Table)
+	t1 := builder.Table(monitorsystemload.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = monitorsystemconnnum.Columns
+		columns = monitorsystemload.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -527,33 +527,33 @@ func (_q *MonitorSystemConnNumQuery) sqlQuery(ctx context.Context) *sql.Selector
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *MonitorSystemConnNumQuery) Modify(modifiers ...func(s *sql.Selector)) *MonitorSystemConnNumSelect {
+func (_q *MonitorSystemLoadQuery) Modify(modifiers ...func(s *sql.Selector)) *MonitorSystemLoadSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// MonitorSystemConnNumGroupBy is the group-by builder for MonitorSystemConnNum entities.
-type MonitorSystemConnNumGroupBy struct {
+// MonitorSystemLoadGroupBy is the group-by builder for MonitorSystemLoad entities.
+type MonitorSystemLoadGroupBy struct {
 	selector
-	build *MonitorSystemConnNumQuery
+	build *MonitorSystemLoadQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *MonitorSystemConnNumGroupBy) Aggregate(fns ...AggregateFunc) *MonitorSystemConnNumGroupBy {
+func (_g *MonitorSystemLoadGroupBy) Aggregate(fns ...AggregateFunc) *MonitorSystemLoadGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *MonitorSystemConnNumGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *MonitorSystemLoadGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*MonitorSystemConnNumQuery, *MonitorSystemConnNumGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*MonitorSystemLoadQuery, *MonitorSystemLoadGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *MonitorSystemConnNumGroupBy) sqlScan(ctx context.Context, root *MonitorSystemConnNumQuery, v any) error {
+func (_g *MonitorSystemLoadGroupBy) sqlScan(ctx context.Context, root *MonitorSystemLoadQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -580,28 +580,28 @@ func (_g *MonitorSystemConnNumGroupBy) sqlScan(ctx context.Context, root *Monito
 	return sql.ScanSlice(rows, v)
 }
 
-// MonitorSystemConnNumSelect is the builder for selecting fields of MonitorSystemConnNum entities.
-type MonitorSystemConnNumSelect struct {
-	*MonitorSystemConnNumQuery
+// MonitorSystemLoadSelect is the builder for selecting fields of MonitorSystemLoad entities.
+type MonitorSystemLoadSelect struct {
+	*MonitorSystemLoadQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *MonitorSystemConnNumSelect) Aggregate(fns ...AggregateFunc) *MonitorSystemConnNumSelect {
+func (_s *MonitorSystemLoadSelect) Aggregate(fns ...AggregateFunc) *MonitorSystemLoadSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *MonitorSystemConnNumSelect) Scan(ctx context.Context, v any) error {
+func (_s *MonitorSystemLoadSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*MonitorSystemConnNumQuery, *MonitorSystemConnNumSelect](ctx, _s.MonitorSystemConnNumQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*MonitorSystemLoadQuery, *MonitorSystemLoadSelect](ctx, _s.MonitorSystemLoadQuery, _s, _s.inters, v)
 }
 
-func (_s *MonitorSystemConnNumSelect) sqlScan(ctx context.Context, root *MonitorSystemConnNumQuery, v any) error {
+func (_s *MonitorSystemLoadSelect) sqlScan(ctx context.Context, root *MonitorSystemLoadQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -623,7 +623,7 @@ func (_s *MonitorSystemConnNumSelect) sqlScan(ctx context.Context, root *Monitor
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *MonitorSystemConnNumSelect) Modify(modifiers ...func(s *sql.Selector)) *MonitorSystemConnNumSelect {
+func (_s *MonitorSystemLoadSelect) Modify(modifiers ...func(s *sql.Selector)) *MonitorSystemLoadSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

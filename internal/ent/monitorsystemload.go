@@ -5,7 +5,7 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/account"
-	"ikuai/internal/ent/monitorsystemratestat"
+	"ikuai/internal/ent/monitorsystemload"
 	"strings"
 	"time"
 
@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// 监控中心 负载监控 总转发包数/网络负载
-type MonitorSystemRateStat struct {
+// 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端
+type MonitorSystemLoad struct {
 	config `json:"-"`
 	// ID of the ent.
 	// 序号
@@ -39,14 +39,22 @@ type MonitorSystemRateStat struct {
 	MaxUpload int64 `json:"max_upload,omitempty"`
 	// 最大下载速度（字节/秒）
 	MaxDownload int64 `json:"max_download,omitempty"`
+	// 连接数
+	ConnNum int64 `json:"conn_num,omitempty"`
+	// 连接数（日增长量；相比前一天的 conn_num 变化，可为负）
+	ConnNumDailyDelta int64 `json:"conn_num_daily_delta,omitempty"`
+	// 在线终端数
+	OnTerminal int64 `json:"on_terminal,omitempty"`
+	// 在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）
+	OnTerminalDailyDelta int64 `json:"on_terminal_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the MonitorSystemRateStatQuery when eager-loading is set.
-	Edges        MonitorSystemRateStatEdges `json:"edges"`
+	// The values are being populated by the MonitorSystemLoadQuery when eager-loading is set.
+	Edges        MonitorSystemLoadEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// MonitorSystemRateStatEdges holds the relations/edges for other nodes in the graph.
-type MonitorSystemRateStatEdges struct {
+// MonitorSystemLoadEdges holds the relations/edges for other nodes in the graph.
+type MonitorSystemLoadEdges struct {
 	// 关联的账号
 	Account *Account `json:"account,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -56,7 +64,7 @@ type MonitorSystemRateStatEdges struct {
 
 // AccountOrErr returns the Account value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e MonitorSystemRateStatEdges) AccountOrErr() (*Account, error) {
+func (e MonitorSystemLoadEdges) AccountOrErr() (*Account, error) {
 	if e.Account != nil {
 		return e.Account, nil
 	} else if e.loadedTypes[0] {
@@ -66,13 +74,13 @@ func (e MonitorSystemRateStatEdges) AccountOrErr() (*Account, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*MonitorSystemRateStat) scanValues(columns []string) ([]any, error) {
+func (*MonitorSystemLoad) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitorsystemratestat.FieldID, monitorsystemratestat.FieldAccountID, monitorsystemratestat.FieldRxPackages, monitorsystemratestat.FieldTxPackages, monitorsystemratestat.FieldTotalPackages, monitorsystemratestat.FieldTotalPackagesDailyDelta, monitorsystemratestat.FieldMaxUpload, monitorsystemratestat.FieldMaxDownload:
+		case monitorsystemload.FieldID, monitorsystemload.FieldAccountID, monitorsystemload.FieldRxPackages, monitorsystemload.FieldTxPackages, monitorsystemload.FieldTotalPackages, monitorsystemload.FieldTotalPackagesDailyDelta, monitorsystemload.FieldMaxUpload, monitorsystemload.FieldMaxDownload, monitorsystemload.FieldConnNum, monitorsystemload.FieldConnNumDailyDelta, monitorsystemload.FieldOnTerminal, monitorsystemload.FieldOnTerminalDailyDelta:
 			values[i] = new(sql.NullInt64)
-		case monitorsystemratestat.FieldCreatedAt, monitorsystemratestat.FieldUpdatedAt, monitorsystemratestat.FieldDate:
+		case monitorsystemload.FieldCreatedAt, monitorsystemload.FieldUpdatedAt, monitorsystemload.FieldDate:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -82,78 +90,102 @@ func (*MonitorSystemRateStat) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the MonitorSystemRateStat fields.
-func (_m *MonitorSystemRateStat) assignValues(columns []string, values []any) error {
+// to the MonitorSystemLoad fields.
+func (_m *MonitorSystemLoad) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case monitorsystemratestat.FieldID:
+		case monitorsystemload.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case monitorsystemratestat.FieldCreatedAt:
+		case monitorsystemload.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case monitorsystemratestat.FieldUpdatedAt:
+		case monitorsystemload.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
-		case monitorsystemratestat.FieldAccountID:
+		case monitorsystemload.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
 			}
-		case monitorsystemratestat.FieldDate:
+		case monitorsystemload.FieldDate:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date", values[i])
 			} else if value.Valid {
 				_m.Date = value.Time
 			}
-		case monitorsystemratestat.FieldRxPackages:
+		case monitorsystemload.FieldRxPackages:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field rx_packages", values[i])
 			} else if value.Valid {
 				_m.RxPackages = value.Int64
 			}
-		case monitorsystemratestat.FieldTxPackages:
+		case monitorsystemload.FieldTxPackages:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field tx_packages", values[i])
 			} else if value.Valid {
 				_m.TxPackages = value.Int64
 			}
-		case monitorsystemratestat.FieldTotalPackages:
+		case monitorsystemload.FieldTotalPackages:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_packages", values[i])
 			} else if value.Valid {
 				_m.TotalPackages = value.Int64
 			}
-		case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+		case monitorsystemload.FieldTotalPackagesDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field total_packages_daily_delta", values[i])
 			} else if value.Valid {
 				_m.TotalPackagesDailyDelta = value.Int64
 			}
-		case monitorsystemratestat.FieldMaxUpload:
+		case monitorsystemload.FieldMaxUpload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field max_upload", values[i])
 			} else if value.Valid {
 				_m.MaxUpload = value.Int64
 			}
-		case monitorsystemratestat.FieldMaxDownload:
+		case monitorsystemload.FieldMaxDownload:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field max_download", values[i])
 			} else if value.Valid {
 				_m.MaxDownload = value.Int64
+			}
+		case monitorsystemload.FieldConnNum:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field conn_num", values[i])
+			} else if value.Valid {
+				_m.ConnNum = value.Int64
+			}
+		case monitorsystemload.FieldConnNumDailyDelta:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field conn_num_daily_delta", values[i])
+			} else if value.Valid {
+				_m.ConnNumDailyDelta = value.Int64
+			}
+		case monitorsystemload.FieldOnTerminal:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field on_terminal", values[i])
+			} else if value.Valid {
+				_m.OnTerminal = value.Int64
+			}
+		case monitorsystemload.FieldOnTerminalDailyDelta:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field on_terminal_daily_delta", values[i])
+			} else if value.Valid {
+				_m.OnTerminalDailyDelta = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -162,39 +194,39 @@ func (_m *MonitorSystemRateStat) assignValues(columns []string, values []any) er
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the MonitorSystemRateStat.
+// Value returns the ent.Value that was dynamically selected and assigned to the MonitorSystemLoad.
 // This includes values selected through modifiers, order, etc.
-func (_m *MonitorSystemRateStat) Value(name string) (ent.Value, error) {
+func (_m *MonitorSystemLoad) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryAccount queries the "account" edge of the MonitorSystemRateStat entity.
-func (_m *MonitorSystemRateStat) QueryAccount() *AccountQuery {
-	return NewMonitorSystemRateStatClient(_m.config).QueryAccount(_m)
+// QueryAccount queries the "account" edge of the MonitorSystemLoad entity.
+func (_m *MonitorSystemLoad) QueryAccount() *AccountQuery {
+	return NewMonitorSystemLoadClient(_m.config).QueryAccount(_m)
 }
 
-// Update returns a builder for updating this MonitorSystemRateStat.
-// Note that you need to call MonitorSystemRateStat.Unwrap() before calling this method if this MonitorSystemRateStat
+// Update returns a builder for updating this MonitorSystemLoad.
+// Note that you need to call MonitorSystemLoad.Unwrap() before calling this method if this MonitorSystemLoad
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *MonitorSystemRateStat) Update() *MonitorSystemRateStatUpdateOne {
-	return NewMonitorSystemRateStatClient(_m.config).UpdateOne(_m)
+func (_m *MonitorSystemLoad) Update() *MonitorSystemLoadUpdateOne {
+	return NewMonitorSystemLoadClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the MonitorSystemRateStat entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the MonitorSystemLoad entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *MonitorSystemRateStat) Unwrap() *MonitorSystemRateStat {
+func (_m *MonitorSystemLoad) Unwrap() *MonitorSystemLoad {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: MonitorSystemRateStat is not a transactional entity")
+		panic("ent: MonitorSystemLoad is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *MonitorSystemRateStat) String() string {
+func (_m *MonitorSystemLoad) String() string {
 	var builder strings.Builder
-	builder.WriteString("MonitorSystemRateStat(")
+	builder.WriteString("MonitorSystemLoad(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
@@ -225,9 +257,21 @@ func (_m *MonitorSystemRateStat) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("max_download=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MaxDownload))
+	builder.WriteString(", ")
+	builder.WriteString("conn_num=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnNum))
+	builder.WriteString(", ")
+	builder.WriteString("conn_num_daily_delta=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ConnNumDailyDelta))
+	builder.WriteString(", ")
+	builder.WriteString("on_terminal=")
+	builder.WriteString(fmt.Sprintf("%v", _m.OnTerminal))
+	builder.WriteString(", ")
+	builder.WriteString("on_terminal_daily_delta=")
+	builder.WriteString(fmt.Sprintf("%v", _m.OnTerminalDailyDelta))
 	builder.WriteByte(')')
 	return builder.String()
 }
 
-// MonitorSystemRateStats is a parsable slice of MonitorSystemRateStat.
-type MonitorSystemRateStats []*MonitorSystemRateStat
+// MonitorSystemLoads is a parsable slice of MonitorSystemLoad.
+type MonitorSystemLoads []*MonitorSystemLoad

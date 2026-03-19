@@ -145,32 +145,10 @@ func (t *MonitorMetricRaw) ToMap() map[string]any {
 	return m
 }
 
-// ToMap 将 MonitorSystemConnNum 实体转换为 map[string]any。
+// ToMap 将 MonitorSystemLoad 实体转换为 map[string]any。
 // 键为数据库列名（snake_case），值为字段当前值。
 // 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorSystemConnNum) ToMap() map[string]any {
-	if t == nil {
-		return nil
-	}
-	m := make(map[string]any)
-	return m
-}
-
-// ToMap 将 MonitorSystemOnTerminal 实体转换为 map[string]any。
-// 键为数据库列名（snake_case），值为字段当前值。
-// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorSystemOnTerminal) ToMap() map[string]any {
-	if t == nil {
-		return nil
-	}
-	m := make(map[string]any)
-	return m
-}
-
-// ToMap 将 MonitorSystemRateStat 实体转换为 map[string]any。
-// 键为数据库列名（snake_case），值为字段当前值。
-// 自动处理指针字段（如 *string）、time.Time 零值、以及 JSON 类型（如 json.RawMessage）。
-func (t *MonitorSystemRateStat) ToMap() map[string]any {
+func (t *MonitorSystemLoad) ToMap() map[string]any {
 	if t == nil {
 		return nil
 	}

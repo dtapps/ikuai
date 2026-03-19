@@ -16,9 +16,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemconnnum"
-	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/monitorsystemratestat"
+	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/ent/smartdnsdomaintop"
@@ -7782,13 +7780,13 @@ func (q *MonitorMetricRawQuery) CountOrZero(ctx context.Context) (int64, error) 
 // SumAccountIDOrZero 计算字段 account_id 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemConnNumQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemconnnum.FieldAccountID))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldAccountID))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -7804,13 +7802,13 @@ func (q *MonitorSystemConnNumQuery) SumAccountIDOrZero(ctx context.Context) (int
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemConnNumQuery) MaxAccountIDOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxAccountIDOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemconnnum.FieldAccountID))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldAccountID))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -7826,13 +7824,13 @@ func (q *MonitorSystemConnNumQuery) MaxAccountIDOrZero(ctx context.Context) (int
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemConnNumQuery) MinAccountIDOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinAccountIDOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemconnnum.FieldAccountID))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldAccountID))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -7847,13 +7845,13 @@ func (q *MonitorSystemConnNumQuery) MinAccountIDOrZero(ctx context.Context) (int
 // AvgAccountIDOrZero 计算字段 account_id 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemConnNumQuery) AvgAccountIDOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgAccountIDOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemconnnum.FieldAccountID))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldAccountID))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -7868,679 +7866,13 @@ func (q *MonitorSystemConnNumQuery) AvgAccountIDOrZero(ctx context.Context) (flo
 // StddevAccountIDOrZero 计算字段 account_id 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemConnNumQuery) StddevAccountIDOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevAccountIDOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemconnnum.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// SumConnNumOrZero 计算字段 conn_num 的总和。
-// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
-// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemConnNumQuery) SumConnNumOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNum))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MaxConnNumOrZero 获取字段 conn_num 的最大值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
-// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemConnNumQuery) MaxConnNumOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNum))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MinConnNumOrZero 获取字段 conn_num 的最小值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
-// 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemConnNumQuery) MinConnNumOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNum))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// AvgConnNumOrZero 计算字段 conn_num 的平均值。
-// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
-// 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemConnNumQuery) AvgConnNumOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNum))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// StddevConnNumOrZero 计算字段 conn_num 的样本标准差（STDDEV）。
-// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
-// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemConnNumQuery) StddevConnNumOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNum))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// SumConnNumDailyDeltaOrZero 计算字段 conn_num_daily_delta 的总和。
-// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
-// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemConnNumQuery) SumConnNumDailyDeltaOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNumDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MaxConnNumDailyDeltaOrZero 获取字段 conn_num_daily_delta 的最大值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
-// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemConnNumQuery) MaxConnNumDailyDeltaOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNumDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MinConnNumDailyDeltaOrZero 获取字段 conn_num_daily_delta 的最小值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
-// 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemConnNumQuery) MinConnNumDailyDeltaOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNumDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// AvgConnNumDailyDeltaOrZero 计算字段 conn_num_daily_delta 的平均值。
-// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
-// 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemConnNumQuery) AvgConnNumDailyDeltaOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNumDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// StddevConnNumDailyDeltaOrZero 计算字段 conn_num_daily_delta 的样本标准差（STDDEV）。
-// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
-// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemConnNumQuery) StddevConnNumDailyDeltaOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemconnnum.FieldConnNumDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// CountOrZero 返回满足当前查询条件的记录总数。
-// 如果查询执行失败（如数据库连接错误），则返回 0 和原始错误。
-// 适用于希望“失败时返回 0 而非中断流程”的场景（如监控指标、非关键统计）。
-// 若需严格错误处理，请使用原生 Count 方法。
-func (q *MonitorSystemConnNumQuery) CountOrZero(ctx context.Context) (int64, error) {
-	count, err := q.Count(ctx)
-	if err != nil {
-		return 0, err
-	}
-	return int64(count), nil
-}
-
-// SumAccountIDOrZero 计算字段 account_id 的总和。
-// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
-// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemOnTerminalQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemonterminal.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MaxAccountIDOrZero 获取字段 account_id 的最大值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
-// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemOnTerminalQuery) MaxAccountIDOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemonterminal.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MinAccountIDOrZero 获取字段 account_id 的最小值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
-// 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemOnTerminalQuery) MinAccountIDOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemonterminal.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// AvgAccountIDOrZero 计算字段 account_id 的平均值。
-// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
-// 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemOnTerminalQuery) AvgAccountIDOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemonterminal.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// StddevAccountIDOrZero 计算字段 account_id 的样本标准差（STDDEV）。
-// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
-// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemOnTerminalQuery) StddevAccountIDOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemonterminal.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// SumOnTerminalOrZero 计算字段 on_terminal 的总和。
-// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
-// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemOnTerminalQuery) SumOnTerminalOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminal))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MaxOnTerminalOrZero 获取字段 on_terminal 的最大值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
-// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemOnTerminalQuery) MaxOnTerminalOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminal))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MinOnTerminalOrZero 获取字段 on_terminal 的最小值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
-// 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemOnTerminalQuery) MinOnTerminalOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminal))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// AvgOnTerminalOrZero 计算字段 on_terminal 的平均值。
-// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
-// 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemOnTerminalQuery) AvgOnTerminalOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminal))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// StddevOnTerminalOrZero 计算字段 on_terminal 的样本标准差（STDDEV）。
-// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
-// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemOnTerminalQuery) StddevOnTerminalOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminal))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// SumOnTerminalDailyDeltaOrZero 计算字段 on_terminal_daily_delta 的总和。
-// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
-// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemOnTerminalQuery) SumOnTerminalDailyDeltaOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminalDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MaxOnTerminalDailyDeltaOrZero 获取字段 on_terminal_daily_delta 的最大值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
-// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemOnTerminalQuery) MaxOnTerminalDailyDeltaOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminalDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MinOnTerminalDailyDeltaOrZero 获取字段 on_terminal_daily_delta 的最小值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
-// 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemOnTerminalQuery) MinOnTerminalDailyDeltaOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminalDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// AvgOnTerminalDailyDeltaOrZero 计算字段 on_terminal_daily_delta 的平均值。
-// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
-// 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemOnTerminalQuery) AvgOnTerminalDailyDeltaOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminalDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// StddevOnTerminalDailyDeltaOrZero 计算字段 on_terminal_daily_delta 的样本标准差（STDDEV）。
-// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
-// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemOnTerminalQuery) StddevOnTerminalDailyDeltaOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemonterminal.FieldOnTerminalDailyDelta))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// CountOrZero 返回满足当前查询条件的记录总数。
-// 如果查询执行失败（如数据库连接错误），则返回 0 和原始错误。
-// 适用于希望“失败时返回 0 而非中断流程”的场景（如监控指标、非关键统计）。
-// 若需严格错误处理，请使用原生 Count 方法。
-func (q *MonitorSystemOnTerminalQuery) CountOrZero(ctx context.Context) (int64, error) {
-	count, err := q.Count(ctx)
-	if err != nil {
-		return 0, err
-	}
-	return int64(count), nil
-}
-
-// SumAccountIDOrZero 计算字段 account_id 的总和。
-// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
-// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumAccountIDOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MaxAccountIDOrZero 获取字段 account_id 的最大值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
-// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxAccountIDOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// MinAccountIDOrZero 获取字段 account_id 的最小值。
-// 如果结果为 NULL（例如表为空），则返回 0。
-// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
-// 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinAccountIDOrZero(ctx context.Context) (int64, error) {
-	var results []struct {
-		Val sql.NullInt64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Int64, nil
-}
-
-// AvgAccountIDOrZero 计算字段 account_id 的平均值。
-// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
-// 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgAccountIDOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldAccountID))
-		},
-	).Scan(ctx, &results)
-	if err != nil {
-		return 0, err
-	}
-	if len(results) == 0 || !results[0].Val.Valid {
-		return 0, nil
-	}
-	return results[0].Val.Float64, nil
-}
-
-// StddevAccountIDOrZero 计算字段 account_id 的样本标准差（STDDEV）。
-// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
-// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevAccountIDOrZero(ctx context.Context) (float64, error) {
-	var results []struct {
-		Val sql.NullFloat64 `json:"val"`
-	}
-	err := q.Aggregate(
-		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldAccountID))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldAccountID))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8555,13 +7887,13 @@ func (q *MonitorSystemRateStatQuery) StddevAccountIDOrZero(ctx context.Context) 
 // SumRxPackagesOrZero 计算字段 rx_packages 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumRxPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumRxPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldRxPackages))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldRxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8577,13 +7909,13 @@ func (q *MonitorSystemRateStatQuery) SumRxPackagesOrZero(ctx context.Context) (i
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxRxPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxRxPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldRxPackages))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldRxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8599,13 +7931,13 @@ func (q *MonitorSystemRateStatQuery) MaxRxPackagesOrZero(ctx context.Context) (i
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinRxPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinRxPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldRxPackages))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldRxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8620,13 +7952,13 @@ func (q *MonitorSystemRateStatQuery) MinRxPackagesOrZero(ctx context.Context) (i
 // AvgRxPackagesOrZero 计算字段 rx_packages 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgRxPackagesOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgRxPackagesOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldRxPackages))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldRxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8641,13 +7973,13 @@ func (q *MonitorSystemRateStatQuery) AvgRxPackagesOrZero(ctx context.Context) (f
 // StddevRxPackagesOrZero 计算字段 rx_packages 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevRxPackagesOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevRxPackagesOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldRxPackages))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldRxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8662,13 +7994,13 @@ func (q *MonitorSystemRateStatQuery) StddevRxPackagesOrZero(ctx context.Context)
 // SumTxPackagesOrZero 计算字段 tx_packages 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumTxPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumTxPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldTxPackages))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldTxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8684,13 +8016,13 @@ func (q *MonitorSystemRateStatQuery) SumTxPackagesOrZero(ctx context.Context) (i
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxTxPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxTxPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldTxPackages))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldTxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8706,13 +8038,13 @@ func (q *MonitorSystemRateStatQuery) MaxTxPackagesOrZero(ctx context.Context) (i
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinTxPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinTxPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldTxPackages))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldTxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8727,13 +8059,13 @@ func (q *MonitorSystemRateStatQuery) MinTxPackagesOrZero(ctx context.Context) (i
 // AvgTxPackagesOrZero 计算字段 tx_packages 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgTxPackagesOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgTxPackagesOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldTxPackages))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldTxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8748,13 +8080,13 @@ func (q *MonitorSystemRateStatQuery) AvgTxPackagesOrZero(ctx context.Context) (f
 // StddevTxPackagesOrZero 计算字段 tx_packages 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevTxPackagesOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevTxPackagesOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldTxPackages))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldTxPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8769,13 +8101,13 @@ func (q *MonitorSystemRateStatQuery) StddevTxPackagesOrZero(ctx context.Context)
 // SumTotalPackagesOrZero 计算字段 total_packages 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumTotalPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumTotalPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackages))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8791,13 +8123,13 @@ func (q *MonitorSystemRateStatQuery) SumTotalPackagesOrZero(ctx context.Context)
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxTotalPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxTotalPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackages))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8813,13 +8145,13 @@ func (q *MonitorSystemRateStatQuery) MaxTotalPackagesOrZero(ctx context.Context)
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinTotalPackagesOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinTotalPackagesOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackages))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8834,13 +8166,13 @@ func (q *MonitorSystemRateStatQuery) MinTotalPackagesOrZero(ctx context.Context)
 // AvgTotalPackagesOrZero 计算字段 total_packages 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgTotalPackagesOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgTotalPackagesOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackages))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8855,13 +8187,13 @@ func (q *MonitorSystemRateStatQuery) AvgTotalPackagesOrZero(ctx context.Context)
 // StddevTotalPackagesOrZero 计算字段 total_packages 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevTotalPackagesOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevTotalPackagesOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackages))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackages))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8876,13 +8208,13 @@ func (q *MonitorSystemRateStatQuery) StddevTotalPackagesOrZero(ctx context.Conte
 // SumTotalPackagesDailyDeltaOrZero 计算字段 total_packages_daily_delta 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumTotalPackagesDailyDeltaOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumTotalPackagesDailyDeltaOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackagesDailyDelta))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8898,13 +8230,13 @@ func (q *MonitorSystemRateStatQuery) SumTotalPackagesDailyDeltaOrZero(ctx contex
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxTotalPackagesDailyDeltaOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxTotalPackagesDailyDeltaOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackagesDailyDelta))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8920,13 +8252,13 @@ func (q *MonitorSystemRateStatQuery) MaxTotalPackagesDailyDeltaOrZero(ctx contex
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinTotalPackagesDailyDeltaOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinTotalPackagesDailyDeltaOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackagesDailyDelta))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8941,13 +8273,13 @@ func (q *MonitorSystemRateStatQuery) MinTotalPackagesDailyDeltaOrZero(ctx contex
 // AvgTotalPackagesDailyDeltaOrZero 计算字段 total_packages_daily_delta 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgTotalPackagesDailyDeltaOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgTotalPackagesDailyDeltaOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackagesDailyDelta))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8962,13 +8294,13 @@ func (q *MonitorSystemRateStatQuery) AvgTotalPackagesDailyDeltaOrZero(ctx contex
 // StddevTotalPackagesDailyDeltaOrZero 计算字段 total_packages_daily_delta 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevTotalPackagesDailyDeltaOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevTotalPackagesDailyDeltaOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldTotalPackagesDailyDelta))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldTotalPackagesDailyDelta))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -8983,13 +8315,13 @@ func (q *MonitorSystemRateStatQuery) StddevTotalPackagesDailyDeltaOrZero(ctx con
 // SumMaxUploadOrZero 计算字段 max_upload 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumMaxUploadOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumMaxUploadOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxUpload))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldMaxUpload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9005,13 +8337,13 @@ func (q *MonitorSystemRateStatQuery) SumMaxUploadOrZero(ctx context.Context) (in
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxMaxUploadOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxMaxUploadOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxUpload))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldMaxUpload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9027,13 +8359,13 @@ func (q *MonitorSystemRateStatQuery) MaxMaxUploadOrZero(ctx context.Context) (in
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinMaxUploadOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinMaxUploadOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxUpload))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldMaxUpload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9048,13 +8380,13 @@ func (q *MonitorSystemRateStatQuery) MinMaxUploadOrZero(ctx context.Context) (in
 // AvgMaxUploadOrZero 计算字段 max_upload 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgMaxUploadOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgMaxUploadOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxUpload))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldMaxUpload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9069,13 +8401,13 @@ func (q *MonitorSystemRateStatQuery) AvgMaxUploadOrZero(ctx context.Context) (fl
 // StddevMaxUploadOrZero 计算字段 max_upload 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevMaxUploadOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevMaxUploadOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxUpload))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldMaxUpload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9090,13 +8422,13 @@ func (q *MonitorSystemRateStatQuery) StddevMaxUploadOrZero(ctx context.Context) 
 // SumMaxDownloadOrZero 计算字段 max_download 的总和。
 // 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
 // 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
-func (q *MonitorSystemRateStatQuery) SumMaxDownloadOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) SumMaxDownloadOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxDownload))
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldMaxDownload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9112,13 +8444,13 @@ func (q *MonitorSystemRateStatQuery) SumMaxDownloadOrZero(ctx context.Context) (
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
 // 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
-func (q *MonitorSystemRateStatQuery) MaxMaxDownloadOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MaxMaxDownloadOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxDownload))
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldMaxDownload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9134,13 +8466,13 @@ func (q *MonitorSystemRateStatQuery) MaxMaxDownloadOrZero(ctx context.Context) (
 // 如果结果为 NULL（例如表为空），则返回 0。
 // 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
 // 适用于默认值可安全设为 0 的场景。
-func (q *MonitorSystemRateStatQuery) MinMaxDownloadOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) MinMaxDownloadOrZero(ctx context.Context) (int64, error) {
 	var results []struct {
 		Val sql.NullInt64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxDownload))
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldMaxDownload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9155,13 +8487,13 @@ func (q *MonitorSystemRateStatQuery) MinMaxDownloadOrZero(ctx context.Context) (
 // AvgMaxDownloadOrZero 计算字段 max_download 的平均值。
 // 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
 // 返回类型固定为 float64，即使字段是整数类型。
-func (q *MonitorSystemRateStatQuery) AvgMaxDownloadOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) AvgMaxDownloadOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxDownload))
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldMaxDownload))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9176,13 +8508,441 @@ func (q *MonitorSystemRateStatQuery) AvgMaxDownloadOrZero(ctx context.Context) (
 // StddevMaxDownloadOrZero 计算字段 max_download 的样本标准差（STDDEV）。
 // 如果结果为 NULL（例如数据不足或表为空），则返回 0。
 // ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
-func (q *MonitorSystemRateStatQuery) StddevMaxDownloadOrZero(ctx context.Context) (float64, error) {
+func (q *MonitorSystemLoadQuery) StddevMaxDownloadOrZero(ctx context.Context) (float64, error) {
 	var results []struct {
 		Val sql.NullFloat64 `json:"val"`
 	}
 	err := q.Aggregate(
 		func(s *sql.Selector) string {
-			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemratestat.FieldMaxDownload))
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldMaxDownload))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumConnNumOrZero 计算字段 conn_num 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *MonitorSystemLoadQuery) SumConnNumOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldConnNum))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxConnNumOrZero 获取字段 conn_num 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *MonitorSystemLoadQuery) MaxConnNumOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldConnNum))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinConnNumOrZero 获取字段 conn_num 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *MonitorSystemLoadQuery) MinConnNumOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldConnNum))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgConnNumOrZero 计算字段 conn_num 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *MonitorSystemLoadQuery) AvgConnNumOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldConnNum))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevConnNumOrZero 计算字段 conn_num 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *MonitorSystemLoadQuery) StddevConnNumOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldConnNum))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumConnNumDailyDeltaOrZero 计算字段 conn_num_daily_delta 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *MonitorSystemLoadQuery) SumConnNumDailyDeltaOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldConnNumDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxConnNumDailyDeltaOrZero 获取字段 conn_num_daily_delta 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *MonitorSystemLoadQuery) MaxConnNumDailyDeltaOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldConnNumDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinConnNumDailyDeltaOrZero 获取字段 conn_num_daily_delta 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *MonitorSystemLoadQuery) MinConnNumDailyDeltaOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldConnNumDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgConnNumDailyDeltaOrZero 计算字段 conn_num_daily_delta 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *MonitorSystemLoadQuery) AvgConnNumDailyDeltaOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldConnNumDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevConnNumDailyDeltaOrZero 计算字段 conn_num_daily_delta 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *MonitorSystemLoadQuery) StddevConnNumDailyDeltaOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldConnNumDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumOnTerminalOrZero 计算字段 on_terminal 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *MonitorSystemLoadQuery) SumOnTerminalOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminal))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxOnTerminalOrZero 获取字段 on_terminal 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *MonitorSystemLoadQuery) MaxOnTerminalOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminal))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinOnTerminalOrZero 获取字段 on_terminal 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *MonitorSystemLoadQuery) MinOnTerminalOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminal))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgOnTerminalOrZero 计算字段 on_terminal 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *MonitorSystemLoadQuery) AvgOnTerminalOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminal))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevOnTerminalOrZero 计算字段 on_terminal 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *MonitorSystemLoadQuery) StddevOnTerminalOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminal))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// SumOnTerminalDailyDeltaOrZero 计算字段 on_terminal_daily_delta 的总和。
+// 如果结果为 NULL（例如表为空或所有值为 NULL），则返回 0 而非错误。
+// 返回值始终为非负或合法数值，便于在业务逻辑中直接使用。
+func (q *MonitorSystemLoadQuery) SumOnTerminalDailyDeltaOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(SUM(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminalDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MaxOnTerminalDailyDeltaOrZero 获取字段 on_terminal_daily_delta 的最大值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：对于全为负数的整数字段，0 可能不是实际最大值；但此行为是为了避免返回无效状态。
+// 若需区分“无数据”与“最大值为0”，应使用原生 Max 方法（需自行处理 NULL）。
+func (q *MonitorSystemLoadQuery) MaxOnTerminalDailyDeltaOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MAX(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminalDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// MinOnTerminalDailyDeltaOrZero 获取字段 on_terminal_daily_delta 的最小值。
+// 如果结果为 NULL（例如表为空），则返回 0。
+// 注意：与 Max 类似，此方法在无数据时返回 0，可能掩盖真实业务语义。
+// 适用于默认值可安全设为 0 的场景。
+func (q *MonitorSystemLoadQuery) MinOnTerminalDailyDeltaOrZero(ctx context.Context) (int64, error) {
+	var results []struct {
+		Val sql.NullInt64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(MIN(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminalDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Int64, nil
+}
+
+// AvgOnTerminalDailyDeltaOrZero 计算字段 on_terminal_daily_delta 的平均值。
+// 如果结果为 NULL（例如表为空或无有效数值），则返回 0。
+// 返回类型固定为 float64，即使字段是整数类型。
+func (q *MonitorSystemLoadQuery) AvgOnTerminalDailyDeltaOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(AVG(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminalDailyDelta))
+		},
+	).Scan(ctx, &results)
+	if err != nil {
+		return 0, err
+	}
+	if len(results) == 0 || !results[0].Val.Valid {
+		return 0, nil
+	}
+	return results[0].Val.Float64, nil
+}
+
+// StddevOnTerminalDailyDeltaOrZero 计算字段 on_terminal_daily_delta 的样本标准差（STDDEV）。
+// 如果结果为 NULL（例如数据不足或表为空），则返回 0。
+// ⚠️ 注意：STDDEV 函数在部分数据库（如 SQLite）中可能不支持，使用前请确认数据库兼容性。
+func (q *MonitorSystemLoadQuery) StddevOnTerminalDailyDeltaOrZero(ctx context.Context) (float64, error) {
+	var results []struct {
+		Val sql.NullFloat64 `json:"val"`
+	}
+	err := q.Aggregate(
+		func(s *sql.Selector) string {
+			return fmt.Sprintf("COALESCE(STDDEV(%s), 0) AS val", s.C(monitorsystemload.FieldOnTerminalDailyDelta))
 		},
 	).Scan(ctx, &results)
 	if err != nil {
@@ -9198,7 +8958,7 @@ func (q *MonitorSystemRateStatQuery) StddevMaxDownloadOrZero(ctx context.Context
 // 如果查询执行失败（如数据库连接错误），则返回 0 和原始错误。
 // 适用于希望“失败时返回 0 而非中断流程”的场景（如监控指标、非关键统计）。
 // 若需严格错误处理，请使用原生 Count 方法。
-func (q *MonitorSystemRateStatQuery) CountOrZero(ctx context.Context) (int64, error) {
+func (q *MonitorSystemLoadQuery) CountOrZero(ctx context.Context) (int64, error) {
 	count, err := q.Count(ctx)
 	if err != nil {
 		return 0, err

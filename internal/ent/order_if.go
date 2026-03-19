@@ -17,9 +17,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemconnnum"
-	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/monitorsystemratestat"
+	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
 	"ikuai/internal/ent/smartdnsdnsquery"
@@ -288,7 +286,7 @@ func (q *MonitorMetricRawQuery) OrderIfs(condition bool, o ...monitormetricraw.O
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemConnNumQuery) OrderIf(condition bool, o monitorsystemconnnum.OrderOption) *MonitorSystemConnNumQuery {
+func (q *MonitorSystemLoadQuery) OrderIf(condition bool, o monitorsystemload.OrderOption) *MonitorSystemLoadQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -298,47 +296,7 @@ func (q *MonitorSystemConnNumQuery) OrderIf(condition bool, o monitorsystemconnn
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemConnNumQuery) OrderIfs(condition bool, o ...monitorsystemconnnum.OrderOption) *MonitorSystemConnNumQuery {
-	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o...)
-	}
-	return q
-}
-
-// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemOnTerminalQuery) OrderIf(condition bool, o monitorsystemonterminal.OrderOption) *MonitorSystemOnTerminalQuery {
-	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o)
-	}
-	return q
-}
-
-// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemOnTerminalQuery) OrderIfs(condition bool, o ...monitorsystemonterminal.OrderOption) *MonitorSystemOnTerminalQuery {
-	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o...)
-	}
-	return q
-}
-
-// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemRateStatQuery) OrderIf(condition bool, o monitorsystemratestat.OrderOption) *MonitorSystemRateStatQuery {
-	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
-	if condition {
-		q.Order(o)
-	}
-	return q
-}
-
-// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
-// 如果 condition 为 true，则应用给定的 Order 列表
-func (q *MonitorSystemRateStatQuery) OrderIfs(condition bool, o ...monitorsystemratestat.OrderOption) *MonitorSystemRateStatQuery {
+func (q *MonitorSystemLoadQuery) OrderIfs(condition bool, o ...monitorsystemload.OrderOption) *MonitorSystemLoadQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)

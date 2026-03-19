@@ -19,9 +19,7 @@ import (
 	"ikuai/internal/ent/monitorifaceifacestream"
 	"ikuai/internal/ent/monitorlanip"
 	"ikuai/internal/ent/monitormetricraw"
-	"ikuai/internal/ent/monitorsystemconnnum"
-	"ikuai/internal/ent/monitorsystemonterminal"
-	"ikuai/internal/ent/monitorsystemratestat"
+	"ikuai/internal/ent/monitorsystemload"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
@@ -56,9 +54,7 @@ const (
 	TypeMonitorIfaceIfaceStream  = "MonitorIfaceIfaceStream"
 	TypeMonitorLanip             = "MonitorLanip"
 	TypeMonitorMetricRaw         = "MonitorMetricRaw"
-	TypeMonitorSystemConnNum     = "MonitorSystemConnNum"
-	TypeMonitorSystemOnTerminal  = "MonitorSystemOnTerminal"
-	TypeMonitorSystemRateStat    = "MonitorSystemRateStat"
+	TypeMonitorSystemLoad        = "MonitorSystemLoad"
 	TypeSmartDnsAccount          = "SmartDnsAccount"
 	TypeSmartDnsClientTop        = "SmartDnsClientTop"
 	TypeSmartDnsDnsQuery         = "SmartDnsDnsQuery"
@@ -87,12 +83,9 @@ type AccountMutation struct {
 	ipv6_streams                         map[uint64]struct{}
 	removedipv6_streams                  map[uint64]struct{}
 	clearedipv6_streams                  bool
-	monitor_system_conn_nums             map[uint64]struct{}
-	removedmonitor_system_conn_nums      map[uint64]struct{}
-	clearedmonitor_system_conn_nums      bool
-	monitor_system_on_terminals          map[uint64]struct{}
-	removedmonitor_system_on_terminals   map[uint64]struct{}
-	clearedmonitor_system_on_terminals   bool
+	monitor_system_loads                 map[uint64]struct{}
+	removedmonitor_system_loads          map[uint64]struct{}
+	clearedmonitor_system_loads          bool
 	monitor_app_flow_proto3_lists        map[uint64]struct{}
 	removedmonitor_app_flow_proto3_lists map[uint64]struct{}
 	clearedmonitor_app_flow_proto3_lists bool
@@ -102,9 +95,6 @@ type AccountMutation struct {
 	dns_dns_cache_totals                 map[uint64]struct{}
 	removeddns_dns_cache_totals          map[uint64]struct{}
 	cleareddns_dns_cache_totals          bool
-	monitor_system_rate_stats            map[uint64]struct{}
-	removedmonitor_system_rate_stats     map[uint64]struct{}
-	clearedmonitor_system_rate_stats     bool
 	monitor_lanips                       map[uint64]struct{}
 	removedmonitor_lanips                map[uint64]struct{}
 	clearedmonitor_lanips                bool
@@ -608,112 +598,58 @@ func (m *AccountMutation) ResetIpv6Streams() {
 	m.removedipv6_streams = nil
 }
 
-// AddMonitorSystemConnNumIDs adds the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by ids.
-func (m *AccountMutation) AddMonitorSystemConnNumIDs(ids ...uint64) {
-	if m.monitor_system_conn_nums == nil {
-		m.monitor_system_conn_nums = make(map[uint64]struct{})
+// AddMonitorSystemLoadIDs adds the "monitor_system_loads" edge to the MonitorSystemLoad entity by ids.
+func (m *AccountMutation) AddMonitorSystemLoadIDs(ids ...uint64) {
+	if m.monitor_system_loads == nil {
+		m.monitor_system_loads = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		m.monitor_system_conn_nums[ids[i]] = struct{}{}
+		m.monitor_system_loads[ids[i]] = struct{}{}
 	}
 }
 
-// ClearMonitorSystemConnNums clears the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity.
-func (m *AccountMutation) ClearMonitorSystemConnNums() {
-	m.clearedmonitor_system_conn_nums = true
+// ClearMonitorSystemLoads clears the "monitor_system_loads" edge to the MonitorSystemLoad entity.
+func (m *AccountMutation) ClearMonitorSystemLoads() {
+	m.clearedmonitor_system_loads = true
 }
 
-// MonitorSystemConnNumsCleared reports if the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity was cleared.
-func (m *AccountMutation) MonitorSystemConnNumsCleared() bool {
-	return m.clearedmonitor_system_conn_nums
+// MonitorSystemLoadsCleared reports if the "monitor_system_loads" edge to the MonitorSystemLoad entity was cleared.
+func (m *AccountMutation) MonitorSystemLoadsCleared() bool {
+	return m.clearedmonitor_system_loads
 }
 
-// RemoveMonitorSystemConnNumIDs removes the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity by IDs.
-func (m *AccountMutation) RemoveMonitorSystemConnNumIDs(ids ...uint64) {
-	if m.removedmonitor_system_conn_nums == nil {
-		m.removedmonitor_system_conn_nums = make(map[uint64]struct{})
+// RemoveMonitorSystemLoadIDs removes the "monitor_system_loads" edge to the MonitorSystemLoad entity by IDs.
+func (m *AccountMutation) RemoveMonitorSystemLoadIDs(ids ...uint64) {
+	if m.removedmonitor_system_loads == nil {
+		m.removedmonitor_system_loads = make(map[uint64]struct{})
 	}
 	for i := range ids {
-		delete(m.monitor_system_conn_nums, ids[i])
-		m.removedmonitor_system_conn_nums[ids[i]] = struct{}{}
+		delete(m.monitor_system_loads, ids[i])
+		m.removedmonitor_system_loads[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedMonitorSystemConnNums returns the removed IDs of the "monitor_system_conn_nums" edge to the MonitorSystemConnNum entity.
-func (m *AccountMutation) RemovedMonitorSystemConnNumsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_system_conn_nums {
+// RemovedMonitorSystemLoads returns the removed IDs of the "monitor_system_loads" edge to the MonitorSystemLoad entity.
+func (m *AccountMutation) RemovedMonitorSystemLoadsIDs() (ids []uint64) {
+	for id := range m.removedmonitor_system_loads {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// MonitorSystemConnNumsIDs returns the "monitor_system_conn_nums" edge IDs in the mutation.
-func (m *AccountMutation) MonitorSystemConnNumsIDs() (ids []uint64) {
-	for id := range m.monitor_system_conn_nums {
+// MonitorSystemLoadsIDs returns the "monitor_system_loads" edge IDs in the mutation.
+func (m *AccountMutation) MonitorSystemLoadsIDs() (ids []uint64) {
+	for id := range m.monitor_system_loads {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetMonitorSystemConnNums resets all changes to the "monitor_system_conn_nums" edge.
-func (m *AccountMutation) ResetMonitorSystemConnNums() {
-	m.monitor_system_conn_nums = nil
-	m.clearedmonitor_system_conn_nums = false
-	m.removedmonitor_system_conn_nums = nil
-}
-
-// AddMonitorSystemOnTerminalIDs adds the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by ids.
-func (m *AccountMutation) AddMonitorSystemOnTerminalIDs(ids ...uint64) {
-	if m.monitor_system_on_terminals == nil {
-		m.monitor_system_on_terminals = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.monitor_system_on_terminals[ids[i]] = struct{}{}
-	}
-}
-
-// ClearMonitorSystemOnTerminals clears the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity.
-func (m *AccountMutation) ClearMonitorSystemOnTerminals() {
-	m.clearedmonitor_system_on_terminals = true
-}
-
-// MonitorSystemOnTerminalsCleared reports if the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity was cleared.
-func (m *AccountMutation) MonitorSystemOnTerminalsCleared() bool {
-	return m.clearedmonitor_system_on_terminals
-}
-
-// RemoveMonitorSystemOnTerminalIDs removes the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity by IDs.
-func (m *AccountMutation) RemoveMonitorSystemOnTerminalIDs(ids ...uint64) {
-	if m.removedmonitor_system_on_terminals == nil {
-		m.removedmonitor_system_on_terminals = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.monitor_system_on_terminals, ids[i])
-		m.removedmonitor_system_on_terminals[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedMonitorSystemOnTerminals returns the removed IDs of the "monitor_system_on_terminals" edge to the MonitorSystemOnTerminal entity.
-func (m *AccountMutation) RemovedMonitorSystemOnTerminalsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_system_on_terminals {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// MonitorSystemOnTerminalsIDs returns the "monitor_system_on_terminals" edge IDs in the mutation.
-func (m *AccountMutation) MonitorSystemOnTerminalsIDs() (ids []uint64) {
-	for id := range m.monitor_system_on_terminals {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetMonitorSystemOnTerminals resets all changes to the "monitor_system_on_terminals" edge.
-func (m *AccountMutation) ResetMonitorSystemOnTerminals() {
-	m.monitor_system_on_terminals = nil
-	m.clearedmonitor_system_on_terminals = false
-	m.removedmonitor_system_on_terminals = nil
+// ResetMonitorSystemLoads resets all changes to the "monitor_system_loads" edge.
+func (m *AccountMutation) ResetMonitorSystemLoads() {
+	m.monitor_system_loads = nil
+	m.clearedmonitor_system_loads = false
+	m.removedmonitor_system_loads = nil
 }
 
 // AddMonitorAppFlowProto3ListIDs adds the "monitor_app_flow_proto3_lists" edge to the MonitorAppFlowProto3List entity by ids.
@@ -876,60 +812,6 @@ func (m *AccountMutation) ResetDNSDNSCacheTotals() {
 	m.dns_dns_cache_totals = nil
 	m.cleareddns_dns_cache_totals = false
 	m.removeddns_dns_cache_totals = nil
-}
-
-// AddMonitorSystemRateStatIDs adds the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by ids.
-func (m *AccountMutation) AddMonitorSystemRateStatIDs(ids ...uint64) {
-	if m.monitor_system_rate_stats == nil {
-		m.monitor_system_rate_stats = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		m.monitor_system_rate_stats[ids[i]] = struct{}{}
-	}
-}
-
-// ClearMonitorSystemRateStats clears the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity.
-func (m *AccountMutation) ClearMonitorSystemRateStats() {
-	m.clearedmonitor_system_rate_stats = true
-}
-
-// MonitorSystemRateStatsCleared reports if the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity was cleared.
-func (m *AccountMutation) MonitorSystemRateStatsCleared() bool {
-	return m.clearedmonitor_system_rate_stats
-}
-
-// RemoveMonitorSystemRateStatIDs removes the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity by IDs.
-func (m *AccountMutation) RemoveMonitorSystemRateStatIDs(ids ...uint64) {
-	if m.removedmonitor_system_rate_stats == nil {
-		m.removedmonitor_system_rate_stats = make(map[uint64]struct{})
-	}
-	for i := range ids {
-		delete(m.monitor_system_rate_stats, ids[i])
-		m.removedmonitor_system_rate_stats[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedMonitorSystemRateStats returns the removed IDs of the "monitor_system_rate_stats" edge to the MonitorSystemRateStat entity.
-func (m *AccountMutation) RemovedMonitorSystemRateStatsIDs() (ids []uint64) {
-	for id := range m.removedmonitor_system_rate_stats {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// MonitorSystemRateStatsIDs returns the "monitor_system_rate_stats" edge IDs in the mutation.
-func (m *AccountMutation) MonitorSystemRateStatsIDs() (ids []uint64) {
-	for id := range m.monitor_system_rate_stats {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetMonitorSystemRateStats resets all changes to the "monitor_system_rate_stats" edge.
-func (m *AccountMutation) ResetMonitorSystemRateStats() {
-	m.monitor_system_rate_stats = nil
-	m.clearedmonitor_system_rate_stats = false
-	m.removedmonitor_system_rate_stats = nil
 }
 
 // AddMonitorLanipIDs adds the "monitor_lanips" edge to the MonitorLanip entity by ids.
@@ -1213,7 +1095,7 @@ func (m *AccountMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccountMutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 8)
 	if m.homepage_wan_stats != nil {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1223,11 +1105,8 @@ func (m *AccountMutation) AddedEdges() []string {
 	if m.ipv6_streams != nil {
 		edges = append(edges, account.EdgeIpv6Streams)
 	}
-	if m.monitor_system_conn_nums != nil {
-		edges = append(edges, account.EdgeMonitorSystemConnNums)
-	}
-	if m.monitor_system_on_terminals != nil {
-		edges = append(edges, account.EdgeMonitorSystemOnTerminals)
+	if m.monitor_system_loads != nil {
+		edges = append(edges, account.EdgeMonitorSystemLoads)
 	}
 	if m.monitor_app_flow_proto3_lists != nil {
 		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
@@ -1237,9 +1116,6 @@ func (m *AccountMutation) AddedEdges() []string {
 	}
 	if m.dns_dns_cache_totals != nil {
 		edges = append(edges, account.EdgeDNSDNSCacheTotals)
-	}
-	if m.monitor_system_rate_stats != nil {
-		edges = append(edges, account.EdgeMonitorSystemRateStats)
 	}
 	if m.monitor_lanips != nil {
 		edges = append(edges, account.EdgeMonitorLanips)
@@ -1269,15 +1145,9 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorSystemConnNums:
-		ids := make([]ent.Value, 0, len(m.monitor_system_conn_nums))
-		for id := range m.monitor_system_conn_nums {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorSystemOnTerminals:
-		ids := make([]ent.Value, 0, len(m.monitor_system_on_terminals))
-		for id := range m.monitor_system_on_terminals {
+	case account.EdgeMonitorSystemLoads:
+		ids := make([]ent.Value, 0, len(m.monitor_system_loads))
+		for id := range m.monitor_system_loads {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1299,12 +1169,6 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorSystemRateStats:
-		ids := make([]ent.Value, 0, len(m.monitor_system_rate_stats))
-		for id := range m.monitor_system_rate_stats {
-			ids = append(ids, id)
-		}
-		return ids
 	case account.EdgeMonitorLanips:
 		ids := make([]ent.Value, 0, len(m.monitor_lanips))
 		for id := range m.monitor_lanips {
@@ -1317,7 +1181,7 @@ func (m *AccountMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccountMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 8)
 	if m.removedhomepage_wan_stats != nil {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1327,11 +1191,8 @@ func (m *AccountMutation) RemovedEdges() []string {
 	if m.removedipv6_streams != nil {
 		edges = append(edges, account.EdgeIpv6Streams)
 	}
-	if m.removedmonitor_system_conn_nums != nil {
-		edges = append(edges, account.EdgeMonitorSystemConnNums)
-	}
-	if m.removedmonitor_system_on_terminals != nil {
-		edges = append(edges, account.EdgeMonitorSystemOnTerminals)
+	if m.removedmonitor_system_loads != nil {
+		edges = append(edges, account.EdgeMonitorSystemLoads)
 	}
 	if m.removedmonitor_app_flow_proto3_lists != nil {
 		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
@@ -1341,9 +1202,6 @@ func (m *AccountMutation) RemovedEdges() []string {
 	}
 	if m.removeddns_dns_cache_totals != nil {
 		edges = append(edges, account.EdgeDNSDNSCacheTotals)
-	}
-	if m.removedmonitor_system_rate_stats != nil {
-		edges = append(edges, account.EdgeMonitorSystemRateStats)
 	}
 	if m.removedmonitor_lanips != nil {
 		edges = append(edges, account.EdgeMonitorLanips)
@@ -1373,15 +1231,9 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorSystemConnNums:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_system_conn_nums))
-		for id := range m.removedmonitor_system_conn_nums {
-			ids = append(ids, id)
-		}
-		return ids
-	case account.EdgeMonitorSystemOnTerminals:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_system_on_terminals))
-		for id := range m.removedmonitor_system_on_terminals {
+	case account.EdgeMonitorSystemLoads:
+		ids := make([]ent.Value, 0, len(m.removedmonitor_system_loads))
+		for id := range m.removedmonitor_system_loads {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1403,12 +1255,6 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case account.EdgeMonitorSystemRateStats:
-		ids := make([]ent.Value, 0, len(m.removedmonitor_system_rate_stats))
-		for id := range m.removedmonitor_system_rate_stats {
-			ids = append(ids, id)
-		}
-		return ids
 	case account.EdgeMonitorLanips:
 		ids := make([]ent.Value, 0, len(m.removedmonitor_lanips))
 		for id := range m.removedmonitor_lanips {
@@ -1421,7 +1267,7 @@ func (m *AccountMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccountMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 8)
 	if m.clearedhomepage_wan_stats {
 		edges = append(edges, account.EdgeHomepageWanStats)
 	}
@@ -1431,11 +1277,8 @@ func (m *AccountMutation) ClearedEdges() []string {
 	if m.clearedipv6_streams {
 		edges = append(edges, account.EdgeIpv6Streams)
 	}
-	if m.clearedmonitor_system_conn_nums {
-		edges = append(edges, account.EdgeMonitorSystemConnNums)
-	}
-	if m.clearedmonitor_system_on_terminals {
-		edges = append(edges, account.EdgeMonitorSystemOnTerminals)
+	if m.clearedmonitor_system_loads {
+		edges = append(edges, account.EdgeMonitorSystemLoads)
 	}
 	if m.clearedmonitor_app_flow_proto3_lists {
 		edges = append(edges, account.EdgeMonitorAppFlowProto3Lists)
@@ -1445,9 +1288,6 @@ func (m *AccountMutation) ClearedEdges() []string {
 	}
 	if m.cleareddns_dns_cache_totals {
 		edges = append(edges, account.EdgeDNSDNSCacheTotals)
-	}
-	if m.clearedmonitor_system_rate_stats {
-		edges = append(edges, account.EdgeMonitorSystemRateStats)
 	}
 	if m.clearedmonitor_lanips {
 		edges = append(edges, account.EdgeMonitorLanips)
@@ -1465,18 +1305,14 @@ func (m *AccountMutation) EdgeCleared(name string) bool {
 		return m.clearedmonitor_iface_iface_streams
 	case account.EdgeIpv6Streams:
 		return m.clearedipv6_streams
-	case account.EdgeMonitorSystemConnNums:
-		return m.clearedmonitor_system_conn_nums
-	case account.EdgeMonitorSystemOnTerminals:
-		return m.clearedmonitor_system_on_terminals
+	case account.EdgeMonitorSystemLoads:
+		return m.clearedmonitor_system_loads
 	case account.EdgeMonitorAppFlowProto3Lists:
 		return m.clearedmonitor_app_flow_proto3_lists
 	case account.EdgeDNSDNSCaches:
 		return m.cleareddns_dns_caches
 	case account.EdgeDNSDNSCacheTotals:
 		return m.cleareddns_dns_cache_totals
-	case account.EdgeMonitorSystemRateStats:
-		return m.clearedmonitor_system_rate_stats
 	case account.EdgeMonitorLanips:
 		return m.clearedmonitor_lanips
 	}
@@ -1504,11 +1340,8 @@ func (m *AccountMutation) ResetEdge(name string) error {
 	case account.EdgeIpv6Streams:
 		m.ResetIpv6Streams()
 		return nil
-	case account.EdgeMonitorSystemConnNums:
-		m.ResetMonitorSystemConnNums()
-		return nil
-	case account.EdgeMonitorSystemOnTerminals:
-		m.ResetMonitorSystemOnTerminals()
+	case account.EdgeMonitorSystemLoads:
+		m.ResetMonitorSystemLoads()
 		return nil
 	case account.EdgeMonitorAppFlowProto3Lists:
 		m.ResetMonitorAppFlowProto3Lists()
@@ -1518,9 +1351,6 @@ func (m *AccountMutation) ResetEdge(name string) error {
 		return nil
 	case account.EdgeDNSDNSCacheTotals:
 		m.ResetDNSDNSCacheTotals()
-		return nil
-	case account.EdgeMonitorSystemRateStats:
-		m.ResetMonitorSystemRateStats()
 		return nil
 	case account.EdgeMonitorLanips:
 		m.ResetMonitorLanips()
@@ -16652,1458 +16482,8 @@ func (m *MonitorMetricRawMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown MonitorMetricRaw edge %s", name)
 }
 
-// MonitorSystemConnNumMutation represents an operation that mutates the MonitorSystemConnNum nodes in the graph.
-type MonitorSystemConnNumMutation struct {
-	config
-	op                      Op
-	typ                     string
-	id                      *uint64
-	created_at              *time.Time
-	updated_at              *time.Time
-	date                    *time.Time
-	conn_num                *int64
-	addconn_num             *int64
-	conn_num_daily_delta    *int64
-	addconn_num_daily_delta *int64
-	clearedFields           map[string]struct{}
-	account                 *uint64
-	clearedaccount          bool
-	done                    bool
-	oldValue                func(context.Context) (*MonitorSystemConnNum, error)
-	predicates              []predicate.MonitorSystemConnNum
-}
-
-var _ ent.Mutation = (*MonitorSystemConnNumMutation)(nil)
-
-// monitorsystemconnnumOption allows management of the mutation configuration using functional options.
-type monitorsystemconnnumOption func(*MonitorSystemConnNumMutation)
-
-// newMonitorSystemConnNumMutation creates new mutation for the MonitorSystemConnNum entity.
-func newMonitorSystemConnNumMutation(c config, op Op, opts ...monitorsystemconnnumOption) *MonitorSystemConnNumMutation {
-	m := &MonitorSystemConnNumMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeMonitorSystemConnNum,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withMonitorSystemConnNumID sets the ID field of the mutation.
-func withMonitorSystemConnNumID(id uint64) monitorsystemconnnumOption {
-	return func(m *MonitorSystemConnNumMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *MonitorSystemConnNum
-		)
-		m.oldValue = func(ctx context.Context) (*MonitorSystemConnNum, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().MonitorSystemConnNum.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withMonitorSystemConnNum sets the old MonitorSystemConnNum of the mutation.
-func withMonitorSystemConnNum(node *MonitorSystemConnNum) monitorsystemconnnumOption {
-	return func(m *MonitorSystemConnNumMutation) {
-		m.oldValue = func(context.Context) (*MonitorSystemConnNum, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorSystemConnNumMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m MonitorSystemConnNumMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorSystemConnNum entities.
-func (m *MonitorSystemConnNumMutation) SetID(id uint64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *MonitorSystemConnNumMutation) ID() (id uint64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *MonitorSystemConnNumMutation) IDs(ctx context.Context) ([]uint64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uint64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorSystemConnNum.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *MonitorSystemConnNumMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorSystemConnNumMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorSystemConnNumMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorSystemConnNumMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorSystemConnNumMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorSystemConnNumMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetAccountID sets the "account_id" field.
-func (m *MonitorSystemConnNumMutation) SetAccountID(u uint64) {
-	m.account = &u
-}
-
-// AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorSystemConnNumMutation) AccountID() (r uint64, exists bool) {
-	v := m.account
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccountID returns the old "account_id" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccountID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
-	}
-	return oldValue.AccountID, nil
-}
-
-// ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorSystemConnNumMutation) ResetAccountID() {
-	m.account = nil
-}
-
-// SetDate sets the "date" field.
-func (m *MonitorSystemConnNumMutation) SetDate(t time.Time) {
-	m.date = &t
-}
-
-// Date returns the value of the "date" field in the mutation.
-func (m *MonitorSystemConnNumMutation) Date() (r time.Time, exists bool) {
-	v := m.date
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDate returns the old "date" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldDate(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDate: %w", err)
-	}
-	return oldValue.Date, nil
-}
-
-// ResetDate resets all changes to the "date" field.
-func (m *MonitorSystemConnNumMutation) ResetDate() {
-	m.date = nil
-}
-
-// SetConnNum sets the "conn_num" field.
-func (m *MonitorSystemConnNumMutation) SetConnNum(i int64) {
-	m.conn_num = &i
-	m.addconn_num = nil
-}
-
-// ConnNum returns the value of the "conn_num" field in the mutation.
-func (m *MonitorSystemConnNumMutation) ConnNum() (r int64, exists bool) {
-	v := m.conn_num
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnNum returns the old "conn_num" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldConnNum(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnNum is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnNum requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnNum: %w", err)
-	}
-	return oldValue.ConnNum, nil
-}
-
-// AddConnNum adds i to the "conn_num" field.
-func (m *MonitorSystemConnNumMutation) AddConnNum(i int64) {
-	if m.addconn_num != nil {
-		*m.addconn_num += i
-	} else {
-		m.addconn_num = &i
-	}
-}
-
-// AddedConnNum returns the value that was added to the "conn_num" field in this mutation.
-func (m *MonitorSystemConnNumMutation) AddedConnNum() (r int64, exists bool) {
-	v := m.addconn_num
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnNum resets all changes to the "conn_num" field.
-func (m *MonitorSystemConnNumMutation) ResetConnNum() {
-	m.conn_num = nil
-	m.addconn_num = nil
-}
-
-// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
-func (m *MonitorSystemConnNumMutation) SetConnNumDailyDelta(i int64) {
-	m.conn_num_daily_delta = &i
-	m.addconn_num_daily_delta = nil
-}
-
-// ConnNumDailyDelta returns the value of the "conn_num_daily_delta" field in the mutation.
-func (m *MonitorSystemConnNumMutation) ConnNumDailyDelta() (r int64, exists bool) {
-	v := m.conn_num_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldConnNumDailyDelta returns the old "conn_num_daily_delta" field's value of the MonitorSystemConnNum entity.
-// If the MonitorSystemConnNum object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemConnNumMutation) OldConnNumDailyDelta(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldConnNumDailyDelta is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldConnNumDailyDelta requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldConnNumDailyDelta: %w", err)
-	}
-	return oldValue.ConnNumDailyDelta, nil
-}
-
-// AddConnNumDailyDelta adds i to the "conn_num_daily_delta" field.
-func (m *MonitorSystemConnNumMutation) AddConnNumDailyDelta(i int64) {
-	if m.addconn_num_daily_delta != nil {
-		*m.addconn_num_daily_delta += i
-	} else {
-		m.addconn_num_daily_delta = &i
-	}
-}
-
-// AddedConnNumDailyDelta returns the value that was added to the "conn_num_daily_delta" field in this mutation.
-func (m *MonitorSystemConnNumMutation) AddedConnNumDailyDelta() (r int64, exists bool) {
-	v := m.addconn_num_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetConnNumDailyDelta resets all changes to the "conn_num_daily_delta" field.
-func (m *MonitorSystemConnNumMutation) ResetConnNumDailyDelta() {
-	m.conn_num_daily_delta = nil
-	m.addconn_num_daily_delta = nil
-}
-
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorSystemConnNumMutation) ClearAccount() {
-	m.clearedaccount = true
-	m.clearedFields[monitorsystemconnnum.FieldAccountID] = struct{}{}
-}
-
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorSystemConnNumMutation) AccountCleared() bool {
-	return m.clearedaccount
-}
-
-// AccountIDs returns the "account" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorSystemConnNumMutation) AccountIDs() (ids []uint64) {
-	if id := m.account; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAccount resets all changes to the "account" edge.
-func (m *MonitorSystemConnNumMutation) ResetAccount() {
-	m.account = nil
-	m.clearedaccount = false
-}
-
-// Where appends a list predicates to the MonitorSystemConnNumMutation builder.
-func (m *MonitorSystemConnNumMutation) Where(ps ...predicate.MonitorSystemConnNum) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the MonitorSystemConnNumMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorSystemConnNumMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorSystemConnNum, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *MonitorSystemConnNumMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *MonitorSystemConnNumMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (MonitorSystemConnNum).
-func (m *MonitorSystemConnNumMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *MonitorSystemConnNumMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.created_at != nil {
-		fields = append(fields, monitorsystemconnnum.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, monitorsystemconnnum.FieldUpdatedAt)
-	}
-	if m.account != nil {
-		fields = append(fields, monitorsystemconnnum.FieldAccountID)
-	}
-	if m.date != nil {
-		fields = append(fields, monitorsystemconnnum.FieldDate)
-	}
-	if m.conn_num != nil {
-		fields = append(fields, monitorsystemconnnum.FieldConnNum)
-	}
-	if m.conn_num_daily_delta != nil {
-		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *MonitorSystemConnNumMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case monitorsystemconnnum.FieldCreatedAt:
-		return m.CreatedAt()
-	case monitorsystemconnnum.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case monitorsystemconnnum.FieldAccountID:
-		return m.AccountID()
-	case monitorsystemconnnum.FieldDate:
-		return m.Date()
-	case monitorsystemconnnum.FieldConnNum:
-		return m.ConnNum()
-	case monitorsystemconnnum.FieldConnNumDailyDelta:
-		return m.ConnNumDailyDelta()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *MonitorSystemConnNumMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case monitorsystemconnnum.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case monitorsystemconnnum.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case monitorsystemconnnum.FieldAccountID:
-		return m.OldAccountID(ctx)
-	case monitorsystemconnnum.FieldDate:
-		return m.OldDate(ctx)
-	case monitorsystemconnnum.FieldConnNum:
-		return m.OldConnNum(ctx)
-	case monitorsystemconnnum.FieldConnNumDailyDelta:
-		return m.OldConnNumDailyDelta(ctx)
-	}
-	return nil, fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MonitorSystemConnNumMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case monitorsystemconnnum.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case monitorsystemconnnum.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case monitorsystemconnnum.FieldAccountID:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccountID(v)
-		return nil
-	case monitorsystemconnnum.FieldDate:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDate(v)
-		return nil
-	case monitorsystemconnnum.FieldConnNum:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnNum(v)
-		return nil
-	case monitorsystemconnnum.FieldConnNumDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetConnNumDailyDelta(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *MonitorSystemConnNumMutation) AddedFields() []string {
-	var fields []string
-	if m.addconn_num != nil {
-		fields = append(fields, monitorsystemconnnum.FieldConnNum)
-	}
-	if m.addconn_num_daily_delta != nil {
-		fields = append(fields, monitorsystemconnnum.FieldConnNumDailyDelta)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *MonitorSystemConnNumMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case monitorsystemconnnum.FieldConnNum:
-		return m.AddedConnNum()
-	case monitorsystemconnnum.FieldConnNumDailyDelta:
-		return m.AddedConnNumDailyDelta()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MonitorSystemConnNumMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case monitorsystemconnnum.FieldConnNum:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnNum(v)
-		return nil
-	case monitorsystemconnnum.FieldConnNumDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddConnNumDailyDelta(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemConnNum numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *MonitorSystemConnNumMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *MonitorSystemConnNumMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown MonitorSystemConnNum nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *MonitorSystemConnNumMutation) ResetField(name string) error {
-	switch name {
-	case monitorsystemconnnum.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case monitorsystemconnnum.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case monitorsystemconnnum.FieldAccountID:
-		m.ResetAccountID()
-		return nil
-	case monitorsystemconnnum.FieldDate:
-		m.ResetDate()
-		return nil
-	case monitorsystemconnnum.FieldConnNum:
-		m.ResetConnNum()
-		return nil
-	case monitorsystemconnnum.FieldConnNumDailyDelta:
-		m.ResetConnNumDailyDelta()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemConnNum field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorSystemConnNumMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.account != nil {
-		edges = append(edges, monitorsystemconnnum.EdgeAccount)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *MonitorSystemConnNumMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case monitorsystemconnnum.EdgeAccount:
-		if id := m.account; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorSystemConnNumMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *MonitorSystemConnNumMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedaccount {
-		edges = append(edges, monitorsystemconnnum.EdgeAccount)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *MonitorSystemConnNumMutation) EdgeCleared(name string) bool {
-	switch name {
-	case monitorsystemconnnum.EdgeAccount:
-		return m.clearedaccount
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *MonitorSystemConnNumMutation) ClearEdge(name string) error {
-	switch name {
-	case monitorsystemconnnum.EdgeAccount:
-		m.ClearAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemConnNum unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *MonitorSystemConnNumMutation) ResetEdge(name string) error {
-	switch name {
-	case monitorsystemconnnum.EdgeAccount:
-		m.ResetAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemConnNum edge %s", name)
-}
-
-// MonitorSystemOnTerminalMutation represents an operation that mutates the MonitorSystemOnTerminal nodes in the graph.
-type MonitorSystemOnTerminalMutation struct {
-	config
-	op                         Op
-	typ                        string
-	id                         *uint64
-	created_at                 *time.Time
-	updated_at                 *time.Time
-	date                       *time.Time
-	on_terminal                *int64
-	addon_terminal             *int64
-	on_terminal_daily_delta    *int64
-	addon_terminal_daily_delta *int64
-	clearedFields              map[string]struct{}
-	account                    *uint64
-	clearedaccount             bool
-	done                       bool
-	oldValue                   func(context.Context) (*MonitorSystemOnTerminal, error)
-	predicates                 []predicate.MonitorSystemOnTerminal
-}
-
-var _ ent.Mutation = (*MonitorSystemOnTerminalMutation)(nil)
-
-// monitorsystemonterminalOption allows management of the mutation configuration using functional options.
-type monitorsystemonterminalOption func(*MonitorSystemOnTerminalMutation)
-
-// newMonitorSystemOnTerminalMutation creates new mutation for the MonitorSystemOnTerminal entity.
-func newMonitorSystemOnTerminalMutation(c config, op Op, opts ...monitorsystemonterminalOption) *MonitorSystemOnTerminalMutation {
-	m := &MonitorSystemOnTerminalMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeMonitorSystemOnTerminal,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withMonitorSystemOnTerminalID sets the ID field of the mutation.
-func withMonitorSystemOnTerminalID(id uint64) monitorsystemonterminalOption {
-	return func(m *MonitorSystemOnTerminalMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *MonitorSystemOnTerminal
-		)
-		m.oldValue = func(ctx context.Context) (*MonitorSystemOnTerminal, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().MonitorSystemOnTerminal.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withMonitorSystemOnTerminal sets the old MonitorSystemOnTerminal of the mutation.
-func withMonitorSystemOnTerminal(node *MonitorSystemOnTerminal) monitorsystemonterminalOption {
-	return func(m *MonitorSystemOnTerminalMutation) {
-		m.oldValue = func(context.Context) (*MonitorSystemOnTerminal, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorSystemOnTerminalMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m MonitorSystemOnTerminalMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("ent: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorSystemOnTerminal entities.
-func (m *MonitorSystemOnTerminalMutation) SetID(id uint64) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *MonitorSystemOnTerminalMutation) ID() (id uint64, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *MonitorSystemOnTerminalMutation) IDs(ctx context.Context) ([]uint64, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []uint64{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorSystemOnTerminal.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *MonitorSystemOnTerminalMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorSystemOnTerminalMutation) ResetCreatedAt() {
-	m.created_at = nil
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorSystemOnTerminalMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorSystemOnTerminalMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-}
-
-// SetAccountID sets the "account_id" field.
-func (m *MonitorSystemOnTerminalMutation) SetAccountID(u uint64) {
-	m.account = &u
-}
-
-// AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) AccountID() (r uint64, exists bool) {
-	v := m.account
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccountID returns the old "account_id" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccountID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
-	}
-	return oldValue.AccountID, nil
-}
-
-// ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorSystemOnTerminalMutation) ResetAccountID() {
-	m.account = nil
-}
-
-// SetDate sets the "date" field.
-func (m *MonitorSystemOnTerminalMutation) SetDate(t time.Time) {
-	m.date = &t
-}
-
-// Date returns the value of the "date" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) Date() (r time.Time, exists bool) {
-	v := m.date
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDate returns the old "date" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldDate(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDate is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDate requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDate: %w", err)
-	}
-	return oldValue.Date, nil
-}
-
-// ResetDate resets all changes to the "date" field.
-func (m *MonitorSystemOnTerminalMutation) ResetDate() {
-	m.date = nil
-}
-
-// SetOnTerminal sets the "on_terminal" field.
-func (m *MonitorSystemOnTerminalMutation) SetOnTerminal(i int64) {
-	m.on_terminal = &i
-	m.addon_terminal = nil
-}
-
-// OnTerminal returns the value of the "on_terminal" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) OnTerminal() (r int64, exists bool) {
-	v := m.on_terminal
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnTerminal returns the old "on_terminal" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldOnTerminal(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnTerminal is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnTerminal requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnTerminal: %w", err)
-	}
-	return oldValue.OnTerminal, nil
-}
-
-// AddOnTerminal adds i to the "on_terminal" field.
-func (m *MonitorSystemOnTerminalMutation) AddOnTerminal(i int64) {
-	if m.addon_terminal != nil {
-		*m.addon_terminal += i
-	} else {
-		m.addon_terminal = &i
-	}
-}
-
-// AddedOnTerminal returns the value that was added to the "on_terminal" field in this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedOnTerminal() (r int64, exists bool) {
-	v := m.addon_terminal
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOnTerminal resets all changes to the "on_terminal" field.
-func (m *MonitorSystemOnTerminalMutation) ResetOnTerminal() {
-	m.on_terminal = nil
-	m.addon_terminal = nil
-}
-
-// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
-func (m *MonitorSystemOnTerminalMutation) SetOnTerminalDailyDelta(i int64) {
-	m.on_terminal_daily_delta = &i
-	m.addon_terminal_daily_delta = nil
-}
-
-// OnTerminalDailyDelta returns the value of the "on_terminal_daily_delta" field in the mutation.
-func (m *MonitorSystemOnTerminalMutation) OnTerminalDailyDelta() (r int64, exists bool) {
-	v := m.on_terminal_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnTerminalDailyDelta returns the old "on_terminal_daily_delta" field's value of the MonitorSystemOnTerminal entity.
-// If the MonitorSystemOnTerminal object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemOnTerminalMutation) OldOnTerminalDailyDelta(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnTerminalDailyDelta is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnTerminalDailyDelta requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnTerminalDailyDelta: %w", err)
-	}
-	return oldValue.OnTerminalDailyDelta, nil
-}
-
-// AddOnTerminalDailyDelta adds i to the "on_terminal_daily_delta" field.
-func (m *MonitorSystemOnTerminalMutation) AddOnTerminalDailyDelta(i int64) {
-	if m.addon_terminal_daily_delta != nil {
-		*m.addon_terminal_daily_delta += i
-	} else {
-		m.addon_terminal_daily_delta = &i
-	}
-}
-
-// AddedOnTerminalDailyDelta returns the value that was added to the "on_terminal_daily_delta" field in this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedOnTerminalDailyDelta() (r int64, exists bool) {
-	v := m.addon_terminal_daily_delta
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetOnTerminalDailyDelta resets all changes to the "on_terminal_daily_delta" field.
-func (m *MonitorSystemOnTerminalMutation) ResetOnTerminalDailyDelta() {
-	m.on_terminal_daily_delta = nil
-	m.addon_terminal_daily_delta = nil
-}
-
-// ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorSystemOnTerminalMutation) ClearAccount() {
-	m.clearedaccount = true
-	m.clearedFields[monitorsystemonterminal.FieldAccountID] = struct{}{}
-}
-
-// AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorSystemOnTerminalMutation) AccountCleared() bool {
-	return m.clearedaccount
-}
-
-// AccountIDs returns the "account" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorSystemOnTerminalMutation) AccountIDs() (ids []uint64) {
-	if id := m.account; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAccount resets all changes to the "account" edge.
-func (m *MonitorSystemOnTerminalMutation) ResetAccount() {
-	m.account = nil
-	m.clearedaccount = false
-}
-
-// Where appends a list predicates to the MonitorSystemOnTerminalMutation builder.
-func (m *MonitorSystemOnTerminalMutation) Where(ps ...predicate.MonitorSystemOnTerminal) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the MonitorSystemOnTerminalMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorSystemOnTerminalMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorSystemOnTerminal, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *MonitorSystemOnTerminalMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *MonitorSystemOnTerminalMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (MonitorSystemOnTerminal).
-func (m *MonitorSystemOnTerminalMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *MonitorSystemOnTerminalMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.created_at != nil {
-		fields = append(fields, monitorsystemonterminal.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, monitorsystemonterminal.FieldUpdatedAt)
-	}
-	if m.account != nil {
-		fields = append(fields, monitorsystemonterminal.FieldAccountID)
-	}
-	if m.date != nil {
-		fields = append(fields, monitorsystemonterminal.FieldDate)
-	}
-	if m.on_terminal != nil {
-		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
-	}
-	if m.on_terminal_daily_delta != nil {
-		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *MonitorSystemOnTerminalMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case monitorsystemonterminal.FieldCreatedAt:
-		return m.CreatedAt()
-	case monitorsystemonterminal.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case monitorsystemonterminal.FieldAccountID:
-		return m.AccountID()
-	case monitorsystemonterminal.FieldDate:
-		return m.Date()
-	case monitorsystemonterminal.FieldOnTerminal:
-		return m.OnTerminal()
-	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
-		return m.OnTerminalDailyDelta()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *MonitorSystemOnTerminalMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case monitorsystemonterminal.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case monitorsystemonterminal.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case monitorsystemonterminal.FieldAccountID:
-		return m.OldAccountID(ctx)
-	case monitorsystemonterminal.FieldDate:
-		return m.OldDate(ctx)
-	case monitorsystemonterminal.FieldOnTerminal:
-		return m.OldOnTerminal(ctx)
-	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
-		return m.OldOnTerminalDailyDelta(ctx)
-	}
-	return nil, fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MonitorSystemOnTerminalMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case monitorsystemonterminal.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case monitorsystemonterminal.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case monitorsystemonterminal.FieldAccountID:
-		v, ok := value.(uint64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccountID(v)
-		return nil
-	case monitorsystemonterminal.FieldDate:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDate(v)
-		return nil
-	case monitorsystemonterminal.FieldOnTerminal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnTerminal(v)
-		return nil
-	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnTerminalDailyDelta(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedFields() []string {
-	var fields []string
-	if m.addon_terminal != nil {
-		fields = append(fields, monitorsystemonterminal.FieldOnTerminal)
-	}
-	if m.addon_terminal_daily_delta != nil {
-		fields = append(fields, monitorsystemonterminal.FieldOnTerminalDailyDelta)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *MonitorSystemOnTerminalMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case monitorsystemonterminal.FieldOnTerminal:
-		return m.AddedOnTerminal()
-	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
-		return m.AddedOnTerminalDailyDelta()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *MonitorSystemOnTerminalMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case monitorsystemonterminal.FieldOnTerminal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOnTerminal(v)
-		return nil
-	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddOnTerminalDailyDelta(v)
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemOnTerminal numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *MonitorSystemOnTerminalMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *MonitorSystemOnTerminalMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown MonitorSystemOnTerminal nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *MonitorSystemOnTerminalMutation) ResetField(name string) error {
-	switch name {
-	case monitorsystemonterminal.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case monitorsystemonterminal.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case monitorsystemonterminal.FieldAccountID:
-		m.ResetAccountID()
-		return nil
-	case monitorsystemonterminal.FieldDate:
-		m.ResetDate()
-		return nil
-	case monitorsystemonterminal.FieldOnTerminal:
-		m.ResetOnTerminal()
-		return nil
-	case monitorsystemonterminal.FieldOnTerminalDailyDelta:
-		m.ResetOnTerminalDailyDelta()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemOnTerminal field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.account != nil {
-		edges = append(edges, monitorsystemonterminal.EdgeAccount)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *MonitorSystemOnTerminalMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case monitorsystemonterminal.EdgeAccount:
-		if id := m.account; id != nil {
-			return []ent.Value{*id}
-		}
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorSystemOnTerminalMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *MonitorSystemOnTerminalMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
-	if m.clearedaccount {
-		edges = append(edges, monitorsystemonterminal.EdgeAccount)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *MonitorSystemOnTerminalMutation) EdgeCleared(name string) bool {
-	switch name {
-	case monitorsystemonterminal.EdgeAccount:
-		return m.clearedaccount
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *MonitorSystemOnTerminalMutation) ClearEdge(name string) error {
-	switch name {
-	case monitorsystemonterminal.EdgeAccount:
-		m.ClearAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemOnTerminal unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *MonitorSystemOnTerminalMutation) ResetEdge(name string) error {
-	switch name {
-	case monitorsystemonterminal.EdgeAccount:
-		m.ResetAccount()
-		return nil
-	}
-	return fmt.Errorf("unknown MonitorSystemOnTerminal edge %s", name)
-}
-
-// MonitorSystemRateStatMutation represents an operation that mutates the MonitorSystemRateStat nodes in the graph.
-type MonitorSystemRateStatMutation struct {
+// MonitorSystemLoadMutation represents an operation that mutates the MonitorSystemLoad nodes in the graph.
+type MonitorSystemLoadMutation struct {
 	config
 	op                            Op
 	typ                           string
@@ -18123,25 +16503,33 @@ type MonitorSystemRateStatMutation struct {
 	addmax_upload                 *int64
 	max_download                  *int64
 	addmax_download               *int64
+	conn_num                      *int64
+	addconn_num                   *int64
+	conn_num_daily_delta          *int64
+	addconn_num_daily_delta       *int64
+	on_terminal                   *int64
+	addon_terminal                *int64
+	on_terminal_daily_delta       *int64
+	addon_terminal_daily_delta    *int64
 	clearedFields                 map[string]struct{}
 	account                       *uint64
 	clearedaccount                bool
 	done                          bool
-	oldValue                      func(context.Context) (*MonitorSystemRateStat, error)
-	predicates                    []predicate.MonitorSystemRateStat
+	oldValue                      func(context.Context) (*MonitorSystemLoad, error)
+	predicates                    []predicate.MonitorSystemLoad
 }
 
-var _ ent.Mutation = (*MonitorSystemRateStatMutation)(nil)
+var _ ent.Mutation = (*MonitorSystemLoadMutation)(nil)
 
-// monitorsystemratestatOption allows management of the mutation configuration using functional options.
-type monitorsystemratestatOption func(*MonitorSystemRateStatMutation)
+// monitorsystemloadOption allows management of the mutation configuration using functional options.
+type monitorsystemloadOption func(*MonitorSystemLoadMutation)
 
-// newMonitorSystemRateStatMutation creates new mutation for the MonitorSystemRateStat entity.
-func newMonitorSystemRateStatMutation(c config, op Op, opts ...monitorsystemratestatOption) *MonitorSystemRateStatMutation {
-	m := &MonitorSystemRateStatMutation{
+// newMonitorSystemLoadMutation creates new mutation for the MonitorSystemLoad entity.
+func newMonitorSystemLoadMutation(c config, op Op, opts ...monitorsystemloadOption) *MonitorSystemLoadMutation {
+	m := &MonitorSystemLoadMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeMonitorSystemRateStat,
+		typ:           TypeMonitorSystemLoad,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -18150,20 +16538,20 @@ func newMonitorSystemRateStatMutation(c config, op Op, opts ...monitorsystemrate
 	return m
 }
 
-// withMonitorSystemRateStatID sets the ID field of the mutation.
-func withMonitorSystemRateStatID(id uint64) monitorsystemratestatOption {
-	return func(m *MonitorSystemRateStatMutation) {
+// withMonitorSystemLoadID sets the ID field of the mutation.
+func withMonitorSystemLoadID(id uint64) monitorsystemloadOption {
+	return func(m *MonitorSystemLoadMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *MonitorSystemRateStat
+			value *MonitorSystemLoad
 		)
-		m.oldValue = func(ctx context.Context) (*MonitorSystemRateStat, error) {
+		m.oldValue = func(ctx context.Context) (*MonitorSystemLoad, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().MonitorSystemRateStat.Get(ctx, id)
+					value, err = m.Client().MonitorSystemLoad.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -18172,10 +16560,10 @@ func withMonitorSystemRateStatID(id uint64) monitorsystemratestatOption {
 	}
 }
 
-// withMonitorSystemRateStat sets the old MonitorSystemRateStat of the mutation.
-func withMonitorSystemRateStat(node *MonitorSystemRateStat) monitorsystemratestatOption {
-	return func(m *MonitorSystemRateStatMutation) {
-		m.oldValue = func(context.Context) (*MonitorSystemRateStat, error) {
+// withMonitorSystemLoad sets the old MonitorSystemLoad of the mutation.
+func withMonitorSystemLoad(node *MonitorSystemLoad) monitorsystemloadOption {
+	return func(m *MonitorSystemLoadMutation) {
+		m.oldValue = func(context.Context) (*MonitorSystemLoad, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -18184,7 +16572,7 @@ func withMonitorSystemRateStat(node *MonitorSystemRateStat) monitorsystemratesta
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m MonitorSystemRateStatMutation) Client() *Client {
+func (m MonitorSystemLoadMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -18192,7 +16580,7 @@ func (m MonitorSystemRateStatMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m MonitorSystemRateStatMutation) Tx() (*Tx, error) {
+func (m MonitorSystemLoadMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -18202,14 +16590,14 @@ func (m MonitorSystemRateStatMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of MonitorSystemRateStat entities.
-func (m *MonitorSystemRateStatMutation) SetID(id uint64) {
+// operation is only accepted on creation of MonitorSystemLoad entities.
+func (m *MonitorSystemLoadMutation) SetID(id uint64) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *MonitorSystemRateStatMutation) ID() (id uint64, exists bool) {
+func (m *MonitorSystemLoadMutation) ID() (id uint64, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -18220,7 +16608,7 @@ func (m *MonitorSystemRateStatMutation) ID() (id uint64, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *MonitorSystemRateStatMutation) IDs(ctx context.Context) ([]uint64, error) {
+func (m *MonitorSystemLoadMutation) IDs(ctx context.Context) ([]uint64, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -18229,19 +16617,19 @@ func (m *MonitorSystemRateStatMutation) IDs(ctx context.Context) ([]uint64, erro
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().MonitorSystemRateStat.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().MonitorSystemLoad.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreatedAt sets the "created_at" field.
-func (m *MonitorSystemRateStatMutation) SetCreatedAt(t time.Time) {
+func (m *MonitorSystemLoadMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
 }
 
 // CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *MonitorSystemRateStatMutation) CreatedAt() (r time.Time, exists bool) {
+func (m *MonitorSystemLoadMutation) CreatedAt() (r time.Time, exists bool) {
 	v := m.created_at
 	if v == nil {
 		return
@@ -18249,10 +16637,10 @@ func (m *MonitorSystemRateStatMutation) CreatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldCreatedAt returns the old "created_at" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *MonitorSystemLoadMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
 	}
@@ -18267,17 +16655,17 @@ func (m *MonitorSystemRateStatMutation) OldCreatedAt(ctx context.Context) (v tim
 }
 
 // ResetCreatedAt resets all changes to the "created_at" field.
-func (m *MonitorSystemRateStatMutation) ResetCreatedAt() {
+func (m *MonitorSystemLoadMutation) ResetCreatedAt() {
 	m.created_at = nil
 }
 
 // SetUpdatedAt sets the "updated_at" field.
-func (m *MonitorSystemRateStatMutation) SetUpdatedAt(t time.Time) {
+func (m *MonitorSystemLoadMutation) SetUpdatedAt(t time.Time) {
 	m.updated_at = &t
 }
 
 // UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *MonitorSystemRateStatMutation) UpdatedAt() (r time.Time, exists bool) {
+func (m *MonitorSystemLoadMutation) UpdatedAt() (r time.Time, exists bool) {
 	v := m.updated_at
 	if v == nil {
 		return
@@ -18285,10 +16673,10 @@ func (m *MonitorSystemRateStatMutation) UpdatedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdatedAt returns the old "updated_at" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+func (m *MonitorSystemLoadMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
 	}
@@ -18303,17 +16691,17 @@ func (m *MonitorSystemRateStatMutation) OldUpdatedAt(ctx context.Context) (v tim
 }
 
 // ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *MonitorSystemRateStatMutation) ResetUpdatedAt() {
+func (m *MonitorSystemLoadMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
 // SetAccountID sets the "account_id" field.
-func (m *MonitorSystemRateStatMutation) SetAccountID(u uint64) {
+func (m *MonitorSystemLoadMutation) SetAccountID(u uint64) {
 	m.account = &u
 }
 
 // AccountID returns the value of the "account_id" field in the mutation.
-func (m *MonitorSystemRateStatMutation) AccountID() (r uint64, exists bool) {
+func (m *MonitorSystemLoadMutation) AccountID() (r uint64, exists bool) {
 	v := m.account
 	if v == nil {
 		return
@@ -18321,10 +16709,10 @@ func (m *MonitorSystemRateStatMutation) AccountID() (r uint64, exists bool) {
 	return *v, true
 }
 
-// OldAccountID returns the old "account_id" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldAccountID returns the old "account_id" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
+func (m *MonitorSystemLoadMutation) OldAccountID(ctx context.Context) (v uint64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
 	}
@@ -18339,17 +16727,17 @@ func (m *MonitorSystemRateStatMutation) OldAccountID(ctx context.Context) (v uin
 }
 
 // ResetAccountID resets all changes to the "account_id" field.
-func (m *MonitorSystemRateStatMutation) ResetAccountID() {
+func (m *MonitorSystemLoadMutation) ResetAccountID() {
 	m.account = nil
 }
 
 // SetDate sets the "date" field.
-func (m *MonitorSystemRateStatMutation) SetDate(t time.Time) {
+func (m *MonitorSystemLoadMutation) SetDate(t time.Time) {
 	m.date = &t
 }
 
 // Date returns the value of the "date" field in the mutation.
-func (m *MonitorSystemRateStatMutation) Date() (r time.Time, exists bool) {
+func (m *MonitorSystemLoadMutation) Date() (r time.Time, exists bool) {
 	v := m.date
 	if v == nil {
 		return
@@ -18357,10 +16745,10 @@ func (m *MonitorSystemRateStatMutation) Date() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldDate returns the old "date" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldDate returns the old "date" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldDate(ctx context.Context) (v time.Time, err error) {
+func (m *MonitorSystemLoadMutation) OldDate(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldDate is only allowed on UpdateOne operations")
 	}
@@ -18375,18 +16763,18 @@ func (m *MonitorSystemRateStatMutation) OldDate(ctx context.Context) (v time.Tim
 }
 
 // ResetDate resets all changes to the "date" field.
-func (m *MonitorSystemRateStatMutation) ResetDate() {
+func (m *MonitorSystemLoadMutation) ResetDate() {
 	m.date = nil
 }
 
 // SetRxPackages sets the "rx_packages" field.
-func (m *MonitorSystemRateStatMutation) SetRxPackages(i int64) {
+func (m *MonitorSystemLoadMutation) SetRxPackages(i int64) {
 	m.rx_packages = &i
 	m.addrx_packages = nil
 }
 
 // RxPackages returns the value of the "rx_packages" field in the mutation.
-func (m *MonitorSystemRateStatMutation) RxPackages() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) RxPackages() (r int64, exists bool) {
 	v := m.rx_packages
 	if v == nil {
 		return
@@ -18394,10 +16782,10 @@ func (m *MonitorSystemRateStatMutation) RxPackages() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldRxPackages returns the old "rx_packages" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldRxPackages returns the old "rx_packages" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldRxPackages(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemLoadMutation) OldRxPackages(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRxPackages is only allowed on UpdateOne operations")
 	}
@@ -18412,7 +16800,7 @@ func (m *MonitorSystemRateStatMutation) OldRxPackages(ctx context.Context) (v in
 }
 
 // AddRxPackages adds i to the "rx_packages" field.
-func (m *MonitorSystemRateStatMutation) AddRxPackages(i int64) {
+func (m *MonitorSystemLoadMutation) AddRxPackages(i int64) {
 	if m.addrx_packages != nil {
 		*m.addrx_packages += i
 	} else {
@@ -18421,7 +16809,7 @@ func (m *MonitorSystemRateStatMutation) AddRxPackages(i int64) {
 }
 
 // AddedRxPackages returns the value that was added to the "rx_packages" field in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedRxPackages() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) AddedRxPackages() (r int64, exists bool) {
 	v := m.addrx_packages
 	if v == nil {
 		return
@@ -18430,19 +16818,19 @@ func (m *MonitorSystemRateStatMutation) AddedRxPackages() (r int64, exists bool)
 }
 
 // ResetRxPackages resets all changes to the "rx_packages" field.
-func (m *MonitorSystemRateStatMutation) ResetRxPackages() {
+func (m *MonitorSystemLoadMutation) ResetRxPackages() {
 	m.rx_packages = nil
 	m.addrx_packages = nil
 }
 
 // SetTxPackages sets the "tx_packages" field.
-func (m *MonitorSystemRateStatMutation) SetTxPackages(i int64) {
+func (m *MonitorSystemLoadMutation) SetTxPackages(i int64) {
 	m.tx_packages = &i
 	m.addtx_packages = nil
 }
 
 // TxPackages returns the value of the "tx_packages" field in the mutation.
-func (m *MonitorSystemRateStatMutation) TxPackages() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) TxPackages() (r int64, exists bool) {
 	v := m.tx_packages
 	if v == nil {
 		return
@@ -18450,10 +16838,10 @@ func (m *MonitorSystemRateStatMutation) TxPackages() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTxPackages returns the old "tx_packages" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTxPackages returns the old "tx_packages" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldTxPackages(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemLoadMutation) OldTxPackages(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTxPackages is only allowed on UpdateOne operations")
 	}
@@ -18468,7 +16856,7 @@ func (m *MonitorSystemRateStatMutation) OldTxPackages(ctx context.Context) (v in
 }
 
 // AddTxPackages adds i to the "tx_packages" field.
-func (m *MonitorSystemRateStatMutation) AddTxPackages(i int64) {
+func (m *MonitorSystemLoadMutation) AddTxPackages(i int64) {
 	if m.addtx_packages != nil {
 		*m.addtx_packages += i
 	} else {
@@ -18477,7 +16865,7 @@ func (m *MonitorSystemRateStatMutation) AddTxPackages(i int64) {
 }
 
 // AddedTxPackages returns the value that was added to the "tx_packages" field in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedTxPackages() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) AddedTxPackages() (r int64, exists bool) {
 	v := m.addtx_packages
 	if v == nil {
 		return
@@ -18486,19 +16874,19 @@ func (m *MonitorSystemRateStatMutation) AddedTxPackages() (r int64, exists bool)
 }
 
 // ResetTxPackages resets all changes to the "tx_packages" field.
-func (m *MonitorSystemRateStatMutation) ResetTxPackages() {
+func (m *MonitorSystemLoadMutation) ResetTxPackages() {
 	m.tx_packages = nil
 	m.addtx_packages = nil
 }
 
 // SetTotalPackages sets the "total_packages" field.
-func (m *MonitorSystemRateStatMutation) SetTotalPackages(i int64) {
+func (m *MonitorSystemLoadMutation) SetTotalPackages(i int64) {
 	m.total_packages = &i
 	m.addtotal_packages = nil
 }
 
 // TotalPackages returns the value of the "total_packages" field in the mutation.
-func (m *MonitorSystemRateStatMutation) TotalPackages() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) TotalPackages() (r int64, exists bool) {
 	v := m.total_packages
 	if v == nil {
 		return
@@ -18506,10 +16894,10 @@ func (m *MonitorSystemRateStatMutation) TotalPackages() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldTotalPackages returns the old "total_packages" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalPackages returns the old "total_packages" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldTotalPackages(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemLoadMutation) OldTotalPackages(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalPackages is only allowed on UpdateOne operations")
 	}
@@ -18524,7 +16912,7 @@ func (m *MonitorSystemRateStatMutation) OldTotalPackages(ctx context.Context) (v
 }
 
 // AddTotalPackages adds i to the "total_packages" field.
-func (m *MonitorSystemRateStatMutation) AddTotalPackages(i int64) {
+func (m *MonitorSystemLoadMutation) AddTotalPackages(i int64) {
 	if m.addtotal_packages != nil {
 		*m.addtotal_packages += i
 	} else {
@@ -18533,7 +16921,7 @@ func (m *MonitorSystemRateStatMutation) AddTotalPackages(i int64) {
 }
 
 // AddedTotalPackages returns the value that was added to the "total_packages" field in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedTotalPackages() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) AddedTotalPackages() (r int64, exists bool) {
 	v := m.addtotal_packages
 	if v == nil {
 		return
@@ -18542,19 +16930,19 @@ func (m *MonitorSystemRateStatMutation) AddedTotalPackages() (r int64, exists bo
 }
 
 // ResetTotalPackages resets all changes to the "total_packages" field.
-func (m *MonitorSystemRateStatMutation) ResetTotalPackages() {
+func (m *MonitorSystemLoadMutation) ResetTotalPackages() {
 	m.total_packages = nil
 	m.addtotal_packages = nil
 }
 
 // SetTotalPackagesDailyDelta sets the "total_packages_daily_delta" field.
-func (m *MonitorSystemRateStatMutation) SetTotalPackagesDailyDelta(i int64) {
+func (m *MonitorSystemLoadMutation) SetTotalPackagesDailyDelta(i int64) {
 	m.total_packages_daily_delta = &i
 	m.addtotal_packages_daily_delta = nil
 }
 
 // TotalPackagesDailyDelta returns the value of the "total_packages_daily_delta" field in the mutation.
-func (m *MonitorSystemRateStatMutation) TotalPackagesDailyDelta() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) TotalPackagesDailyDelta() (r int64, exists bool) {
 	v := m.total_packages_daily_delta
 	if v == nil {
 		return
@@ -18562,10 +16950,10 @@ func (m *MonitorSystemRateStatMutation) TotalPackagesDailyDelta() (r int64, exis
 	return *v, true
 }
 
-// OldTotalPackagesDailyDelta returns the old "total_packages_daily_delta" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldTotalPackagesDailyDelta returns the old "total_packages_daily_delta" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldTotalPackagesDailyDelta(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemLoadMutation) OldTotalPackagesDailyDelta(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTotalPackagesDailyDelta is only allowed on UpdateOne operations")
 	}
@@ -18580,7 +16968,7 @@ func (m *MonitorSystemRateStatMutation) OldTotalPackagesDailyDelta(ctx context.C
 }
 
 // AddTotalPackagesDailyDelta adds i to the "total_packages_daily_delta" field.
-func (m *MonitorSystemRateStatMutation) AddTotalPackagesDailyDelta(i int64) {
+func (m *MonitorSystemLoadMutation) AddTotalPackagesDailyDelta(i int64) {
 	if m.addtotal_packages_daily_delta != nil {
 		*m.addtotal_packages_daily_delta += i
 	} else {
@@ -18589,7 +16977,7 @@ func (m *MonitorSystemRateStatMutation) AddTotalPackagesDailyDelta(i int64) {
 }
 
 // AddedTotalPackagesDailyDelta returns the value that was added to the "total_packages_daily_delta" field in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedTotalPackagesDailyDelta() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) AddedTotalPackagesDailyDelta() (r int64, exists bool) {
 	v := m.addtotal_packages_daily_delta
 	if v == nil {
 		return
@@ -18598,19 +16986,19 @@ func (m *MonitorSystemRateStatMutation) AddedTotalPackagesDailyDelta() (r int64,
 }
 
 // ResetTotalPackagesDailyDelta resets all changes to the "total_packages_daily_delta" field.
-func (m *MonitorSystemRateStatMutation) ResetTotalPackagesDailyDelta() {
+func (m *MonitorSystemLoadMutation) ResetTotalPackagesDailyDelta() {
 	m.total_packages_daily_delta = nil
 	m.addtotal_packages_daily_delta = nil
 }
 
 // SetMaxUpload sets the "max_upload" field.
-func (m *MonitorSystemRateStatMutation) SetMaxUpload(i int64) {
+func (m *MonitorSystemLoadMutation) SetMaxUpload(i int64) {
 	m.max_upload = &i
 	m.addmax_upload = nil
 }
 
 // MaxUpload returns the value of the "max_upload" field in the mutation.
-func (m *MonitorSystemRateStatMutation) MaxUpload() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) MaxUpload() (r int64, exists bool) {
 	v := m.max_upload
 	if v == nil {
 		return
@@ -18618,10 +17006,10 @@ func (m *MonitorSystemRateStatMutation) MaxUpload() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMaxUpload returns the old "max_upload" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldMaxUpload returns the old "max_upload" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldMaxUpload(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemLoadMutation) OldMaxUpload(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMaxUpload is only allowed on UpdateOne operations")
 	}
@@ -18636,7 +17024,7 @@ func (m *MonitorSystemRateStatMutation) OldMaxUpload(ctx context.Context) (v int
 }
 
 // AddMaxUpload adds i to the "max_upload" field.
-func (m *MonitorSystemRateStatMutation) AddMaxUpload(i int64) {
+func (m *MonitorSystemLoadMutation) AddMaxUpload(i int64) {
 	if m.addmax_upload != nil {
 		*m.addmax_upload += i
 	} else {
@@ -18645,7 +17033,7 @@ func (m *MonitorSystemRateStatMutation) AddMaxUpload(i int64) {
 }
 
 // AddedMaxUpload returns the value that was added to the "max_upload" field in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedMaxUpload() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) AddedMaxUpload() (r int64, exists bool) {
 	v := m.addmax_upload
 	if v == nil {
 		return
@@ -18654,19 +17042,19 @@ func (m *MonitorSystemRateStatMutation) AddedMaxUpload() (r int64, exists bool) 
 }
 
 // ResetMaxUpload resets all changes to the "max_upload" field.
-func (m *MonitorSystemRateStatMutation) ResetMaxUpload() {
+func (m *MonitorSystemLoadMutation) ResetMaxUpload() {
 	m.max_upload = nil
 	m.addmax_upload = nil
 }
 
 // SetMaxDownload sets the "max_download" field.
-func (m *MonitorSystemRateStatMutation) SetMaxDownload(i int64) {
+func (m *MonitorSystemLoadMutation) SetMaxDownload(i int64) {
 	m.max_download = &i
 	m.addmax_download = nil
 }
 
 // MaxDownload returns the value of the "max_download" field in the mutation.
-func (m *MonitorSystemRateStatMutation) MaxDownload() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) MaxDownload() (r int64, exists bool) {
 	v := m.max_download
 	if v == nil {
 		return
@@ -18674,10 +17062,10 @@ func (m *MonitorSystemRateStatMutation) MaxDownload() (r int64, exists bool) {
 	return *v, true
 }
 
-// OldMaxDownload returns the old "max_download" field's value of the MonitorSystemRateStat entity.
-// If the MonitorSystemRateStat object wasn't provided to the builder, the object is fetched from the database.
+// OldMaxDownload returns the old "max_download" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *MonitorSystemRateStatMutation) OldMaxDownload(ctx context.Context) (v int64, err error) {
+func (m *MonitorSystemLoadMutation) OldMaxDownload(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldMaxDownload is only allowed on UpdateOne operations")
 	}
@@ -18692,7 +17080,7 @@ func (m *MonitorSystemRateStatMutation) OldMaxDownload(ctx context.Context) (v i
 }
 
 // AddMaxDownload adds i to the "max_download" field.
-func (m *MonitorSystemRateStatMutation) AddMaxDownload(i int64) {
+func (m *MonitorSystemLoadMutation) AddMaxDownload(i int64) {
 	if m.addmax_download != nil {
 		*m.addmax_download += i
 	} else {
@@ -18701,7 +17089,7 @@ func (m *MonitorSystemRateStatMutation) AddMaxDownload(i int64) {
 }
 
 // AddedMaxDownload returns the value that was added to the "max_download" field in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedMaxDownload() (r int64, exists bool) {
+func (m *MonitorSystemLoadMutation) AddedMaxDownload() (r int64, exists bool) {
 	v := m.addmax_download
 	if v == nil {
 		return
@@ -18710,26 +17098,250 @@ func (m *MonitorSystemRateStatMutation) AddedMaxDownload() (r int64, exists bool
 }
 
 // ResetMaxDownload resets all changes to the "max_download" field.
-func (m *MonitorSystemRateStatMutation) ResetMaxDownload() {
+func (m *MonitorSystemLoadMutation) ResetMaxDownload() {
 	m.max_download = nil
 	m.addmax_download = nil
 }
 
+// SetConnNum sets the "conn_num" field.
+func (m *MonitorSystemLoadMutation) SetConnNum(i int64) {
+	m.conn_num = &i
+	m.addconn_num = nil
+}
+
+// ConnNum returns the value of the "conn_num" field in the mutation.
+func (m *MonitorSystemLoadMutation) ConnNum() (r int64, exists bool) {
+	v := m.conn_num
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnNum returns the old "conn_num" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemLoadMutation) OldConnNum(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnNum is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnNum requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnNum: %w", err)
+	}
+	return oldValue.ConnNum, nil
+}
+
+// AddConnNum adds i to the "conn_num" field.
+func (m *MonitorSystemLoadMutation) AddConnNum(i int64) {
+	if m.addconn_num != nil {
+		*m.addconn_num += i
+	} else {
+		m.addconn_num = &i
+	}
+}
+
+// AddedConnNum returns the value that was added to the "conn_num" field in this mutation.
+func (m *MonitorSystemLoadMutation) AddedConnNum() (r int64, exists bool) {
+	v := m.addconn_num
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnNum resets all changes to the "conn_num" field.
+func (m *MonitorSystemLoadMutation) ResetConnNum() {
+	m.conn_num = nil
+	m.addconn_num = nil
+}
+
+// SetConnNumDailyDelta sets the "conn_num_daily_delta" field.
+func (m *MonitorSystemLoadMutation) SetConnNumDailyDelta(i int64) {
+	m.conn_num_daily_delta = &i
+	m.addconn_num_daily_delta = nil
+}
+
+// ConnNumDailyDelta returns the value of the "conn_num_daily_delta" field in the mutation.
+func (m *MonitorSystemLoadMutation) ConnNumDailyDelta() (r int64, exists bool) {
+	v := m.conn_num_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldConnNumDailyDelta returns the old "conn_num_daily_delta" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemLoadMutation) OldConnNumDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldConnNumDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldConnNumDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnNumDailyDelta: %w", err)
+	}
+	return oldValue.ConnNumDailyDelta, nil
+}
+
+// AddConnNumDailyDelta adds i to the "conn_num_daily_delta" field.
+func (m *MonitorSystemLoadMutation) AddConnNumDailyDelta(i int64) {
+	if m.addconn_num_daily_delta != nil {
+		*m.addconn_num_daily_delta += i
+	} else {
+		m.addconn_num_daily_delta = &i
+	}
+}
+
+// AddedConnNumDailyDelta returns the value that was added to the "conn_num_daily_delta" field in this mutation.
+func (m *MonitorSystemLoadMutation) AddedConnNumDailyDelta() (r int64, exists bool) {
+	v := m.addconn_num_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetConnNumDailyDelta resets all changes to the "conn_num_daily_delta" field.
+func (m *MonitorSystemLoadMutation) ResetConnNumDailyDelta() {
+	m.conn_num_daily_delta = nil
+	m.addconn_num_daily_delta = nil
+}
+
+// SetOnTerminal sets the "on_terminal" field.
+func (m *MonitorSystemLoadMutation) SetOnTerminal(i int64) {
+	m.on_terminal = &i
+	m.addon_terminal = nil
+}
+
+// OnTerminal returns the value of the "on_terminal" field in the mutation.
+func (m *MonitorSystemLoadMutation) OnTerminal() (r int64, exists bool) {
+	v := m.on_terminal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOnTerminal returns the old "on_terminal" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemLoadMutation) OldOnTerminal(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOnTerminal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOnTerminal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnTerminal: %w", err)
+	}
+	return oldValue.OnTerminal, nil
+}
+
+// AddOnTerminal adds i to the "on_terminal" field.
+func (m *MonitorSystemLoadMutation) AddOnTerminal(i int64) {
+	if m.addon_terminal != nil {
+		*m.addon_terminal += i
+	} else {
+		m.addon_terminal = &i
+	}
+}
+
+// AddedOnTerminal returns the value that was added to the "on_terminal" field in this mutation.
+func (m *MonitorSystemLoadMutation) AddedOnTerminal() (r int64, exists bool) {
+	v := m.addon_terminal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOnTerminal resets all changes to the "on_terminal" field.
+func (m *MonitorSystemLoadMutation) ResetOnTerminal() {
+	m.on_terminal = nil
+	m.addon_terminal = nil
+}
+
+// SetOnTerminalDailyDelta sets the "on_terminal_daily_delta" field.
+func (m *MonitorSystemLoadMutation) SetOnTerminalDailyDelta(i int64) {
+	m.on_terminal_daily_delta = &i
+	m.addon_terminal_daily_delta = nil
+}
+
+// OnTerminalDailyDelta returns the value of the "on_terminal_daily_delta" field in the mutation.
+func (m *MonitorSystemLoadMutation) OnTerminalDailyDelta() (r int64, exists bool) {
+	v := m.on_terminal_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOnTerminalDailyDelta returns the old "on_terminal_daily_delta" field's value of the MonitorSystemLoad entity.
+// If the MonitorSystemLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MonitorSystemLoadMutation) OldOnTerminalDailyDelta(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOnTerminalDailyDelta is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOnTerminalDailyDelta requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOnTerminalDailyDelta: %w", err)
+	}
+	return oldValue.OnTerminalDailyDelta, nil
+}
+
+// AddOnTerminalDailyDelta adds i to the "on_terminal_daily_delta" field.
+func (m *MonitorSystemLoadMutation) AddOnTerminalDailyDelta(i int64) {
+	if m.addon_terminal_daily_delta != nil {
+		*m.addon_terminal_daily_delta += i
+	} else {
+		m.addon_terminal_daily_delta = &i
+	}
+}
+
+// AddedOnTerminalDailyDelta returns the value that was added to the "on_terminal_daily_delta" field in this mutation.
+func (m *MonitorSystemLoadMutation) AddedOnTerminalDailyDelta() (r int64, exists bool) {
+	v := m.addon_terminal_daily_delta
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetOnTerminalDailyDelta resets all changes to the "on_terminal_daily_delta" field.
+func (m *MonitorSystemLoadMutation) ResetOnTerminalDailyDelta() {
+	m.on_terminal_daily_delta = nil
+	m.addon_terminal_daily_delta = nil
+}
+
 // ClearAccount clears the "account" edge to the Account entity.
-func (m *MonitorSystemRateStatMutation) ClearAccount() {
+func (m *MonitorSystemLoadMutation) ClearAccount() {
 	m.clearedaccount = true
-	m.clearedFields[monitorsystemratestat.FieldAccountID] = struct{}{}
+	m.clearedFields[monitorsystemload.FieldAccountID] = struct{}{}
 }
 
 // AccountCleared reports if the "account" edge to the Account entity was cleared.
-func (m *MonitorSystemRateStatMutation) AccountCleared() bool {
+func (m *MonitorSystemLoadMutation) AccountCleared() bool {
 	return m.clearedaccount
 }
 
 // AccountIDs returns the "account" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // AccountID instead. It exists only for internal usage by the builders.
-func (m *MonitorSystemRateStatMutation) AccountIDs() (ids []uint64) {
+func (m *MonitorSystemLoadMutation) AccountIDs() (ids []uint64) {
 	if id := m.account; id != nil {
 		ids = append(ids, *id)
 	}
@@ -18737,20 +17349,20 @@ func (m *MonitorSystemRateStatMutation) AccountIDs() (ids []uint64) {
 }
 
 // ResetAccount resets all changes to the "account" edge.
-func (m *MonitorSystemRateStatMutation) ResetAccount() {
+func (m *MonitorSystemLoadMutation) ResetAccount() {
 	m.account = nil
 	m.clearedaccount = false
 }
 
-// Where appends a list predicates to the MonitorSystemRateStatMutation builder.
-func (m *MonitorSystemRateStatMutation) Where(ps ...predicate.MonitorSystemRateStat) {
+// Where appends a list predicates to the MonitorSystemLoadMutation builder.
+func (m *MonitorSystemLoadMutation) Where(ps ...predicate.MonitorSystemLoad) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the MonitorSystemRateStatMutation builder. Using this method,
+// WhereP appends storage-level predicates to the MonitorSystemLoadMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *MonitorSystemRateStatMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.MonitorSystemRateStat, len(ps))
+func (m *MonitorSystemLoadMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MonitorSystemLoad, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -18758,54 +17370,66 @@ func (m *MonitorSystemRateStatMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *MonitorSystemRateStatMutation) Op() Op {
+func (m *MonitorSystemLoadMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *MonitorSystemRateStatMutation) SetOp(op Op) {
+func (m *MonitorSystemLoadMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (MonitorSystemRateStat).
-func (m *MonitorSystemRateStatMutation) Type() string {
+// Type returns the node type of this mutation (MonitorSystemLoad).
+func (m *MonitorSystemLoadMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *MonitorSystemRateStatMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+func (m *MonitorSystemLoadMutation) Fields() []string {
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
-		fields = append(fields, monitorsystemratestat.FieldCreatedAt)
+		fields = append(fields, monitorsystemload.FieldCreatedAt)
 	}
 	if m.updated_at != nil {
-		fields = append(fields, monitorsystemratestat.FieldUpdatedAt)
+		fields = append(fields, monitorsystemload.FieldUpdatedAt)
 	}
 	if m.account != nil {
-		fields = append(fields, monitorsystemratestat.FieldAccountID)
+		fields = append(fields, monitorsystemload.FieldAccountID)
 	}
 	if m.date != nil {
-		fields = append(fields, monitorsystemratestat.FieldDate)
+		fields = append(fields, monitorsystemload.FieldDate)
 	}
 	if m.rx_packages != nil {
-		fields = append(fields, monitorsystemratestat.FieldRxPackages)
+		fields = append(fields, monitorsystemload.FieldRxPackages)
 	}
 	if m.tx_packages != nil {
-		fields = append(fields, monitorsystemratestat.FieldTxPackages)
+		fields = append(fields, monitorsystemload.FieldTxPackages)
 	}
 	if m.total_packages != nil {
-		fields = append(fields, monitorsystemratestat.FieldTotalPackages)
+		fields = append(fields, monitorsystemload.FieldTotalPackages)
 	}
 	if m.total_packages_daily_delta != nil {
-		fields = append(fields, monitorsystemratestat.FieldTotalPackagesDailyDelta)
+		fields = append(fields, monitorsystemload.FieldTotalPackagesDailyDelta)
 	}
 	if m.max_upload != nil {
-		fields = append(fields, monitorsystemratestat.FieldMaxUpload)
+		fields = append(fields, monitorsystemload.FieldMaxUpload)
 	}
 	if m.max_download != nil {
-		fields = append(fields, monitorsystemratestat.FieldMaxDownload)
+		fields = append(fields, monitorsystemload.FieldMaxDownload)
+	}
+	if m.conn_num != nil {
+		fields = append(fields, monitorsystemload.FieldConnNum)
+	}
+	if m.conn_num_daily_delta != nil {
+		fields = append(fields, monitorsystemload.FieldConnNumDailyDelta)
+	}
+	if m.on_terminal != nil {
+		fields = append(fields, monitorsystemload.FieldOnTerminal)
+	}
+	if m.on_terminal_daily_delta != nil {
+		fields = append(fields, monitorsystemload.FieldOnTerminalDailyDelta)
 	}
 	return fields
 }
@@ -18813,28 +17437,36 @@ func (m *MonitorSystemRateStatMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *MonitorSystemRateStatMutation) Field(name string) (ent.Value, bool) {
+func (m *MonitorSystemLoadMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case monitorsystemratestat.FieldCreatedAt:
+	case monitorsystemload.FieldCreatedAt:
 		return m.CreatedAt()
-	case monitorsystemratestat.FieldUpdatedAt:
+	case monitorsystemload.FieldUpdatedAt:
 		return m.UpdatedAt()
-	case monitorsystemratestat.FieldAccountID:
+	case monitorsystemload.FieldAccountID:
 		return m.AccountID()
-	case monitorsystemratestat.FieldDate:
+	case monitorsystemload.FieldDate:
 		return m.Date()
-	case monitorsystemratestat.FieldRxPackages:
+	case monitorsystemload.FieldRxPackages:
 		return m.RxPackages()
-	case monitorsystemratestat.FieldTxPackages:
+	case monitorsystemload.FieldTxPackages:
 		return m.TxPackages()
-	case monitorsystemratestat.FieldTotalPackages:
+	case monitorsystemload.FieldTotalPackages:
 		return m.TotalPackages()
-	case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+	case monitorsystemload.FieldTotalPackagesDailyDelta:
 		return m.TotalPackagesDailyDelta()
-	case monitorsystemratestat.FieldMaxUpload:
+	case monitorsystemload.FieldMaxUpload:
 		return m.MaxUpload()
-	case monitorsystemratestat.FieldMaxDownload:
+	case monitorsystemload.FieldMaxDownload:
 		return m.MaxDownload()
+	case monitorsystemload.FieldConnNum:
+		return m.ConnNum()
+	case monitorsystemload.FieldConnNumDailyDelta:
+		return m.ConnNumDailyDelta()
+	case monitorsystemload.FieldOnTerminal:
+		return m.OnTerminal()
+	case monitorsystemload.FieldOnTerminalDailyDelta:
+		return m.OnTerminalDailyDelta()
 	}
 	return nil, false
 }
@@ -18842,132 +17474,180 @@ func (m *MonitorSystemRateStatMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *MonitorSystemRateStatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *MonitorSystemLoadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case monitorsystemratestat.FieldCreatedAt:
+	case monitorsystemload.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
-	case monitorsystemratestat.FieldUpdatedAt:
+	case monitorsystemload.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
-	case monitorsystemratestat.FieldAccountID:
+	case monitorsystemload.FieldAccountID:
 		return m.OldAccountID(ctx)
-	case monitorsystemratestat.FieldDate:
+	case monitorsystemload.FieldDate:
 		return m.OldDate(ctx)
-	case monitorsystemratestat.FieldRxPackages:
+	case monitorsystemload.FieldRxPackages:
 		return m.OldRxPackages(ctx)
-	case monitorsystemratestat.FieldTxPackages:
+	case monitorsystemload.FieldTxPackages:
 		return m.OldTxPackages(ctx)
-	case monitorsystemratestat.FieldTotalPackages:
+	case monitorsystemload.FieldTotalPackages:
 		return m.OldTotalPackages(ctx)
-	case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+	case monitorsystemload.FieldTotalPackagesDailyDelta:
 		return m.OldTotalPackagesDailyDelta(ctx)
-	case monitorsystemratestat.FieldMaxUpload:
+	case monitorsystemload.FieldMaxUpload:
 		return m.OldMaxUpload(ctx)
-	case monitorsystemratestat.FieldMaxDownload:
+	case monitorsystemload.FieldMaxDownload:
 		return m.OldMaxDownload(ctx)
+	case monitorsystemload.FieldConnNum:
+		return m.OldConnNum(ctx)
+	case monitorsystemload.FieldConnNumDailyDelta:
+		return m.OldConnNumDailyDelta(ctx)
+	case monitorsystemload.FieldOnTerminal:
+		return m.OldOnTerminal(ctx)
+	case monitorsystemload.FieldOnTerminalDailyDelta:
+		return m.OldOnTerminalDailyDelta(ctx)
 	}
-	return nil, fmt.Errorf("unknown MonitorSystemRateStat field %s", name)
+	return nil, fmt.Errorf("unknown MonitorSystemLoad field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorSystemRateStatMutation) SetField(name string, value ent.Value) error {
+func (m *MonitorSystemLoadMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case monitorsystemratestat.FieldCreatedAt:
+	case monitorsystemload.FieldCreatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreatedAt(v)
 		return nil
-	case monitorsystemratestat.FieldUpdatedAt:
+	case monitorsystemload.FieldUpdatedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
 		return nil
-	case monitorsystemratestat.FieldAccountID:
+	case monitorsystemload.FieldAccountID:
 		v, ok := value.(uint64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAccountID(v)
 		return nil
-	case monitorsystemratestat.FieldDate:
+	case monitorsystemload.FieldDate:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDate(v)
 		return nil
-	case monitorsystemratestat.FieldRxPackages:
+	case monitorsystemload.FieldRxPackages:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRxPackages(v)
 		return nil
-	case monitorsystemratestat.FieldTxPackages:
+	case monitorsystemload.FieldTxPackages:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTxPackages(v)
 		return nil
-	case monitorsystemratestat.FieldTotalPackages:
+	case monitorsystemload.FieldTotalPackages:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalPackages(v)
 		return nil
-	case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+	case monitorsystemload.FieldTotalPackagesDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTotalPackagesDailyDelta(v)
 		return nil
-	case monitorsystemratestat.FieldMaxUpload:
+	case monitorsystemload.FieldMaxUpload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMaxUpload(v)
 		return nil
-	case monitorsystemratestat.FieldMaxDownload:
+	case monitorsystemload.FieldMaxDownload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMaxDownload(v)
 		return nil
+	case monitorsystemload.FieldConnNum:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnNum(v)
+		return nil
+	case monitorsystemload.FieldConnNumDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnNumDailyDelta(v)
+		return nil
+	case monitorsystemload.FieldOnTerminal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOnTerminal(v)
+		return nil
+	case monitorsystemload.FieldOnTerminalDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOnTerminalDailyDelta(v)
+		return nil
 	}
-	return fmt.Errorf("unknown MonitorSystemRateStat field %s", name)
+	return fmt.Errorf("unknown MonitorSystemLoad field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *MonitorSystemRateStatMutation) AddedFields() []string {
+func (m *MonitorSystemLoadMutation) AddedFields() []string {
 	var fields []string
 	if m.addrx_packages != nil {
-		fields = append(fields, monitorsystemratestat.FieldRxPackages)
+		fields = append(fields, monitorsystemload.FieldRxPackages)
 	}
 	if m.addtx_packages != nil {
-		fields = append(fields, monitorsystemratestat.FieldTxPackages)
+		fields = append(fields, monitorsystemload.FieldTxPackages)
 	}
 	if m.addtotal_packages != nil {
-		fields = append(fields, monitorsystemratestat.FieldTotalPackages)
+		fields = append(fields, monitorsystemload.FieldTotalPackages)
 	}
 	if m.addtotal_packages_daily_delta != nil {
-		fields = append(fields, monitorsystemratestat.FieldTotalPackagesDailyDelta)
+		fields = append(fields, monitorsystemload.FieldTotalPackagesDailyDelta)
 	}
 	if m.addmax_upload != nil {
-		fields = append(fields, monitorsystemratestat.FieldMaxUpload)
+		fields = append(fields, monitorsystemload.FieldMaxUpload)
 	}
 	if m.addmax_download != nil {
-		fields = append(fields, monitorsystemratestat.FieldMaxDownload)
+		fields = append(fields, monitorsystemload.FieldMaxDownload)
+	}
+	if m.addconn_num != nil {
+		fields = append(fields, monitorsystemload.FieldConnNum)
+	}
+	if m.addconn_num_daily_delta != nil {
+		fields = append(fields, monitorsystemload.FieldConnNumDailyDelta)
+	}
+	if m.addon_terminal != nil {
+		fields = append(fields, monitorsystemload.FieldOnTerminal)
+	}
+	if m.addon_terminal_daily_delta != nil {
+		fields = append(fields, monitorsystemload.FieldOnTerminalDailyDelta)
 	}
 	return fields
 }
@@ -18975,20 +17655,28 @@ func (m *MonitorSystemRateStatMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *MonitorSystemRateStatMutation) AddedField(name string) (ent.Value, bool) {
+func (m *MonitorSystemLoadMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case monitorsystemratestat.FieldRxPackages:
+	case monitorsystemload.FieldRxPackages:
 		return m.AddedRxPackages()
-	case monitorsystemratestat.FieldTxPackages:
+	case monitorsystemload.FieldTxPackages:
 		return m.AddedTxPackages()
-	case monitorsystemratestat.FieldTotalPackages:
+	case monitorsystemload.FieldTotalPackages:
 		return m.AddedTotalPackages()
-	case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+	case monitorsystemload.FieldTotalPackagesDailyDelta:
 		return m.AddedTotalPackagesDailyDelta()
-	case monitorsystemratestat.FieldMaxUpload:
+	case monitorsystemload.FieldMaxUpload:
 		return m.AddedMaxUpload()
-	case monitorsystemratestat.FieldMaxDownload:
+	case monitorsystemload.FieldMaxDownload:
 		return m.AddedMaxDownload()
+	case monitorsystemload.FieldConnNum:
+		return m.AddedConnNum()
+	case monitorsystemload.FieldConnNumDailyDelta:
+		return m.AddedConnNumDailyDelta()
+	case monitorsystemload.FieldOnTerminal:
+		return m.AddedOnTerminal()
+	case monitorsystemload.FieldOnTerminalDailyDelta:
+		return m.AddedOnTerminalDailyDelta()
 	}
 	return nil, false
 }
@@ -18996,125 +17684,165 @@ func (m *MonitorSystemRateStatMutation) AddedField(name string) (ent.Value, bool
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *MonitorSystemRateStatMutation) AddField(name string, value ent.Value) error {
+func (m *MonitorSystemLoadMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case monitorsystemratestat.FieldRxPackages:
+	case monitorsystemload.FieldRxPackages:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddRxPackages(v)
 		return nil
-	case monitorsystemratestat.FieldTxPackages:
+	case monitorsystemload.FieldTxPackages:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTxPackages(v)
 		return nil
-	case monitorsystemratestat.FieldTotalPackages:
+	case monitorsystemload.FieldTotalPackages:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalPackages(v)
 		return nil
-	case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+	case monitorsystemload.FieldTotalPackagesDailyDelta:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddTotalPackagesDailyDelta(v)
 		return nil
-	case monitorsystemratestat.FieldMaxUpload:
+	case monitorsystemload.FieldMaxUpload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMaxUpload(v)
 		return nil
-	case monitorsystemratestat.FieldMaxDownload:
+	case monitorsystemload.FieldMaxDownload:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddMaxDownload(v)
 		return nil
+	case monitorsystemload.FieldConnNum:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnNum(v)
+		return nil
+	case monitorsystemload.FieldConnNumDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddConnNumDailyDelta(v)
+		return nil
+	case monitorsystemload.FieldOnTerminal:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOnTerminal(v)
+		return nil
+	case monitorsystemload.FieldOnTerminalDailyDelta:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddOnTerminalDailyDelta(v)
+		return nil
 	}
-	return fmt.Errorf("unknown MonitorSystemRateStat numeric field %s", name)
+	return fmt.Errorf("unknown MonitorSystemLoad numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *MonitorSystemRateStatMutation) ClearedFields() []string {
+func (m *MonitorSystemLoadMutation) ClearedFields() []string {
 	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *MonitorSystemRateStatMutation) FieldCleared(name string) bool {
+func (m *MonitorSystemLoadMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *MonitorSystemRateStatMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown MonitorSystemRateStat nullable field %s", name)
+func (m *MonitorSystemLoadMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MonitorSystemLoad nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *MonitorSystemRateStatMutation) ResetField(name string) error {
+func (m *MonitorSystemLoadMutation) ResetField(name string) error {
 	switch name {
-	case monitorsystemratestat.FieldCreatedAt:
+	case monitorsystemload.FieldCreatedAt:
 		m.ResetCreatedAt()
 		return nil
-	case monitorsystemratestat.FieldUpdatedAt:
+	case monitorsystemload.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
-	case monitorsystemratestat.FieldAccountID:
+	case monitorsystemload.FieldAccountID:
 		m.ResetAccountID()
 		return nil
-	case monitorsystemratestat.FieldDate:
+	case monitorsystemload.FieldDate:
 		m.ResetDate()
 		return nil
-	case monitorsystemratestat.FieldRxPackages:
+	case monitorsystemload.FieldRxPackages:
 		m.ResetRxPackages()
 		return nil
-	case monitorsystemratestat.FieldTxPackages:
+	case monitorsystemload.FieldTxPackages:
 		m.ResetTxPackages()
 		return nil
-	case monitorsystemratestat.FieldTotalPackages:
+	case monitorsystemload.FieldTotalPackages:
 		m.ResetTotalPackages()
 		return nil
-	case monitorsystemratestat.FieldTotalPackagesDailyDelta:
+	case monitorsystemload.FieldTotalPackagesDailyDelta:
 		m.ResetTotalPackagesDailyDelta()
 		return nil
-	case monitorsystemratestat.FieldMaxUpload:
+	case monitorsystemload.FieldMaxUpload:
 		m.ResetMaxUpload()
 		return nil
-	case monitorsystemratestat.FieldMaxDownload:
+	case monitorsystemload.FieldMaxDownload:
 		m.ResetMaxDownload()
 		return nil
+	case monitorsystemload.FieldConnNum:
+		m.ResetConnNum()
+		return nil
+	case monitorsystemload.FieldConnNumDailyDelta:
+		m.ResetConnNumDailyDelta()
+		return nil
+	case monitorsystemload.FieldOnTerminal:
+		m.ResetOnTerminal()
+		return nil
+	case monitorsystemload.FieldOnTerminalDailyDelta:
+		m.ResetOnTerminalDailyDelta()
+		return nil
 	}
-	return fmt.Errorf("unknown MonitorSystemRateStat field %s", name)
+	return fmt.Errorf("unknown MonitorSystemLoad field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedEdges() []string {
+func (m *MonitorSystemLoadMutation) AddedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.account != nil {
-		edges = append(edges, monitorsystemratestat.EdgeAccount)
+		edges = append(edges, monitorsystemload.EdgeAccount)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *MonitorSystemRateStatMutation) AddedIDs(name string) []ent.Value {
+func (m *MonitorSystemLoadMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case monitorsystemratestat.EdgeAccount:
+	case monitorsystemload.EdgeAccount:
 		if id := m.account; id != nil {
 			return []ent.Value{*id}
 		}
@@ -19123,31 +17851,31 @@ func (m *MonitorSystemRateStatMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *MonitorSystemRateStatMutation) RemovedEdges() []string {
+func (m *MonitorSystemLoadMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 1)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *MonitorSystemRateStatMutation) RemovedIDs(name string) []ent.Value {
+func (m *MonitorSystemLoadMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *MonitorSystemRateStatMutation) ClearedEdges() []string {
+func (m *MonitorSystemLoadMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 1)
 	if m.clearedaccount {
-		edges = append(edges, monitorsystemratestat.EdgeAccount)
+		edges = append(edges, monitorsystemload.EdgeAccount)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *MonitorSystemRateStatMutation) EdgeCleared(name string) bool {
+func (m *MonitorSystemLoadMutation) EdgeCleared(name string) bool {
 	switch name {
-	case monitorsystemratestat.EdgeAccount:
+	case monitorsystemload.EdgeAccount:
 		return m.clearedaccount
 	}
 	return false
@@ -19155,24 +17883,24 @@ func (m *MonitorSystemRateStatMutation) EdgeCleared(name string) bool {
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *MonitorSystemRateStatMutation) ClearEdge(name string) error {
+func (m *MonitorSystemLoadMutation) ClearEdge(name string) error {
 	switch name {
-	case monitorsystemratestat.EdgeAccount:
+	case monitorsystemload.EdgeAccount:
 		m.ClearAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorSystemRateStat unique edge %s", name)
+	return fmt.Errorf("unknown MonitorSystemLoad unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *MonitorSystemRateStatMutation) ResetEdge(name string) error {
+func (m *MonitorSystemLoadMutation) ResetEdge(name string) error {
 	switch name {
-	case monitorsystemratestat.EdgeAccount:
+	case monitorsystemload.EdgeAccount:
 		m.ResetAccount()
 		return nil
 	}
-	return fmt.Errorf("unknown MonitorSystemRateStat edge %s", name)
+	return fmt.Errorf("unknown MonitorSystemLoad edge %s", name)
 }
 
 // SmartDnsAccountMutation represents an operation that mutates the SmartDnsAccount nodes in the graph.

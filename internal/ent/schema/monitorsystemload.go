@@ -13,29 +13,29 @@ import (
 	"entgo.io/ent/schema/index"
 )
 
-// MonitorSystemRateStat holds the schema definition for the MonitorSystemRateStat entity.
-type MonitorSystemRateStat struct {
+// MonitorSystemLoad holds the schema definition for the MonitorSystemLoad entity.
+type MonitorSystemLoad struct {
 	ent.Schema
 }
 
-// Annotations of the MonitorSystemRateStat.
-func (MonitorSystemRateStat) Annotations() []schema.Annotation {
+// Annotations of the MonitorSystemLoad.
+func (MonitorSystemLoad) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "monitor_system_rate_stat"},
-		schema.Comment("监控中心 负载监控 总转发包数/网络负载"),
+		entsql.Annotation{Table: "monitor_system_load"},
+		schema.Comment("监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端"),
 		entsql.WithComments(true),
 	}
 }
 
-// Mixin of the MonitorSystemRateStat.
-func (MonitorSystemRateStat) Mixin() []ent.Mixin {
+// Mixin of the MonitorSystemLoad.
+func (MonitorSystemLoad) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		schemamixin.AtMixin{},
 	}
 }
 
-// Fields of the MonitorSystemRateStat.
-func (MonitorSystemRateStat) Fields() []ent.Field {
+// Fields of the MonitorSystemLoad.
+func (MonitorSystemLoad) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("id").
 			StorageKey("id"). // 用 id 覆盖 框架的 id
@@ -89,15 +89,33 @@ func (MonitorSystemRateStat) Fields() []ent.Field {
 			Default(0).
 			Comment("最大下载速度（字节/秒）").
 			Annotations(entsql.WithComments(true)),
+
+		field.Int64("conn_num").
+			Default(0).
+			Comment("连接数"),
+
+		field.Int64("conn_num_daily_delta").
+			Default(0).
+			Comment("连接数（日增长量；相比前一天的 conn_num 变化，可为负）").
+			Annotations(entsql.WithComments(true)),
+
+		field.Int64("on_terminal").
+			Default(0).
+			Comment("在线终端数"),
+
+		field.Int64("on_terminal_daily_delta").
+			Default(0).
+			Comment("在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）").
+			Annotations(entsql.WithComments(true)),
 	}
 }
 
-// Edges of the MonitorSystemRateStat.
-func (MonitorSystemRateStat) Edges() []ent.Edge {
+// Edges of the MonitorSystemLoad.
+func (MonitorSystemLoad) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 Account -> MonitorSystemRateStat
+		// 一对多 Account -> MonitorSystemLoad
 		edge.From("account", Account.Type).
-			Ref("monitor_system_rate_stats").
+			Ref("monitor_system_loads").
 			Field("account_id").
 			Unique().
 			Required().
@@ -107,8 +125,8 @@ func (MonitorSystemRateStat) Edges() []ent.Edge {
 	}
 }
 
-// Indexes of the MonitorSystemRateStat.
-func (MonitorSystemRateStat) Indexes() []ent.Index {
+// Indexes of the MonitorSystemLoad.
+func (MonitorSystemLoad) Indexes() []ent.Index {
 	return []ent.Index{
 		// 按创建时间排序
 		index.Fields("created_at").

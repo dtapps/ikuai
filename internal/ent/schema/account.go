@@ -99,19 +99,11 @@ func (Account) Edges() []ent.Edge {
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 
-		// 一对多 Account -> MonitorSystemConnNum
-		edge.To("monitor_system_conn_nums", MonitorSystemConnNum.Type).
-			Comment("关联的连接数监控").
+		// 一对多 Account -> MonitorSystemLoad
+		edge.To("monitor_system_loads", MonitorSystemLoad.Type).
+			Comment("关联的负载监控").
 			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 MonitorConnNum 记录也应删除
-				OnDelete: entsql.Cascade,
-			}, entsql.WithComments(true)),
-
-		// 一对多 Account -> MonitorSystemOnTerminal
-		edge.To("monitor_system_on_terminals", MonitorSystemOnTerminal.Type).
-			Comment("关联的在线终端监控").
-			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 MonitorOnTerminal 记录也应删除
+				// 级联删除：删除 Account 时，其所有 MonitorSystemLoad 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 
@@ -136,14 +128,6 @@ func (Account) Edges() []ent.Edge {
 			Comment("关联的DNS缓存统计").
 			Annotations(entsql.Annotation{
 				// 级联删除：删除 Account 时，其所有 DnsDnsCacheTotal 记录也应删除
-				OnDelete: entsql.Cascade,
-			}, entsql.WithComments(true)),
-
-		// 一对多 Account -> MonitorSystemRateStat
-		edge.To("monitor_system_rate_stats", MonitorSystemRateStat.Type).
-			Comment("关联的负载监控").
-			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 MonitorSystemRateStat 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 

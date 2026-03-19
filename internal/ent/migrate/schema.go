@@ -643,110 +643,8 @@ var (
 			},
 		},
 	}
-	// MonitorSystemConnNumColumns holds the columns for the "monitor_system_conn_num" table.
-	MonitorSystemConnNumColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
-		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
-		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
-		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
-	}
-	// MonitorSystemConnNumTable holds the schema information for the "monitor_system_conn_num" table.
-	MonitorSystemConnNumTable = &schema.Table{
-		Name:       "monitor_system_conn_num",
-		Comment:    "监控中心 负载监控 网络连接数",
-		Columns:    MonitorSystemConnNumColumns,
-		PrimaryKey: []*schema.Column{MonitorSystemConnNumColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "monitor_system_conn_num_account_monitor_system_conn_nums",
-				Columns:    []*schema.Column{MonitorSystemConnNumColumns[6]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "monitorsystemconnnum_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemConnNumColumns[1]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-			{
-				Name:    "monitorsystemconnnum_date",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemConnNumColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-			{
-				Name:    "monitorsystemconnnum_account_id_date",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemConnNumColumns[6], MonitorSystemConnNumColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-		},
-	}
-	// MonitorSystemOnTerminalColumns holds the columns for the "monitor_system_on_terminal" table.
-	MonitorSystemOnTerminalColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
-		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
-		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
-		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
-		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
-		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
-	}
-	// MonitorSystemOnTerminalTable holds the schema information for the "monitor_system_on_terminal" table.
-	MonitorSystemOnTerminalTable = &schema.Table{
-		Name:       "monitor_system_on_terminal",
-		Comment:    "监控中心 负载监控 在线终端",
-		Columns:    MonitorSystemOnTerminalColumns,
-		PrimaryKey: []*schema.Column{MonitorSystemOnTerminalColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "monitor_system_on_terminal_account_monitor_system_on_terminals",
-				Columns:    []*schema.Column{MonitorSystemOnTerminalColumns[6]},
-				RefColumns: []*schema.Column{AccountColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "monitorsystemonterminal_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[1]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-			{
-				Name:    "monitorsystemonterminal_date",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-			{
-				Name:    "monitorsystemonterminal_account_id_date",
-				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemOnTerminalColumns[6], MonitorSystemOnTerminalColumns[3]},
-				Annotation: &entsql.IndexAnnotation{
-					Desc: true,
-				},
-			},
-		},
-	}
-	// MonitorSystemRateStatColumns holds the columns for the "monitor_system_rate_stat" table.
-	MonitorSystemRateStatColumns = []*schema.Column{
+	// MonitorSystemLoadColumns holds the columns for the "monitor_system_load" table.
+	MonitorSystemLoadColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
@@ -757,43 +655,47 @@ var (
 		{Name: "total_packages_daily_delta", Type: field.TypeInt64, Comment: "总转发包数（日增长量；相比前一天的 total_packages 变化，可为负）", Default: 0},
 		{Name: "max_upload", Type: field.TypeInt64, Comment: "最大上传速度（字节/秒）", Default: 0},
 		{Name: "max_download", Type: field.TypeInt64, Comment: "最大下载速度（字节/秒）", Default: 0},
+		{Name: "conn_num", Type: field.TypeInt64, Comment: "连接数", Default: 0},
+		{Name: "conn_num_daily_delta", Type: field.TypeInt64, Comment: "连接数（日增长量；相比前一天的 conn_num 变化，可为负）", Default: 0},
+		{Name: "on_terminal", Type: field.TypeInt64, Comment: "在线终端数", Default: 0},
+		{Name: "on_terminal_daily_delta", Type: field.TypeInt64, Comment: "在线终端数（日增长量；相比前一天的 on_terminal 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// MonitorSystemRateStatTable holds the schema information for the "monitor_system_rate_stat" table.
-	MonitorSystemRateStatTable = &schema.Table{
-		Name:       "monitor_system_rate_stat",
-		Comment:    "监控中心 负载监控 总转发包数/网络负载",
-		Columns:    MonitorSystemRateStatColumns,
-		PrimaryKey: []*schema.Column{MonitorSystemRateStatColumns[0]},
+	// MonitorSystemLoadTable holds the schema information for the "monitor_system_load" table.
+	MonitorSystemLoadTable = &schema.Table{
+		Name:       "monitor_system_load",
+		Comment:    "监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端",
+		Columns:    MonitorSystemLoadColumns,
+		PrimaryKey: []*schema.Column{MonitorSystemLoadColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "monitor_system_rate_stat_account_monitor_system_rate_stats",
-				Columns:    []*schema.Column{MonitorSystemRateStatColumns[10]},
+				Symbol:     "monitor_system_load_account_monitor_system_loads",
+				Columns:    []*schema.Column{MonitorSystemLoadColumns[14]},
 				RefColumns: []*schema.Column{AccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "monitorsystemratestat_created_at",
+				Name:    "monitorsystemload_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemRateStatColumns[1]},
+				Columns: []*schema.Column{MonitorSystemLoadColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorsystemratestat_date",
+				Name:    "monitorsystemload_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemRateStatColumns[3]},
+				Columns: []*schema.Column{MonitorSystemLoadColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "monitorsystemratestat_account_id_date",
+				Name:    "monitorsystemload_account_id_date",
 				Unique:  false,
-				Columns: []*schema.Column{MonitorSystemRateStatColumns[10], MonitorSystemRateStatColumns[3]},
+				Columns: []*schema.Column{MonitorSystemLoadColumns[14], MonitorSystemLoadColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -989,9 +891,7 @@ var (
 		MonitorIfaceIfaceStreamTable,
 		MonitorLanipTable,
 		MonitorMetricRawTable,
-		MonitorSystemConnNumTable,
-		MonitorSystemOnTerminalTable,
-		MonitorSystemRateStatTable,
+		MonitorSystemLoadTable,
 		SmartDNSAccountTable,
 		SmartDNSClientTopTable,
 		SmartDNSDNSQueryTable,
@@ -1049,17 +949,9 @@ func init() {
 	MonitorMetricRawTable.Annotation = &entsql.Annotation{
 		Table: "monitor_metric_raw",
 	}
-	MonitorSystemConnNumTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorSystemConnNumTable.Annotation = &entsql.Annotation{
-		Table: "monitor_system_conn_num",
-	}
-	MonitorSystemOnTerminalTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorSystemOnTerminalTable.Annotation = &entsql.Annotation{
-		Table: "monitor_system_on_terminal",
-	}
-	MonitorSystemRateStatTable.ForeignKeys[0].RefTable = AccountTable
-	MonitorSystemRateStatTable.Annotation = &entsql.Annotation{
-		Table: "monitor_system_rate_stat",
+	MonitorSystemLoadTable.ForeignKeys[0].RefTable = AccountTable
+	MonitorSystemLoadTable.Annotation = &entsql.Annotation{
+		Table: "monitor_system_load",
 	}
 	SmartDNSAccountTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_account",

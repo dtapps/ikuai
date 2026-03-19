@@ -40,12 +40,8 @@ type Tx struct {
 	MonitorLanip *MonitorLanipClient
 	// MonitorMetricRaw is the client for interacting with the MonitorMetricRaw builders.
 	MonitorMetricRaw *MonitorMetricRawClient
-	// MonitorSystemConnNum is the client for interacting with the MonitorSystemConnNum builders.
-	MonitorSystemConnNum *MonitorSystemConnNumClient
-	// MonitorSystemOnTerminal is the client for interacting with the MonitorSystemOnTerminal builders.
-	MonitorSystemOnTerminal *MonitorSystemOnTerminalClient
-	// MonitorSystemRateStat is the client for interacting with the MonitorSystemRateStat builders.
-	MonitorSystemRateStat *MonitorSystemRateStatClient
+	// MonitorSystemLoad is the client for interacting with the MonitorSystemLoad builders.
+	MonitorSystemLoad *MonitorSystemLoadClient
 	// SmartDnsAccount is the client for interacting with the SmartDnsAccount builders.
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
@@ -198,9 +194,7 @@ func (tx *Tx) init() {
 	tx.MonitorIfaceIfaceStream = NewMonitorIfaceIfaceStreamClient(tx.config)
 	tx.MonitorLanip = NewMonitorLanipClient(tx.config)
 	tx.MonitorMetricRaw = NewMonitorMetricRawClient(tx.config)
-	tx.MonitorSystemConnNum = NewMonitorSystemConnNumClient(tx.config)
-	tx.MonitorSystemOnTerminal = NewMonitorSystemOnTerminalClient(tx.config)
-	tx.MonitorSystemRateStat = NewMonitorSystemRateStatClient(tx.config)
+	tx.MonitorSystemLoad = NewMonitorSystemLoadClient(tx.config)
 	tx.SmartDnsAccount = NewSmartDnsAccountClient(tx.config)
 	tx.SmartDnsClientTop = NewSmartDnsClientTopClient(tx.config)
 	tx.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(tx.config)

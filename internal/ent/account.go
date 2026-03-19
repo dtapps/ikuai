@@ -43,32 +43,26 @@ type AccountEdges struct {
 	MonitorIfaceIfaceStreams []*MonitorIfaceIfaceStream `json:"monitor_iface_iface_streams,omitempty"`
 	// 关联的IPv6流量统计
 	Ipv6Streams []*Ipv6Stream `json:"ipv6_streams,omitempty"`
-	// 关联的连接数监控
-	MonitorSystemConnNums []*MonitorSystemConnNum `json:"monitor_system_conn_nums,omitempty"`
-	// 关联的在线终端监控
-	MonitorSystemOnTerminals []*MonitorSystemOnTerminal `json:"monitor_system_on_terminals,omitempty"`
+	// 关联的负载监控
+	MonitorSystemLoads []*MonitorSystemLoad `json:"monitor_system_loads,omitempty"`
 	// 关联的应用流量协议3列表监控
 	MonitorAppFlowProto3Lists []*MonitorAppFlowProto3List `json:"monitor_app_flow_proto3_lists,omitempty"`
 	// 关联的DNS缓存
 	DNSDNSCaches []*DnsDnsCache `json:"dns_dns_caches,omitempty"`
 	// 关联的DNS缓存统计
 	DNSDNSCacheTotals []*DnsDnsCacheTotal `json:"dns_dns_cache_totals,omitempty"`
-	// 关联的负载监控
-	MonitorSystemRateStats []*MonitorSystemRateStat `json:"monitor_system_rate_stats,omitempty"`
 	// 关联的终端监控
 	MonitorLanips []*MonitorLanip `json:"monitor_lanips,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes                    [10]bool
+	loadedTypes                    [8]bool
 	namedHomepageWanStats          map[string][]*HomepageWanStat
 	namedMonitorIfaceIfaceStreams  map[string][]*MonitorIfaceIfaceStream
 	namedIpv6Streams               map[string][]*Ipv6Stream
-	namedMonitorSystemConnNums     map[string][]*MonitorSystemConnNum
-	namedMonitorSystemOnTerminals  map[string][]*MonitorSystemOnTerminal
+	namedMonitorSystemLoads        map[string][]*MonitorSystemLoad
 	namedMonitorAppFlowProto3Lists map[string][]*MonitorAppFlowProto3List
 	namedDNSDNSCaches              map[string][]*DnsDnsCache
 	namedDNSDNSCacheTotals         map[string][]*DnsDnsCacheTotal
-	namedMonitorSystemRateStats    map[string][]*MonitorSystemRateStat
 	namedMonitorLanips             map[string][]*MonitorLanip
 }
 
@@ -99,28 +93,19 @@ func (e AccountEdges) Ipv6StreamsOrErr() ([]*Ipv6Stream, error) {
 	return nil, &NotLoadedError{edge: "ipv6_streams"}
 }
 
-// MonitorSystemConnNumsOrErr returns the MonitorSystemConnNums value or an error if the edge
+// MonitorSystemLoadsOrErr returns the MonitorSystemLoads value or an error if the edge
 // was not loaded in eager-loading.
-func (e AccountEdges) MonitorSystemConnNumsOrErr() ([]*MonitorSystemConnNum, error) {
+func (e AccountEdges) MonitorSystemLoadsOrErr() ([]*MonitorSystemLoad, error) {
 	if e.loadedTypes[3] {
-		return e.MonitorSystemConnNums, nil
+		return e.MonitorSystemLoads, nil
 	}
-	return nil, &NotLoadedError{edge: "monitor_system_conn_nums"}
-}
-
-// MonitorSystemOnTerminalsOrErr returns the MonitorSystemOnTerminals value or an error if the edge
-// was not loaded in eager-loading.
-func (e AccountEdges) MonitorSystemOnTerminalsOrErr() ([]*MonitorSystemOnTerminal, error) {
-	if e.loadedTypes[4] {
-		return e.MonitorSystemOnTerminals, nil
-	}
-	return nil, &NotLoadedError{edge: "monitor_system_on_terminals"}
+	return nil, &NotLoadedError{edge: "monitor_system_loads"}
 }
 
 // MonitorAppFlowProto3ListsOrErr returns the MonitorAppFlowProto3Lists value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) MonitorAppFlowProto3ListsOrErr() ([]*MonitorAppFlowProto3List, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[4] {
 		return e.MonitorAppFlowProto3Lists, nil
 	}
 	return nil, &NotLoadedError{edge: "monitor_app_flow_proto3_lists"}
@@ -129,7 +114,7 @@ func (e AccountEdges) MonitorAppFlowProto3ListsOrErr() ([]*MonitorAppFlowProto3L
 // DNSDNSCachesOrErr returns the DNSDNSCaches value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) DNSDNSCachesOrErr() ([]*DnsDnsCache, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[5] {
 		return e.DNSDNSCaches, nil
 	}
 	return nil, &NotLoadedError{edge: "dns_dns_caches"}
@@ -138,25 +123,16 @@ func (e AccountEdges) DNSDNSCachesOrErr() ([]*DnsDnsCache, error) {
 // DNSDNSCacheTotalsOrErr returns the DNSDNSCacheTotals value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) DNSDNSCacheTotalsOrErr() ([]*DnsDnsCacheTotal, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[6] {
 		return e.DNSDNSCacheTotals, nil
 	}
 	return nil, &NotLoadedError{edge: "dns_dns_cache_totals"}
 }
 
-// MonitorSystemRateStatsOrErr returns the MonitorSystemRateStats value or an error if the edge
-// was not loaded in eager-loading.
-func (e AccountEdges) MonitorSystemRateStatsOrErr() ([]*MonitorSystemRateStat, error) {
-	if e.loadedTypes[8] {
-		return e.MonitorSystemRateStats, nil
-	}
-	return nil, &NotLoadedError{edge: "monitor_system_rate_stats"}
-}
-
 // MonitorLanipsOrErr returns the MonitorLanips value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccountEdges) MonitorLanipsOrErr() ([]*MonitorLanip, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[7] {
 		return e.MonitorLanips, nil
 	}
 	return nil, &NotLoadedError{edge: "monitor_lanips"}
@@ -258,14 +234,9 @@ func (_m *Account) QueryIpv6Streams() *Ipv6StreamQuery {
 	return NewAccountClient(_m.config).QueryIpv6Streams(_m)
 }
 
-// QueryMonitorSystemConnNums queries the "monitor_system_conn_nums" edge of the Account entity.
-func (_m *Account) QueryMonitorSystemConnNums() *MonitorSystemConnNumQuery {
-	return NewAccountClient(_m.config).QueryMonitorSystemConnNums(_m)
-}
-
-// QueryMonitorSystemOnTerminals queries the "monitor_system_on_terminals" edge of the Account entity.
-func (_m *Account) QueryMonitorSystemOnTerminals() *MonitorSystemOnTerminalQuery {
-	return NewAccountClient(_m.config).QueryMonitorSystemOnTerminals(_m)
+// QueryMonitorSystemLoads queries the "monitor_system_loads" edge of the Account entity.
+func (_m *Account) QueryMonitorSystemLoads() *MonitorSystemLoadQuery {
+	return NewAccountClient(_m.config).QueryMonitorSystemLoads(_m)
 }
 
 // QueryMonitorAppFlowProto3Lists queries the "monitor_app_flow_proto3_lists" edge of the Account entity.
@@ -281,11 +252,6 @@ func (_m *Account) QueryDNSDNSCaches() *DnsDnsCacheQuery {
 // QueryDNSDNSCacheTotals queries the "dns_dns_cache_totals" edge of the Account entity.
 func (_m *Account) QueryDNSDNSCacheTotals() *DnsDnsCacheTotalQuery {
 	return NewAccountClient(_m.config).QueryDNSDNSCacheTotals(_m)
-}
-
-// QueryMonitorSystemRateStats queries the "monitor_system_rate_stats" edge of the Account entity.
-func (_m *Account) QueryMonitorSystemRateStats() *MonitorSystemRateStatQuery {
-	return NewAccountClient(_m.config).QueryMonitorSystemRateStats(_m)
 }
 
 // QueryMonitorLanips queries the "monitor_lanips" edge of the Account entity.
@@ -408,51 +374,27 @@ func (_m *Account) appendNamedIpv6Streams(name string, edges ...*Ipv6Stream) {
 	}
 }
 
-// NamedMonitorSystemConnNums returns the MonitorSystemConnNums named value or an error if the edge was not
+// NamedMonitorSystemLoads returns the MonitorSystemLoads named value or an error if the edge was not
 // loaded in eager-loading with this name.
-func (_m *Account) NamedMonitorSystemConnNums(name string) ([]*MonitorSystemConnNum, error) {
-	if _m.Edges.namedMonitorSystemConnNums == nil {
+func (_m *Account) NamedMonitorSystemLoads(name string) ([]*MonitorSystemLoad, error) {
+	if _m.Edges.namedMonitorSystemLoads == nil {
 		return nil, &NotLoadedError{edge: name}
 	}
-	nodes, ok := _m.Edges.namedMonitorSystemConnNums[name]
+	nodes, ok := _m.Edges.namedMonitorSystemLoads[name]
 	if !ok {
 		return nil, &NotLoadedError{edge: name}
 	}
 	return nodes, nil
 }
 
-func (_m *Account) appendNamedMonitorSystemConnNums(name string, edges ...*MonitorSystemConnNum) {
-	if _m.Edges.namedMonitorSystemConnNums == nil {
-		_m.Edges.namedMonitorSystemConnNums = make(map[string][]*MonitorSystemConnNum)
+func (_m *Account) appendNamedMonitorSystemLoads(name string, edges ...*MonitorSystemLoad) {
+	if _m.Edges.namedMonitorSystemLoads == nil {
+		_m.Edges.namedMonitorSystemLoads = make(map[string][]*MonitorSystemLoad)
 	}
 	if len(edges) == 0 {
-		_m.Edges.namedMonitorSystemConnNums[name] = []*MonitorSystemConnNum{}
+		_m.Edges.namedMonitorSystemLoads[name] = []*MonitorSystemLoad{}
 	} else {
-		_m.Edges.namedMonitorSystemConnNums[name] = append(_m.Edges.namedMonitorSystemConnNums[name], edges...)
-	}
-}
-
-// NamedMonitorSystemOnTerminals returns the MonitorSystemOnTerminals named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *Account) NamedMonitorSystemOnTerminals(name string) ([]*MonitorSystemOnTerminal, error) {
-	if _m.Edges.namedMonitorSystemOnTerminals == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedMonitorSystemOnTerminals[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *Account) appendNamedMonitorSystemOnTerminals(name string, edges ...*MonitorSystemOnTerminal) {
-	if _m.Edges.namedMonitorSystemOnTerminals == nil {
-		_m.Edges.namedMonitorSystemOnTerminals = make(map[string][]*MonitorSystemOnTerminal)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedMonitorSystemOnTerminals[name] = []*MonitorSystemOnTerminal{}
-	} else {
-		_m.Edges.namedMonitorSystemOnTerminals[name] = append(_m.Edges.namedMonitorSystemOnTerminals[name], edges...)
+		_m.Edges.namedMonitorSystemLoads[name] = append(_m.Edges.namedMonitorSystemLoads[name], edges...)
 	}
 }
 
@@ -525,30 +467,6 @@ func (_m *Account) appendNamedDNSDNSCacheTotals(name string, edges ...*DnsDnsCac
 		_m.Edges.namedDNSDNSCacheTotals[name] = []*DnsDnsCacheTotal{}
 	} else {
 		_m.Edges.namedDNSDNSCacheTotals[name] = append(_m.Edges.namedDNSDNSCacheTotals[name], edges...)
-	}
-}
-
-// NamedMonitorSystemRateStats returns the MonitorSystemRateStats named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *Account) NamedMonitorSystemRateStats(name string) ([]*MonitorSystemRateStat, error) {
-	if _m.Edges.namedMonitorSystemRateStats == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedMonitorSystemRateStats[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *Account) appendNamedMonitorSystemRateStats(name string, edges ...*MonitorSystemRateStat) {
-	if _m.Edges.namedMonitorSystemRateStats == nil {
-		_m.Edges.namedMonitorSystemRateStats = make(map[string][]*MonitorSystemRateStat)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedMonitorSystemRateStats[name] = []*MonitorSystemRateStat{}
-	} else {
-		_m.Edges.namedMonitorSystemRateStats[name] = append(_m.Edges.namedMonitorSystemRateStats[name], edges...)
 	}
 }
 

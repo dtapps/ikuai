@@ -164,40 +164,16 @@ func (f MonitorMetricRawFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.V
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorMetricRawMutation", m)
 }
 
-// The MonitorSystemConnNumFunc type is an adapter to allow the use of ordinary
-// function as MonitorSystemConnNum mutator.
-type MonitorSystemConnNumFunc func(context.Context, *ent.MonitorSystemConnNumMutation) (ent.Value, error)
+// The MonitorSystemLoadFunc type is an adapter to allow the use of ordinary
+// function as MonitorSystemLoad mutator.
+type MonitorSystemLoadFunc func(context.Context, *ent.MonitorSystemLoadMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f MonitorSystemConnNumFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorSystemConnNumMutation); ok {
+func (f MonitorSystemLoadFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorSystemLoadMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemConnNumMutation", m)
-}
-
-// The MonitorSystemOnTerminalFunc type is an adapter to allow the use of ordinary
-// function as MonitorSystemOnTerminal mutator.
-type MonitorSystemOnTerminalFunc func(context.Context, *ent.MonitorSystemOnTerminalMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f MonitorSystemOnTerminalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorSystemOnTerminalMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemOnTerminalMutation", m)
-}
-
-// The MonitorSystemRateStatFunc type is an adapter to allow the use of ordinary
-// function as MonitorSystemRateStat mutator.
-type MonitorSystemRateStatFunc func(context.Context, *ent.MonitorSystemRateStatMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f MonitorSystemRateStatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.MonitorSystemRateStatMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemRateStatMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorSystemLoadMutation", m)
 }
 
 // The SmartDnsAccountFunc type is an adapter to allow the use of ordinary

@@ -30,18 +30,14 @@ const (
 	EdgeMonitorIfaceIfaceStreams = "monitor_iface_iface_streams"
 	// EdgeIpv6Streams holds the string denoting the ipv6_streams edge name in mutations.
 	EdgeIpv6Streams = "ipv6_streams"
-	// EdgeMonitorSystemConnNums holds the string denoting the monitor_system_conn_nums edge name in mutations.
-	EdgeMonitorSystemConnNums = "monitor_system_conn_nums"
-	// EdgeMonitorSystemOnTerminals holds the string denoting the monitor_system_on_terminals edge name in mutations.
-	EdgeMonitorSystemOnTerminals = "monitor_system_on_terminals"
+	// EdgeMonitorSystemLoads holds the string denoting the monitor_system_loads edge name in mutations.
+	EdgeMonitorSystemLoads = "monitor_system_loads"
 	// EdgeMonitorAppFlowProto3Lists holds the string denoting the monitor_app_flow_proto3_lists edge name in mutations.
 	EdgeMonitorAppFlowProto3Lists = "monitor_app_flow_proto3_lists"
 	// EdgeDNSDNSCaches holds the string denoting the dns_dns_caches edge name in mutations.
 	EdgeDNSDNSCaches = "dns_dns_caches"
 	// EdgeDNSDNSCacheTotals holds the string denoting the dns_dns_cache_totals edge name in mutations.
 	EdgeDNSDNSCacheTotals = "dns_dns_cache_totals"
-	// EdgeMonitorSystemRateStats holds the string denoting the monitor_system_rate_stats edge name in mutations.
-	EdgeMonitorSystemRateStats = "monitor_system_rate_stats"
 	// EdgeMonitorLanips holds the string denoting the monitor_lanips edge name in mutations.
 	EdgeMonitorLanips = "monitor_lanips"
 	// Table holds the table name of the account in the database.
@@ -67,20 +63,13 @@ const (
 	Ipv6StreamsInverseTable = "ipv6_stream"
 	// Ipv6StreamsColumn is the table column denoting the ipv6_streams relation/edge.
 	Ipv6StreamsColumn = "account_id"
-	// MonitorSystemConnNumsTable is the table that holds the monitor_system_conn_nums relation/edge.
-	MonitorSystemConnNumsTable = "monitor_system_conn_num"
-	// MonitorSystemConnNumsInverseTable is the table name for the MonitorSystemConnNum entity.
-	// It exists in this package in order to avoid circular dependency with the "monitorsystemconnnum" package.
-	MonitorSystemConnNumsInverseTable = "monitor_system_conn_num"
-	// MonitorSystemConnNumsColumn is the table column denoting the monitor_system_conn_nums relation/edge.
-	MonitorSystemConnNumsColumn = "account_id"
-	// MonitorSystemOnTerminalsTable is the table that holds the monitor_system_on_terminals relation/edge.
-	MonitorSystemOnTerminalsTable = "monitor_system_on_terminal"
-	// MonitorSystemOnTerminalsInverseTable is the table name for the MonitorSystemOnTerminal entity.
-	// It exists in this package in order to avoid circular dependency with the "monitorsystemonterminal" package.
-	MonitorSystemOnTerminalsInverseTable = "monitor_system_on_terminal"
-	// MonitorSystemOnTerminalsColumn is the table column denoting the monitor_system_on_terminals relation/edge.
-	MonitorSystemOnTerminalsColumn = "account_id"
+	// MonitorSystemLoadsTable is the table that holds the monitor_system_loads relation/edge.
+	MonitorSystemLoadsTable = "monitor_system_load"
+	// MonitorSystemLoadsInverseTable is the table name for the MonitorSystemLoad entity.
+	// It exists in this package in order to avoid circular dependency with the "monitorsystemload" package.
+	MonitorSystemLoadsInverseTable = "monitor_system_load"
+	// MonitorSystemLoadsColumn is the table column denoting the monitor_system_loads relation/edge.
+	MonitorSystemLoadsColumn = "account_id"
 	// MonitorAppFlowProto3ListsTable is the table that holds the monitor_app_flow_proto3_lists relation/edge.
 	MonitorAppFlowProto3ListsTable = "monitor_app_flow_proto3_list"
 	// MonitorAppFlowProto3ListsInverseTable is the table name for the MonitorAppFlowProto3List entity.
@@ -102,13 +91,6 @@ const (
 	DNSDNSCacheTotalsInverseTable = "dns_dns_cache_total"
 	// DNSDNSCacheTotalsColumn is the table column denoting the dns_dns_cache_totals relation/edge.
 	DNSDNSCacheTotalsColumn = "account_id"
-	// MonitorSystemRateStatsTable is the table that holds the monitor_system_rate_stats relation/edge.
-	MonitorSystemRateStatsTable = "monitor_system_rate_stat"
-	// MonitorSystemRateStatsInverseTable is the table name for the MonitorSystemRateStat entity.
-	// It exists in this package in order to avoid circular dependency with the "monitorsystemratestat" package.
-	MonitorSystemRateStatsInverseTable = "monitor_system_rate_stat"
-	// MonitorSystemRateStatsColumn is the table column denoting the monitor_system_rate_stats relation/edge.
-	MonitorSystemRateStatsColumn = "account_id"
 	// MonitorLanipsTable is the table that holds the monitor_lanips relation/edge.
 	MonitorLanipsTable = "monitor_lanip"
 	// MonitorLanipsInverseTable is the table name for the MonitorLanip entity.
@@ -234,31 +216,17 @@ func ByIpv6Streams(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByMonitorSystemConnNumsCount orders the results by monitor_system_conn_nums count.
-func ByMonitorSystemConnNumsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByMonitorSystemLoadsCount orders the results by monitor_system_loads count.
+func ByMonitorSystemLoadsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemConnNumsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemLoadsStep(), opts...)
 	}
 }
 
-// ByMonitorSystemConnNums orders the results by monitor_system_conn_nums terms.
-func ByMonitorSystemConnNums(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByMonitorSystemLoads orders the results by monitor_system_loads terms.
+func ByMonitorSystemLoads(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemConnNumsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByMonitorSystemOnTerminalsCount orders the results by monitor_system_on_terminals count.
-func ByMonitorSystemOnTerminalsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemOnTerminalsStep(), opts...)
-	}
-}
-
-// ByMonitorSystemOnTerminals orders the results by monitor_system_on_terminals terms.
-func ByMonitorSystemOnTerminals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemOnTerminalsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemLoadsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -304,20 +272,6 @@ func ByDNSDNSCacheTotals(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption
 	}
 }
 
-// ByMonitorSystemRateStatsCount orders the results by monitor_system_rate_stats count.
-func ByMonitorSystemRateStatsCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newMonitorSystemRateStatsStep(), opts...)
-	}
-}
-
-// ByMonitorSystemRateStats orders the results by monitor_system_rate_stats terms.
-func ByMonitorSystemRateStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newMonitorSystemRateStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByMonitorLanipsCount orders the results by monitor_lanips count.
 func ByMonitorLanipsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -352,18 +306,11 @@ func newIpv6StreamsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, Ipv6StreamsTable, Ipv6StreamsColumn),
 	)
 }
-func newMonitorSystemConnNumsStep() *sqlgraph.Step {
+func newMonitorSystemLoadsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(MonitorSystemConnNumsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemConnNumsTable, MonitorSystemConnNumsColumn),
-	)
-}
-func newMonitorSystemOnTerminalsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(MonitorSystemOnTerminalsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemOnTerminalsTable, MonitorSystemOnTerminalsColumn),
+		sqlgraph.To(MonitorSystemLoadsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemLoadsTable, MonitorSystemLoadsColumn),
 	)
 }
 func newMonitorAppFlowProto3ListsStep() *sqlgraph.Step {
@@ -385,13 +332,6 @@ func newDNSDNSCacheTotalsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(DNSDNSCacheTotalsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, DNSDNSCacheTotalsTable, DNSDNSCacheTotalsColumn),
-	)
-}
-func newMonitorSystemRateStatsStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(MonitorSystemRateStatsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, MonitorSystemRateStatsTable, MonitorSystemRateStatsColumn),
 	)
 }
 func newMonitorLanipsStep() *sqlgraph.Step {
