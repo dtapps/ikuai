@@ -23,9 +23,6 @@ func HttpLogDataHook() ent_log.Hook {
 				// 删除 24 小时前的日志
 				threshold := time.Now().Truncate(24*time.Hour).AddDate(0, 0, -1)
 				_, _ = m.Client().HttpLog.Delete().
-					// Where(func(s *sql.Selector) {
-					// 	s.Where(sql.LT(s.C("created_at"), threshold))
-					// }).
 					Where(httplog.CreatedAtLT(threshold)).
 					Exec(ctx)
 
