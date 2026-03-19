@@ -17,6 +17,10 @@
 {{ if not $total }}
 {{ $total = 1 }}
 {{ end }}
+
+{{ $page := toInt64 $page }}
+{{ $size := toInt64 $size }}
+{{ $total := toInt64 $total }}
 {{ $totalPages := div $total $size }}
 
 {{ if gt $total 0 }}
