@@ -12,8 +12,8 @@
 /tests
 
 # 后端编译文件
-/bin
-*.exe
+# /bin
+# *.exe
 
 # 临时文件
 /temp
