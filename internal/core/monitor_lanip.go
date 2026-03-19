@@ -32,6 +32,9 @@ func CalcMonitorLanipAll(ctx context.Context) error {
 func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 	now := time.Now()
 
+	identifier := fmt.Sprintf("%s-%s", item.MAC, item.IPVersion)
+	metricType := monitormetricraw.MetricTypeMonitorLanip
+
 	// 初始化
 	if item.TotalUpLastTime.IsZero() || item.TotalDownLastTime.IsZero() || item.TodayTotalLastTime.IsZero() {
 		return coreDb.MonitorLanip.UpdateOne(item).
@@ -51,8 +54,8 @@ func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 	totalUpDelta, totalUpNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		fmt.Sprintf("%s-%s", item.MAC, item.IPVersion),
-		monitormetricraw.MetricTypeMonitorLanip,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotalUp,
 		item.TotalUpLastTime,
 		item.TotalUpLastMax,
@@ -63,8 +66,8 @@ func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 	totalDownDelta, totalDownNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		fmt.Sprintf("%s-%s", item.MAC, item.IPVersion),
-		monitormetricraw.MetricTypeMonitorLanip,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotalDown,
 		item.TotalDownLastTime,
 		item.TotalDownLastMax,
@@ -75,8 +78,8 @@ func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 	todayTotalDelta, todayTotalNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		fmt.Sprintf("%s-%s", item.MAC, item.IPVersion),
-		monitormetricraw.MetricTypeMonitorLanip,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTodayTotal,
 		item.TodayTotalLastTime,
 		item.TodayTotalLastMax,
@@ -99,11 +102,12 @@ func CalcMonitorLanipItem(ctx context.Context, item *ent.MonitorLanip) error {
 		Exec(ctx)
 }
 
-func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.TerminalMonitoringitem, currIPVersion monitorlanip.IPVersion) error {
+func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.TerminalMonitoringitem, iPVersion monitorlanip.IPVersion) error {
 
 	currTtermname := item.Termname
 	currIPAddr := item.IPAddr
 	currLinkAddr := item.LinkAddr
+	currIPVersion := iPVersion
 	currMac := item.Mac
 	currInterface := item.Interface
 	currTotalUp := item.TotalUp
@@ -115,13 +119,16 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 	currClientVendor := item.ClientVendor
 	currClientModel := types.UnescapeIfNeeded(item.ClientModel)
 
+	identifier := fmt.Sprintf("%s-%s", item.Mac, iPVersion)
+	metricType := monitormetricraw.MetricTypeMonitorLanip
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorLanip).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalUp).
-		SetIdentifier(fmt.Sprintf("%s-%s", currMac, currIPVersion)).
+		SetIdentifier(identifier).
 		SetValue(currTotalUp).
 		Exec(ctx)
 	if err != nil {
@@ -130,9 +137,9 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 	err = coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorLanip).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalDown).
-		SetIdentifier(fmt.Sprintf("%s-%s", currMac, currIPVersion)).
+		SetIdentifier(identifier).
 		SetValue(currTotalDown).
 		Exec(ctx)
 	if err != nil {
@@ -141,9 +148,9 @@ func SyncMonitorLanipItem(ctx context.Context, account *ent.Account, item ikuai.
 	err = coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorLanip).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTodayTotal).
-		SetIdentifier(fmt.Sprintf("%s-%s", currMac, currIPVersion)).
+		SetIdentifier(identifier).
 		SetValue(currTodayTotal).
 		Exec(ctx)
 	if err != nil {

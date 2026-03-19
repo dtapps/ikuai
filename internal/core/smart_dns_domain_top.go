@@ -27,6 +27,9 @@ func CalcSmartDnsDomainTopAll(ctx context.Context) error {
 func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop) error {
 	now := time.Now()
 
+	identifier := item.Domain
+	metricType := monitormetricraw.MetricTypeSmartDnsDomainTop
+
 	// 初始化
 	if item.CountLastTime.IsZero() {
 		return coreDb.SmartDnsDomainTop.UpdateOne(item).
@@ -40,8 +43,8 @@ func CalcSmartDnsDomainTopItem(ctx context.Context, item *ent.SmartDnsDomainTop)
 	countDelta, countNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Domain,
-		monitormetricraw.MetricTypeSmartDnsDomainTop,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeCount,
 		item.CountLastTime,
 		item.CountLastMax,
@@ -64,13 +67,16 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 	domain := item.Domain
 	currQueryCount := item.QueryCount
 
+	identifier := item.Domain
+	metricType := monitormetricraw.MetricTypeSmartDnsDomainTop
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeSmartDnsDomainTop).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeCount).
-		SetIdentifier(domain).
+		SetIdentifier(identifier).
 		SetValue(currQueryCount).
 		Exec(ctx)
 	if err != nil {

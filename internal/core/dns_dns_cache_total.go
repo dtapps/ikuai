@@ -2,8 +2,8 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"ikuai/internal/ent"
-	"ikuai/internal/ent/dnsdnscachetotal"
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/helper/ikuai"
 	"time"
@@ -29,6 +29,9 @@ func CalcDnsDnsCacheTotalAll(ctx context.Context) error {
 func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) error {
 	now := time.Now()
 
+	identifier := fmt.Sprintf("%d", item.AccountID)
+	metricType := monitormetricraw.MetricTypeDnsDnsCacheTotal
+
 	// 初始化
 	if item.HitLastTime.IsZero() || item.MissLastTime.IsZero() || item.RequestLastTime.IsZero() {
 		return coreDb.DnsDnsCacheTotal.UpdateOne(item).
@@ -48,8 +51,8 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 	hitDelta, hitNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		dnsdnscachetotal.FieldHit,
-		monitormetricraw.MetricTypeDnsDnsCacheTotal,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeHit,
 		item.HitLastTime,
 		item.HitLastMax,
@@ -60,8 +63,8 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 	missDelta, missNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		dnsdnscachetotal.FieldMiss,
-		monitormetricraw.MetricTypeDnsDnsCacheTotal,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeMiss,
 		item.MissLastTime,
 		item.MissLastMax,
@@ -72,8 +75,8 @@ func CalcDnsDnsCacheTotalItem(ctx context.Context, item *ent.DnsDnsCacheTotal) e
 	requestDelta, requestNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		dnsdnscachetotal.FieldRequest,
-		monitormetricraw.MetricTypeDnsDnsCacheTotal,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeRequest,
 		item.RequestLastTime,
 		item.RequestLastMax,
@@ -108,13 +111,16 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 	currMiss := item.Miss
 	currRequest := item.Request
 
+	identifier := fmt.Sprintf("%d", account.ID)
+	metricType := monitormetricraw.MetricTypeDnsDnsCacheTotal
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeDnsDnsCacheTotal).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeHit).
-		SetIdentifier(dnsdnscachetotal.FieldHit).
+		SetIdentifier(identifier).
 		SetValue(currHit).
 		Exec(ctx)
 	if err != nil {
@@ -123,10 +129,10 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 	err = coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeDnsDnsCacheTotal).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeMiss).
-		SetIdentifier(dnsdnscachetotal.FieldMiss).
-		SetValue(currHit).
+		SetIdentifier(identifier).
+		SetValue(currMiss).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -134,10 +140,10 @@ func SyncDnsDnsCacheTotalItem(ctx context.Context, account *ent.Account, item ik
 	err = coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeDnsDnsCacheTotal).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeRequest).
-		SetIdentifier(dnsdnscachetotal.FieldRequest).
-		SetValue(currHit).
+		SetIdentifier(identifier).
+		SetValue(currRequest).
 		Exec(ctx)
 	if err != nil {
 		return err

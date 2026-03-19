@@ -29,6 +29,9 @@ func CalcMonitorIfaceIfaceStreamAll(ctx context.Context) error {
 func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIfaceIfaceStream) error {
 	now := time.Now()
 
+	identifier := item.Interface
+	metricType := monitormetricraw.MetricTypeMonitorIfaceIfaceStream
+
 	// 初始化
 	if item.TotalUpLastTime.IsZero() || item.TotalDownLastTime.IsZero() {
 		return coreDb.MonitorIfaceIfaceStream.UpdateOne(item).
@@ -45,8 +48,8 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 	totalUpDelta, totalUpNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Interface,
-		monitormetricraw.MetricTypeMonitorIfaceIfaceStream,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotalUp,
 		item.TotalUpLastTime,
 		item.TotalUpLastMax,
@@ -57,8 +60,8 @@ func CalcMonitorIfaceIfaceStreamItem(ctx context.Context, item *ent.MonitorIface
 	totalDownDelta, totalDownNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Interface,
-		monitormetricraw.MetricTypeMonitorIfaceIfaceStream,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotalDown,
 		item.TotalDownLastTime,
 		item.TotalDownLastMax,
@@ -83,13 +86,16 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 	currTotalUp := cast.ToInt64(item.TotalUp)
 	currTotalDown := cast.ToInt64(item.TotalDown)
 
+	identifier := item.Interface
+	metricType := monitormetricraw.MetricTypeMonitorIfaceIfaceStream
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorIfaceIfaceStream).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalUp).
-		SetIdentifier(item.Interface).
+		SetIdentifier(identifier).
 		SetValue(currTotalUp).
 		Exec(ctx)
 	if err != nil {
@@ -98,9 +104,9 @@ func SyncMonitorIfaceIfaceStreamItem(ctx context.Context, account *ent.Account, 
 	err = coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeMonitorIfaceIfaceStream).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalDown).
-		SetIdentifier(item.Interface).
+		SetIdentifier(identifier).
 		SetValue(currTotalDown).
 		Exec(ctx)
 	if err != nil {

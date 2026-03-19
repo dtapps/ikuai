@@ -29,6 +29,9 @@ func CalcHomepageWanStatAll(ctx context.Context) error {
 func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) error {
 	now := time.Now()
 
+	identifier := item.Interface
+	metricType := monitormetricraw.MetricTypeHomepageWanStat
+
 	// 初始化
 	if item.TotalLastTime.IsZero() {
 		return coreDb.HomepageWanStat.UpdateOne(item).
@@ -42,8 +45,8 @@ func CalcHomepageWanStatItem(ctx context.Context, item *ent.HomepageWanStat) err
 	totalDelta, totalNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Interface,
-		monitormetricraw.MetricTypeHomepageWanStat,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotal,
 		item.TotalLastTime,
 		item.TotalLastMax,
@@ -65,13 +68,16 @@ func SyncHomepageWanStatItem(ctx context.Context, account *ent.Account, item iku
 	currRtt := cast.ToFloat64(item.WanStat.Rtt)
 	currTotal := item.WanStat.Total
 
+	identifier := item.WanStat.Interface
+	metricType := monitormetricraw.MetricTypeHomepageWanStat
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeHomepageWanStat).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotal).
-		SetIdentifier(item.WanStat.Interface).
+		SetIdentifier(identifier).
 		SetValue(currTotal).
 		Exec(ctx)
 	if err != nil {

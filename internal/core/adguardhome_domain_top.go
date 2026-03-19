@@ -26,6 +26,9 @@ func CalcAdGuardHomeDomainTopAll(ctx context.Context) error {
 func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDomainTop) error {
 	now := time.Now()
 
+	identifier := item.Domain
+	metricType := monitormetricraw.MetricTypeAdGuardHomeDomainTop
+
 	// 初始化
 	if item.CountLastTime.IsZero() {
 		return coreDb.AdGuardHomeDomainTop.UpdateOne(item).
@@ -39,8 +42,8 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 	countDelta, countNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Domain,
-		monitormetricraw.MetricTypeAdGuardHomeDomainTop,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeCount,
 		item.CountLastTime,
 		item.CountLastMax,
@@ -59,13 +62,16 @@ func CalcAdGuardHomeDomainTopItem(ctx context.Context, item *ent.AdGuardHomeDoma
 
 func SyncAdGuardHomeDomainTopItem(ctx context.Context, account *ent.AdGuardHomeAccount, domain string, currCount int64) error {
 
+	identifier := domain
+	metricType := monitormetricraw.MetricTypeAdGuardHomeDomainTop
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeAdGuardHomeDomainTop).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeCount).
-		SetIdentifier(domain).
+		SetIdentifier(identifier).
 		SetValue(currCount).
 		Exec(ctx)
 	if err != nil {

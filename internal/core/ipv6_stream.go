@@ -29,6 +29,9 @@ func CalcIpv6StreamAll(ctx context.Context) error {
 func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 	now := time.Now()
 
+	identifier := item.Interface
+	metricType := monitormetricraw.MetricTypeIpv6Stream
+
 	// 初始化
 	if item.TotalUploadLastTime.IsZero() || item.TotalDownloadLastTime.IsZero() {
 		return coreDb.Ipv6Stream.UpdateOne(item).
@@ -45,8 +48,8 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 	totalUploadDelta, totalUploadNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Interface,
-		monitormetricraw.MetricTypeIpv6Stream,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotalUpload,
 		item.TotalUploadLastTime,
 		item.TotalUploadLastMax,
@@ -57,8 +60,8 @@ func CalcIpv6StreamItem(ctx context.Context, item *ent.Ipv6Stream) error {
 	totalDownloadDelta, totalDownloadNewMax, err := CalcDeltaFromRaw(
 		ctx,
 		item.AccountID,
-		item.Interface,
-		monitormetricraw.MetricTypeIpv6Stream,
+		identifier,
+		metricType,
 		monitormetricraw.SubTypeTotalDownload,
 		item.TotalDownloadLastTime,
 		item.TotalDownloadLastMax,
@@ -83,13 +86,16 @@ func SyncIpv6StreamItem(ctx context.Context, account *ent.Account, item ikuai.IP
 	currTotalUpload := cast.ToInt64(item.TotalUpload)
 	currTotalDownload := cast.ToInt64(item.TotalDownload)
 
+	identifier := item.Interface
+	metricType := monitormetricraw.MetricTypeIpv6Stream
+
 	// 写原始数据（核心）
 	err := coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeIpv6Stream).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalUpload).
-		SetIdentifier(item.Interface).
+		SetIdentifier(identifier).
 		SetValue(currTotalUpload).
 		Exec(ctx)
 	if err != nil {
@@ -98,9 +104,9 @@ func SyncIpv6StreamItem(ctx context.Context, account *ent.Account, item ikuai.IP
 	err = coreDb.MonitorMetricRaw.Create().
 		SetAccountID(account.ID).
 		SetTime(time.Now()).
-		SetMetricType(monitormetricraw.MetricTypeIpv6Stream).
+		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalDownload).
-		SetIdentifier(item.Interface).
+		SetIdentifier(identifier).
 		SetValue(currTotalDownload).
 		Exec(ctx)
 	if err != nil {
