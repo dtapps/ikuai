@@ -9,7 +9,6 @@
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 {{ $totalDnsQueryStats := .Data.TotalDnsQueryStats }} {{/* AdGuardHome 累计DNS查询次数 */}}
 {{ $todayDnsQueryStats := .Data.TodayDnsQueryStats }} {{/* AdGuardHome 今天DNS查询次数 */}}
-{{ $dailyDnsQueryStats := .Data.DailyDnsQueryStats }} {{/* AdGuardHome 每日DNS查询次数 */}}
 
 <div id="adguardhome-content" class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
 
@@ -23,7 +22,8 @@
                 DNS查询审计
             </p>
         </div>
-        <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-swap="innerHTML">
+        <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-ext="morph"
+            hx-swap="morph:innerHTML">
             <span class="text-[10px] text-slate-600">
                 Initializing...
             </span>
@@ -34,9 +34,9 @@
     {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
-        <button hx-get="/monitor/adguardhome?account_id=0" hx-target="#main-content" hx-select="#adguardhome-content"
-            hx-swap="innerHTML"
-            class='flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-emerald-500 border-emerald-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+        <button hx-get="/monitor/adguardhome?account_id=0" hx-push-url="true" hx-target="#table-content" hx-ext="morph"
+            hx-swap="morph:outerHTML"
+            class='account-btn {{if or (not $currentID) (eq $currentID 0)}}account-btn-emerald{{end}}'>
             全部聚合
         </button>
 
@@ -45,10 +45,9 @@
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
-        <button hx-get="/monitor/adguardhome?account_id={{.ID}}" hx-target="#adguardhome-content"
-            hx-select="#adguardhome-content" hx-swap="outerHTML"
-            class="flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
-                {{if eq $currentID .ID}} bg-slate-700 border-slate-600 text-white shadow-lg {{else}} bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}">
+        <button hx-get="/monitor/adguardhome?account_id={{.ID}}" hx-push-url="true" hx-target="#table-content"
+            hx-ext="morph" hx-swap="morph:outerHTML"
+            class="account-btn {{if eq $currentID .ID}}account-btn-active{{end}}">
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -72,63 +71,13 @@
     </div>
 
     {{/* 每日历史趋势表格 */}}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"
-        hx-get="/monitor/adguardhome?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
-        hx-trigger="every 15s" hx-target="#data-content" hx-select="#data-content" hx-ext="morph"
-        hx-swap="morph:outerHTML">
-        <div class="p-5 border-b border-slate-800 bg-slate-800/30">
-            <h2 class="text-sm md:text-base font-bold text-white tracking-wider">
-                DNS 审计记录 (Daily)
-            </h2>
-        </div>
-        <div class="overflow-x-auto no-scrollbar">
-            <table class="w-full text-left min-w-[400px]">
-                <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
-                    <tr>
-                        <th class="p-4 border-b border-slate-800/50">
-                            日期
-                        </th>
-                        <th class="p-4 border-b border-slate-800/50 text-right">
-                            查询次数
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/30 font-mono" id="data-content">
-                    {{ range $dailyDnsQueryStats }}
-                    <tr class="hover:bg-emerald-500/[0.03] transition-colors group">
-                        <td class="p-4 text-xs md:text-sm text-slate-300">
-                            {{ .Date | formatDate }}
-                        </td>
-                        <td class="p-4 text-right">
-                            <div class="text-base md:text-lg font-bold text-white">
-                                {{ .Count | formatNumber }}
-                            </div>
-                            {{ if .CountDailyDelta }}
-                            <div
-                                class="text-[10px] {{if lt .CountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
-                                <span class="tooltip" data-tip="日增长">
-                                    {{if gt .CountDailyDelta 0}}+{{end}}{{ .CountDailyDelta | formatNumber }}
-                                </span>
-                            </div>
-                            {{ end }}
-                        </td>
-                    </tr>
-                    {{ else }}
-                    <tr>
-                        <td colspan="2" class="p-12 text-center text-slate-600 italic text-xs">
-                            暂无数据
-                        </td>
-                    </tr>
-                    {{ end }}
-                </tbody>
-            </table>
+    <div hx-get="/monitor/adguardhome?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+        hx-trigger="load" hx-target="#table-content" hx-ext="morph" hx-swap="morph:outerHTML">
+        <div id="table-content">
+
         </div>
     </div>
 
-    {{/* 分页组件 */}}
-    <div class="mt-10">
-        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
-    </div>
 </div>
 
 {{ end }}

@@ -10,6 +10,7 @@ import (
 	"ikuai/internal/ent/smartdnsdnsquery"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
+	"log/slog"
 	"net/http"
 	"path/filepath"
 
@@ -26,6 +27,9 @@ func MonitorAdGuardHome(c *gin.Context) {
 		return
 	}
 
+	// 是否为HX请求
+	isHXRequest := c.GetHeader("HX-Request") == "true"
+
 	// 准备页面数据
 	pageData := types.MonitorAdGuardHomeResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -40,18 +44,54 @@ func MonitorAdGuardHome(c *gin.Context) {
 		DailyDnsQueryStats: []*ent.AdGuardHomeDnsQuery{},   // AdGuardHome 每日DNS查询次数
 	}
 
-	// 查询账号列表
-	allAccount, err := handlerDb.AdGuardHomeAccount.Query().
-		Order(ent.Asc(adguardhomeaccount.FieldID)).
-		All(c)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	pageData.Accounts = allAccount
+	if !isHXRequest {
 
-	// 是否需要聚合逻辑 (只有在未指定账号且存在多个账号时才需要 SUM)
-	needAggregate := requestParams.CurrentAccountID == 0 && len(pageData.Accounts) > 1
+		// 查询账号列表
+		allAccount, err := handlerDb.AdGuardHomeAccount.Query().
+			Order(ent.Asc(adguardhomeaccount.FieldID)).
+			All(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		pageData.Accounts = allAccount
+		pageData.AccountCount = int64(len(allAccount))
+
+		// 网络配置 DNS服务 累计请求次数
+		var totals []*ent.AdGuardHomeDnsQuery
+		err = handlerDb.AdGuardHomeDnsQuery.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomednsquery.AccountIDEQ(requestParams.CurrentAccountID)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					sql.As(sql.Sum(adguardhomednsquery.FieldCount), adguardhomednsquery.FieldCount),
+					sql.As(sql.Sum(adguardhomednsquery.FieldCountDailyDelta), adguardhomednsquery.FieldCountDailyDelta),
+				)
+			}).
+			Select().
+			Scan(c, &totals)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		if len(totals) > 0 {
+			pageData.TotalDnsQueryStats = totals[0]
+		}
+
+	} else {
+		// 查询账号总数
+		accountCount, _ := handlerDb.AdGuardHomeAccount.Query().
+			Count(c)
+		pageData.AccountCount = int64(accountCount)
+	}
+
+	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
+	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
+	slog.DebugContext(c, "是否需要聚合逻辑",
+		slog.String("path", c.Request.URL.Path),
+		slog.Uint64("accountID", requestParams.CurrentAccountID),
+		slog.Uint64("accountCount", uint64(pageData.AccountCount)),
+		slog.Bool("needAggregate", needAggregate),
+	)
 
 	// AdGuardHome DNS查询次数
 	if !needAggregate {
@@ -108,30 +148,11 @@ func MonitorAdGuardHome(c *gin.Context) {
 		pageData.Total = int64(len(dates))
 	}
 
-	// 网络配置 DNS服务 累计请求次数
-	var totals []*ent.AdGuardHomeDnsQuery
-	err = handlerDb.AdGuardHomeDnsQuery.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, adguardhomednsquery.AccountIDEQ(requestParams.CurrentAccountID)).
-		Modify(func(s *sql.Selector) {
-			s.Select(
-				sql.As(sql.Sum(adguardhomednsquery.FieldCount), adguardhomednsquery.FieldCount),
-				sql.As(sql.Sum(adguardhomednsquery.FieldCountDailyDelta), adguardhomednsquery.FieldCountDailyDelta),
-			)
-		}).
-		Select().
-		Scan(c, &totals)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	if len(totals) > 0 {
-		pageData.TotalDnsQueryStats = totals[0]
-	}
-
 	// 渲染模板
-	renderHTMLWithMenu(
+	renderHTMLWithMenuAndHXRequest(
 		c,
 		filepath.Join("pages", "monitor-adguardhome.html"),
+		filepath.Join("fragments", "monitor-adguardhome-table.html"),
 		types.BasePageData[types.MonitorAdGuardHomeResponse]{
 			Title: "AdGuardHome DNS 审计",
 			Data:  pageData,

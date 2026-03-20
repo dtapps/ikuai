@@ -8,7 +8,7 @@
 
 /* 扫描 backend/templates/ 下的所有 HTML / JS 文件 */
 @source "../../backend/templates/**/*.html";
-@source "../../backend/static/js/components/*.js";
+@source "../../backend/static/js/**/*.js";
 @source "../../backend/static/js/*.js";
 
 /* 插件导入：DaisyUI（v5 配置直接附在 @plugin 上，支持 dark 主题） */
@@ -109,6 +109,27 @@
 
   .main-container {
     @apply w-full max-w-[100vw] overflow-x-hidden px-0;
+  }
+
+  /* 基础按钮样式 (未选中) */
+  .account-btn {
+    @apply flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap;
+    @apply bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600;
+  }
+
+  /* 选中后的通用灰色高亮 - 将感叹号移到最前面 */
+  .account-btn-active {
+    @apply !bg-slate-700 !border-slate-600 !text-white !shadow-lg;
+  }
+
+  /* 选中后的翡翠绿高亮 */
+  .account-btn-emerald {
+    @apply !bg-emerald-500 !border-emerald-400 !text-white !shadow-[0_0_15px_rgba(16,185,129,0.3)];
+  }
+
+  /* 选中后的天空蓝高亮 */
+  .account-btn-sky {
+    @apply !bg-sky-500 !border-sky-400 !text-white !shadow-[0_0_15px_rgba(14,165,233,0.3)];
   }
 }
 

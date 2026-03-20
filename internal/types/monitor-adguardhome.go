@@ -14,6 +14,7 @@ type MonitorAdGuardHomeRequest struct {
 type MonitorAdGuardHomeResponse struct {
 	CommonPageResponse[any, any]                            // 分页
 	Accounts                     []*ent.AdGuardHomeAccount  // 账号列表
+	AccountCount                 int64                      // 账号总数
 	CurrentAccountID             uint64                     // 当前选中的账号ID
 	TotalDnsQueryStats           *ent.AdGuardHomeDnsQuery   // AdGuardHome 累计DNS查询次数
 	TodayDnsQueryStats           *ent.AdGuardHomeDnsQuery   // AdGuardHome 今天DNS查询次数

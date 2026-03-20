@@ -24,6 +24,30 @@ func renderHTML[T any](c *gin.Context, templateName string, data types.BasePageD
 	c.HTML(http.StatusOK, templateName, baseData)
 }
 
+// 通用渲染HTML和HX请求数据
+func renderHTMLAndHXRequest[T any](c *gin.Context, pageTemplateName string, fragmentTemplateName string, data types.BasePageData[T]) {
+	// 是否为HX请求
+	isHXRequest := c.GetHeader("HX-Request") == "true"
+
+	if !isHXRequest {
+		// 获取基础数据
+		baseData := getBaseData[T](c)
+		baseData.SetTitle(data.Title)
+		baseData.SetData(data.Data)
+
+		// 渲染HTML
+		c.HTML(http.StatusOK, pageTemplateName, baseData)
+	} else {
+		// 获取基础数据
+		baseData := getBaseData[T](c)
+		baseData.SetTitle(data.Title)
+		baseData.SetData(data.Data)
+
+		// 渲染HTML
+		c.HTML(http.StatusOK, fragmentTemplateName, baseData)
+	}
+}
+
 // 指定菜单渲染HTML
 func renderHTMLWithMenu[T any](c *gin.Context, templateName string, data types.BasePageData[T], activeMenu string) {
 
@@ -35,6 +59,32 @@ func renderHTMLWithMenu[T any](c *gin.Context, templateName string, data types.B
 
 	// 渲染HTML
 	c.HTML(http.StatusOK, templateName, baseData)
+}
+
+// 指定菜单渲染HTML和HX请求数据
+func renderHTMLWithMenuAndHXRequest[T any](c *gin.Context, pageTemplateName string, fragmentTemplateName string, data types.BasePageData[T], activeMenu string) {
+	// 是否为HX请求
+	isHXRequest := c.GetHeader("HX-Request") == "true"
+
+	if !isHXRequest {
+		// 获取基础数据
+		baseData := getBaseData[T](c)
+		baseData.SetActiveMenu(activeMenu)
+		baseData.SetTitle(data.Title)
+		baseData.SetData(data.Data)
+
+		// 渲染HTML
+		c.HTML(http.StatusOK, pageTemplateName, baseData)
+	} else {
+		// 获取基础数据
+		baseData := getBaseData[T](c)
+		baseData.SetActiveMenu(activeMenu)
+		baseData.SetTitle(data.Title)
+		baseData.SetData(data.Data)
+
+		// 渲染HTML
+		c.HTML(http.StatusOK, fragmentTemplateName, baseData)
+	}
 }
 
 // 获取基础数据

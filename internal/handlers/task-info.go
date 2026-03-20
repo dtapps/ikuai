@@ -21,6 +21,9 @@ func TaskInfo(c *gin.Context) {
 		return
 	}
 
+	// 是否为HX请求
+	isHXRequest := c.GetHeader("HX-Request") == "true"
+
 	// 页面模板
 	templateName := filepath.Join("fragments", "task-info.html")
 
@@ -28,12 +31,14 @@ func TaskInfo(c *gin.Context) {
 	pageData := types.TaskInfoResponse{}
 
 	// 检查是否为HX请求
-	if c.GetHeader("HX-Request") != "true" {
+	if !isHXRequest {
+
 		// 填充数据
 		pageData.Status = "Ok"
 
 		c.HTML(http.StatusOK, templateName, pageData)
 		return
+
 	}
 
 	// 获取全部任务
