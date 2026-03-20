@@ -27,6 +27,15 @@ func TaskInfo(c *gin.Context) {
 	// 准备页面数据
 	pageData := types.TaskInfoResponse{}
 
+	// 检查是否为HX请求
+	if c.GetHeader("HX-Request") != "true" {
+		// 填充数据
+		pageData.Status = "Ok"
+
+		c.HTML(http.StatusOK, templateName, pageData)
+		return
+	}
+
 	// 获取全部任务
 	jobs := global.GvaGoCron.Jobs()
 
@@ -41,6 +50,7 @@ func TaskInfo(c *gin.Context) {
 
 	// 检查任务是否存在
 	if targetJob == nil {
+		// 填充数据
 		pageData.Status = "NotFound"
 
 		c.HTML(http.StatusOK, templateName, pageData)
@@ -51,7 +61,7 @@ func TaskInfo(c *gin.Context) {
 	runTime, _ := targetJob.LastRun()
 	nextRunTime, _ := targetJob.NextRun()
 
-	// 填充页面数据
+	// 填充数据
 	pageData.LastRunTime = runTime
 	pageData.NextRunTime = nextRunTime
 	pageData.Status = "Running"

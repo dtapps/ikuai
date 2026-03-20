@@ -9,10 +9,6 @@
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 
-{{ if not $activeTab }}
-{{ $activeTab = "client" }}
-{{ end }}
-
 <div id="smartdns-analysis-content" class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
 
     {{/* 顶部标题栏 */}}
@@ -25,7 +21,7 @@
                 DNS查询审计与行为分析
             </p>
         </div>
-         <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-swap="innerHTML">
+        <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-swap="innerHTML">
             <span class="text-[10px] text-slate-600">
                 Initializing...
             </span>

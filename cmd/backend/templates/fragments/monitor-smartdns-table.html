@@ -1,0 +1,9 @@
+{{/* 模板声明 + 立即调用 */}}
+{{ block "fragments/monitor-smartdns-table.html" . }}
+
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
+{{ $list := .Data.DailyDnsQueryStats }} {{/* SmartDNS 每日DNS查询次数 */}}
+
+{{ end }}

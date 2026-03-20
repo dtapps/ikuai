@@ -1,0 +1,9 @@
+{{/* 模板声明 + 立即调用 */}}
+{{ block "fragments/monitor-apps-table.html" . }}
+
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
+{{ $list := .Data.Apps }} {{/* 应用流量列表 */}}
+
+{{ end }}

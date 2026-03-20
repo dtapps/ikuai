@@ -1,14 +1,9 @@
 {{/* 模板声明 + 立即调用 */}}
 {{ block "fragments/task-info.html" . }}
-{{/*
-.LastRunTime: 上次运行时间
-.NextRunTime: 下一次运行时间
-.Status: 状态
-*/}}
 
-{{ $lastRunTime := .LastRunTime }}
-{{ $nextRunTime := .NextRunTime }}
-{{ $status := .Status }}
+{{ $lastRunTime := .LastRunTime }} {{/* 上一次运行时间 */}}
+{{ $nextRunTime := .NextRunTime }} {{/* 下一次运行时间 */}}
+{{ $status := .Status }} {{/* 状态 */}}
 
 <div class="flex flex-wrap gap-2 font-mono">
     <div
