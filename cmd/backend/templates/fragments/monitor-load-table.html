@@ -1,9 +1,116 @@
 {{/* 模板声明 + 立即调用 */}}
 {{ block "fragments/monitor-load-table.html" . }}
 
+{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
 {{ $page := .Data.Page }} {{/* 当前页码 */}}
 {{ $total := .Data.Total }} {{/* 总记录数 */}}
 {{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 {{ $list := .Data.DailySystemLoadStats }} {{/* 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日 */}}
 
+<div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"
+    hx-get="{{$currentPath}}?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+    hx-trigger="every 15s" hx-target="#table-content" hx-ext="morph" hx-swap="morph:outerHTML" id="table-content">
+
+    <div class="p-5 border-b border-slate-800 bg-slate-800/30">
+        <h2 class="text-sm md:text-base font-bold text-white tracking-wider">
+            系统负载历史记录 (Daily)
+        </h2>
+    </div>
+    <div class="overflow-x-auto no-scrollbar">
+        <table class="w-full text-left min-w-[700px]" id="data-content">
+            <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
+                <tr>
+                    <th class="p-4 border-b border-slate-800/50">
+                        日期
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-center">
+                        连接数
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-center">
+                        终端
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-center">
+                        转发包
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-center">
+                        峰值带宽 (Up/Down)
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/30 font-mono">
+                {{ range $list }}
+                <tr class="hover:bg-sky-500/[0.02] transition-colors group">
+                    <td class="p-4 text-xs md:text-sm text-slate-300">
+                        {{ .Date | formatDate }}
+                    </td>
+                    <td class="p-4 text-center">
+                        <div class="text-xs md:text-sm text-white">
+                            {{ .ConnNum | formatNumber }}
+                        </div>
+                        <div
+                            class="text-[9px] {{if lt .ConnNumDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            <span class="tooltip" data-tip="日增长">
+                                {{if gt .ConnNumDailyDelta 0}}+{{end}}{{ .ConnNumDailyDelta }}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="p-4 text-center">
+                        <div class="text-xs md:text-sm text-white">
+                            {{ .OnTerminal | formatNumber }}
+                        </div>
+                        <div
+                            class="text-[9px] {{if lt .OnTerminalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            <span class="tooltip" data-tip="日增长">
+                                {{if gt .OnTerminalDailyDelta 0}}+{{end}}{{ .OnTerminalDailyDelta }}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="p-4 text-center">
+                        <div class="text-xs md:text-sm text-white">
+                            {{ .TotalPackages | formatNumber }}
+                        </div>
+                        <div class="text-[9px] text-sky-400">
+                            <span class="tooltip" data-tip="日增长">
+                                Δ {{ .TotalPackagesDailyDelta | formatNumber }}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="p-4 text-center">
+                        <div class="text-[10px] text-amber-400">
+                            <span class="tooltip" data-tip="最大上传带宽">
+                                ↑ {{ .MaxUpload | formatBytes }}/s
+                            </span>
+                        </div>
+                        <div class="text-[10px] text-emerald-400">
+                            <span class="tooltip" data-tip="最大下载带宽">
+                                ↓ {{ .MaxDownload | formatBytes }}/s
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {{ else }}
+                <tr>
+                    <td colspan="5" class="p-12 text-center text-slate-600 italic text-xs">
+                        暂无审计数据
+                    </td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+
+    {{/* 分页组件 */}}
+    <div class="mt-10">
+        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+    </div>
+
+</div>
+
+<script src="/static/js/fragments/table.js"></script>
+<script>
+    if (window.fragments?.table) {
+        window.fragments.table.syncAccountButtons("{{$currentID}}", "sky");
+    }
+</script>
 {{ end }}

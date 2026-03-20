@@ -1,0 +1,17 @@
+{{/* 模板声明 + 立即调用 */}}
+{{ block "fragments/monitor-smartdns-analysis-content.html" . }}
+
+{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $list := .Data.DailyDnsQueryStats }} {{/* SmartDNS 每日DNS查询次数 */}}
+
+<script src="/static/js/fragments/table.js"></script>
+<script>
+    if (window.fragments?.table) {
+        window.fragments.table.syncAccountButtons("{{$currentID}}", "emerald");
+    }
+</script>
+{{ end }}

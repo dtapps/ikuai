@@ -2,6 +2,7 @@
 
 {{/* 初始化局部变量 */}}
 {{ $title := .Title }} {{/* 页面标题 */}}
+{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
 {{ $page := .Data.Page }} {{/* 当前页码 */}}
 {{ $total := .Data.Total }} {{/* 总记录数 */}}
 {{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
@@ -34,7 +35,7 @@
     {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
-        <button hx-get="/monitor/adguardhome?account_id=0" hx-push-url="true" hx-target="#table-content" hx-ext="morph"
+        <button hx-get="{{$currentPath}}?account_id=0" hx-push-url="true" hx-target="#table-content" hx-ext="morph"
             hx-swap="morph:outerHTML"
             class='account-btn {{if or (not $currentID) (eq $currentID 0)}}account-btn-emerald{{end}}'>
             全部聚合
@@ -45,7 +46,7 @@
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
-        <button hx-get="/monitor/adguardhome?account_id={{.ID}}" hx-push-url="true" hx-target="#table-content"
+        <button hx-get="{{$currentPath}}?account_id={{.ID}}" hx-push-url="true" hx-target="#table-content"
             hx-ext="morph" hx-swap="morph:outerHTML"
             class="account-btn {{if eq $currentID .ID}}account-btn-active{{end}}">
             <span class="flex items-center gap-2">
@@ -71,10 +72,10 @@
     </div>
 
     {{/* 每日历史趋势表格 */}}
-    <div hx-get="/monitor/adguardhome?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+    <div hx-get="{{$currentPath}}?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
         hx-trigger="load" hx-target="#table-content" hx-ext="morph" hx-swap="morph:outerHTML">
         <div id="table-content">
-
+            Initializing...
         </div>
     </div>
 

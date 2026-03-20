@@ -9,6 +9,7 @@ import (
 	"ikuai/internal/ent/smartdnsdomaintop"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
+	"log/slog"
 	"net/http"
 	"path/filepath"
 
@@ -25,6 +26,9 @@ func MonitorSmartDNS(c *gin.Context) {
 		return
 	}
 
+	// 是否为HX请求
+	isHXRequest := c.GetHeader("HX-Request") == "true"
+
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -39,18 +43,31 @@ func MonitorSmartDNS(c *gin.Context) {
 		DailyDnsQueryStats: []*ent.SmartDnsDnsQuery{},      // SmartDNS 每日DNS查询次数
 	}
 
-	// 查询账号列表
-	allAccount, err := handlerDb.SmartDnsAccount.Query().
-		Order(ent.Asc(smartdnsaccount.FieldID)).
-		All(c)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
+	// 查询账号列表或账号总数
+	if !isHXRequest {
+		allAccount, err := handlerDb.SmartDnsAccount.Query().
+			Order(ent.Asc(smartdnsaccount.FieldID)).
+			All(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		pageData.Accounts = allAccount
+		pageData.AccountCount = int64(len(allAccount))
+	} else {
+		accountCount, _ := handlerDb.SmartDnsAccount.Query().
+			Count(c)
+		pageData.AccountCount = int64(accountCount)
 	}
-	pageData.Accounts = allAccount
 
-	// 是否需要聚合逻辑 (只有在未指定账号且存在多个账号时才需要 SUM)
-	needAggregate := requestParams.CurrentAccountID == 0 && len(pageData.Accounts) > 1
+	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
+	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
+	handlerLogger.DebugContext(c, "是否需要聚合逻辑",
+		slog.String("path", c.Request.URL.Path),
+		slog.Uint64("accountID", requestParams.CurrentAccountID),
+		slog.Uint64("accountCount", uint64(pageData.AccountCount)),
+		slog.Bool("needAggregate", needAggregate),
+	)
 
 	// SmartDNS DNS查询次数
 	if !needAggregate {
@@ -108,29 +125,32 @@ func MonitorSmartDNS(c *gin.Context) {
 	}
 
 	// 网络配置 DNS服务 累计请求次数
-	var totals []*ent.SmartDnsDnsQuery
-	err = handlerDb.SmartDnsDnsQuery.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
-		Modify(func(s *sql.Selector) {
-			s.Select(
-				sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
-				sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
-			)
-		}).
-		Select().
-		Scan(c, &totals)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
-	}
-	if len(totals) > 0 {
-		pageData.TotalDnsQueryStats = totals[0]
+	if !isHXRequest {
+		var totals []*ent.SmartDnsDnsQuery
+		err := handlerDb.SmartDnsDnsQuery.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
+					sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
+				)
+			}).
+			Select().
+			Scan(c, &totals)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		if len(totals) > 0 {
+			pageData.TotalDnsQueryStats = totals[0]
+		}
 	}
 
 	// 渲染模板
-	renderHTMLWithMenu(
+	renderHTMLWithMenuAndHXRequest(
 		c,
 		filepath.Join("pages", "monitor-smartdns.html"),
+		filepath.Join("fragments", "monitor-smartdns-table.html"),
 		types.BasePageData[types.MonitorSmartDNSResponse]{
 			Title: "SmartDNS DNS 审计",
 			Data:  pageData,
@@ -147,6 +167,9 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
+
+	// 是否为HX请求
+	// isHXRequest := c.GetHeader("HX-Request") == "true"
 
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSAnalysisResponse{
@@ -165,7 +188,8 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		Devices:          []*ent.IkuaiMonitorLanip{},     // 监控中心 终端监控
 	}
 
-	// 查询账号列表
+	// 查询账号列表或账号总数
+	// if !isHXRequest {
 	allAccount, err := handlerDb.SmartDnsAccount.Query().
 		Order(ent.Asc(smartdnsaccount.FieldID)).
 		All(c)
@@ -174,9 +198,21 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		return
 	}
 	pageData.Accounts = allAccount
+	pageData.AccountCount = int64(len(allAccount))
+	// } else {
+	// 	accountCount, _ := handlerDb.SmartDnsAccount.Query().
+	// 		Count(c)
+	// 	pageData.AccountCount = int64(accountCount)
+	// }
 
-	// 是否需要聚合逻辑 (只有在未指定账号且存在多个账号时才需要 SUM)
-	needAggregate := requestParams.CurrentAccountID == 0 && len(pageData.Accounts) > 1
+	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
+	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
+	handlerLogger.DebugContext(c, "是否需要聚合逻辑",
+		slog.String("path", c.Request.URL.Path),
+		slog.Uint64("accountID", requestParams.CurrentAccountID),
+		slog.Uint64("accountCount", uint64(pageData.AccountCount)),
+		slog.Bool("needAggregate", needAggregate),
+	)
 
 	if !needAggregate {
 		if requestParams.ActiveTab == "client" {
@@ -400,9 +436,10 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTMLWithMenu(
+	renderHTMLWithMenuAndHXRequest(
 		c,
 		filepath.Join("pages", "monitor-smartdns-analysis.html"),
+		filepath.Join("fragments", "monitor-smartdns-analysis-content.html"),
 		types.BasePageData[types.MonitorSmartDNSAnalysisResponse]{
 			Title: "SmartDNS 深度分析",
 			Data:  pageData,

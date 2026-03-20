@@ -14,6 +14,7 @@ type MonitorDevicesRequest struct {
 type MonitorDevicesResponse struct {
 	CommonPageResponse[any, any]                          // 分页
 	Accounts                     []*ent.IkuaiAccount      // 账号列表
+	AccountCount                 int64                    // 账号总数
 	CurrentAccountID             uint64                   // 当前选中的账号ID
 	Devices                      []*ent.IkuaiMonitorLanip // 监控中心 终端监控
 }

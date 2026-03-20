@@ -21,6 +21,9 @@ func MonitorApps(c *gin.Context) {
 		return
 	}
 
+	// 是否为HX请求
+	isHXRequest := c.GetHeader("HX-Request") == "true"
+
 	// 准备页面数据
 	pageData := types.MonitorAppsResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -33,15 +36,22 @@ func MonitorApps(c *gin.Context) {
 		Apps:             []*ent.IkuaiMonitorAppFlowProto3List{}, // 应用流量列表
 	}
 
-	// 查询账号列表
-	allAccount, err := handlerDb.IkuaiAccount.Query().
-		Order(ent.Asc(ikuaiaccount.FieldID)).
-		All(c)
-	if err != nil {
-		c.String(http.StatusInternalServerError, err.Error())
-		return
+	// 查询账号列表或账号总数
+	if !isHXRequest {
+		allAccount, err := handlerDb.IkuaiAccount.Query().
+			Order(ent.Asc(ikuaiaccount.FieldID)).
+			All(c)
+		if err != nil {
+			c.String(http.StatusInternalServerError, err.Error())
+			return
+		}
+		pageData.Accounts = allAccount
+		pageData.AccountCount = int64(len(allAccount))
+	} else {
+		accountCount, _ := handlerDb.IkuaiAccount.Query().
+			Count(c)
+		pageData.AccountCount = int64(accountCount)
 	}
-	pageData.Accounts = allAccount
 
 	// 查询应用流量列表，按 当前总计 倒序
 	allApps, err := handlerDb.IkuaiMonitorAppFlowProto3List.Query().
@@ -60,9 +70,10 @@ func MonitorApps(c *gin.Context) {
 	pageData.Total = allApps.Total
 
 	// 渲染模板
-	renderHTMLWithMenu(
+	renderHTMLWithMenuAndHXRequest(
 		c,
 		filepath.Join("pages", "monitor-apps.html"),
+		filepath.Join("fragments", "monitor-apps-table.html"),
 		types.BasePageData[types.MonitorAppsResponse]{
 			Title: "应用流量监控",
 			Data:  pageData,

@@ -14,6 +14,7 @@ type MonitorAppsRequest struct {
 type MonitorAppsResponse struct {
 	CommonPageResponse[any, any]                                      // 分页
 	Accounts                     []*ent.IkuaiAccount                  // 账号列表
+	AccountCount                 int64                                // 账号总数
 	CurrentAccountID             uint64                               // 当前选中的账号ID
 	Apps                         []*ent.IkuaiMonitorAppFlowProto3List // 应用流量列表
 }

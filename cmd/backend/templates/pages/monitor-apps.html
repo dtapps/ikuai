@@ -2,6 +2,7 @@
 
 {{/* 初始化局部变量 */}}
 {{ $title := .Title }} {{/* 页面标题 */}}
+{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
 {{ $page := .Data.Page }} {{/* 当前页码 */}}
 {{ $total := .Data.Total }} {{/* 总记录数 */}}
 {{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
@@ -28,13 +29,13 @@
         </div>
     </div>
 
-    {{/* 多账号切换栏 */}}
+  {{/* 多账号切换栏 */}}
     {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
-        <button hx-get="/monitor/apps?account_id=0" hx-target="#main-content" hx-select="#monitor-content"
-            hx-swap="innerHTML"
-            class='flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-sky-500 border-sky-400 text-white shadow-[0_0_15px_rgba(14,165,233,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+        <button hx-get="{{$currentPath}}?account_id=0" hx-push-url="true" hx-target="#table-content" hx-ext="morph"
+            hx-swap="morph:outerHTML"
+            class='account-btn {{if or (not $currentID) (eq $currentID 0)}}account-btn-sky{{end}}'>
             全部聚合
         </button>
 
@@ -43,10 +44,9 @@
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
-        <button hx-get="/monitor/apps?account_id={{.ID}}" hx-target="#monitor-content" hx-select="#monitor-content"
-            hx-swap="outerHTML"
-            class="flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
-                {{if eq $currentID .ID}} bg-slate-700 border-slate-600 text-white shadow-lg {{else}} bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}">
+        <button hx-get="{{$currentPath}}?account_id={{.ID}}" hx-push-url="true" hx-target="#table-content"
+            hx-ext="morph" hx-swap="morph:outerHTML"
+            class="account-btn {{if eq $currentID .ID}}account-btn-active{{end}}">
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -57,110 +57,13 @@
     {{end}}
 
     {{/* 全部应用协议表格 */}}
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl" id="table-container"
-        hx-get="/monitor/apps?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
-        hx-trigger="every 15s" hx-target="#data-content" hx-select="#data-content" hx-ext="morph"
-        hx-swap="morph:outerHTML">
-        <div class="overflow-x-auto no-scrollbar">
-            <table class="w-full text-left min-w-[1000px] border-separate border-spacing-0" id="data-content">
-                <thead class="bg-slate-800/80 border-b border-slate-700 font-mono">
-                    <tr class="text-[10px] text-slate-500 uppercase tracking-widest">
-                        <th class="p-4 font-bold">
-                            应用/协议
-                        </th>
-                        <th class="p-4 font-bold text-right text-amber-500/80">
-                            实时上行
-                        </th>
-                        <th class="p-4 font-bold text-right">
-                            累计上行
-                        </th>
-                        <th class="p-4 font-bold text-right text-emerald-500/80">
-                            实时下行
-                        </th>
-                        <th class="p-4 font-bold text-right">
-                            累计下行
-                        </th>
-                        <th class="p-4 font-bold text-right text-sky-400">
-                            当前总计
-                        </th>
-                        <th class="p-4 font-bold text-right">
-                            历史总计
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-800/40 font-mono">
-                    {{range $apps}}
-                    <tr class="hover:bg-sky-500/[0.03] transition-colors group">
-                        {{/* 应用/协议列：宽度固定以防挤压 */}}
-                        <td class="p-4 w-[280px]">
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="flex-shrink-0 w-9 h-9 rounded-lg bg-slate-800/50 border border-slate-700/50 flex items-center justify-center p-1 group-hover:border-sky-500/30 transition-all">
-                                    <img src="/icons/{{.Appid}}.png" alt="{{.Appname}}"
-                                        class="w-full h-full object-contain opacity-80 group-hover:opacity-100" />
-                                </div>
-                                <div class="min-w-0">
-                                    <div
-                                        class="font-bold text-slate-200 group-hover:text-sky-400 transition-colors text-xs truncate">
-                                        {{.Proto1Name}}/{{.Proto2Name}}
-                                    </div>
-                                    <div class="text-[9px] text-slate-600 flex items-center gap-1 mt-0.5">
-                                        <span class="truncate">
-                                            {{.Appname}}
-                                        </span>
-                                        <span class="opacity-30">•</span>
-                                        <span class="text-slate-600">
-                                            {{.CreatedAt | formatDate}}
-                                        </span>
-                                        <span class="opacity-30">/</span>
-                                        <span class="text-sky-500/60">
-                                            {{.UpdatedAt | diffForHumans}}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
-
-                        {{/* 上行 */}}
-                        <td class="p-4 text-right text-xs font-semibold text-amber-400/90 tracking-tighter">
-                            {{.TotalUpAPIValue | formatBytes}}
-                        </td>
-                        <td class="p-4 text-right text-[10px] text-slate-600 tracking-tighter">
-                            {{.TotalUp | formatBytes}}
-                        </td>
-
-                        {{/* 下行 */}}
-                        <td class="p-4 text-right text-xs font-semibold text-emerald-400/90 tracking-tighter">
-                            {{.TotalDownAPIValue | formatBytes}}
-                        </td>
-                        <td class="p-4 text-right text-[10px] text-slate-600 tracking-tighter">
-                            {{.TotalDown | formatBytes}}
-                        </td>
-
-                        {{/* 总计：增加微弱背景色以区分 */}}
-                        <td class="p-4 text-right text-xs font-black text-white bg-white/[0.02]">
-                            {{.TotalAPIValue | formatBytes}}
-                        </td>
-                        <td class="p-4 text-right text-[10px] text-slate-600 tracking-tighter bg-white/[0.02]">
-                            {{.Total | formatBytes}}
-                        </td>
-                    </tr>
-                    {{ else }}
-                    <tr>
-                        <td colspan="7" class="p-12 text-center text-slate-600 italic text-xs font-sans">
-                            暂无流量数据
-                        </td>
-                    </tr>
-                    {{ end }}
-                </tbody>
-            </table>
+    <div hx-get="{{$currentPath}}?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+        hx-trigger="load" hx-target="#table-content" hx-ext="morph" hx-swap="morph:outerHTML">
+        <div id="table-content">
+            Initializing...
         </div>
     </div>
 
-    {{/* 分页组件 */}}
-    <div class="mt-10">
-        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
-    </div>
 </div>
 
 {{ end }}

@@ -1,0 +1,220 @@
+{{/* 模板声明 + 立即调用 */}}
+{{ block "fragments/monitor-adguardhome-analysis-content.html" . }}
+
+{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
+{{ $page := .Data.Page }} {{/* 当前页码 */}}
+{{ $total := .Data.Total }} {{/* 总记录数 */}}
+{{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
+{{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
+{{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $activeTab := .Data.ActiveTab }} {{/* 当前选中的tab */}}
+{{ $devices := .Data.Devices }} {{/* Ikuai 设备列表 */}}
+
+{{/* 数据展示区 */}}
+<div hx-get="{{$currentPath}}?tab={{$activeTab}}&account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+    hx-trigger="every 15s" hx-target="#content-content" hx-ext="morph" hx-swap="morph:outerHTML" id="content-content">
+    <div
+        class="bg-slate-900/40 border border-slate-800 rounded-2xl md:rounded-[2.5rem] p-5 md:p-10 backdrop-blur-xl shadow-2xl min-h-[400px]">
+        {{ if eq $activeTab "client" }}
+        {{ template "client_list" . }}
+        {{ else }}
+        {{ template "domain_list" . }}
+        {{ end }}
+    </div>
+</div>
+
+{{/* 分页组件 */}}
+<div class="mt-10">
+    {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+</div>
+
+{{/* OOB 魔法：强制更新父页面的账号栏 */}}
+<div class="account-filter-group" id="account-filter-group" hx-swap-oob="true">
+    {{/* 这里重新写一遍账号按钮的渲染逻辑 */}}
+    {{/* 聚合选项 */}}
+    <button hx-get="{{$currentPath}}?tab={{$activeTab}}&account_id=0" hx-push-url="true" hx-target="#content-content"
+        hx-ext="morph" hx-swap="morph:outerHTML" hx-include="#tab-filter-group" hx-vals='js:{tab: "client"}'
+        hx-vals='js:{account_id: 0}'
+        class='account-btn {{if or (not $currentID) (eq $currentID 0)}}account-btn-emerald{{end}}'>
+        全部聚合
+    </button>
+
+    {{/* 分割线 */}}
+    <div class="flex-none w-px h-4 bg-slate-800 mx-1"></div>
+
+    {{/* 循环渲染账号 */}}
+    {{range $accounts}}
+    <button hx-get="{{$currentPath}}?tab={{$activeTab}}&account_id={{.ID}}" hx-push-url="true"
+        hx-target="#content-content" hx-ext="morph" hx-swap="morph:outerHTML" hx-include="#tab-filter-group"
+        hx-vals='js:{account_id: "{{.ID}}"}' class="account-btn {{if eq $currentID .ID}}account-btn-active{{end}}">
+        <span class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
+            {{.Name}} - {{.Remark}}
+        </span>
+    </button>
+    {{end}}
+</div>
+
+{{/* OOB 魔法：强制更新父页面的 Tab 栏 */}}
+<div class="tab-filter-group" id="tab-filter-group" hx-swap-oob="true">
+    {{/* 这里重新写一遍 Tab 按钮的渲染逻辑 */}}
+    <button hx-get="{{$currentPath}}?tab=client&account_id={{$currentID}}" hx-push-url="true"
+        hx-target="#content-content" hx-ext="morph" hx-swap="morph:outerHTML" hx-include="#account-filter-group"
+        hx-vals='js:{tab: "client"}' class='tab-btn{{if eq $activeTab "client"}} tab-btn-emerald {{else}} {{end}}'>
+        活跃客户端
+    </button>
+    <button hx-get="{{$currentPath}}?tab=domain&account_id={{$currentID}}" hx-push-url="true"
+        hx-target="#content-content" hx-ext="morph" hx-swap="morph:outerHTML" hx-include="#account-filter-group"
+        hx-vals='js:{tab: "domain"}' class='tab-btn{{if eq $activeTab "domain"}} tab-btn-emerald {{else}} {{end}}'>
+        热门域名
+    </button>
+</div>
+
+<script src="/static/js/fragments/table.js"></script>
+<script>
+    if (window.fragments?.table) {
+        window.fragments.table.syncAccountButtons("{{$currentID}}", "emerald");
+        window.fragments.table.syncTabButtons("{{$activeTab}}", "emerald");
+    }
+</script>
+{{ end }}
+
+
+{{/* --- 客户端排行子模板 --- */}}
+{{ define "client_list" }}
+<div class="mb-8 px-1">
+    <h2 class="text-lg md:text-xl font-black text-white flex items-center gap-3">
+        <span class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        </span>
+        活跃客户端
+    </h2>
+</div>
+
+<div class="space-y-10">
+    {{ $devices := .Data.Devices }}
+    {{ $max := .Data.MaxCountAPIValue }}
+
+    {{ range $index, $item := .Data.ClientTops }}
+    {{ $index := toInt64 $index }}
+    {{ $rank := add $index 1 }}
+
+    {{/* 在循环内部查找对应的设备信息 */}}
+    {{ $dev := "" }}
+    {{ range $devices }}
+    {{ if or (eq .IPAddr $item.ClientIP) (eq .LinkAddr $item.ClientIP) }}
+    {{ $dev = . }}
+    {{ end }}
+    {{ end }}
+
+    <div class="relative pl-4">
+        {{/* 排名数字 */}}
+        <div class="absolute -left-2 top-0 text-3xl font-black text-slate-800/30 italic font-mono">
+            {{ printf "%02d" $rank }}
+        </div>
+
+        <div class="flex justify-between items-start mb-3">
+            <div class="min-w-0 pr-4">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span
+                        class="text-sm font-mono font-bold {{if lt $rank 4}}text-emerald-400{{else}}text-slate-300{{end}}">
+                        {{ .ClientIP }}
+                    </span>
+                    {{ if $dev }}
+                    <span
+                        class="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold uppercase">
+                        {{if $dev.ClientType}}{{$dev.ClientType}}{{else}}Device{{end}}
+                    </span>
+                    {{ end }}
+                </div>
+                <div class="text-[10px] md:text-xs text-slate-500 mt-1 truncate">
+                    {{ if $dev }}{{if $dev.Termname}}{{$dev.Termname}}{{else}}{{$dev.MAC}}{{end}}{{else}}未知节点{{end}}
+                </div>
+            </div>
+            <div class="text-right flex-none">
+                <div class="text-sm font-black text-white font-mono">
+                    {{ .CountAPIValue | formatNumber }}
+                </div>
+                <div class="text-[9px] text-slate-500 uppercase">
+                    Current Hits
+                </div>
+            </div>
+        </div>
+
+        {{/* 进度条轨道 */}}
+        <div class="h-1.5 w-full bg-slate-800/50 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full transition-all duration-1000"
+                style='width: {{ percent .CountAPIValue $max }}%'></div>
+        </div>
+    </div>
+    {{ else }}
+    <div class="text-center py-20 text-slate-600 italic text-sm text-sans">
+        暂未查询到活动记录
+    </div>
+    {{ end }}
+</div>
+{{ end }}
+
+
+{{/* --- 域名排行子模板 --- */}}
+{{ define "domain_list" }}
+<div class="mb-8 px-1">
+    <h2 class="text-lg md:text-xl font-black text-white flex items-center gap-3">
+        <span class="p-2 rounded-lg bg-sky-500/10 text-sky-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+        </span>
+        热门域名
+    </h2>
+</div>
+
+<div class="space-y-10">
+    {{ $max := .Data.MaxCountAPIValue }}
+
+    {{ range $index, $item := .Data.DomainTops }}
+    {{ $index := toInt64 $index }}
+    {{ $rank := add $index 1 }}
+
+    <div class="relative pl-4">
+        {{/* 排名数字 */}}
+        <div class="absolute -left-2 top-0 text-3xl font-black text-slate-800/30 italic font-mono">
+            {{ printf "%02d" $rank }}
+        </div>
+
+        <div class="flex justify-between items-start mb-3">
+            <div class="min-w-0 pr-4">
+                <div
+                    class="text-sm font-mono font-bold {{if lt $rank 4}}text-sky-400{{else}}text-slate-300{{end}} truncate break-all">
+                    {{ .Domain }}
+                </div>
+                <div class="text-[10px] text-slate-500 mt-1 uppercase tracking-tight">
+                    Total: {{ .Count | formatNumber }}
+                </div>
+            </div>
+            <div class="text-right flex-none">
+                <div class="text-sm font-black text-white font-mono">
+                    {{ .CountAPIValue | formatNumber }}
+                </div>
+                <div class="text-[9px] text-sky-500 uppercase font-bold">
+                    Now
+                </div>
+            </div>
+        </div>
+
+        <div class="h-1.5 w-full bg-slate-800/50 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-600 to-sky-400 rounded-full transition-all duration-1000"
+                style='width: {{ percent .CountAPIValue $max }}%'></div>
+        </div>
+    </div>
+    {{ else }}
+    <div class="text-center py-20 text-slate-600 italic text-sm">
+        暂无域名记录
+    </div>
+    {{ end }}
+</div>
+{{ end }}

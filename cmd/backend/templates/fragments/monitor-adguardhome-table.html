@@ -1,13 +1,12 @@
 {{/* 模板声明 + 立即调用 */}}
 {{ block "fragments/monitor-adguardhome-table.html" . }}
 
+{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
 {{ $page := .Data.Page }} {{/* 当前页码 */}}
 {{ $total := .Data.Total }} {{/* 总记录数 */}}
 {{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
-{{ $list := .Data.DailyDnsQueryStats }} {{/* AdGuardHome 每日DNS查询次数 */}}
-
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
-{{ $currentPath := .CurrentPath }} {{/* 当前路径 */}}
+{{ $list := .Data.DailyDnsQueryStats }} {{/* AdGuardHome 每日DNS查询次数 */}}
 
 <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl"
     hx-get="{{$currentPath}}?account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
@@ -60,6 +59,7 @@
             </tbody>
         </table>
     </div>
+    
     {{/* 分页组件 */}}
     <div class="mt-10">
         {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}

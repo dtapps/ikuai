@@ -14,6 +14,7 @@ type MonitorSmartDNSRequest struct {
 type MonitorSmartDNSResponse struct {
 	CommonPageResponse[any, any]                         // 分页
 	Accounts                     []*ent.SmartDnsAccount  // 账号列表
+	AccountCount                 int64                   // 账号总数
 	CurrentAccountID             uint64                  // 当前选中的账号ID
 	TotalDnsQueryStats           *ent.SmartDnsDnsQuery   // SmartDNS 累计DNS查询次数
 	TodayDnsQueryStats           *ent.SmartDnsDnsQuery   // SmartDNS 今天DNS查询次数
@@ -31,6 +32,7 @@ type MonitorSmartDNSAnalysisRequest struct {
 type MonitorSmartDNSAnalysisResponse struct {
 	CommonPageResponse[any, any]                          // 分页
 	Accounts                     []*ent.SmartDnsAccount   // 账号列表
+	AccountCount                 int64                    // 账号总数
 	ActiveTab                    string                   // 当前选中的tab
 	CurrentAccountID             uint64                   // 当前选中的账号ID
 	ClientTops                   []*ent.SmartDnsClientTop // SmartDNS 客户端Top

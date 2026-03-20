@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"encoding/json"
 	"ikuai/internal/types"
 	"net/http"
 	"strings"
@@ -124,4 +125,13 @@ func getMenuByPath(path string) string {
 		return newPath
 	}
 	return ""
+}
+
+// TriggerHTMX 发送自定义事件到前端
+func TriggerHTMX(c *gin.Context, eventName string, detail any) {
+	payload := map[string]any{
+		eventName: detail,
+	}
+	jsonBytes, _ := json.Marshal(payload)
+	c.Header("HX-Trigger", string(jsonBytes))
 }

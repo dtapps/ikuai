@@ -14,6 +14,7 @@ type MonitorLoadRequest struct {
 type MonitorLoadResponse struct {
 	CommonPageResponse[any, any]                               // 分页
 	Accounts                     []*ent.IkuaiAccount           // 账号列表
+	AccountCount                 int64                         // 账号总数
 	CurrentAccountID             uint64                        // 当前选中的账号ID
 	TodaySystemLoadStats         *ent.IkuaiMonitorSystemLoad   // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天
 	DailySystemLoadStats         []*ent.IkuaiMonitorSystemLoad // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 每日

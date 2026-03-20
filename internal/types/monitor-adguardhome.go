@@ -32,6 +32,7 @@ type MonitorAdGuardHomeAnalysisRequest struct {
 type MonitorAdGuardHomeAnalysisResponse struct {
 	CommonPageResponse[any, any]                             // 分页
 	Accounts                     []*ent.AdGuardHomeAccount   // 账号列表
+	AccountCount                 int64                       // 账号总数
 	ActiveTab                    string                      // 当前选中的tab
 	CurrentAccountID             uint64                      // 当前选中的账号ID
 	ClientTops                   []*ent.AdGuardHomeClientTop // AdGuardHome 客户端Top
