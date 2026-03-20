@@ -11,7 +11,6 @@ import (
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -33,7 +32,6 @@ func MonitorSmartDNS(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:         time.Time{},                    // 更新时间
 		Accounts:           []*ent.SmartDnsAccount{},       // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
 		TotalDnsQueryStats: &ent.SmartDnsDnsQuery{},        // SmartDNS 累计DNS查询次数
@@ -129,16 +127,6 @@ func MonitorSmartDNS(c *gin.Context) {
 		pageData.TotalDnsQueryStats = totals[0]
 	}
 
-	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.SmartDnsDnsQuery.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(smartdnsdnsquery.FieldUpdatedAt)).
-		Select(smartdnsdnsquery.FieldUpdatedAt).
-		First(c)
-	if err == nil {
-		pageData.UpdateTime = firstLastDate.UpdatedAt
-	}
-
 	// 渲染模板
 	renderHTMLWithMenu(
 		c,
@@ -167,7 +155,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:       time.Time{},                    // 更新时间
 		Accounts:         []*ent.SmartDnsAccount{},       // 账号列表
 		ActiveTab:        requestParams.ActiveTab,        // 当前选中的tab
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
@@ -207,16 +194,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			// 分页信息
 			pageData.Total = allClientTop.Total
 
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.SmartDnsClientTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsclienttop.FieldUpdatedAt)).
-				Select(smartdnsclienttop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
-
 			// 查询出最大查询次数
 			maxQueryCount, err := handlerDb.SmartDnsClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
@@ -252,16 +229,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 分页信息
 			pageData.Total = allDomainTop.Total
-
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.SmartDnsDomainTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsdomaintop.FieldUpdatedAt)).
-				Select(smartdnsdomaintop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
 
 			// 查询出最大查询次数
 			maxQueryCount, err := handlerDb.SmartDnsDomainTop.Query().
@@ -323,16 +290,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 分页信息
 			pageData.Total = int64(len(dates))
-
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.SmartDnsClientTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, smartdnsclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsclienttop.FieldUpdatedAt)).
-				Select(smartdnsclienttop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
 
 			// 查询出最大查询次数和查询次数（API返回值）
 			var maxStats []*ent.SmartDnsClientTop
@@ -397,16 +354,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 
 			// 分页信息
 			pageData.Total = int64(len(dates))
-
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.SmartDnsDomainTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, smartdnsdomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(smartdnsdomaintop.FieldUpdatedAt)).
-				Select(smartdnsdomaintop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
 
 			// 查询出最大查询次数和查询次数（API返回值）
 			var maxStats []*ent.SmartDnsDomainTop

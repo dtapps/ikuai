@@ -2,7 +2,6 @@ package types
 
 import (
 	"ikuai/internal/ent"
-	"time"
 )
 
 // MonitorSmartDNSRequest SmartDNS DNS 审计 请求结构
@@ -14,7 +13,6 @@ type MonitorSmartDNSRequest struct {
 // MonitorSmartDNSResponse SmartDNS DNS 审计 响应结构
 type MonitorSmartDNSResponse struct {
 	CommonPageResponse[any, any]                         // 分页
-	UpdateTime                   time.Time               // 更新时间
 	Accounts                     []*ent.SmartDnsAccount  // 账号列表
 	CurrentAccountID             uint64                  // 当前选中的账号ID
 	TotalDnsQueryStats           *ent.SmartDnsDnsQuery   // SmartDNS 累计DNS查询次数
@@ -32,7 +30,6 @@ type MonitorSmartDNSAnalysisRequest struct {
 // MonitorSmartDNSAnalysisResponse SmartDNS 深度分析 响应结构
 type MonitorSmartDNSAnalysisResponse struct {
 	CommonPageResponse[any, any]                          // 分页
-	UpdateTime                   time.Time                // 更新时间
 	Accounts                     []*ent.SmartDnsAccount   // 账号列表
 	ActiveTab                    string                   // 当前选中的tab
 	CurrentAccountID             uint64                   // 当前选中的账号ID

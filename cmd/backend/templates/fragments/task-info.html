@@ -1,0 +1,19 @@
+{{/* 模板声明 + 立即调用 */}}
+{{ block "fragments/task-info.html" . }}
+{{/*
+.LastRunTime: 上次运行时间
+.NextRunTime: 下一次运行时间
+.Status: 状态
+*/}}
+
+{{ $lastRunTime := .LastRunTime }}
+{{ $nextRunTime := .NextRunTime }}
+{{ $status := .Status }}
+
+<div class="flex flex-wrap gap-2 font-mono">
+    <div
+        class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 whitespace-nowrap">
+       「{{$status}}」Next Run: {{$nextRunTime | diffForHumans}}
+    </div>
+</div>
+{{ end }}

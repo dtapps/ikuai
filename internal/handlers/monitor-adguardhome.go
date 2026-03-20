@@ -12,7 +12,6 @@ import (
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -34,7 +33,6 @@ func MonitorAdGuardHome(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:         time.Time{},                    // 更新时间
 		Accounts:           []*ent.AdGuardHomeAccount{},    // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
 		TotalDnsQueryStats: &ent.AdGuardHomeDnsQuery{},     // AdGuardHome 累计DNS查询次数
@@ -130,16 +128,6 @@ func MonitorAdGuardHome(c *gin.Context) {
 		pageData.TotalDnsQueryStats = totals[0]
 	}
 
-	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.AdGuardHomeDnsQuery.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, adguardhomednsquery.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(adguardhomednsquery.FieldUpdatedAt)).
-		Select(adguardhomednsquery.FieldUpdatedAt).
-		First(c)
-	if err == nil {
-		pageData.UpdateTime = firstLastDate.UpdatedAt
-	}
-
 	// 渲染模板
 	renderHTMLWithMenu(
 		c,
@@ -168,7 +156,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:       time.Time{},                    // 更新时间
 		Accounts:         []*ent.AdGuardHomeAccount{},    // 账号列表
 		ActiveTab:        requestParams.ActiveTab,        // 当前选中的tab
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
@@ -208,16 +195,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 			// 分页信息
 			pageData.Total = allClientTop.Total
 
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.AdGuardHomeClientTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(adguardhomeclienttop.FieldUpdatedAt)).
-				Select(adguardhomeclienttop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
-
 			// 查询出最大查询次数
 			maxQueryCount, err := handlerDb.AdGuardHomeClientTop.Query().
 				WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
@@ -253,16 +230,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 
 			// 分页信息
 			pageData.Total = allDomainTop.Total
-
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.AdGuardHomeDomainTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, adguardhomedomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(adguardhomedomaintop.FieldUpdatedAt)).
-				Select(adguardhomedomaintop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
 
 			// 查询出最大查询次数
 			maxQueryCount, err := handlerDb.AdGuardHomeDomainTop.Query().
@@ -324,16 +291,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 
 			// 分页信息
 			pageData.Total = int64(len(dates))
-
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.AdGuardHomeClientTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, adguardhomeclienttop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(adguardhomeclienttop.FieldUpdatedAt)).
-				Select(adguardhomeclienttop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
 
 			// 查询出最大查询次数和查询次数（API返回值）
 			var maxStats []*ent.AdGuardHomeClientTop
@@ -397,16 +354,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 
 			// 分页信息
 			pageData.Total = int64(len(dates))
-
-			// 查询出最新更新时间
-			firstLastDate, err := handlerDb.AdGuardHomeDomainTop.Query().
-				WhereIf(requestParams.CurrentAccountID > 0, adguardhomedomaintop.AccountIDEQ(requestParams.CurrentAccountID)).
-				Order(ent.Desc(adguardhomedomaintop.FieldUpdatedAt)).
-				Select(adguardhomedomaintop.FieldUpdatedAt).
-				First(c)
-			if err == nil {
-				pageData.UpdateTime = firstLastDate.UpdatedAt
-			}
 
 			// 查询出最大查询次数和查询次数（API返回值）
 			var maxStats []*ent.AdGuardHomeDomainTop

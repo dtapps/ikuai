@@ -2,7 +2,6 @@ package types
 
 import (
 	"ikuai/internal/ent"
-	"time"
 )
 
 // MonitorAdGuardHomeRequest AdGuardHome DNS 审计 请求结构
@@ -14,7 +13,6 @@ type MonitorAdGuardHomeRequest struct {
 // MonitorAdGuardHomeResponse AdGuardHome DNS 审计 响应结构
 type MonitorAdGuardHomeResponse struct {
 	CommonPageResponse[any, any]                            // 分页
-	UpdateTime                   time.Time                  // 更新时间
 	Accounts                     []*ent.AdGuardHomeAccount  // 账号列表
 	CurrentAccountID             uint64                     // 当前选中的账号ID
 	TotalDnsQueryStats           *ent.AdGuardHomeDnsQuery   // AdGuardHome 累计DNS查询次数
@@ -32,7 +30,6 @@ type MonitorAdGuardHomeAnalysisRequest struct {
 // MonitorAdGuardHomeAnalysisResponse SmartDNS 深度分析 响应结构
 type MonitorAdGuardHomeAnalysisResponse struct {
 	CommonPageResponse[any, any]                             // 分页
-	UpdateTime                   time.Time                   // 更新时间
 	Accounts                     []*ent.AdGuardHomeAccount   // 账号列表
 	ActiveTab                    string                      // 当前选中的tab
 	CurrentAccountID             uint64                      // 当前选中的账号ID

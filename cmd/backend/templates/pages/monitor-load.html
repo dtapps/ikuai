@@ -5,7 +5,6 @@
 {{ $page := .Data.Page }} {{/* 当前页码 */}}
 {{ $total := .Data.Total }} {{/* 总记录数 */}}
 {{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
-{{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 {{ $todaySystemLoadStats := .Data.TodaySystemLoadStats }} {{/* 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天 */}}
@@ -23,11 +22,10 @@
                 系统负载与网络流量审计
             </p>
         </div>
-        <div class="flex flex-wrap gap-2 font-mono">
-            <div
-                class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 whitespace-nowrap">
-                Update: {{$updateTime | diffForHumans}}
-            </div>
+         <div id="task-info-display" hx-get="/task-info/15Minute" hx-trigger="load, every 30s" hx-swap="innerHTML">
+            <span class="text-[10px] text-slate-600">
+                Initializing...
+            </span>
         </div>
     </div>
 

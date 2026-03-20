@@ -8,7 +8,6 @@ import (
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -29,7 +28,6 @@ func MonitorDevices(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:       time.Time{},                    // 更新时间
 		Accounts:         []*ent.IkuaiAccount{},          // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
 		Devices:          []*ent.IkuaiMonitorLanip{},     // 监控中心 终端监控
@@ -60,16 +58,6 @@ func MonitorDevices(c *gin.Context) {
 
 	// 分页信息
 	pageData.Total = allDevice.Total
-
-	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.IkuaiMonitorLanip.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorlanip.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(ikuaimonitorlanip.FieldUpdatedAt)).
-		Select(ikuaimonitorlanip.FieldUpdatedAt).
-		First(c)
-	if err == nil {
-		pageData.UpdateTime = firstLastDate.UpdatedAt
-	}
 
 	// 渲染模板
 	renderHTMLWithMenu(

@@ -36,7 +36,7 @@ var EnumRegistry = map[string]EnumDefinition{
 	// },
 }
 
-// 将原 main.go 的 funcMap 逻辑移入此处
+// getTemplateFuncMap 获取模板函数映射
 func (m *GinServerManager) getTemplateFuncMap(ctx context.Context) template.FuncMap {
 
 	// EnumItem 表示单个枚举项
@@ -355,7 +355,7 @@ func (m *GinServerManager) getTemplateFuncMap(ctx context.Context) template.Func
 	}
 }
 
-// InitResource 整合了原 main.go 的 web_resource 逻辑
+// InitResource 初始化 web_resource 资源
 func (m *GinServerManager) InitResource(ctx context.Context, embeddedFiles embed.FS) {
 	funcMap := m.getTemplateFuncMap(ctx)
 
@@ -373,14 +373,14 @@ func (m *GinServerManager) InitResource(ctx context.Context, embeddedFiles embed
 	}
 }
 
-// 开发环境
+// loadTemplates 加载开发环境模板
 func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath string, funcMap template.FuncMap) multitemplate.Renderer {
 
 	r := multitemplate.NewRenderer()
 
 	layout := filepath.Join(templatePath, "layout", "base.html")
 	index := filepath.Join(templatePath, "pages", "index.html")
-	m.logger.DebugContext(ctx, "开发环境",
+	m.logger.DebugContext(ctx, "开发环境-页面注册",
 		slog.String("layout", layout),
 		slog.String("index", index),
 	)
@@ -388,7 +388,7 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 	// 所有业务页面
 	pages, err := filepath.Glob(filepath.Join(templatePath, "pages", "*.html"))
 	if err != nil {
-		m.logger.ErrorContext(ctx, "开发环境",
+		m.logger.ErrorContext(ctx, "开发环境-页面注册",
 			slog.Any("err", err),
 		)
 		panic(err)
@@ -397,15 +397,30 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 	// 所有组件（自动注入）
 	components, err := filepath.Glob(filepath.Join(templatePath, "components", "*.html"))
 	if err != nil {
-		m.logger.ErrorContext(ctx, "开发环境",
+		m.logger.ErrorContext(ctx, "开发环境-组件注册",
 			slog.Any("err", err),
 		)
 		panic(err)
 	}
 	for _, c := range components {
 		name := filepath.Join("components", filepath.Base(c))
-		m.logger.DebugContext(ctx, "开发环境",
-			slog.String("components", name),
+		m.logger.DebugContext(ctx, "开发环境-组件注册",
+			slog.String("component_name", name),
+		)
+	}
+
+	// 所有片段（自动注入）
+	fragments, err := filepath.Glob(filepath.Join(templatePath, "fragments", "*.html"))
+	if err != nil {
+		m.logger.ErrorContext(ctx, "开发环境-片段注册",
+			slog.Any("err", err),
+		)
+		panic(err)
+	}
+	for _, c := range fragments {
+		name := filepath.Join("fragments", filepath.Base(c))
+		m.logger.DebugContext(ctx, "开发环境-片段注册",
+			slog.String("fragment_name", name),
 		)
 	}
 
@@ -413,7 +428,7 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 	var fileExists func(string) bool = func(path string) bool {
 		_, err := os.Stat(path)
 		if err != nil {
-			m.logger.ErrorContext(ctx, "开发环境",
+			m.logger.ErrorContext(ctx, "开发环境-页面注册",
 				slog.Any("err", err),
 			)
 		}
@@ -421,9 +436,10 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 	}
 
 	for _, p := range pages {
+		// 定义页面的调用名称，例如 "pages/xxx.html"
 		name := filepath.Join("pages", filepath.Base(p))
-		m.logger.DebugContext(ctx, "开发环境",
-			slog.String("pages", name),
+		m.logger.DebugContext(ctx, "开发环境-页面注册",
+			slog.String("page_name", name),
 		)
 
 		var extras []string
@@ -454,26 +470,51 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 			extras = append(extras, popupFile)
 		}
 
-		// 页面模板 = base + index + components + extras + page
-		files := []string{layout, index}
-		files = append(files, components...) // 注入全部组件
-		files = append(files, extras...)     // 注入额外文件
-		files = append(files, p)             // 当前页面
-		m.logger.DebugContext(ctx, "开发环境",
-			slog.String("page", strings.Join(files, " -> ")),
+		// 页面模板 = base + index + fragments + components + extras + page
+		pageFiles := []string{layout, index}
+		pageFiles = append(pageFiles, components...) // 注入全部组件
+		pageFiles = append(pageFiles, fragments...)  // 注入全部片段
+		pageFiles = append(pageFiles, extras...)     // 注入额外文件
+		pageFiles = append(pageFiles, p)             // 当前页面
+		m.logger.DebugContext(ctx, "开发环境-页面注册",
+			slog.String("page_template", strings.Join(pageFiles, " -> ")),
 		)
 
 		r.AddFromFilesFuncs(
 			name,
 			funcMap,
-			files...,
+			pageFiles...,
+		)
+	}
+
+	// 所有片段
+	for _, fragment := range fragments {
+		// 定义片段的调用名称，例如 "fragments/xxxx.html"
+		name := filepath.Join("fragments", filepath.Base(fragment))
+		m.logger.DebugContext(ctx, "生产环境-片段注册",
+			slog.String("fragment_name", name),
+		)
+
+		// 片段本身 + 基础组件
+		fragmentFiles := []string{fragment}
+		fragmentFiles = append(fragmentFiles, components...)
+
+		m.logger.DebugContext(ctx, "生产环境-片段注册",
+			slog.String("fragment_name", name),
+			slog.String("fragment_template", strings.Join(fragmentFiles, "->")),
+		)
+
+		r.AddFromFilesFuncs(
+			name,
+			funcMap,
+			fragmentFiles...,
 		)
 	}
 
 	return r
 }
 
-// 生产环境
+// loadTemplatesFS 加载生产环境模板
 func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, funcMap template.FuncMap) multitemplate.Renderer {
 
 	r := multitemplate.NewRenderer()
@@ -482,7 +523,7 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 
 	layout := filepath.Join(templatePath, "layout", "base.html")
 	index := filepath.Join(templatePath, "pages", "index.html")
-	m.logger.DebugContext(ctx, "生产环境",
+	m.logger.DebugContext(ctx, "生产环境-页面注册",
 		slog.String("layout", layout),
 		slog.String("index", index),
 	)
@@ -490,7 +531,7 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 	// 所有业务页面
 	pages, err := fs.Glob(efs, filepath.Join(templatePath, "pages", "*.html"))
 	if err != nil {
-		m.logger.ErrorContext(ctx, "生产环境",
+		m.logger.ErrorContext(ctx, "生产环境-页面注册",
 			slog.Any("err", err),
 		)
 		panic(err)
@@ -499,15 +540,30 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 	// 所有组件（自动注入）
 	components, err := fs.Glob(efs, filepath.Join(templatePath, "components", "*.html"))
 	if err != nil {
-		m.logger.ErrorContext(ctx, "生产环境",
+		m.logger.ErrorContext(ctx, "生产环境-组件注册",
 			slog.Any("err", err),
 		)
 		panic(err)
 	}
 	for _, c := range components {
 		name := filepath.Join("components", filepath.Base(c))
-		m.logger.DebugContext(ctx, "生产环境",
-			slog.String("components", name),
+		m.logger.DebugContext(ctx, "生产环境-组件注册",
+			slog.String("component_name", name),
+		)
+	}
+
+	// 所有片段（自动注入）
+	fragments, err := fs.Glob(efs, filepath.Join(templatePath, "fragments", "*.html"))
+	if err != nil {
+		m.logger.ErrorContext(ctx, "生产环境-片段注册",
+			slog.Any("err", err),
+		)
+		panic(err)
+	}
+	for _, c := range fragments {
+		name := filepath.Join("fragments", filepath.Base(c))
+		m.logger.DebugContext(ctx, "生产环境-片段注册",
+			slog.String("fragment_name", name),
 		)
 	}
 
@@ -515,31 +571,33 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 	var fileExists func(string) bool = func(path string) bool {
 		_, err := efs.Open(path)
 		if err != nil {
-			m.logger.ErrorContext(ctx, "生产环境",
+			m.logger.ErrorContext(ctx, "生产环境-页面注册",
 				slog.Any("err", err),
 			)
 		}
 		return err == nil
 	}
 
-	for _, p := range pages {
-		name := filepath.Join("pages", filepath.Base(p))
-		m.logger.DebugContext(ctx, "生产环境",
-			slog.String("pages", name),
+	// 所有业务页面
+	for _, page := range pages {
+		// 定义页面的调用名称，例如 "pages/xxx.html"
+		name := filepath.Join("pages", filepath.Base(page))
+		m.logger.DebugContext(ctx, "生产环境-页面注册",
+			slog.String("page_name", name),
 		)
 
 		var extras []string
 
 		var baseName string
-		if strings.HasSuffix(p, "_detail.html") {
+		if strings.HasSuffix(page, "_detail.html") {
 			// 特殊情况：如 p = "index_detail.html" → baseName = "index"
-			baseName = strings.TrimSuffix(p, "_detail.html")
-		} else if strings.HasSuffix(p, "_history.html") {
+			baseName = strings.TrimSuffix(page, "_detail.html")
+		} else if strings.HasSuffix(page, "_history.html") {
 			// 普通情况，如 p = "index_history.html" → baseName = "index"
-			baseName = strings.TrimSuffix(p, "_history.html")
+			baseName = strings.TrimSuffix(page, "_history.html")
 		} else {
 			// 普通情况，如 p = "index.html" → baseName = "index"
-			baseName = strings.TrimSuffix(p, ".html")
+			baseName = strings.TrimSuffix(page, ".html")
 		}
 
 		// 检查对应的 _form.html 和 _popup.html 和 _view.html 和 _filter.html
@@ -556,21 +614,47 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 			extras = append(extras, popupFile)
 		}
 
-		// 页面模板 = base + index + components + extras + page
-		files := []string{layout, index}
-		files = append(files, components...) // 注入全部组件
-		files = append(files, extras...)     // 注入额外文件
+		// 页面模板 = base + index + components + fragments + extras + page
+		pageFiles := []string{layout, index}
+		pageFiles = append(pageFiles, components...) // 注入全部组件
+		pageFiles = append(pageFiles, fragments...)  // 注入全部片段
+		pageFiles = append(pageFiles, extras...)     // 注入额外文件
 
-		files = append(files, p) // 当前页面
-		m.logger.DebugContext(ctx, "生产环境",
-			slog.String("page", strings.Join(files, " -> ")),
+		pageFiles = append(pageFiles, page) // 当前页面
+		m.logger.DebugContext(ctx, "生产环境-页面注册",
+			slog.String("page_template", strings.Join(pageFiles, " -> ")),
 		)
 
 		r.AddFromFSFuncs(
 			name,
 			funcMap,
 			efs,
-			files...,
+			pageFiles...,
+		)
+	}
+
+	// 所有片段
+	for _, fragment := range fragments {
+		// 定义片段的调用名称，例如 "fragments/xxxx.html"
+		name := filepath.Join("fragments", filepath.Base(fragment))
+		m.logger.DebugContext(ctx, "生产环境-片段注册",
+			slog.String("fragment_name", name),
+		)
+
+		// 片段本身 + 基础组件
+		fragmentFiles := []string{fragment}
+		fragmentFiles = append(fragmentFiles, components...)
+
+		m.logger.DebugContext(ctx, "生产环境-片段注册",
+			slog.String("fragment_name", name),
+			slog.String("fragment_template", strings.Join(fragmentFiles, "->")),
+		)
+
+		r.AddFromFSFuncs(
+			name,
+			funcMap,
+			efs,
+			fragmentFiles...,
 		)
 	}
 

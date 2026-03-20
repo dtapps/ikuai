@@ -8,7 +8,6 @@ import (
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -29,7 +28,6 @@ func MonitorApps(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:       time.Time{},                            // 更新时间
 		Accounts:         []*ent.IkuaiAccount{},                  // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID,         // 当前选中的账号ID
 		Apps:             []*ent.IkuaiMonitorAppFlowProto3List{}, // 应用流量列表
@@ -60,16 +58,6 @@ func MonitorApps(c *gin.Context) {
 
 	// 分页信息
 	pageData.Total = allApps.Total
-
-	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.IkuaiMonitorAppFlowProto3List.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorappflowproto3list.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(ikuaimonitorappflowproto3list.FieldUpdatedAt)).
-		Select(ikuaimonitorappflowproto3list.FieldUpdatedAt).
-		First(c)
-	if err == nil {
-		pageData.UpdateTime = firstLastDate.UpdatedAt
-	}
 
 	// 渲染模板
 	renderHTMLWithMenu(

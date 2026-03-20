@@ -8,7 +8,6 @@ import (
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -31,7 +30,6 @@ func MonitorLoad(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:           time.Time{},                     // 更新时间
 		Accounts:             []*ent.IkuaiAccount{},           // 账号列表
 		CurrentAccountID:     requestParams.CurrentAccountID,  // 当前选中的账号ID
 		TodaySystemLoadStats: &ent.IkuaiMonitorSystemLoad{},   // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天
@@ -147,16 +145,6 @@ func MonitorLoad(c *gin.Context) {
 		if err == nil && len(todayMonitorSystemLoad) > 0 {
 			pageData.TodaySystemLoadStats = todayMonitorSystemLoad[0]
 		}
-	}
-
-	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.IkuaiMonitorSystemLoad.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, ikuaimonitorsystemload.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(ikuaimonitorsystemload.FieldUpdatedAt)).
-		Select(ikuaimonitorsystemload.FieldUpdatedAt).
-		First(c)
-	if err == nil {
-		pageData.UpdateTime = firstLastDate.UpdatedAt
 	}
 
 	// 渲染模板

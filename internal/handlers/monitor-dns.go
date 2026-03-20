@@ -9,7 +9,6 @@ import (
 	"ikuai/internal/types"
 	"net/http"
 	"path/filepath"
-	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -31,7 +30,6 @@ func MonitorDNS(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
-		UpdateTime:         time.Time{},                    // 更新时间
 		Accounts:           []*ent.IkuaiAccount{},          // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
 		TotalDnsQueryStats: &ent.IkuaiDnsDnsCacheTotal{},   // 网络配置 DNS服务 累计请求次数
@@ -133,16 +131,6 @@ func MonitorDNS(c *gin.Context) {
 	}
 	if len(totals) > 0 {
 		pageData.TotalDnsQueryStats = totals[0]
-	}
-
-	// 查询出最新更新时间
-	firstLastDate, err := handlerDb.IkuaiDnsDnsCache.Query().
-		WhereIf(requestParams.CurrentAccountID > 0, ikuaidnsdnscache.AccountIDEQ(requestParams.CurrentAccountID)).
-		Order(ent.Desc(ikuaidnsdnscache.FieldUpdatedAt)).
-		Select(ikuaidnsdnscache.FieldUpdatedAt).
-		First(c)
-	if err == nil {
-		pageData.UpdateTime = firstLastDate.UpdatedAt
 	}
 
 	// 渲染模板

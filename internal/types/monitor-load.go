@@ -2,7 +2,6 @@ package types
 
 import (
 	"ikuai/internal/ent"
-	"time"
 )
 
 // MonitorLoadRequest 系统负载监控 请求结构
@@ -14,7 +13,6 @@ type MonitorLoadRequest struct {
 // MonitorLoadResponse 系统负载监控 响应结构
 type MonitorLoadResponse struct {
 	CommonPageResponse[any, any]                               // 分页
-	UpdateTime                   time.Time                     // 更新时间
 	Accounts                     []*ent.IkuaiAccount           // 账号列表
 	CurrentAccountID             uint64                        // 当前选中的账号ID
 	TodaySystemLoadStats         *ent.IkuaiMonitorSystemLoad   // 监控中心 负载监控 总转发包数/网络负载/网络连接数/在线终端 今天

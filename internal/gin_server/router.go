@@ -52,6 +52,9 @@ func (m *GinServerManager) setupWebRouter() {
 
 	// AdGuardHome 深度分析
 	r.GET("/monitor/adguardhome/analysis", handlers.MonitorAdGuardHomeAnalysis)
+
+	// 任务信息
+	r.GET("/task-info/:name", handlers.TaskInfo)
 }
 
 // setupRespRouter 配置响应路由

@@ -5,7 +5,6 @@
 {{ $page := .Data.Page }} {{/* 当前页码 */}}
 {{ $total := .Data.Total }} {{/* 总记录数 */}}
 {{ $pageSize := .Data.PageSize }} {{/* 每页记录数 */}}
-{{ $updateTime := .Data.UpdateTime }} {{/* 更新时间 */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
 {{ $apps := .Data.Apps }} {{/* 应用流量列表 */}}
@@ -22,9 +21,10 @@
                 实时协议流量消耗监控
             </p>
         </div>
-        <div
-            class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 font-mono">
-            Update: {{$updateTime | diffForHumans}}
+         <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-swap="innerHTML">
+            <span class="text-[10px] text-slate-600">
+                Initializing...
+            </span>
         </div>
     </div>
 
