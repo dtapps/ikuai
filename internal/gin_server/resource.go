@@ -37,7 +37,7 @@ var EnumRegistry = map[string]EnumDefinition{
 }
 
 // 将原 main.go 的 funcMap 逻辑移入此处
-func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
+func (m *GinServerManager) getTemplateFuncMap(ctx context.Context) template.FuncMap {
 
 	// EnumItem 表示单个枚举项
 	type EnumItem struct {
@@ -94,7 +94,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"jsonify": func(v any) template.HTML {
 			jsonStr, err := json.Marshal(v)
 			if err != nil {
-				m.logger.Error("[jsonify] 序列化 JSON 失败",
+				m.logger.ErrorContext(ctx, "[jsonify] 序列化 JSON 失败",
 					slog.Any("err", err),
 				)
 				return template.HTML("—")
@@ -152,7 +152,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"dict": func(values ...any) (map[string]any, error) {
 			if len(values)%2 != 0 {
 				err := fmt.Errorf("期望有偶数个参数")
-				m.logger.Error("[dict] 函数参数错误",
+				m.logger.ErrorContext(ctx, "[dict] 函数参数错误",
 					slog.Any("err", err),
 				)
 				return nil, err
@@ -162,7 +162,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 				key, ok := values[i].(string)
 				if !ok {
 					err := fmt.Errorf("键必须是字符串")
-					m.logger.Error("[dict] 函数参数错误",
+					m.logger.ErrorContext(ctx, "[dict] 函数参数错误",
 						slog.Any("err", err),
 					)
 					return nil, err
@@ -247,7 +247,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"jsonGet": func(data json.RawMessage, path string) any {
 			result := gjson.GetBytes(data, path)
 			if !result.Exists() {
-				m.logger.Debug("[jsonGet] 字段不存在",
+				m.logger.DebugContext(ctx, "[jsonGet] 字段不存在",
 					slog.String("path", path),
 				)
 				return nil
@@ -258,7 +258,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"jsonToMap": func(data json.RawMessage) map[string]any {
 			var result map[string]any
 			if err := json.Unmarshal(data, &result); err != nil {
-				m.logger.Error("[jsonToMap] 反序列化 JSON 失败",
+				m.logger.ErrorContext(ctx, "[jsonToMap] 反序列化 JSON 失败",
 					slog.Any("err", err),
 				)
 				return nil
@@ -269,7 +269,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 		"jsonToSlice": func(data json.RawMessage) []map[string]any {
 			var result []map[string]any
 			if err := json.Unmarshal(data, &result); err != nil {
-				m.logger.Error("[jsonToSlice] 反序列化 JSON 失败",
+				m.logger.ErrorContext(ctx, "[jsonToSlice] 反序列化 JSON 失败",
 					slog.Any("err", err),
 				)
 				return nil
@@ -283,7 +283,7 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 			}
 			b, err := json.Marshal(v)
 			if err != nil {
-				m.logger.Error("[marshalJSON] 序列化 JSON 失败",
+				m.logger.ErrorContext(ctx, "[marshalJSON] 序列化 JSON 失败",
 					slog.Any("err", err),
 				)
 				return ""
@@ -357,30 +357,30 @@ func (m *GinServerManager) getTemplateFuncMap() template.FuncMap {
 
 // InitResource 整合了原 main.go 的 web_resource 逻辑
 func (m *GinServerManager) InitResource(ctx context.Context, embeddedFiles embed.FS) {
-	funcMap := m.getTemplateFuncMap()
+	funcMap := m.getTemplateFuncMap(ctx)
 
 	// 判断是否为开发模式
 	devMode := m.config.Version == "dev"
 	if devMode {
 		// 开发环境：读取本地磁盘
-		m.engine.HTMLRender = m.loadTemplates(m.logger, "cmd/backend/templates", funcMap)
+		m.engine.HTMLRender = m.loadTemplates(ctx, "cmd/backend/templates", funcMap)
 		m.engine.StaticFS("/static", http.Dir("cmd/backend/static"))
 	} else {
 		// 生产环境：读取 embed.FS
-		m.engine.HTMLRender = m.loadTemplatesFS(m.logger, embeddedFiles, funcMap)
+		m.engine.HTMLRender = m.loadTemplatesFS(ctx, embeddedFiles, funcMap)
 		staticFS, _ := fs.Sub(embeddedFiles, "static")
 		m.engine.StaticFS("/static", http.FS(staticFS))
 	}
 }
 
 // 开发环境
-func (m *GinServerManager) loadTemplates(logger *slog.Logger, templatePath string, funcMap template.FuncMap) multitemplate.Renderer {
+func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath string, funcMap template.FuncMap) multitemplate.Renderer {
 
 	r := multitemplate.NewRenderer()
 
 	layout := filepath.Join(templatePath, "layout", "base.html")
 	index := filepath.Join(templatePath, "pages", "index.html")
-	logger.Debug("开发环境",
+	m.logger.DebugContext(ctx, "开发环境",
 		slog.String("layout", layout),
 		slog.String("index", index),
 	)
@@ -388,7 +388,7 @@ func (m *GinServerManager) loadTemplates(logger *slog.Logger, templatePath strin
 	// 所有业务页面
 	pages, err := filepath.Glob(filepath.Join(templatePath, "pages", "*.html"))
 	if err != nil {
-		logger.Error("开发环境",
+		m.logger.ErrorContext(ctx, "开发环境",
 			slog.Any("err", err),
 		)
 		panic(err)
@@ -397,14 +397,14 @@ func (m *GinServerManager) loadTemplates(logger *slog.Logger, templatePath strin
 	// 所有组件（自动注入）
 	components, err := filepath.Glob(filepath.Join(templatePath, "components", "*.html"))
 	if err != nil {
-		logger.Error("开发环境",
+		m.logger.ErrorContext(ctx, "开发环境",
 			slog.Any("err", err),
 		)
 		panic(err)
 	}
 	for _, c := range components {
 		name := filepath.Join("components", filepath.Base(c))
-		logger.Debug("开发环境",
+		m.logger.DebugContext(ctx, "开发环境",
 			slog.String("components", name),
 		)
 	}
@@ -412,17 +412,17 @@ func (m *GinServerManager) loadTemplates(logger *slog.Logger, templatePath strin
 	// 检查文件是否存在
 	var fileExists func(string) bool = func(path string) bool {
 		_, err := os.Stat(path)
-		// if err != nil {
-		// 	logger.Error("开发环境",
-		// 		slog.Any("err", err),
-		// 	)
-		// }
+		if err != nil {
+			m.logger.ErrorContext(ctx, "开发环境",
+				slog.Any("err", err),
+			)
+		}
 		return err == nil
 	}
 
 	for _, p := range pages {
 		name := filepath.Join("pages", filepath.Base(p))
-		logger.Debug("开发环境",
+		m.logger.DebugContext(ctx, "开发环境",
 			slog.String("pages", name),
 		)
 
@@ -459,7 +459,7 @@ func (m *GinServerManager) loadTemplates(logger *slog.Logger, templatePath strin
 		files = append(files, components...) // 注入全部组件
 		files = append(files, extras...)     // 注入额外文件
 		files = append(files, p)             // 当前页面
-		logger.Debug("开发环境",
+		m.logger.DebugContext(ctx, "开发环境",
 			slog.String("page", strings.Join(files, " -> ")),
 		)
 
@@ -474,7 +474,7 @@ func (m *GinServerManager) loadTemplates(logger *slog.Logger, templatePath strin
 }
 
 // 生产环境
-func (m *GinServerManager) loadTemplatesFS(logger *slog.Logger, efs embed.FS, funcMap template.FuncMap) multitemplate.Renderer {
+func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, funcMap template.FuncMap) multitemplate.Renderer {
 
 	r := multitemplate.NewRenderer()
 
@@ -482,7 +482,7 @@ func (m *GinServerManager) loadTemplatesFS(logger *slog.Logger, efs embed.FS, fu
 
 	layout := filepath.Join(templatePath, "layout", "base.html")
 	index := filepath.Join(templatePath, "pages", "index.html")
-	logger.Debug("生产环境",
+	m.logger.DebugContext(ctx, "生产环境",
 		slog.String("layout", layout),
 		slog.String("index", index),
 	)
@@ -490,7 +490,7 @@ func (m *GinServerManager) loadTemplatesFS(logger *slog.Logger, efs embed.FS, fu
 	// 所有业务页面
 	pages, err := fs.Glob(efs, filepath.Join(templatePath, "pages", "*.html"))
 	if err != nil {
-		logger.Error("生产环境",
+		m.logger.ErrorContext(ctx, "生产环境",
 			slog.Any("err", err),
 		)
 		panic(err)
@@ -499,14 +499,14 @@ func (m *GinServerManager) loadTemplatesFS(logger *slog.Logger, efs embed.FS, fu
 	// 所有组件（自动注入）
 	components, err := fs.Glob(efs, filepath.Join(templatePath, "components", "*.html"))
 	if err != nil {
-		logger.Error("生产环境",
+		m.logger.ErrorContext(ctx, "生产环境",
 			slog.Any("err", err),
 		)
 		panic(err)
 	}
 	for _, c := range components {
 		name := filepath.Join("components", filepath.Base(c))
-		logger.Debug("生产环境",
+		m.logger.DebugContext(ctx, "生产环境",
 			slog.String("components", name),
 		)
 	}
@@ -514,17 +514,17 @@ func (m *GinServerManager) loadTemplatesFS(logger *slog.Logger, efs embed.FS, fu
 	// 检查文件是否存在
 	var fileExists func(string) bool = func(path string) bool {
 		_, err := efs.Open(path)
-		// if err != nil {
-		// 	logger.Error("生产环境",
-		// 		slog.Any("err", err),
-		// 	)
-		// }
+		if err != nil {
+			m.logger.ErrorContext(ctx, "生产环境",
+				slog.Any("err", err),
+			)
+		}
 		return err == nil
 	}
 
 	for _, p := range pages {
 		name := filepath.Join("pages", filepath.Base(p))
-		logger.Debug("生产环境",
+		m.logger.DebugContext(ctx, "生产环境",
 			slog.String("pages", name),
 		)
 
@@ -562,7 +562,7 @@ func (m *GinServerManager) loadTemplatesFS(logger *slog.Logger, efs embed.FS, fu
 		files = append(files, extras...)     // 注入额外文件
 
 		files = append(files, p) // 当前页面
-		logger.Debug("生产环境",
+		m.logger.DebugContext(ctx, "生产环境",
 			slog.String("page", strings.Join(files, " -> ")),
 		)
 
