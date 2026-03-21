@@ -56,22 +56,22 @@ func (AdGuardHomeClientTop) Fields() []ent.Field {
 
 		field.Int64("count").
 			Default(0).
-			Comment("查询次数").
+			Comment("次数").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("count_api_value").
 			Default(0).
-			Comment("查询次数（API返回值）").
+			Comment("次数（API返回值）").
 			Annotations(entsql.WithComments(true)),
 
 		field.Int64("count_last_max").
 			Default(0).
-			Comment("查询次数（历史最大值）").
+			Comment("次数（历史最大值）").
 			Annotations(entsql.WithComments(true)),
 
 		field.Time("count_last_time").
 			Optional().
-			Comment("查询次数（上次计算时间）").
+			Comment("次数（上次计算时间）").
 			Annotations(entsql.WithComments(true)),
 	}
 }
@@ -96,6 +96,10 @@ func (AdGuardHomeClientTop) Indexes() []ent.Index {
 	return []ent.Index{
 		// 按创建时间排序
 		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号排序
+		index.Fields("account_id").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 
 		// 按客户端IP排序

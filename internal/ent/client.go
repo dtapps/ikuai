@@ -13,8 +13,9 @@ import (
 
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/ikuaiaccount"
 	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/ent/ikuaidnsdnscachetotal"
@@ -27,8 +28,9 @@ import (
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -47,10 +49,12 @@ type Client struct {
 	AdGuardHomeAccount *AdGuardHomeAccountClient
 	// AdGuardHomeClientTop is the client for interacting with the AdGuardHomeClientTop builders.
 	AdGuardHomeClientTop *AdGuardHomeClientTopClient
-	// AdGuardHomeDnsQuery is the client for interacting with the AdGuardHomeDnsQuery builders.
-	AdGuardHomeDnsQuery *AdGuardHomeDnsQueryClient
+	// AdGuardHomeDailyStats is the client for interacting with the AdGuardHomeDailyStats builders.
+	AdGuardHomeDailyStats *AdGuardHomeDailyStatsClient
 	// AdGuardHomeDomainTop is the client for interacting with the AdGuardHomeDomainTop builders.
 	AdGuardHomeDomainTop *AdGuardHomeDomainTopClient
+	// AdGuardHomeStatsTotal is the client for interacting with the AdGuardHomeStatsTotal builders.
+	AdGuardHomeStatsTotal *AdGuardHomeStatsTotalClient
 	// IkuaiAccount is the client for interacting with the IkuaiAccount builders.
 	IkuaiAccount *IkuaiAccountClient
 	// IkuaiDnsDnsCache is the client for interacting with the IkuaiDnsDnsCache builders.
@@ -75,10 +79,12 @@ type Client struct {
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
 	SmartDnsClientTop *SmartDnsClientTopClient
-	// SmartDnsDnsQuery is the client for interacting with the SmartDnsDnsQuery builders.
-	SmartDnsDnsQuery *SmartDnsDnsQueryClient
+	// SmartDnsDailyStats is the client for interacting with the SmartDnsDailyStats builders.
+	SmartDnsDailyStats *SmartDnsDailyStatsClient
 	// SmartDnsDomainTop is the client for interacting with the SmartDnsDomainTop builders.
 	SmartDnsDomainTop *SmartDnsDomainTopClient
+	// SmartDnsStatsTotal is the client for interacting with the SmartDnsStatsTotal builders.
+	SmartDnsStatsTotal *SmartDnsStatsTotalClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -92,8 +98,9 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AdGuardHomeAccount = NewAdGuardHomeAccountClient(c.config)
 	c.AdGuardHomeClientTop = NewAdGuardHomeClientTopClient(c.config)
-	c.AdGuardHomeDnsQuery = NewAdGuardHomeDnsQueryClient(c.config)
+	c.AdGuardHomeDailyStats = NewAdGuardHomeDailyStatsClient(c.config)
 	c.AdGuardHomeDomainTop = NewAdGuardHomeDomainTopClient(c.config)
+	c.AdGuardHomeStatsTotal = NewAdGuardHomeStatsTotalClient(c.config)
 	c.IkuaiAccount = NewIkuaiAccountClient(c.config)
 	c.IkuaiDnsDnsCache = NewIkuaiDnsDnsCacheClient(c.config)
 	c.IkuaiDnsDnsCacheTotal = NewIkuaiDnsDnsCacheTotalClient(c.config)
@@ -106,8 +113,9 @@ func (c *Client) init() {
 	c.MonitorMetricRaw = NewMonitorMetricRawClient(c.config)
 	c.SmartDnsAccount = NewSmartDnsAccountClient(c.config)
 	c.SmartDnsClientTop = NewSmartDnsClientTopClient(c.config)
-	c.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(c.config)
+	c.SmartDnsDailyStats = NewSmartDnsDailyStatsClient(c.config)
 	c.SmartDnsDomainTop = NewSmartDnsDomainTopClient(c.config)
+	c.SmartDnsStatsTotal = NewSmartDnsStatsTotalClient(c.config)
 }
 
 type (
@@ -202,8 +210,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                        cfg,
 		AdGuardHomeAccount:            NewAdGuardHomeAccountClient(cfg),
 		AdGuardHomeClientTop:          NewAdGuardHomeClientTopClient(cfg),
-		AdGuardHomeDnsQuery:           NewAdGuardHomeDnsQueryClient(cfg),
+		AdGuardHomeDailyStats:         NewAdGuardHomeDailyStatsClient(cfg),
 		AdGuardHomeDomainTop:          NewAdGuardHomeDomainTopClient(cfg),
+		AdGuardHomeStatsTotal:         NewAdGuardHomeStatsTotalClient(cfg),
 		IkuaiAccount:                  NewIkuaiAccountClient(cfg),
 		IkuaiDnsDnsCache:              NewIkuaiDnsDnsCacheClient(cfg),
 		IkuaiDnsDnsCacheTotal:         NewIkuaiDnsDnsCacheTotalClient(cfg),
@@ -216,8 +225,9 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		MonitorMetricRaw:              NewMonitorMetricRawClient(cfg),
 		SmartDnsAccount:               NewSmartDnsAccountClient(cfg),
 		SmartDnsClientTop:             NewSmartDnsClientTopClient(cfg),
-		SmartDnsDnsQuery:              NewSmartDnsDnsQueryClient(cfg),
+		SmartDnsDailyStats:            NewSmartDnsDailyStatsClient(cfg),
 		SmartDnsDomainTop:             NewSmartDnsDomainTopClient(cfg),
+		SmartDnsStatsTotal:            NewSmartDnsStatsTotalClient(cfg),
 	}, nil
 }
 
@@ -239,8 +249,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                        cfg,
 		AdGuardHomeAccount:            NewAdGuardHomeAccountClient(cfg),
 		AdGuardHomeClientTop:          NewAdGuardHomeClientTopClient(cfg),
-		AdGuardHomeDnsQuery:           NewAdGuardHomeDnsQueryClient(cfg),
+		AdGuardHomeDailyStats:         NewAdGuardHomeDailyStatsClient(cfg),
 		AdGuardHomeDomainTop:          NewAdGuardHomeDomainTopClient(cfg),
+		AdGuardHomeStatsTotal:         NewAdGuardHomeStatsTotalClient(cfg),
 		IkuaiAccount:                  NewIkuaiAccountClient(cfg),
 		IkuaiDnsDnsCache:              NewIkuaiDnsDnsCacheClient(cfg),
 		IkuaiDnsDnsCacheTotal:         NewIkuaiDnsDnsCacheTotalClient(cfg),
@@ -253,8 +264,9 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		MonitorMetricRaw:              NewMonitorMetricRawClient(cfg),
 		SmartDnsAccount:               NewSmartDnsAccountClient(cfg),
 		SmartDnsClientTop:             NewSmartDnsClientTopClient(cfg),
-		SmartDnsDnsQuery:              NewSmartDnsDnsQueryClient(cfg),
+		SmartDnsDailyStats:            NewSmartDnsDailyStatsClient(cfg),
 		SmartDnsDomainTop:             NewSmartDnsDomainTopClient(cfg),
+		SmartDnsStatsTotal:            NewSmartDnsStatsTotalClient(cfg),
 	}, nil
 }
 
@@ -284,13 +296,13 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
-		c.AdGuardHomeDomainTop, c.IkuaiAccount, c.IkuaiDnsDnsCache,
-		c.IkuaiDnsDnsCacheTotal, c.IkuaiHomepageWanStat, c.IkuaiIpv6Stream,
-		c.IkuaiMonitorAppFlowProto3List, c.IkuaiMonitorIfaceIfaceStream,
-		c.IkuaiMonitorLanip, c.IkuaiMonitorSystemLoad, c.MonitorMetricRaw,
-		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
-		c.SmartDnsDomainTop,
+		c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDailyStats,
+		c.AdGuardHomeDomainTop, c.AdGuardHomeStatsTotal, c.IkuaiAccount,
+		c.IkuaiDnsDnsCache, c.IkuaiDnsDnsCacheTotal, c.IkuaiHomepageWanStat,
+		c.IkuaiIpv6Stream, c.IkuaiMonitorAppFlowProto3List,
+		c.IkuaiMonitorIfaceIfaceStream, c.IkuaiMonitorLanip, c.IkuaiMonitorSystemLoad,
+		c.MonitorMetricRaw, c.SmartDnsAccount, c.SmartDnsClientTop,
+		c.SmartDnsDailyStats, c.SmartDnsDomainTop, c.SmartDnsStatsTotal,
 	} {
 		n.Use(hooks...)
 	}
@@ -300,13 +312,13 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDnsQuery,
-		c.AdGuardHomeDomainTop, c.IkuaiAccount, c.IkuaiDnsDnsCache,
-		c.IkuaiDnsDnsCacheTotal, c.IkuaiHomepageWanStat, c.IkuaiIpv6Stream,
-		c.IkuaiMonitorAppFlowProto3List, c.IkuaiMonitorIfaceIfaceStream,
-		c.IkuaiMonitorLanip, c.IkuaiMonitorSystemLoad, c.MonitorMetricRaw,
-		c.SmartDnsAccount, c.SmartDnsClientTop, c.SmartDnsDnsQuery,
-		c.SmartDnsDomainTop,
+		c.AdGuardHomeAccount, c.AdGuardHomeClientTop, c.AdGuardHomeDailyStats,
+		c.AdGuardHomeDomainTop, c.AdGuardHomeStatsTotal, c.IkuaiAccount,
+		c.IkuaiDnsDnsCache, c.IkuaiDnsDnsCacheTotal, c.IkuaiHomepageWanStat,
+		c.IkuaiIpv6Stream, c.IkuaiMonitorAppFlowProto3List,
+		c.IkuaiMonitorIfaceIfaceStream, c.IkuaiMonitorLanip, c.IkuaiMonitorSystemLoad,
+		c.MonitorMetricRaw, c.SmartDnsAccount, c.SmartDnsClientTop,
+		c.SmartDnsDailyStats, c.SmartDnsDomainTop, c.SmartDnsStatsTotal,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -319,10 +331,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AdGuardHomeAccount.mutate(ctx, m)
 	case *AdGuardHomeClientTopMutation:
 		return c.AdGuardHomeClientTop.mutate(ctx, m)
-	case *AdGuardHomeDnsQueryMutation:
-		return c.AdGuardHomeDnsQuery.mutate(ctx, m)
+	case *AdGuardHomeDailyStatsMutation:
+		return c.AdGuardHomeDailyStats.mutate(ctx, m)
 	case *AdGuardHomeDomainTopMutation:
 		return c.AdGuardHomeDomainTop.mutate(ctx, m)
+	case *AdGuardHomeStatsTotalMutation:
+		return c.AdGuardHomeStatsTotal.mutate(ctx, m)
 	case *IkuaiAccountMutation:
 		return c.IkuaiAccount.mutate(ctx, m)
 	case *IkuaiDnsDnsCacheMutation:
@@ -347,10 +361,12 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SmartDnsAccount.mutate(ctx, m)
 	case *SmartDnsClientTopMutation:
 		return c.SmartDnsClientTop.mutate(ctx, m)
-	case *SmartDnsDnsQueryMutation:
-		return c.SmartDnsDnsQuery.mutate(ctx, m)
+	case *SmartDnsDailyStatsMutation:
+		return c.SmartDnsDailyStats.mutate(ctx, m)
 	case *SmartDnsDomainTopMutation:
 		return c.SmartDnsDomainTop.mutate(ctx, m)
+	case *SmartDnsStatsTotalMutation:
+		return c.SmartDnsStatsTotal.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -464,22 +480,6 @@ func (c *AdGuardHomeAccountClient) GetX(ctx context.Context, id uint64) *AdGuard
 	return obj
 }
 
-// QueryDNSQueries queries the dns_queries edge of a AdGuardHomeAccount.
-func (c *AdGuardHomeAccountClient) QueryDNSQueries(_m *AdGuardHomeAccount) *AdGuardHomeDnsQueryQuery {
-	query := (&AdGuardHomeDnsQueryClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
-			sqlgraph.To(adguardhomednsquery.Table, adguardhomednsquery.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DNSQueriesTable, adguardhomeaccount.DNSQueriesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryClientTops queries the client_tops edge of a AdGuardHomeAccount.
 func (c *AdGuardHomeAccountClient) QueryClientTops(_m *AdGuardHomeAccount) *AdGuardHomeClientTopQuery {
 	query := (&AdGuardHomeClientTopClient{config: c.config}).Query()
@@ -505,6 +505,38 @@ func (c *AdGuardHomeAccountClient) QueryDomainTops(_m *AdGuardHomeAccount) *AdGu
 			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
 			sqlgraph.To(adguardhomedomaintop.Table, adguardhomedomaintop.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DomainTopsTable, adguardhomeaccount.DomainTopsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDailyStats queries the daily_stats edge of a AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) QueryDailyStats(_m *AdGuardHomeAccount) *AdGuardHomeDailyStatsQuery {
+	query := (&AdGuardHomeDailyStatsClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
+			sqlgraph.To(adguardhomedailystats.Table, adguardhomedailystats.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DailyStatsTable, adguardhomeaccount.DailyStatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStatsTotal queries the stats_total edge of a AdGuardHomeAccount.
+func (c *AdGuardHomeAccountClient) QueryStatsTotal(_m *AdGuardHomeAccount) *AdGuardHomeStatsTotalQuery {
+	query := (&AdGuardHomeStatsTotalClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, id),
+			sqlgraph.To(adguardhomestatstotal.Table, adguardhomestatstotal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.StatsTotalTable, adguardhomeaccount.StatsTotalColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -686,107 +718,107 @@ func (c *AdGuardHomeClientTopClient) mutate(ctx context.Context, m *AdGuardHomeC
 	}
 }
 
-// AdGuardHomeDnsQueryClient is a client for the AdGuardHomeDnsQuery schema.
-type AdGuardHomeDnsQueryClient struct {
+// AdGuardHomeDailyStatsClient is a client for the AdGuardHomeDailyStats schema.
+type AdGuardHomeDailyStatsClient struct {
 	config
 }
 
-// NewAdGuardHomeDnsQueryClient returns a client for the AdGuardHomeDnsQuery from the given config.
-func NewAdGuardHomeDnsQueryClient(c config) *AdGuardHomeDnsQueryClient {
-	return &AdGuardHomeDnsQueryClient{config: c}
+// NewAdGuardHomeDailyStatsClient returns a client for the AdGuardHomeDailyStats from the given config.
+func NewAdGuardHomeDailyStatsClient(c config) *AdGuardHomeDailyStatsClient {
+	return &AdGuardHomeDailyStatsClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `adguardhomednsquery.Hooks(f(g(h())))`.
-func (c *AdGuardHomeDnsQueryClient) Use(hooks ...Hook) {
-	c.hooks.AdGuardHomeDnsQuery = append(c.hooks.AdGuardHomeDnsQuery, hooks...)
+// A call to `Use(f, g, h)` equals to `adguardhomedailystats.Hooks(f(g(h())))`.
+func (c *AdGuardHomeDailyStatsClient) Use(hooks ...Hook) {
+	c.hooks.AdGuardHomeDailyStats = append(c.hooks.AdGuardHomeDailyStats, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `adguardhomednsquery.Intercept(f(g(h())))`.
-func (c *AdGuardHomeDnsQueryClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AdGuardHomeDnsQuery = append(c.inters.AdGuardHomeDnsQuery, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `adguardhomedailystats.Intercept(f(g(h())))`.
+func (c *AdGuardHomeDailyStatsClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdGuardHomeDailyStats = append(c.inters.AdGuardHomeDailyStats, interceptors...)
 }
 
-// Create returns a builder for creating a AdGuardHomeDnsQuery entity.
-func (c *AdGuardHomeDnsQueryClient) Create() *AdGuardHomeDnsQueryCreate {
-	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpCreate)
-	return &AdGuardHomeDnsQueryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AdGuardHomeDailyStats entity.
+func (c *AdGuardHomeDailyStatsClient) Create() *AdGuardHomeDailyStatsCreate {
+	mutation := newAdGuardHomeDailyStatsMutation(c.config, OpCreate)
+	return &AdGuardHomeDailyStatsCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AdGuardHomeDnsQuery entities.
-func (c *AdGuardHomeDnsQueryClient) CreateBulk(builders ...*AdGuardHomeDnsQueryCreate) *AdGuardHomeDnsQueryCreateBulk {
-	return &AdGuardHomeDnsQueryCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AdGuardHomeDailyStats entities.
+func (c *AdGuardHomeDailyStatsClient) CreateBulk(builders ...*AdGuardHomeDailyStatsCreate) *AdGuardHomeDailyStatsCreateBulk {
+	return &AdGuardHomeDailyStatsCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AdGuardHomeDnsQueryClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeDnsQueryCreate, int)) *AdGuardHomeDnsQueryCreateBulk {
+func (c *AdGuardHomeDailyStatsClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeDailyStatsCreate, int)) *AdGuardHomeDailyStatsCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AdGuardHomeDnsQueryCreateBulk{err: fmt.Errorf("calling to AdGuardHomeDnsQueryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AdGuardHomeDailyStatsCreateBulk{err: fmt.Errorf("calling to AdGuardHomeDailyStatsClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AdGuardHomeDnsQueryCreate, rv.Len())
+	builders := make([]*AdGuardHomeDailyStatsCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AdGuardHomeDnsQueryCreateBulk{config: c.config, builders: builders}
+	return &AdGuardHomeDailyStatsCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AdGuardHomeDnsQuery.
-func (c *AdGuardHomeDnsQueryClient) Update() *AdGuardHomeDnsQueryUpdate {
-	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpUpdate)
-	return &AdGuardHomeDnsQueryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AdGuardHomeDailyStats.
+func (c *AdGuardHomeDailyStatsClient) Update() *AdGuardHomeDailyStatsUpdate {
+	mutation := newAdGuardHomeDailyStatsMutation(c.config, OpUpdate)
+	return &AdGuardHomeDailyStatsUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AdGuardHomeDnsQueryClient) UpdateOne(_m *AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryUpdateOne {
-	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpUpdateOne, withAdGuardHomeDnsQuery(_m))
-	return &AdGuardHomeDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AdGuardHomeDailyStatsClient) UpdateOne(_m *AdGuardHomeDailyStats) *AdGuardHomeDailyStatsUpdateOne {
+	mutation := newAdGuardHomeDailyStatsMutation(c.config, OpUpdateOne, withAdGuardHomeDailyStats(_m))
+	return &AdGuardHomeDailyStatsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AdGuardHomeDnsQueryClient) UpdateOneID(id uint64) *AdGuardHomeDnsQueryUpdateOne {
-	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpUpdateOne, withAdGuardHomeDnsQueryID(id))
-	return &AdGuardHomeDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AdGuardHomeDailyStatsClient) UpdateOneID(id uint64) *AdGuardHomeDailyStatsUpdateOne {
+	mutation := newAdGuardHomeDailyStatsMutation(c.config, OpUpdateOne, withAdGuardHomeDailyStatsID(id))
+	return &AdGuardHomeDailyStatsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AdGuardHomeDnsQuery.
-func (c *AdGuardHomeDnsQueryClient) Delete() *AdGuardHomeDnsQueryDelete {
-	mutation := newAdGuardHomeDnsQueryMutation(c.config, OpDelete)
-	return &AdGuardHomeDnsQueryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AdGuardHomeDailyStats.
+func (c *AdGuardHomeDailyStatsClient) Delete() *AdGuardHomeDailyStatsDelete {
+	mutation := newAdGuardHomeDailyStatsMutation(c.config, OpDelete)
+	return &AdGuardHomeDailyStatsDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AdGuardHomeDnsQueryClient) DeleteOne(_m *AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryDeleteOne {
+func (c *AdGuardHomeDailyStatsClient) DeleteOne(_m *AdGuardHomeDailyStats) *AdGuardHomeDailyStatsDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AdGuardHomeDnsQueryClient) DeleteOneID(id uint64) *AdGuardHomeDnsQueryDeleteOne {
-	builder := c.Delete().Where(adguardhomednsquery.ID(id))
+func (c *AdGuardHomeDailyStatsClient) DeleteOneID(id uint64) *AdGuardHomeDailyStatsDeleteOne {
+	builder := c.Delete().Where(adguardhomedailystats.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AdGuardHomeDnsQueryDeleteOne{builder}
+	return &AdGuardHomeDailyStatsDeleteOne{builder}
 }
 
-// Query returns a query builder for AdGuardHomeDnsQuery.
-func (c *AdGuardHomeDnsQueryClient) Query() *AdGuardHomeDnsQueryQuery {
-	return &AdGuardHomeDnsQueryQuery{
+// Query returns a query builder for AdGuardHomeDailyStats.
+func (c *AdGuardHomeDailyStatsClient) Query() *AdGuardHomeDailyStatsQuery {
+	return &AdGuardHomeDailyStatsQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAdGuardHomeDnsQuery},
+		ctx:    &QueryContext{Type: TypeAdGuardHomeDailyStats},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AdGuardHomeDnsQuery entity by its id.
-func (c *AdGuardHomeDnsQueryClient) Get(ctx context.Context, id uint64) (*AdGuardHomeDnsQuery, error) {
-	return c.Query().Where(adguardhomednsquery.ID(id)).Only(ctx)
+// Get returns a AdGuardHomeDailyStats entity by its id.
+func (c *AdGuardHomeDailyStatsClient) Get(ctx context.Context, id uint64) (*AdGuardHomeDailyStats, error) {
+	return c.Query().Where(adguardhomedailystats.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AdGuardHomeDnsQueryClient) GetX(ctx context.Context, id uint64) *AdGuardHomeDnsQuery {
+func (c *AdGuardHomeDailyStatsClient) GetX(ctx context.Context, id uint64) *AdGuardHomeDailyStats {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -794,15 +826,15 @@ func (c *AdGuardHomeDnsQueryClient) GetX(ctx context.Context, id uint64) *AdGuar
 	return obj
 }
 
-// QueryAccount queries the account edge of a AdGuardHomeDnsQuery.
-func (c *AdGuardHomeDnsQueryClient) QueryAccount(_m *AdGuardHomeDnsQuery) *AdGuardHomeAccountQuery {
+// QueryAccount queries the account edge of a AdGuardHomeDailyStats.
+func (c *AdGuardHomeDailyStatsClient) QueryAccount(_m *AdGuardHomeDailyStats) *AdGuardHomeAccountQuery {
 	query := (&AdGuardHomeAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(adguardhomednsquery.Table, adguardhomednsquery.FieldID, id),
+			sqlgraph.From(adguardhomedailystats.Table, adguardhomedailystats.FieldID, id),
 			sqlgraph.To(adguardhomeaccount.Table, adguardhomeaccount.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomednsquery.AccountTable, adguardhomednsquery.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomedailystats.AccountTable, adguardhomedailystats.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -811,27 +843,27 @@ func (c *AdGuardHomeDnsQueryClient) QueryAccount(_m *AdGuardHomeDnsQuery) *AdGua
 }
 
 // Hooks returns the client hooks.
-func (c *AdGuardHomeDnsQueryClient) Hooks() []Hook {
-	return c.hooks.AdGuardHomeDnsQuery
+func (c *AdGuardHomeDailyStatsClient) Hooks() []Hook {
+	return c.hooks.AdGuardHomeDailyStats
 }
 
 // Interceptors returns the client interceptors.
-func (c *AdGuardHomeDnsQueryClient) Interceptors() []Interceptor {
-	return c.inters.AdGuardHomeDnsQuery
+func (c *AdGuardHomeDailyStatsClient) Interceptors() []Interceptor {
+	return c.inters.AdGuardHomeDailyStats
 }
 
-func (c *AdGuardHomeDnsQueryClient) mutate(ctx context.Context, m *AdGuardHomeDnsQueryMutation) (Value, error) {
+func (c *AdGuardHomeDailyStatsClient) mutate(ctx context.Context, m *AdGuardHomeDailyStatsMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AdGuardHomeDnsQueryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AdGuardHomeDailyStatsCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AdGuardHomeDnsQueryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AdGuardHomeDailyStatsUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AdGuardHomeDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AdGuardHomeDailyStatsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AdGuardHomeDnsQueryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AdGuardHomeDailyStatsDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown AdGuardHomeDnsQuery mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown AdGuardHomeDailyStats mutation op: %q", m.Op())
 	}
 }
 
@@ -981,6 +1013,155 @@ func (c *AdGuardHomeDomainTopClient) mutate(ctx context.Context, m *AdGuardHomeD
 		return (&AdGuardHomeDomainTopDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AdGuardHomeDomainTop mutation op: %q", m.Op())
+	}
+}
+
+// AdGuardHomeStatsTotalClient is a client for the AdGuardHomeStatsTotal schema.
+type AdGuardHomeStatsTotalClient struct {
+	config
+}
+
+// NewAdGuardHomeStatsTotalClient returns a client for the AdGuardHomeStatsTotal from the given config.
+func NewAdGuardHomeStatsTotalClient(c config) *AdGuardHomeStatsTotalClient {
+	return &AdGuardHomeStatsTotalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adguardhomestatstotal.Hooks(f(g(h())))`.
+func (c *AdGuardHomeStatsTotalClient) Use(hooks ...Hook) {
+	c.hooks.AdGuardHomeStatsTotal = append(c.hooks.AdGuardHomeStatsTotal, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adguardhomestatstotal.Intercept(f(g(h())))`.
+func (c *AdGuardHomeStatsTotalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdGuardHomeStatsTotal = append(c.inters.AdGuardHomeStatsTotal, interceptors...)
+}
+
+// Create returns a builder for creating a AdGuardHomeStatsTotal entity.
+func (c *AdGuardHomeStatsTotalClient) Create() *AdGuardHomeStatsTotalCreate {
+	mutation := newAdGuardHomeStatsTotalMutation(c.config, OpCreate)
+	return &AdGuardHomeStatsTotalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdGuardHomeStatsTotal entities.
+func (c *AdGuardHomeStatsTotalClient) CreateBulk(builders ...*AdGuardHomeStatsTotalCreate) *AdGuardHomeStatsTotalCreateBulk {
+	return &AdGuardHomeStatsTotalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdGuardHomeStatsTotalClient) MapCreateBulk(slice any, setFunc func(*AdGuardHomeStatsTotalCreate, int)) *AdGuardHomeStatsTotalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdGuardHomeStatsTotalCreateBulk{err: fmt.Errorf("calling to AdGuardHomeStatsTotalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdGuardHomeStatsTotalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdGuardHomeStatsTotalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdGuardHomeStatsTotal.
+func (c *AdGuardHomeStatsTotalClient) Update() *AdGuardHomeStatsTotalUpdate {
+	mutation := newAdGuardHomeStatsTotalMutation(c.config, OpUpdate)
+	return &AdGuardHomeStatsTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdGuardHomeStatsTotalClient) UpdateOne(_m *AdGuardHomeStatsTotal) *AdGuardHomeStatsTotalUpdateOne {
+	mutation := newAdGuardHomeStatsTotalMutation(c.config, OpUpdateOne, withAdGuardHomeStatsTotal(_m))
+	return &AdGuardHomeStatsTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdGuardHomeStatsTotalClient) UpdateOneID(id uint64) *AdGuardHomeStatsTotalUpdateOne {
+	mutation := newAdGuardHomeStatsTotalMutation(c.config, OpUpdateOne, withAdGuardHomeStatsTotalID(id))
+	return &AdGuardHomeStatsTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdGuardHomeStatsTotal.
+func (c *AdGuardHomeStatsTotalClient) Delete() *AdGuardHomeStatsTotalDelete {
+	mutation := newAdGuardHomeStatsTotalMutation(c.config, OpDelete)
+	return &AdGuardHomeStatsTotalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdGuardHomeStatsTotalClient) DeleteOne(_m *AdGuardHomeStatsTotal) *AdGuardHomeStatsTotalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdGuardHomeStatsTotalClient) DeleteOneID(id uint64) *AdGuardHomeStatsTotalDeleteOne {
+	builder := c.Delete().Where(adguardhomestatstotal.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AdGuardHomeStatsTotalDeleteOne{builder}
+}
+
+// Query returns a query builder for AdGuardHomeStatsTotal.
+func (c *AdGuardHomeStatsTotalClient) Query() *AdGuardHomeStatsTotalQuery {
+	return &AdGuardHomeStatsTotalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdGuardHomeStatsTotal},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdGuardHomeStatsTotal entity by its id.
+func (c *AdGuardHomeStatsTotalClient) Get(ctx context.Context, id uint64) (*AdGuardHomeStatsTotal, error) {
+	return c.Query().Where(adguardhomestatstotal.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdGuardHomeStatsTotalClient) GetX(ctx context.Context, id uint64) *AdGuardHomeStatsTotal {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a AdGuardHomeStatsTotal.
+func (c *AdGuardHomeStatsTotalClient) QueryAccount(_m *AdGuardHomeStatsTotal) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomestatstotal.Table, adguardhomestatstotal.FieldID, id),
+			sqlgraph.To(adguardhomeaccount.Table, adguardhomeaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomestatstotal.AccountTable, adguardhomestatstotal.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdGuardHomeStatsTotalClient) Hooks() []Hook {
+	return c.hooks.AdGuardHomeStatsTotal
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdGuardHomeStatsTotalClient) Interceptors() []Interceptor {
+	return c.inters.AdGuardHomeStatsTotal
+}
+
+func (c *AdGuardHomeStatsTotalClient) mutate(ctx context.Context, m *AdGuardHomeStatsTotalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdGuardHomeStatsTotalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdGuardHomeStatsTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdGuardHomeStatsTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdGuardHomeStatsTotalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdGuardHomeStatsTotal mutation op: %q", m.Op())
 	}
 }
 
@@ -2679,22 +2860,6 @@ func (c *SmartDnsAccountClient) GetX(ctx context.Context, id uint64) *SmartDnsAc
 	return obj
 }
 
-// QueryDNSQueries queries the dns_queries edge of a SmartDnsAccount.
-func (c *SmartDnsAccountClient) QueryDNSQueries(_m *SmartDnsAccount) *SmartDnsDnsQueryQuery {
-	query := (&SmartDnsDnsQueryClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, id),
-			sqlgraph.To(smartdnsdnsquery.Table, smartdnsdnsquery.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.DNSQueriesTable, smartdnsaccount.DNSQueriesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryClientTops queries the client_tops edge of a SmartDnsAccount.
 func (c *SmartDnsAccountClient) QueryClientTops(_m *SmartDnsAccount) *SmartDnsClientTopQuery {
 	query := (&SmartDnsClientTopClient{config: c.config}).Query()
@@ -2720,6 +2885,38 @@ func (c *SmartDnsAccountClient) QueryDomainTops(_m *SmartDnsAccount) *SmartDnsDo
 			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, id),
 			sqlgraph.To(smartdnsdomaintop.Table, smartdnsdomaintop.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.DomainTopsTable, smartdnsaccount.DomainTopsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryDailyStats queries the daily_stats edge of a SmartDnsAccount.
+func (c *SmartDnsAccountClient) QueryDailyStats(_m *SmartDnsAccount) *SmartDnsDailyStatsQuery {
+	query := (&SmartDnsDailyStatsClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, id),
+			sqlgraph.To(smartdnsdailystats.Table, smartdnsdailystats.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.DailyStatsTable, smartdnsaccount.DailyStatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryStatsTotal queries the stats_total edge of a SmartDnsAccount.
+func (c *SmartDnsAccountClient) QueryStatsTotal(_m *SmartDnsAccount) *SmartDnsStatsTotalQuery {
+	query := (&SmartDnsStatsTotalClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsaccount.Table, smartdnsaccount.FieldID, id),
+			sqlgraph.To(smartdnsstatstotal.Table, smartdnsstatstotal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, smartdnsaccount.StatsTotalTable, smartdnsaccount.StatsTotalColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2901,107 +3098,107 @@ func (c *SmartDnsClientTopClient) mutate(ctx context.Context, m *SmartDnsClientT
 	}
 }
 
-// SmartDnsDnsQueryClient is a client for the SmartDnsDnsQuery schema.
-type SmartDnsDnsQueryClient struct {
+// SmartDnsDailyStatsClient is a client for the SmartDnsDailyStats schema.
+type SmartDnsDailyStatsClient struct {
 	config
 }
 
-// NewSmartDnsDnsQueryClient returns a client for the SmartDnsDnsQuery from the given config.
-func NewSmartDnsDnsQueryClient(c config) *SmartDnsDnsQueryClient {
-	return &SmartDnsDnsQueryClient{config: c}
+// NewSmartDnsDailyStatsClient returns a client for the SmartDnsDailyStats from the given config.
+func NewSmartDnsDailyStatsClient(c config) *SmartDnsDailyStatsClient {
+	return &SmartDnsDailyStatsClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `smartdnsdnsquery.Hooks(f(g(h())))`.
-func (c *SmartDnsDnsQueryClient) Use(hooks ...Hook) {
-	c.hooks.SmartDnsDnsQuery = append(c.hooks.SmartDnsDnsQuery, hooks...)
+// A call to `Use(f, g, h)` equals to `smartdnsdailystats.Hooks(f(g(h())))`.
+func (c *SmartDnsDailyStatsClient) Use(hooks ...Hook) {
+	c.hooks.SmartDnsDailyStats = append(c.hooks.SmartDnsDailyStats, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `smartdnsdnsquery.Intercept(f(g(h())))`.
-func (c *SmartDnsDnsQueryClient) Intercept(interceptors ...Interceptor) {
-	c.inters.SmartDnsDnsQuery = append(c.inters.SmartDnsDnsQuery, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `smartdnsdailystats.Intercept(f(g(h())))`.
+func (c *SmartDnsDailyStatsClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SmartDnsDailyStats = append(c.inters.SmartDnsDailyStats, interceptors...)
 }
 
-// Create returns a builder for creating a SmartDnsDnsQuery entity.
-func (c *SmartDnsDnsQueryClient) Create() *SmartDnsDnsQueryCreate {
-	mutation := newSmartDnsDnsQueryMutation(c.config, OpCreate)
-	return &SmartDnsDnsQueryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a SmartDnsDailyStats entity.
+func (c *SmartDnsDailyStatsClient) Create() *SmartDnsDailyStatsCreate {
+	mutation := newSmartDnsDailyStatsMutation(c.config, OpCreate)
+	return &SmartDnsDailyStatsCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of SmartDnsDnsQuery entities.
-func (c *SmartDnsDnsQueryClient) CreateBulk(builders ...*SmartDnsDnsQueryCreate) *SmartDnsDnsQueryCreateBulk {
-	return &SmartDnsDnsQueryCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of SmartDnsDailyStats entities.
+func (c *SmartDnsDailyStatsClient) CreateBulk(builders ...*SmartDnsDailyStatsCreate) *SmartDnsDailyStatsCreateBulk {
+	return &SmartDnsDailyStatsCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *SmartDnsDnsQueryClient) MapCreateBulk(slice any, setFunc func(*SmartDnsDnsQueryCreate, int)) *SmartDnsDnsQueryCreateBulk {
+func (c *SmartDnsDailyStatsClient) MapCreateBulk(slice any, setFunc func(*SmartDnsDailyStatsCreate, int)) *SmartDnsDailyStatsCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &SmartDnsDnsQueryCreateBulk{err: fmt.Errorf("calling to SmartDnsDnsQueryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &SmartDnsDailyStatsCreateBulk{err: fmt.Errorf("calling to SmartDnsDailyStatsClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*SmartDnsDnsQueryCreate, rv.Len())
+	builders := make([]*SmartDnsDailyStatsCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &SmartDnsDnsQueryCreateBulk{config: c.config, builders: builders}
+	return &SmartDnsDailyStatsCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for SmartDnsDnsQuery.
-func (c *SmartDnsDnsQueryClient) Update() *SmartDnsDnsQueryUpdate {
-	mutation := newSmartDnsDnsQueryMutation(c.config, OpUpdate)
-	return &SmartDnsDnsQueryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for SmartDnsDailyStats.
+func (c *SmartDnsDailyStatsClient) Update() *SmartDnsDailyStatsUpdate {
+	mutation := newSmartDnsDailyStatsMutation(c.config, OpUpdate)
+	return &SmartDnsDailyStatsUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *SmartDnsDnsQueryClient) UpdateOne(_m *SmartDnsDnsQuery) *SmartDnsDnsQueryUpdateOne {
-	mutation := newSmartDnsDnsQueryMutation(c.config, OpUpdateOne, withSmartDnsDnsQuery(_m))
-	return &SmartDnsDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *SmartDnsDailyStatsClient) UpdateOne(_m *SmartDnsDailyStats) *SmartDnsDailyStatsUpdateOne {
+	mutation := newSmartDnsDailyStatsMutation(c.config, OpUpdateOne, withSmartDnsDailyStats(_m))
+	return &SmartDnsDailyStatsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *SmartDnsDnsQueryClient) UpdateOneID(id uint64) *SmartDnsDnsQueryUpdateOne {
-	mutation := newSmartDnsDnsQueryMutation(c.config, OpUpdateOne, withSmartDnsDnsQueryID(id))
-	return &SmartDnsDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *SmartDnsDailyStatsClient) UpdateOneID(id uint64) *SmartDnsDailyStatsUpdateOne {
+	mutation := newSmartDnsDailyStatsMutation(c.config, OpUpdateOne, withSmartDnsDailyStatsID(id))
+	return &SmartDnsDailyStatsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for SmartDnsDnsQuery.
-func (c *SmartDnsDnsQueryClient) Delete() *SmartDnsDnsQueryDelete {
-	mutation := newSmartDnsDnsQueryMutation(c.config, OpDelete)
-	return &SmartDnsDnsQueryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for SmartDnsDailyStats.
+func (c *SmartDnsDailyStatsClient) Delete() *SmartDnsDailyStatsDelete {
+	mutation := newSmartDnsDailyStatsMutation(c.config, OpDelete)
+	return &SmartDnsDailyStatsDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *SmartDnsDnsQueryClient) DeleteOne(_m *SmartDnsDnsQuery) *SmartDnsDnsQueryDeleteOne {
+func (c *SmartDnsDailyStatsClient) DeleteOne(_m *SmartDnsDailyStats) *SmartDnsDailyStatsDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *SmartDnsDnsQueryClient) DeleteOneID(id uint64) *SmartDnsDnsQueryDeleteOne {
-	builder := c.Delete().Where(smartdnsdnsquery.ID(id))
+func (c *SmartDnsDailyStatsClient) DeleteOneID(id uint64) *SmartDnsDailyStatsDeleteOne {
+	builder := c.Delete().Where(smartdnsdailystats.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &SmartDnsDnsQueryDeleteOne{builder}
+	return &SmartDnsDailyStatsDeleteOne{builder}
 }
 
-// Query returns a query builder for SmartDnsDnsQuery.
-func (c *SmartDnsDnsQueryClient) Query() *SmartDnsDnsQueryQuery {
-	return &SmartDnsDnsQueryQuery{
+// Query returns a query builder for SmartDnsDailyStats.
+func (c *SmartDnsDailyStatsClient) Query() *SmartDnsDailyStatsQuery {
+	return &SmartDnsDailyStatsQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeSmartDnsDnsQuery},
+		ctx:    &QueryContext{Type: TypeSmartDnsDailyStats},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a SmartDnsDnsQuery entity by its id.
-func (c *SmartDnsDnsQueryClient) Get(ctx context.Context, id uint64) (*SmartDnsDnsQuery, error) {
-	return c.Query().Where(smartdnsdnsquery.ID(id)).Only(ctx)
+// Get returns a SmartDnsDailyStats entity by its id.
+func (c *SmartDnsDailyStatsClient) Get(ctx context.Context, id uint64) (*SmartDnsDailyStats, error) {
+	return c.Query().Where(smartdnsdailystats.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *SmartDnsDnsQueryClient) GetX(ctx context.Context, id uint64) *SmartDnsDnsQuery {
+func (c *SmartDnsDailyStatsClient) GetX(ctx context.Context, id uint64) *SmartDnsDailyStats {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -3009,15 +3206,15 @@ func (c *SmartDnsDnsQueryClient) GetX(ctx context.Context, id uint64) *SmartDnsD
 	return obj
 }
 
-// QueryAccount queries the account edge of a SmartDnsDnsQuery.
-func (c *SmartDnsDnsQueryClient) QueryAccount(_m *SmartDnsDnsQuery) *SmartDnsAccountQuery {
+// QueryAccount queries the account edge of a SmartDnsDailyStats.
+func (c *SmartDnsDailyStatsClient) QueryAccount(_m *SmartDnsDailyStats) *SmartDnsAccountQuery {
 	query := (&SmartDnsAccountClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
-			sqlgraph.From(smartdnsdnsquery.Table, smartdnsdnsquery.FieldID, id),
+			sqlgraph.From(smartdnsdailystats.Table, smartdnsdailystats.FieldID, id),
 			sqlgraph.To(smartdnsaccount.Table, smartdnsaccount.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsdnsquery.AccountTable, smartdnsdnsquery.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsdailystats.AccountTable, smartdnsdailystats.AccountColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -3026,27 +3223,27 @@ func (c *SmartDnsDnsQueryClient) QueryAccount(_m *SmartDnsDnsQuery) *SmartDnsAcc
 }
 
 // Hooks returns the client hooks.
-func (c *SmartDnsDnsQueryClient) Hooks() []Hook {
-	return c.hooks.SmartDnsDnsQuery
+func (c *SmartDnsDailyStatsClient) Hooks() []Hook {
+	return c.hooks.SmartDnsDailyStats
 }
 
 // Interceptors returns the client interceptors.
-func (c *SmartDnsDnsQueryClient) Interceptors() []Interceptor {
-	return c.inters.SmartDnsDnsQuery
+func (c *SmartDnsDailyStatsClient) Interceptors() []Interceptor {
+	return c.inters.SmartDnsDailyStats
 }
 
-func (c *SmartDnsDnsQueryClient) mutate(ctx context.Context, m *SmartDnsDnsQueryMutation) (Value, error) {
+func (c *SmartDnsDailyStatsClient) mutate(ctx context.Context, m *SmartDnsDailyStatsMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&SmartDnsDnsQueryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&SmartDnsDailyStatsCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&SmartDnsDnsQueryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&SmartDnsDailyStatsUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&SmartDnsDnsQueryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&SmartDnsDailyStatsUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&SmartDnsDnsQueryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&SmartDnsDailyStatsDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("ent: unknown SmartDnsDnsQuery mutation op: %q", m.Op())
+		return nil, fmt.Errorf("ent: unknown SmartDnsDailyStats mutation op: %q", m.Op())
 	}
 }
 
@@ -3199,23 +3396,172 @@ func (c *SmartDnsDomainTopClient) mutate(ctx context.Context, m *SmartDnsDomainT
 	}
 }
 
+// SmartDnsStatsTotalClient is a client for the SmartDnsStatsTotal schema.
+type SmartDnsStatsTotalClient struct {
+	config
+}
+
+// NewSmartDnsStatsTotalClient returns a client for the SmartDnsStatsTotal from the given config.
+func NewSmartDnsStatsTotalClient(c config) *SmartDnsStatsTotalClient {
+	return &SmartDnsStatsTotalClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `smartdnsstatstotal.Hooks(f(g(h())))`.
+func (c *SmartDnsStatsTotalClient) Use(hooks ...Hook) {
+	c.hooks.SmartDnsStatsTotal = append(c.hooks.SmartDnsStatsTotal, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `smartdnsstatstotal.Intercept(f(g(h())))`.
+func (c *SmartDnsStatsTotalClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SmartDnsStatsTotal = append(c.inters.SmartDnsStatsTotal, interceptors...)
+}
+
+// Create returns a builder for creating a SmartDnsStatsTotal entity.
+func (c *SmartDnsStatsTotalClient) Create() *SmartDnsStatsTotalCreate {
+	mutation := newSmartDnsStatsTotalMutation(c.config, OpCreate)
+	return &SmartDnsStatsTotalCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SmartDnsStatsTotal entities.
+func (c *SmartDnsStatsTotalClient) CreateBulk(builders ...*SmartDnsStatsTotalCreate) *SmartDnsStatsTotalCreateBulk {
+	return &SmartDnsStatsTotalCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SmartDnsStatsTotalClient) MapCreateBulk(slice any, setFunc func(*SmartDnsStatsTotalCreate, int)) *SmartDnsStatsTotalCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SmartDnsStatsTotalCreateBulk{err: fmt.Errorf("calling to SmartDnsStatsTotalClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SmartDnsStatsTotalCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SmartDnsStatsTotalCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SmartDnsStatsTotal.
+func (c *SmartDnsStatsTotalClient) Update() *SmartDnsStatsTotalUpdate {
+	mutation := newSmartDnsStatsTotalMutation(c.config, OpUpdate)
+	return &SmartDnsStatsTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SmartDnsStatsTotalClient) UpdateOne(_m *SmartDnsStatsTotal) *SmartDnsStatsTotalUpdateOne {
+	mutation := newSmartDnsStatsTotalMutation(c.config, OpUpdateOne, withSmartDnsStatsTotal(_m))
+	return &SmartDnsStatsTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SmartDnsStatsTotalClient) UpdateOneID(id uint64) *SmartDnsStatsTotalUpdateOne {
+	mutation := newSmartDnsStatsTotalMutation(c.config, OpUpdateOne, withSmartDnsStatsTotalID(id))
+	return &SmartDnsStatsTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SmartDnsStatsTotal.
+func (c *SmartDnsStatsTotalClient) Delete() *SmartDnsStatsTotalDelete {
+	mutation := newSmartDnsStatsTotalMutation(c.config, OpDelete)
+	return &SmartDnsStatsTotalDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SmartDnsStatsTotalClient) DeleteOne(_m *SmartDnsStatsTotal) *SmartDnsStatsTotalDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SmartDnsStatsTotalClient) DeleteOneID(id uint64) *SmartDnsStatsTotalDeleteOne {
+	builder := c.Delete().Where(smartdnsstatstotal.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SmartDnsStatsTotalDeleteOne{builder}
+}
+
+// Query returns a query builder for SmartDnsStatsTotal.
+func (c *SmartDnsStatsTotalClient) Query() *SmartDnsStatsTotalQuery {
+	return &SmartDnsStatsTotalQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSmartDnsStatsTotal},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SmartDnsStatsTotal entity by its id.
+func (c *SmartDnsStatsTotalClient) Get(ctx context.Context, id uint64) (*SmartDnsStatsTotal, error) {
+	return c.Query().Where(smartdnsstatstotal.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SmartDnsStatsTotalClient) GetX(ctx context.Context, id uint64) *SmartDnsStatsTotal {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccount queries the account edge of a SmartDnsStatsTotal.
+func (c *SmartDnsStatsTotalClient) QueryAccount(_m *SmartDnsStatsTotal) *SmartDnsAccountQuery {
+	query := (&SmartDnsAccountClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(smartdnsstatstotal.Table, smartdnsstatstotal.FieldID, id),
+			sqlgraph.To(smartdnsaccount.Table, smartdnsaccount.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsstatstotal.AccountTable, smartdnsstatstotal.AccountColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *SmartDnsStatsTotalClient) Hooks() []Hook {
+	return c.hooks.SmartDnsStatsTotal
+}
+
+// Interceptors returns the client interceptors.
+func (c *SmartDnsStatsTotalClient) Interceptors() []Interceptor {
+	return c.inters.SmartDnsStatsTotal
+}
+
+func (c *SmartDnsStatsTotalClient) mutate(ctx context.Context, m *SmartDnsStatsTotalMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SmartDnsStatsTotalCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SmartDnsStatsTotalUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SmartDnsStatsTotalUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SmartDnsStatsTotalDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown SmartDnsStatsTotal mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
-		AdGuardHomeDomainTop, IkuaiAccount, IkuaiDnsDnsCache, IkuaiDnsDnsCacheTotal,
-		IkuaiHomepageWanStat, IkuaiIpv6Stream, IkuaiMonitorAppFlowProto3List,
-		IkuaiMonitorIfaceIfaceStream, IkuaiMonitorLanip, IkuaiMonitorSystemLoad,
-		MonitorMetricRaw, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
-		SmartDnsDomainTop []ent.Hook
+		AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDailyStats,
+		AdGuardHomeDomainTop, AdGuardHomeStatsTotal, IkuaiAccount, IkuaiDnsDnsCache,
+		IkuaiDnsDnsCacheTotal, IkuaiHomepageWanStat, IkuaiIpv6Stream,
+		IkuaiMonitorAppFlowProto3List, IkuaiMonitorIfaceIfaceStream, IkuaiMonitorLanip,
+		IkuaiMonitorSystemLoad, MonitorMetricRaw, SmartDnsAccount, SmartDnsClientTop,
+		SmartDnsDailyStats, SmartDnsDomainTop, SmartDnsStatsTotal []ent.Hook
 	}
 	inters struct {
-		AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDnsQuery,
-		AdGuardHomeDomainTop, IkuaiAccount, IkuaiDnsDnsCache, IkuaiDnsDnsCacheTotal,
-		IkuaiHomepageWanStat, IkuaiIpv6Stream, IkuaiMonitorAppFlowProto3List,
-		IkuaiMonitorIfaceIfaceStream, IkuaiMonitorLanip, IkuaiMonitorSystemLoad,
-		MonitorMetricRaw, SmartDnsAccount, SmartDnsClientTop, SmartDnsDnsQuery,
-		SmartDnsDomainTop []ent.Interceptor
+		AdGuardHomeAccount, AdGuardHomeClientTop, AdGuardHomeDailyStats,
+		AdGuardHomeDomainTop, AdGuardHomeStatsTotal, IkuaiAccount, IkuaiDnsDnsCache,
+		IkuaiDnsDnsCacheTotal, IkuaiHomepageWanStat, IkuaiIpv6Stream,
+		IkuaiMonitorAppFlowProto3List, IkuaiMonitorIfaceIfaceStream, IkuaiMonitorLanip,
+		IkuaiMonitorSystemLoad, MonitorMetricRaw, SmartDnsAccount, SmartDnsClientTop,
+		SmartDnsDailyStats, SmartDnsDomainTop, SmartDnsStatsTotal []ent.Interceptor
 	}
 )
 

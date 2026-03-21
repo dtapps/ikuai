@@ -121,7 +121,7 @@ func SyncIkuaiDnsDnsCacheTotalItem(ctx context.Context, account *ent.IkuaiAccoun
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeHit).
 		SetIdentifier(identifier).
-		SetValue(currHit).
+		SetValue(float64(currHit)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -132,7 +132,7 @@ func SyncIkuaiDnsDnsCacheTotalItem(ctx context.Context, account *ent.IkuaiAccoun
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeMiss).
 		SetIdentifier(identifier).
-		SetValue(currMiss).
+		SetValue(float64(currMiss)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -143,7 +143,7 @@ func SyncIkuaiDnsDnsCacheTotalItem(ctx context.Context, account *ent.IkuaiAccoun
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeRequest).
 		SetIdentifier(identifier).
-		SetValue(currRequest).
+		SetValue(float64(currRequest)).
 		Exec(ctx)
 	if err != nil {
 		return err

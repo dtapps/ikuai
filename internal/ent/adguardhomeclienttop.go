@@ -27,13 +27,13 @@ type AdGuardHomeClientTop struct {
 	AccountID uint64 `json:"account_id,omitempty"`
 	// 客户端IP
 	ClientIP string `json:"client_ip,omitempty"`
-	// 查询次数
+	// 次数
 	Count int64 `json:"count,omitempty"`
-	// 查询次数（API返回值）
+	// 次数（API返回值）
 	CountAPIValue int64 `json:"count_api_value,omitempty"`
-	// 查询次数（历史最大值）
+	// 次数（历史最大值）
 	CountLastMax int64 `json:"count_last_max,omitempty"`
-	// 查询次数（上次计算时间）
+	// 次数（上次计算时间）
 	CountLastTime time.Time `json:"count_last_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AdGuardHomeClientTopQuery when eager-loading is set.

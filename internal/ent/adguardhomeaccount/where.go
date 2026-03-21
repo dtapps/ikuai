@@ -74,6 +74,11 @@ func Password(v string) predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(sql.FieldEQ(FieldPassword, v))
 }
 
+// Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
+func Version(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldEQ(FieldVersion, v))
+}
+
 // IsOnline applies equality check predicate on the "is_online" field. It's identical to IsOnlineEQ.
 func IsOnline(v bool) predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(sql.FieldEQ(FieldIsOnline, v))
@@ -344,6 +349,81 @@ func PasswordContainsFold(v string) predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(sql.FieldContainsFold(FieldPassword, v))
 }
 
+// VersionEQ applies the EQ predicate on the "version" field.
+func VersionEQ(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldEQ(FieldVersion, v))
+}
+
+// VersionNEQ applies the NEQ predicate on the "version" field.
+func VersionNEQ(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldNEQ(FieldVersion, v))
+}
+
+// VersionIn applies the In predicate on the "version" field.
+func VersionIn(vs ...string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldIn(FieldVersion, vs...))
+}
+
+// VersionNotIn applies the NotIn predicate on the "version" field.
+func VersionNotIn(vs ...string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldNotIn(FieldVersion, vs...))
+}
+
+// VersionGT applies the GT predicate on the "version" field.
+func VersionGT(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldGT(FieldVersion, v))
+}
+
+// VersionGTE applies the GTE predicate on the "version" field.
+func VersionGTE(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldGTE(FieldVersion, v))
+}
+
+// VersionLT applies the LT predicate on the "version" field.
+func VersionLT(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldLT(FieldVersion, v))
+}
+
+// VersionLTE applies the LTE predicate on the "version" field.
+func VersionLTE(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldLTE(FieldVersion, v))
+}
+
+// VersionContains applies the Contains predicate on the "version" field.
+func VersionContains(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldContains(FieldVersion, v))
+}
+
+// VersionHasPrefix applies the HasPrefix predicate on the "version" field.
+func VersionHasPrefix(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldHasPrefix(FieldVersion, v))
+}
+
+// VersionHasSuffix applies the HasSuffix predicate on the "version" field.
+func VersionHasSuffix(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldHasSuffix(FieldVersion, v))
+}
+
+// VersionIsNil applies the IsNil predicate on the "version" field.
+func VersionIsNil() predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldIsNull(FieldVersion))
+}
+
+// VersionNotNil applies the NotNil predicate on the "version" field.
+func VersionNotNil() predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldNotNull(FieldVersion))
+}
+
+// VersionEqualFold applies the EqualFold predicate on the "version" field.
+func VersionEqualFold(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldEqualFold(FieldVersion, v))
+}
+
+// VersionContainsFold applies the ContainsFold predicate on the "version" field.
+func VersionContainsFold(v string) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(sql.FieldContainsFold(FieldVersion, v))
+}
+
 // IsOnlineEQ applies the EQ predicate on the "is_online" field.
 func IsOnlineEQ(v bool) predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(sql.FieldEQ(FieldIsOnline, v))
@@ -429,29 +509,6 @@ func RemarkContainsFold(v string) predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(sql.FieldContainsFold(FieldRemark, v))
 }
 
-// HasDNSQueries applies the HasEdge predicate on the "dns_queries" edge.
-func HasDNSQueries() predicate.AdGuardHomeAccount {
-	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, DNSQueriesTable, DNSQueriesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasDNSQueriesWith applies the HasEdge predicate on the "dns_queries" edge with a given conditions (other predicates).
-func HasDNSQueriesWith(preds ...predicate.AdGuardHomeDnsQuery) predicate.AdGuardHomeAccount {
-	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
-		step := newDNSQueriesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasClientTops applies the HasEdge predicate on the "client_tops" edge.
 func HasClientTops() predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
@@ -490,6 +547,52 @@ func HasDomainTops() predicate.AdGuardHomeAccount {
 func HasDomainTopsWith(preds ...predicate.AdGuardHomeDomainTop) predicate.AdGuardHomeAccount {
 	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
 		step := newDomainTopsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasDailyStats applies the HasEdge predicate on the "daily_stats" edge.
+func HasDailyStats() predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, DailyStatsTable, DailyStatsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDailyStatsWith applies the HasEdge predicate on the "daily_stats" edge with a given conditions (other predicates).
+func HasDailyStatsWith(preds ...predicate.AdGuardHomeDailyStats) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
+		step := newDailyStatsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasStatsTotal applies the HasEdge predicate on the "stats_total" edge.
+func HasStatsTotal() predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, StatsTotalTable, StatsTotalColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStatsTotalWith applies the HasEdge predicate on the "stats_total" edge with a given conditions (other predicates).
+func HasStatsTotalWith(preds ...predicate.AdGuardHomeStatsTotal) predicate.AdGuardHomeAccount {
+	return predicate.AdGuardHomeAccount(func(s *sql.Selector) {
+		step := newStatsTotalStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

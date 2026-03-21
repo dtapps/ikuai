@@ -90,8 +90,11 @@ func StartSyncAdGuardHomeOr5Minute(ctx context.Context) {
 }
 
 type DailyStat struct {
-	Date  time.Time
-	Count int64
+	Date                 time.Time
+	DNSQueries           int64
+	BlockedFiltering     int64
+	ReplacedSafebrowsing int64
+	ReplacedParental     int64
 }
 
 // 仪表盘 仪表盘
@@ -101,6 +104,14 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 	controlStats, err := adguardhomeClient.GetControlStats(ctx)
 	if err != nil {
 		return err
+	}
+
+	// 总统计
+	err = SyncAdGuardHomeStatsTotalItem(ctx, account, controlStats)
+	if err != nil {
+		coreLogger.ErrorContext(ctx, "同步 总统计 失败",
+			slog.Any("err", err),
+		)
 	}
 
 	// DNS 查询
@@ -119,15 +130,24 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 		// 1. 将原始数据转换为结构体切片，并计算日期
 		// AdGuard 返回顺序：[旧, ..., 新(今天)]
 		var stats []DailyStat
-		for i, count := range controlStats.DNSQueries {
+		for i, dnsQueries := range controlStats.DNSQueries {
 			// 计算偏移量：最后一个元素是今天 (offset=0)，第一个元素是 offset = len-1
 			offset := dataLen - 1 - i
 			dayTime := today.AddDate(0, 0, -offset)
 
 			stats = append(stats, DailyStat{
-				Date:  dayTime,
-				Count: count,
+				Date:       dayTime,
+				DNSQueries: dnsQueries,
 			})
+		}
+		for i, blockedFiltering := range controlStats.BlockedFiltering {
+			stats[i].BlockedFiltering = blockedFiltering
+		}
+		for i, replacedSafebrowsing := range controlStats.ReplacedSafebrowsing {
+			stats[i].ReplacedSafebrowsing = replacedSafebrowsing
+		}
+		for i, replacedParental := range controlStats.ReplacedParental {
+			stats[i].ReplacedParental = replacedParental
 		}
 
 		// 2. 【关键步骤】反转切片
@@ -142,15 +162,15 @@ func RecordAdGuardHomeControlStats(ctx context.Context, account *ent.AdGuardHome
 		})
 
 		for _, stat := range stats {
-			err = SyncAdGuardHomeDnsQueryItem(ctx, account, stat)
+			err = SyncAdGuardHomeDailyStatsItem(ctx, account, stat)
 			if err != nil {
-				coreLogger.ErrorContext(ctx, "同步 DNS 查询 失败",
+				coreLogger.ErrorContext(ctx, "同步 每天统计 失败",
 					slog.Any("err", err),
 				)
 			}
-			err = IncreasedAdGuardHomeDnsQueryItem(ctx, account, stat)
+			err = IncreasedAdGuardHomeDailyStatsItem(ctx, account, stat)
 			if err != nil {
-				coreLogger.ErrorContext(ctx, "计算增长 DNS 查询 失败",
+				coreLogger.ErrorContext(ctx, "计算增长 每天统计 失败",
 					slog.Any("err", err),
 				)
 			}

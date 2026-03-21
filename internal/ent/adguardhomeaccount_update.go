@@ -8,8 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/predicate"
 
 	"entgo.io/ent/dialect/sql"
@@ -87,6 +88,26 @@ func (_u *AdGuardHomeAccountUpdate) SetNillablePassword(v *string) *AdGuardHomeA
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *AdGuardHomeAccountUpdate) SetVersion(v string) *AdGuardHomeAccountUpdate {
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *AdGuardHomeAccountUpdate) SetNillableVersion(v *string) *AdGuardHomeAccountUpdate {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (_u *AdGuardHomeAccountUpdate) ClearVersion() *AdGuardHomeAccountUpdate {
+	_u.mutation.ClearVersion()
+	return _u
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_u *AdGuardHomeAccountUpdate) SetIsOnline(v bool) *AdGuardHomeAccountUpdate {
 	_u.mutation.SetIsOnline(v)
@@ -121,21 +142,6 @@ func (_u *AdGuardHomeAccountUpdate) ClearRemark() *AdGuardHomeAccountUpdate {
 	return _u
 }
 
-// AddDNSQueryIDs adds the "dns_queries" edge to the AdGuardHomeDnsQuery entity by IDs.
-func (_u *AdGuardHomeAccountUpdate) AddDNSQueryIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
-	_u.mutation.AddDNSQueryIDs(ids...)
-	return _u
-}
-
-// AddDNSQueries adds the "dns_queries" edges to the AdGuardHomeDnsQuery entity.
-func (_u *AdGuardHomeAccountUpdate) AddDNSQueries(v ...*AdGuardHomeDnsQuery) *AdGuardHomeAccountUpdate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddDNSQueryIDs(ids...)
-}
-
 // AddClientTopIDs adds the "client_tops" edge to the AdGuardHomeClientTop entity by IDs.
 func (_u *AdGuardHomeAccountUpdate) AddClientTopIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
 	_u.mutation.AddClientTopIDs(ids...)
@@ -166,30 +172,39 @@ func (_u *AdGuardHomeAccountUpdate) AddDomainTops(v ...*AdGuardHomeDomainTop) *A
 	return _u.AddDomainTopIDs(ids...)
 }
 
-// Mutation returns the AdGuardHomeAccountMutation object of the builder.
-func (_u *AdGuardHomeAccountUpdate) Mutation() *AdGuardHomeAccountMutation {
-	return _u.mutation
-}
-
-// ClearDNSQueries clears all "dns_queries" edges to the AdGuardHomeDnsQuery entity.
-func (_u *AdGuardHomeAccountUpdate) ClearDNSQueries() *AdGuardHomeAccountUpdate {
-	_u.mutation.ClearDNSQueries()
+// AddDailyStatIDs adds the "daily_stats" edge to the AdGuardHomeDailyStats entity by IDs.
+func (_u *AdGuardHomeAccountUpdate) AddDailyStatIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
+	_u.mutation.AddDailyStatIDs(ids...)
 	return _u
 }
 
-// RemoveDNSQueryIDs removes the "dns_queries" edge to AdGuardHomeDnsQuery entities by IDs.
-func (_u *AdGuardHomeAccountUpdate) RemoveDNSQueryIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
-	_u.mutation.RemoveDNSQueryIDs(ids...)
-	return _u
-}
-
-// RemoveDNSQueries removes "dns_queries" edges to AdGuardHomeDnsQuery entities.
-func (_u *AdGuardHomeAccountUpdate) RemoveDNSQueries(v ...*AdGuardHomeDnsQuery) *AdGuardHomeAccountUpdate {
+// AddDailyStats adds the "daily_stats" edges to the AdGuardHomeDailyStats entity.
+func (_u *AdGuardHomeAccountUpdate) AddDailyStats(v ...*AdGuardHomeDailyStats) *AdGuardHomeAccountUpdate {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveDNSQueryIDs(ids...)
+	return _u.AddDailyStatIDs(ids...)
+}
+
+// AddStatsTotalIDs adds the "stats_total" edge to the AdGuardHomeStatsTotal entity by IDs.
+func (_u *AdGuardHomeAccountUpdate) AddStatsTotalIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
+	_u.mutation.AddStatsTotalIDs(ids...)
+	return _u
+}
+
+// AddStatsTotal adds the "stats_total" edges to the AdGuardHomeStatsTotal entity.
+func (_u *AdGuardHomeAccountUpdate) AddStatsTotal(v ...*AdGuardHomeStatsTotal) *AdGuardHomeAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddStatsTotalIDs(ids...)
+}
+
+// Mutation returns the AdGuardHomeAccountMutation object of the builder.
+func (_u *AdGuardHomeAccountUpdate) Mutation() *AdGuardHomeAccountMutation {
+	return _u.mutation
 }
 
 // ClearClientTops clears all "client_tops" edges to the AdGuardHomeClientTop entity.
@@ -232,6 +247,48 @@ func (_u *AdGuardHomeAccountUpdate) RemoveDomainTops(v ...*AdGuardHomeDomainTop)
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDomainTopIDs(ids...)
+}
+
+// ClearDailyStats clears all "daily_stats" edges to the AdGuardHomeDailyStats entity.
+func (_u *AdGuardHomeAccountUpdate) ClearDailyStats() *AdGuardHomeAccountUpdate {
+	_u.mutation.ClearDailyStats()
+	return _u
+}
+
+// RemoveDailyStatIDs removes the "daily_stats" edge to AdGuardHomeDailyStats entities by IDs.
+func (_u *AdGuardHomeAccountUpdate) RemoveDailyStatIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
+	_u.mutation.RemoveDailyStatIDs(ids...)
+	return _u
+}
+
+// RemoveDailyStats removes "daily_stats" edges to AdGuardHomeDailyStats entities.
+func (_u *AdGuardHomeAccountUpdate) RemoveDailyStats(v ...*AdGuardHomeDailyStats) *AdGuardHomeAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDailyStatIDs(ids...)
+}
+
+// ClearStatsTotal clears all "stats_total" edges to the AdGuardHomeStatsTotal entity.
+func (_u *AdGuardHomeAccountUpdate) ClearStatsTotal() *AdGuardHomeAccountUpdate {
+	_u.mutation.ClearStatsTotal()
+	return _u
+}
+
+// RemoveStatsTotalIDs removes the "stats_total" edge to AdGuardHomeStatsTotal entities by IDs.
+func (_u *AdGuardHomeAccountUpdate) RemoveStatsTotalIDs(ids ...uint64) *AdGuardHomeAccountUpdate {
+	_u.mutation.RemoveStatsTotalIDs(ids...)
+	return _u
+}
+
+// RemoveStatsTotal removes "stats_total" edges to AdGuardHomeStatsTotal entities.
+func (_u *AdGuardHomeAccountUpdate) RemoveStatsTotal(v ...*AdGuardHomeStatsTotal) *AdGuardHomeAccountUpdate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveStatsTotalIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -316,6 +373,12 @@ func (_u *AdGuardHomeAccountUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(adguardhomeaccount.FieldPassword, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(adguardhomeaccount.FieldVersion, field.TypeString, value)
+	}
+	if _u.mutation.VersionCleared() {
+		_spec.ClearField(adguardhomeaccount.FieldVersion, field.TypeString)
+	}
 	if value, ok := _u.mutation.IsOnline(); ok {
 		_spec.SetField(adguardhomeaccount.FieldIsOnline, field.TypeBool, value)
 	}
@@ -324,51 +387,6 @@ func (_u *AdGuardHomeAccountUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.RemarkCleared() {
 		_spec.ClearField(adguardhomeaccount.FieldRemark, field.TypeString)
-	}
-	if _u.mutation.DNSQueriesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedDNSQueriesIDs(); len(nodes) > 0 && !_u.mutation.DNSQueriesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DNSQueriesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ClientTopsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -460,6 +478,96 @@ func (_u *AdGuardHomeAccountUpdate) sqlSave(ctx context.Context) (_node int, err
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.DailyStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDailyStatsIDs(); len(nodes) > 0 && !_u.mutation.DailyStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DailyStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StatsTotalCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedStatsTotalIDs(); len(nodes) > 0 && !_u.mutation.StatsTotalCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StatsTotalIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -538,6 +646,26 @@ func (_u *AdGuardHomeAccountUpdateOne) SetNillablePassword(v *string) *AdGuardHo
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *AdGuardHomeAccountUpdateOne) SetVersion(v string) *AdGuardHomeAccountUpdateOne {
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *AdGuardHomeAccountUpdateOne) SetNillableVersion(v *string) *AdGuardHomeAccountUpdateOne {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (_u *AdGuardHomeAccountUpdateOne) ClearVersion() *AdGuardHomeAccountUpdateOne {
+	_u.mutation.ClearVersion()
+	return _u
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_u *AdGuardHomeAccountUpdateOne) SetIsOnline(v bool) *AdGuardHomeAccountUpdateOne {
 	_u.mutation.SetIsOnline(v)
@@ -572,21 +700,6 @@ func (_u *AdGuardHomeAccountUpdateOne) ClearRemark() *AdGuardHomeAccountUpdateOn
 	return _u
 }
 
-// AddDNSQueryIDs adds the "dns_queries" edge to the AdGuardHomeDnsQuery entity by IDs.
-func (_u *AdGuardHomeAccountUpdateOne) AddDNSQueryIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
-	_u.mutation.AddDNSQueryIDs(ids...)
-	return _u
-}
-
-// AddDNSQueries adds the "dns_queries" edges to the AdGuardHomeDnsQuery entity.
-func (_u *AdGuardHomeAccountUpdateOne) AddDNSQueries(v ...*AdGuardHomeDnsQuery) *AdGuardHomeAccountUpdateOne {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddDNSQueryIDs(ids...)
-}
-
 // AddClientTopIDs adds the "client_tops" edge to the AdGuardHomeClientTop entity by IDs.
 func (_u *AdGuardHomeAccountUpdateOne) AddClientTopIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
 	_u.mutation.AddClientTopIDs(ids...)
@@ -617,30 +730,39 @@ func (_u *AdGuardHomeAccountUpdateOne) AddDomainTops(v ...*AdGuardHomeDomainTop)
 	return _u.AddDomainTopIDs(ids...)
 }
 
-// Mutation returns the AdGuardHomeAccountMutation object of the builder.
-func (_u *AdGuardHomeAccountUpdateOne) Mutation() *AdGuardHomeAccountMutation {
-	return _u.mutation
-}
-
-// ClearDNSQueries clears all "dns_queries" edges to the AdGuardHomeDnsQuery entity.
-func (_u *AdGuardHomeAccountUpdateOne) ClearDNSQueries() *AdGuardHomeAccountUpdateOne {
-	_u.mutation.ClearDNSQueries()
+// AddDailyStatIDs adds the "daily_stats" edge to the AdGuardHomeDailyStats entity by IDs.
+func (_u *AdGuardHomeAccountUpdateOne) AddDailyStatIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
+	_u.mutation.AddDailyStatIDs(ids...)
 	return _u
 }
 
-// RemoveDNSQueryIDs removes the "dns_queries" edge to AdGuardHomeDnsQuery entities by IDs.
-func (_u *AdGuardHomeAccountUpdateOne) RemoveDNSQueryIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
-	_u.mutation.RemoveDNSQueryIDs(ids...)
-	return _u
-}
-
-// RemoveDNSQueries removes "dns_queries" edges to AdGuardHomeDnsQuery entities.
-func (_u *AdGuardHomeAccountUpdateOne) RemoveDNSQueries(v ...*AdGuardHomeDnsQuery) *AdGuardHomeAccountUpdateOne {
+// AddDailyStats adds the "daily_stats" edges to the AdGuardHomeDailyStats entity.
+func (_u *AdGuardHomeAccountUpdateOne) AddDailyStats(v ...*AdGuardHomeDailyStats) *AdGuardHomeAccountUpdateOne {
 	ids := make([]uint64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveDNSQueryIDs(ids...)
+	return _u.AddDailyStatIDs(ids...)
+}
+
+// AddStatsTotalIDs adds the "stats_total" edge to the AdGuardHomeStatsTotal entity by IDs.
+func (_u *AdGuardHomeAccountUpdateOne) AddStatsTotalIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
+	_u.mutation.AddStatsTotalIDs(ids...)
+	return _u
+}
+
+// AddStatsTotal adds the "stats_total" edges to the AdGuardHomeStatsTotal entity.
+func (_u *AdGuardHomeAccountUpdateOne) AddStatsTotal(v ...*AdGuardHomeStatsTotal) *AdGuardHomeAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddStatsTotalIDs(ids...)
+}
+
+// Mutation returns the AdGuardHomeAccountMutation object of the builder.
+func (_u *AdGuardHomeAccountUpdateOne) Mutation() *AdGuardHomeAccountMutation {
+	return _u.mutation
 }
 
 // ClearClientTops clears all "client_tops" edges to the AdGuardHomeClientTop entity.
@@ -683,6 +805,48 @@ func (_u *AdGuardHomeAccountUpdateOne) RemoveDomainTops(v ...*AdGuardHomeDomainT
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDomainTopIDs(ids...)
+}
+
+// ClearDailyStats clears all "daily_stats" edges to the AdGuardHomeDailyStats entity.
+func (_u *AdGuardHomeAccountUpdateOne) ClearDailyStats() *AdGuardHomeAccountUpdateOne {
+	_u.mutation.ClearDailyStats()
+	return _u
+}
+
+// RemoveDailyStatIDs removes the "daily_stats" edge to AdGuardHomeDailyStats entities by IDs.
+func (_u *AdGuardHomeAccountUpdateOne) RemoveDailyStatIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
+	_u.mutation.RemoveDailyStatIDs(ids...)
+	return _u
+}
+
+// RemoveDailyStats removes "daily_stats" edges to AdGuardHomeDailyStats entities.
+func (_u *AdGuardHomeAccountUpdateOne) RemoveDailyStats(v ...*AdGuardHomeDailyStats) *AdGuardHomeAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveDailyStatIDs(ids...)
+}
+
+// ClearStatsTotal clears all "stats_total" edges to the AdGuardHomeStatsTotal entity.
+func (_u *AdGuardHomeAccountUpdateOne) ClearStatsTotal() *AdGuardHomeAccountUpdateOne {
+	_u.mutation.ClearStatsTotal()
+	return _u
+}
+
+// RemoveStatsTotalIDs removes the "stats_total" edge to AdGuardHomeStatsTotal entities by IDs.
+func (_u *AdGuardHomeAccountUpdateOne) RemoveStatsTotalIDs(ids ...uint64) *AdGuardHomeAccountUpdateOne {
+	_u.mutation.RemoveStatsTotalIDs(ids...)
+	return _u
+}
+
+// RemoveStatsTotal removes "stats_total" edges to AdGuardHomeStatsTotal entities.
+func (_u *AdGuardHomeAccountUpdateOne) RemoveStatsTotal(v ...*AdGuardHomeStatsTotal) *AdGuardHomeAccountUpdateOne {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveStatsTotalIDs(ids...)
 }
 
 // Where appends a list predicates to the AdGuardHomeAccountUpdate builder.
@@ -797,6 +961,12 @@ func (_u *AdGuardHomeAccountUpdateOne) sqlSave(ctx context.Context) (_node *AdGu
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(adguardhomeaccount.FieldPassword, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(adguardhomeaccount.FieldVersion, field.TypeString, value)
+	}
+	if _u.mutation.VersionCleared() {
+		_spec.ClearField(adguardhomeaccount.FieldVersion, field.TypeString)
+	}
 	if value, ok := _u.mutation.IsOnline(); ok {
 		_spec.SetField(adguardhomeaccount.FieldIsOnline, field.TypeBool, value)
 	}
@@ -805,51 +975,6 @@ func (_u *AdGuardHomeAccountUpdateOne) sqlSave(ctx context.Context) (_node *AdGu
 	}
 	if _u.mutation.RemarkCleared() {
 		_spec.ClearField(adguardhomeaccount.FieldRemark, field.TypeString)
-	}
-	if _u.mutation.DNSQueriesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedDNSQueriesIDs(); len(nodes) > 0 && !_u.mutation.DNSQueriesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.DNSQueriesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ClientTopsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -934,6 +1059,96 @@ func (_u *AdGuardHomeAccountUpdateOne) sqlSave(ctx context.Context) (_node *AdGu
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adguardhomedomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.DailyStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedDailyStatsIDs(); len(nodes) > 0 && !_u.mutation.DailyStatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.DailyStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.StatsTotalCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedStatsTotalIDs(); len(nodes) > 0 && !_u.mutation.StatsTotalCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.StatsTotalIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {

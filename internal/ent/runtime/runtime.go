@@ -5,8 +5,9 @@ package runtime
 import (
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/ikuaiaccount"
 	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/ent/ikuaidnsdnscachetotal"
@@ -20,8 +21,9 @@ import (
 	"ikuai/internal/ent/schema"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 	"time"
 )
 
@@ -76,7 +78,7 @@ func init() {
 	// adguardhomeaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
 	adguardhomeaccount.PasswordValidator = adguardhomeaccountDescPassword.Validators[0].(func(string) error)
 	// adguardhomeaccountDescIsOnline is the schema descriptor for is_online field.
-	adguardhomeaccountDescIsOnline := adguardhomeaccountFields[5].Descriptor()
+	adguardhomeaccountDescIsOnline := adguardhomeaccountFields[6].Descriptor()
 	// adguardhomeaccount.DefaultIsOnline holds the default value on creation for the is_online field.
 	adguardhomeaccount.DefaultIsOnline = adguardhomeaccountDescIsOnline.Default.(bool)
 	// adguardhomeaccountDescID is the schema descriptor for id field.
@@ -122,41 +124,65 @@ func init() {
 	adguardhomeclienttopDescID := adguardhomeclienttopFields[0].Descriptor()
 	// adguardhomeclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	adguardhomeclienttop.IDValidator = adguardhomeclienttopDescID.Validators[0].(func(uint64) error)
-	adguardhomednsqueryMixin := schema.AdGuardHomeDnsQuery{}.Mixin()
-	adguardhomednsqueryMixinFields0 := adguardhomednsqueryMixin[0].Fields()
-	_ = adguardhomednsqueryMixinFields0
-	adguardhomednsqueryFields := schema.AdGuardHomeDnsQuery{}.Fields()
-	_ = adguardhomednsqueryFields
-	// adguardhomednsqueryDescCreatedAt is the schema descriptor for created_at field.
-	adguardhomednsqueryDescCreatedAt := adguardhomednsqueryMixinFields0[0].Descriptor()
-	// adguardhomednsquery.DefaultCreatedAt holds the default value on creation for the created_at field.
-	adguardhomednsquery.DefaultCreatedAt = adguardhomednsqueryDescCreatedAt.Default.(func() time.Time)
-	// adguardhomednsqueryDescUpdatedAt is the schema descriptor for updated_at field.
-	adguardhomednsqueryDescUpdatedAt := adguardhomednsqueryMixinFields0[1].Descriptor()
-	// adguardhomednsquery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	adguardhomednsquery.DefaultUpdatedAt = adguardhomednsqueryDescUpdatedAt.Default.(func() time.Time)
-	// adguardhomednsquery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	adguardhomednsquery.UpdateDefaultUpdatedAt = adguardhomednsqueryDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// adguardhomednsqueryDescAccountID is the schema descriptor for account_id field.
-	adguardhomednsqueryDescAccountID := adguardhomednsqueryFields[1].Descriptor()
-	// adguardhomednsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	adguardhomednsquery.AccountIDValidator = adguardhomednsqueryDescAccountID.Validators[0].(func(uint64) error)
-	// adguardhomednsqueryDescDate is the schema descriptor for date field.
-	adguardhomednsqueryDescDate := adguardhomednsqueryFields[2].Descriptor()
-	// adguardhomednsquery.DefaultDate holds the default value on creation for the date field.
-	adguardhomednsquery.DefaultDate = adguardhomednsqueryDescDate.Default.(func() time.Time)
-	// adguardhomednsqueryDescCount is the schema descriptor for count field.
-	adguardhomednsqueryDescCount := adguardhomednsqueryFields[3].Descriptor()
-	// adguardhomednsquery.DefaultCount holds the default value on creation for the count field.
-	adguardhomednsquery.DefaultCount = adguardhomednsqueryDescCount.Default.(int64)
-	// adguardhomednsqueryDescCountDailyDelta is the schema descriptor for count_daily_delta field.
-	adguardhomednsqueryDescCountDailyDelta := adguardhomednsqueryFields[4].Descriptor()
-	// adguardhomednsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
-	adguardhomednsquery.DefaultCountDailyDelta = adguardhomednsqueryDescCountDailyDelta.Default.(int64)
-	// adguardhomednsqueryDescID is the schema descriptor for id field.
-	adguardhomednsqueryDescID := adguardhomednsqueryFields[0].Descriptor()
-	// adguardhomednsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	adguardhomednsquery.IDValidator = adguardhomednsqueryDescID.Validators[0].(func(uint64) error)
+	adguardhomedailystatsMixin := schema.AdGuardHomeDailyStats{}.Mixin()
+	adguardhomedailystatsMixinFields0 := adguardhomedailystatsMixin[0].Fields()
+	_ = adguardhomedailystatsMixinFields0
+	adguardhomedailystatsFields := schema.AdGuardHomeDailyStats{}.Fields()
+	_ = adguardhomedailystatsFields
+	// adguardhomedailystatsDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomedailystatsDescCreatedAt := adguardhomedailystatsMixinFields0[0].Descriptor()
+	// adguardhomedailystats.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomedailystats.DefaultCreatedAt = adguardhomedailystatsDescCreatedAt.Default.(func() time.Time)
+	// adguardhomedailystatsDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomedailystatsDescUpdatedAt := adguardhomedailystatsMixinFields0[1].Descriptor()
+	// adguardhomedailystats.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomedailystats.DefaultUpdatedAt = adguardhomedailystatsDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomedailystats.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomedailystats.UpdateDefaultUpdatedAt = adguardhomedailystatsDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomedailystatsDescAccountID is the schema descriptor for account_id field.
+	adguardhomedailystatsDescAccountID := adguardhomedailystatsFields[1].Descriptor()
+	// adguardhomedailystats.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomedailystats.AccountIDValidator = adguardhomedailystatsDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomedailystatsDescDate is the schema descriptor for date field.
+	adguardhomedailystatsDescDate := adguardhomedailystatsFields[2].Descriptor()
+	// adguardhomedailystats.DefaultDate holds the default value on creation for the date field.
+	adguardhomedailystats.DefaultDate = adguardhomedailystatsDescDate.Default.(func() time.Time)
+	// adguardhomedailystatsDescDNSQueries is the schema descriptor for dns_queries field.
+	adguardhomedailystatsDescDNSQueries := adguardhomedailystatsFields[3].Descriptor()
+	// adguardhomedailystats.DefaultDNSQueries holds the default value on creation for the dns_queries field.
+	adguardhomedailystats.DefaultDNSQueries = adguardhomedailystatsDescDNSQueries.Default.(int64)
+	// adguardhomedailystatsDescDNSQueriesDailyDelta is the schema descriptor for dns_queries_daily_delta field.
+	adguardhomedailystatsDescDNSQueriesDailyDelta := adguardhomedailystatsFields[4].Descriptor()
+	// adguardhomedailystats.DefaultDNSQueriesDailyDelta holds the default value on creation for the dns_queries_daily_delta field.
+	adguardhomedailystats.DefaultDNSQueriesDailyDelta = adguardhomedailystatsDescDNSQueriesDailyDelta.Default.(int64)
+	// adguardhomedailystatsDescBlockedFiltering is the schema descriptor for blocked_filtering field.
+	adguardhomedailystatsDescBlockedFiltering := adguardhomedailystatsFields[5].Descriptor()
+	// adguardhomedailystats.DefaultBlockedFiltering holds the default value on creation for the blocked_filtering field.
+	adguardhomedailystats.DefaultBlockedFiltering = adguardhomedailystatsDescBlockedFiltering.Default.(int64)
+	// adguardhomedailystatsDescBlockedFilteringDailyDelta is the schema descriptor for blocked_filtering_daily_delta field.
+	adguardhomedailystatsDescBlockedFilteringDailyDelta := adguardhomedailystatsFields[6].Descriptor()
+	// adguardhomedailystats.DefaultBlockedFilteringDailyDelta holds the default value on creation for the blocked_filtering_daily_delta field.
+	adguardhomedailystats.DefaultBlockedFilteringDailyDelta = adguardhomedailystatsDescBlockedFilteringDailyDelta.Default.(int64)
+	// adguardhomedailystatsDescReplacedSafebrowsing is the schema descriptor for replaced_safebrowsing field.
+	adguardhomedailystatsDescReplacedSafebrowsing := adguardhomedailystatsFields[7].Descriptor()
+	// adguardhomedailystats.DefaultReplacedSafebrowsing holds the default value on creation for the replaced_safebrowsing field.
+	adguardhomedailystats.DefaultReplacedSafebrowsing = adguardhomedailystatsDescReplacedSafebrowsing.Default.(int64)
+	// adguardhomedailystatsDescReplacedSafebrowsingDailyDelta is the schema descriptor for replaced_safebrowsing_daily_delta field.
+	adguardhomedailystatsDescReplacedSafebrowsingDailyDelta := adguardhomedailystatsFields[8].Descriptor()
+	// adguardhomedailystats.DefaultReplacedSafebrowsingDailyDelta holds the default value on creation for the replaced_safebrowsing_daily_delta field.
+	adguardhomedailystats.DefaultReplacedSafebrowsingDailyDelta = adguardhomedailystatsDescReplacedSafebrowsingDailyDelta.Default.(int64)
+	// adguardhomedailystatsDescReplacedParental is the schema descriptor for replaced_parental field.
+	adguardhomedailystatsDescReplacedParental := adguardhomedailystatsFields[9].Descriptor()
+	// adguardhomedailystats.DefaultReplacedParental holds the default value on creation for the replaced_parental field.
+	adguardhomedailystats.DefaultReplacedParental = adguardhomedailystatsDescReplacedParental.Default.(int64)
+	// adguardhomedailystatsDescReplacedParentalDailyDelta is the schema descriptor for replaced_parental_daily_delta field.
+	adguardhomedailystatsDescReplacedParentalDailyDelta := adguardhomedailystatsFields[10].Descriptor()
+	// adguardhomedailystats.DefaultReplacedParentalDailyDelta holds the default value on creation for the replaced_parental_daily_delta field.
+	adguardhomedailystats.DefaultReplacedParentalDailyDelta = adguardhomedailystatsDescReplacedParentalDailyDelta.Default.(int64)
+	// adguardhomedailystatsDescID is the schema descriptor for id field.
+	adguardhomedailystatsDescID := adguardhomedailystatsFields[0].Descriptor()
+	// adguardhomedailystats.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomedailystats.IDValidator = adguardhomedailystatsDescID.Validators[0].(func(uint64) error)
 	adguardhomedomaintopMixin := schema.AdGuardHomeDomainTop{}.Mixin()
 	adguardhomedomaintopMixinFields0 := adguardhomedomaintopMixin[0].Fields()
 	_ = adguardhomedomaintopMixinFields0
@@ -196,6 +222,89 @@ func init() {
 	adguardhomedomaintopDescID := adguardhomedomaintopFields[0].Descriptor()
 	// adguardhomedomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	adguardhomedomaintop.IDValidator = adguardhomedomaintopDescID.Validators[0].(func(uint64) error)
+	adguardhomestatstotalMixin := schema.AdGuardHomeStatsTotal{}.Mixin()
+	adguardhomestatstotalMixinFields0 := adguardhomestatstotalMixin[0].Fields()
+	_ = adguardhomestatstotalMixinFields0
+	adguardhomestatstotalFields := schema.AdGuardHomeStatsTotal{}.Fields()
+	_ = adguardhomestatstotalFields
+	// adguardhomestatstotalDescCreatedAt is the schema descriptor for created_at field.
+	adguardhomestatstotalDescCreatedAt := adguardhomestatstotalMixinFields0[0].Descriptor()
+	// adguardhomestatstotal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adguardhomestatstotal.DefaultCreatedAt = adguardhomestatstotalDescCreatedAt.Default.(func() time.Time)
+	// adguardhomestatstotalDescUpdatedAt is the schema descriptor for updated_at field.
+	adguardhomestatstotalDescUpdatedAt := adguardhomestatstotalMixinFields0[1].Descriptor()
+	// adguardhomestatstotal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adguardhomestatstotal.DefaultUpdatedAt = adguardhomestatstotalDescUpdatedAt.Default.(func() time.Time)
+	// adguardhomestatstotal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adguardhomestatstotal.UpdateDefaultUpdatedAt = adguardhomestatstotalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adguardhomestatstotalDescAccountID is the schema descriptor for account_id field.
+	adguardhomestatstotalDescAccountID := adguardhomestatstotalFields[1].Descriptor()
+	// adguardhomestatstotal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	adguardhomestatstotal.AccountIDValidator = adguardhomestatstotalDescAccountID.Validators[0].(func(uint64) error)
+	// adguardhomestatstotalDescDNSQueries is the schema descriptor for dns_queries field.
+	adguardhomestatstotalDescDNSQueries := adguardhomestatstotalFields[2].Descriptor()
+	// adguardhomestatstotal.DefaultDNSQueries holds the default value on creation for the dns_queries field.
+	adguardhomestatstotal.DefaultDNSQueries = adguardhomestatstotalDescDNSQueries.Default.(int64)
+	// adguardhomestatstotalDescDNSQueriesAPIValue is the schema descriptor for dns_queries_api_value field.
+	adguardhomestatstotalDescDNSQueriesAPIValue := adguardhomestatstotalFields[3].Descriptor()
+	// adguardhomestatstotal.DefaultDNSQueriesAPIValue holds the default value on creation for the dns_queries_api_value field.
+	adguardhomestatstotal.DefaultDNSQueriesAPIValue = adguardhomestatstotalDescDNSQueriesAPIValue.Default.(int64)
+	// adguardhomestatstotalDescDNSQueriesLastMax is the schema descriptor for dns_queries_last_max field.
+	adguardhomestatstotalDescDNSQueriesLastMax := adguardhomestatstotalFields[4].Descriptor()
+	// adguardhomestatstotal.DefaultDNSQueriesLastMax holds the default value on creation for the dns_queries_last_max field.
+	adguardhomestatstotal.DefaultDNSQueriesLastMax = adguardhomestatstotalDescDNSQueriesLastMax.Default.(int64)
+	// adguardhomestatstotalDescBlockedFiltering is the schema descriptor for blocked_filtering field.
+	adguardhomestatstotalDescBlockedFiltering := adguardhomestatstotalFields[6].Descriptor()
+	// adguardhomestatstotal.DefaultBlockedFiltering holds the default value on creation for the blocked_filtering field.
+	adguardhomestatstotal.DefaultBlockedFiltering = adguardhomestatstotalDescBlockedFiltering.Default.(int64)
+	// adguardhomestatstotalDescBlockedFilteringAPIValue is the schema descriptor for blocked_filtering_api_value field.
+	adguardhomestatstotalDescBlockedFilteringAPIValue := adguardhomestatstotalFields[7].Descriptor()
+	// adguardhomestatstotal.DefaultBlockedFilteringAPIValue holds the default value on creation for the blocked_filtering_api_value field.
+	adguardhomestatstotal.DefaultBlockedFilteringAPIValue = adguardhomestatstotalDescBlockedFilteringAPIValue.Default.(int64)
+	// adguardhomestatstotalDescBlockedFilteringLastMax is the schema descriptor for blocked_filtering_last_max field.
+	adguardhomestatstotalDescBlockedFilteringLastMax := adguardhomestatstotalFields[8].Descriptor()
+	// adguardhomestatstotal.DefaultBlockedFilteringLastMax holds the default value on creation for the blocked_filtering_last_max field.
+	adguardhomestatstotal.DefaultBlockedFilteringLastMax = adguardhomestatstotalDescBlockedFilteringLastMax.Default.(int64)
+	// adguardhomestatstotalDescReplacedSafebrowsing is the schema descriptor for replaced_safebrowsing field.
+	adguardhomestatstotalDescReplacedSafebrowsing := adguardhomestatstotalFields[10].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedSafebrowsing holds the default value on creation for the replaced_safebrowsing field.
+	adguardhomestatstotal.DefaultReplacedSafebrowsing = adguardhomestatstotalDescReplacedSafebrowsing.Default.(int64)
+	// adguardhomestatstotalDescReplacedSafebrowsingAPIValue is the schema descriptor for replaced_safebrowsing_api_value field.
+	adguardhomestatstotalDescReplacedSafebrowsingAPIValue := adguardhomestatstotalFields[11].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedSafebrowsingAPIValue holds the default value on creation for the replaced_safebrowsing_api_value field.
+	adguardhomestatstotal.DefaultReplacedSafebrowsingAPIValue = adguardhomestatstotalDescReplacedSafebrowsingAPIValue.Default.(int64)
+	// adguardhomestatstotalDescReplacedSafebrowsingLastMax is the schema descriptor for replaced_safebrowsing_last_max field.
+	adguardhomestatstotalDescReplacedSafebrowsingLastMax := adguardhomestatstotalFields[12].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedSafebrowsingLastMax holds the default value on creation for the replaced_safebrowsing_last_max field.
+	adguardhomestatstotal.DefaultReplacedSafebrowsingLastMax = adguardhomestatstotalDescReplacedSafebrowsingLastMax.Default.(int64)
+	// adguardhomestatstotalDescReplacedParental is the schema descriptor for replaced_parental field.
+	adguardhomestatstotalDescReplacedParental := adguardhomestatstotalFields[14].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedParental holds the default value on creation for the replaced_parental field.
+	adguardhomestatstotal.DefaultReplacedParental = adguardhomestatstotalDescReplacedParental.Default.(int64)
+	// adguardhomestatstotalDescReplacedParentalAPIValue is the schema descriptor for replaced_parental_api_value field.
+	adguardhomestatstotalDescReplacedParentalAPIValue := adguardhomestatstotalFields[15].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedParentalAPIValue holds the default value on creation for the replaced_parental_api_value field.
+	adguardhomestatstotal.DefaultReplacedParentalAPIValue = adguardhomestatstotalDescReplacedParentalAPIValue.Default.(int64)
+	// adguardhomestatstotalDescReplacedParentalLastMax is the schema descriptor for replaced_parental_last_max field.
+	adguardhomestatstotalDescReplacedParentalLastMax := adguardhomestatstotalFields[16].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedParentalLastMax holds the default value on creation for the replaced_parental_last_max field.
+	adguardhomestatstotal.DefaultReplacedParentalLastMax = adguardhomestatstotalDescReplacedParentalLastMax.Default.(int64)
+	// adguardhomestatstotalDescReplacedSafesearch is the schema descriptor for replaced_safesearch field.
+	adguardhomestatstotalDescReplacedSafesearch := adguardhomestatstotalFields[18].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedSafesearch holds the default value on creation for the replaced_safesearch field.
+	adguardhomestatstotal.DefaultReplacedSafesearch = adguardhomestatstotalDescReplacedSafesearch.Default.(int64)
+	// adguardhomestatstotalDescReplacedSafesearchAPIValue is the schema descriptor for replaced_safesearch_api_value field.
+	adguardhomestatstotalDescReplacedSafesearchAPIValue := adguardhomestatstotalFields[19].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedSafesearchAPIValue holds the default value on creation for the replaced_safesearch_api_value field.
+	adguardhomestatstotal.DefaultReplacedSafesearchAPIValue = adguardhomestatstotalDescReplacedSafesearchAPIValue.Default.(int64)
+	// adguardhomestatstotalDescReplacedSafesearchLastMax is the schema descriptor for replaced_safesearch_last_max field.
+	adguardhomestatstotalDescReplacedSafesearchLastMax := adguardhomestatstotalFields[20].Descriptor()
+	// adguardhomestatstotal.DefaultReplacedSafesearchLastMax holds the default value on creation for the replaced_safesearch_last_max field.
+	adguardhomestatstotal.DefaultReplacedSafesearchLastMax = adguardhomestatstotalDescReplacedSafesearchLastMax.Default.(int64)
+	// adguardhomestatstotalDescID is the schema descriptor for id field.
+	adguardhomestatstotalDescID := adguardhomestatstotalFields[0].Descriptor()
+	// adguardhomestatstotal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	adguardhomestatstotal.IDValidator = adguardhomestatstotalDescID.Validators[0].(func(uint64) error)
 	ikuaiaccountFields := schema.IkuaiAccount{}.Fields()
 	_ = ikuaiaccountFields
 	// ikuaiaccountDescName is the schema descriptor for name field.
@@ -243,7 +352,7 @@ func init() {
 	// ikuaiaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
 	ikuaiaccount.PasswordValidator = ikuaiaccountDescPassword.Validators[0].(func(string) error)
 	// ikuaiaccountDescIsOnline is the schema descriptor for is_online field.
-	ikuaiaccountDescIsOnline := ikuaiaccountFields[5].Descriptor()
+	ikuaiaccountDescIsOnline := ikuaiaccountFields[6].Descriptor()
 	// ikuaiaccount.DefaultIsOnline holds the default value on creation for the is_online field.
 	ikuaiaccount.DefaultIsOnline = ikuaiaccountDescIsOnline.Default.(bool)
 	// ikuaiaccountDescID is the schema descriptor for id field.
@@ -720,7 +829,7 @@ func init() {
 	// monitormetricrawDescValue is the schema descriptor for value field.
 	monitormetricrawDescValue := monitormetricrawFields[6].Descriptor()
 	// monitormetricraw.DefaultValue holds the default value on creation for the value field.
-	monitormetricraw.DefaultValue = monitormetricrawDescValue.Default.(int64)
+	monitormetricraw.DefaultValue = monitormetricrawDescValue.Default.(float64)
 	// monitormetricrawDescID is the schema descriptor for id field.
 	monitormetricrawDescID := monitormetricrawFields[0].Descriptor()
 	// monitormetricraw.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -772,7 +881,7 @@ func init() {
 	// smartdnsaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
 	smartdnsaccount.PasswordValidator = smartdnsaccountDescPassword.Validators[0].(func(string) error)
 	// smartdnsaccountDescIsOnline is the schema descriptor for is_online field.
-	smartdnsaccountDescIsOnline := smartdnsaccountFields[5].Descriptor()
+	smartdnsaccountDescIsOnline := smartdnsaccountFields[6].Descriptor()
 	// smartdnsaccount.DefaultIsOnline holds the default value on creation for the is_online field.
 	smartdnsaccount.DefaultIsOnline = smartdnsaccountDescIsOnline.Default.(bool)
 	// smartdnsaccountDescID is the schema descriptor for id field.
@@ -818,41 +927,41 @@ func init() {
 	smartdnsclienttopDescID := smartdnsclienttopFields[0].Descriptor()
 	// smartdnsclienttop.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	smartdnsclienttop.IDValidator = smartdnsclienttopDescID.Validators[0].(func(uint64) error)
-	smartdnsdnsqueryMixin := schema.SmartDnsDnsQuery{}.Mixin()
-	smartdnsdnsqueryMixinFields0 := smartdnsdnsqueryMixin[0].Fields()
-	_ = smartdnsdnsqueryMixinFields0
-	smartdnsdnsqueryFields := schema.SmartDnsDnsQuery{}.Fields()
-	_ = smartdnsdnsqueryFields
-	// smartdnsdnsqueryDescCreatedAt is the schema descriptor for created_at field.
-	smartdnsdnsqueryDescCreatedAt := smartdnsdnsqueryMixinFields0[0].Descriptor()
-	// smartdnsdnsquery.DefaultCreatedAt holds the default value on creation for the created_at field.
-	smartdnsdnsquery.DefaultCreatedAt = smartdnsdnsqueryDescCreatedAt.Default.(func() time.Time)
-	// smartdnsdnsqueryDescUpdatedAt is the schema descriptor for updated_at field.
-	smartdnsdnsqueryDescUpdatedAt := smartdnsdnsqueryMixinFields0[1].Descriptor()
-	// smartdnsdnsquery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	smartdnsdnsquery.DefaultUpdatedAt = smartdnsdnsqueryDescUpdatedAt.Default.(func() time.Time)
-	// smartdnsdnsquery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	smartdnsdnsquery.UpdateDefaultUpdatedAt = smartdnsdnsqueryDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// smartdnsdnsqueryDescAccountID is the schema descriptor for account_id field.
-	smartdnsdnsqueryDescAccountID := smartdnsdnsqueryFields[1].Descriptor()
-	// smartdnsdnsquery.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
-	smartdnsdnsquery.AccountIDValidator = smartdnsdnsqueryDescAccountID.Validators[0].(func(uint64) error)
-	// smartdnsdnsqueryDescDate is the schema descriptor for date field.
-	smartdnsdnsqueryDescDate := smartdnsdnsqueryFields[2].Descriptor()
-	// smartdnsdnsquery.DefaultDate holds the default value on creation for the date field.
-	smartdnsdnsquery.DefaultDate = smartdnsdnsqueryDescDate.Default.(func() time.Time)
-	// smartdnsdnsqueryDescCount is the schema descriptor for count field.
-	smartdnsdnsqueryDescCount := smartdnsdnsqueryFields[3].Descriptor()
-	// smartdnsdnsquery.DefaultCount holds the default value on creation for the count field.
-	smartdnsdnsquery.DefaultCount = smartdnsdnsqueryDescCount.Default.(int64)
-	// smartdnsdnsqueryDescCountDailyDelta is the schema descriptor for count_daily_delta field.
-	smartdnsdnsqueryDescCountDailyDelta := smartdnsdnsqueryFields[4].Descriptor()
-	// smartdnsdnsquery.DefaultCountDailyDelta holds the default value on creation for the count_daily_delta field.
-	smartdnsdnsquery.DefaultCountDailyDelta = smartdnsdnsqueryDescCountDailyDelta.Default.(int64)
-	// smartdnsdnsqueryDescID is the schema descriptor for id field.
-	smartdnsdnsqueryDescID := smartdnsdnsqueryFields[0].Descriptor()
-	// smartdnsdnsquery.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	smartdnsdnsquery.IDValidator = smartdnsdnsqueryDescID.Validators[0].(func(uint64) error)
+	smartdnsdailystatsMixin := schema.SmartDnsDailyStats{}.Mixin()
+	smartdnsdailystatsMixinFields0 := smartdnsdailystatsMixin[0].Fields()
+	_ = smartdnsdailystatsMixinFields0
+	smartdnsdailystatsFields := schema.SmartDnsDailyStats{}.Fields()
+	_ = smartdnsdailystatsFields
+	// smartdnsdailystatsDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsdailystatsDescCreatedAt := smartdnsdailystatsMixinFields0[0].Descriptor()
+	// smartdnsdailystats.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsdailystats.DefaultCreatedAt = smartdnsdailystatsDescCreatedAt.Default.(func() time.Time)
+	// smartdnsdailystatsDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsdailystatsDescUpdatedAt := smartdnsdailystatsMixinFields0[1].Descriptor()
+	// smartdnsdailystats.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsdailystats.DefaultUpdatedAt = smartdnsdailystatsDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsdailystats.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsdailystats.UpdateDefaultUpdatedAt = smartdnsdailystatsDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsdailystatsDescAccountID is the schema descriptor for account_id field.
+	smartdnsdailystatsDescAccountID := smartdnsdailystatsFields[1].Descriptor()
+	// smartdnsdailystats.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsdailystats.AccountIDValidator = smartdnsdailystatsDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsdailystatsDescDate is the schema descriptor for date field.
+	smartdnsdailystatsDescDate := smartdnsdailystatsFields[2].Descriptor()
+	// smartdnsdailystats.DefaultDate holds the default value on creation for the date field.
+	smartdnsdailystats.DefaultDate = smartdnsdailystatsDescDate.Default.(func() time.Time)
+	// smartdnsdailystatsDescQueryCount is the schema descriptor for query_count field.
+	smartdnsdailystatsDescQueryCount := smartdnsdailystatsFields[3].Descriptor()
+	// smartdnsdailystats.DefaultQueryCount holds the default value on creation for the query_count field.
+	smartdnsdailystats.DefaultQueryCount = smartdnsdailystatsDescQueryCount.Default.(int64)
+	// smartdnsdailystatsDescQueryCountDailyDelta is the schema descriptor for query_count_daily_delta field.
+	smartdnsdailystatsDescQueryCountDailyDelta := smartdnsdailystatsFields[4].Descriptor()
+	// smartdnsdailystats.DefaultQueryCountDailyDelta holds the default value on creation for the query_count_daily_delta field.
+	smartdnsdailystats.DefaultQueryCountDailyDelta = smartdnsdailystatsDescQueryCountDailyDelta.Default.(int64)
+	// smartdnsdailystatsDescID is the schema descriptor for id field.
+	smartdnsdailystatsDescID := smartdnsdailystatsFields[0].Descriptor()
+	// smartdnsdailystats.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsdailystats.IDValidator = smartdnsdailystatsDescID.Validators[0].(func(uint64) error)
 	smartdnsdomaintopMixin := schema.SmartDnsDomainTop{}.Mixin()
 	smartdnsdomaintopMixinFields0 := smartdnsdomaintopMixin[0].Fields()
 	_ = smartdnsdomaintopMixinFields0
@@ -892,6 +1001,101 @@ func init() {
 	smartdnsdomaintopDescID := smartdnsdomaintopFields[0].Descriptor()
 	// smartdnsdomaintop.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	smartdnsdomaintop.IDValidator = smartdnsdomaintopDescID.Validators[0].(func(uint64) error)
+	smartdnsstatstotalMixin := schema.SmartDnsStatsTotal{}.Mixin()
+	smartdnsstatstotalMixinFields0 := smartdnsstatstotalMixin[0].Fields()
+	_ = smartdnsstatstotalMixinFields0
+	smartdnsstatstotalFields := schema.SmartDnsStatsTotal{}.Fields()
+	_ = smartdnsstatstotalFields
+	// smartdnsstatstotalDescCreatedAt is the schema descriptor for created_at field.
+	smartdnsstatstotalDescCreatedAt := smartdnsstatstotalMixinFields0[0].Descriptor()
+	// smartdnsstatstotal.DefaultCreatedAt holds the default value on creation for the created_at field.
+	smartdnsstatstotal.DefaultCreatedAt = smartdnsstatstotalDescCreatedAt.Default.(func() time.Time)
+	// smartdnsstatstotalDescUpdatedAt is the schema descriptor for updated_at field.
+	smartdnsstatstotalDescUpdatedAt := smartdnsstatstotalMixinFields0[1].Descriptor()
+	// smartdnsstatstotal.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	smartdnsstatstotal.DefaultUpdatedAt = smartdnsstatstotalDescUpdatedAt.Default.(func() time.Time)
+	// smartdnsstatstotal.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	smartdnsstatstotal.UpdateDefaultUpdatedAt = smartdnsstatstotalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// smartdnsstatstotalDescAccountID is the schema descriptor for account_id field.
+	smartdnsstatstotalDescAccountID := smartdnsstatstotalFields[1].Descriptor()
+	// smartdnsstatstotal.AccountIDValidator is a validator for the "account_id" field. It is called by the builders before save.
+	smartdnsstatstotal.AccountIDValidator = smartdnsstatstotalDescAccountID.Validators[0].(func(uint64) error)
+	// smartdnsstatstotalDescTotalQueryCount is the schema descriptor for total_query_count field.
+	smartdnsstatstotalDescTotalQueryCount := smartdnsstatstotalFields[2].Descriptor()
+	// smartdnsstatstotal.DefaultTotalQueryCount holds the default value on creation for the total_query_count field.
+	smartdnsstatstotal.DefaultTotalQueryCount = smartdnsstatstotalDescTotalQueryCount.Default.(int64)
+	// smartdnsstatstotalDescTotalQueryCountAPIValue is the schema descriptor for total_query_count_api_value field.
+	smartdnsstatstotalDescTotalQueryCountAPIValue := smartdnsstatstotalFields[3].Descriptor()
+	// smartdnsstatstotal.DefaultTotalQueryCountAPIValue holds the default value on creation for the total_query_count_api_value field.
+	smartdnsstatstotal.DefaultTotalQueryCountAPIValue = smartdnsstatstotalDescTotalQueryCountAPIValue.Default.(int64)
+	// smartdnsstatstotalDescTotalQueryCountLastMax is the schema descriptor for total_query_count_last_max field.
+	smartdnsstatstotalDescTotalQueryCountLastMax := smartdnsstatstotalFields[4].Descriptor()
+	// smartdnsstatstotal.DefaultTotalQueryCountLastMax holds the default value on creation for the total_query_count_last_max field.
+	smartdnsstatstotal.DefaultTotalQueryCountLastMax = smartdnsstatstotalDescTotalQueryCountLastMax.Default.(int64)
+	// smartdnsstatstotalDescBlockQueryCount is the schema descriptor for block_query_count field.
+	smartdnsstatstotalDescBlockQueryCount := smartdnsstatstotalFields[6].Descriptor()
+	// smartdnsstatstotal.DefaultBlockQueryCount holds the default value on creation for the block_query_count field.
+	smartdnsstatstotal.DefaultBlockQueryCount = smartdnsstatstotalDescBlockQueryCount.Default.(int64)
+	// smartdnsstatstotalDescBlockQueryCountAPIValue is the schema descriptor for block_query_count_api_value field.
+	smartdnsstatstotalDescBlockQueryCountAPIValue := smartdnsstatstotalFields[7].Descriptor()
+	// smartdnsstatstotal.DefaultBlockQueryCountAPIValue holds the default value on creation for the block_query_count_api_value field.
+	smartdnsstatstotal.DefaultBlockQueryCountAPIValue = smartdnsstatstotalDescBlockQueryCountAPIValue.Default.(int64)
+	// smartdnsstatstotalDescBlockQueryCountLastMax is the schema descriptor for block_query_count_last_max field.
+	smartdnsstatstotalDescBlockQueryCountLastMax := smartdnsstatstotalFields[8].Descriptor()
+	// smartdnsstatstotal.DefaultBlockQueryCountLastMax holds the default value on creation for the block_query_count_last_max field.
+	smartdnsstatstotal.DefaultBlockQueryCountLastMax = smartdnsstatstotalDescBlockQueryCountLastMax.Default.(int64)
+	// smartdnsstatstotalDescCacheHitRate is the schema descriptor for cache_hit_rate field.
+	smartdnsstatstotalDescCacheHitRate := smartdnsstatstotalFields[10].Descriptor()
+	// smartdnsstatstotal.DefaultCacheHitRate holds the default value on creation for the cache_hit_rate field.
+	smartdnsstatstotal.DefaultCacheHitRate = smartdnsstatstotalDescCacheHitRate.Default.(float64)
+	// smartdnsstatstotalDescCacheHitRateAPIValue is the schema descriptor for cache_hit_rate_api_value field.
+	smartdnsstatstotalDescCacheHitRateAPIValue := smartdnsstatstotalFields[11].Descriptor()
+	// smartdnsstatstotal.DefaultCacheHitRateAPIValue holds the default value on creation for the cache_hit_rate_api_value field.
+	smartdnsstatstotal.DefaultCacheHitRateAPIValue = smartdnsstatstotalDescCacheHitRateAPIValue.Default.(float64)
+	// smartdnsstatstotalDescCacheHitRateLastMax is the schema descriptor for cache_hit_rate_last_max field.
+	smartdnsstatstotalDescCacheHitRateLastMax := smartdnsstatstotalFields[12].Descriptor()
+	// smartdnsstatstotal.DefaultCacheHitRateLastMax holds the default value on creation for the cache_hit_rate_last_max field.
+	smartdnsstatstotal.DefaultCacheHitRateLastMax = smartdnsstatstotalDescCacheHitRateLastMax.Default.(float64)
+	// smartdnsstatstotalDescCacheNumber is the schema descriptor for cache_number field.
+	smartdnsstatstotalDescCacheNumber := smartdnsstatstotalFields[14].Descriptor()
+	// smartdnsstatstotal.DefaultCacheNumber holds the default value on creation for the cache_number field.
+	smartdnsstatstotal.DefaultCacheNumber = smartdnsstatstotalDescCacheNumber.Default.(int64)
+	// smartdnsstatstotalDescCacheNumberAPIValue is the schema descriptor for cache_number_api_value field.
+	smartdnsstatstotalDescCacheNumberAPIValue := smartdnsstatstotalFields[15].Descriptor()
+	// smartdnsstatstotal.DefaultCacheNumberAPIValue holds the default value on creation for the cache_number_api_value field.
+	smartdnsstatstotal.DefaultCacheNumberAPIValue = smartdnsstatstotalDescCacheNumberAPIValue.Default.(int64)
+	// smartdnsstatstotalDescCacheNumberLastMax is the schema descriptor for cache_number_last_max field.
+	smartdnsstatstotalDescCacheNumberLastMax := smartdnsstatstotalFields[16].Descriptor()
+	// smartdnsstatstotal.DefaultCacheNumberLastMax holds the default value on creation for the cache_number_last_max field.
+	smartdnsstatstotal.DefaultCacheNumberLastMax = smartdnsstatstotalDescCacheNumberLastMax.Default.(int64)
+	// smartdnsstatstotalDescCacheMemorySize is the schema descriptor for cache_memory_size field.
+	smartdnsstatstotalDescCacheMemorySize := smartdnsstatstotalFields[18].Descriptor()
+	// smartdnsstatstotal.DefaultCacheMemorySize holds the default value on creation for the cache_memory_size field.
+	smartdnsstatstotal.DefaultCacheMemorySize = smartdnsstatstotalDescCacheMemorySize.Default.(int64)
+	// smartdnsstatstotalDescCacheMemorySizeAPIValue is the schema descriptor for cache_memory_size_api_value field.
+	smartdnsstatstotalDescCacheMemorySizeAPIValue := smartdnsstatstotalFields[19].Descriptor()
+	// smartdnsstatstotal.DefaultCacheMemorySizeAPIValue holds the default value on creation for the cache_memory_size_api_value field.
+	smartdnsstatstotal.DefaultCacheMemorySizeAPIValue = smartdnsstatstotalDescCacheMemorySizeAPIValue.Default.(int64)
+	// smartdnsstatstotalDescCacheMemorySizeLastMax is the schema descriptor for cache_memory_size_last_max field.
+	smartdnsstatstotalDescCacheMemorySizeLastMax := smartdnsstatstotalFields[20].Descriptor()
+	// smartdnsstatstotal.DefaultCacheMemorySizeLastMax holds the default value on creation for the cache_memory_size_last_max field.
+	smartdnsstatstotal.DefaultCacheMemorySizeLastMax = smartdnsstatstotalDescCacheMemorySizeLastMax.Default.(int64)
+	// smartdnsstatstotalDescAvgQueryTime is the schema descriptor for avg_query_time field.
+	smartdnsstatstotalDescAvgQueryTime := smartdnsstatstotalFields[22].Descriptor()
+	// smartdnsstatstotal.DefaultAvgQueryTime holds the default value on creation for the avg_query_time field.
+	smartdnsstatstotal.DefaultAvgQueryTime = smartdnsstatstotalDescAvgQueryTime.Default.(float64)
+	// smartdnsstatstotalDescAvgQueryTimeAPIValue is the schema descriptor for avg_query_time_api_value field.
+	smartdnsstatstotalDescAvgQueryTimeAPIValue := smartdnsstatstotalFields[23].Descriptor()
+	// smartdnsstatstotal.DefaultAvgQueryTimeAPIValue holds the default value on creation for the avg_query_time_api_value field.
+	smartdnsstatstotal.DefaultAvgQueryTimeAPIValue = smartdnsstatstotalDescAvgQueryTimeAPIValue.Default.(float64)
+	// smartdnsstatstotalDescAvgQueryTimeLastMax is the schema descriptor for avg_query_time_last_max field.
+	smartdnsstatstotalDescAvgQueryTimeLastMax := smartdnsstatstotalFields[24].Descriptor()
+	// smartdnsstatstotal.DefaultAvgQueryTimeLastMax holds the default value on creation for the avg_query_time_last_max field.
+	smartdnsstatstotal.DefaultAvgQueryTimeLastMax = smartdnsstatstotalDescAvgQueryTimeLastMax.Default.(float64)
+	// smartdnsstatstotalDescID is the schema descriptor for id field.
+	smartdnsstatstotalDescID := smartdnsstatstotalFields[0].Descriptor()
+	// smartdnsstatstotal.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	smartdnsstatstotal.IDValidator = smartdnsstatstotalDescID.Validators[0].(func(uint64) error)
 }
 
 const (

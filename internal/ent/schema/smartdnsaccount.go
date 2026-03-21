@@ -60,6 +60,11 @@ func (SmartDnsAccount) Fields() []ent.Field {
 			Comment("登录密码").
 			Annotations(entsql.WithComments(true)),
 
+		field.String("version").
+			Optional().
+			Comment("版本").
+			Annotations(entsql.WithComments(true)),
+
 		field.Bool("is_online").
 			Default(false).
 			Comment("是否在线").
@@ -75,14 +80,6 @@ func (SmartDnsAccount) Fields() []ent.Field {
 // Edges of the SmartDnsAccount.
 func (SmartDnsAccount) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 SmartDnsAccount -> SmartDnsDnsQuery
-		edge.To("dns_queries", SmartDnsDnsQuery.Type).
-			Comment("关联的DNS查询").
-			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 SmartDnsDnsQuery 记录也应删除
-				OnDelete: entsql.Cascade,
-			}, entsql.WithComments(true)),
-
 		// 一对多 SmartDnsAccount -> SmartDnsClientTop
 		edge.To("client_tops", SmartDnsClientTop.Type).
 			Comment("关联的客户端Top").
@@ -96,6 +93,22 @@ func (SmartDnsAccount) Edges() []ent.Edge {
 			Comment("关联的域名Top").
 			Annotations(entsql.Annotation{
 				// 级联删除：删除 Account 时，其所有 SmartDnsDomainTop 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 SmartDnsAccount -> SmartDnsDailyStats
+		edge.To("daily_stats", SmartDnsDailyStats.Type).
+			Comment("关联的每日统计").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 SmartDnsDailyStats 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 SmartDnsAccount -> SmartDnsStatsTotal
+		edge.To("stats_total", SmartDnsStatsTotal.Type).
+			Comment("关联的统计总览").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 SmartDnsStatsTotal 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 	}

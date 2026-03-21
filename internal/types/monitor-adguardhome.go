@@ -12,13 +12,13 @@ type MonitorAdGuardHomeRequest struct {
 
 // MonitorAdGuardHomeResponse AdGuardHome DNS 审计 响应结构
 type MonitorAdGuardHomeResponse struct {
-	CommonPageResponse[any, any]                            // 分页
-	Accounts                     []*ent.AdGuardHomeAccount  // 账号列表
-	AccountCount                 int64                      // 账号总数
-	CurrentAccountID             uint64                     // 当前选中的账号ID
-	TotalDnsQueryStats           *ent.AdGuardHomeDnsQuery   // AdGuardHome 累计DNS查询次数
-	TodayDnsQueryStats           *ent.AdGuardHomeDnsQuery   // AdGuardHome 今天DNS查询次数
-	DailyDnsQueryStats           []*ent.AdGuardHomeDnsQuery // AdGuardHome 每日DNS查询次数
+	CommonPageResponse[ent.AdGuardHomeDailyStats, any]                              // 分页
+	Accounts                                           []*ent.AdGuardHomeAccount    // 账号列表
+	AccountCount                                       int64                        // 账号总数
+	CurrentAccountID                                   uint64                       // 当前选中的账号ID
+	TotalDnsQueryStats                                 *ent.AdGuardHomeStatsTotal   // AdGuardHome 累计DNS查询次数
+	TodayDnsQueryStats                                 *ent.AdGuardHomeDailyStats   // AdGuardHome 今天DNS查询次数
+	DailyDnsQueryStats                                 []*ent.AdGuardHomeDailyStats // AdGuardHome 每日DNS查询次数
 }
 
 // MonitorAdGuardHomeAnalysisRequest SmartDNS 深度分析 请求结构

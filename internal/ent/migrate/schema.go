@@ -16,6 +16,7 @@ var (
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://adguardhome.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
 		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "version", Type: field.TypeString, Nullable: true, Comment: "版本"},
 		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 	}
@@ -32,10 +33,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
-		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
-		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
+		{Name: "count", Type: field.TypeInt64, Comment: "次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "次数（API返回值）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// AdguardhomeClientTopTable holds the schema information for the "adguardhome_client_top" table.
@@ -62,6 +63,14 @@ var (
 				},
 			},
 			{
+				Name:    "adguardhomeclienttop_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeClientTopColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "adguardhomeclienttop_client_ip",
 				Unique:  false,
 				Columns: []*schema.Column{AdguardhomeClientTopColumns[3]},
@@ -79,51 +88,65 @@ var (
 			},
 		},
 	}
-	// AdguardhomeDNSQueryColumns holds the columns for the "adguardhome_dns_query" table.
-	AdguardhomeDNSQueryColumns = []*schema.Column{
+	// AdguardhomeDailyStatsColumns holds the columns for the "adguardhome_daily_stats" table.
+	AdguardhomeDailyStatsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
+		{Name: "dns_queries", Type: field.TypeInt64, Comment: "DNS 查询", Default: 0},
+		{Name: "dns_queries_daily_delta", Type: field.TypeInt64, Comment: "DNS 查询（日增长量；相比前一天的 dns_queries 变化，可为负）", Default: 0},
+		{Name: "blocked_filtering", Type: field.TypeInt64, Comment: "已被过滤器拦截", Default: 0},
+		{Name: "blocked_filtering_daily_delta", Type: field.TypeInt64, Comment: "已被过滤器拦截（日增长量；相比前一天的 blocked_filtering 变化，可为负）", Default: 0},
+		{Name: "replaced_safebrowsing", Type: field.TypeInt64, Comment: "被拦截的恶意/钓鱼网站", Default: 0},
+		{Name: "replaced_safebrowsing_daily_delta", Type: field.TypeInt64, Comment: "被拦截的恶意/钓鱼网站（日增长量；相比前一天的 replaced_safebrowsing 变化，可为负）", Default: 0},
+		{Name: "replaced_parental", Type: field.TypeInt64, Comment: "被拦截的成人网站", Default: 0},
+		{Name: "replaced_parental_daily_delta", Type: field.TypeInt64, Comment: "被拦截的成人网站（日增长量；相比前一天的 replaced_parental 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// AdguardhomeDNSQueryTable holds the schema information for the "adguardhome_dns_query" table.
-	AdguardhomeDNSQueryTable = &schema.Table{
-		Name:       "adguardhome_dns_query",
-		Comment:    "AdGuardHome DNS查询次数",
-		Columns:    AdguardhomeDNSQueryColumns,
-		PrimaryKey: []*schema.Column{AdguardhomeDNSQueryColumns[0]},
+	// AdguardhomeDailyStatsTable holds the schema information for the "adguardhome_daily_stats" table.
+	AdguardhomeDailyStatsTable = &schema.Table{
+		Name:       "adguardhome_daily_stats",
+		Comment:    "AdGuardHome 日统计次数",
+		Columns:    AdguardhomeDailyStatsColumns,
+		PrimaryKey: []*schema.Column{AdguardhomeDailyStatsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "adguardhome_dns_query_adguardhome_account_dns_queries",
-				Columns:    []*schema.Column{AdguardhomeDNSQueryColumns[6]},
+				Symbol:     "adguardhome_daily_stats_adguardhome_account_daily_stats",
+				Columns:    []*schema.Column{AdguardhomeDailyStatsColumns[12]},
 				RefColumns: []*schema.Column{AdguardhomeAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "adguardhomednsquery_created_at",
+				Name:    "adguardhomedailystats_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[1]},
+				Columns: []*schema.Column{AdguardhomeDailyStatsColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "adguardhomednsquery_date",
+				Name:    "adguardhomedailystats_account_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[3]},
+				Columns: []*schema.Column{AdguardhomeDailyStatsColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "adguardhomednsquery_account_id_date",
+				Name:    "adguardhomedailystats_date",
 				Unique:  false,
-				Columns: []*schema.Column{AdguardhomeDNSQueryColumns[6], AdguardhomeDNSQueryColumns[3]},
+				Columns: []*schema.Column{AdguardhomeDailyStatsColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomedailystats_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDailyStatsColumns[12], AdguardhomeDailyStatsColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -136,10 +159,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
-		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
-		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
+		{Name: "count", Type: field.TypeInt64, Comment: "次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "次数（API返回值）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// AdguardhomeDomainTopTable holds the schema information for the "adguardhome_domain_top" table.
@@ -166,6 +189,14 @@ var (
 				},
 			},
 			{
+				Name:    "adguardhomedomaintop_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeDomainTopColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "adguardhomedomaintop_domain",
 				Unique:  false,
 				Columns: []*schema.Column{AdguardhomeDomainTopColumns[3]},
@@ -183,6 +214,66 @@ var (
 			},
 		},
 	}
+	// AdguardhomeStatsTotalColumns holds the columns for the "adguardhome_stats_total" table.
+	AdguardhomeStatsTotalColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "dns_queries", Type: field.TypeInt64, Comment: "DNS 查询", Default: 0},
+		{Name: "dns_queries_api_value", Type: field.TypeInt64, Comment: "DNS 查询（API返回值）", Default: 0},
+		{Name: "dns_queries_last_max", Type: field.TypeInt64, Comment: "DNS 查询（历史最大值）", Default: 0},
+		{Name: "dns_queries_last_time", Type: field.TypeTime, Nullable: true, Comment: "DNS 查询（上次计算时间）"},
+		{Name: "blocked_filtering", Type: field.TypeInt64, Comment: "已被过滤器拦截", Default: 0},
+		{Name: "blocked_filtering_api_value", Type: field.TypeInt64, Comment: "已被过滤器拦截（API返回值）", Default: 0},
+		{Name: "blocked_filtering_last_max", Type: field.TypeInt64, Comment: "已被过滤器拦截（历史最大值）", Default: 0},
+		{Name: "blocked_filtering_last_time", Type: field.TypeTime, Nullable: true, Comment: "已被过滤器拦截（上次计算时间）"},
+		{Name: "replaced_safebrowsing", Type: field.TypeInt64, Comment: "被拦截的恶意/钓鱼网站", Default: 0},
+		{Name: "replaced_safebrowsing_api_value", Type: field.TypeInt64, Comment: "被拦截的恶意/钓鱼网站（API返回值）", Default: 0},
+		{Name: "replaced_safebrowsing_last_max", Type: field.TypeInt64, Comment: "被拦截的恶意/钓鱼网站（历史最大值）", Default: 0},
+		{Name: "replaced_safebrowsing_last_time", Type: field.TypeTime, Nullable: true, Comment: "被拦截的恶意/钓鱼网站（上次计算时间）"},
+		{Name: "replaced_parental", Type: field.TypeInt64, Comment: "被拦截的成人网站", Default: 0},
+		{Name: "replaced_parental_api_value", Type: field.TypeInt64, Comment: "被拦截的成人网站（API返回值）", Default: 0},
+		{Name: "replaced_parental_last_max", Type: field.TypeInt64, Comment: "被拦截的成人网站（历史最大值）", Default: 0},
+		{Name: "replaced_parental_last_time", Type: field.TypeTime, Nullable: true, Comment: "被拦截的成人网站（上次计算时间）"},
+		{Name: "replaced_safesearch", Type: field.TypeInt64, Comment: "强制安全搜索", Default: 0},
+		{Name: "replaced_safesearch_api_value", Type: field.TypeInt64, Comment: "强制安全搜索（API返回值）", Default: 0},
+		{Name: "replaced_safesearch_last_max", Type: field.TypeInt64, Comment: "强制安全搜索（历史最大值）", Default: 0},
+		{Name: "replaced_safesearch_last_time", Type: field.TypeTime, Nullable: true, Comment: "强制安全搜索（上次计算时间）"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// AdguardhomeStatsTotalTable holds the schema information for the "adguardhome_stats_total" table.
+	AdguardhomeStatsTotalTable = &schema.Table{
+		Name:       "adguardhome_stats_total",
+		Comment:    "AdGuardHome 统计总次数",
+		Columns:    AdguardhomeStatsTotalColumns,
+		PrimaryKey: []*schema.Column{AdguardhomeStatsTotalColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "adguardhome_stats_total_adguardhome_account_stats_total",
+				Columns:    []*schema.Column{AdguardhomeStatsTotalColumns[23]},
+				RefColumns: []*schema.Column{AdguardhomeAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adguardhomestatstotal_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeStatsTotalColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "adguardhomestatstotal_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdguardhomeStatsTotalColumns[23]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
+	}
 	// IkuaiAccountColumns holds the columns for the "ikuai_account" table.
 	IkuaiAccountColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
@@ -190,6 +281,7 @@ var (
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://ikuai.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
 		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "version", Type: field.TypeString, Nullable: true, Comment: "版本"},
 		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 	}
@@ -233,6 +325,14 @@ var (
 				Name:    "ikuaidnsdnscache_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiDNSDNSCacheColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "ikuaidnsdnscache_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiDNSDNSCacheColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -297,6 +397,14 @@ var (
 					Desc: true,
 				},
 			},
+			{
+				Name:    "ikuaidnsdnscachetotal_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiDNSDNSCacheTotalColumns[15]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
 		},
 	}
 	// IkuaiHomepageWanStatColumns holds the columns for the "ikuai_homepage_wan_stat" table.
@@ -340,6 +448,14 @@ var (
 				Name:    "ikuaihomepagewanstat_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiHomepageWanStatColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "ikuaihomepagewanstat_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiHomepageWanStatColumns[18]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -397,6 +513,14 @@ var (
 				Name:    "ikuaiipv6stream_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiIpv6StreamColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "ikuaiipv6stream_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiIpv6StreamColumns[12]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -468,6 +592,14 @@ var (
 				},
 			},
 			{
+				Name:    "ikuaimonitorappflowproto3list_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[21]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "ikuaimonitorappflowproto3list_appid_proto1_id_proto2_id",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiMonitorAppFlowProto3ListColumns[3], IkuaiMonitorAppFlowProto3ListColumns[5], IkuaiMonitorAppFlowProto3ListColumns[7]},
@@ -521,6 +653,14 @@ var (
 				Name:    "ikuaimonitorifaceifacestream_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "ikuaimonitorifaceifacestream_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiMonitorIfaceIfaceStreamColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -598,6 +738,14 @@ var (
 				},
 			},
 			{
+				Name:    "ikuaimonitorlanip_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiMonitorLanipColumns[27]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "ikuaimonitorlanip_mac_ip_version",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiMonitorLanipColumns[7], IkuaiMonitorLanipColumns[6]},
@@ -657,6 +805,14 @@ var (
 				},
 			},
 			{
+				Name:    "ikuaimonitorsystemload_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{IkuaiMonitorSystemLoadColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "ikuaimonitorsystemload_date",
 				Unique:  false,
 				Columns: []*schema.Column{IkuaiMonitorSystemLoadColumns[3]},
@@ -680,10 +836,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 		{Name: "time", Type: field.TypeTime, Comment: "采集时间"},
-		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDnsQuery", "AdGuardHomeDomainTop", "SmartDnsClientTop", "SmartDnsDnsQuery", "SmartDnsDomainTop", "IkuaiDnsDnsCacheTotal", "IkuaiHomepageWanStat", "IkuaiIpv6Stream", "IkuaiMonitorIfaceIfaceStream", "IkuaiMonitorAppFlowProto3List", "IkuaiMonitorLanip"}},
-		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown", "TodayTotal"}},
+		{Name: "metric_type", Type: field.TypeEnum, Comment: "业务逻辑表名", Enums: []string{"AdGuardHomeClientTop", "AdGuardHomeDomainTop", "AdGuardHomeStatsTotal", "IkuaiDnsDnsCacheTotal", "IkuaiHomepageWanStat", "IkuaiIpv6Stream", "IkuaiMonitorIfaceIfaceStream", "IkuaiMonitorAppFlowProto3List", "IkuaiMonitorLanip", "SmartDnsClientTop", "SmartDnsDomainTop", "SmartDnsStatsTotal"}},
+		{Name: "sub_type", Type: field.TypeEnum, Comment: "具体的列名", Enums: []string{"Count", "DNSQueries", "BlockedFiltering", "ReplacedSafebrowsing", "ReplacedParental", "ReplacedSafesearch", "Hit", "Miss", "Request", "Total", "TotalUpload", "TotalDownload", "TotalUp", "TotalDown", "TodayTotal", "TotalQueryCount", "BlockQueryCount", "CacheHitRate", "CacheNumber", "CacheMemorySize", "AvgQueryTime"}},
 		{Name: "identifier", Type: field.TypeString, Comment: "唯一标识"},
-		{Name: "value", Type: field.TypeInt64, Comment: "接口原始值 current", Default: 0},
+		{Name: "value", Type: field.TypeFloat64, Comment: "接口原始值 current", Default: 0},
 	}
 	// MonitorMetricRawTable holds the schema information for the "monitor_metric_raw" table.
 	MonitorMetricRawTable = &schema.Table{
@@ -709,6 +865,7 @@ var (
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1:6080 或 https://smartdns.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
 		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "version", Type: field.TypeString, Nullable: true, Comment: "版本"},
 		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},
 	}
@@ -725,10 +882,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "client_ip", Type: field.TypeString, Comment: "客户端IP"},
-		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
-		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
+		{Name: "count", Type: field.TypeInt64, Comment: "次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "次数（API返回值）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSClientTopTable holds the schema information for the "smart_dns_client_top" table.
@@ -755,6 +912,14 @@ var (
 				},
 			},
 			{
+				Name:    "smartdnsclienttop_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSClientTopColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "smartdnsclienttop_client_ip",
 				Unique:  false,
 				Columns: []*schema.Column{SmartDNSClientTopColumns[3]},
@@ -772,51 +937,59 @@ var (
 			},
 		},
 	}
-	// SmartDNSDNSQueryColumns holds the columns for the "smart_dns_dns_query" table.
-	SmartDNSDNSQueryColumns = []*schema.Column{
+	// SmartdnsDailyStatsColumns holds the columns for the "smartdns_daily_stats" table.
+	SmartdnsDailyStatsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "date", Type: field.TypeTime, Comment: "日期", SchemaType: map[string]string{"mysql": "date", "postgres": "date", "sqlite3": "date"}},
-		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 count 变化，可为负）", Default: 0},
+		{Name: "query_count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
+		{Name: "query_count_daily_delta", Type: field.TypeInt64, Comment: "查询次数（日增长量；相比前一天的 query_count 变化，可为负）", Default: 0},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
-	// SmartDNSDNSQueryTable holds the schema information for the "smart_dns_dns_query" table.
-	SmartDNSDNSQueryTable = &schema.Table{
-		Name:       "smart_dns_dns_query",
-		Comment:    "SmartDNS DNS查询次数",
-		Columns:    SmartDNSDNSQueryColumns,
-		PrimaryKey: []*schema.Column{SmartDNSDNSQueryColumns[0]},
+	// SmartdnsDailyStatsTable holds the schema information for the "smartdns_daily_stats" table.
+	SmartdnsDailyStatsTable = &schema.Table{
+		Name:       "smartdns_daily_stats",
+		Comment:    "SmartDNS 日统计次数",
+		Columns:    SmartdnsDailyStatsColumns,
+		PrimaryKey: []*schema.Column{SmartdnsDailyStatsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "smart_dns_dns_query_smart_dns_account_dns_queries",
-				Columns:    []*schema.Column{SmartDNSDNSQueryColumns[6]},
+				Symbol:     "smartdns_daily_stats_smart_dns_account_daily_stats",
+				Columns:    []*schema.Column{SmartdnsDailyStatsColumns[6]},
 				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "smartdnsdnsquery_created_at",
+				Name:    "smartdnsdailystats_created_at",
 				Unique:  false,
-				Columns: []*schema.Column{SmartDNSDNSQueryColumns[1]},
+				Columns: []*schema.Column{SmartdnsDailyStatsColumns[1]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "smartdnsdnsquery_date",
+				Name:    "smartdnsdailystats_account_id",
 				Unique:  false,
-				Columns: []*schema.Column{SmartDNSDNSQueryColumns[3]},
+				Columns: []*schema.Column{SmartdnsDailyStatsColumns[6]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
 			},
 			{
-				Name:    "smartdnsdnsquery_account_id_date",
+				Name:    "smartdnsdailystats_date",
 				Unique:  false,
-				Columns: []*schema.Column{SmartDNSDNSQueryColumns[6], SmartDNSDNSQueryColumns[3]},
+				Columns: []*schema.Column{SmartdnsDailyStatsColumns[3]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsdailystats_account_id_date",
+				Unique:  false,
+				Columns: []*schema.Column{SmartdnsDailyStatsColumns[6], SmartdnsDailyStatsColumns[3]},
 				Annotation: &entsql.IndexAnnotation{
 					Desc: true,
 				},
@@ -829,10 +1002,10 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
 		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
 		{Name: "domain", Type: field.TypeString, Comment: "域名"},
-		{Name: "count", Type: field.TypeInt64, Comment: "查询次数", Default: 0},
-		{Name: "count_api_value", Type: field.TypeInt64, Comment: "查询次数（API返回值）", Default: 0},
-		{Name: "count_last_max", Type: field.TypeInt64, Comment: "查询次数（历史最大值）", Default: 0},
-		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "查询次数（上次计算时间）"},
+		{Name: "count", Type: field.TypeInt64, Comment: "次数", Default: 0},
+		{Name: "count_api_value", Type: field.TypeInt64, Comment: "次数（API返回值）", Default: 0},
+		{Name: "count_last_max", Type: field.TypeInt64, Comment: "次数（历史最大值）", Default: 0},
+		{Name: "count_last_time", Type: field.TypeTime, Nullable: true, Comment: "次数（上次计算时间）"},
 		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
 	}
 	// SmartDNSDomainTopTable holds the schema information for the "smart_dns_domain_top" table.
@@ -859,6 +1032,14 @@ var (
 				},
 			},
 			{
+				Name:    "smartdnsdomaintop_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{SmartDNSDomainTopColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
 				Name:    "smartdnsdomaintop_domain",
 				Unique:  false,
 				Columns: []*schema.Column{SmartDNSDomainTopColumns[3]},
@@ -876,12 +1057,77 @@ var (
 			},
 		},
 	}
+	// SmartdnsStatsTotalColumns holds the columns for the "smartdns_stats_total" table.
+	SmartdnsStatsTotalColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUint64, Increment: true, Comment: "序号"},
+		{Name: "created_at", Type: field.TypeTime, Comment: "创建时间"},
+		{Name: "updated_at", Type: field.TypeTime, Comment: "更新时间"},
+		{Name: "total_query_count", Type: field.TypeInt64, Comment: "总查询次数", Default: 0},
+		{Name: "total_query_count_api_value", Type: field.TypeInt64, Comment: "总查询次数（API返回值）", Default: 0},
+		{Name: "total_query_count_last_max", Type: field.TypeInt64, Comment: "总查询次数（历史最大值）", Default: 0},
+		{Name: "total_query_count_last_time", Type: field.TypeTime, Nullable: true, Comment: "总查询次数（上次计算时间）"},
+		{Name: "block_query_count", Type: field.TypeInt64, Comment: "被阻止的查询次数", Default: 0},
+		{Name: "block_query_count_api_value", Type: field.TypeInt64, Comment: "被阻止的查询次数（API返回值）", Default: 0},
+		{Name: "block_query_count_last_max", Type: field.TypeInt64, Comment: "被阻止的查询次数（历史最大值）", Default: 0},
+		{Name: "block_query_count_last_time", Type: field.TypeTime, Nullable: true, Comment: "被阻止的查询次数（上次计算时间）"},
+		{Name: "cache_hit_rate", Type: field.TypeFloat64, Comment: "缓存命中率", Default: 0},
+		{Name: "cache_hit_rate_api_value", Type: field.TypeFloat64, Comment: "缓存命中率（API返回值）", Default: 0},
+		{Name: "cache_hit_rate_last_max", Type: field.TypeFloat64, Comment: "缓存命中率（历史最大值）", Default: 0},
+		{Name: "cache_hit_rate_last_time", Type: field.TypeTime, Nullable: true, Comment: "缓存命中率（上次计算时间）"},
+		{Name: "cache_number", Type: field.TypeInt64, Comment: "缓存数量", Default: 0},
+		{Name: "cache_number_api_value", Type: field.TypeInt64, Comment: "缓存数量（API返回值）", Default: 0},
+		{Name: "cache_number_last_max", Type: field.TypeInt64, Comment: "缓存数量（历史最大值）", Default: 0},
+		{Name: "cache_number_last_time", Type: field.TypeTime, Nullable: true, Comment: "缓存数量（上次计算时间）"},
+		{Name: "cache_memory_size", Type: field.TypeInt64, Comment: "缓存内存大小", Default: 0},
+		{Name: "cache_memory_size_api_value", Type: field.TypeInt64, Comment: "缓存内存大小（API返回值）", Default: 0},
+		{Name: "cache_memory_size_last_max", Type: field.TypeInt64, Comment: "缓存内存大小（历史最大值）", Default: 0},
+		{Name: "cache_memory_size_last_time", Type: field.TypeTime, Nullable: true, Comment: "缓存内存大小（上次计算时间）"},
+		{Name: "avg_query_time", Type: field.TypeFloat64, Comment: "平均查询时间", Default: 0},
+		{Name: "avg_query_time_api_value", Type: field.TypeFloat64, Comment: "平均查询时间（API返回值）", Default: 0},
+		{Name: "avg_query_time_last_max", Type: field.TypeFloat64, Comment: "平均查询时间（历史最大值）", Default: 0},
+		{Name: "avg_query_time_last_time", Type: field.TypeTime, Nullable: true, Comment: "平均查询时间（上次计算时间）"},
+		{Name: "account_id", Type: field.TypeUint64, Comment: "账号序号"},
+	}
+	// SmartdnsStatsTotalTable holds the schema information for the "smartdns_stats_total" table.
+	SmartdnsStatsTotalTable = &schema.Table{
+		Name:       "smartdns_stats_total",
+		Comment:    "SmartDNS 统计总次数",
+		Columns:    SmartdnsStatsTotalColumns,
+		PrimaryKey: []*schema.Column{SmartdnsStatsTotalColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "smartdns_stats_total_smart_dns_account_stats_total",
+				Columns:    []*schema.Column{SmartdnsStatsTotalColumns[27]},
+				RefColumns: []*schema.Column{SmartDNSAccountColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "smartdnsstatstotal_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{SmartdnsStatsTotalColumns[1]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+			{
+				Name:    "smartdnsstatstotal_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{SmartdnsStatsTotalColumns[27]},
+				Annotation: &entsql.IndexAnnotation{
+					Desc: true,
+				},
+			},
+		},
+	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		AdguardhomeAccountTable,
 		AdguardhomeClientTopTable,
-		AdguardhomeDNSQueryTable,
+		AdguardhomeDailyStatsTable,
 		AdguardhomeDomainTopTable,
+		AdguardhomeStatsTotalTable,
 		IkuaiAccountTable,
 		IkuaiDNSDNSCacheTable,
 		IkuaiDNSDNSCacheTotalTable,
@@ -894,8 +1140,9 @@ var (
 		MonitorMetricRawTable,
 		SmartDNSAccountTable,
 		SmartDNSClientTopTable,
-		SmartDNSDNSQueryTable,
+		SmartdnsDailyStatsTable,
 		SmartDNSDomainTopTable,
+		SmartdnsStatsTotalTable,
 	}
 )
 
@@ -907,13 +1154,17 @@ func init() {
 	AdguardhomeClientTopTable.Annotation = &entsql.Annotation{
 		Table: "adguardhome_client_top",
 	}
-	AdguardhomeDNSQueryTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
-	AdguardhomeDNSQueryTable.Annotation = &entsql.Annotation{
-		Table: "adguardhome_dns_query",
+	AdguardhomeDailyStatsTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
+	AdguardhomeDailyStatsTable.Annotation = &entsql.Annotation{
+		Table: "adguardhome_daily_stats",
 	}
 	AdguardhomeDomainTopTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
 	AdguardhomeDomainTopTable.Annotation = &entsql.Annotation{
 		Table: "adguardhome_domain_top",
+	}
+	AdguardhomeStatsTotalTable.ForeignKeys[0].RefTable = AdguardhomeAccountTable
+	AdguardhomeStatsTotalTable.Annotation = &entsql.Annotation{
+		Table: "adguardhome_stats_total",
 	}
 	IkuaiAccountTable.Annotation = &entsql.Annotation{
 		Table: "ikuai_account",
@@ -960,12 +1211,16 @@ func init() {
 	SmartDNSClientTopTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_client_top",
 	}
-	SmartDNSDNSQueryTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
-	SmartDNSDNSQueryTable.Annotation = &entsql.Annotation{
-		Table: "smart_dns_dns_query",
+	SmartdnsDailyStatsTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
+	SmartdnsDailyStatsTable.Annotation = &entsql.Annotation{
+		Table: "smartdns_daily_stats",
 	}
 	SmartDNSDomainTopTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
 	SmartDNSDomainTopTable.Annotation = &entsql.Annotation{
 		Table: "smart_dns_domain_top",
+	}
+	SmartdnsStatsTotalTable.ForeignKeys[0].RefTable = SmartDNSAccountTable
+	SmartdnsStatsTotalTable.Annotation = &entsql.Annotation{
+		Table: "smartdns_stats_total",
 	}
 }

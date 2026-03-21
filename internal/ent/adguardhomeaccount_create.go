@@ -8,8 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -48,6 +49,20 @@ func (_c *AdGuardHomeAccountCreate) SetPassword(v string) *AdGuardHomeAccountCre
 	return _c
 }
 
+// SetVersion sets the "version" field.
+func (_c *AdGuardHomeAccountCreate) SetVersion(v string) *AdGuardHomeAccountCreate {
+	_c.mutation.SetVersion(v)
+	return _c
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_c *AdGuardHomeAccountCreate) SetNillableVersion(v *string) *AdGuardHomeAccountCreate {
+	if v != nil {
+		_c.SetVersion(*v)
+	}
+	return _c
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_c *AdGuardHomeAccountCreate) SetIsOnline(v bool) *AdGuardHomeAccountCreate {
 	_c.mutation.SetIsOnline(v)
@@ -82,21 +97,6 @@ func (_c *AdGuardHomeAccountCreate) SetID(v uint64) *AdGuardHomeAccountCreate {
 	return _c
 }
 
-// AddDNSQueryIDs adds the "dns_queries" edge to the AdGuardHomeDnsQuery entity by IDs.
-func (_c *AdGuardHomeAccountCreate) AddDNSQueryIDs(ids ...uint64) *AdGuardHomeAccountCreate {
-	_c.mutation.AddDNSQueryIDs(ids...)
-	return _c
-}
-
-// AddDNSQueries adds the "dns_queries" edges to the AdGuardHomeDnsQuery entity.
-func (_c *AdGuardHomeAccountCreate) AddDNSQueries(v ...*AdGuardHomeDnsQuery) *AdGuardHomeAccountCreate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddDNSQueryIDs(ids...)
-}
-
 // AddClientTopIDs adds the "client_tops" edge to the AdGuardHomeClientTop entity by IDs.
 func (_c *AdGuardHomeAccountCreate) AddClientTopIDs(ids ...uint64) *AdGuardHomeAccountCreate {
 	_c.mutation.AddClientTopIDs(ids...)
@@ -125,6 +125,36 @@ func (_c *AdGuardHomeAccountCreate) AddDomainTops(v ...*AdGuardHomeDomainTop) *A
 		ids[i] = v[i].ID
 	}
 	return _c.AddDomainTopIDs(ids...)
+}
+
+// AddDailyStatIDs adds the "daily_stats" edge to the AdGuardHomeDailyStats entity by IDs.
+func (_c *AdGuardHomeAccountCreate) AddDailyStatIDs(ids ...uint64) *AdGuardHomeAccountCreate {
+	_c.mutation.AddDailyStatIDs(ids...)
+	return _c
+}
+
+// AddDailyStats adds the "daily_stats" edges to the AdGuardHomeDailyStats entity.
+func (_c *AdGuardHomeAccountCreate) AddDailyStats(v ...*AdGuardHomeDailyStats) *AdGuardHomeAccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDailyStatIDs(ids...)
+}
+
+// AddStatsTotalIDs adds the "stats_total" edge to the AdGuardHomeStatsTotal entity by IDs.
+func (_c *AdGuardHomeAccountCreate) AddStatsTotalIDs(ids ...uint64) *AdGuardHomeAccountCreate {
+	_c.mutation.AddStatsTotalIDs(ids...)
+	return _c
+}
+
+// AddStatsTotal adds the "stats_total" edges to the AdGuardHomeStatsTotal entity.
+func (_c *AdGuardHomeAccountCreate) AddStatsTotal(v ...*AdGuardHomeStatsTotal) *AdGuardHomeAccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddStatsTotalIDs(ids...)
 }
 
 // Mutation returns the AdGuardHomeAccountMutation object of the builder.
@@ -259,6 +289,10 @@ func (_c *AdGuardHomeAccountCreate) createSpec() (*AdGuardHomeAccount, *sqlgraph
 		_spec.SetField(adguardhomeaccount.FieldPassword, field.TypeString, value)
 		_node.Password = value
 	}
+	if value, ok := _c.mutation.Version(); ok {
+		_spec.SetField(adguardhomeaccount.FieldVersion, field.TypeString, value)
+		_node.Version = value
+	}
 	if value, ok := _c.mutation.IsOnline(); ok {
 		_spec.SetField(adguardhomeaccount.FieldIsOnline, field.TypeBool, value)
 		_node.IsOnline = value
@@ -266,22 +300,6 @@ func (_c *AdGuardHomeAccountCreate) createSpec() (*AdGuardHomeAccount, *sqlgraph
 	if value, ok := _c.mutation.Remark(); ok {
 		_spec.SetField(adguardhomeaccount.FieldRemark, field.TypeString, value)
 		_node.Remark = value
-	}
-	if nodes := _c.mutation.DNSQueriesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   adguardhomeaccount.DNSQueriesTable,
-			Columns: []string{adguardhomeaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ClientTopsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -308,6 +326,38 @@ func (_c *AdGuardHomeAccountCreate) createSpec() (*AdGuardHomeAccount, *sqlgraph
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adguardhomedomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DailyStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.DailyStatsTable,
+			Columns: []string{adguardhomeaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomedailystats.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.StatsTotalIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   adguardhomeaccount.StatsTotalTable,
+			Columns: []string{adguardhomeaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -412,6 +462,24 @@ func (u *AdGuardHomeAccountUpsert) SetPassword(v string) *AdGuardHomeAccountUpse
 // UpdatePassword sets the "password" field to the value that was provided on create.
 func (u *AdGuardHomeAccountUpsert) UpdatePassword() *AdGuardHomeAccountUpsert {
 	u.SetExcluded(adguardhomeaccount.FieldPassword)
+	return u
+}
+
+// SetVersion sets the "version" field.
+func (u *AdGuardHomeAccountUpsert) SetVersion(v string) *AdGuardHomeAccountUpsert {
+	u.Set(adguardhomeaccount.FieldVersion, v)
+	return u
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *AdGuardHomeAccountUpsert) UpdateVersion() *AdGuardHomeAccountUpsert {
+	u.SetExcluded(adguardhomeaccount.FieldVersion)
+	return u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *AdGuardHomeAccountUpsert) ClearVersion() *AdGuardHomeAccountUpsert {
+	u.SetNull(adguardhomeaccount.FieldVersion)
 	return u
 }
 
@@ -546,6 +614,27 @@ func (u *AdGuardHomeAccountUpsertOne) SetPassword(v string) *AdGuardHomeAccountU
 func (u *AdGuardHomeAccountUpsertOne) UpdatePassword() *AdGuardHomeAccountUpsertOne {
 	return u.Update(func(s *AdGuardHomeAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *AdGuardHomeAccountUpsertOne) SetVersion(v string) *AdGuardHomeAccountUpsertOne {
+	return u.Update(func(s *AdGuardHomeAccountUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *AdGuardHomeAccountUpsertOne) UpdateVersion() *AdGuardHomeAccountUpsertOne {
+	return u.Update(func(s *AdGuardHomeAccountUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *AdGuardHomeAccountUpsertOne) ClearVersion() *AdGuardHomeAccountUpsertOne {
+	return u.Update(func(s *AdGuardHomeAccountUpsert) {
+		s.ClearVersion()
 	})
 }
 
@@ -851,6 +940,27 @@ func (u *AdGuardHomeAccountUpsertBulk) SetPassword(v string) *AdGuardHomeAccount
 func (u *AdGuardHomeAccountUpsertBulk) UpdatePassword() *AdGuardHomeAccountUpsertBulk {
 	return u.Update(func(s *AdGuardHomeAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *AdGuardHomeAccountUpsertBulk) SetVersion(v string) *AdGuardHomeAccountUpsertBulk {
+	return u.Update(func(s *AdGuardHomeAccountUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *AdGuardHomeAccountUpsertBulk) UpdateVersion() *AdGuardHomeAccountUpsertBulk {
+	return u.Update(func(s *AdGuardHomeAccountUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *AdGuardHomeAccountUpsertBulk) ClearVersion() *AdGuardHomeAccountUpsertBulk {
+	return u.Update(func(s *AdGuardHomeAccountUpsert) {
+		s.ClearVersion()
 	})
 }
 

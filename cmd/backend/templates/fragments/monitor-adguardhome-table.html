@@ -25,7 +25,16 @@
                         日期
                     </th>
                     <th class="p-4 border-b border-slate-800/50 text-right">
-                        查询次数
+                        DNS 查询
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-right">
+                      已被过滤器拦截
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-right">
+                      被拦截的恶意/钓鱼网站
+                    </th>
+                    <th class="p-4 border-b border-slate-800/50 text-right">
+                      被拦截的成人网站
                     </th>
                 </tr>
             </thead>
@@ -37,13 +46,52 @@
                     </td>
                     <td class="p-4 text-right">
                         <div class="text-base md:text-lg font-bold text-white">
-                            {{ .Count | formatNumber }}
+                            {{ .DNSQueries | formatNumber }}
                         </div>
-                        {{ if .CountDailyDelta }}
+                        {{ if .DNSQueriesDailyDelta }}
                         <div
-                            class="text-[10px] {{if lt .CountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            class="text-[10px] {{if lt .DNSQueriesDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
                             <span class="tooltip" data-tip="日增长">
-                                {{if gt .CountDailyDelta 0}}+{{end}}{{ .CountDailyDelta | formatNumber }}
+                                {{if gt .DNSQueriesDailyDelta 0}}+{{end}}{{ .DNSQueriesDailyDelta | formatNumber }}
+                            </span>
+                        </div>
+                        {{ end }}
+                    </td>
+                    <td class="p-4 text-right">
+                        <div class="text-base md:text-lg font-bold text-white">
+                            {{ .BlockedFiltering | formatNumber }}
+                        </div>
+                        {{ if .BlockedFilteringDailyDelta }}
+                        <div
+                            class="text-[10px] {{if lt .BlockedFilteringDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            <span class="tooltip" data-tip="日增长">
+                                {{if gt .BlockedFilteringDailyDelta 0}}+{{end}}{{ .BlockedFilteringDailyDelta | formatNumber }}
+                            </span>
+                        </div>
+                        {{ end }}
+                    </td>
+                    <td class="p-4 text-right">
+                        <div class="text-base md:text-lg font-bold text-white">
+                            {{ .ReplacedSafebrowsing | formatNumber }}
+                        </div>
+                        {{ if .ReplacedSafebrowsingDailyDelta }}
+                        <div
+                            class="text-[10px] {{if lt .ReplacedSafebrowsingDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            <span class="tooltip" data-tip="日增长">
+                                {{if gt .ReplacedSafebrowsingDailyDelta 0}}+{{end}}{{ .DNSQueriesDailyDelta | formatNumber }}
+                            </span>
+                        </div>
+                        {{ end }}
+                    </td>
+                    <td class="p-4 text-right">
+                        <div class="text-base md:text-lg font-bold text-white">
+                            {{ .ReplacedParental | formatNumber }}
+                        </div>
+                        {{ if .ReplacedParentalDailyDelta }}
+                        <div
+                            class="text-[10px] {{if lt .ReplacedParentalDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            <span class="tooltip" data-tip="日增长">
+                                {{if gt .ReplacedParentalDailyDelta 0}}+{{end}}{{ .ReplacedParentalDailyDelta | formatNumber }}
                             </span>
                         </div>
                         {{ end }}

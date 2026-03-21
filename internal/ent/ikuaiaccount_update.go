@@ -92,6 +92,26 @@ func (_u *IkuaiAccountUpdate) SetNillablePassword(v *string) *IkuaiAccountUpdate
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *IkuaiAccountUpdate) SetVersion(v string) *IkuaiAccountUpdate {
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *IkuaiAccountUpdate) SetNillableVersion(v *string) *IkuaiAccountUpdate {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (_u *IkuaiAccountUpdate) ClearVersion() *IkuaiAccountUpdate {
+	_u.mutation.ClearVersion()
+	return _u
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_u *IkuaiAccountUpdate) SetIsOnline(v bool) *IkuaiAccountUpdate {
 	_u.mutation.SetIsOnline(v)
@@ -500,6 +520,12 @@ func (_u *IkuaiAccountUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
+	}
+	if _u.mutation.VersionCleared() {
+		_spec.ClearField(ikuaiaccount.FieldVersion, field.TypeString)
 	}
 	if value, ok := _u.mutation.IsOnline(); ok {
 		_spec.SetField(ikuaiaccount.FieldIsOnline, field.TypeBool, value)
@@ -948,6 +974,26 @@ func (_u *IkuaiAccountUpdateOne) SetNillablePassword(v *string) *IkuaiAccountUpd
 	return _u
 }
 
+// SetVersion sets the "version" field.
+func (_u *IkuaiAccountUpdateOne) SetVersion(v string) *IkuaiAccountUpdateOne {
+	_u.mutation.SetVersion(v)
+	return _u
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_u *IkuaiAccountUpdateOne) SetNillableVersion(v *string) *IkuaiAccountUpdateOne {
+	if v != nil {
+		_u.SetVersion(*v)
+	}
+	return _u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (_u *IkuaiAccountUpdateOne) ClearVersion() *IkuaiAccountUpdateOne {
+	_u.mutation.ClearVersion()
+	return _u
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_u *IkuaiAccountUpdateOne) SetIsOnline(v bool) *IkuaiAccountUpdateOne {
 	_u.mutation.SetIsOnline(v)
@@ -1386,6 +1432,12 @@ func (_u *IkuaiAccountUpdateOne) sqlSave(ctx context.Context) (_node *IkuaiAccou
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Version(); ok {
+		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
+	}
+	if _u.mutation.VersionCleared() {
+		_spec.ClearField(ikuaiaccount.FieldVersion, field.TypeString)
 	}
 	if value, ok := _u.mutation.IsOnline(); ok {
 		_spec.SetField(ikuaiaccount.FieldIsOnline, field.TypeBool, value)

@@ -87,7 +87,7 @@ func SyncSmartDnsDomainTopItem(ctx context.Context, account *ent.SmartDnsAccount
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeCount).
 		SetIdentifier(identifier).
-		SetValue(currQueryCount).
+		SetValue(float64(currQueryCount)).
 		Exec(ctx)
 	if err != nil {
 		return err

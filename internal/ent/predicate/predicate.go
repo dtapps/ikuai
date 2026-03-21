@@ -12,11 +12,14 @@ type AdGuardHomeAccount func(*sql.Selector)
 // AdGuardHomeClientTop is the predicate function for adguardhomeclienttop builders.
 type AdGuardHomeClientTop func(*sql.Selector)
 
-// AdGuardHomeDnsQuery is the predicate function for adguardhomednsquery builders.
-type AdGuardHomeDnsQuery func(*sql.Selector)
+// AdGuardHomeDailyStats is the predicate function for adguardhomedailystats builders.
+type AdGuardHomeDailyStats func(*sql.Selector)
 
 // AdGuardHomeDomainTop is the predicate function for adguardhomedomaintop builders.
 type AdGuardHomeDomainTop func(*sql.Selector)
+
+// AdGuardHomeStatsTotal is the predicate function for adguardhomestatstotal builders.
+type AdGuardHomeStatsTotal func(*sql.Selector)
 
 // IkuaiAccount is the predicate function for ikuaiaccount builders.
 type IkuaiAccount func(*sql.Selector)
@@ -54,8 +57,11 @@ type SmartDnsAccount func(*sql.Selector)
 // SmartDnsClientTop is the predicate function for smartdnsclienttop builders.
 type SmartDnsClientTop func(*sql.Selector)
 
-// SmartDnsDnsQuery is the predicate function for smartdnsdnsquery builders.
-type SmartDnsDnsQuery func(*sql.Selector)
+// SmartDnsDailyStats is the predicate function for smartdnsdailystats builders.
+type SmartDnsDailyStats func(*sql.Selector)
 
 // SmartDnsDomainTop is the predicate function for smartdnsdomaintop builders.
 type SmartDnsDomainTop func(*sql.Selector)
+
+// SmartDnsStatsTotal is the predicate function for smartdnsstatstotal builders.
+type SmartDnsStatsTotal func(*sql.Selector)

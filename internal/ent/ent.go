@@ -8,8 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/ikuaiaccount"
 	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/ent/ikuaidnsdnscachetotal"
@@ -22,8 +23,9 @@ import (
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 	"reflect"
 	"sync"
 
@@ -92,8 +94,9 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			adguardhomeaccount.Table:            adguardhomeaccount.ValidColumn,
 			adguardhomeclienttop.Table:          adguardhomeclienttop.ValidColumn,
-			adguardhomednsquery.Table:           adguardhomednsquery.ValidColumn,
+			adguardhomedailystats.Table:         adguardhomedailystats.ValidColumn,
 			adguardhomedomaintop.Table:          adguardhomedomaintop.ValidColumn,
+			adguardhomestatstotal.Table:         adguardhomestatstotal.ValidColumn,
 			ikuaiaccount.Table:                  ikuaiaccount.ValidColumn,
 			ikuaidnsdnscache.Table:              ikuaidnsdnscache.ValidColumn,
 			ikuaidnsdnscachetotal.Table:         ikuaidnsdnscachetotal.ValidColumn,
@@ -106,8 +109,9 @@ func checkColumn(t, c string) error {
 			monitormetricraw.Table:              monitormetricraw.ValidColumn,
 			smartdnsaccount.Table:               smartdnsaccount.ValidColumn,
 			smartdnsclienttop.Table:             smartdnsclienttop.ValidColumn,
-			smartdnsdnsquery.Table:              smartdnsdnsquery.ValidColumn,
+			smartdnsdailystats.Table:            smartdnsdailystats.ValidColumn,
 			smartdnsdomaintop.Table:             smartdnsdomaintop.ValidColumn,
+			smartdnsstatstotal.Table:            smartdnsstatstotal.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

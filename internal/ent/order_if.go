@@ -6,8 +6,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/ikuaiaccount"
 	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/ent/ikuaidnsdnscachetotal"
@@ -20,8 +21,9 @@ import (
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 )
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
@@ -66,7 +68,7 @@ func (q *AdGuardHomeClientTopQuery) OrderIfs(condition bool, o ...adguardhomecli
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *AdGuardHomeDnsQueryQuery) OrderIf(condition bool, o adguardhomednsquery.OrderOption) *AdGuardHomeDnsQueryQuery {
+func (q *AdGuardHomeDailyStatsQuery) OrderIf(condition bool, o adguardhomedailystats.OrderOption) *AdGuardHomeDailyStatsQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -76,7 +78,7 @@ func (q *AdGuardHomeDnsQueryQuery) OrderIf(condition bool, o adguardhomednsquery
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *AdGuardHomeDnsQueryQuery) OrderIfs(condition bool, o ...adguardhomednsquery.OrderOption) *AdGuardHomeDnsQueryQuery {
+func (q *AdGuardHomeDailyStatsQuery) OrderIfs(condition bool, o ...adguardhomedailystats.OrderOption) *AdGuardHomeDailyStatsQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -97,6 +99,26 @@ func (q *AdGuardHomeDomainTopQuery) OrderIf(condition bool, o adguardhomedomaint
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
 func (q *AdGuardHomeDomainTopQuery) OrderIfs(condition bool, o ...adguardhomedomaintop.OrderOption) *AdGuardHomeDomainTopQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeStatsTotalQuery) OrderIf(condition bool, o adguardhomestatstotal.OrderOption) *AdGuardHomeStatsTotalQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *AdGuardHomeStatsTotalQuery) OrderIfs(condition bool, o ...adguardhomestatstotal.OrderOption) *AdGuardHomeStatsTotalQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -346,7 +368,7 @@ func (q *SmartDnsClientTopQuery) OrderIfs(condition bool, o ...smartdnsclienttop
 
 // OrderIf 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *SmartDnsDnsQueryQuery) OrderIf(condition bool, o smartdnsdnsquery.OrderOption) *SmartDnsDnsQueryQuery {
+func (q *SmartDnsDailyStatsQuery) OrderIf(condition bool, o smartdnsdailystats.OrderOption) *SmartDnsDailyStatsQuery {
 	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o)
@@ -356,7 +378,7 @@ func (q *SmartDnsDnsQueryQuery) OrderIf(condition bool, o smartdnsdnsquery.Order
 
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
-func (q *SmartDnsDnsQueryQuery) OrderIfs(condition bool, o ...smartdnsdnsquery.OrderOption) *SmartDnsDnsQueryQuery {
+func (q *SmartDnsDailyStatsQuery) OrderIfs(condition bool, o ...smartdnsdailystats.OrderOption) *SmartDnsDailyStatsQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)
@@ -377,6 +399,26 @@ func (q *SmartDnsDomainTopQuery) OrderIf(condition bool, o smartdnsdomaintop.Ord
 // OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
 // 如果 condition 为 true，则应用给定的 Order 列表
 func (q *SmartDnsDomainTopQuery) OrderIfs(condition bool, o ...smartdnsdomaintop.OrderOption) *SmartDnsDomainTopQuery {
+	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o...)
+	}
+	return q
+}
+
+// OrderIf 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *SmartDnsStatsTotalQuery) OrderIf(condition bool, o smartdnsstatstotal.OrderOption) *SmartDnsStatsTotalQuery {
+	q.log("OrderIf: condition=", condition, ", orderOption=", fmt.Sprintf("%#v", o))
+	if condition {
+		q.Order(o)
+	}
+	return q
+}
+
+// OrderIfs 动态地添加一个 ORDER 子句到查询构建器。
+// 如果 condition 为 true，则应用给定的 Order 列表
+func (q *SmartDnsStatsTotalQuery) OrderIfs(condition bool, o ...smartdnsstatstotal.OrderOption) *SmartDnsStatsTotalQuery {
 	q.log("OrderIfs: condition=", condition, ", orderOptions=", fmt.Sprintf("%#v", o))
 	if condition {
 		q.Order(o...)

@@ -53,6 +53,20 @@ func (_c *IkuaiAccountCreate) SetPassword(v string) *IkuaiAccountCreate {
 	return _c
 }
 
+// SetVersion sets the "version" field.
+func (_c *IkuaiAccountCreate) SetVersion(v string) *IkuaiAccountCreate {
+	_c.mutation.SetVersion(v)
+	return _c
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_c *IkuaiAccountCreate) SetNillableVersion(v *string) *IkuaiAccountCreate {
+	if v != nil {
+		_c.SetVersion(*v)
+	}
+	return _c
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_c *IkuaiAccountCreate) SetIsOnline(v bool) *IkuaiAccountCreate {
 	_c.mutation.SetIsOnline(v)
@@ -339,6 +353,10 @@ func (_c *IkuaiAccountCreate) createSpec() (*IkuaiAccount, *sqlgraph.CreateSpec)
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
 		_node.Password = value
 	}
+	if value, ok := _c.mutation.Version(); ok {
+		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
+		_node.Version = value
+	}
 	if value, ok := _c.mutation.IsOnline(); ok {
 		_spec.SetField(ikuaiaccount.FieldIsOnline, field.TypeBool, value)
 		_node.IsOnline = value
@@ -575,6 +593,24 @@ func (u *IkuaiAccountUpsert) UpdatePassword() *IkuaiAccountUpsert {
 	return u
 }
 
+// SetVersion sets the "version" field.
+func (u *IkuaiAccountUpsert) SetVersion(v string) *IkuaiAccountUpsert {
+	u.Set(ikuaiaccount.FieldVersion, v)
+	return u
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *IkuaiAccountUpsert) UpdateVersion() *IkuaiAccountUpsert {
+	u.SetExcluded(ikuaiaccount.FieldVersion)
+	return u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *IkuaiAccountUpsert) ClearVersion() *IkuaiAccountUpsert {
+	u.SetNull(ikuaiaccount.FieldVersion)
+	return u
+}
+
 // SetIsOnline sets the "is_online" field.
 func (u *IkuaiAccountUpsert) SetIsOnline(v bool) *IkuaiAccountUpsert {
 	u.Set(ikuaiaccount.FieldIsOnline, v)
@@ -706,6 +742,27 @@ func (u *IkuaiAccountUpsertOne) SetPassword(v string) *IkuaiAccountUpsertOne {
 func (u *IkuaiAccountUpsertOne) UpdatePassword() *IkuaiAccountUpsertOne {
 	return u.Update(func(s *IkuaiAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *IkuaiAccountUpsertOne) SetVersion(v string) *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *IkuaiAccountUpsertOne) UpdateVersion() *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *IkuaiAccountUpsertOne) ClearVersion() *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearVersion()
 	})
 }
 
@@ -1011,6 +1068,27 @@ func (u *IkuaiAccountUpsertBulk) SetPassword(v string) *IkuaiAccountUpsertBulk {
 func (u *IkuaiAccountUpsertBulk) UpdatePassword() *IkuaiAccountUpsertBulk {
 	return u.Update(func(s *IkuaiAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *IkuaiAccountUpsertBulk) SetVersion(v string) *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *IkuaiAccountUpsertBulk) UpdateVersion() *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *IkuaiAccountUpsertBulk) ClearVersion() *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearVersion()
 	})
 }
 

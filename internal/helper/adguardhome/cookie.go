@@ -103,16 +103,29 @@ func (c *AdGuardHomeClient) getCookieURL() *url.URL {
 
 // checkLoginStatus 轻量验证登录态
 func (c *AdGuardHomeClient) checkLoginStatus(ctx context.Context) (bool, error) {
+
+	var result struct {
+		Version string `json:"version"`
+	}
+
 	// 请求
 	resp, err := c.R().
+		SetResult(&result).
 		SetContext(ctx).
-		Post("control/version.json")
+		Post("control/status")
 	if err != nil {
 		return false, err
 	}
 
 	c.logger.DebugContext(ctx, "验证登录态",
 		slog.Int("status_code", resp.StatusCode()),
+		slog.String("version", result.Version),
 	)
+
+	// 更新版本信息
+	if result.Version != "" {
+		c.version = result.Version
+	}
+
 	return resp.StatusCode() == http.StatusOK, nil
 }

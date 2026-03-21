@@ -5,8 +5,9 @@ import (
 	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 	"ikuai/internal/helper/gin_helper"
 	"ikuai/internal/types"
 	"log/slog"
@@ -31,16 +32,17 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSResponse{
-		CommonPageResponse: types.CommonPageResponse[any, any]{
+		CommonPageResponse: types.CommonPageResponse[ent.SmartDnsDailyStats, any]{
+			List:     []ent.SmartDnsDailyStats{},
 			Page:     requestParams.Page,
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
 		Accounts:           []*ent.SmartDnsAccount{},       // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
-		TotalDnsQueryStats: &ent.SmartDnsDnsQuery{},        // SmartDNS 累计DNS查询次数
-		TodayDnsQueryStats: &ent.SmartDnsDnsQuery{},        // SmartDNS 今天DNS查询次数
-		DailyDnsQueryStats: []*ent.SmartDnsDnsQuery{},      // SmartDNS 每日DNS查询次数
+		TotalDnsQueryStats: &ent.SmartDnsStatsTotal{},      // SmartDNS 累计DNS查询次数
+		TodayDnsQueryStats: &ent.SmartDnsDailyStats{},      // SmartDNS 今天DNS查询次数
+		DailyDnsQueryStats: []*ent.SmartDnsDailyStats{},    // SmartDNS 每日DNS查询次数
 	}
 
 	// 查询账号列表或账号总数
@@ -71,9 +73,9 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// SmartDNS DNS查询次数
 	if !needAggregate {
-		allQuerie, err := handlerDb.SmartDnsDnsQuery.Query().
-			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
-			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
+		allQuerie, err := handlerDb.SmartDnsDailyStats.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdailystats.AccountIDEQ(requestParams.CurrentAccountID)).
+			Order(ent.Desc(smartdnsdailystats.FieldDate)).
 			Paginate(c, requestParams.Page, requestParams.PageSize)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
@@ -85,10 +87,10 @@ func MonitorSmartDNS(c *gin.Context) {
 		pageData.Total = allQuerie.Total
 	} else {
 		// 获取总数
-		dates, err := handlerDb.SmartDnsDnsQuery.Query().
+		dates, err := handlerDb.SmartDnsDailyStats.Query().
 			Unique(false).
-			Select(smartdnsdnsquery.FieldDate).
-			GroupBy(smartdnsdnsquery.FieldDate).
+			Select(smartdnsdailystats.FieldDate).
+			GroupBy(smartdnsdailystats.FieldDate).
 			Strings(c)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
@@ -96,29 +98,29 @@ func MonitorSmartDNS(c *gin.Context) {
 		}
 
 		// 查询当前页数据
-		var allSmartDnsDnsQuery []*ent.SmartDnsDnsQuery
-		err = handlerDb.SmartDnsDnsQuery.Query().
-			Order(ent.Desc(smartdnsdnsquery.FieldDate)).
+		var allSmartDnsDailyStats []*ent.SmartDnsDailyStats
+		err = handlerDb.SmartDnsDailyStats.Query().
+			Order(ent.Desc(smartdnsdailystats.FieldDate)).
 			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
 			Limit(int(requestParams.PageSize)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
-					smartdnsdnsquery.FieldID,
-					smartdnsdnsquery.FieldCreatedAt,
-					smartdnsdnsquery.FieldUpdatedAt,
-					smartdnsdnsquery.FieldDate,
-					sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
-					sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
+					smartdnsdailystats.FieldID,
+					smartdnsdailystats.FieldCreatedAt,
+					smartdnsdailystats.FieldUpdatedAt,
+					smartdnsdailystats.FieldDate,
+					sql.As(sql.Sum(smartdnsdailystats.FieldQueryCount), smartdnsdailystats.FieldQueryCount),
+					sql.As(sql.Sum(smartdnsdailystats.FieldQueryCountDailyDelta), smartdnsdailystats.FieldQueryCountDailyDelta),
 				).
-					GroupBy(smartdnsdnsquery.FieldDate)
+					GroupBy(smartdnsdailystats.FieldDate)
 			}).
 			Select().
-			Scan(c, &allSmartDnsDnsQuery)
+			Scan(c, &allSmartDnsDailyStats)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DailyDnsQueryStats = allSmartDnsDnsQuery
+		pageData.DailyDnsQueryStats = allSmartDnsDailyStats
 
 		// 分页信息
 		pageData.Total = int64(len(dates))
@@ -126,13 +128,23 @@ func MonitorSmartDNS(c *gin.Context) {
 
 	// 网络配置 DNS服务 累计请求次数
 	if !isHXRequest {
-		var totals []*ent.SmartDnsDnsQuery
-		err := handlerDb.SmartDnsDnsQuery.Query().
-			WhereIf(requestParams.CurrentAccountID > 0, smartdnsdnsquery.AccountIDEQ(requestParams.CurrentAccountID)).
+		var totals []*ent.SmartDnsStatsTotal
+		err := handlerDb.SmartDnsStatsTotal.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, smartdnsstatstotal.AccountIDEQ(requestParams.CurrentAccountID)).
 			Modify(func(s *sql.Selector) {
 				s.Select(
-					sql.As(sql.Sum(smartdnsdnsquery.FieldCount), smartdnsdnsquery.FieldCount),
-					sql.As(sql.Sum(smartdnsdnsquery.FieldCountDailyDelta), smartdnsdnsquery.FieldCountDailyDelta),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldTotalQueryCount), smartdnsstatstotal.FieldTotalQueryCount),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldTotalQueryCountAPIValue), smartdnsstatstotal.FieldTotalQueryCountAPIValue),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldBlockQueryCount), smartdnsstatstotal.FieldBlockQueryCount),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldBlockQueryCountAPIValue), smartdnsstatstotal.FieldBlockQueryCountAPIValue),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldCacheHitRate), smartdnsstatstotal.FieldCacheHitRate),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldCacheHitRateAPIValue), smartdnsstatstotal.FieldCacheHitRateAPIValue),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldCacheNumber), smartdnsstatstotal.FieldCacheNumber),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldCacheNumberAPIValue), smartdnsstatstotal.FieldCacheNumberAPIValue),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldCacheMemorySize), smartdnsstatstotal.FieldCacheMemorySize),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldCacheMemorySizeAPIValue), smartdnsstatstotal.FieldCacheMemorySizeAPIValue),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldAvgQueryTime), smartdnsstatstotal.FieldAvgQueryTime),
+					sql.As(sql.Sum(smartdnsstatstotal.FieldAvgQueryTimeAPIValue), smartdnsstatstotal.FieldAvgQueryTimeAPIValue),
 				)
 			}).
 			Select().

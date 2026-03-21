@@ -58,17 +58,19 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 		field.Enum("metric_type").
 			Values(
 				"AdGuardHomeClientTop",
-				"AdGuardHomeDnsQuery",
 				"AdGuardHomeDomainTop",
-				"SmartDnsClientTop",
-				"SmartDnsDnsQuery",
-				"SmartDnsDomainTop",
+				"AdGuardHomeStatsTotal",
+
 				"IkuaiDnsDnsCacheTotal",
 				"IkuaiHomepageWanStat",
 				"IkuaiIpv6Stream",
 				"IkuaiMonitorIfaceIfaceStream",
 				"IkuaiMonitorAppFlowProto3List",
+
 				"IkuaiMonitorLanip",
+				"SmartDnsClientTop",
+				"SmartDnsDomainTop",
+				"SmartDnsStatsTotal",
 			).
 			Immutable().
 			Comment("业务逻辑表名").
@@ -76,7 +78,14 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 
 		field.Enum("sub_type").
 			Values(
-				"Count",
+				"Count", // 次数
+
+				"DNSQueries",           // DNS 查询
+				"BlockedFiltering",     // 已被过滤器拦截
+				"ReplacedSafebrowsing", // 被拦截的恶意/钓鱼网站
+				"ReplacedParental",     // 被拦截的成人网站
+				"ReplacedSafesearch",   // 强制安全搜索
+
 				"Hit",
 				"Miss",
 				"Request",
@@ -86,6 +95,13 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 				"TotalUp",
 				"TotalDown",
 				"TodayTotal",
+
+				"TotalQueryCount", // 总查询次数
+				"BlockQueryCount", // 被阻止的查询次数
+				"CacheHitRate",    // 缓存命中率
+				"CacheNumber",     // 缓存数量
+				"CacheMemorySize", // 缓存内存大小
+				"AvgQueryTime",    // 平均查询时间
 			).
 			Immutable().
 			Comment("具体的列名").
@@ -97,7 +113,7 @@ func (MonitorMetricRaw) Fields() []ent.Field {
 			Comment("唯一标识").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("value").
+		field.Float("value").
 			Default(0).
 			Comment("接口原始值 current").
 			Annotations(entsql.WithComments(true)),

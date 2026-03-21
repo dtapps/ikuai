@@ -96,7 +96,7 @@ func SyncIkuaiIpv6StreamItem(ctx context.Context, account *ent.IkuaiAccount, ite
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalUpload).
 		SetIdentifier(identifier).
-		SetValue(currTotalUpload).
+		SetValue(float64(currTotalUpload)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -107,7 +107,7 @@ func SyncIkuaiIpv6StreamItem(ctx context.Context, account *ent.IkuaiAccount, ite
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalDownload).
 		SetIdentifier(identifier).
-		SetValue(currTotalDownload).
+		SetValue(float64(currTotalDownload)).
 		Exec(ctx)
 	if err != nil {
 		return err

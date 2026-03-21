@@ -31,7 +31,7 @@ type MonitorMetricRaw struct {
 	// 唯一标识
 	Identifier string `json:"identifier,omitempty"`
 	// 接口原始值 current
-	Value        int64 `json:"value,omitempty"`
+	Value        float64 `json:"value,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -40,7 +40,9 @@ func (*MonitorMetricRaw) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case monitormetricraw.FieldID, monitormetricraw.FieldAccountID, monitormetricraw.FieldValue:
+		case monitormetricraw.FieldValue:
+			values[i] = new(sql.NullFloat64)
+		case monitormetricraw.FieldID, monitormetricraw.FieldAccountID:
 			values[i] = new(sql.NullInt64)
 		case monitormetricraw.FieldMetricType, monitormetricraw.FieldSubType, monitormetricraw.FieldIdentifier:
 			values[i] = new(sql.NullString)
@@ -104,10 +106,10 @@ func (_m *MonitorMetricRaw) assignValues(columns []string, values []any) error {
 				_m.Identifier = value.String
 			}
 		case monitormetricraw.FieldValue:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
 				return fmt.Errorf("unexpected type %T for field value", values[i])
 			} else if value.Valid {
-				_m.Value = value.Int64
+				_m.Value = value.Float64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])

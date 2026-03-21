@@ -8,8 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -48,6 +49,20 @@ func (_c *SmartDnsAccountCreate) SetPassword(v string) *SmartDnsAccountCreate {
 	return _c
 }
 
+// SetVersion sets the "version" field.
+func (_c *SmartDnsAccountCreate) SetVersion(v string) *SmartDnsAccountCreate {
+	_c.mutation.SetVersion(v)
+	return _c
+}
+
+// SetNillableVersion sets the "version" field if the given value is not nil.
+func (_c *SmartDnsAccountCreate) SetNillableVersion(v *string) *SmartDnsAccountCreate {
+	if v != nil {
+		_c.SetVersion(*v)
+	}
+	return _c
+}
+
 // SetIsOnline sets the "is_online" field.
 func (_c *SmartDnsAccountCreate) SetIsOnline(v bool) *SmartDnsAccountCreate {
 	_c.mutation.SetIsOnline(v)
@@ -82,21 +97,6 @@ func (_c *SmartDnsAccountCreate) SetID(v uint64) *SmartDnsAccountCreate {
 	return _c
 }
 
-// AddDNSQueryIDs adds the "dns_queries" edge to the SmartDnsDnsQuery entity by IDs.
-func (_c *SmartDnsAccountCreate) AddDNSQueryIDs(ids ...uint64) *SmartDnsAccountCreate {
-	_c.mutation.AddDNSQueryIDs(ids...)
-	return _c
-}
-
-// AddDNSQueries adds the "dns_queries" edges to the SmartDnsDnsQuery entity.
-func (_c *SmartDnsAccountCreate) AddDNSQueries(v ...*SmartDnsDnsQuery) *SmartDnsAccountCreate {
-	ids := make([]uint64, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddDNSQueryIDs(ids...)
-}
-
 // AddClientTopIDs adds the "client_tops" edge to the SmartDnsClientTop entity by IDs.
 func (_c *SmartDnsAccountCreate) AddClientTopIDs(ids ...uint64) *SmartDnsAccountCreate {
 	_c.mutation.AddClientTopIDs(ids...)
@@ -125,6 +125,36 @@ func (_c *SmartDnsAccountCreate) AddDomainTops(v ...*SmartDnsDomainTop) *SmartDn
 		ids[i] = v[i].ID
 	}
 	return _c.AddDomainTopIDs(ids...)
+}
+
+// AddDailyStatIDs adds the "daily_stats" edge to the SmartDnsDailyStats entity by IDs.
+func (_c *SmartDnsAccountCreate) AddDailyStatIDs(ids ...uint64) *SmartDnsAccountCreate {
+	_c.mutation.AddDailyStatIDs(ids...)
+	return _c
+}
+
+// AddDailyStats adds the "daily_stats" edges to the SmartDnsDailyStats entity.
+func (_c *SmartDnsAccountCreate) AddDailyStats(v ...*SmartDnsDailyStats) *SmartDnsAccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddDailyStatIDs(ids...)
+}
+
+// AddStatsTotalIDs adds the "stats_total" edge to the SmartDnsStatsTotal entity by IDs.
+func (_c *SmartDnsAccountCreate) AddStatsTotalIDs(ids ...uint64) *SmartDnsAccountCreate {
+	_c.mutation.AddStatsTotalIDs(ids...)
+	return _c
+}
+
+// AddStatsTotal adds the "stats_total" edges to the SmartDnsStatsTotal entity.
+func (_c *SmartDnsAccountCreate) AddStatsTotal(v ...*SmartDnsStatsTotal) *SmartDnsAccountCreate {
+	ids := make([]uint64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddStatsTotalIDs(ids...)
 }
 
 // Mutation returns the SmartDnsAccountMutation object of the builder.
@@ -259,6 +289,10 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 		_spec.SetField(smartdnsaccount.FieldPassword, field.TypeString, value)
 		_node.Password = value
 	}
+	if value, ok := _c.mutation.Version(); ok {
+		_spec.SetField(smartdnsaccount.FieldVersion, field.TypeString, value)
+		_node.Version = value
+	}
 	if value, ok := _c.mutation.IsOnline(); ok {
 		_spec.SetField(smartdnsaccount.FieldIsOnline, field.TypeBool, value)
 		_node.IsOnline = value
@@ -266,22 +300,6 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 	if value, ok := _c.mutation.Remark(); ok {
 		_spec.SetField(smartdnsaccount.FieldRemark, field.TypeString, value)
 		_node.Remark = value
-	}
-	if nodes := _c.mutation.DNSQueriesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   smartdnsaccount.DNSQueriesTable,
-			Columns: []string{smartdnsaccount.DNSQueriesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(smartdnsdnsquery.FieldID, field.TypeUint64),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ClientTopsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -308,6 +326,38 @@ func (_c *SmartDnsAccountCreate) createSpec() (*SmartDnsAccount, *sqlgraph.Creat
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(smartdnsdomaintop.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.DailyStatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.DailyStatsTable,
+			Columns: []string{smartdnsaccount.DailyStatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsdailystats.FieldID, field.TypeUint64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.StatsTotalIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   smartdnsaccount.StatsTotalTable,
+			Columns: []string{smartdnsaccount.StatsTotalColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(smartdnsstatstotal.FieldID, field.TypeUint64),
 			},
 		}
 		for _, k := range nodes {
@@ -412,6 +462,24 @@ func (u *SmartDnsAccountUpsert) SetPassword(v string) *SmartDnsAccountUpsert {
 // UpdatePassword sets the "password" field to the value that was provided on create.
 func (u *SmartDnsAccountUpsert) UpdatePassword() *SmartDnsAccountUpsert {
 	u.SetExcluded(smartdnsaccount.FieldPassword)
+	return u
+}
+
+// SetVersion sets the "version" field.
+func (u *SmartDnsAccountUpsert) SetVersion(v string) *SmartDnsAccountUpsert {
+	u.Set(smartdnsaccount.FieldVersion, v)
+	return u
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *SmartDnsAccountUpsert) UpdateVersion() *SmartDnsAccountUpsert {
+	u.SetExcluded(smartdnsaccount.FieldVersion)
+	return u
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *SmartDnsAccountUpsert) ClearVersion() *SmartDnsAccountUpsert {
+	u.SetNull(smartdnsaccount.FieldVersion)
 	return u
 }
 
@@ -546,6 +614,27 @@ func (u *SmartDnsAccountUpsertOne) SetPassword(v string) *SmartDnsAccountUpsertO
 func (u *SmartDnsAccountUpsertOne) UpdatePassword() *SmartDnsAccountUpsertOne {
 	return u.Update(func(s *SmartDnsAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *SmartDnsAccountUpsertOne) SetVersion(v string) *SmartDnsAccountUpsertOne {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *SmartDnsAccountUpsertOne) UpdateVersion() *SmartDnsAccountUpsertOne {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *SmartDnsAccountUpsertOne) ClearVersion() *SmartDnsAccountUpsertOne {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.ClearVersion()
 	})
 }
 
@@ -851,6 +940,27 @@ func (u *SmartDnsAccountUpsertBulk) SetPassword(v string) *SmartDnsAccountUpsert
 func (u *SmartDnsAccountUpsertBulk) UpdatePassword() *SmartDnsAccountUpsertBulk {
 	return u.Update(func(s *SmartDnsAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *SmartDnsAccountUpsertBulk) SetVersion(v string) *SmartDnsAccountUpsertBulk {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *SmartDnsAccountUpsertBulk) UpdateVersion() *SmartDnsAccountUpsertBulk {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// ClearVersion clears the value of the "version" field.
+func (u *SmartDnsAccountUpsertBulk) ClearVersion() *SmartDnsAccountUpsertBulk {
+	return u.Update(func(s *SmartDnsAccountUpsert) {
+		s.ClearVersion()
 	})
 }
 

@@ -8,8 +8,9 @@ import (
 	"fmt"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/predicate"
 	"math"
 
@@ -26,13 +27,15 @@ type AdGuardHomeAccountQuery struct {
 	order               []adguardhomeaccount.OrderOption
 	inters              []Interceptor
 	predicates          []predicate.AdGuardHomeAccount
-	withDNSQueries      *AdGuardHomeDnsQueryQuery
 	withClientTops      *AdGuardHomeClientTopQuery
 	withDomainTops      *AdGuardHomeDomainTopQuery
+	withDailyStats      *AdGuardHomeDailyStatsQuery
+	withStatsTotal      *AdGuardHomeStatsTotalQuery
 	modifiers           []func(*sql.Selector)
-	withNamedDNSQueries map[string]*AdGuardHomeDnsQueryQuery
 	withNamedClientTops map[string]*AdGuardHomeClientTopQuery
 	withNamedDomainTops map[string]*AdGuardHomeDomainTopQuery
+	withNamedDailyStats map[string]*AdGuardHomeDailyStatsQuery
+	withNamedStatsTotal map[string]*AdGuardHomeStatsTotalQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -67,28 +70,6 @@ func (_q *AdGuardHomeAccountQuery) Unique(unique bool) *AdGuardHomeAccountQuery 
 func (_q *AdGuardHomeAccountQuery) Order(o ...adguardhomeaccount.OrderOption) *AdGuardHomeAccountQuery {
 	_q.order = append(_q.order, o...)
 	return _q
-}
-
-// QueryDNSQueries chains the current query on the "dns_queries" edge.
-func (_q *AdGuardHomeAccountQuery) QueryDNSQueries() *AdGuardHomeDnsQueryQuery {
-	query := (&AdGuardHomeDnsQueryClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, selector),
-			sqlgraph.To(adguardhomednsquery.Table, adguardhomednsquery.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DNSQueriesTable, adguardhomeaccount.DNSQueriesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
 }
 
 // QueryClientTops chains the current query on the "client_tops" edge.
@@ -128,6 +109,50 @@ func (_q *AdGuardHomeAccountQuery) QueryDomainTops() *AdGuardHomeDomainTopQuery 
 			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, selector),
 			sqlgraph.To(adguardhomedomaintop.Table, adguardhomedomaintop.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DomainTopsTable, adguardhomeaccount.DomainTopsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDailyStats chains the current query on the "daily_stats" edge.
+func (_q *AdGuardHomeAccountQuery) QueryDailyStats() *AdGuardHomeDailyStatsQuery {
+	query := (&AdGuardHomeDailyStatsClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, selector),
+			sqlgraph.To(adguardhomedailystats.Table, adguardhomedailystats.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.DailyStatsTable, adguardhomeaccount.DailyStatsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryStatsTotal chains the current query on the "stats_total" edge.
+func (_q *AdGuardHomeAccountQuery) QueryStatsTotal() *AdGuardHomeStatsTotalQuery {
+	query := (&AdGuardHomeStatsTotalClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adguardhomeaccount.Table, adguardhomeaccount.FieldID, selector),
+			sqlgraph.To(adguardhomestatstotal.Table, adguardhomestatstotal.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adguardhomeaccount.StatsTotalTable, adguardhomeaccount.StatsTotalColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -327,25 +352,15 @@ func (_q *AdGuardHomeAccountQuery) Clone() *AdGuardHomeAccountQuery {
 		order:          append([]adguardhomeaccount.OrderOption{}, _q.order...),
 		inters:         append([]Interceptor{}, _q.inters...),
 		predicates:     append([]predicate.AdGuardHomeAccount{}, _q.predicates...),
-		withDNSQueries: _q.withDNSQueries.Clone(),
 		withClientTops: _q.withClientTops.Clone(),
 		withDomainTops: _q.withDomainTops.Clone(),
+		withDailyStats: _q.withDailyStats.Clone(),
+		withStatsTotal: _q.withStatsTotal.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
 		modifiers: append([]func(*sql.Selector){}, _q.modifiers...),
 	}
-}
-
-// WithDNSQueries tells the query-builder to eager-load the nodes that are connected to
-// the "dns_queries" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AdGuardHomeAccountQuery) WithDNSQueries(opts ...func(*AdGuardHomeDnsQueryQuery)) *AdGuardHomeAccountQuery {
-	query := (&AdGuardHomeDnsQueryClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withDNSQueries = query
-	return _q
 }
 
 // WithClientTops tells the query-builder to eager-load the nodes that are connected to
@@ -367,6 +382,28 @@ func (_q *AdGuardHomeAccountQuery) WithDomainTops(opts ...func(*AdGuardHomeDomai
 		opt(query)
 	}
 	_q.withDomainTops = query
+	return _q
+}
+
+// WithDailyStats tells the query-builder to eager-load the nodes that are connected to
+// the "daily_stats" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AdGuardHomeAccountQuery) WithDailyStats(opts ...func(*AdGuardHomeDailyStatsQuery)) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeDailyStatsClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDailyStats = query
+	return _q
+}
+
+// WithStatsTotal tells the query-builder to eager-load the nodes that are connected to
+// the "stats_total" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AdGuardHomeAccountQuery) WithStatsTotal(opts ...func(*AdGuardHomeStatsTotalQuery)) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeStatsTotalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withStatsTotal = query
 	return _q
 }
 
@@ -448,10 +485,11 @@ func (_q *AdGuardHomeAccountQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 	var (
 		nodes       = []*AdGuardHomeAccount{}
 		_spec       = _q.querySpec()
-		loadedTypes = [3]bool{
-			_q.withDNSQueries != nil,
+		loadedTypes = [4]bool{
 			_q.withClientTops != nil,
 			_q.withDomainTops != nil,
+			_q.withDailyStats != nil,
+			_q.withStatsTotal != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -474,18 +512,6 @@ func (_q *AdGuardHomeAccountQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 	}
 	if len(nodes) == 0 {
 		return nodes, nil
-	}
-	if query := _q.withDNSQueries; query != nil {
-		if err := _q.loadDNSQueries(ctx, query, nodes,
-			func(n *AdGuardHomeAccount) { n.Edges.DNSQueries = []*AdGuardHomeDnsQuery{} },
-			func(n *AdGuardHomeAccount, e *AdGuardHomeDnsQuery) {
-				n.Edges.DNSQueries = append(n.Edges.DNSQueries, e)
-				if !e.Edges.loadedTypes[0] {
-					e.Edges.Account = n
-				}
-			}); err != nil {
-			return nil, err
-		}
 	}
 	if query := _q.withClientTops; query != nil {
 		if err := _q.loadClientTops(ctx, query, nodes,
@@ -511,11 +537,23 @@ func (_q *AdGuardHomeAccountQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 			return nil, err
 		}
 	}
-	for name, query := range _q.withNamedDNSQueries {
-		if err := _q.loadDNSQueries(ctx, query, nodes,
-			func(n *AdGuardHomeAccount) { n.appendNamedDNSQueries(name) },
-			func(n *AdGuardHomeAccount, e *AdGuardHomeDnsQuery) {
-				n.appendNamedDNSQueries(name, e)
+	if query := _q.withDailyStats; query != nil {
+		if err := _q.loadDailyStats(ctx, query, nodes,
+			func(n *AdGuardHomeAccount) { n.Edges.DailyStats = []*AdGuardHomeDailyStats{} },
+			func(n *AdGuardHomeAccount, e *AdGuardHomeDailyStats) {
+				n.Edges.DailyStats = append(n.Edges.DailyStats, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withStatsTotal; query != nil {
+		if err := _q.loadStatsTotal(ctx, query, nodes,
+			func(n *AdGuardHomeAccount) { n.Edges.StatsTotal = []*AdGuardHomeStatsTotal{} },
+			func(n *AdGuardHomeAccount, e *AdGuardHomeStatsTotal) {
+				n.Edges.StatsTotal = append(n.Edges.StatsTotal, e)
 				if !e.Edges.loadedTypes[0] {
 					e.Edges.Account = n
 				}
@@ -547,39 +585,33 @@ func (_q *AdGuardHomeAccountQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedDailyStats {
+		if err := _q.loadDailyStats(ctx, query, nodes,
+			func(n *AdGuardHomeAccount) { n.appendNamedDailyStats(name) },
+			func(n *AdGuardHomeAccount, e *AdGuardHomeDailyStats) {
+				n.appendNamedDailyStats(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedStatsTotal {
+		if err := _q.loadStatsTotal(ctx, query, nodes,
+			func(n *AdGuardHomeAccount) { n.appendNamedStatsTotal(name) },
+			func(n *AdGuardHomeAccount, e *AdGuardHomeStatsTotal) {
+				n.appendNamedStatsTotal(name, e)
+				if !e.Edges.loadedTypes[0] {
+					e.Edges.Account = n
+				}
+			}); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
-func (_q *AdGuardHomeAccountQuery) loadDNSQueries(ctx context.Context, query *AdGuardHomeDnsQueryQuery, nodes []*AdGuardHomeAccount, init func(*AdGuardHomeAccount), assign func(*AdGuardHomeAccount, *AdGuardHomeDnsQuery)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[uint64]*AdGuardHomeAccount)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(adguardhomednsquery.FieldAccountID)
-	}
-	query.Where(predicate.AdGuardHomeDnsQuery(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(adguardhomeaccount.DNSQueriesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.AccountID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 func (_q *AdGuardHomeAccountQuery) loadClientTops(ctx context.Context, query *AdGuardHomeClientTopQuery, nodes []*AdGuardHomeAccount, init func(*AdGuardHomeAccount), assign func(*AdGuardHomeAccount, *AdGuardHomeClientTop)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uint64]*AdGuardHomeAccount)
@@ -625,6 +657,66 @@ func (_q *AdGuardHomeAccountQuery) loadDomainTops(ctx context.Context, query *Ad
 	}
 	query.Where(predicate.AdGuardHomeDomainTop(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(adguardhomeaccount.DomainTopsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AdGuardHomeAccountQuery) loadDailyStats(ctx context.Context, query *AdGuardHomeDailyStatsQuery, nodes []*AdGuardHomeAccount, init func(*AdGuardHomeAccount), assign func(*AdGuardHomeAccount, *AdGuardHomeDailyStats)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*AdGuardHomeAccount)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adguardhomedailystats.FieldAccountID)
+	}
+	query.Where(predicate.AdGuardHomeDailyStats(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(adguardhomeaccount.DailyStatsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccountID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "account_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AdGuardHomeAccountQuery) loadStatsTotal(ctx context.Context, query *AdGuardHomeStatsTotalQuery, nodes []*AdGuardHomeAccount, init func(*AdGuardHomeAccount), assign func(*AdGuardHomeAccount, *AdGuardHomeStatsTotal)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uint64]*AdGuardHomeAccount)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adguardhomestatstotal.FieldAccountID)
+	}
+	query.Where(predicate.AdGuardHomeStatsTotal(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(adguardhomeaccount.StatsTotalColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
@@ -734,20 +826,6 @@ func (_q *AdGuardHomeAccountQuery) Modify(modifiers ...func(s *sql.Selector)) *A
 	return _q.Select()
 }
 
-// WithNamedDNSQueries tells the query-builder to eager-load the nodes that are connected to the "dns_queries"
-// edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *AdGuardHomeAccountQuery) WithNamedDNSQueries(name string, opts ...func(*AdGuardHomeDnsQueryQuery)) *AdGuardHomeAccountQuery {
-	query := (&AdGuardHomeDnsQueryClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	if _q.withNamedDNSQueries == nil {
-		_q.withNamedDNSQueries = make(map[string]*AdGuardHomeDnsQueryQuery)
-	}
-	_q.withNamedDNSQueries[name] = query
-	return _q
-}
-
 // WithNamedClientTops tells the query-builder to eager-load the nodes that are connected to the "client_tops"
 // edge with the given name. The optional arguments are used to configure the query builder of the edge.
 func (_q *AdGuardHomeAccountQuery) WithNamedClientTops(name string, opts ...func(*AdGuardHomeClientTopQuery)) *AdGuardHomeAccountQuery {
@@ -773,6 +851,34 @@ func (_q *AdGuardHomeAccountQuery) WithNamedDomainTops(name string, opts ...func
 		_q.withNamedDomainTops = make(map[string]*AdGuardHomeDomainTopQuery)
 	}
 	_q.withNamedDomainTops[name] = query
+	return _q
+}
+
+// WithNamedDailyStats tells the query-builder to eager-load the nodes that are connected to the "daily_stats"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AdGuardHomeAccountQuery) WithNamedDailyStats(name string, opts ...func(*AdGuardHomeDailyStatsQuery)) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeDailyStatsClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedDailyStats == nil {
+		_q.withNamedDailyStats = make(map[string]*AdGuardHomeDailyStatsQuery)
+	}
+	_q.withNamedDailyStats[name] = query
+	return _q
+}
+
+// WithNamedStatsTotal tells the query-builder to eager-load the nodes that are connected to the "stats_total"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AdGuardHomeAccountQuery) WithNamedStatsTotal(name string, opts ...func(*AdGuardHomeStatsTotalQuery)) *AdGuardHomeAccountQuery {
+	query := (&AdGuardHomeStatsTotalClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedStatsTotal == nil {
+		_q.withNamedStatsTotal = make(map[string]*AdGuardHomeStatsTotalQuery)
+	}
+	_q.withNamedStatsTotal[name] = query
 	return _q
 }
 

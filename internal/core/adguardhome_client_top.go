@@ -82,7 +82,7 @@ func SyncAdGuardHomeClientTopItem(ctx context.Context, account *ent.AdGuardHomeA
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeCount).
 		SetIdentifier(identifier).
-		SetValue(currCount).
+		SetValue(float64(currCount)).
 		Exec(ctx)
 	if err != nil {
 		return err

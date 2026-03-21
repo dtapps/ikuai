@@ -12,13 +12,13 @@ type MonitorSmartDNSRequest struct {
 
 // MonitorSmartDNSResponse SmartDNS DNS 审计 响应结构
 type MonitorSmartDNSResponse struct {
-	CommonPageResponse[any, any]                         // 分页
-	Accounts                     []*ent.SmartDnsAccount  // 账号列表
-	AccountCount                 int64                   // 账号总数
-	CurrentAccountID             uint64                  // 当前选中的账号ID
-	TotalDnsQueryStats           *ent.SmartDnsDnsQuery   // SmartDNS 累计DNS查询次数
-	TodayDnsQueryStats           *ent.SmartDnsDnsQuery   // SmartDNS 今天DNS查询次数
-	DailyDnsQueryStats           []*ent.SmartDnsDnsQuery // SmartDNS 每日DNS查询次数
+	CommonPageResponse[ent.SmartDnsDailyStats, any]                           // 分页
+	Accounts                                        []*ent.SmartDnsAccount    // 账号列表
+	AccountCount                                    int64                     // 账号总数
+	CurrentAccountID                                uint64                    // 当前选中的账号ID
+	TotalDnsQueryStats                              *ent.SmartDnsStatsTotal   // SmartDNS 累计DNS查询次数
+	TodayDnsQueryStats                              *ent.SmartDnsDailyStats   // SmartDNS 今天DNS查询次数
+	DailyDnsQueryStats                              []*ent.SmartDnsDailyStats // SmartDNS 每日DNS查询次数
 }
 
 // MonitorSmartDNSAnalysisRequest SmartDNS 深度分析 请求结构

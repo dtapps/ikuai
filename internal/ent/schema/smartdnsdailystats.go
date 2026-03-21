@@ -13,29 +13,29 @@ import (
 	"entgo.io/ent/schema/index"
 )
 
-// SmartDnsDnsQuery holds the schema definition for the SmartDnsDnsQuery entity.
-type SmartDnsDnsQuery struct {
+// SmartDnsDailyStats holds the schema definition for the SmartDnsDailyStats entity.
+type SmartDnsDailyStats struct {
 	ent.Schema
 }
 
-// Annotations of the SmartDnsDnsQuery.
-func (SmartDnsDnsQuery) Annotations() []schema.Annotation {
+// Annotations of the SmartDnsDailyStats.
+func (SmartDnsDailyStats) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		entsql.Annotation{Table: "smart_dns_dns_query"},
-		schema.Comment("SmartDNS DNS查询次数"),
+		entsql.Annotation{Table: "smartdns_daily_stats"},
+		schema.Comment("SmartDNS 日统计次数"),
 		entsql.WithComments(true),
 	}
 }
 
-// Mixin of the SmartDnsDnsQuery.
-func (SmartDnsDnsQuery) Mixin() []ent.Mixin {
+// Mixin of the SmartDnsDailyStats.
+func (SmartDnsDailyStats) Mixin() []ent.Mixin {
 	return []ent.Mixin{
 		schemamixin.AtMixin{},
 	}
 }
 
-// Fields of the SmartDnsDnsQuery.
-func (SmartDnsDnsQuery) Fields() []ent.Field {
+// Fields of the SmartDnsDailyStats.
+func (SmartDnsDailyStats) Fields() []ent.Field {
 	return []ent.Field{
 		field.Uint64("id").
 			StorageKey("id"). // 用 id 覆盖 框架的 id
@@ -61,24 +61,24 @@ func (SmartDnsDnsQuery) Fields() []ent.Field {
 			}).
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("count").
+		field.Int64("query_count").
 			Default(0).
 			Comment("查询次数").
 			Annotations(entsql.WithComments(true)),
 
-		field.Int64("count_daily_delta").
+		field.Int64("query_count_daily_delta").
 			Default(0).
-			Comment("查询次数（日增长量；相比前一天的 count 变化，可为负）").
+			Comment("查询次数（日增长量；相比前一天的 query_count 变化，可为负）").
 			Annotations(entsql.WithComments(true)),
 	}
 }
 
-// Edges of the SmartDnsDnsQuery.
-func (SmartDnsDnsQuery) Edges() []ent.Edge {
+// Edges of the SmartDnsDailyStats.
+func (SmartDnsDailyStats) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 SmartDnsAccount -> SmartDnsDnsQuery
+		// 一对多 SmartDnsAccount -> SmartDnsDailyStats
 		edge.From("account", SmartDnsAccount.Type).
-			Ref("dns_queries").
+			Ref("daily_stats").
 			Field("account_id").
 			Unique().
 			Required().
@@ -88,11 +88,15 @@ func (SmartDnsDnsQuery) Edges() []ent.Edge {
 	}
 }
 
-// Indexes of the SmartDnsDnsQuery.
-func (SmartDnsDnsQuery) Indexes() []ent.Index {
+// Indexes of the SmartDnsDailyStats.
+func (SmartDnsDailyStats) Indexes() []ent.Index {
 	return []ent.Index{
 		// 按创建时间排序
 		index.Fields("created_at").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
+		// 按账号排序
+		index.Fields("account_id").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 
 		// 按日期排序

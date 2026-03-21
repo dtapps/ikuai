@@ -75,13 +75,13 @@ func (_c *MonitorMetricRawCreate) SetIdentifier(v string) *MonitorMetricRawCreat
 }
 
 // SetValue sets the "value" field.
-func (_c *MonitorMetricRawCreate) SetValue(v int64) *MonitorMetricRawCreate {
+func (_c *MonitorMetricRawCreate) SetValue(v float64) *MonitorMetricRawCreate {
 	_c.mutation.SetValue(v)
 	return _c
 }
 
 // SetNillableValue sets the "value" field if the given value is not nil.
-func (_c *MonitorMetricRawCreate) SetNillableValue(v *int64) *MonitorMetricRawCreate {
+func (_c *MonitorMetricRawCreate) SetNillableValue(v *float64) *MonitorMetricRawCreate {
 	if v != nil {
 		_c.SetValue(*v)
 	}
@@ -258,7 +258,7 @@ func (_c *MonitorMetricRawCreate) createSpec() (*MonitorMetricRaw, *sqlgraph.Cre
 		_node.Identifier = value
 	}
 	if value, ok := _c.mutation.Value(); ok {
-		_spec.SetField(monitormetricraw.FieldValue, field.TypeInt64, value)
+		_spec.SetField(monitormetricraw.FieldValue, field.TypeFloat64, value)
 		_node.Value = value
 	}
 	return _node, _spec
@@ -314,7 +314,7 @@ type (
 )
 
 // SetValue sets the "value" field.
-func (u *MonitorMetricRawUpsert) SetValue(v int64) *MonitorMetricRawUpsert {
+func (u *MonitorMetricRawUpsert) SetValue(v float64) *MonitorMetricRawUpsert {
 	u.Set(monitormetricraw.FieldValue, v)
 	return u
 }
@@ -326,7 +326,7 @@ func (u *MonitorMetricRawUpsert) UpdateValue() *MonitorMetricRawUpsert {
 }
 
 // AddValue adds v to the "value" field.
-func (u *MonitorMetricRawUpsert) AddValue(v int64) *MonitorMetricRawUpsert {
+func (u *MonitorMetricRawUpsert) AddValue(v float64) *MonitorMetricRawUpsert {
 	u.Add(monitormetricraw.FieldValue, v)
 	return u
 }
@@ -398,14 +398,14 @@ func (u *MonitorMetricRawUpsertOne) Update(set func(*MonitorMetricRawUpsert)) *M
 }
 
 // SetValue sets the "value" field.
-func (u *MonitorMetricRawUpsertOne) SetValue(v int64) *MonitorMetricRawUpsertOne {
+func (u *MonitorMetricRawUpsertOne) SetValue(v float64) *MonitorMetricRawUpsertOne {
 	return u.Update(func(s *MonitorMetricRawUpsert) {
 		s.SetValue(v)
 	})
 }
 
 // AddValue adds v to the "value" field.
-func (u *MonitorMetricRawUpsertOne) AddValue(v int64) *MonitorMetricRawUpsertOne {
+func (u *MonitorMetricRawUpsertOne) AddValue(v float64) *MonitorMetricRawUpsertOne {
 	return u.Update(func(s *MonitorMetricRawUpsert) {
 		s.AddValue(v)
 	})
@@ -651,14 +651,14 @@ func (u *MonitorMetricRawUpsertBulk) Update(set func(*MonitorMetricRawUpsert)) *
 }
 
 // SetValue sets the "value" field.
-func (u *MonitorMetricRawUpsertBulk) SetValue(v int64) *MonitorMetricRawUpsertBulk {
+func (u *MonitorMetricRawUpsertBulk) SetValue(v float64) *MonitorMetricRawUpsertBulk {
 	return u.Update(func(s *MonitorMetricRawUpsert) {
 		s.SetValue(v)
 	})
 }
 
 // AddValue adds v to the "value" field.
-func (u *MonitorMetricRawUpsertBulk) AddValue(v int64) *MonitorMetricRawUpsertBulk {
+func (u *MonitorMetricRawUpsertBulk) AddValue(v float64) *MonitorMetricRawUpsertBulk {
 	return u.Update(func(s *MonitorMetricRawUpsert) {
 		s.AddValue(v)
 	})

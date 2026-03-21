@@ -78,7 +78,7 @@ func SyncIkuaiHomepageWanStatItem(ctx context.Context, account *ent.IkuaiAccount
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotal).
 		SetIdentifier(identifier).
-		SetValue(currTotal).
+		SetValue(float64(currTotal)).
 		Exec(ctx)
 	if err != nil {
 		return err

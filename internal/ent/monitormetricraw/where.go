@@ -75,7 +75,7 @@ func Identifier(v string) predicate.MonitorMetricRaw {
 }
 
 // Value applies equality check predicate on the "value" field. It's identical to ValueEQ.
-func Value(v int64) predicate.MonitorMetricRaw {
+func Value(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldEQ(FieldValue, v))
 }
 
@@ -305,42 +305,42 @@ func IdentifierContainsFold(v string) predicate.MonitorMetricRaw {
 }
 
 // ValueEQ applies the EQ predicate on the "value" field.
-func ValueEQ(v int64) predicate.MonitorMetricRaw {
+func ValueEQ(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldEQ(FieldValue, v))
 }
 
 // ValueNEQ applies the NEQ predicate on the "value" field.
-func ValueNEQ(v int64) predicate.MonitorMetricRaw {
+func ValueNEQ(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldNEQ(FieldValue, v))
 }
 
 // ValueIn applies the In predicate on the "value" field.
-func ValueIn(vs ...int64) predicate.MonitorMetricRaw {
+func ValueIn(vs ...float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldIn(FieldValue, vs...))
 }
 
 // ValueNotIn applies the NotIn predicate on the "value" field.
-func ValueNotIn(vs ...int64) predicate.MonitorMetricRaw {
+func ValueNotIn(vs ...float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldNotIn(FieldValue, vs...))
 }
 
 // ValueGT applies the GT predicate on the "value" field.
-func ValueGT(v int64) predicate.MonitorMetricRaw {
+func ValueGT(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldGT(FieldValue, v))
 }
 
 // ValueGTE applies the GTE predicate on the "value" field.
-func ValueGTE(v int64) predicate.MonitorMetricRaw {
+func ValueGTE(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldGTE(FieldValue, v))
 }
 
 // ValueLT applies the LT predicate on the "value" field.
-func ValueLT(v int64) predicate.MonitorMetricRaw {
+func ValueLT(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldLT(FieldValue, v))
 }
 
 // ValueLTE applies the LTE predicate on the "value" field.
-func ValueLTE(v int64) predicate.MonitorMetricRaw {
+func ValueLTE(v float64) predicate.MonitorMetricRaw {
 	return predicate.MonitorMetricRaw(sql.FieldLTE(FieldValue, v))
 }
 

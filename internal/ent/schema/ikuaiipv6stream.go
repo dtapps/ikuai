@@ -118,6 +118,10 @@ func (IkuaiIpv6Stream) Indexes() []ent.Index {
 		index.Fields("created_at").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 
+		// 按账号排序
+		index.Fields("account_id").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
 		// 按接口排序
 		index.Fields("interface").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),

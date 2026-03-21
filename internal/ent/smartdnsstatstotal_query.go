@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"ikuai/internal/ent/predicate"
 	"ikuai/internal/ent/smartdnsaccount"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsstatstotal"
 	"math"
 
 	"entgo.io/ent"
@@ -16,13 +16,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// SmartDnsDnsQueryQuery is the builder for querying SmartDnsDnsQuery entities.
-type SmartDnsDnsQueryQuery struct {
+// SmartDnsStatsTotalQuery is the builder for querying SmartDnsStatsTotal entities.
+type SmartDnsStatsTotalQuery struct {
 	config
 	ctx         *QueryContext
-	order       []smartdnsdnsquery.OrderOption
+	order       []smartdnsstatstotal.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.SmartDnsDnsQuery
+	predicates  []predicate.SmartDnsStatsTotal
 	withAccount *SmartDnsAccountQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -30,39 +30,39 @@ type SmartDnsDnsQueryQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the SmartDnsDnsQueryQuery builder.
-func (_q *SmartDnsDnsQueryQuery) Where(ps ...predicate.SmartDnsDnsQuery) *SmartDnsDnsQueryQuery {
+// Where adds a new predicate for the SmartDnsStatsTotalQuery builder.
+func (_q *SmartDnsStatsTotalQuery) Where(ps ...predicate.SmartDnsStatsTotal) *SmartDnsStatsTotalQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *SmartDnsDnsQueryQuery) Limit(limit int) *SmartDnsDnsQueryQuery {
+func (_q *SmartDnsStatsTotalQuery) Limit(limit int) *SmartDnsStatsTotalQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *SmartDnsDnsQueryQuery) Offset(offset int) *SmartDnsDnsQueryQuery {
+func (_q *SmartDnsStatsTotalQuery) Offset(offset int) *SmartDnsStatsTotalQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *SmartDnsDnsQueryQuery) Unique(unique bool) *SmartDnsDnsQueryQuery {
+func (_q *SmartDnsStatsTotalQuery) Unique(unique bool) *SmartDnsStatsTotalQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *SmartDnsDnsQueryQuery) Order(o ...smartdnsdnsquery.OrderOption) *SmartDnsDnsQueryQuery {
+func (_q *SmartDnsStatsTotalQuery) Order(o ...smartdnsstatstotal.OrderOption) *SmartDnsStatsTotalQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryAccount chains the current query on the "account" edge.
-func (_q *SmartDnsDnsQueryQuery) QueryAccount() *SmartDnsAccountQuery {
+func (_q *SmartDnsStatsTotalQuery) QueryAccount() *SmartDnsAccountQuery {
 	query := (&SmartDnsAccountClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -73,9 +73,9 @@ func (_q *SmartDnsDnsQueryQuery) QueryAccount() *SmartDnsAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(smartdnsdnsquery.Table, smartdnsdnsquery.FieldID, selector),
+			sqlgraph.From(smartdnsstatstotal.Table, smartdnsstatstotal.FieldID, selector),
 			sqlgraph.To(smartdnsaccount.Table, smartdnsaccount.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsdnsquery.AccountTable, smartdnsdnsquery.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, smartdnsstatstotal.AccountTable, smartdnsstatstotal.AccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -83,21 +83,21 @@ func (_q *SmartDnsDnsQueryQuery) QueryAccount() *SmartDnsAccountQuery {
 	return query
 }
 
-// First returns the first SmartDnsDnsQuery entity from the query.
-// Returns a *NotFoundError when no SmartDnsDnsQuery was found.
-func (_q *SmartDnsDnsQueryQuery) First(ctx context.Context) (*SmartDnsDnsQuery, error) {
+// First returns the first SmartDnsStatsTotal entity from the query.
+// Returns a *NotFoundError when no SmartDnsStatsTotal was found.
+func (_q *SmartDnsStatsTotalQuery) First(ctx context.Context) (*SmartDnsStatsTotal, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{smartdnsdnsquery.Label}
+		return nil, &NotFoundError{smartdnsstatstotal.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) FirstX(ctx context.Context) *SmartDnsDnsQuery {
+func (_q *SmartDnsStatsTotalQuery) FirstX(ctx context.Context) *SmartDnsStatsTotal {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -105,22 +105,22 @@ func (_q *SmartDnsDnsQueryQuery) FirstX(ctx context.Context) *SmartDnsDnsQuery {
 	return node
 }
 
-// FirstID returns the first SmartDnsDnsQuery ID from the query.
-// Returns a *NotFoundError when no SmartDnsDnsQuery ID was found.
-func (_q *SmartDnsDnsQueryQuery) FirstID(ctx context.Context) (id uint64, err error) {
+// FirstID returns the first SmartDnsStatsTotal ID from the query.
+// Returns a *NotFoundError when no SmartDnsStatsTotal ID was found.
+func (_q *SmartDnsStatsTotalQuery) FirstID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{smartdnsdnsquery.Label}
+		err = &NotFoundError{smartdnsstatstotal.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) FirstIDX(ctx context.Context) uint64 {
+func (_q *SmartDnsStatsTotalQuery) FirstIDX(ctx context.Context) uint64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -128,10 +128,10 @@ func (_q *SmartDnsDnsQueryQuery) FirstIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Only returns a single SmartDnsDnsQuery entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one SmartDnsDnsQuery entity is found.
-// Returns a *NotFoundError when no SmartDnsDnsQuery entities are found.
-func (_q *SmartDnsDnsQueryQuery) Only(ctx context.Context) (*SmartDnsDnsQuery, error) {
+// Only returns a single SmartDnsStatsTotal entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one SmartDnsStatsTotal entity is found.
+// Returns a *NotFoundError when no SmartDnsStatsTotal entities are found.
+func (_q *SmartDnsStatsTotalQuery) Only(ctx context.Context) (*SmartDnsStatsTotal, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -140,14 +140,14 @@ func (_q *SmartDnsDnsQueryQuery) Only(ctx context.Context) (*SmartDnsDnsQuery, e
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{smartdnsdnsquery.Label}
+		return nil, &NotFoundError{smartdnsstatstotal.Label}
 	default:
-		return nil, &NotSingularError{smartdnsdnsquery.Label}
+		return nil, &NotSingularError{smartdnsstatstotal.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) OnlyX(ctx context.Context) *SmartDnsDnsQuery {
+func (_q *SmartDnsStatsTotalQuery) OnlyX(ctx context.Context) *SmartDnsStatsTotal {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -155,10 +155,10 @@ func (_q *SmartDnsDnsQueryQuery) OnlyX(ctx context.Context) *SmartDnsDnsQuery {
 	return node
 }
 
-// OnlyID is like Only, but returns the only SmartDnsDnsQuery ID in the query.
-// Returns a *NotSingularError when more than one SmartDnsDnsQuery ID is found.
+// OnlyID is like Only, but returns the only SmartDnsStatsTotal ID in the query.
+// Returns a *NotSingularError when more than one SmartDnsStatsTotal ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *SmartDnsDnsQueryQuery) OnlyID(ctx context.Context) (id uint64, err error) {
+func (_q *SmartDnsStatsTotalQuery) OnlyID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -167,15 +167,15 @@ func (_q *SmartDnsDnsQueryQuery) OnlyID(ctx context.Context) (id uint64, err err
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{smartdnsdnsquery.Label}
+		err = &NotFoundError{smartdnsstatstotal.Label}
 	default:
-		err = &NotSingularError{smartdnsdnsquery.Label}
+		err = &NotSingularError{smartdnsstatstotal.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) OnlyIDX(ctx context.Context) uint64 {
+func (_q *SmartDnsStatsTotalQuery) OnlyIDX(ctx context.Context) uint64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -183,18 +183,18 @@ func (_q *SmartDnsDnsQueryQuery) OnlyIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// All executes the query and returns a list of SmartDnsDnsQueries.
-func (_q *SmartDnsDnsQueryQuery) All(ctx context.Context) ([]*SmartDnsDnsQuery, error) {
+// All executes the query and returns a list of SmartDnsStatsTotals.
+func (_q *SmartDnsStatsTotalQuery) All(ctx context.Context) ([]*SmartDnsStatsTotal, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*SmartDnsDnsQuery, *SmartDnsDnsQueryQuery]()
-	return withInterceptors[[]*SmartDnsDnsQuery](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*SmartDnsStatsTotal, *SmartDnsStatsTotalQuery]()
+	return withInterceptors[[]*SmartDnsStatsTotal](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) AllX(ctx context.Context) []*SmartDnsDnsQuery {
+func (_q *SmartDnsStatsTotalQuery) AllX(ctx context.Context) []*SmartDnsStatsTotal {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -202,20 +202,20 @@ func (_q *SmartDnsDnsQueryQuery) AllX(ctx context.Context) []*SmartDnsDnsQuery {
 	return nodes
 }
 
-// IDs executes the query and returns a list of SmartDnsDnsQuery IDs.
-func (_q *SmartDnsDnsQueryQuery) IDs(ctx context.Context) (ids []uint64, err error) {
+// IDs executes the query and returns a list of SmartDnsStatsTotal IDs.
+func (_q *SmartDnsStatsTotalQuery) IDs(ctx context.Context) (ids []uint64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(smartdnsdnsquery.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(smartdnsstatstotal.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) IDsX(ctx context.Context) []uint64 {
+func (_q *SmartDnsStatsTotalQuery) IDsX(ctx context.Context) []uint64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -224,16 +224,16 @@ func (_q *SmartDnsDnsQueryQuery) IDsX(ctx context.Context) []uint64 {
 }
 
 // Count returns the count of the given query.
-func (_q *SmartDnsDnsQueryQuery) Count(ctx context.Context) (int, error) {
+func (_q *SmartDnsStatsTotalQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*SmartDnsDnsQueryQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*SmartDnsStatsTotalQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) CountX(ctx context.Context) int {
+func (_q *SmartDnsStatsTotalQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -242,7 +242,7 @@ func (_q *SmartDnsDnsQueryQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *SmartDnsDnsQueryQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *SmartDnsStatsTotalQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -255,7 +255,7 @@ func (_q *SmartDnsDnsQueryQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *SmartDnsDnsQueryQuery) ExistX(ctx context.Context) bool {
+func (_q *SmartDnsStatsTotalQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -263,18 +263,18 @@ func (_q *SmartDnsDnsQueryQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the SmartDnsDnsQueryQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the SmartDnsStatsTotalQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *SmartDnsDnsQueryQuery) Clone() *SmartDnsDnsQueryQuery {
+func (_q *SmartDnsStatsTotalQuery) Clone() *SmartDnsStatsTotalQuery {
 	if _q == nil {
 		return nil
 	}
-	return &SmartDnsDnsQueryQuery{
+	return &SmartDnsStatsTotalQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]smartdnsdnsquery.OrderOption{}, _q.order...),
+		order:       append([]smartdnsstatstotal.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.SmartDnsDnsQuery{}, _q.predicates...),
+		predicates:  append([]predicate.SmartDnsStatsTotal{}, _q.predicates...),
 		withAccount: _q.withAccount.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -285,7 +285,7 @@ func (_q *SmartDnsDnsQueryQuery) Clone() *SmartDnsDnsQueryQuery {
 
 // WithAccount tells the query-builder to eager-load the nodes that are connected to
 // the "account" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *SmartDnsDnsQueryQuery) WithAccount(opts ...func(*SmartDnsAccountQuery)) *SmartDnsDnsQueryQuery {
+func (_q *SmartDnsStatsTotalQuery) WithAccount(opts ...func(*SmartDnsAccountQuery)) *SmartDnsStatsTotalQuery {
 	query := (&SmartDnsAccountClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -304,15 +304,15 @@ func (_q *SmartDnsDnsQueryQuery) WithAccount(opts ...func(*SmartDnsAccountQuery)
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.SmartDnsDnsQuery.Query().
-//		GroupBy(smartdnsdnsquery.FieldCreatedAt).
+//	client.SmartDnsStatsTotal.Query().
+//		GroupBy(smartdnsstatstotal.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *SmartDnsDnsQueryQuery) GroupBy(field string, fields ...string) *SmartDnsDnsQueryGroupBy {
+func (_q *SmartDnsStatsTotalQuery) GroupBy(field string, fields ...string) *SmartDnsStatsTotalGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &SmartDnsDnsQueryGroupBy{build: _q}
+	grbuild := &SmartDnsStatsTotalGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = smartdnsdnsquery.Label
+	grbuild.label = smartdnsstatstotal.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -326,23 +326,23 @@ func (_q *SmartDnsDnsQueryQuery) GroupBy(field string, fields ...string) *SmartD
 //		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.SmartDnsDnsQuery.Query().
-//		Select(smartdnsdnsquery.FieldCreatedAt).
+//	client.SmartDnsStatsTotal.Query().
+//		Select(smartdnsstatstotal.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *SmartDnsDnsQueryQuery) Select(fields ...string) *SmartDnsDnsQuerySelect {
+func (_q *SmartDnsStatsTotalQuery) Select(fields ...string) *SmartDnsStatsTotalSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &SmartDnsDnsQuerySelect{SmartDnsDnsQueryQuery: _q}
-	sbuild.label = smartdnsdnsquery.Label
+	sbuild := &SmartDnsStatsTotalSelect{SmartDnsStatsTotalQuery: _q}
+	sbuild.label = smartdnsstatstotal.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a SmartDnsDnsQuerySelect configured with the given aggregations.
-func (_q *SmartDnsDnsQueryQuery) Aggregate(fns ...AggregateFunc) *SmartDnsDnsQuerySelect {
+// Aggregate returns a SmartDnsStatsTotalSelect configured with the given aggregations.
+func (_q *SmartDnsStatsTotalQuery) Aggregate(fns ...AggregateFunc) *SmartDnsStatsTotalSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *SmartDnsDnsQueryQuery) prepareQuery(ctx context.Context) error {
+func (_q *SmartDnsStatsTotalQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +354,7 @@ func (_q *SmartDnsDnsQueryQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !smartdnsdnsquery.ValidColumn(f) {
+		if !smartdnsstatstotal.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,19 +368,19 @@ func (_q *SmartDnsDnsQueryQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *SmartDnsDnsQueryQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*SmartDnsDnsQuery, error) {
+func (_q *SmartDnsStatsTotalQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*SmartDnsStatsTotal, error) {
 	var (
-		nodes       = []*SmartDnsDnsQuery{}
+		nodes       = []*SmartDnsStatsTotal{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withAccount != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*SmartDnsDnsQuery).scanValues(nil, columns)
+		return (*SmartDnsStatsTotal).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &SmartDnsDnsQuery{config: _q.config}
+		node := &SmartDnsStatsTotal{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -399,16 +399,16 @@ func (_q *SmartDnsDnsQueryQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	}
 	if query := _q.withAccount; query != nil {
 		if err := _q.loadAccount(ctx, query, nodes, nil,
-			func(n *SmartDnsDnsQuery, e *SmartDnsAccount) { n.Edges.Account = e }); err != nil {
+			func(n *SmartDnsStatsTotal, e *SmartDnsAccount) { n.Edges.Account = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *SmartDnsDnsQueryQuery) loadAccount(ctx context.Context, query *SmartDnsAccountQuery, nodes []*SmartDnsDnsQuery, init func(*SmartDnsDnsQuery), assign func(*SmartDnsDnsQuery, *SmartDnsAccount)) error {
+func (_q *SmartDnsStatsTotalQuery) loadAccount(ctx context.Context, query *SmartDnsAccountQuery, nodes []*SmartDnsStatsTotal, init func(*SmartDnsStatsTotal), assign func(*SmartDnsStatsTotal, *SmartDnsAccount)) error {
 	ids := make([]uint64, 0, len(nodes))
-	nodeids := make(map[uint64][]*SmartDnsDnsQuery)
+	nodeids := make(map[uint64][]*SmartDnsStatsTotal)
 	for i := range nodes {
 		fk := nodes[i].AccountID
 		if _, ok := nodeids[fk]; !ok {
@@ -436,7 +436,7 @@ func (_q *SmartDnsDnsQueryQuery) loadAccount(ctx context.Context, query *SmartDn
 	return nil
 }
 
-func (_q *SmartDnsDnsQueryQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *SmartDnsStatsTotalQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +448,8 @@ func (_q *SmartDnsDnsQueryQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *SmartDnsDnsQueryQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(smartdnsdnsquery.Table, smartdnsdnsquery.Columns, sqlgraph.NewFieldSpec(smartdnsdnsquery.FieldID, field.TypeUint64))
+func (_q *SmartDnsStatsTotalQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(smartdnsstatstotal.Table, smartdnsstatstotal.Columns, sqlgraph.NewFieldSpec(smartdnsstatstotal.FieldID, field.TypeUint64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +458,14 @@ func (_q *SmartDnsDnsQueryQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, smartdnsdnsquery.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, smartdnsstatstotal.FieldID)
 		for i := range fields {
-			if fields[i] != smartdnsdnsquery.FieldID {
+			if fields[i] != smartdnsstatstotal.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withAccount != nil {
-			_spec.Node.AddColumnOnce(smartdnsdnsquery.FieldAccountID)
+			_spec.Node.AddColumnOnce(smartdnsstatstotal.FieldAccountID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +491,12 @@ func (_q *SmartDnsDnsQueryQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *SmartDnsDnsQueryQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *SmartDnsStatsTotalQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(smartdnsdnsquery.Table)
+	t1 := builder.Table(smartdnsstatstotal.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = smartdnsdnsquery.Columns
+		columns = smartdnsstatstotal.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -527,33 +527,33 @@ func (_q *SmartDnsDnsQueryQuery) sqlQuery(ctx context.Context) *sql.Selector {
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *SmartDnsDnsQueryQuery) Modify(modifiers ...func(s *sql.Selector)) *SmartDnsDnsQuerySelect {
+func (_q *SmartDnsStatsTotalQuery) Modify(modifiers ...func(s *sql.Selector)) *SmartDnsStatsTotalSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// SmartDnsDnsQueryGroupBy is the group-by builder for SmartDnsDnsQuery entities.
-type SmartDnsDnsQueryGroupBy struct {
+// SmartDnsStatsTotalGroupBy is the group-by builder for SmartDnsStatsTotal entities.
+type SmartDnsStatsTotalGroupBy struct {
 	selector
-	build *SmartDnsDnsQueryQuery
+	build *SmartDnsStatsTotalQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *SmartDnsDnsQueryGroupBy) Aggregate(fns ...AggregateFunc) *SmartDnsDnsQueryGroupBy {
+func (_g *SmartDnsStatsTotalGroupBy) Aggregate(fns ...AggregateFunc) *SmartDnsStatsTotalGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *SmartDnsDnsQueryGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *SmartDnsStatsTotalGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*SmartDnsDnsQueryQuery, *SmartDnsDnsQueryGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*SmartDnsStatsTotalQuery, *SmartDnsStatsTotalGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *SmartDnsDnsQueryGroupBy) sqlScan(ctx context.Context, root *SmartDnsDnsQueryQuery, v any) error {
+func (_g *SmartDnsStatsTotalGroupBy) sqlScan(ctx context.Context, root *SmartDnsStatsTotalQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -580,28 +580,28 @@ func (_g *SmartDnsDnsQueryGroupBy) sqlScan(ctx context.Context, root *SmartDnsDn
 	return sql.ScanSlice(rows, v)
 }
 
-// SmartDnsDnsQuerySelect is the builder for selecting fields of SmartDnsDnsQuery entities.
-type SmartDnsDnsQuerySelect struct {
-	*SmartDnsDnsQueryQuery
+// SmartDnsStatsTotalSelect is the builder for selecting fields of SmartDnsStatsTotal entities.
+type SmartDnsStatsTotalSelect struct {
+	*SmartDnsStatsTotalQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *SmartDnsDnsQuerySelect) Aggregate(fns ...AggregateFunc) *SmartDnsDnsQuerySelect {
+func (_s *SmartDnsStatsTotalSelect) Aggregate(fns ...AggregateFunc) *SmartDnsStatsTotalSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *SmartDnsDnsQuerySelect) Scan(ctx context.Context, v any) error {
+func (_s *SmartDnsStatsTotalSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*SmartDnsDnsQueryQuery, *SmartDnsDnsQuerySelect](ctx, _s.SmartDnsDnsQueryQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*SmartDnsStatsTotalQuery, *SmartDnsStatsTotalSelect](ctx, _s.SmartDnsStatsTotalQuery, _s, _s.inters, v)
 }
 
-func (_s *SmartDnsDnsQuerySelect) sqlScan(ctx context.Context, root *SmartDnsDnsQueryQuery, v any) error {
+func (_s *SmartDnsStatsTotalSelect) sqlScan(ctx context.Context, root *SmartDnsStatsTotalQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -623,7 +623,7 @@ func (_s *SmartDnsDnsQuerySelect) sqlScan(ctx context.Context, root *SmartDnsDns
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *SmartDnsDnsQuerySelect) Modify(modifiers ...func(s *sql.Selector)) *SmartDnsDnsQuerySelect {
+func (_s *SmartDnsStatsTotalSelect) Modify(modifiers ...func(s *sql.Selector)) *SmartDnsStatsTotalSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

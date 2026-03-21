@@ -5,7 +5,7 @@ package ent
 import (
 	"fmt"
 	"ikuai/internal/ent/smartdnsaccount"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"strings"
 	"time"
 
@@ -13,8 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// SmartDNS DNS查询次数
-type SmartDnsDnsQuery struct {
+// SmartDNS 日统计次数
+type SmartDnsDailyStats struct {
 	config `json:"-"`
 	// ID of the ent.
 	// 序号
@@ -28,17 +28,17 @@ type SmartDnsDnsQuery struct {
 	// 日期
 	Date time.Time `json:"date,omitempty"`
 	// 查询次数
-	Count int64 `json:"count,omitempty"`
-	// 查询次数（日增长量；相比前一天的 count 变化，可为负）
-	CountDailyDelta int64 `json:"count_daily_delta,omitempty"`
+	QueryCount int64 `json:"query_count,omitempty"`
+	// 查询次数（日增长量；相比前一天的 query_count 变化，可为负）
+	QueryCountDailyDelta int64 `json:"query_count_daily_delta,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
-	// The values are being populated by the SmartDnsDnsQueryQuery when eager-loading is set.
-	Edges        SmartDnsDnsQueryEdges `json:"edges"`
+	// The values are being populated by the SmartDnsDailyStatsQuery when eager-loading is set.
+	Edges        SmartDnsDailyStatsEdges `json:"edges"`
 	selectValues sql.SelectValues
 }
 
-// SmartDnsDnsQueryEdges holds the relations/edges for other nodes in the graph.
-type SmartDnsDnsQueryEdges struct {
+// SmartDnsDailyStatsEdges holds the relations/edges for other nodes in the graph.
+type SmartDnsDailyStatsEdges struct {
 	// 关联的账号
 	Account *SmartDnsAccount `json:"account,omitempty"`
 	// loadedTypes holds the information for reporting if a
@@ -48,7 +48,7 @@ type SmartDnsDnsQueryEdges struct {
 
 // AccountOrErr returns the Account value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
-func (e SmartDnsDnsQueryEdges) AccountOrErr() (*SmartDnsAccount, error) {
+func (e SmartDnsDailyStatsEdges) AccountOrErr() (*SmartDnsAccount, error) {
 	if e.Account != nil {
 		return e.Account, nil
 	} else if e.loadedTypes[0] {
@@ -58,13 +58,13 @@ func (e SmartDnsDnsQueryEdges) AccountOrErr() (*SmartDnsAccount, error) {
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
-func (*SmartDnsDnsQuery) scanValues(columns []string) ([]any, error) {
+func (*SmartDnsDailyStats) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsdnsquery.FieldID, smartdnsdnsquery.FieldAccountID, smartdnsdnsquery.FieldCount, smartdnsdnsquery.FieldCountDailyDelta:
+		case smartdnsdailystats.FieldID, smartdnsdailystats.FieldAccountID, smartdnsdailystats.FieldQueryCount, smartdnsdailystats.FieldQueryCountDailyDelta:
 			values[i] = new(sql.NullInt64)
-		case smartdnsdnsquery.FieldCreatedAt, smartdnsdnsquery.FieldUpdatedAt, smartdnsdnsquery.FieldDate:
+		case smartdnsdailystats.FieldCreatedAt, smartdnsdailystats.FieldUpdatedAt, smartdnsdailystats.FieldDate:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -74,54 +74,54 @@ func (*SmartDnsDnsQuery) scanValues(columns []string) ([]any, error) {
 }
 
 // assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the SmartDnsDnsQuery fields.
-func (_m *SmartDnsDnsQuery) assignValues(columns []string, values []any) error {
+// to the SmartDnsDailyStats fields.
+func (_m *SmartDnsDailyStats) assignValues(columns []string, values []any) error {
 	if m, n := len(values), len(columns); m < n {
 		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
 	}
 	for i := range columns {
 		switch columns[i] {
-		case smartdnsdnsquery.FieldID:
+		case smartdnsdailystats.FieldID:
 			value, ok := values[i].(*sql.NullInt64)
 			if !ok {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = uint64(value.Int64)
-		case smartdnsdnsquery.FieldCreatedAt:
+		case smartdnsdailystats.FieldCreatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field created_at", values[i])
 			} else if value.Valid {
 				_m.CreatedAt = value.Time
 			}
-		case smartdnsdnsquery.FieldUpdatedAt:
+		case smartdnsdailystats.FieldUpdatedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
-		case smartdnsdnsquery.FieldAccountID:
+		case smartdnsdailystats.FieldAccountID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field account_id", values[i])
 			} else if value.Valid {
 				_m.AccountID = uint64(value.Int64)
 			}
-		case smartdnsdnsquery.FieldDate:
+		case smartdnsdailystats.FieldDate:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date", values[i])
 			} else if value.Valid {
 				_m.Date = value.Time
 			}
-		case smartdnsdnsquery.FieldCount:
+		case smartdnsdailystats.FieldQueryCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field count", values[i])
+				return fmt.Errorf("unexpected type %T for field query_count", values[i])
 			} else if value.Valid {
-				_m.Count = value.Int64
+				_m.QueryCount = value.Int64
 			}
-		case smartdnsdnsquery.FieldCountDailyDelta:
+		case smartdnsdailystats.FieldQueryCountDailyDelta:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field count_daily_delta", values[i])
+				return fmt.Errorf("unexpected type %T for field query_count_daily_delta", values[i])
 			} else if value.Valid {
-				_m.CountDailyDelta = value.Int64
+				_m.QueryCountDailyDelta = value.Int64
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -130,39 +130,39 @@ func (_m *SmartDnsDnsQuery) assignValues(columns []string, values []any) error {
 	return nil
 }
 
-// Value returns the ent.Value that was dynamically selected and assigned to the SmartDnsDnsQuery.
+// Value returns the ent.Value that was dynamically selected and assigned to the SmartDnsDailyStats.
 // This includes values selected through modifiers, order, etc.
-func (_m *SmartDnsDnsQuery) Value(name string) (ent.Value, error) {
+func (_m *SmartDnsDailyStats) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryAccount queries the "account" edge of the SmartDnsDnsQuery entity.
-func (_m *SmartDnsDnsQuery) QueryAccount() *SmartDnsAccountQuery {
-	return NewSmartDnsDnsQueryClient(_m.config).QueryAccount(_m)
+// QueryAccount queries the "account" edge of the SmartDnsDailyStats entity.
+func (_m *SmartDnsDailyStats) QueryAccount() *SmartDnsAccountQuery {
+	return NewSmartDnsDailyStatsClient(_m.config).QueryAccount(_m)
 }
 
-// Update returns a builder for updating this SmartDnsDnsQuery.
-// Note that you need to call SmartDnsDnsQuery.Unwrap() before calling this method if this SmartDnsDnsQuery
+// Update returns a builder for updating this SmartDnsDailyStats.
+// Note that you need to call SmartDnsDailyStats.Unwrap() before calling this method if this SmartDnsDailyStats
 // was returned from a transaction, and the transaction was committed or rolled back.
-func (_m *SmartDnsDnsQuery) Update() *SmartDnsDnsQueryUpdateOne {
-	return NewSmartDnsDnsQueryClient(_m.config).UpdateOne(_m)
+func (_m *SmartDnsDailyStats) Update() *SmartDnsDailyStatsUpdateOne {
+	return NewSmartDnsDailyStatsClient(_m.config).UpdateOne(_m)
 }
 
-// Unwrap unwraps the SmartDnsDnsQuery entity that was returned from a transaction after it was closed,
+// Unwrap unwraps the SmartDnsDailyStats entity that was returned from a transaction after it was closed,
 // so that all future queries will be executed through the driver which created the transaction.
-func (_m *SmartDnsDnsQuery) Unwrap() *SmartDnsDnsQuery {
+func (_m *SmartDnsDailyStats) Unwrap() *SmartDnsDailyStats {
 	_tx, ok := _m.config.driver.(*txDriver)
 	if !ok {
-		panic("ent: SmartDnsDnsQuery is not a transactional entity")
+		panic("ent: SmartDnsDailyStats is not a transactional entity")
 	}
 	_m.config.driver = _tx.drv
 	return _m
 }
 
 // String implements the fmt.Stringer.
-func (_m *SmartDnsDnsQuery) String() string {
+func (_m *SmartDnsDailyStats) String() string {
 	var builder strings.Builder
-	builder.WriteString("SmartDnsDnsQuery(")
+	builder.WriteString("SmartDnsDailyStats(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
 	builder.WriteString("created_at=")
 	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
@@ -176,14 +176,14 @@ func (_m *SmartDnsDnsQuery) String() string {
 	builder.WriteString("date=")
 	builder.WriteString(_m.Date.Format(time.ANSIC))
 	builder.WriteString(", ")
-	builder.WriteString("count=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Count))
+	builder.WriteString("query_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.QueryCount))
 	builder.WriteString(", ")
-	builder.WriteString("count_daily_delta=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CountDailyDelta))
+	builder.WriteString("query_count_daily_delta=")
+	builder.WriteString(fmt.Sprintf("%v", _m.QueryCountDailyDelta))
 	builder.WriteByte(')')
 	return builder.String()
 }
 
-// SmartDnsDnsQueries is a parsable slice of SmartDnsDnsQuery.
-type SmartDnsDnsQueries []*SmartDnsDnsQuery
+// SmartDnsDailyStatsSlice is a parsable slice of SmartDnsDailyStats.
+type SmartDnsDailyStatsSlice []*SmartDnsDailyStats

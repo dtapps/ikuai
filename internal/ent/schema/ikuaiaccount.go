@@ -60,6 +60,11 @@ func (IkuaiAccount) Fields() []ent.Field {
 			Comment("登录密码").
 			Annotations(entsql.WithComments(true)),
 
+		field.String("version").
+			Optional().
+			Comment("版本").
+			Annotations(entsql.WithComments(true)),
+
 		field.Bool("is_online").
 			Default(false).
 			Comment("是否在线").

@@ -74,6 +74,11 @@ func Password(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldEQ(FieldPassword, v))
 }
 
+// Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
+func Version(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldEQ(FieldVersion, v))
+}
+
 // IsOnline applies equality check predicate on the "is_online" field. It's identical to IsOnlineEQ.
 func IsOnline(v bool) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldEQ(FieldIsOnline, v))
@@ -342,6 +347,81 @@ func PasswordEqualFold(v string) predicate.IkuaiAccount {
 // PasswordContainsFold applies the ContainsFold predicate on the "password" field.
 func PasswordContainsFold(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldContainsFold(FieldPassword, v))
+}
+
+// VersionEQ applies the EQ predicate on the "version" field.
+func VersionEQ(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldEQ(FieldVersion, v))
+}
+
+// VersionNEQ applies the NEQ predicate on the "version" field.
+func VersionNEQ(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldNEQ(FieldVersion, v))
+}
+
+// VersionIn applies the In predicate on the "version" field.
+func VersionIn(vs ...string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldIn(FieldVersion, vs...))
+}
+
+// VersionNotIn applies the NotIn predicate on the "version" field.
+func VersionNotIn(vs ...string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldNotIn(FieldVersion, vs...))
+}
+
+// VersionGT applies the GT predicate on the "version" field.
+func VersionGT(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldGT(FieldVersion, v))
+}
+
+// VersionGTE applies the GTE predicate on the "version" field.
+func VersionGTE(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldGTE(FieldVersion, v))
+}
+
+// VersionLT applies the LT predicate on the "version" field.
+func VersionLT(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldLT(FieldVersion, v))
+}
+
+// VersionLTE applies the LTE predicate on the "version" field.
+func VersionLTE(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldLTE(FieldVersion, v))
+}
+
+// VersionContains applies the Contains predicate on the "version" field.
+func VersionContains(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldContains(FieldVersion, v))
+}
+
+// VersionHasPrefix applies the HasPrefix predicate on the "version" field.
+func VersionHasPrefix(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldHasPrefix(FieldVersion, v))
+}
+
+// VersionHasSuffix applies the HasSuffix predicate on the "version" field.
+func VersionHasSuffix(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldHasSuffix(FieldVersion, v))
+}
+
+// VersionIsNil applies the IsNil predicate on the "version" field.
+func VersionIsNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldIsNull(FieldVersion))
+}
+
+// VersionNotNil applies the NotNil predicate on the "version" field.
+func VersionNotNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldNotNull(FieldVersion))
+}
+
+// VersionEqualFold applies the EqualFold predicate on the "version" field.
+func VersionEqualFold(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldEqualFold(FieldVersion, v))
+}
+
+// VersionContainsFold applies the ContainsFold predicate on the "version" field.
+func VersionContainsFold(v string) predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldContainsFold(FieldVersion, v))
 }
 
 // IsOnlineEQ applies the EQ predicate on the "is_online" field.

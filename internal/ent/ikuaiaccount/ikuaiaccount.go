@@ -20,6 +20,8 @@ const (
 	FieldUsername = "username"
 	// FieldPassword holds the string denoting the password field in the database.
 	FieldPassword = "password"
+	// FieldVersion holds the string denoting the version field in the database.
+	FieldVersion = "version"
 	// FieldIsOnline holds the string denoting the is_online field in the database.
 	FieldIsOnline = "is_online"
 	// FieldRemark holds the string denoting the remark field in the database.
@@ -107,6 +109,7 @@ var Columns = []string{
 	FieldBaseURL,
 	FieldUsername,
 	FieldPassword,
+	FieldVersion,
 	FieldIsOnline,
 	FieldRemark,
 }
@@ -162,6 +165,11 @@ func ByUsername(opts ...sql.OrderTermOption) OrderOption {
 // ByPassword orders the results by the password field.
 func ByPassword(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPassword, opts...).ToFunc()
+}
+
+// ByVersion orders the results by the version field.
+func ByVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVersion, opts...).ToFunc()
 }
 
 // ByIsOnline orders the results by the is_online field.

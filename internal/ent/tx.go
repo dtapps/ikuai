@@ -18,10 +18,12 @@ type Tx struct {
 	AdGuardHomeAccount *AdGuardHomeAccountClient
 	// AdGuardHomeClientTop is the client for interacting with the AdGuardHomeClientTop builders.
 	AdGuardHomeClientTop *AdGuardHomeClientTopClient
-	// AdGuardHomeDnsQuery is the client for interacting with the AdGuardHomeDnsQuery builders.
-	AdGuardHomeDnsQuery *AdGuardHomeDnsQueryClient
+	// AdGuardHomeDailyStats is the client for interacting with the AdGuardHomeDailyStats builders.
+	AdGuardHomeDailyStats *AdGuardHomeDailyStatsClient
 	// AdGuardHomeDomainTop is the client for interacting with the AdGuardHomeDomainTop builders.
 	AdGuardHomeDomainTop *AdGuardHomeDomainTopClient
+	// AdGuardHomeStatsTotal is the client for interacting with the AdGuardHomeStatsTotal builders.
+	AdGuardHomeStatsTotal *AdGuardHomeStatsTotalClient
 	// IkuaiAccount is the client for interacting with the IkuaiAccount builders.
 	IkuaiAccount *IkuaiAccountClient
 	// IkuaiDnsDnsCache is the client for interacting with the IkuaiDnsDnsCache builders.
@@ -46,10 +48,12 @@ type Tx struct {
 	SmartDnsAccount *SmartDnsAccountClient
 	// SmartDnsClientTop is the client for interacting with the SmartDnsClientTop builders.
 	SmartDnsClientTop *SmartDnsClientTopClient
-	// SmartDnsDnsQuery is the client for interacting with the SmartDnsDnsQuery builders.
-	SmartDnsDnsQuery *SmartDnsDnsQueryClient
+	// SmartDnsDailyStats is the client for interacting with the SmartDnsDailyStats builders.
+	SmartDnsDailyStats *SmartDnsDailyStatsClient
 	// SmartDnsDomainTop is the client for interacting with the SmartDnsDomainTop builders.
 	SmartDnsDomainTop *SmartDnsDomainTopClient
+	// SmartDnsStatsTotal is the client for interacting with the SmartDnsStatsTotal builders.
+	SmartDnsStatsTotal *SmartDnsStatsTotalClient
 
 	// lazily loaded.
 	client     *Client
@@ -183,8 +187,9 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AdGuardHomeAccount = NewAdGuardHomeAccountClient(tx.config)
 	tx.AdGuardHomeClientTop = NewAdGuardHomeClientTopClient(tx.config)
-	tx.AdGuardHomeDnsQuery = NewAdGuardHomeDnsQueryClient(tx.config)
+	tx.AdGuardHomeDailyStats = NewAdGuardHomeDailyStatsClient(tx.config)
 	tx.AdGuardHomeDomainTop = NewAdGuardHomeDomainTopClient(tx.config)
+	tx.AdGuardHomeStatsTotal = NewAdGuardHomeStatsTotalClient(tx.config)
 	tx.IkuaiAccount = NewIkuaiAccountClient(tx.config)
 	tx.IkuaiDnsDnsCache = NewIkuaiDnsDnsCacheClient(tx.config)
 	tx.IkuaiDnsDnsCacheTotal = NewIkuaiDnsDnsCacheTotalClient(tx.config)
@@ -197,8 +202,9 @@ func (tx *Tx) init() {
 	tx.MonitorMetricRaw = NewMonitorMetricRawClient(tx.config)
 	tx.SmartDnsAccount = NewSmartDnsAccountClient(tx.config)
 	tx.SmartDnsClientTop = NewSmartDnsClientTopClient(tx.config)
-	tx.SmartDnsDnsQuery = NewSmartDnsDnsQueryClient(tx.config)
+	tx.SmartDnsDailyStats = NewSmartDnsDailyStatsClient(tx.config)
 	tx.SmartDnsDomainTop = NewSmartDnsDomainTopClient(tx.config)
+	tx.SmartDnsStatsTotal = NewSmartDnsStatsTotalClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

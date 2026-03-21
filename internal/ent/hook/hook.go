@@ -32,16 +32,16 @@ func (f AdGuardHomeClientTopFunc) Mutate(ctx context.Context, m ent.Mutation) (e
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeClientTopMutation", m)
 }
 
-// The AdGuardHomeDnsQueryFunc type is an adapter to allow the use of ordinary
-// function as AdGuardHomeDnsQuery mutator.
-type AdGuardHomeDnsQueryFunc func(context.Context, *ent.AdGuardHomeDnsQueryMutation) (ent.Value, error)
+// The AdGuardHomeDailyStatsFunc type is an adapter to allow the use of ordinary
+// function as AdGuardHomeDailyStats mutator.
+type AdGuardHomeDailyStatsFunc func(context.Context, *ent.AdGuardHomeDailyStatsMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AdGuardHomeDnsQueryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.AdGuardHomeDnsQueryMutation); ok {
+func (f AdGuardHomeDailyStatsFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdGuardHomeDailyStatsMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeDnsQueryMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeDailyStatsMutation", m)
 }
 
 // The AdGuardHomeDomainTopFunc type is an adapter to allow the use of ordinary
@@ -54,6 +54,18 @@ func (f AdGuardHomeDomainTopFunc) Mutate(ctx context.Context, m ent.Mutation) (e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeDomainTopMutation", m)
+}
+
+// The AdGuardHomeStatsTotalFunc type is an adapter to allow the use of ordinary
+// function as AdGuardHomeStatsTotal mutator.
+type AdGuardHomeStatsTotalFunc func(context.Context, *ent.AdGuardHomeStatsTotalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdGuardHomeStatsTotalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdGuardHomeStatsTotalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdGuardHomeStatsTotalMutation", m)
 }
 
 // The IkuaiAccountFunc type is an adapter to allow the use of ordinary
@@ -200,16 +212,16 @@ func (f SmartDnsClientTopFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsClientTopMutation", m)
 }
 
-// The SmartDnsDnsQueryFunc type is an adapter to allow the use of ordinary
-// function as SmartDnsDnsQuery mutator.
-type SmartDnsDnsQueryFunc func(context.Context, *ent.SmartDnsDnsQueryMutation) (ent.Value, error)
+// The SmartDnsDailyStatsFunc type is an adapter to allow the use of ordinary
+// function as SmartDnsDailyStats mutator.
+type SmartDnsDailyStatsFunc func(context.Context, *ent.SmartDnsDailyStatsMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f SmartDnsDnsQueryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.SmartDnsDnsQueryMutation); ok {
+func (f SmartDnsDailyStatsFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SmartDnsDailyStatsMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsDnsQueryMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsDailyStatsMutation", m)
 }
 
 // The SmartDnsDomainTopFunc type is an adapter to allow the use of ordinary
@@ -222,6 +234,18 @@ func (f SmartDnsDomainTopFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsDomainTopMutation", m)
+}
+
+// The SmartDnsStatsTotalFunc type is an adapter to allow the use of ordinary
+// function as SmartDnsStatsTotal mutator.
+type SmartDnsStatsTotalFunc func(context.Context, *ent.SmartDnsStatsTotalMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SmartDnsStatsTotalFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SmartDnsStatsTotalMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SmartDnsStatsTotalMutation", m)
 }
 
 // Condition is a hook condition function.

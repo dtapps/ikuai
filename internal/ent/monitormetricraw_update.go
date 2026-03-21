@@ -29,14 +29,14 @@ func (_u *MonitorMetricRawUpdate) Where(ps ...predicate.MonitorMetricRaw) *Monit
 }
 
 // SetValue sets the "value" field.
-func (_u *MonitorMetricRawUpdate) SetValue(v int64) *MonitorMetricRawUpdate {
+func (_u *MonitorMetricRawUpdate) SetValue(v float64) *MonitorMetricRawUpdate {
 	_u.mutation.ResetValue()
 	_u.mutation.SetValue(v)
 	return _u
 }
 
 // SetNillableValue sets the "value" field if the given value is not nil.
-func (_u *MonitorMetricRawUpdate) SetNillableValue(v *int64) *MonitorMetricRawUpdate {
+func (_u *MonitorMetricRawUpdate) SetNillableValue(v *float64) *MonitorMetricRawUpdate {
 	if v != nil {
 		_u.SetValue(*v)
 	}
@@ -44,7 +44,7 @@ func (_u *MonitorMetricRawUpdate) SetNillableValue(v *int64) *MonitorMetricRawUp
 }
 
 // AddValue adds value to the "value" field.
-func (_u *MonitorMetricRawUpdate) AddValue(v int64) *MonitorMetricRawUpdate {
+func (_u *MonitorMetricRawUpdate) AddValue(v float64) *MonitorMetricRawUpdate {
 	_u.mutation.AddValue(v)
 	return _u
 }
@@ -97,10 +97,10 @@ func (_u *MonitorMetricRawUpdate) sqlSave(ctx context.Context) (_node int, err e
 		}
 	}
 	if value, ok := _u.mutation.Value(); ok {
-		_spec.SetField(monitormetricraw.FieldValue, field.TypeInt64, value)
+		_spec.SetField(monitormetricraw.FieldValue, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedValue(); ok {
-		_spec.AddField(monitormetricraw.FieldValue, field.TypeInt64, value)
+		_spec.AddField(monitormetricraw.FieldValue, field.TypeFloat64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -125,14 +125,14 @@ type MonitorMetricRawUpdateOne struct {
 }
 
 // SetValue sets the "value" field.
-func (_u *MonitorMetricRawUpdateOne) SetValue(v int64) *MonitorMetricRawUpdateOne {
+func (_u *MonitorMetricRawUpdateOne) SetValue(v float64) *MonitorMetricRawUpdateOne {
 	_u.mutation.ResetValue()
 	_u.mutation.SetValue(v)
 	return _u
 }
 
 // SetNillableValue sets the "value" field if the given value is not nil.
-func (_u *MonitorMetricRawUpdateOne) SetNillableValue(v *int64) *MonitorMetricRawUpdateOne {
+func (_u *MonitorMetricRawUpdateOne) SetNillableValue(v *float64) *MonitorMetricRawUpdateOne {
 	if v != nil {
 		_u.SetValue(*v)
 	}
@@ -140,7 +140,7 @@ func (_u *MonitorMetricRawUpdateOne) SetNillableValue(v *int64) *MonitorMetricRa
 }
 
 // AddValue adds value to the "value" field.
-func (_u *MonitorMetricRawUpdateOne) AddValue(v int64) *MonitorMetricRawUpdateOne {
+func (_u *MonitorMetricRawUpdateOne) AddValue(v float64) *MonitorMetricRawUpdateOne {
 	_u.mutation.AddValue(v)
 	return _u
 }
@@ -223,10 +223,10 @@ func (_u *MonitorMetricRawUpdateOne) sqlSave(ctx context.Context) (_node *Monito
 		}
 	}
 	if value, ok := _u.mutation.Value(); ok {
-		_spec.SetField(monitormetricraw.FieldValue, field.TypeInt64, value)
+		_spec.SetField(monitormetricraw.FieldValue, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.AddedValue(); ok {
-		_spec.AddField(monitormetricraw.FieldValue, field.TypeInt64, value)
+		_spec.AddField(monitormetricraw.FieldValue, field.TypeFloat64, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MonitorMetricRaw{config: _u.config}

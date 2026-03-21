@@ -25,6 +25,8 @@ type AdGuardHomeAccount struct {
 	Username string `json:"username,omitempty"`
 	// 登录密码
 	Password string `json:"-"`
+	// 版本
+	Version string `json:"version,omitempty"`
 	// 是否在线
 	IsOnline bool `json:"is_online,omitempty"`
 	// 备注
@@ -37,33 +39,27 @@ type AdGuardHomeAccount struct {
 
 // AdGuardHomeAccountEdges holds the relations/edges for other nodes in the graph.
 type AdGuardHomeAccountEdges struct {
-	// 关联的DNS查询
-	DNSQueries []*AdGuardHomeDnsQuery `json:"dns_queries,omitempty"`
 	// 关联的客户端Top
 	ClientTops []*AdGuardHomeClientTop `json:"client_tops,omitempty"`
 	// 关联的域名Top
 	DomainTops []*AdGuardHomeDomainTop `json:"domain_tops,omitempty"`
+	// 关联的每日统计
+	DailyStats []*AdGuardHomeDailyStats `json:"daily_stats,omitempty"`
+	// 关联的统计总次数
+	StatsTotal []*AdGuardHomeStatsTotal `json:"stats_total,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes     [3]bool
-	namedDNSQueries map[string][]*AdGuardHomeDnsQuery
+	loadedTypes     [4]bool
 	namedClientTops map[string][]*AdGuardHomeClientTop
 	namedDomainTops map[string][]*AdGuardHomeDomainTop
-}
-
-// DNSQueriesOrErr returns the DNSQueries value or an error if the edge
-// was not loaded in eager-loading.
-func (e AdGuardHomeAccountEdges) DNSQueriesOrErr() ([]*AdGuardHomeDnsQuery, error) {
-	if e.loadedTypes[0] {
-		return e.DNSQueries, nil
-	}
-	return nil, &NotLoadedError{edge: "dns_queries"}
+	namedDailyStats map[string][]*AdGuardHomeDailyStats
+	namedStatsTotal map[string][]*AdGuardHomeStatsTotal
 }
 
 // ClientTopsOrErr returns the ClientTops value or an error if the edge
 // was not loaded in eager-loading.
 func (e AdGuardHomeAccountEdges) ClientTopsOrErr() ([]*AdGuardHomeClientTop, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[0] {
 		return e.ClientTops, nil
 	}
 	return nil, &NotLoadedError{edge: "client_tops"}
@@ -72,10 +68,28 @@ func (e AdGuardHomeAccountEdges) ClientTopsOrErr() ([]*AdGuardHomeClientTop, err
 // DomainTopsOrErr returns the DomainTops value or an error if the edge
 // was not loaded in eager-loading.
 func (e AdGuardHomeAccountEdges) DomainTopsOrErr() ([]*AdGuardHomeDomainTop, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[1] {
 		return e.DomainTops, nil
 	}
 	return nil, &NotLoadedError{edge: "domain_tops"}
+}
+
+// DailyStatsOrErr returns the DailyStats value or an error if the edge
+// was not loaded in eager-loading.
+func (e AdGuardHomeAccountEdges) DailyStatsOrErr() ([]*AdGuardHomeDailyStats, error) {
+	if e.loadedTypes[2] {
+		return e.DailyStats, nil
+	}
+	return nil, &NotLoadedError{edge: "daily_stats"}
+}
+
+// StatsTotalOrErr returns the StatsTotal value or an error if the edge
+// was not loaded in eager-loading.
+func (e AdGuardHomeAccountEdges) StatsTotalOrErr() ([]*AdGuardHomeStatsTotal, error) {
+	if e.loadedTypes[3] {
+		return e.StatsTotal, nil
+	}
+	return nil, &NotLoadedError{edge: "stats_total"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -87,7 +101,7 @@ func (*AdGuardHomeAccount) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case adguardhomeaccount.FieldID:
 			values[i] = new(sql.NullInt64)
-		case adguardhomeaccount.FieldName, adguardhomeaccount.FieldBaseURL, adguardhomeaccount.FieldUsername, adguardhomeaccount.FieldPassword, adguardhomeaccount.FieldRemark:
+		case adguardhomeaccount.FieldName, adguardhomeaccount.FieldBaseURL, adguardhomeaccount.FieldUsername, adguardhomeaccount.FieldPassword, adguardhomeaccount.FieldVersion, adguardhomeaccount.FieldRemark:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -134,6 +148,12 @@ func (_m *AdGuardHomeAccount) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.Password = value.String
 			}
+		case adguardhomeaccount.FieldVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field version", values[i])
+			} else if value.Valid {
+				_m.Version = value.String
+			}
 		case adguardhomeaccount.FieldIsOnline:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field is_online", values[i])
@@ -159,11 +179,6 @@ func (_m *AdGuardHomeAccount) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
-// QueryDNSQueries queries the "dns_queries" edge of the AdGuardHomeAccount entity.
-func (_m *AdGuardHomeAccount) QueryDNSQueries() *AdGuardHomeDnsQueryQuery {
-	return NewAdGuardHomeAccountClient(_m.config).QueryDNSQueries(_m)
-}
-
 // QueryClientTops queries the "client_tops" edge of the AdGuardHomeAccount entity.
 func (_m *AdGuardHomeAccount) QueryClientTops() *AdGuardHomeClientTopQuery {
 	return NewAdGuardHomeAccountClient(_m.config).QueryClientTops(_m)
@@ -172,6 +187,16 @@ func (_m *AdGuardHomeAccount) QueryClientTops() *AdGuardHomeClientTopQuery {
 // QueryDomainTops queries the "domain_tops" edge of the AdGuardHomeAccount entity.
 func (_m *AdGuardHomeAccount) QueryDomainTops() *AdGuardHomeDomainTopQuery {
 	return NewAdGuardHomeAccountClient(_m.config).QueryDomainTops(_m)
+}
+
+// QueryDailyStats queries the "daily_stats" edge of the AdGuardHomeAccount entity.
+func (_m *AdGuardHomeAccount) QueryDailyStats() *AdGuardHomeDailyStatsQuery {
+	return NewAdGuardHomeAccountClient(_m.config).QueryDailyStats(_m)
+}
+
+// QueryStatsTotal queries the "stats_total" edge of the AdGuardHomeAccount entity.
+func (_m *AdGuardHomeAccount) QueryStatsTotal() *AdGuardHomeStatsTotalQuery {
+	return NewAdGuardHomeAccountClient(_m.config).QueryStatsTotal(_m)
 }
 
 // Update returns a builder for updating this AdGuardHomeAccount.
@@ -208,6 +233,9 @@ func (_m *AdGuardHomeAccount) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("password=<sensitive>")
 	builder.WriteString(", ")
+	builder.WriteString("version=")
+	builder.WriteString(_m.Version)
+	builder.WriteString(", ")
 	builder.WriteString("is_online=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsOnline))
 	builder.WriteString(", ")
@@ -215,30 +243,6 @@ func (_m *AdGuardHomeAccount) String() string {
 	builder.WriteString(_m.Remark)
 	builder.WriteByte(')')
 	return builder.String()
-}
-
-// NamedDNSQueries returns the DNSQueries named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *AdGuardHomeAccount) NamedDNSQueries(name string) ([]*AdGuardHomeDnsQuery, error) {
-	if _m.Edges.namedDNSQueries == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedDNSQueries[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *AdGuardHomeAccount) appendNamedDNSQueries(name string, edges ...*AdGuardHomeDnsQuery) {
-	if _m.Edges.namedDNSQueries == nil {
-		_m.Edges.namedDNSQueries = make(map[string][]*AdGuardHomeDnsQuery)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedDNSQueries[name] = []*AdGuardHomeDnsQuery{}
-	} else {
-		_m.Edges.namedDNSQueries[name] = append(_m.Edges.namedDNSQueries[name], edges...)
-	}
 }
 
 // NamedClientTops returns the ClientTops named value or an error if the edge was not
@@ -286,6 +290,54 @@ func (_m *AdGuardHomeAccount) appendNamedDomainTops(name string, edges ...*AdGua
 		_m.Edges.namedDomainTops[name] = []*AdGuardHomeDomainTop{}
 	} else {
 		_m.Edges.namedDomainTops[name] = append(_m.Edges.namedDomainTops[name], edges...)
+	}
+}
+
+// NamedDailyStats returns the DailyStats named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *AdGuardHomeAccount) NamedDailyStats(name string) ([]*AdGuardHomeDailyStats, error) {
+	if _m.Edges.namedDailyStats == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedDailyStats[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *AdGuardHomeAccount) appendNamedDailyStats(name string, edges ...*AdGuardHomeDailyStats) {
+	if _m.Edges.namedDailyStats == nil {
+		_m.Edges.namedDailyStats = make(map[string][]*AdGuardHomeDailyStats)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedDailyStats[name] = []*AdGuardHomeDailyStats{}
+	} else {
+		_m.Edges.namedDailyStats[name] = append(_m.Edges.namedDailyStats[name], edges...)
+	}
+}
+
+// NamedStatsTotal returns the StatsTotal named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *AdGuardHomeAccount) NamedStatsTotal(name string) ([]*AdGuardHomeStatsTotal, error) {
+	if _m.Edges.namedStatsTotal == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedStatsTotal[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *AdGuardHomeAccount) appendNamedStatsTotal(name string, edges ...*AdGuardHomeStatsTotal) {
+	if _m.Edges.namedStatsTotal == nil {
+		_m.Edges.namedStatsTotal = make(map[string][]*AdGuardHomeStatsTotal)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedStatsTotal[name] = []*AdGuardHomeStatsTotal{}
+	} else {
+		_m.Edges.namedStatsTotal[name] = append(_m.Edges.namedStatsTotal[name], edges...)
 	}
 }
 

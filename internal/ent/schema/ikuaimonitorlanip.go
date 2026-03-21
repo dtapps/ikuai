@@ -195,6 +195,10 @@ func (IkuaiMonitorLanip) Indexes() []ent.Index {
 		index.Fields("created_at").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 
+		// 按账号排序
+		index.Fields("account_id").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
 		// 按MAC+IP版本排序
 		index.Fields("mac", "ip_version").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),

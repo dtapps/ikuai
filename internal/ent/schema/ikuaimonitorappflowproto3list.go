@@ -162,6 +162,10 @@ func (IkuaiMonitorAppFlowProto3List) Indexes() []ent.Index {
 		index.Fields("created_at").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),
 
+		// 按账号排序
+		index.Fields("account_id").
+			Annotations(entsql.Desc(), entsql.WithComments(true)),
+
 		// 按应用ID+协议1ID+协议2ID排序
 		index.Fields("appid", "proto1_id", "proto2_id").
 			Annotations(entsql.Desc(), entsql.WithComments(true)),

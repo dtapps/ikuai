@@ -6,8 +6,9 @@ import (
 	"context"
 	"ikuai/internal/ent/adguardhomeaccount"
 	"ikuai/internal/ent/adguardhomeclienttop"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomedailystats"
 	"ikuai/internal/ent/adguardhomedomaintop"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/ikuaiaccount"
 	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/ent/ikuaidnsdnscachetotal"
@@ -20,8 +21,9 @@ import (
 	"ikuai/internal/ent/monitormetricraw"
 	"ikuai/internal/ent/smartdnsaccount"
 	"ikuai/internal/ent/smartdnsclienttop"
-	"ikuai/internal/ent/smartdnsdnsquery"
+	"ikuai/internal/ent/smartdnsdailystats"
 	"ikuai/internal/ent/smartdnsdomaintop"
+	"ikuai/internal/ent/smartdnsstatstotal"
 
 	"entgo.io/ent/dialect/sql"
 )
@@ -66,20 +68,20 @@ func (q *AdGuardHomeClientTopQuery) Find(ctx context.Context) ([]*AdGuardHomeCli
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *AdGuardHomeDnsQueryQuery) Take(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
+func (q *AdGuardHomeDailyStatsQuery) Take(ctx context.Context) (*AdGuardHomeDailyStats, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *AdGuardHomeDnsQueryQuery) Last(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
-	return q.Order(adguardhomednsquery.ByID(sql.OrderDesc())).First(ctx)
+func (q *AdGuardHomeDailyStatsQuery) Last(ctx context.Context) (*AdGuardHomeDailyStats, error) {
+	return q.Order(adguardhomedailystats.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *AdGuardHomeDnsQueryQuery) Find(ctx context.Context) ([]*AdGuardHomeDnsQuery, error) {
+func (q *AdGuardHomeDailyStatsQuery) Find(ctx context.Context) ([]*AdGuardHomeDailyStats, error) {
 	return q.All(ctx)
 }
 
@@ -99,6 +101,25 @@ func (q *AdGuardHomeDomainTopQuery) Last(ctx context.Context) (*AdGuardHomeDomai
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
 func (q *AdGuardHomeDomainTopQuery) Find(ctx context.Context) ([]*AdGuardHomeDomainTop, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *AdGuardHomeStatsTotalQuery) Take(ctx context.Context) (*AdGuardHomeStatsTotal, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *AdGuardHomeStatsTotalQuery) Last(ctx context.Context) (*AdGuardHomeStatsTotal, error) {
+	return q.Order(adguardhomestatstotal.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *AdGuardHomeStatsTotalQuery) Find(ctx context.Context) ([]*AdGuardHomeStatsTotal, error) {
 	return q.All(ctx)
 }
 
@@ -332,20 +353,20 @@ func (q *SmartDnsClientTopQuery) Find(ctx context.Context) ([]*SmartDnsClientTop
 
 // Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
 // 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
-func (q *SmartDnsDnsQueryQuery) Take(ctx context.Context) (*SmartDnsDnsQuery, error) {
+func (q *SmartDnsDailyStatsQuery) Take(ctx context.Context) (*SmartDnsDailyStats, error) {
 	return q.Limit(1).First(ctx)
 }
 
 // Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
 // 行为与 GORM 的 Last(ctx) 一致。
 // 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
-func (q *SmartDnsDnsQueryQuery) Last(ctx context.Context) (*SmartDnsDnsQuery, error) {
-	return q.Order(smartdnsdnsquery.ByID(sql.OrderDesc())).First(ctx)
+func (q *SmartDnsDailyStatsQuery) Last(ctx context.Context) (*SmartDnsDailyStats, error) {
+	return q.Order(smartdnsdailystats.ByID(sql.OrderDesc())).First(ctx)
 }
 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
-func (q *SmartDnsDnsQueryQuery) Find(ctx context.Context) ([]*SmartDnsDnsQuery, error) {
+func (q *SmartDnsDailyStatsQuery) Find(ctx context.Context) ([]*SmartDnsDailyStats, error) {
 	return q.All(ctx)
 }
 
@@ -365,5 +386,24 @@ func (q *SmartDnsDomainTopQuery) Last(ctx context.Context) (*SmartDnsDomainTop, 
 // Find 获取所有匹配的记录。
 // 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
 func (q *SmartDnsDomainTopQuery) Find(ctx context.Context) ([]*SmartDnsDomainTop, error) {
+	return q.All(ctx)
+}
+
+// Take 获取任意一条记录（不保证顺序），等价于 LIMIT 1。
+// 行为与 GORM 的 Take(ctx) 一致：不添加 ORDER，仅限制结果为 1 行。
+func (q *SmartDnsStatsTotalQuery) Take(ctx context.Context) (*SmartDnsStatsTotal, error) {
+	return q.Limit(1).First(ctx)
+}
+
+// Last 获取最后一条记录，按主键降序排列（ORDER BY id DESC LIMIT 1）。
+// 行为与 GORM 的 Last(ctx) 一致。
+// 仅当实体启用了默认 ID（即未设置 ID(false)）时可用。
+func (q *SmartDnsStatsTotalQuery) Last(ctx context.Context) (*SmartDnsStatsTotal, error) {
+	return q.Order(smartdnsstatstotal.ByID(sql.OrderDesc())).First(ctx)
+}
+
+// Find 获取所有匹配的记录。
+// 行为类比 GORM 的 Find(ctx, &dest)，此处直接返回 []*T。
+func (q *SmartDnsStatsTotalQuery) Find(ctx context.Context) ([]*SmartDnsStatsTotal, error) {
 	return q.All(ctx)
 }

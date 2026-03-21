@@ -20,7 +20,7 @@
                 <span class="text-emerald-500">Audit</span> Query DNS
             </h1>
             <p class="text-slate-500 text-xs md:text-sm mt-1">
-                DNS查询审计
+                DNS 审计
             </p>
         </div>
         <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-ext="morph"
@@ -59,14 +59,45 @@
     {{end}}
 
     {{/* 顶部统计卡片 */}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-10">
-        <div
-            class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl border-l-4 border-l-emerald-500/50 shadow-xl">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-10">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
             <div class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">
-                累计查询
+                DNS 查询
             </div>
             <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
-                {{ $totalDnsQueryStats.Count | formatNumber }}
+                {{ $totalDnsQueryStats.DNSQueriesAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                已被过滤器拦截
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.BlockedFilteringAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-emerald-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                被拦截的恶意/钓鱼网站
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.ReplacedSafebrowsingAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-amber-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                被拦截的成人网站
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.ReplacedParentalAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-amber-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                强制安全搜索
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.ReplacedSafesearchAPIValue | formatNumber }}
             </div>
         </div>
     </div>

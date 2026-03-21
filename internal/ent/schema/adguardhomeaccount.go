@@ -60,6 +60,11 @@ func (AdGuardHomeAccount) Fields() []ent.Field {
 			Comment("登录密码").
 			Annotations(entsql.WithComments(true)),
 
+		field.String("version").
+			Optional().
+			Comment("版本").
+			Annotations(entsql.WithComments(true)),
+
 		field.Bool("is_online").
 			Default(false).
 			Comment("是否在线").
@@ -75,14 +80,6 @@ func (AdGuardHomeAccount) Fields() []ent.Field {
 // Edges of the AdGuardHomeAccount.
 func (AdGuardHomeAccount) Edges() []ent.Edge {
 	return []ent.Edge{
-		// 一对多 AdGuardHomeAccount -> AdGuardHomeDnsQuery
-		edge.To("dns_queries", AdGuardHomeDnsQuery.Type).
-			Comment("关联的DNS查询").
-			Annotations(entsql.Annotation{
-				// 级联删除：删除 Account 时，其所有 AdGuardHomeDnsQuery 记录也应删除
-				OnDelete: entsql.Cascade,
-			}, entsql.WithComments(true)),
-
 		// 一对多 AdGuardHomeAccount -> AdGuardHomeClientTop
 		edge.To("client_tops", AdGuardHomeClientTop.Type).
 			Comment("关联的客户端Top").
@@ -96,6 +93,22 @@ func (AdGuardHomeAccount) Edges() []ent.Edge {
 			Comment("关联的域名Top").
 			Annotations(entsql.Annotation{
 				// 级联删除：删除 Account 时，其所有 AdGuardHomeDomainTop 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 AdGuardHomeAccount -> AdGuardHomeDailyStats
+		edge.To("daily_stats", AdGuardHomeDailyStats.Type).
+			Comment("关联的每日统计").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 AdGuardHomeDailyStats 记录也应删除
+				OnDelete: entsql.Cascade,
+			}, entsql.WithComments(true)),
+
+		// 一对多 AdGuardHomeAccount -> AdGuardHomeStatsTotal
+		edge.To("stats_total", AdGuardHomeStatsTotal.Type).
+			Comment("关联的统计总次数").
+			Annotations(entsql.Annotation{
+				// 级联删除：删除 Account 时，其所有 AdGuardHomeStatsTotal 记录也应删除
 				OnDelete: entsql.Cascade,
 			}, entsql.WithComments(true)),
 	}

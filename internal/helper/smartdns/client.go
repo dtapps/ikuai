@@ -22,6 +22,8 @@ type SmartDNSClient struct {
 	jar      *cookiejar.Jar
 	logger   *slog.Logger
 	loginMu  sync.Mutex
+
+	version string
 }
 
 // NewSmartDNSClient 创建一个新的 SmartDNS 客户端
@@ -85,4 +87,9 @@ func GetOrCreateClient(ctx context.Context, baseURL string, username string, pas
 
 	clientPool.Store(key, client)
 	return client, nil
+}
+
+// GetVersion 获取版本号
+func (c *SmartDNSClient) GetVersion() string {
+	return c.version
 }

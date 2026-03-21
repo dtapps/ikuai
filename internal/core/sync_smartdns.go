@@ -5,6 +5,7 @@ import (
 	"ikuai/internal/ent"
 	"ikuai/internal/helper/smartdns"
 	"log/slog"
+	"time"
 
 	"golang.org/x/sync/errgroup"
 )
@@ -65,8 +66,16 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 					Exec(ctx)
 			}
 
+			// 仪表盘
+			err = RecordSmartDnsStatsTotal(egCtx, account, smartdnsClient)
+			if err != nil {
+				coreLogger.ErrorContext(egCtx, "获取仪表盘 每日查询次数失败",
+					slog.Any("err", err),
+				)
+			}
+
 			// 仪表盘 每日查询次数
-			err = RecordSmartDNSDailyQueryCount(egCtx, account, smartdnsClient)
+			err = RecordSmartDnsDailyStats(egCtx, account, smartdnsClient)
 			if err != nil {
 				coreLogger.ErrorContext(egCtx, "获取仪表盘 每日查询次数失败",
 					slog.Any("err", err),
@@ -89,6 +98,14 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 				)
 			}
 
+			// 仪表盘
+			err = RecordSmartDnsStatsTotal(egCtx, account, smartdnsClient)
+			if err != nil {
+				coreLogger.ErrorContext(egCtx, "同步 仪表盘 失败",
+					slog.Any("err", err),
+				)
+			}
+
 			return nil
 		})
 	}
@@ -103,7 +120,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 }
 
 // 仪表盘 每日查询次数
-func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+func RecordSmartDnsDailyStats(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
 
 	// 获取每日查询次数
 	dailyQueryCount, err := smartdnsClient.GetDailyQueryCount(ctx)
@@ -111,15 +128,15 @@ func RecordSmartDNSDailyQueryCount(ctx context.Context, account *ent.SmartDnsAcc
 		return err
 	}
 	for _, item := range dailyQueryCount.DailyQueryCount {
-		err = SyncSmartDnsDnsQueryItem(ctx, account, item)
+		err = SyncSmartDnsDailyStatsItem(ctx, account, item)
 		if err != nil {
-			coreLogger.ErrorContext(ctx, "同步 每日查询次数 失败",
+			coreLogger.ErrorContext(ctx, "同步 每天统计 失败",
 				slog.Any("err", err),
 			)
 		}
-		err = IncreasedSmartDnsDnsQueryItem(ctx, account, item)
+		err = IncreasedSmartDnsDailyStatsItem(ctx, account, item)
 		if err != nil {
-			coreLogger.ErrorContext(ctx, "计算增长 每日查询次数 失败",
+			coreLogger.ErrorContext(ctx, "计算增长 每天统计 失败",
 				slog.Any("err", err),
 			)
 		}
@@ -163,6 +180,24 @@ func RecordSmartDNSDomainTop(ctx context.Context, account *ent.SmartDnsAccount, 
 				slog.Any("err", err),
 			)
 		}
+	}
+
+	return nil
+}
+
+// 仪表盘
+func RecordSmartDnsStatsTotal(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+
+	// 获取仪表盘
+	response, err := smartdnsClient.FetchMetrics(ctx, 1*time.Minute)
+	if err != nil {
+		return err
+	}
+	err = SyncSmartDnsStatsTotalItem(ctx, account, response)
+	if err != nil {
+		coreLogger.ErrorContext(ctx, "同步 仪表盘 失败",
+			slog.Any("err", err),
+		)
 	}
 
 	return nil

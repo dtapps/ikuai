@@ -121,7 +121,7 @@ func SyncIkuaiMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Iku
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalUp).
 		SetIdentifier(identifier).
-		SetValue(currTotalUp).
+		SetValue(float64(currTotalUp)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -132,7 +132,7 @@ func SyncIkuaiMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Iku
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalDown).
 		SetIdentifier(identifier).
-		SetValue(currTotalDown).
+		SetValue(float64(currTotalDown)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -143,7 +143,7 @@ func SyncIkuaiMonitorAppFlowProto3ListItem(ctx context.Context, account *ent.Iku
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotal).
 		SetIdentifier(identifier).
-		SetValue(currTotal).
+		SetValue(float64(currTotal)).
 		Exec(ctx)
 	if err != nil {
 		return err

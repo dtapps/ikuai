@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 	"ikuai/internal/ent/adguardhomeaccount"
-	"ikuai/internal/ent/adguardhomednsquery"
+	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/predicate"
 	"math"
 
@@ -16,13 +16,13 @@ import (
 	"entgo.io/ent/schema/field"
 )
 
-// AdGuardHomeDnsQueryQuery is the builder for querying AdGuardHomeDnsQuery entities.
-type AdGuardHomeDnsQueryQuery struct {
+// AdGuardHomeStatsTotalQuery is the builder for querying AdGuardHomeStatsTotal entities.
+type AdGuardHomeStatsTotalQuery struct {
 	config
 	ctx         *QueryContext
-	order       []adguardhomednsquery.OrderOption
+	order       []adguardhomestatstotal.OrderOption
 	inters      []Interceptor
-	predicates  []predicate.AdGuardHomeDnsQuery
+	predicates  []predicate.AdGuardHomeStatsTotal
 	withAccount *AdGuardHomeAccountQuery
 	modifiers   []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -30,39 +30,39 @@ type AdGuardHomeDnsQueryQuery struct {
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the AdGuardHomeDnsQueryQuery builder.
-func (_q *AdGuardHomeDnsQueryQuery) Where(ps ...predicate.AdGuardHomeDnsQuery) *AdGuardHomeDnsQueryQuery {
+// Where adds a new predicate for the AdGuardHomeStatsTotalQuery builder.
+func (_q *AdGuardHomeStatsTotalQuery) Where(ps ...predicate.AdGuardHomeStatsTotal) *AdGuardHomeStatsTotalQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *AdGuardHomeDnsQueryQuery) Limit(limit int) *AdGuardHomeDnsQueryQuery {
+func (_q *AdGuardHomeStatsTotalQuery) Limit(limit int) *AdGuardHomeStatsTotalQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *AdGuardHomeDnsQueryQuery) Offset(offset int) *AdGuardHomeDnsQueryQuery {
+func (_q *AdGuardHomeStatsTotalQuery) Offset(offset int) *AdGuardHomeStatsTotalQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *AdGuardHomeDnsQueryQuery) Unique(unique bool) *AdGuardHomeDnsQueryQuery {
+func (_q *AdGuardHomeStatsTotalQuery) Unique(unique bool) *AdGuardHomeStatsTotalQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *AdGuardHomeDnsQueryQuery) Order(o ...adguardhomednsquery.OrderOption) *AdGuardHomeDnsQueryQuery {
+func (_q *AdGuardHomeStatsTotalQuery) Order(o ...adguardhomestatstotal.OrderOption) *AdGuardHomeStatsTotalQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryAccount chains the current query on the "account" edge.
-func (_q *AdGuardHomeDnsQueryQuery) QueryAccount() *AdGuardHomeAccountQuery {
+func (_q *AdGuardHomeStatsTotalQuery) QueryAccount() *AdGuardHomeAccountQuery {
 	query := (&AdGuardHomeAccountClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -73,9 +73,9 @@ func (_q *AdGuardHomeDnsQueryQuery) QueryAccount() *AdGuardHomeAccountQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(adguardhomednsquery.Table, adguardhomednsquery.FieldID, selector),
+			sqlgraph.From(adguardhomestatstotal.Table, adguardhomestatstotal.FieldID, selector),
 			sqlgraph.To(adguardhomeaccount.Table, adguardhomeaccount.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomednsquery.AccountTable, adguardhomednsquery.AccountColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, adguardhomestatstotal.AccountTable, adguardhomestatstotal.AccountColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -83,21 +83,21 @@ func (_q *AdGuardHomeDnsQueryQuery) QueryAccount() *AdGuardHomeAccountQuery {
 	return query
 }
 
-// First returns the first AdGuardHomeDnsQuery entity from the query.
-// Returns a *NotFoundError when no AdGuardHomeDnsQuery was found.
-func (_q *AdGuardHomeDnsQueryQuery) First(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
+// First returns the first AdGuardHomeStatsTotal entity from the query.
+// Returns a *NotFoundError when no AdGuardHomeStatsTotal was found.
+func (_q *AdGuardHomeStatsTotalQuery) First(ctx context.Context) (*AdGuardHomeStatsTotal, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{adguardhomednsquery.Label}
+		return nil, &NotFoundError{adguardhomestatstotal.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) FirstX(ctx context.Context) *AdGuardHomeDnsQuery {
+func (_q *AdGuardHomeStatsTotalQuery) FirstX(ctx context.Context) *AdGuardHomeStatsTotal {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -105,22 +105,22 @@ func (_q *AdGuardHomeDnsQueryQuery) FirstX(ctx context.Context) *AdGuardHomeDnsQ
 	return node
 }
 
-// FirstID returns the first AdGuardHomeDnsQuery ID from the query.
-// Returns a *NotFoundError when no AdGuardHomeDnsQuery ID was found.
-func (_q *AdGuardHomeDnsQueryQuery) FirstID(ctx context.Context) (id uint64, err error) {
+// FirstID returns the first AdGuardHomeStatsTotal ID from the query.
+// Returns a *NotFoundError when no AdGuardHomeStatsTotal ID was found.
+func (_q *AdGuardHomeStatsTotalQuery) FirstID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{adguardhomednsquery.Label}
+		err = &NotFoundError{adguardhomestatstotal.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) FirstIDX(ctx context.Context) uint64 {
+func (_q *AdGuardHomeStatsTotalQuery) FirstIDX(ctx context.Context) uint64 {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -128,10 +128,10 @@ func (_q *AdGuardHomeDnsQueryQuery) FirstIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// Only returns a single AdGuardHomeDnsQuery entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one AdGuardHomeDnsQuery entity is found.
-// Returns a *NotFoundError when no AdGuardHomeDnsQuery entities are found.
-func (_q *AdGuardHomeDnsQueryQuery) Only(ctx context.Context) (*AdGuardHomeDnsQuery, error) {
+// Only returns a single AdGuardHomeStatsTotal entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one AdGuardHomeStatsTotal entity is found.
+// Returns a *NotFoundError when no AdGuardHomeStatsTotal entities are found.
+func (_q *AdGuardHomeStatsTotalQuery) Only(ctx context.Context) (*AdGuardHomeStatsTotal, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -140,14 +140,14 @@ func (_q *AdGuardHomeDnsQueryQuery) Only(ctx context.Context) (*AdGuardHomeDnsQu
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{adguardhomednsquery.Label}
+		return nil, &NotFoundError{adguardhomestatstotal.Label}
 	default:
-		return nil, &NotSingularError{adguardhomednsquery.Label}
+		return nil, &NotSingularError{adguardhomestatstotal.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) OnlyX(ctx context.Context) *AdGuardHomeDnsQuery {
+func (_q *AdGuardHomeStatsTotalQuery) OnlyX(ctx context.Context) *AdGuardHomeStatsTotal {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -155,10 +155,10 @@ func (_q *AdGuardHomeDnsQueryQuery) OnlyX(ctx context.Context) *AdGuardHomeDnsQu
 	return node
 }
 
-// OnlyID is like Only, but returns the only AdGuardHomeDnsQuery ID in the query.
-// Returns a *NotSingularError when more than one AdGuardHomeDnsQuery ID is found.
+// OnlyID is like Only, but returns the only AdGuardHomeStatsTotal ID in the query.
+// Returns a *NotSingularError when more than one AdGuardHomeStatsTotal ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *AdGuardHomeDnsQueryQuery) OnlyID(ctx context.Context) (id uint64, err error) {
+func (_q *AdGuardHomeStatsTotalQuery) OnlyID(ctx context.Context) (id uint64, err error) {
 	var ids []uint64
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
@@ -167,15 +167,15 @@ func (_q *AdGuardHomeDnsQueryQuery) OnlyID(ctx context.Context) (id uint64, err 
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{adguardhomednsquery.Label}
+		err = &NotFoundError{adguardhomestatstotal.Label}
 	default:
-		err = &NotSingularError{adguardhomednsquery.Label}
+		err = &NotSingularError{adguardhomestatstotal.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) OnlyIDX(ctx context.Context) uint64 {
+func (_q *AdGuardHomeStatsTotalQuery) OnlyIDX(ctx context.Context) uint64 {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -183,18 +183,18 @@ func (_q *AdGuardHomeDnsQueryQuery) OnlyIDX(ctx context.Context) uint64 {
 	return id
 }
 
-// All executes the query and returns a list of AdGuardHomeDnsQueries.
-func (_q *AdGuardHomeDnsQueryQuery) All(ctx context.Context) ([]*AdGuardHomeDnsQuery, error) {
+// All executes the query and returns a list of AdGuardHomeStatsTotals.
+func (_q *AdGuardHomeStatsTotalQuery) All(ctx context.Context) ([]*AdGuardHomeStatsTotal, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*AdGuardHomeDnsQuery, *AdGuardHomeDnsQueryQuery]()
-	return withInterceptors[[]*AdGuardHomeDnsQuery](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*AdGuardHomeStatsTotal, *AdGuardHomeStatsTotalQuery]()
+	return withInterceptors[[]*AdGuardHomeStatsTotal](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) AllX(ctx context.Context) []*AdGuardHomeDnsQuery {
+func (_q *AdGuardHomeStatsTotalQuery) AllX(ctx context.Context) []*AdGuardHomeStatsTotal {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -202,20 +202,20 @@ func (_q *AdGuardHomeDnsQueryQuery) AllX(ctx context.Context) []*AdGuardHomeDnsQ
 	return nodes
 }
 
-// IDs executes the query and returns a list of AdGuardHomeDnsQuery IDs.
-func (_q *AdGuardHomeDnsQueryQuery) IDs(ctx context.Context) (ids []uint64, err error) {
+// IDs executes the query and returns a list of AdGuardHomeStatsTotal IDs.
+func (_q *AdGuardHomeStatsTotalQuery) IDs(ctx context.Context) (ids []uint64, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(adguardhomednsquery.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(adguardhomestatstotal.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) IDsX(ctx context.Context) []uint64 {
+func (_q *AdGuardHomeStatsTotalQuery) IDsX(ctx context.Context) []uint64 {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -224,16 +224,16 @@ func (_q *AdGuardHomeDnsQueryQuery) IDsX(ctx context.Context) []uint64 {
 }
 
 // Count returns the count of the given query.
-func (_q *AdGuardHomeDnsQueryQuery) Count(ctx context.Context) (int, error) {
+func (_q *AdGuardHomeStatsTotalQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*AdGuardHomeDnsQueryQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*AdGuardHomeStatsTotalQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) CountX(ctx context.Context) int {
+func (_q *AdGuardHomeStatsTotalQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -242,7 +242,7 @@ func (_q *AdGuardHomeDnsQueryQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *AdGuardHomeDnsQueryQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *AdGuardHomeStatsTotalQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -255,7 +255,7 @@ func (_q *AdGuardHomeDnsQueryQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *AdGuardHomeDnsQueryQuery) ExistX(ctx context.Context) bool {
+func (_q *AdGuardHomeStatsTotalQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -263,18 +263,18 @@ func (_q *AdGuardHomeDnsQueryQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the AdGuardHomeDnsQueryQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the AdGuardHomeStatsTotalQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *AdGuardHomeDnsQueryQuery) Clone() *AdGuardHomeDnsQueryQuery {
+func (_q *AdGuardHomeStatsTotalQuery) Clone() *AdGuardHomeStatsTotalQuery {
 	if _q == nil {
 		return nil
 	}
-	return &AdGuardHomeDnsQueryQuery{
+	return &AdGuardHomeStatsTotalQuery{
 		config:      _q.config,
 		ctx:         _q.ctx.Clone(),
-		order:       append([]adguardhomednsquery.OrderOption{}, _q.order...),
+		order:       append([]adguardhomestatstotal.OrderOption{}, _q.order...),
 		inters:      append([]Interceptor{}, _q.inters...),
-		predicates:  append([]predicate.AdGuardHomeDnsQuery{}, _q.predicates...),
+		predicates:  append([]predicate.AdGuardHomeStatsTotal{}, _q.predicates...),
 		withAccount: _q.withAccount.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -285,7 +285,7 @@ func (_q *AdGuardHomeDnsQueryQuery) Clone() *AdGuardHomeDnsQueryQuery {
 
 // WithAccount tells the query-builder to eager-load the nodes that are connected to
 // the "account" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AdGuardHomeDnsQueryQuery) WithAccount(opts ...func(*AdGuardHomeAccountQuery)) *AdGuardHomeDnsQueryQuery {
+func (_q *AdGuardHomeStatsTotalQuery) WithAccount(opts ...func(*AdGuardHomeAccountQuery)) *AdGuardHomeStatsTotalQuery {
 	query := (&AdGuardHomeAccountClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
@@ -304,15 +304,15 @@ func (_q *AdGuardHomeDnsQueryQuery) WithAccount(opts ...func(*AdGuardHomeAccount
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.AdGuardHomeDnsQuery.Query().
-//		GroupBy(adguardhomednsquery.FieldCreatedAt).
+//	client.AdGuardHomeStatsTotal.Query().
+//		GroupBy(adguardhomestatstotal.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *AdGuardHomeDnsQueryQuery) GroupBy(field string, fields ...string) *AdGuardHomeDnsQueryGroupBy {
+func (_q *AdGuardHomeStatsTotalQuery) GroupBy(field string, fields ...string) *AdGuardHomeStatsTotalGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &AdGuardHomeDnsQueryGroupBy{build: _q}
+	grbuild := &AdGuardHomeStatsTotalGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = adguardhomednsquery.Label
+	grbuild.label = adguardhomestatstotal.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -326,23 +326,23 @@ func (_q *AdGuardHomeDnsQueryQuery) GroupBy(field string, fields ...string) *AdG
 //		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
-//	client.AdGuardHomeDnsQuery.Query().
-//		Select(adguardhomednsquery.FieldCreatedAt).
+//	client.AdGuardHomeStatsTotal.Query().
+//		Select(adguardhomestatstotal.FieldCreatedAt).
 //		Scan(ctx, &v)
-func (_q *AdGuardHomeDnsQueryQuery) Select(fields ...string) *AdGuardHomeDnsQuerySelect {
+func (_q *AdGuardHomeStatsTotalQuery) Select(fields ...string) *AdGuardHomeStatsTotalSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &AdGuardHomeDnsQuerySelect{AdGuardHomeDnsQueryQuery: _q}
-	sbuild.label = adguardhomednsquery.Label
+	sbuild := &AdGuardHomeStatsTotalSelect{AdGuardHomeStatsTotalQuery: _q}
+	sbuild.label = adguardhomestatstotal.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a AdGuardHomeDnsQuerySelect configured with the given aggregations.
-func (_q *AdGuardHomeDnsQueryQuery) Aggregate(fns ...AggregateFunc) *AdGuardHomeDnsQuerySelect {
+// Aggregate returns a AdGuardHomeStatsTotalSelect configured with the given aggregations.
+func (_q *AdGuardHomeStatsTotalQuery) Aggregate(fns ...AggregateFunc) *AdGuardHomeStatsTotalSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *AdGuardHomeDnsQueryQuery) prepareQuery(ctx context.Context) error {
+func (_q *AdGuardHomeStatsTotalQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -354,7 +354,7 @@ func (_q *AdGuardHomeDnsQueryQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !adguardhomednsquery.ValidColumn(f) {
+		if !adguardhomestatstotal.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -368,19 +368,19 @@ func (_q *AdGuardHomeDnsQueryQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *AdGuardHomeDnsQueryQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AdGuardHomeDnsQuery, error) {
+func (_q *AdGuardHomeStatsTotalQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*AdGuardHomeStatsTotal, error) {
 	var (
-		nodes       = []*AdGuardHomeDnsQuery{}
+		nodes       = []*AdGuardHomeStatsTotal{}
 		_spec       = _q.querySpec()
 		loadedTypes = [1]bool{
 			_q.withAccount != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*AdGuardHomeDnsQuery).scanValues(nil, columns)
+		return (*AdGuardHomeStatsTotal).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &AdGuardHomeDnsQuery{config: _q.config}
+		node := &AdGuardHomeStatsTotal{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -399,16 +399,16 @@ func (_q *AdGuardHomeDnsQueryQuery) sqlAll(ctx context.Context, hooks ...queryHo
 	}
 	if query := _q.withAccount; query != nil {
 		if err := _q.loadAccount(ctx, query, nodes, nil,
-			func(n *AdGuardHomeDnsQuery, e *AdGuardHomeAccount) { n.Edges.Account = e }); err != nil {
+			func(n *AdGuardHomeStatsTotal, e *AdGuardHomeAccount) { n.Edges.Account = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *AdGuardHomeDnsQueryQuery) loadAccount(ctx context.Context, query *AdGuardHomeAccountQuery, nodes []*AdGuardHomeDnsQuery, init func(*AdGuardHomeDnsQuery), assign func(*AdGuardHomeDnsQuery, *AdGuardHomeAccount)) error {
+func (_q *AdGuardHomeStatsTotalQuery) loadAccount(ctx context.Context, query *AdGuardHomeAccountQuery, nodes []*AdGuardHomeStatsTotal, init func(*AdGuardHomeStatsTotal), assign func(*AdGuardHomeStatsTotal, *AdGuardHomeAccount)) error {
 	ids := make([]uint64, 0, len(nodes))
-	nodeids := make(map[uint64][]*AdGuardHomeDnsQuery)
+	nodeids := make(map[uint64][]*AdGuardHomeStatsTotal)
 	for i := range nodes {
 		fk := nodes[i].AccountID
 		if _, ok := nodeids[fk]; !ok {
@@ -436,7 +436,7 @@ func (_q *AdGuardHomeDnsQueryQuery) loadAccount(ctx context.Context, query *AdGu
 	return nil
 }
 
-func (_q *AdGuardHomeDnsQueryQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *AdGuardHomeStatsTotalQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -448,8 +448,8 @@ func (_q *AdGuardHomeDnsQueryQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *AdGuardHomeDnsQueryQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(adguardhomednsquery.Table, adguardhomednsquery.Columns, sqlgraph.NewFieldSpec(adguardhomednsquery.FieldID, field.TypeUint64))
+func (_q *AdGuardHomeStatsTotalQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(adguardhomestatstotal.Table, adguardhomestatstotal.Columns, sqlgraph.NewFieldSpec(adguardhomestatstotal.FieldID, field.TypeUint64))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -458,14 +458,14 @@ func (_q *AdGuardHomeDnsQueryQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, adguardhomednsquery.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, adguardhomestatstotal.FieldID)
 		for i := range fields {
-			if fields[i] != adguardhomednsquery.FieldID {
+			if fields[i] != adguardhomestatstotal.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withAccount != nil {
-			_spec.Node.AddColumnOnce(adguardhomednsquery.FieldAccountID)
+			_spec.Node.AddColumnOnce(adguardhomestatstotal.FieldAccountID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -491,12 +491,12 @@ func (_q *AdGuardHomeDnsQueryQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *AdGuardHomeDnsQueryQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *AdGuardHomeStatsTotalQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(adguardhomednsquery.Table)
+	t1 := builder.Table(adguardhomestatstotal.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = adguardhomednsquery.Columns
+		columns = adguardhomestatstotal.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -527,33 +527,33 @@ func (_q *AdGuardHomeDnsQueryQuery) sqlQuery(ctx context.Context) *sql.Selector 
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *AdGuardHomeDnsQueryQuery) Modify(modifiers ...func(s *sql.Selector)) *AdGuardHomeDnsQuerySelect {
+func (_q *AdGuardHomeStatsTotalQuery) Modify(modifiers ...func(s *sql.Selector)) *AdGuardHomeStatsTotalSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// AdGuardHomeDnsQueryGroupBy is the group-by builder for AdGuardHomeDnsQuery entities.
-type AdGuardHomeDnsQueryGroupBy struct {
+// AdGuardHomeStatsTotalGroupBy is the group-by builder for AdGuardHomeStatsTotal entities.
+type AdGuardHomeStatsTotalGroupBy struct {
 	selector
-	build *AdGuardHomeDnsQueryQuery
+	build *AdGuardHomeStatsTotalQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *AdGuardHomeDnsQueryGroupBy) Aggregate(fns ...AggregateFunc) *AdGuardHomeDnsQueryGroupBy {
+func (_g *AdGuardHomeStatsTotalGroupBy) Aggregate(fns ...AggregateFunc) *AdGuardHomeStatsTotalGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *AdGuardHomeDnsQueryGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *AdGuardHomeStatsTotalGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*AdGuardHomeDnsQueryQuery, *AdGuardHomeDnsQueryGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*AdGuardHomeStatsTotalQuery, *AdGuardHomeStatsTotalGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *AdGuardHomeDnsQueryGroupBy) sqlScan(ctx context.Context, root *AdGuardHomeDnsQueryQuery, v any) error {
+func (_g *AdGuardHomeStatsTotalGroupBy) sqlScan(ctx context.Context, root *AdGuardHomeStatsTotalQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -580,28 +580,28 @@ func (_g *AdGuardHomeDnsQueryGroupBy) sqlScan(ctx context.Context, root *AdGuard
 	return sql.ScanSlice(rows, v)
 }
 
-// AdGuardHomeDnsQuerySelect is the builder for selecting fields of AdGuardHomeDnsQuery entities.
-type AdGuardHomeDnsQuerySelect struct {
-	*AdGuardHomeDnsQueryQuery
+// AdGuardHomeStatsTotalSelect is the builder for selecting fields of AdGuardHomeStatsTotal entities.
+type AdGuardHomeStatsTotalSelect struct {
+	*AdGuardHomeStatsTotalQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *AdGuardHomeDnsQuerySelect) Aggregate(fns ...AggregateFunc) *AdGuardHomeDnsQuerySelect {
+func (_s *AdGuardHomeStatsTotalSelect) Aggregate(fns ...AggregateFunc) *AdGuardHomeStatsTotalSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *AdGuardHomeDnsQuerySelect) Scan(ctx context.Context, v any) error {
+func (_s *AdGuardHomeStatsTotalSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*AdGuardHomeDnsQueryQuery, *AdGuardHomeDnsQuerySelect](ctx, _s.AdGuardHomeDnsQueryQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*AdGuardHomeStatsTotalQuery, *AdGuardHomeStatsTotalSelect](ctx, _s.AdGuardHomeStatsTotalQuery, _s, _s.inters, v)
 }
 
-func (_s *AdGuardHomeDnsQuerySelect) sqlScan(ctx context.Context, root *AdGuardHomeDnsQueryQuery, v any) error {
+func (_s *AdGuardHomeStatsTotalSelect) sqlScan(ctx context.Context, root *AdGuardHomeStatsTotalQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -623,7 +623,7 @@ func (_s *AdGuardHomeDnsQuerySelect) sqlScan(ctx context.Context, root *AdGuardH
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *AdGuardHomeDnsQuerySelect) Modify(modifiers ...func(s *sql.Selector)) *AdGuardHomeDnsQuerySelect {
+func (_s *AdGuardHomeStatsTotalSelect) Modify(modifiers ...func(s *sql.Selector)) *AdGuardHomeStatsTotalSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

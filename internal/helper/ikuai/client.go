@@ -61,6 +61,8 @@ type IKuaiClient struct {
 	// 用于防止缓存击穿的 singleflight 组
 	// key 是缓存的 key，value 是共享的结果
 	sf singleflight.Group
+
+	version string
 }
 
 // NewIKuaiClient 创建一个新的 爱快 客户端
@@ -137,4 +139,9 @@ func GetOrCreateClient(ctx context.Context, baseURL string, username string, pas
 
 	clientPool.Store(key, client)
 	return client, nil
+}
+
+// GetVersion 获取版本号
+func (c *IKuaiClient) GetVersion() string {
+	return c.version
 }

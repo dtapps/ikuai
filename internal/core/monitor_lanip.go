@@ -128,7 +128,7 @@ func SyncIkuaiMonitorLanipItem(ctx context.Context, account *ent.IkuaiAccount, i
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalUp).
 		SetIdentifier(identifier).
-		SetValue(currTotalUp).
+		SetValue(float64(currTotalUp)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -139,7 +139,7 @@ func SyncIkuaiMonitorLanipItem(ctx context.Context, account *ent.IkuaiAccount, i
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTotalDown).
 		SetIdentifier(identifier).
-		SetValue(currTotalDown).
+		SetValue(float64(currTotalDown)).
 		Exec(ctx)
 	if err != nil {
 		return err
@@ -150,7 +150,7 @@ func SyncIkuaiMonitorLanipItem(ctx context.Context, account *ent.IkuaiAccount, i
 		SetMetricType(metricType).
 		SetSubType(monitormetricraw.SubTypeTodayTotal).
 		SetIdentifier(identifier).
-		SetValue(currTodayTotal).
+		SetValue(float64(currTodayTotal)).
 		Exec(ctx)
 	if err != nil {
 		return err

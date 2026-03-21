@@ -20,25 +20,22 @@ const (
 	FieldUsername = "username"
 	// FieldPassword holds the string denoting the password field in the database.
 	FieldPassword = "password"
+	// FieldVersion holds the string denoting the version field in the database.
+	FieldVersion = "version"
 	// FieldIsOnline holds the string denoting the is_online field in the database.
 	FieldIsOnline = "is_online"
 	// FieldRemark holds the string denoting the remark field in the database.
 	FieldRemark = "remark"
-	// EdgeDNSQueries holds the string denoting the dns_queries edge name in mutations.
-	EdgeDNSQueries = "dns_queries"
 	// EdgeClientTops holds the string denoting the client_tops edge name in mutations.
 	EdgeClientTops = "client_tops"
 	// EdgeDomainTops holds the string denoting the domain_tops edge name in mutations.
 	EdgeDomainTops = "domain_tops"
+	// EdgeDailyStats holds the string denoting the daily_stats edge name in mutations.
+	EdgeDailyStats = "daily_stats"
+	// EdgeStatsTotal holds the string denoting the stats_total edge name in mutations.
+	EdgeStatsTotal = "stats_total"
 	// Table holds the table name of the smartdnsaccount in the database.
 	Table = "smart_dns_account"
-	// DNSQueriesTable is the table that holds the dns_queries relation/edge.
-	DNSQueriesTable = "smart_dns_dns_query"
-	// DNSQueriesInverseTable is the table name for the SmartDnsDnsQuery entity.
-	// It exists in this package in order to avoid circular dependency with the "smartdnsdnsquery" package.
-	DNSQueriesInverseTable = "smart_dns_dns_query"
-	// DNSQueriesColumn is the table column denoting the dns_queries relation/edge.
-	DNSQueriesColumn = "account_id"
 	// ClientTopsTable is the table that holds the client_tops relation/edge.
 	ClientTopsTable = "smart_dns_client_top"
 	// ClientTopsInverseTable is the table name for the SmartDnsClientTop entity.
@@ -53,6 +50,20 @@ const (
 	DomainTopsInverseTable = "smart_dns_domain_top"
 	// DomainTopsColumn is the table column denoting the domain_tops relation/edge.
 	DomainTopsColumn = "account_id"
+	// DailyStatsTable is the table that holds the daily_stats relation/edge.
+	DailyStatsTable = "smartdns_daily_stats"
+	// DailyStatsInverseTable is the table name for the SmartDnsDailyStats entity.
+	// It exists in this package in order to avoid circular dependency with the "smartdnsdailystats" package.
+	DailyStatsInverseTable = "smartdns_daily_stats"
+	// DailyStatsColumn is the table column denoting the daily_stats relation/edge.
+	DailyStatsColumn = "account_id"
+	// StatsTotalTable is the table that holds the stats_total relation/edge.
+	StatsTotalTable = "smartdns_stats_total"
+	// StatsTotalInverseTable is the table name for the SmartDnsStatsTotal entity.
+	// It exists in this package in order to avoid circular dependency with the "smartdnsstatstotal" package.
+	StatsTotalInverseTable = "smartdns_stats_total"
+	// StatsTotalColumn is the table column denoting the stats_total relation/edge.
+	StatsTotalColumn = "account_id"
 )
 
 // Columns holds all SQL columns for smartdnsaccount fields.
@@ -62,6 +73,7 @@ var Columns = []string{
 	FieldBaseURL,
 	FieldUsername,
 	FieldPassword,
+	FieldVersion,
 	FieldIsOnline,
 	FieldRemark,
 }
@@ -119,6 +131,11 @@ func ByPassword(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPassword, opts...).ToFunc()
 }
 
+// ByVersion orders the results by the version field.
+func ByVersion(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVersion, opts...).ToFunc()
+}
+
 // ByIsOnline orders the results by the is_online field.
 func ByIsOnline(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIsOnline, opts...).ToFunc()
@@ -127,20 +144,6 @@ func ByIsOnline(opts ...sql.OrderTermOption) OrderOption {
 // ByRemark orders the results by the remark field.
 func ByRemark(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemark, opts...).ToFunc()
-}
-
-// ByDNSQueriesCount orders the results by dns_queries count.
-func ByDNSQueriesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newDNSQueriesStep(), opts...)
-	}
-}
-
-// ByDNSQueries orders the results by dns_queries terms.
-func ByDNSQueries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newDNSQueriesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
 }
 
 // ByClientTopsCount orders the results by client_tops count.
@@ -170,12 +173,33 @@ func ByDomainTops(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newDomainTopsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
-func newDNSQueriesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(DNSQueriesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, DNSQueriesTable, DNSQueriesColumn),
-	)
+
+// ByDailyStatsCount orders the results by daily_stats count.
+func ByDailyStatsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newDailyStatsStep(), opts...)
+	}
+}
+
+// ByDailyStats orders the results by daily_stats terms.
+func ByDailyStats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newDailyStatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByStatsTotalCount orders the results by stats_total count.
+func ByStatsTotalCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newStatsTotalStep(), opts...)
+	}
+}
+
+// ByStatsTotal orders the results by stats_total terms.
+func ByStatsTotal(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newStatsTotalStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
 }
 func newClientTopsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
@@ -189,5 +213,19 @@ func newDomainTopsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(DomainTopsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, DomainTopsTable, DomainTopsColumn),
+	)
+}
+func newDailyStatsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(DailyStatsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, DailyStatsTable, DailyStatsColumn),
+	)
+}
+func newStatsTotalStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(StatsTotalInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, StatsTotalTable, StatsTotalColumn),
 	)
 }

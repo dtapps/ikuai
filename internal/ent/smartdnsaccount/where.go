@@ -74,6 +74,11 @@ func Password(v string) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldEQ(FieldPassword, v))
 }
 
+// Version applies equality check predicate on the "version" field. It's identical to VersionEQ.
+func Version(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldEQ(FieldVersion, v))
+}
+
 // IsOnline applies equality check predicate on the "is_online" field. It's identical to IsOnlineEQ.
 func IsOnline(v bool) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldEQ(FieldIsOnline, v))
@@ -344,6 +349,81 @@ func PasswordContainsFold(v string) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldContainsFold(FieldPassword, v))
 }
 
+// VersionEQ applies the EQ predicate on the "version" field.
+func VersionEQ(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldEQ(FieldVersion, v))
+}
+
+// VersionNEQ applies the NEQ predicate on the "version" field.
+func VersionNEQ(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldNEQ(FieldVersion, v))
+}
+
+// VersionIn applies the In predicate on the "version" field.
+func VersionIn(vs ...string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldIn(FieldVersion, vs...))
+}
+
+// VersionNotIn applies the NotIn predicate on the "version" field.
+func VersionNotIn(vs ...string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldNotIn(FieldVersion, vs...))
+}
+
+// VersionGT applies the GT predicate on the "version" field.
+func VersionGT(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldGT(FieldVersion, v))
+}
+
+// VersionGTE applies the GTE predicate on the "version" field.
+func VersionGTE(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldGTE(FieldVersion, v))
+}
+
+// VersionLT applies the LT predicate on the "version" field.
+func VersionLT(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldLT(FieldVersion, v))
+}
+
+// VersionLTE applies the LTE predicate on the "version" field.
+func VersionLTE(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldLTE(FieldVersion, v))
+}
+
+// VersionContains applies the Contains predicate on the "version" field.
+func VersionContains(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldContains(FieldVersion, v))
+}
+
+// VersionHasPrefix applies the HasPrefix predicate on the "version" field.
+func VersionHasPrefix(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldHasPrefix(FieldVersion, v))
+}
+
+// VersionHasSuffix applies the HasSuffix predicate on the "version" field.
+func VersionHasSuffix(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldHasSuffix(FieldVersion, v))
+}
+
+// VersionIsNil applies the IsNil predicate on the "version" field.
+func VersionIsNil() predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldIsNull(FieldVersion))
+}
+
+// VersionNotNil applies the NotNil predicate on the "version" field.
+func VersionNotNil() predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldNotNull(FieldVersion))
+}
+
+// VersionEqualFold applies the EqualFold predicate on the "version" field.
+func VersionEqualFold(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldEqualFold(FieldVersion, v))
+}
+
+// VersionContainsFold applies the ContainsFold predicate on the "version" field.
+func VersionContainsFold(v string) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(sql.FieldContainsFold(FieldVersion, v))
+}
+
 // IsOnlineEQ applies the EQ predicate on the "is_online" field.
 func IsOnlineEQ(v bool) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldEQ(FieldIsOnline, v))
@@ -429,29 +509,6 @@ func RemarkContainsFold(v string) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(sql.FieldContainsFold(FieldRemark, v))
 }
 
-// HasDNSQueries applies the HasEdge predicate on the "dns_queries" edge.
-func HasDNSQueries() predicate.SmartDnsAccount {
-	return predicate.SmartDnsAccount(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, DNSQueriesTable, DNSQueriesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasDNSQueriesWith applies the HasEdge predicate on the "dns_queries" edge with a given conditions (other predicates).
-func HasDNSQueriesWith(preds ...predicate.SmartDnsDnsQuery) predicate.SmartDnsAccount {
-	return predicate.SmartDnsAccount(func(s *sql.Selector) {
-		step := newDNSQueriesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasClientTops applies the HasEdge predicate on the "client_tops" edge.
 func HasClientTops() predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(func(s *sql.Selector) {
@@ -490,6 +547,52 @@ func HasDomainTops() predicate.SmartDnsAccount {
 func HasDomainTopsWith(preds ...predicate.SmartDnsDomainTop) predicate.SmartDnsAccount {
 	return predicate.SmartDnsAccount(func(s *sql.Selector) {
 		step := newDomainTopsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasDailyStats applies the HasEdge predicate on the "daily_stats" edge.
+func HasDailyStats() predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, DailyStatsTable, DailyStatsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasDailyStatsWith applies the HasEdge predicate on the "daily_stats" edge with a given conditions (other predicates).
+func HasDailyStatsWith(preds ...predicate.SmartDnsDailyStats) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := newDailyStatsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasStatsTotal applies the HasEdge predicate on the "stats_total" edge.
+func HasStatsTotal() predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, StatsTotalTable, StatsTotalColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasStatsTotalWith applies the HasEdge predicate on the "stats_total" edge with a given conditions (other predicates).
+func HasStatsTotalWith(preds ...predicate.SmartDnsStatsTotal) predicate.SmartDnsAccount {
+	return predicate.SmartDnsAccount(func(s *sql.Selector) {
+		step := newStatsTotalStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
