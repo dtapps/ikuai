@@ -66,14 +66,6 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 					Exec(ctx)
 			}
 
-			// 仪表盘
-			err = RecordSmartDnsStatsTotal(egCtx, account, smartdnsClient)
-			if err != nil {
-				coreLogger.ErrorContext(egCtx, "获取仪表盘 每日查询次数失败",
-					slog.Any("err", err),
-				)
-			}
-
 			// 仪表盘 每日查询次数
 			err = RecordSmartDnsDailyStats(egCtx, account, smartdnsClient)
 			if err != nil {
@@ -99,12 +91,7 @@ func StartSyncSmartDNSOr5Minute(ctx context.Context) {
 			}
 
 			// 仪表盘
-			err = RecordSmartDnsStatsTotal(egCtx, account, smartdnsClient)
-			if err != nil {
-				coreLogger.ErrorContext(egCtx, "同步 仪表盘 失败",
-					slog.Any("err", err),
-				)
-			}
+			RecordSmartDnsStatsTotal(egCtx, account, smartdnsClient)
 
 			return nil
 		})
@@ -186,12 +173,15 @@ func RecordSmartDNSDomainTop(ctx context.Context, account *ent.SmartDnsAccount, 
 }
 
 // 仪表盘
-func RecordSmartDnsStatsTotal(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) error {
+func RecordSmartDnsStatsTotal(ctx context.Context, account *ent.SmartDnsAccount, smartdnsClient *smartdns.SmartDNSClient) {
 
 	// 获取仪表盘
 	response, err := smartdnsClient.FetchMetrics(ctx, 1*time.Minute)
 	if err != nil {
-		return err
+		coreLogger.ErrorContext(ctx, "接口 仪表盘 失败",
+			slog.Any("err", err),
+		)
+		return
 	}
 	err = SyncSmartDnsStatsTotalItem(ctx, account, response)
 	if err != nil {
@@ -200,5 +190,4 @@ func RecordSmartDnsStatsTotal(ctx context.Context, account *ent.SmartDnsAccount,
 		)
 	}
 
-	return nil
 }

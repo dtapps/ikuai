@@ -13,17 +13,17 @@ import (
 )
 
 type MetricsMessage struct {
-	TotalQueryCount    int64   `json:"total_query_count"`    // 总查询次数
-	BlockQueryCount    int64   `json:"block_query_count"`    // 被阻止的查询次数
-	QPS                int64   `json:"qps"`                  // 每秒查询次数
-	CacheHitRate       float64 `json:"cache_hit_rate"`       // 缓存命中率
-	CacheNumber        int64   `json:"cache_number"`         // 缓存数量
-	CacheMemorySize    int64   `json:"cache_memory_size"`    // 缓存内存大小
-	AvgQueryTime       float64 `json:"avg_query_time"`       // 平均查询时间
-	FailQueryCount     int64   `json:"fail_query_count"`     // 失败查询次数
-	IsMetricsSuspended bool    `json:"is_metrics_suspended"` // 是否挂起指标
-	MemoryUsage        int64   `json:"memory_usage"`         // 内存使用
-	RequestDropCount   int64   `json:"request_drop_count"`   // 请求丢弃次数
+	TotalQueryCount    int64   `json:"total_query_count,omitempty"`    // 总查询次数
+	BlockQueryCount    int64   `json:"block_query_count,omitempty"`    // 被阻止的查询次数
+	QPS                int64   `json:"qps,omitempty"`                  // 每秒查询次数
+	CacheHitRate       float64 `json:"cache_hit_rate,omitempty"`       // 缓存命中率
+	CacheNumber        int64   `json:"cache_number,omitempty"`         // 缓存数量
+	CacheMemorySize    int64   `json:"cache_memory_size,omitempty"`    // 缓存内存大小
+	AvgQueryTime       float64 `json:"avg_query_time,omitempty"`       // 平均查询时间
+	FailQueryCount     int64   `json:"fail_query_count,omitempty"`     // 失败查询次数
+	IsMetricsSuspended bool    `json:"is_metrics_suspended,omitempty"` // 是否挂起指标
+	MemoryUsage        int64   `json:"memory_usage,omitempty"`         // 内存使用
+	RequestDropCount   int64   `json:"request_drop_count,omitempty"`   // 请求丢弃次数
 }
 
 // FetchMetrics 单次连接获取指标数据（带 Cookie 认证）
