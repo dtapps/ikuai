@@ -59,14 +59,46 @@
     {{end}}
 
     {{/* 顶部统计卡片 */}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-10">
-        <div
-            class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl border-l-4 border-l-emerald-500/50">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-10">
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
             <div class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">
-                累计查询
+                总查询次数
             </div>
             <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
-                {{ $totalDnsQueryStats.Count | formatNumber }}
+                {{ $totalDnsQueryStats.TotalQueryCountAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-slate-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                被阻止的查询次数
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.BlockQueryCountAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-emerald-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                缓存命中率
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.CacheHitRateAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-amber-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                缓存数量
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.CacheNumberAPIValue | formatNumber }}
+                {{ $totalDnsQueryStats.CacheMemorySizeAPIValue | formatNumber }}
+            </div>
+        </div>
+        <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl">
+            <div class="text-amber-500 text-[10px] font-bold uppercase tracking-widest mb-2">
+                平均查询时间
+            </div>
+            <div class="text-2xl md:text-3xl font-black text-white font-mono leading-none">
+                {{ $totalDnsQueryStats.AvgQueryTimeAPIValue | formatNumber }}
             </div>
         </div>
     </div>

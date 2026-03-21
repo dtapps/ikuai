@@ -317,8 +317,23 @@ func (m *GinServerManager) getTemplateFuncMap(ctx context.Context) template.Func
 			return humanize.Bytes(uint64(b))
 		},
 		// 格式化数字为人类可读格式，如 "1,234"
-		"formatNumber": func(b int64) string {
-			return humanize.Comma(b)
+		"formatNumber": func(v any) string {
+			switch val := v.(type) {
+			case int:
+				return humanize.Comma(int64(val))
+			case int64:
+				return humanize.Comma(val)
+			case uint64:
+				return humanize.Comma(int64(val))
+			case float32:
+				return humanize.Commaf(float64(val))
+			case float64:
+				return humanize.Commaf(val)
+			case string:
+				return humanize.Commaf(cast.ToFloat64(val))
+			default:
+				return "0"
+			}
 		},
 		// 计算百分比并格式化为字符串
 		"formatPercent": func(hit, total int64) string {

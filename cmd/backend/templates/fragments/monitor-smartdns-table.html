@@ -37,13 +37,13 @@
                     </td>
                     <td class="p-4 text-right">
                         <div class="text-base md:text-lg font-bold text-white">
-                            {{ .Count | formatNumber }}
+                            {{ .QueryCount | formatNumber }}
                         </div>
-                        {{ if .CountDailyDelta }}
+                        {{ if .QueryCountDailyDelta }}
                         <div
-                            class="text-[10px] {{if lt .CountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
+                            class="text-[10px] {{if lt .QueryCountDailyDelta 0}}text-red-400{{else}}text-emerald-400{{end}}">
                             <span class="tooltip" data-tip="日增长">
-                                {{if gt .CountDailyDelta 0}}+{{end}}{{ .CountDailyDelta | formatNumber }}
+                                {{if gt .QueryCountDailyDelta 0}}+{{end}}{{ .QueryCountDailyDelta | formatNumber }}
                             </span>
                         </div>
                         {{ end }}
