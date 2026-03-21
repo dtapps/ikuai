@@ -21,14 +21,14 @@ var (
 func initCleanupCache() {
 	cacheOnce.Do(func() {
 		logCleanupCache = ttlcache.New(
-			// 设置 TTL 为 10 分钟
-			ttlcache.WithTTL[string, struct{}](10*time.Minute),
-			// 命中不续期，严格保证 10 分钟只能跑一次
+			// 设置 TTL 为 30 分钟
+			ttlcache.WithTTL[string, struct{}](30*time.Minute),
+			// 命中不续期，严格保证 30 分钟只能跑一次
 			ttlcache.WithDisableTouchOnHit[string, struct{}](),
 		)
 		// 启动后台清理协程
 		go logCleanupCache.Start()
 
-		slog.Info("HTTP Log cleanup cache initialized (TTL: 10m)")
+		slog.Info("HTTP Log cleanup cache initialized (TTL: 30m)")
 	})
 }

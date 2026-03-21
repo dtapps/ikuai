@@ -37,13 +37,13 @@ func MonitorMetricRawDataHook() ent.Hook {
 					}
 
 					// 删除 7 天前的日志
-					threshold := time.Now().Truncate(24*time.Hour).AddDate(0, 0, -7)
+					threshold := time.Now().AddDate(0, 0, -7)
 					_, _ = m.Client().MonitorMetricRaw.Delete().
 						Where(monitormetricraw.CreatedAtLT(threshold)).
 						Exec(ctx)
 
 					// 写入缓存
-					logCleanupCache.Set(cacheKey, struct{}{}, 10*time.Minute)
+					logCleanupCache.Set(cacheKey, struct{}{}, 30*time.Minute)
 					return nil, nil
 				})
 

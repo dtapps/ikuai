@@ -35,14 +35,14 @@ func HttpLogDataHook() ent_log.Hook {
 						return nil, nil
 					}
 
-					// 删除 24 小时前的日志
-					threshold := time.Now().Truncate(24*time.Hour).AddDate(0, 0, -1)
+					// 删除 12 小时前的日志
+					threshold := time.Now().Add(-12 * time.Hour)
 					_, _ = m.Client().HttpLog.Delete().
 						Where(httplog.CreatedAtLT(threshold)).
 						Exec(ctx)
 
 					// 写入缓存
-					logCleanupCache.Set(cacheKey, struct{}{}, 10*time.Minute)
+					logCleanupCache.Set(cacheKey, struct{}{}, 30*time.Minute)
 					return nil, nil
 				})
 
