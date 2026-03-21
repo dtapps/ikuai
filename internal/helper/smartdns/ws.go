@@ -52,7 +52,12 @@ func (c *SmartDNSClient) FetchMetrics(ctx context.Context, timeout time.Duration
 	}
 
 	// 4. 准备 Header 并注入 Cookie
-	header := http.Header{}
+	header := http.Header{
+		// "Upgrade":    {"websocket"},
+		// "Connection": {"Upgrade"},
+		"Host":   {u.Host},
+		"Origin": {c.BaseURL},
+	}
 	if c.jar != nil {
 		cookies := c.jar.Cookies(cookieURL)
 		c.logger.DebugContext(ctx, "Extracted cookies for WebSocket",

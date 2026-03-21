@@ -20,6 +20,7 @@ func CalcJob(ctx context.Context) {
 	CalcIkuaiMonitorAppFlowProto3ListAll(ctx)
 	CalcSmartDnsClientTopAll(ctx)
 	CalcSmartDnsDomainTopAll(ctx)
+	CalcSmartDnsStatsTotalAll(ctx)
 }
 
 func CalcDeltaFromRaw[IFT int64 | float64](ctx context.Context, accountID uint64, identifier string, metricType monitormetricraw.MetricType, subType monitormetricraw.SubType, lastTime time.Time, lastMax IFT) (delta IFT, newMax IFT, err error) {

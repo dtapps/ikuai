@@ -33,23 +33,23 @@ func CalcSmartDnsStatsTotalItem(ctx context.Context, item *ent.SmartDnsStatsTota
 	// 初始化
 	if item.TotalQueryCountLastTime.IsZero() || item.BlockQueryCountLastTime.IsZero() || item.CacheHitRateLastTime.IsZero() || item.CacheNumberLastTime.IsZero() || item.CacheMemorySizeLastTime.IsZero() || item.AvgQueryTimeLastTime.IsZero() {
 		return coreDb.SmartDnsStatsTotal.UpdateOne(item).
-			SetTotalQueryCount(item.TotalQueryCount).
-			SetTotalQueryCountLastMax(item.TotalQueryCount).
+			SetTotalQueryCount(item.TotalQueryCountAPIValue).
+			SetTotalQueryCountLastMax(item.TotalQueryCountAPIValue).
 			SetTotalQueryCountLastTime(now).
-			SetBlockQueryCount(item.BlockQueryCount).
-			SetBlockQueryCountLastMax(item.BlockQueryCount).
+			SetBlockQueryCount(item.BlockQueryCountAPIValue).
+			SetBlockQueryCountLastMax(item.BlockQueryCountAPIValue).
 			SetBlockQueryCountLastTime(now).
-			SetCacheHitRate(item.CacheHitRate).
-			SetCacheHitRateLastMax(item.CacheHitRate).
+			SetCacheHitRate(item.CacheHitRateAPIValue).
+			SetCacheHitRateLastMax(item.CacheHitRateAPIValue).
 			SetCacheHitRateLastTime(now).
-			SetCacheNumber(item.CacheNumber).
-			SetCacheNumberLastMax(item.CacheNumber).
+			SetCacheNumber(item.CacheNumberAPIValue).
+			SetCacheNumberLastMax(item.CacheNumberAPIValue).
 			SetCacheNumberLastTime(now).
-			SetCacheMemorySize(item.CacheMemorySize).
-			SetCacheMemorySizeLastMax(item.CacheMemorySize).
+			SetCacheMemorySize(item.CacheMemorySizeAPIValue).
+			SetCacheMemorySizeLastMax(item.CacheMemorySizeAPIValue).
 			SetCacheMemorySizeLastTime(now).
-			SetAvgQueryTime(item.AvgQueryTime).
-			SetAvgQueryTimeLastMax(item.AvgQueryTime).
+			SetAvgQueryTime(item.AvgQueryTimeAPIValue).
+			SetAvgQueryTimeLastMax(item.AvgQueryTimeAPIValue).
 			SetAvgQueryTimeLastTime(now).
 			Exec(ctx)
 	}
