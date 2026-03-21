@@ -67,9 +67,38 @@ func MonitorDNS(c *gin.Context) {
 		slog.Bool("needAggregate", needAggregate),
 	)
 
+	// 网络配置 DNS服务 累计请求次数
+	if !needAggregate {
+		total, err := handlerDb.IkuaiDnsDnsCacheTotal.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, ikuaidnsdnscachetotal.AccountIDEQ(requestParams.CurrentAccountID)).
+			First(c)
+		if err == nil {
+			pageData.TotalDnsQueryStats = total
+		}
+	} else {
+		var totals []*ent.IkuaiDnsDnsCacheTotal
+		err := handlerDb.IkuaiDnsDnsCacheTotal.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, ikuaidnsdnscachetotal.AccountIDEQ(requestParams.CurrentAccountID)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldHit), ikuaidnsdnscachetotal.FieldHit),
+					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldHitAPIValue), ikuaidnsdnscachetotal.FieldHitAPIValue),
+					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldMiss), ikuaidnsdnscachetotal.FieldMiss),
+					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldMissAPIValue), ikuaidnsdnscachetotal.FieldMissAPIValue),
+					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldRequest), ikuaidnsdnscachetotal.FieldRequest),
+					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldRequestAPIValue), ikuaidnsdnscachetotal.FieldRequestAPIValue),
+				)
+			}).
+			Select().
+			Scan(c, &totals)
+		if err == nil && len(totals) > 0 {
+			pageData.TotalDnsQueryStats = totals[0]
+		}
+	}
+
 	// 网络配置 DNS服务 每日请求次数
 	if !needAggregate {
-		allDnsLog, err := handlerDb.IkuaiDnsDnsCache.Query().
+		lists, err := handlerDb.IkuaiDnsDnsCache.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, ikuaidnsdnscache.AccountIDEQ(requestParams.CurrentAccountID)).
 			Order(ent.Desc(ikuaidnsdnscache.FieldDate)).
 			Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -77,10 +106,10 @@ func MonitorDNS(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DailyDnsQueryStats = allDnsLog.Items
+		pageData.DailyDnsQueryStats = lists.Items
 
 		// 分页信息
-		pageData.Total = allDnsLog.Total
+		pageData.Total = lists.Total
 	} else {
 		// 获取总数
 		dates, err := handlerDb.IkuaiDnsDnsCache.Query().
@@ -94,7 +123,7 @@ func MonitorDNS(c *gin.Context) {
 		}
 
 		// 查询当前页数据
-		var allDnsDnsCache []*ent.IkuaiDnsDnsCache
+		var lists []*ent.IkuaiDnsDnsCache
 		err = handlerDb.IkuaiDnsDnsCache.Query().
 			Order(ent.Desc(ikuaidnsdnscache.FieldDate)).
 			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
@@ -115,41 +144,15 @@ func MonitorDNS(c *gin.Context) {
 					GroupBy(ikuaidnsdnscache.FieldDate)
 			}).
 			Select().
-			Scan(c, &allDnsDnsCache)
+			Scan(c, &lists)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DailyDnsQueryStats = allDnsDnsCache
+		pageData.DailyDnsQueryStats = lists
 
 		// 分页信息
 		pageData.Total = int64(len(dates))
-	}
-
-	// 网络配置 DNS服务 累计请求次数
-	if !isHXRequest {
-		var totals []*ent.IkuaiDnsDnsCacheTotal
-		err := handlerDb.IkuaiDnsDnsCacheTotal.Query().
-			WhereIf(requestParams.CurrentAccountID > 0, ikuaidnsdnscachetotal.AccountIDEQ(requestParams.CurrentAccountID)).
-			Modify(func(s *sql.Selector) {
-				s.Select(
-					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldHit), ikuaidnsdnscachetotal.FieldHit),
-					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldHitAPIValue), ikuaidnsdnscachetotal.FieldHitAPIValue),
-					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldMiss), ikuaidnsdnscachetotal.FieldMiss),
-					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldMissAPIValue), ikuaidnsdnscachetotal.FieldMissAPIValue),
-					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldRequest), ikuaidnsdnscachetotal.FieldRequest),
-					sql.As(sql.Sum(ikuaidnsdnscachetotal.FieldRequestAPIValue), ikuaidnsdnscachetotal.FieldRequestAPIValue),
-				)
-			}).
-			Select().
-			Scan(c, &totals)
-		if err != nil {
-			c.String(http.StatusInternalServerError, err.Error())
-			return
-		}
-		if len(totals) > 0 {
-			pageData.TotalDnsQueryStats = totals[0]
-		}
 	}
 
 	// 渲染模板

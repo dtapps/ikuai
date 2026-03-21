@@ -71,9 +71,42 @@ func MonitorAdGuardHome(c *gin.Context) {
 		slog.Bool("needAggregate", needAggregate),
 	)
 
+	// 网络配置 DNS服务 累计请求次数
+	if !needAggregate {
+		total, err := handlerDb.AdGuardHomeStatsTotal.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomestatstotal.AccountIDEQ(requestParams.CurrentAccountID)).
+			First(c)
+		if err == nil {
+			pageData.TotalDnsQueryStats = total
+		}
+	} else {
+		var totals []*ent.AdGuardHomeStatsTotal
+		err := handlerDb.AdGuardHomeStatsTotal.Query().
+			WhereIf(requestParams.CurrentAccountID > 0, adguardhomestatstotal.AccountIDEQ(requestParams.CurrentAccountID)).
+			Modify(func(s *sql.Selector) {
+				s.Select(
+					sql.As(sql.Sum(adguardhomestatstotal.FieldDNSQueries), adguardhomestatstotal.FieldDNSQueries),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldDNSQueriesAPIValue), adguardhomestatstotal.FieldDNSQueriesAPIValue),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldBlockedFiltering), adguardhomestatstotal.FieldBlockedFiltering),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldBlockedFilteringAPIValue), adguardhomestatstotal.FieldBlockedFilteringAPIValue),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafebrowsing), adguardhomestatstotal.FieldReplacedSafebrowsing),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafebrowsingAPIValue), adguardhomestatstotal.FieldReplacedSafebrowsingAPIValue),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedParental), adguardhomestatstotal.FieldReplacedParental),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedParentalAPIValue), adguardhomestatstotal.FieldReplacedParentalAPIValue),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafesearch), adguardhomestatstotal.FieldReplacedSafesearch),
+					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafesearchAPIValue), adguardhomestatstotal.FieldReplacedSafesearchAPIValue),
+				)
+			}).
+			Select().
+			Scan(c, &totals)
+		if err == nil && len(totals) > 0 {
+			pageData.TotalDnsQueryStats = totals[0]
+		}
+	}
+
 	// AdGuardHome DNS查询次数
 	if !needAggregate {
-		allQuerie, err := handlerDb.AdGuardHomeDailyStats.Query().
+		lists, err := handlerDb.AdGuardHomeDailyStats.Query().
 			WhereIf(requestParams.CurrentAccountID > 0, adguardhomedailystats.AccountIDEQ(requestParams.CurrentAccountID)).
 			Order(ent.Desc(adguardhomedailystats.FieldDate)).
 			Paginate(c, requestParams.Page, requestParams.PageSize)
@@ -81,10 +114,10 @@ func MonitorAdGuardHome(c *gin.Context) {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DailyDnsQueryStats = allQuerie.Items
+		pageData.DailyDnsQueryStats = lists.Items
 
 		// 分页信息
-		pageData.Total = allQuerie.Total
+		pageData.Total = lists.Total
 	} else {
 		// 获取总数
 		dates, err := handlerDb.AdGuardHomeDailyStats.Query().
@@ -98,7 +131,7 @@ func MonitorAdGuardHome(c *gin.Context) {
 		}
 
 		// 查询当前页数据
-		var allAdGuardHomeDailyStats []*ent.AdGuardHomeDailyStats
+		var lists []*ent.AdGuardHomeDailyStats
 		err = handlerDb.AdGuardHomeDailyStats.Query().
 			Order(ent.Desc(adguardhomedailystats.FieldDate)).
 			Offset(int((requestParams.Page-1)*requestParams.PageSize)).
@@ -121,45 +154,15 @@ func MonitorAdGuardHome(c *gin.Context) {
 					GroupBy(adguardhomedailystats.FieldDate)
 			}).
 			Select().
-			Scan(c, &allAdGuardHomeDailyStats)
+			Scan(c, &lists)
 		if err != nil {
 			c.String(http.StatusInternalServerError, err.Error())
 			return
 		}
-		pageData.DailyDnsQueryStats = allAdGuardHomeDailyStats
+		pageData.DailyDnsQueryStats = lists
 
 		// 分页信息
 		pageData.Total = int64(len(dates))
-	}
-
-	// 网络配置 DNS服务 累计请求次数
-	if !isHXRequest {
-		var totals []*ent.AdGuardHomeStatsTotal
-		err := handlerDb.AdGuardHomeStatsTotal.Query().
-			WhereIf(requestParams.CurrentAccountID > 0, adguardhomestatstotal.AccountIDEQ(requestParams.CurrentAccountID)).
-			Modify(func(s *sql.Selector) {
-				s.Select(
-					sql.As(sql.Sum(adguardhomestatstotal.FieldDNSQueries), adguardhomestatstotal.FieldDNSQueries),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldDNSQueriesAPIValue), adguardhomestatstotal.FieldDNSQueriesAPIValue),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldBlockedFiltering), adguardhomestatstotal.FieldBlockedFiltering),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldBlockedFilteringAPIValue), adguardhomestatstotal.FieldBlockedFilteringAPIValue),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafebrowsing), adguardhomestatstotal.FieldReplacedSafebrowsing),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafebrowsingAPIValue), adguardhomestatstotal.FieldReplacedSafebrowsingAPIValue),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedParental), adguardhomestatstotal.FieldReplacedParental),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedParentalAPIValue), adguardhomestatstotal.FieldReplacedParentalAPIValue),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafesearch), adguardhomestatstotal.FieldReplacedSafesearch),
-					sql.As(sql.Sum(adguardhomestatstotal.FieldReplacedSafesearchAPIValue), adguardhomestatstotal.FieldReplacedSafesearchAPIValue),
-				)
-			}).
-			Select().
-			Scan(c, &totals)
-		if err != nil {
-			c.String(http.StatusInternalServerError, err.Error())
-			return
-		}
-		if len(totals) > 0 {
-			pageData.TotalDnsQueryStats = totals[0]
-		}
 	}
 
 	// 渲染模板
