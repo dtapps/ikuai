@@ -9,10 +9,10 @@ import (
 	"ikuai/internal/ent/adguardhomestatstotal"
 	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/helper/gin_helper"
+	"ikuai/internal/helper/go_cron"
 	"ikuai/internal/types"
 	"log/slog"
 	"net/http"
-	"path/filepath"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -27,9 +27,6 @@ func MonitorAdGuardHome(c *gin.Context) {
 		return
 	}
 
-	// 是否为HX请求
-	isHXRequest := c.GetHeader("HX-Request") == "true"
-
 	// 准备页面数据
 	pageData := types.MonitorAdGuardHomeResponse{
 		CommonPageResponse: types.CommonPageResponse[ent.AdGuardHomeDailyStats, any]{
@@ -38,6 +35,7 @@ func MonitorAdGuardHome(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
+		TaskInfo:           go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:           []*ent.AdGuardHomeAccount{},    // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
 		TotalDnsQueryStats: &ent.AdGuardHomeStatsTotal{},   // AdGuardHome 累计DNS查询次数
@@ -46,21 +44,15 @@ func MonitorAdGuardHome(c *gin.Context) {
 	}
 
 	// 查询账号列表或账号总数
-	if !isHXRequest {
-		allAccount, err := handlerDb.AdGuardHomeAccount.Query().
-			Order(ent.Asc(adguardhomeaccount.FieldID)).
-			All(c)
-		if err != nil {
-			c.String(http.StatusInternalServerError, err.Error())
-			return
-		}
-		pageData.Accounts = allAccount
-		pageData.AccountCount = int64(len(allAccount))
-	} else {
-		accountCount, _ := handlerDb.AdGuardHomeAccount.Query().
-			Count(c)
-		pageData.AccountCount = int64(accountCount)
+	allAccount, err := handlerDb.AdGuardHomeAccount.Query().
+		Order(ent.Asc(adguardhomeaccount.FieldID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
 	}
+	pageData.Accounts = allAccount
+	pageData.AccountCount = int64(len(allAccount))
 
 	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
 	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
@@ -166,15 +158,14 @@ func MonitorAdGuardHome(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTMLWithMenuAndHXRequest(
+	renderTemplate(
 		c,
-		filepath.Join("pages", "monitor-adguardhome.html"),
-		filepath.Join("fragments", "monitor-adguardhome-table.html"),
+		"monitor-adguardhome/index.html",
 		types.BasePageData[types.MonitorAdGuardHomeResponse]{
-			Title: "AdGuardHome DNS 审计",
-			Data:  pageData,
+			Title:      "AdGuardHome DNS 审计",
+			Data:       pageData,
+			ActiveMenu: "monitor-adguardhome",
 		},
-		"monitor-adguardhome",
 	)
 }
 
@@ -187,9 +178,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 		return
 	}
 
-	// 是否为HX请求
-	// isHXRequest := c.GetHeader("HX-Request") == "true"
-
 	// 准备页面数据
 	pageData := types.MonitorAdGuardHomeAnalysisResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -197,6 +185,7 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
+		TaskInfo:         go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:         []*ent.AdGuardHomeAccount{},    // 账号列表
 		ActiveTab:        requestParams.ActiveTab,        // 当前选中的tab
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
@@ -208,7 +197,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 	}
 
 	// 查询账号列表或账号总数
-	// if !isHXRequest {
 	allAccount, err := handlerDb.AdGuardHomeAccount.Query().
 		Order(ent.Asc(adguardhomeaccount.FieldID)).
 		All(c)
@@ -218,11 +206,6 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 	}
 	pageData.Accounts = allAccount
 	pageData.AccountCount = int64(len(allAccount))
-	// } else {
-	// 	accountCount, _ := handlerDb.AdGuardHomeAccount.Query().
-	// 		Count(c)
-	// 	pageData.AccountCount = int64(accountCount)
-	// }
 
 	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
 	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
@@ -454,14 +437,13 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTMLWithMenuAndHXRequest(
+	renderTemplate(
 		c,
-		filepath.Join("pages", "monitor-adguardhome-analysis.html"),
-		filepath.Join("fragments", "monitor-adguardhome-analysis-content.html"),
+		"monitor-adguardhome-analysis/index.html",
 		types.BasePageData[types.MonitorAdGuardHomeAnalysisResponse]{
-			Title: "AdGuardHome 深度分析",
-			Data:  pageData,
+			Title:      "AdGuardHome 深度分析",
+			Data:       pageData,
+			ActiveMenu: "monitor-adguardhome-analysis",
 		},
-		"monitor-adguardhome-analysis",
 	)
 }

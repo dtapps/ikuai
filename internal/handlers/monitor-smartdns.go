@@ -9,10 +9,10 @@ import (
 	"ikuai/internal/ent/smartdnsdomaintop"
 	"ikuai/internal/ent/smartdnsstatstotal"
 	"ikuai/internal/helper/gin_helper"
+	"ikuai/internal/helper/go_cron"
 	"ikuai/internal/types"
 	"log/slog"
 	"net/http"
-	"path/filepath"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -27,9 +27,6 @@ func MonitorSmartDNS(c *gin.Context) {
 		return
 	}
 
-	// 是否为HX请求
-	isHXRequest := c.GetHeader("HX-Request") == "true"
-
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSResponse{
 		CommonPageResponse: types.CommonPageResponse[ent.SmartDnsDailyStats, any]{
@@ -38,6 +35,7 @@ func MonitorSmartDNS(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
+		TaskInfo:           go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:           []*ent.SmartDnsAccount{},       // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
 		TotalDnsQueryStats: &ent.SmartDnsStatsTotal{},      // SmartDNS 累计DNS查询次数
@@ -46,21 +44,15 @@ func MonitorSmartDNS(c *gin.Context) {
 	}
 
 	// 查询账号列表或账号总数
-	if !isHXRequest {
-		allAccount, err := handlerDb.SmartDnsAccount.Query().
-			Order(ent.Asc(smartdnsaccount.FieldID)).
-			All(c)
-		if err != nil {
-			c.String(http.StatusInternalServerError, err.Error())
-			return
-		}
-		pageData.Accounts = allAccount
-		pageData.AccountCount = int64(len(allAccount))
-	} else {
-		accountCount, _ := handlerDb.SmartDnsAccount.Query().
-			Count(c)
-		pageData.AccountCount = int64(accountCount)
+	allAccount, err := handlerDb.SmartDnsAccount.Query().
+		Order(ent.Asc(smartdnsaccount.FieldID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
 	}
+	pageData.Accounts = allAccount
+	pageData.AccountCount = int64(len(allAccount))
 
 	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
 	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
@@ -162,15 +154,14 @@ func MonitorSmartDNS(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTMLWithMenuAndHXRequest(
+	renderTemplate(
 		c,
-		filepath.Join("pages", "monitor-smartdns.html"),
-		filepath.Join("fragments", "monitor-smartdns-table.html"),
+		"monitor-smartdns/index.html",
 		types.BasePageData[types.MonitorSmartDNSResponse]{
-			Title: "SmartDNS DNS 审计",
-			Data:  pageData,
+			Title:      "SmartDNS DNS 审计",
+			Data:       pageData,
+			ActiveMenu: "monitor-smartdns",
 		},
-		"monitor-smartdns",
 	)
 }
 
@@ -183,9 +174,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 		return
 	}
 
-	// 是否为HX请求
-	// isHXRequest := c.GetHeader("HX-Request") == "true"
-
 	// 准备页面数据
 	pageData := types.MonitorSmartDNSAnalysisResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -193,6 +181,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
+		TaskInfo:         go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:         []*ent.SmartDnsAccount{},       // 账号列表
 		ActiveTab:        requestParams.ActiveTab,        // 当前选中的tab
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
@@ -204,7 +193,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	}
 
 	// 查询账号列表或账号总数
-	// if !isHXRequest {
 	allAccount, err := handlerDb.SmartDnsAccount.Query().
 		Order(ent.Asc(smartdnsaccount.FieldID)).
 		All(c)
@@ -214,11 +202,6 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	}
 	pageData.Accounts = allAccount
 	pageData.AccountCount = int64(len(allAccount))
-	// } else {
-	// 	accountCount, _ := handlerDb.SmartDnsAccount.Query().
-	// 		Count(c)
-	// 	pageData.AccountCount = int64(accountCount)
-	// }
 
 	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
 	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
@@ -451,14 +434,13 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTMLWithMenuAndHXRequest(
+	renderTemplate(
 		c,
-		filepath.Join("pages", "monitor-smartdns-analysis.html"),
-		filepath.Join("fragments", "monitor-smartdns-analysis-content.html"),
+		"monitor-smartdns-analysis/index.html",
 		types.BasePageData[types.MonitorSmartDNSAnalysisResponse]{
-			Title: "SmartDNS 深度分析",
-			Data:  pageData,
+			Title:      "SmartDNS 深度分析",
+			Data:       pageData,
+			ActiveMenu: "monitor-smartdns-analysis",
 		},
-		"monitor-smartdns-analysis",
 	)
 }

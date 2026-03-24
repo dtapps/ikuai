@@ -5,9 +5,9 @@ import (
 	"ikuai/internal/ent/ikuaiaccount"
 	"ikuai/internal/ent/ikuaimonitorlanip"
 	"ikuai/internal/helper/gin_helper"
+	"ikuai/internal/helper/go_cron"
 	"ikuai/internal/types"
 	"net/http"
-	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 )
@@ -21,9 +21,6 @@ func MonitorDevices(c *gin.Context) {
 		return
 	}
 
-	// 是否为HX请求
-	isHXRequest := c.GetHeader("HX-Request") == "true"
-
 	// 准备页面数据
 	pageData := types.MonitorDevicesResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -31,27 +28,22 @@ func MonitorDevices(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
+		TaskInfo:         go_cron.GetJobByNameFormat("3Minute"),
 		Accounts:         []*ent.IkuaiAccount{},          // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID, // 当前选中的账号ID
 		Devices:          []*ent.IkuaiMonitorLanip{},     // 监控中心 终端监控
 	}
 
 	// 查询账号列表或账号总数
-	if !isHXRequest {
-		allAccount, err := handlerDb.IkuaiAccount.Query().
-			Order(ent.Asc(ikuaiaccount.FieldID)).
-			All(c)
-		if err != nil {
-			c.String(http.StatusInternalServerError, err.Error())
-			return
-		}
-		pageData.Accounts = allAccount
-		pageData.AccountCount = int64(len(allAccount))
-	} else {
-		accountCount, _ := handlerDb.IkuaiAccount.Query().
-			Count(c)
-		pageData.AccountCount = int64(accountCount)
+	allAccount, err := handlerDb.IkuaiAccount.Query().
+		Order(ent.Asc(ikuaiaccount.FieldID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
 	}
+	pageData.Accounts = allAccount
+	pageData.AccountCount = int64(len(allAccount))
 
 	// 监控中心 终端监控
 	allDevice, err := handlerDb.IkuaiMonitorLanip.Query().
@@ -70,14 +62,13 @@ func MonitorDevices(c *gin.Context) {
 	pageData.Total = allDevice.Total
 
 	// 渲染模板
-	renderHTMLWithMenuAndHXRequest(
+	renderTemplate(
 		c,
-		filepath.Join("pages", "monitor-devices.html"),
-		filepath.Join("fragments", "monitor-devices-table.html"),
+		"monitor-devices/index.html",
 		types.BasePageData[types.MonitorDevicesResponse]{
-			Title: "终端监控",
-			Data:  pageData,
+			Title:      "终端监控",
+			Data:       pageData,
+			ActiveMenu: "monitor-devices",
 		},
-		"monitor-devices",
 	)
 }

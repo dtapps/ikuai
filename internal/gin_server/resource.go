@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"ikuai/internal/handlers"
 	"ikuai/internal/helper/sys_env"
 	"io/fs"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -36,8 +38,8 @@ var EnumRegistry = map[string]EnumDefinition{
 	// },
 }
 
-// getTemplateFuncMap 获取模板函数映射
-func (m *GinServerManager) getTemplateFuncMap(ctx context.Context) template.FuncMap {
+// GetTemplateFuncMap 获取模板函数映射
+func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.FuncMap {
 
 	// EnumItem 表示单个枚举项
 	type EnumItem struct {
@@ -389,25 +391,87 @@ func (m *GinServerManager) getTemplateFuncMap(ctx context.Context) template.Func
 			}
 			return carbon.NewCarbon(t).DiffForHumans()
 		},
+
+		// addQuery: 在基础路径上添加/更新查询参数
+		// 用法: {{ addQuery "/users" "page" 2 "size" 10 }}
+		// 用法: {{ addQuery $currentPathWithQuery "page" (sub $page 1) }}
+		"addQuery": func(base string, params ...interface{}) string {
+			// 解析基础 URL（可能是 /path?old=1 或完整 URL）
+			u, err := url.Parse(base)
+			if err != nil {
+				return base // 解析失败返回原字符串
+			}
+
+			// 获取现有查询参数
+			q := u.Query()
+
+			// 遍历 params: key1, val1, key2, val2...
+			for i := 0; i < len(params)-1; i += 2 {
+				key, ok := params[i].(string)
+				if !ok {
+					continue
+				}
+				val := params[i+1]
+
+				// 特殊处理：空值或 "0" 表示删除该参数
+				if val == nil || val == "" || val == "0" {
+					q.Del(key)
+					continue
+				}
+
+				// 根据类型转换值
+				switch v := val.(type) {
+				case string:
+					q.Set(key, v)
+				case int:
+					q.Set(key, fmt.Sprintf("%d", v))
+				case int64:
+					q.Set(key, fmt.Sprintf("%d", v))
+				case bool:
+					q.Set(key, fmt.Sprintf("%t", v))
+				default:
+					q.Set(key, fmt.Sprintf("%v", v))
+				}
+			}
+
+			u.RawQuery = q.Encode()
+
+			// 如果是相对路径，只返回 path+query，去掉 scheme/host
+			if !strings.HasPrefix(base, "http") {
+				result := u.Path
+				if u.RawQuery != "" {
+					result += "?" + u.RawQuery
+				}
+				if u.Fragment != "" {
+					result += "#" + u.Fragment
+				}
+				return result
+			}
+
+			return u.String()
+		},
 	}
 }
 
 // InitResource 初始化 web_resource 资源
 func (m *GinServerManager) InitResource(ctx context.Context, embeddedFiles embed.FS) {
-	funcMap := m.getTemplateFuncMap(ctx)
+	funcMap := m.GetTemplateFuncMap(ctx)
 
 	// 判断是否为开发模式
 	devMode := m.config.Version == "dev"
 	if devMode {
 		// 开发环境：读取本地磁盘
-		m.engine.HTMLRender = m.loadTemplates(ctx, "cmd/backend/templates", funcMap)
+		// m.engine.HTMLRender = m.loadTemplates(ctx, "cmd/backend/templates", funcMap)
 		m.engine.StaticFS("/static", http.Dir("cmd/backend/static"))
 	} else {
 		// 生产环境：读取 embed.FS
-		m.engine.HTMLRender = m.loadTemplatesFS(ctx, embeddedFiles, funcMap)
+		// m.engine.HTMLRender = m.loadTemplatesFS(ctx, embeddedFiles, funcMap)
 		staticFS, _ := fs.Sub(embeddedFiles, "static")
 		m.engine.StaticFS("/static", http.FS(staticFS))
 	}
+
+	handlers.InjectEmbeddedFiles(embeddedFiles)
+	handlers.InjectGinFuncMap(funcMap)
 }
 
 // loadTemplates 加载开发环境模板

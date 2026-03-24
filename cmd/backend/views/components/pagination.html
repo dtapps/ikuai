@@ -1,0 +1,92 @@
+{{/* 模板声明（定义一个函数）*/}}
+{{ define "components/pagination.html" }}
+{{/* 支持的参数：
+.Page: 当前页码（默认: 1）
+.PageSize: 分页大小（默认: 10）
+.Total: 总记录数（默认: 1）
+*/}}
+
+{{/* 当前页码 */}}
+{{ $page := .Data.Page }}
+{{ if not $page }}
+{{ $page = 1 }}
+{{ end }}
+{{ $page := toInt64 $page }}
+
+{{/* 每页记录数 */}}
+{{ $page_size := .Data.PageSize }}
+{{ if not $page_size }}
+{{ $page_size = 10 }}
+{{ end }}
+{{ $page_size := toInt64 $page_size }}
+
+{{/* 总记录数 */}}
+{{ $total := .Data.Total }}
+{{ if not $total }}
+{{ $total = 1 }}
+{{ end }}
+{{ $total := toInt64 $total }}
+
+
+{{/* 当前路径 */}}
+{{ $currentPath := .CurrentPath }}
+
+{{/* 当前路径（包含查询参数） */}}
+{{ $currentPathWithQuery := .CurrentPathWithQuery }}
+
+{{ $totalPages := div $total $page_size }}
+
+{{ if gt $total 0 }}
+<div class="ui-pagination flex-wrap gap-y-4 px-4">
+
+  {{/* 下拉选择：手机端减小右边距 */}}
+  <form hx-get='{{ addQuery $currentPathWithQuery " page" 1 "page_size" $page_size }}' hx-trigger="change"
+    hx-push-url="true" hx-target="#main-content">
+    <select name="page_size" class="ui-page-select !mr-2 md:!mr-6"
+      onchange="document.cookie='pref_page_size='+this.value+';path=/;max-age=2592000'">
+      <option value="10" {{ if eq $page_size 10 }}selected{{ end }}>10 / 页</option>
+      <option value="20" {{ if eq $page_size 20 }}selected{{ end }}>20 / 页</option>
+      <option value="50" {{ if eq $page_size 50 }}selected{{ end }}>50 / 页</option>
+      <option value="100" {{ if eq $page_size 100 }}selected{{ end }}>100 / 页</option>
+      <option value="200" {{ if eq $page_size 200 }}selected{{ end }}>200 / 页</option>
+      <option value="500" {{ if eq $page_size 500 }}selected{{ end }}>500 / 页</option>
+      <option value="1000" {{ if eq $page_size 1000 }}selected{{ end }}>1000 / 页</option>
+    </select>
+  </form>
+
+  {{/* 首页：手机端隐藏，PC显示 */}}
+  <a class="ui-page-btn hidden md:inline-flex"
+    hx-get='{{ addQuery $currentPathWithQuery "page" 1 "page_size" $page_size }}' hx-push-url="true"
+    hx-target="#main-content">首页</a>
+
+  {{/* 上一页 */}}
+  {{ if gt $page 1 }}
+  <a class="ui-page-btn" hx-get='{{ addQuery $currentPathWithQuery "page" (sub $page 1) "page_size" $page_size }}'
+    hx-push-url="true" hx-target="#main-content">上一页</a>
+  {{ else }}
+  <span class="ui-page-btn opacity-30 cursor-not-allowed">上一页</span>
+  {{ end }}
+
+  {{/* 页码信息：手机端简化文字 */}}
+  <span class="ui-page-info text-[9px] md:text-[10px]">
+    <span class="hidden md:inline">第</span> <b>{{ $page }}</b> / <b>{{ $totalPages }}</b> <span
+      class="hidden md:inline">页</span>
+    <span class="hidden sm:inline">（共 <b>{{ $total }}</b> 条）</span>
+  </span>
+
+  {{/* 下一页 */}}
+  {{ if lt $page $totalPages }}
+  <a class="ui-page-btn" hx-get='{{ addQuery $currentPathWithQuery "page" (add $page 1) "page_size" $page_size }}'
+    hx-push-url="true" hx-target="#main-content">下一页</a>
+  {{ else }}
+  <span class="ui-page-btn opacity-30 cursor-not-allowed">下一页</span>
+  {{ end }}
+
+  {{/* 尾页：手机端隐藏，PC显示 */}}
+  <a class="ui-page-btn hidden md:inline-flex"
+    hx-get='{{ addQuery $currentPathWithQuery "page" $totalPages "page_size" $page_size }}' hx-push-url="true"
+    hx-target="#main-content">尾页</a>
+</div>
+{{ end }}
+
+{{ end }}

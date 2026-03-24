@@ -8,6 +8,7 @@
 
 /* 扫描 backend/templates/ 下的所有 HTML / JS 文件 */
 @source "../../backend/templates/**/*.html";
+@source "../../backend/views/**/*.html";
 @source "../../backend/static/js/**/*.js";
 @source "../../backend/static/js/*.js";
 
@@ -52,6 +53,14 @@
 }
 
 @layer components {
+  /* 菜单 */
+  .ui-menu {
+    @apply flex items-center px-4 py-3 rounded-xl transition-all font-bold text-sm text-slate-500 hover:bg-slate-800;
+  }
+  .ui-menu.active {
+    @apply bg-slate-800;
+  }
+
   /* 提示 */
   .tooltip {
     position: relative;

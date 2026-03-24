@@ -13,6 +13,7 @@ type MonitorSmartDNSRequest struct {
 // MonitorSmartDNSResponse SmartDNS DNS 审计 响应结构
 type MonitorSmartDNSResponse struct {
 	CommonPageResponse[ent.SmartDnsDailyStats, any]                           // 分页
+	TaskInfo                                        TaskInfoResponse          // 任务信息
 	Accounts                                        []*ent.SmartDnsAccount    // 账号列表
 	AccountCount                                    int64                     // 账号总数
 	CurrentAccountID                                uint64                    // 当前选中的账号ID
@@ -31,6 +32,7 @@ type MonitorSmartDNSAnalysisRequest struct {
 // MonitorSmartDNSAnalysisResponse SmartDNS 深度分析 响应结构
 type MonitorSmartDNSAnalysisResponse struct {
 	CommonPageResponse[any, any]                          // 分页
+	TaskInfo                     TaskInfoResponse         // 任务信息
 	Accounts                     []*ent.SmartDnsAccount   // 账号列表
 	AccountCount                 int64                    // 账号总数
 	ActiveTab                    string                   // 当前选中的tab

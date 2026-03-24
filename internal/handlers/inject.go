@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"embed"
+	"html/template"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent_log"
 	"log/slog"
@@ -54,5 +56,25 @@ var (
 func InjectHttpTransport(httpTransport *http_log.LoggingRoundTripper) {
 	handlerHttpTransportOnce.Do(func() {
 		handlerHttpTransport = httpTransport
+	})
+}
+
+var handlerEmbeddedFiles embed.FS
+var handlerEmbeddedFilesOnce sync.Once
+
+// 注入嵌入文件系统
+func InjectEmbeddedFiles(embeddedFiles embed.FS) {
+	handlerEmbeddedFilesOnce.Do(func() {
+		handlerEmbeddedFiles = embeddedFiles
+	})
+}
+
+var handlerGinFuncMap template.FuncMap
+var handlerGinFuncMapOnce sync.Once
+
+// 注入Gin函数映射
+func InjectGinFuncMap(funcMap template.FuncMap) {
+	handlerGinFuncMapOnce.Do(func() {
+		handlerGinFuncMap = funcMap
 	})
 }

@@ -13,6 +13,7 @@ type MonitorAdGuardHomeRequest struct {
 // MonitorAdGuardHomeResponse AdGuardHome DNS 审计 响应结构
 type MonitorAdGuardHomeResponse struct {
 	CommonPageResponse[ent.AdGuardHomeDailyStats, any]                              // 分页
+	TaskInfo                                           TaskInfoResponse             // 任务信息
 	Accounts                                           []*ent.AdGuardHomeAccount    // 账号列表
 	AccountCount                                       int64                        // 账号总数
 	CurrentAccountID                                   uint64                       // 当前选中的账号ID
@@ -31,6 +32,7 @@ type MonitorAdGuardHomeAnalysisRequest struct {
 // MonitorAdGuardHomeAnalysisResponse SmartDNS 深度分析 响应结构
 type MonitorAdGuardHomeAnalysisResponse struct {
 	CommonPageResponse[any, any]                             // 分页
+	TaskInfo                     TaskInfoResponse            // 任务信息
 	Accounts                     []*ent.AdGuardHomeAccount   // 账号列表
 	AccountCount                 int64                       // 账号总数
 	ActiveTab                    string                      // 当前选中的tab

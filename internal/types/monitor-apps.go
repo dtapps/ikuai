@@ -13,6 +13,7 @@ type MonitorAppsRequest struct {
 // MonitorAppsResponse 应用流量监控数据
 type MonitorAppsResponse struct {
 	CommonPageResponse[any, any]                                      // 分页
+	TaskInfo                     TaskInfoResponse                     // 任务信息
 	Accounts                     []*ent.IkuaiAccount                  // 账号列表
 	AccountCount                 int64                                // 账号总数
 	CurrentAccountID             uint64                               // 当前选中的账号ID

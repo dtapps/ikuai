@@ -22,7 +22,7 @@ import (
 	"github.com/go-co-op/gocron/v2"
 )
 
-//go:embed templates static
+//go:embed views static
 var embeddedFiles embed.FS
 
 func main() {

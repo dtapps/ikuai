@@ -13,6 +13,7 @@ type MonitorLoadRequest struct {
 // MonitorLoadResponse 系统负载监控 响应结构
 type MonitorLoadResponse struct {
 	CommonPageResponse[any, any]                               // 分页
+	TaskInfo                     TaskInfoResponse              // 任务信息
 	Accounts                     []*ent.IkuaiAccount           // 账号列表
 	AccountCount                 int64                         // 账号总数
 	CurrentAccountID             uint64                        // 当前选中的账号ID

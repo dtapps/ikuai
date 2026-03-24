@@ -9,8 +9,9 @@
 {{ $activeTab := .Data.ActiveTab }} {{/* 当前选中的tab */}}
 {{ $accounts := .Data.Accounts }} {{/* 账号列表 */}}
 {{ $currentID := .Data.CurrentAccountID }} {{/* 当前选中的账号ID */}}
+{{ $taskInfo := .Data.TaskInfo }} {{/* 任务信息 */}}
 
-<div id="smartdns-analysis-content" class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
+<div class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
 
     {{/* 顶部标题栏 */}}
     <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
@@ -22,10 +23,11 @@
                 DNS查询审计与行为分析
             </p>
         </div>
-        <div id="task-info-display" hx-get="/task-info/5Minute" hx-trigger="load, every 30s" hx-swap="innerHTML">
-            <span class="text-[10px] text-slate-600">
-                Initializing...
-            </span>
+        <div class="flex flex-wrap gap-2 font-mono">
+            <div
+                class="text-[10px] md:text-xs text-slate-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800/50 whitespace-nowrap">
+                「{{$taskInfo.Status}}」Next Run: {{$taskInfo.NextRunTime | diffForHumans}}
+            </div>
         </div>
     </div>
 
@@ -33,9 +35,8 @@
     {{if gt (len $accounts) 1}}
     <div class="flex items-center gap-2 mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
         {{/* 聚合选项 */}}
-        <button hx-get="/monitor/smartdns/analysis?tab={{$activeTab}}&account_id=0" hx-target="#main-content"
-            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
-            class='flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border {{if or (not $currentID) (eq $currentID 0)}} bg-emerald-500 border-emerald-400 text-white shadow-[0_0_15px_rgba(16,185,129,0.3)] {{else}} bg-slate-900 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}'>
+        <button hx-get="{{$currentPath}}?tab={{$activeTab}}&account_id=0" hx-push-url="true" hx-target="#main-content"
+            class='account-btn {{if or (not $currentID) (eq $currentID 0)}}account-btn-emerald{{end}}'>
             全部聚合
         </button>
 
@@ -44,10 +45,8 @@
 
         {{/* 循环渲染账号 */}}
         {{range $accounts}}
-        <button hx-get="/monitor/smartdns/analysis?tab={{$activeTab}}&account_id={{.ID}}" hx-target="#main-content"
-            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
-            class="flex-none px-4 py-1.5 rounded-full text-xs font-bold transition-all border whitespace-nowrap
-                {{if eq $currentID .ID}} bg-slate-700 border-slate-600 text-white shadow-lg {{else}} bg-slate-900/50 border-slate-800 text-slate-500 hover:border-slate-600 {{end}}">
+        <button hx-get="{{$currentPath}}?tab={{$activeTab}}&account_id={{.ID}}" hx-push-url="true"
+            hx-target="#main-content" class="account-btn {{if eq $currentID .ID}}account-btn-active{{end}}">
             <span class="flex items-center gap-2">
                 <span class="w-1.5 h-1.5 rounded-full {{if .IsOnline}}bg-emerald-500{{else}}bg-slate-600{{end}}"></span>
                 {{.Name}} - {{.Remark}}
@@ -58,37 +57,37 @@
     {{end}}
 
     {{/* Tab 切换器 */}}
-    <div class="flex p-1 bg-slate-900/60 border border-slate-800/50 rounded-xl w-full sm:w-fit mb-8 backdrop-blur-md">
-        <button hx-get="/monitor/smartdns/analysis?tab=client&account_id={{$currentID}}" hx-target="#main-content"
-            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
-            class='flex-1 sm:flex-none px-6 md:px-8 py-2.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-2 {{if eq $activeTab "client"}} bg-emerald-500 text-white shadow-lg {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
+    <div class="tab-filter-group" id="tab-filter-group">
+        <button hx-get="{{$currentPath}}?tab=client&account_id={{$currentID}}" hx-push-url="true"
+            hx-target="#main-content" class='tab-btn{{if eq $activeTab "client"}} tab-btn-emerald {{else}} {{end}}'>
             活跃客户端
         </button>
-        <button hx-get="/monitor/smartdns/analysis?tab=domain&account_id={{$currentID}}" hx-target="#main-content"
-            hx-select="#smartdns-analysis-content" hx-swap="innerHTML"
-            class='flex-1 sm:flex-none px-6 md:px-8 py-2.5 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-2 {{if eq $activeTab "domain"}} bg-emerald-500 text-white shadow-lg {{else}} text-slate-500 hover:text-slate-300 {{end}}'>
+        <button hx-get="{{$currentPath}}?tab=domain&account_id={{$currentID}}" hx-push-url="true"
+            hx-target="#main-content" class='tab-btn{{if eq $activeTab "domain"}} tab-btn-emerald {{else}} {{end}}'>
             热门域名
         </button>
     </div>
 
     {{/* 数据展示区 */}}
-    <div
-        class="bg-slate-900/40 border border-slate-800 rounded-2xl md:rounded-[2.5rem] p-5 md:p-10 backdrop-blur-xl shadow-2xl min-h-[400px]">
-        {{ if eq $activeTab "client" }}
-        {{ template "client_list" . }}
-        {{ else }}
-        {{ template "domain_list" . }}
-        {{ end }}
+    <div hx-get="{{$currentPath}}?tab={{$activeTab}}&account_id={{if $currentID}}{{$currentID}}{{else}}0{{end}}&page={{$page}}&page_size={{$pageSize}}"
+        hx-trigger="every 15s" hx-target="#main-content">
+        <div
+            class="bg-slate-900/40 border border-slate-800 rounded-2xl md:rounded-[2.5rem] p-5 md:p-10 backdrop-blur-xl shadow-2xl min-h-[400px]">
+            {{ if eq $activeTab "client" }}
+            {{ template "client_list" . }}
+            {{ else }}
+            {{ template "domain_list" . }}
+            {{ end }}
+        </div>
     </div>
 
     {{/* 分页组件 */}}
     <div class="mt-10">
-        {{ template "pagination" (dict "Page" $page "Total" $total "PageSize" $pageSize) }}
+        {{ template "components/pagination.html" . }}
     </div>
 </div>
 
 {{ end }}
-
 
 {{/* --- 客户端排行子模板 --- */}}
 {{ define "client_list" }}

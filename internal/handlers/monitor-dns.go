@@ -6,10 +6,10 @@ import (
 	"ikuai/internal/ent/ikuaidnsdnscache"
 	"ikuai/internal/ent/ikuaidnsdnscachetotal"
 	"ikuai/internal/helper/gin_helper"
+	"ikuai/internal/helper/go_cron"
 	"ikuai/internal/types"
 	"log/slog"
 	"net/http"
-	"path/filepath"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/gin-gonic/gin"
@@ -24,9 +24,6 @@ func MonitorDNS(c *gin.Context) {
 		return
 	}
 
-	// 是否为HX请求
-	isHXRequest := c.GetHeader("HX-Request") == "true"
-
 	// 准备页面数据
 	pageData := types.MonitorDNSResponse{
 		CommonPageResponse: types.CommonPageResponse[any, any]{
@@ -34,6 +31,7 @@ func MonitorDNS(c *gin.Context) {
 			PageSize: requestParams.PageSize,
 			Total:    0,
 		}, // 分页
+		TaskInfo:           go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:           []*ent.IkuaiAccount{},          // 账号列表
 		CurrentAccountID:   requestParams.CurrentAccountID, // 当前选中的账号ID
 		TotalDnsQueryStats: &ent.IkuaiDnsDnsCacheTotal{},   // 网络配置 DNS服务 累计请求次数
@@ -42,21 +40,15 @@ func MonitorDNS(c *gin.Context) {
 	}
 
 	// 查询账号列表或账号总数
-	if !isHXRequest {
-		allAccount, err := handlerDb.IkuaiAccount.Query().
-			Order(ent.Asc(ikuaiaccount.FieldID)).
-			All(c)
-		if err != nil {
-			c.String(http.StatusInternalServerError, err.Error())
-			return
-		}
-		pageData.Accounts = allAccount
-		pageData.AccountCount = int64(len(allAccount))
-	} else {
-		accountCount, _ := handlerDb.IkuaiAccount.Query().
-			Count(c)
-		pageData.AccountCount = int64(accountCount)
+	allAccount, err := handlerDb.IkuaiAccount.Query().
+		Order(ent.Asc(ikuaiaccount.FieldID)).
+		All(c)
+	if err != nil {
+		c.String(http.StatusInternalServerError, err.Error())
+		return
 	}
+	pageData.Accounts = allAccount
+	pageData.AccountCount = int64(len(allAccount))
 
 	// 是否需要聚合逻辑 只有当 ID 是 0（代表全部） 且 账号总数确实大于 1 时，才需要执行聚合 SQL
 	needAggregate := (requestParams.CurrentAccountID == 0) && pageData.AccountCount > 1
@@ -156,14 +148,13 @@ func MonitorDNS(c *gin.Context) {
 	}
 
 	// 渲染模板
-	renderHTMLWithMenuAndHXRequest(
+	renderTemplate(
 		c,
-		filepath.Join("pages", "monitor-dns.html"),
-		filepath.Join("fragments", "monitor-dns-table.html"),
+		"monitor-dns/index.html",
 		types.BasePageData[types.MonitorDNSResponse]{
-			Title: "爱快 DNS 审计",
-			Data:  pageData,
+			Title:      "爱快 DNS 审计",
+			Data:       pageData,
+			ActiveMenu: "monitor-dns",
 		},
-		"monitor-dns",
 	)
 }

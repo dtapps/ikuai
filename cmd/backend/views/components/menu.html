@@ -1,0 +1,66 @@
+{{ define "components/menu.html" }}
+
+{{ $activeMenu := .ActiveMenu }}
+
+<label for="left-drawer-nav" class="drawer-overlay"></label>
+<div class="w-64 min-h-full border-r border-slate-800/60 bg-slate-900 flex flex-col shadow-2xl">
+
+    <div class="p-8 hidden lg:block">
+        <h1 class="text-xl font-black tracking-tighter text-white">
+            <span class="text-sky-500 text-2xl">FLOW</span>PULSE
+        </h1>
+        <p class="text-[10px] text-slate-500 font-mono tracking-widest mt-1 uppercase">IKUAI & SMARTDNS</p>
+    </div>
+
+    <nav class="flex-1 px-4 py-4 lg:py-0 space-y-1.5 overflow-y-auto">
+        {{/* --- 爱快相关 --- */}}
+        <a href="/monitor/apps" data-menu="monitor-apps" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-apps"}} active {{end}}'>
+            应用流量监控
+        </a>
+        <a href="/monitor/devices" data-menu="monitor-devices" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-devices"}} active {{end}}'>
+            终端设备列表
+        </a>
+        <a href="/monitor/load" data-menu="monitor-load" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-load"}} active {{end}}'>
+            系统负载监控
+        </a>
+        <a href="/monitor/dns" data-menu="monitor-dns" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-dns"}} active {{end}}'>
+            系统 DNS 审计
+        </a>
+
+        <div class="h-px bg-slate-800/40 my-3 mx-2"></div>
+
+        {{/* --- DNS 服务相关 --- */}}
+        <a href="/monitor/smartdns" data-menu="monitor-smartdns" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-smartdns"}} active {{end}}'>
+            SmartDNS DNS 审计
+        </a>
+        <a href="/monitor/adguardhome" data-menu="monitor-adguardhome" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-adguardhome"}} active {{end}}'>
+            AdGuardHome DNS 审计
+        </a>
+
+        {{/* --- 深度分析相关 --- */}}
+        <a href="/monitor/smartdns/analysis" data-menu="monitor-smartdns-analysis" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-smartdns-analysis"}} active {{end}}'>
+            SmartDNS 深度分析
+        </a>
+        <a href="/monitor/adguardhome/analysis" data-menu="monitor-adguardhome-analysis" hx-target="#main-content"
+            class='ui-menu {{if eq $activeMenu "monitor-adguardhome-analysis"}} active {{end}}'>
+            AdGuardHome 深度分析
+        </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-800/50">
+        <div class="flex items-center space-x-2 px-2">
+            <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-[9px] font-mono text-slate-600 uppercase tracking-widest">
+                System Online
+            </span>
+        </div>
+    </div>
+</div>
+{{ end }}
