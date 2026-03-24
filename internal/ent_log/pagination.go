@@ -9,8 +9,8 @@ import "context"
 type PaginationResult[T any] struct {
 	Items []*T  `json:"items"` // 当前页的记录列表
 	Total int64 `json:"total"` // 满足条件的总记录数
-	Page  int   `json:"page"`  // 当前页码（从1开始）
-	Size  int   `json:"size"`  // 每页记录数
+	Page  int64 `json:"page"`  // 当前页码（从1开始）
+	Size  int64 `json:"size"`  // 每页记录数
 }
 
 // Paginate 对当前查询执行分页操作。
@@ -20,7 +20,7 @@ type PaginationResult[T any] struct {
 //   - size > 1000 时限制为 1000（防止数据库压力过大）
 //
 // 注意：Total 是通过额外执行 Count() 查询获得的，对大表可能有性能开销。
-func (q *HttpLogQuery) Paginate(ctx context.Context, page, size int) (*PaginationResult[HttpLog], error) {
+func (q *HttpLogQuery) Paginate(ctx context.Context, page, size int64) (*PaginationResult[HttpLog], error) {
 	q.log("Paginate: page=", page, ", size=", size)
 	if page < 1 {
 		page = 1
@@ -41,7 +41,7 @@ func (q *HttpLogQuery) Paginate(ctx context.Context, page, size int) (*Paginatio
 	}
 
 	// 再获取当前页数据
-	items, err := q.Clone().Offset(offset).Limit(size).All(ctx)
+	items, err := q.Clone().Offset(int(offset)).Limit(int(size)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
