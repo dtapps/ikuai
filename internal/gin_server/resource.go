@@ -395,7 +395,7 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 		// addQuery: 在基础路径上添加/更新查询参数
 		// 用法: {{ addQuery "/users" "page" 2 "size" 10 }}
 		// 用法: {{ addQuery $currentPathWithQuery "page" (sub $page 1) }}
-		"addQuery": func(base string, params ...interface{}) string {
+		"addQuery": func(base string, params ...any) string {
 			// 解析基础 URL（可能是 /path?old=1 或完整 URL）
 			u, err := url.Parse(base)
 			if err != nil {
@@ -546,12 +546,12 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 		var extras []string
 
 		var baseName string
-		if strings.HasSuffix(p, "_detail.html") {
+		if before, ok := strings.CutSuffix(p, "_detail.html"); ok {
 			// 特殊情况：如 p = "index_detail.html" → baseName = "index"
-			baseName = strings.TrimSuffix(p, "_detail.html")
-		} else if strings.HasSuffix(p, "_history.html") {
+			baseName = before
+		} else if before, ok := strings.CutSuffix(p, "_history.html"); ok {
 			// 普通情况，如 p = "index_history.html" → baseName = "index"
-			baseName = strings.TrimSuffix(p, "_history.html")
+			baseName = before
 		} else {
 			// 普通情况，如 p = "index.html" → baseName = "index"
 			baseName = strings.TrimSuffix(p, ".html")
@@ -690,12 +690,12 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 		var extras []string
 
 		var baseName string
-		if strings.HasSuffix(page, "_detail.html") {
+		if before, ok := strings.CutSuffix(page, "_detail.html"); ok {
 			// 特殊情况：如 p = "index_detail.html" → baseName = "index"
-			baseName = strings.TrimSuffix(page, "_detail.html")
-		} else if strings.HasSuffix(page, "_history.html") {
+			baseName = before
+		} else if before, ok := strings.CutSuffix(page, "_history.html"); ok {
 			// 普通情况，如 p = "index_history.html" → baseName = "index"
-			baseName = strings.TrimSuffix(page, "_history.html")
+			baseName = before
 		} else {
 			// 普通情况，如 p = "index.html" → baseName = "index"
 			baseName = strings.TrimSuffix(page, ".html")
