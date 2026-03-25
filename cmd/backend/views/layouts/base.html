@@ -8,8 +8,12 @@
     <title>{{.Title}}</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <script src="/static/libs/htmx/htmx.min.js"></script>
-    <meta name="htmx-config" content='{"extensions": ["auth-sig"]}'>
     <script src="/static/js/htmx-auth-sig.js"></script>
+    <script src="/static/js/htmx-menu-sync.js"></script>
+    <meta name="htmx-config" content='{
+    "extensions": ["auth-sig", "menu-sync"],
+    "logAll": true
+}'>
     {{/* 注入 ESA 验证逻辑 */}}
     {{ $esaIdentity := getEsaIdentity .Context }}
     {{ if $esaIdentity }}
@@ -91,16 +95,9 @@
             console.debug = noop;
             // console.warn = noop;
             // console.error = noop;
+        }else{
+           htmx.config.logAll = true;
         }
-        // 更新菜单状态
-        document.body.addEventListener("updateMenu", (e) => {
-            console.log("updateMenu", e);
-            const active = e.detail.value;
-            document.querySelectorAll("#sidebar a").forEach(a => {
-                const isMatch = a.getAttribute("data-menu") === active;
-                a.classList.toggle("active", isMatch);
-            });
-        });
     </script>
     {{/* 初始化验证码 */}}
     {{ $esaIdentity := getEsaIdentity .Context }}

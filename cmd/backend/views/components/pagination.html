@@ -40,7 +40,7 @@
 <div class="ui-pagination flex-wrap gap-y-4 px-4">
 
   {{/* 下拉选择：手机端减小右边距 */}}
-  <form hx-get='{{ addQuery $currentPathWithQuery " page" 1 "page_size" $page_size }}' hx-trigger="change"
+  <form hx-get='{{ addQuery $currentPathWithQuery "page" 1 "page_size" $page_size }}' hx-trigger="change"
     hx-push-url="true" hx-target="#main-content">
     <select name="page_size" class="ui-page-select !mr-2 md:!mr-6"
       onchange="document.cookie='pref_page_size='+this.value+';path=/;max-age=2592000'">
