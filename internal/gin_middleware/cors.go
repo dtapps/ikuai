@@ -28,6 +28,9 @@ func CORSMiddleware(logger *slog.Logger) gin.HandlerFunc {
 			"Cookie",               // 支持 Cookie
 			"mcp-protocol-version", // 支持 MCP 协议版本头
 			"Captcha-Verify-Param", // ESA AI 验证码
+			"HX-If-Match",          // 允许前端在 Request Header 中带上指纹
+			"HX-Request",           // HTMX 的核心标识头
+			"HX-Target",            // HTMX 目标元素标识
 		},
 		ExposeHeaders: []string{
 			"X-Auth-Method",           // 暴露给客户端的头部
@@ -35,6 +38,8 @@ func CORSMiddleware(logger *slog.Logger) gin.HandlerFunc {
 			"X-Request-ID",            // 暴露给客户端的头部
 			"X-Captcha-Verify-Code",   // ESA AI 验证码
 			"X-Captcha-Verify-Result", // ESA AI 验证码
+			"HX-Content-Sig",          // 允许前端 JS 通过 getResponseHeader 读取到指纹
+			"HX-Trigger",              // 如果你后端用了 c.Header("HX-Trigger", ...)，前端必须能读到才能触发事件
 		},
 		AllowCredentials: true,  // 允许发送凭据（如 Cookie 和 Authorization）
 		MaxAge:           86400, // 可选：设置预检请求的缓存时间

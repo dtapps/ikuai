@@ -8,7 +8,8 @@
     <title>{{.Title}}</title>
     <link rel="stylesheet" href="/static/css/style.css">
     <script src="/static/libs/htmx/htmx.min.js"></script>
-    <script src="/static/libs/idiomorph/idiomorph-ext.min.js"></script>
+    <meta name="htmx-config" content='{"extensions": ["auth-sig"]}'>
+    <script src="/static/js/htmx-auth-sig.js"></script>
     {{/* 注入 ESA 验证逻辑 */}}
     {{ $esaIdentity := getEsaIdentity .Context }}
     {{ if $esaIdentity }}
@@ -23,7 +24,7 @@
 </head>
 {{/* 防止手机端左右晃动 */}}
 
-<body class="bg-slate-950 antialiased overflow-x-hidden" hx-boost="true">
+<body class="bg-slate-950 antialiased overflow-x-hidden" hx-boost:inherited="true">
     {{ $esaIdentity := getEsaIdentity .Context }}
     {{ if $esaIdentity }}
     {{/* ESA 强制验证遮罩层：增加 p-4 防止小屏手机内容贴边 */}}
@@ -46,34 +47,37 @@
     {{ else }}
     {{/* 正常渲染 Body 块 */}}
     <div class="drawer lg:drawer-open min-h-screen bg-slate-950 text-slate-200">
-  <input id="left-drawer-nav" type="checkbox" class="drawer-toggle" />
+        <input id="left-drawer-nav" type="checkbox" class="drawer-toggle" />
 
-  <div class="drawer-content flex flex-col min-h-screen">
-    {{/* 手机端顶部栏 */}}
-    <header
-      class="lg:hidden flex items-center justify-between p-4 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
-      <div class="flex items-center gap-2">
-        <div class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></div>
-        <span class="text-white font-black tracking-tighter text-lg uppercase">
-          FlowPulse
-        </span>
-      </div>
-      <label for="left-drawer-nav" class="btn btn-ghost btn-sm text-slate-400">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </label>
-    </header>
+        <div class="drawer-content flex flex-col min-h-screen">
+            {{/* 手机端顶部栏 */}}
+            <header
+                class="lg:hidden flex items-center justify-between p-4 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-40">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></div>
+                    <span class="text-white font-black tracking-tighter text-lg uppercase">
+                        FlowPulse
+                    </span>
+                </div>
+                <label for="left-drawer-nav" class="btn btn-ghost btn-sm text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </label>
+            </header>
 
-    <main id="main-content" class="flex-1 p-8">
-        {{ block "content" . }}{{ end }}
-    </main>
-  </div>
+            <!-- <main id="main-content" class="flex-1 p-8"> -->
+            <main id="main-content" class="flex-1">
+                {{ block "content" . }}{{ end }}
+            </main>
+        </div>
 
-  <aside class="drawer-side z-50" id="sidebar">
-        {{ template "components/menu.html" . }}
-  </aside>
-</div>
+        <aside class="drawer-side z-50" id="sidebar">
+            {{ template "components/menu.html" . }}
+        </aside>
+    </div>
     {{ end }}
 
     {{/* 全局 */}}
@@ -88,9 +92,10 @@
             // console.warn = noop;
             // console.error = noop;
         }
+        // 更新菜单状态
         document.body.addEventListener("updateMenu", (e) => {
+            console.log("updateMenu", e);
             const active = e.detail.value;
-            console.log("updateMenu", active);
             document.querySelectorAll("#sidebar a").forEach(a => {
                 const isMatch = a.getAttribute("data-menu") === active;
                 a.classList.toggle("active", isMatch);

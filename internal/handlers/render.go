@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"crypto/md5"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"ikuai/internal/global"
@@ -13,17 +15,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func GetGinHTML[T any](b *types.BasePageData[T]) gin.H {
-	return gin.H{
-		"Context":              b.Context,
-		"ActiveMenu":           b.ActiveMenu,
-		"Title":                b.Title,
-		"Data":                 b.Data,
-		"CurrentPath":          b.CurrentPath,
-		"CurrentPathWithQuery": b.CurrentPathWithQuery,
-	}
-}
-
 // 渲染HTML模板
 func renderTemplate[T any](c *gin.Context, pagePath string, data types.BasePageData[T]) {
 
@@ -35,6 +26,48 @@ func renderTemplate[T any](c *gin.Context, pagePath string, data types.BasePageD
 
 	// 检查是否是 HTMX 请求
 	isHTMX := c.GetHeader("HX-Request") == "true"
+
+	// 获取HX-If-Match头值
+	ifMatch := c.GetHeader("HX-If-Match")
+
+	// ETag 计算
+	// 我们把影响 UI 的关键因素拼成一个唯一字符串
+	// 只有当这些东西【全都不变】时，才返回 204
+	var fingerprintSource = struct {
+		ActiveMenu           string
+		Title                string
+		Data                 T
+		CurrentPathWithQuery string
+	}{
+		ActiveMenu:           baseData.ActiveMenu,
+		Title:                baseData.Title,
+		Data:                 baseData.Data,
+		CurrentPathWithQuery: baseData.CurrentPathWithQuery,
+	}
+
+	// 计算指纹
+	h := md5.New()
+	json.NewEncoder(h).Encode(fingerprintSource)
+	fingerprint := fmt.Sprintf("%x", h.Sum(nil))
+
+	handlerLogger.DebugContext(c, "[renderTemplate] 渲染模板",
+		slog.String("pagePath", pagePath),
+		slog.Bool("HX-Request", isHTMX),
+		slog.String("HX-If-Match", ifMatch),
+		slog.String("HX-Content-Sig", fingerprint),
+	)
+
+	// 只要数据没变、页码没变、路径没变，直接 204
+	if isHTMX && ifMatch == fingerprint {
+		c.Status(http.StatusNoContent)
+		return
+	}
+
+	// 设置 HX-Content-Sig 响应头
+	c.Header("HX-Content-Sig", fingerprint)
+
+	// 显式声明，否则 JS 的 getResponseHeader 权限受限
+	c.Header("Access-Control-Expose-Headers", "HX-Content-Sig, HX-Trigger")
 
 	// 全局函数映射
 	funcMap := handlerGinFuncMap
@@ -104,11 +137,12 @@ func renderTemplate[T any](c *gin.Context, pagePath string, data types.BasePageD
 
 	}
 
-	handlerLogger.Info("[renderTemplate] 渲染模板",
-		slog.String("pagePath", pagePath),
-		slog.Any("data", data),
-		slog.Any("baseData", baseData),
-	)
+	// handlerLogger.DebugContext(c, "[renderTemplate] 渲染模板",
+	// 	slog.String("pagePath", pagePath),
+	// 	// slog.Any("data", data),
+	// 	// slog.Any("baseData", baseData),
+	// 	slog.Bool("devMode", devMode),
+	// )
 
 	if isHTMX {
 		// 渲染 content 块
