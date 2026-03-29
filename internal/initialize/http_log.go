@@ -6,6 +6,7 @@ import (
 	"ikuai/internal/ent_log"
 	"ikuai/internal/global"
 	"ikuai/internal/handlers"
+	"ikuai/internal/helper/sys_env"
 	"log/slog"
 	"net/http"
 	"sync"
@@ -20,6 +21,9 @@ type EntHttpLogSaver struct {
 }
 
 func (s *EntHttpLogSaver) HandleLog(ctx context.Context, data *http_log.LogData) error {
+	if !sys_env.GvaEnv.ENABLE_LOG {
+		return nil
+	}
 	s.logger.DebugContext(ctx, "[接口方式]准备保存日志",
 		slog.String("Hostname", data.Hostname),
 		slog.String("Method", data.Method),
@@ -64,6 +68,9 @@ func InitEntHttpLog(logger *slog.Logger) {
 
 		// 定义回调函数
 		callbackFunc := func(ctx context.Context, data *http_log.LogData) error {
+			if !sys_env.GvaEnv.ENABLE_LOG {
+				return nil
+			}
 			logger.DebugContext(ctx, "[回调方式]准备保存日志",
 				slog.String("Hostname", data.Hostname),
 				slog.String("Method", data.Method),

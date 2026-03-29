@@ -13,14 +13,12 @@
   "packageManager": "pnpm@10.26.2+sha512.0e308ff2005fc7410366f154f625f6631ab2b16b1d2e70238444dd6ae9d630a8482d92a451144debc492416896ed16f7b114a86ec68b8404b2443869e68ffda6",
   "devDependencies": {
     "@egoist/tailwindcss-icons": "^1.9.2",
-    "@iconify-json/lucide": "^1.2.98",
+    "@iconify-json/lucide": "^1.2.100",
     "@tailwindcss/cli": "^4.2.2",
     "daisyui": "^5.5.19",
     "dayjs": "^1.11.20",
-    "tailwindcss": "^4.2.2",
     "htmx.org": "4.0.0-alpha8",
-    "idiomorph": "^0.7.4"
-  },
-  "dependencies": {
+    "idiomorph": "^0.7.4",
+    "tailwindcss": "^4.2.2"
   }
 }
