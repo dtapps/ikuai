@@ -8,6 +8,9 @@ setup: mod pnpm_update
 version:
 	go version
 
+fix:
+	go fix ./...
+
 download:
 	go get -u ./...
 
@@ -21,13 +24,14 @@ mod:
 	go version
 	go get -u ./...
 	go mod tidy
+	go fix ./...
 
 pnpm_update:
 	cd cmd/$(BINARY_NAME_FRONTEND) && \
 	pnpm update --latest
 
 ent_new:
-	ent new SmartDnsAccount SmartDnsDnsQuery --target ./internal/ent/schema
+	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema
 
 # 二进制文件名
 BINARY_NAME=ikuai
@@ -39,6 +43,11 @@ BUILD_DIR=bin
 
 # 环境参数
 ENV_DEBUG=true
+ENV_ENABLE_LOG=true
+ENV_SERVER_ADDR=0.0.0.0:9998
+ENV_TASK_RUN_IMMEDIATELY=false
+ENV_ESA_IDENTITY=xxx
+ENV_ESA_SCENE_ID=xxx
 
 # 启动前端服务（css 热更新）
 dev_frontend:
@@ -48,6 +57,11 @@ dev_frontend:
 # 启动后端服务
 dev_backend:
 	export DEBUG=$(ENV_DEBUG) && \
+	export ENABLE_LOG=$(ENV_ENABLE_LOG) && \
+	export SERVER_ADDR=$(ENV_SERVER_ADDR) && \
+	export TASK_RUN_IMMEDIATELY=$(ENV_TASK_RUN_IMMEDIATELY) && \
+	export ESA_IDENTITY=$(ENV_ESA_IDENTITY) && \
+	export ESA_SCENE_ID=$(ENV_ESA_SCENE_ID) && \
 	go run cmd/$(BINARY_NAME_BACKEND)/main.go
 
 # 已应用的优化：
