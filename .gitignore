@@ -6,6 +6,7 @@
 .vscode
 .log
 .task
+.trae
 
 # 后端相关
 *_test.go
