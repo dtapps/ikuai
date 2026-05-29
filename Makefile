@@ -1,6 +1,12 @@
 # 设置默认目标
 .DEFAULT_GOAL := setup
 
+# 加载 .env 文件（如果存在）
+ifneq (,$(wildcard ./.env))
+    include .env
+    export
+endif
+
 # 一键设置项目（默认执行）
 setup: deps pnpm_update
 	@echo "🎉 Project setup completed!"
@@ -27,13 +33,12 @@ BINARY_NAME_BACKEND=backend
 # 编译输出目录
 BUILD_DIR=bin
 
-# 环境参数
-ENV_DEBUG=true
-ENV_ENABLE_LOG=true
-ENV_SERVER_ADDR=0.0.0.0:9998
-ENV_TASK_RUN_IMMEDIATELY=false
-ENV_ESA_IDENTITY=xxx
-ENV_ESA_SCENE_ID=xxx
+# 环境参数（可从 .env 文件覆盖）
+ENV_DEBUG ?= true
+ENV_ENABLE_LOG ?= true
+ENV_SERVER_ADDR ?= 0.0.0.0:9998
+ENV_TASK_RUN_IMMEDIATELY ?= false
+# ESA_IDENTITY 和 ESA_SCENE_ID 从 .env 文件读取
 
 # 启动前端服务（css 热更新）
 dev_frontend:
@@ -130,3 +135,27 @@ check:
 	golangci-lint fmt
 	golangci-lint run --build-tags goolm,stdjson
 	golangci-lint run --fix --build-tags goolm,stdjson
+
+# 显示帮助信息
+sync-help:
+	@./scripts/sync-repo.sh help
+
+# 推送到备用仓库 (GitHub)
+sync-backup-push:
+	@./scripts/sync-repo.sh backup-push
+
+# 从备用仓库拉取代码
+sync-backup-pull:
+	@./scripts/sync-repo.sh backup-pull
+
+# 推送到两个仓库（主仓库 + 备用仓库
+sync-push:
+	@./scripts/sync-repo.sh sync-push
+
+# 从备用仓库拉取并推送到主仓库（用于同步 Dependabot 合并的更新）
+sync-pull:
+	@./scripts/sync-repo.sh sync-pull
+
+# 显示远程仓库状态
+sync-status:
+	@./scripts/sync-repo.sh status
