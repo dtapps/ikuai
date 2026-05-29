@@ -78,8 +78,8 @@
             echo "🎉 处理结束 web_trigger_build_docker_image"
             echo "=============================="
 
-        # https://cnb.cool/cnb/plugins/cnbcool/changelog
-        - name: 生成 changelog
+        # https://docs.cnb.cool/zh/plugin/public/cnbcool/changelog.html
+        - name: 生成 Release 日志
           image: cnbcool/changelog
           exports:
             latestChangeLog: LATEST_CHANGE_LOG
@@ -88,17 +88,15 @@
         - name: 创建 Release
           type: git:release
           options:
-            tag: docker-${INTERIOR_VERSION}
-            title: "docker-${INTERIOR_VERSION}"
+            tag: ${INTERIOR_VERSION}
+            title: "${INTERIOR_VERSION}"
             description: ${LATEST_CHANGE_LOG}
 
-        # https://docs.cnb.cool/zh/plugin/#public/cnbcool/ai-review
-        - name: 变更总结
-          image: cnbcool/ai-review:latest
+        # https://docs.cnb.cool/zh/plugin/public/cnbcool/code-review.html
+        - name: AI 代码评审
+          image: cnbcool/code-review:latest
           settings:
-            type: diff-summary
-          exports:
-            summary: SUMMARY
-
-        - name: 输出变更总结
-          script: echo $SUMMARY
+            context: 10
+            comment: true
+            max_comments: 10
+            max_diff_size: 100000

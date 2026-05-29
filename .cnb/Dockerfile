@@ -31,7 +31,32 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     zip \
     unzip
 
-# 4. 安装 UPX 压缩工具
+# 4. 安装 Node.js 工具
+RUN ARCH=$(uname -m) && \
+    if [ "$ARCH" = "x86_64" ]; then NODE_ARCH="x64"; \
+    elif [ "$ARCH" = "aarch64" ]; then NODE_ARCH="arm64"; \
+    else echo "Unsupported architecture: $ARCH" && exit 1; fi && \
+    \
+    # 构建下载地址
+    NODE_DIR="node-v${NODE_VERSION}-linux-${NODE_ARCH}" && \
+    NODE_URL="https://mirrors.cloud.tencent.com/nodejs-release/v${NODE_VERSION}/${NODE_DIR}.tar.xz" && \
+    \
+    cd /tmp && \
+    wget -q -O node.tar.xz "${NODE_URL}" && \
+    tar -xJf node.tar.xz -C /usr/local --strip-components=1 && \
+    \
+    # 配置 npm/pnpm 使用腾讯云源
+    npm config set registry https://mirrors.cloud.tencent.com/npm/ && \
+    npm install -g pnpm && \
+    pnpm config set registry https://mirrors.cloud.tencent.com/npm/ && \
+    pnpm config set ignore-scripts false && \
+    \
+    # 清理
+    rm -rf node.tar.xz && \
+    echo "--- Node.js installed ---" && \
+    node -v && npm -v && pnpm -v
+
+# 5. 安装 UPX 压缩工具
 RUN ARCH=$(uname -m) && \
     if [ "$ARCH" = "x86_64" ]; then UPX_ARCH="amd64"; \
     elif [ "$ARCH" = "aarch64" ]; then UPX_ARCH="arm64"; \
@@ -51,7 +76,7 @@ RUN ARCH=$(uname -m) && \
     echo "--- UPX installed ---" && \
     upx --version
 
-# 5. 安装 golangci-lint 工具
+# 6. 安装 golangci-lint 工具
 RUN ARCH=$(uname -m) && \
     if [ "$ARCH" = "x86_64" ]; then LINT_ARCH="amd64"; \
     elif [ "$ARCH" = "aarch64" ]; then LINT_ARCH="arm64"; \
@@ -71,7 +96,7 @@ RUN ARCH=$(uname -m) && \
     echo "--- golangci-lint installed ---" && \
     golangci-lint --version
 
-# 6. 安装 nfpm (用于打包 deb/rpm)
+# 7. 安装 nfpm (用于打包 deb/rpm)
 RUN ARCH=$(uname -m) && \
     if [ "$ARCH" = "x86_64" ]; then NFPM_ARCH="x86_64"; \
     elif [ "$ARCH" = "aarch64" ]; then NFPM_ARCH="arm64"; \
@@ -88,12 +113,12 @@ RUN ARCH=$(uname -m) && \
     echo "--- nfpm installed ---" && \
     nfpm --version
 
-# 7. 安装 wixl (用于编译 Windows MSI)
+# 8. 安装 wixl (用于编译 Windows MSI)
 RUN apt-get update && apt-get install -y --no-install-recommends wixl wixl-data && \
     echo "--- wixl installed ---" && \
     wixl --version
 
-# 8. 卸载不需要的工具，并清空所有 apt 缓存
+# 9. 卸载不需要的工具，并清空所有 apt 缓存
 RUN apt-get purge -y wget xz-utils && \
     apt-get autoremove -y && \
     apt-get clean && \
