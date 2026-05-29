@@ -1,0 +1,32 @@
+# sqlc 配置文件 - SQLite (默认)
+# 用于生成类型安全的 Go 代码
+
+version: "2"
+sql:
+  - engine: "sqlite"
+    queries: "queries.sql"
+    schema: "schema.sql"
+    gen:
+      go:
+        package: "sqlc_log"
+        out: "."
+        sql_package: "database/sql"
+        emit_json_tags: true
+        emit_prepared_queries: false
+        emit_interface: true
+        emit_exact_table_names: false
+        emit_empty_slices: true
+        emit_exported_queries: false
+        emit_result_struct_pointers: false
+        emit_params_struct_pointers: false
+        emit_methods_with_db_argument: false
+        emit_enum_valid_method: false
+        emit_all_enum_values: false
+        json_tags_case_style: "snake"
+        omit_unused_structs: false
+        query_parameter_limit: 1
+        overrides:
+          - db_type: "json"
+            go_type:
+              import: "encoding/json"
+              type: "RawMessage"

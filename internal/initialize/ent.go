@@ -1,6 +1,7 @@
 package initialize
 
 import (
+	"cmp"
 	"context"
 	"database/sql"
 	"ikuai/internal/core"
@@ -18,6 +19,9 @@ import (
 
 	"entgo.io/ent/dialect"
 	entSql "entgo.io/ent/dialect/sql"
+	_ "github.com/go-sql-driver/mysql"
+	_ "github.com/lib/pq"
+	_ "github.com/mattn/go-sqlite3"
 	"modernc.org/sqlite"
 )
 
@@ -27,6 +31,55 @@ func init() {
 
 var entMutex sync.Once
 
+// getEntDriver 根据数据库类型创建对应的驱动
+func getEntDriver(dbType, dsn string) (*entSql.Driver, error) {
+	switch dbType {
+	case "postgres", "postgresql":
+		sqlDB, err := sql.Open("postgres", dsn)
+		if err != nil {
+			return nil, err
+		}
+		sqlDB.SetMaxOpenConns(25)
+		sqlDB.SetMaxIdleConns(5)
+		return entSql.OpenDB(dialect.Postgres, sqlDB), nil
+	case "mysql":
+		sqlDB, err := sql.Open("mysql", dsn)
+		if err != nil {
+			return nil, err
+		}
+		sqlDB.SetMaxOpenConns(25)
+		sqlDB.SetMaxIdleConns(5)
+		return entSql.OpenDB(dialect.MySQL, sqlDB), nil
+	case "sqlite":
+		// 确保数据目录存在
+		dataDir := "data"
+		if err := os.MkdirAll(dataDir, 0750); err != nil {
+			return nil, err
+		}
+		sqlDB, err := sql.Open("sqlite", dsn)
+		if err != nil {
+			return nil, err
+		}
+		sqlDB.SetMaxOpenConns(1)
+		sqlDB.SetMaxIdleConns(1)
+		return entSql.OpenDB(dialect.SQLite, sqlDB), nil
+	default:
+		return nil, nil
+	}
+}
+
+// getEntDialect 根据数据库类型返回方言名称
+func getEntDialect(dbType string) string {
+	switch dbType {
+	case "postgres", "postgresql":
+		return dialect.Postgres
+	case "mysql":
+		return dialect.MySQL
+	default:
+		return dialect.SQLite
+	}
+}
+
 // InitEntDb 初始化 业务数据库
 func InitEntDb(ctx context.Context, logger *slog.Logger) {
 
@@ -34,22 +87,19 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 
 		logger.InfoContext(ctx, "Ent 服务正在启动")
 
+		// 从环境变量获取数据库类型和 DSN，默认使用 SQLite
+		dbType := cmp.Or(os.Getenv("DB_TYPE"), "sqlite")
+		dsn := cmp.Or(os.Getenv("DB_DSN"), "file:data/ent.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000")
+
+		logger.InfoContext(ctx, "数据库配置",
+			slog.String("type", dbType),
+			slog.String("dsn", dsn),
+		)
+
 		var err error
 
-		// 确保数据目录存在
-		dataDir := "data"
-		if err := os.MkdirAll(dataDir, 0750); err != nil { //nolint:gosec // 数据目录需要组访问权限
-			logger.ErrorContext(ctx, "[初始化 业务数据库] 创建数据目录失败",
-				slog.Any("err", err),
-			)
-			panic(err)
-		}
-
-		// SQLite DSN，启用 WAL + 外键 + 超时
-		dsn := "file:data/ent.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000"
-
-		// 1. 先打开原生 *sql.DB
-		sqlDB, err := sql.Open("sqlite", dsn)
+		// 创建驱动
+		driver, err := getEntDriver(dbType, dsn)
 		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 业务数据库] 打开数据库失败",
 				slog.Any("err", err),
@@ -57,14 +107,7 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 			panic(err)
 		}
 
-		// 2. 设置连接池（防止并发写冲突）
-		sqlDB.SetMaxOpenConns(1) // 串行写，防止 database is locked
-		sqlDB.SetMaxIdleConns(1)
-
-		// 3. 使用 entsql.OpenDB 包装为 ent 驱动
-		driver := entSql.OpenDB(dialect.SQLite, sqlDB)
-
-		// 3. 让 Ent 使用这个 DB  dialect.SQLite,
+		// 让 Ent 使用这个 DB
 		opts := make([]ent.Option, 0, 4)
 		opts = append(
 			opts,
@@ -82,7 +125,7 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 		}
 		global.GvaEntDb = ent.NewClient(opts...)
 
-		// 4. 错误日志
+		// 错误日志
 		global.GvaEntDb.Use(func(next ent.Mutator) ent.Mutator {
 			return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 				v, err := next.Mutate(ctx, m)
@@ -97,7 +140,7 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 			})
 		})
 
-		// 5. 自动迁移
+		// 自动迁移
 		err = global.GvaEntDb.Schema.Create(ctx)
 		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 业务数据库] 自动迁移失败",
@@ -129,36 +172,61 @@ func CloseEntDb(ctx context.Context, logger *slog.Logger) {
 
 var entLogMutex sync.Once
 
+// getEntLogDriver 根据数据库类型创建日志数据库对应的驱动
+func getEntLogDriver(dbType, dsn string) (*entSql.Driver, error) {
+	switch dbType {
+	case "postgres", "postgresql":
+		sqlDB, err := sql.Open("postgres", dsn)
+		if err != nil {
+			return nil, err
+		}
+		sqlDB.SetMaxOpenConns(25)
+		sqlDB.SetMaxIdleConns(5)
+		return entSql.OpenDB(dialect.Postgres, sqlDB), nil
+	case "mysql":
+		sqlDB, err := sql.Open("mysql", dsn)
+		if err != nil {
+			return nil, err
+		}
+		sqlDB.SetMaxOpenConns(25)
+		sqlDB.SetMaxIdleConns(5)
+		return entSql.OpenDB(dialect.MySQL, sqlDB), nil
+	case "sqlite":
+		// 确保数据目录存在
+		dataDir := "data"
+		if err := os.MkdirAll(dataDir, 0750); err != nil {
+			return nil, err
+		}
+		sqlDB, err := sql.Open("sqlite", dsn)
+		if err != nil {
+			return nil, err
+		}
+		sqlDB.SetMaxOpenConns(1)
+		sqlDB.SetMaxIdleConns(1)
+		return entSql.OpenDB(dialect.SQLite, sqlDB), nil
+	default:
+		return nil, nil
+	}
+}
+
 // InitEntLogDb 初始化 日志数据库
 func InitEntLogDb(ctx context.Context) {
 
 	entLogMutex.Do(func() {
 
+		// 从环境变量获取日志数据库类型和 DSN，默认使用 SQLite
+		dbType := cmp.Or(os.Getenv("LOG_DB_TYPE"), "sqlite")
+		dsn := cmp.Or(os.Getenv("LOG_DB_DSN"), "file:data/ent_log.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000")
+
 		var err error
 
-		// 确保数据目录存在
-		dataDir := "data"
-		if err := os.MkdirAll(dataDir, 0750); err != nil { //nolint:gosec // 数据目录需要组访问权限
-			panic(err)
-		}
-
-		// SQLite DSN，启用 WAL + 外键 + 超时
-		dsn := "file:data/ent_log.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000"
-
-		// 1. 先打开原生 *sql.DB
-		sqlDB, err := sql.Open("sqlite", dsn)
+		// 创建驱动
+		driver, err := getEntLogDriver(dbType, dsn)
 		if err != nil {
 			panic(err)
 		}
 
-		// 2. 设置连接池（防止并发写冲突）
-		sqlDB.SetMaxOpenConns(1) // 串行写，防止 database is locked
-		sqlDB.SetMaxIdleConns(1)
-
-		// 3. 使用 entsql.OpenDB 包装为 ent 驱动
-		driver := entSql.OpenDB(dialect.SQLite, sqlDB)
-
-		// 3. 让 Ent 使用这个 DB  dialect.SQLite,
+		// 让 Ent 使用这个 DB
 		opts := make([]ent_log.Option, 0, 4)
 		opts = append(
 			opts,
@@ -166,7 +234,7 @@ func InitEntLogDb(ctx context.Context) {
 		)
 		global.GvaEntLogDb = ent_log.NewClient(opts...)
 
-		// 4. 自动迁移
+		// 自动迁移
 		err = global.GvaEntLogDb.Schema.Create(ctx)
 		if err != nil {
 			panic(err)

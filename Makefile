@@ -26,6 +26,25 @@ pnpm_update:
 ent_new:
 	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema
 
+# sqlc 生成代码（SQLite）
+sqlc_generate_sqlite:
+	@echo "[sqlc] 生成 SQLite 代码..."
+	cd internal/sqlc_log && sqlc generate -f sqlc.yaml
+
+# sqlc 生成代码（MySQL）
+sqlc_generate_mysql:
+	@echo "[sqlc] 生成 MySQL 代码..."
+	cd internal/sqlc_log && sqlc generate -f sqlc.mysql.yaml
+
+# sqlc 生成代码（PostgreSQL）
+sqlc_generate_pg:
+	@echo "[sqlc] 生成 PostgreSQL 代码..."
+	cd internal/sqlc_log && sqlc generate -f sqlc.pg.yaml
+
+# sqlc 生成所有数据库代码
+sqlc_generate_all: sqlc_generate_sqlite sqlc_generate_mysql sqlc_generate_pg
+	@echo "[sqlc] 所有数据库代码生成完成"
+
 # 二进制文件名
 BINARY_NAME=ikuai
 BINARY_NAME_FRONTEND=frontend
