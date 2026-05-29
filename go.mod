@@ -34,7 +34,6 @@ require (
 	go.dtapp.net/library/contrib/http_log v1.0.11
 	go.dtapp.net/library/utils/golog v1.0.180
 	go.dtapp.net/library/utils/gotime v1.0.19
-	go.etcd.io/bbolt v1.4.3
 	golang.org/x/net v0.55.0
 	golang.org/x/sync v0.20.0
 	gopkg.in/natefinch/lumberjack.v2 v2.2.1

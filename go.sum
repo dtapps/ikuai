@@ -268,8 +268,6 @@ go.dtapp.net/library/utils/golog v1.0.180 h1:9jeS/cA4/eYrbVUzO7lQsbe9kybqgxnq1jP
 go.dtapp.net/library/utils/golog v1.0.180/go.mod h1:gL4OTnJ6zJGG+go7HMN8faL9OODNUULy8JBp/F9/ehk=
 go.dtapp.net/library/utils/gotime v1.0.19 h1:OwfgU46o25EisUVGHQQ2VjbTzkdBiI3Ppf7wBy/gWsQ=
 go.dtapp.net/library/utils/gotime v1.0.19/go.mod h1:ua0tWKd2jn800uKl/f/qZlu4roykoSXSDvXl6t96iZo=
-go.etcd.io/bbolt v1.4.3 h1:dEadXpI6G79deX5prL3QRNP6JB8UxVkqo4UPnHaNXJo=
-go.etcd.io/bbolt v1.4.3/go.mod h1:tKQlpPaYCVFctUIgFKFnAlvbmB3tpy1vkTnDWohtc0E=
 go.mongodb.org/mongo-driver/v2 v2.6.0 h1:b9sJOYrkmt4l8bY43ZenFBcPlhYIjaOfYHLtbB/5qi8=
 go.mongodb.org/mongo-driver/v2 v2.6.0/go.mod h1:yOI9kBsufol30iFsl1slpdq1I0eHPzybRWdyYUs8K/0=
 go.uber.org/goleak v1.1.10/go.mod h1:8a7PlsEVH3e/a/GLqe5IIrQx6GzcnRmZEufDUTk4A7A=
