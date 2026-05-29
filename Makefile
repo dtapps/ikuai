@@ -2,28 +2,14 @@
 .DEFAULT_GOAL := setup
 
 # 一键设置项目（默认执行）
-setup: mod pnpm_update
+setup: deps pnpm_update
 	@echo "🎉 Project setup completed!"
-
-version:
-	go version
-
-fix:
-	go fix ./...
-
-download:
-	go get -u ./...
-
-tidy:
-	go mod tidy
-
-vendor:
-	go mod vendor
 
 deps: 
 	go version
 	go get -u ./...
 	go mod tidy
+	go mod vendor
 	go fix ./...
 
 pnpm_update:
