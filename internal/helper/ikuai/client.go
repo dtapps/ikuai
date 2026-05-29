@@ -39,7 +39,7 @@ type APIResponse struct {
 
 // 将 Results 解析到目标结构体
 func (r *APIResponse) UnmarshalResults(v any) error {
-	if r.Results == nil || len(r.Results) == 0 {
+	if len(r.Results) == 0 {
 		return nil
 	}
 	return json.Unmarshal(r.Results, v)

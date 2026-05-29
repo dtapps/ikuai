@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -89,7 +90,7 @@ func (c *SmartDNSClient) FetchMetrics(ctx context.Context, timeout time.Duration
 		hostName := u.Hostname()
 
 		dialer.TLSClientConfig = &tls.Config{
-			InsecureSkipVerify: true,     // 跳过证书验证 (适配自签名/内网证书)
+			InsecureSkipVerify: true,     //nolint:gosec // 跳过证书验证 (适配自签名/内网证书)
 			ServerName:         hostName, // ⭐ 关键：显式指定 SNI，否则某些服务端会拒绝
 		}
 		c.logger.DebugContext(ctx, "TLS Configured for WSS", "serverName", hostName)
@@ -103,12 +104,16 @@ func (c *SmartDNSClient) FetchMetrics(ctx context.Context, timeout time.Duration
 	if err != nil {
 		// 增强错误信息
 		if resp != nil {
+			body, _ := io.ReadAll(resp.Body)
+			_ = resp.Body.Close()
 			return nil, fmt.Errorf("websocket handshake failed: status=%d, body=%s, err=%w",
-				resp.StatusCode, (resp.Body), err)
+				resp.StatusCode, string(body), err)
 		}
 		return nil, fmt.Errorf("websocket dial failed: %w", err)
 	}
-	defer conn.Close()
+	defer func() {
+		_ = conn.Close()
+	}()
 
 	// 7. 读取数据
 	if err := conn.SetReadDeadline(time.Now().Add(timeout)); err != nil {

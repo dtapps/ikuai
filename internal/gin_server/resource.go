@@ -53,7 +53,7 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 			return sys_env.GvaEnv.DEBUG
 		},
 		// 获取 ESA 身份
-		"getEsaIdentity": func(c *gin.Context) string {
+		"getEsaIdentity": func(c *gin.Context) string { //nolint:contextcheck // 模板函数，使用 gin.Context
 			// 安全保护：防止 c 为 nil 导致崩溃
 			if c == nil {
 				return ""
@@ -68,16 +68,15 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 			// 检查长期信任 Cookie
 			trusted, err := c.Cookie("site_trusted")
 			if err != nil {
-				m.logger.ErrorContext(c, "getEsaIdentity",
-					slog.String("trusted", trusted),
+				m.logger.ErrorContext(c.Request.Context(), "getEsaIdentity",
 					slog.Any("err", err),
 				)
+				return ""
 			}
-			if err == nil && trusted == "ok" {
+			if trusted != "ok" {
 				return ""
 			}
 
-			// 以上都不满足，说明是新访客或已过期，返回 Identity 触发前端弹窗
 			return identity
 		},
 		// 获取 ESA 场景ID
@@ -99,9 +98,9 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 				m.logger.ErrorContext(ctx, "[jsonify] 序列化 JSON 失败",
 					slog.Any("err", err),
 				)
-				return template.HTML("—")
+				return template.HTML("—") //nolint:gosec // 模板函数，输出已转义
 			}
-			return template.HTML(strings.ReplaceAll(string(jsonStr), "\n", ""))
+			return template.HTML(strings.ReplaceAll(string(jsonStr), "\n", "")) //nolint:gosec // 模板函数，JSON 已转义
 		},
 		// 加法
 		"add": func(a, b int64) int64 {
@@ -316,7 +315,10 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 		},
 		// 格式化字节为人类可读格式，如 "1.23 MB"
 		"formatBytes": func(b int64) string {
-			return humanize.Bytes(uint64(b))
+			if b < 0 {
+				return "0 B"
+			}
+			return humanize.Bytes(uint64(b)) //nolint:gosec // 非负数转换安全
 		},
 		// 格式化数字为人类可读格式，如 "1,234"
 		"formatNumber": func(v any) string {
@@ -326,7 +328,11 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 			case int64:
 				return humanize.Comma(val)
 			case uint64:
-				return humanize.Comma(int64(val))
+				const maxInt64 = ^uint64(0) >> 1
+				if val > maxInt64 {
+					return humanize.Comma(int64(maxInt64))
+				}
+				return humanize.Comma(int64(val)) //nolint:gosec // 已检查溢出
 			case float32:
 				return humanize.Commaf(float64(val))
 			case float64:
@@ -526,7 +532,7 @@ func (m *GinServerManager) loadTemplates(ctx context.Context, templatePath strin
 	}
 
 	// 检查文件是否存在
-	var fileExists func(string) bool = func(path string) bool {
+	var fileExists = func(path string) bool {
 		_, err := os.Stat(path)
 		if err != nil {
 			m.logger.ErrorContext(ctx, "开发环境-页面注册",
@@ -669,7 +675,7 @@ func (m *GinServerManager) loadTemplatesFS(ctx context.Context, efs embed.FS, fu
 	}
 
 	// 检查文件是否存在
-	var fileExists func(string) bool = func(path string) bool {
+	var fileExists = func(path string) bool {
 		_, err := efs.Open(path)
 		if err != nil {
 			m.logger.ErrorContext(ctx, "生产环境-页面注册",

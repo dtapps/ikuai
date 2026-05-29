@@ -50,7 +50,7 @@ func (c *AdGuardHomeClient) Login(ctx context.Context) error {
 		c.jar, _ = cookiejar.New(&cookiejar.Options{
 			PublicSuffixList: publicsuffix.List,
 		})
-		c.Client.SetCookieJar(c.jar)
+		c.SetCookieJar(c.jar)
 	}
 
 	// 登录请求

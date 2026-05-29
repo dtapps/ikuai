@@ -59,7 +59,7 @@ func MonitorSmartDNS(c *gin.Context) {
 	handlerLogger.DebugContext(c, "是否需要聚合逻辑",
 		slog.String("path", c.Request.URL.Path),
 		slog.Uint64("accountID", requestParams.CurrentAccountID),
-		slog.Uint64("accountCount", uint64(pageData.AccountCount)),
+		slog.Int64("accountCount", pageData.AccountCount),
 		slog.Bool("needAggregate", needAggregate),
 	)
 
@@ -208,7 +208,7 @@ func MonitorSmartDNSAnalysis(c *gin.Context) {
 	handlerLogger.DebugContext(c, "是否需要聚合逻辑",
 		slog.String("path", c.Request.URL.Path),
 		slog.Uint64("accountID", requestParams.CurrentAccountID),
-		slog.Uint64("accountCount", uint64(pageData.AccountCount)),
+		slog.Int64("accountCount", pageData.AccountCount),
 		slog.Bool("needAggregate", needAggregate),
 	)
 

@@ -13,6 +13,7 @@ import (
 	"ikuai/internal/helper/ent_slog"
 	"ikuai/internal/helper/sys_env"
 	"log/slog"
+	"os"
 	"sync"
 
 	"entgo.io/ent/dialect"
@@ -34,6 +35,15 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 		logger.InfoContext(ctx, "Ent 服务正在启动")
 
 		var err error
+
+		// 确保数据目录存在
+		dataDir := "data"
+		if err := os.MkdirAll(dataDir, 0750); err != nil { //nolint:gosec // 数据目录需要组访问权限
+			logger.ErrorContext(ctx, "[初始化 业务数据库] 创建数据目录失败",
+				slog.Any("err", err),
+			)
+			panic(err)
+		}
 
 		// SQLite DSN，启用 WAL + 外键 + 超时
 		dsn := "file:data/ent.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000"
@@ -125,6 +135,12 @@ func InitEntLogDb(ctx context.Context) {
 	entLogMutex.Do(func() {
 
 		var err error
+
+		// 确保数据目录存在
+		dataDir := "data"
+		if err := os.MkdirAll(dataDir, 0750); err != nil { //nolint:gosec // 数据目录需要组访问权限
+			panic(err)
+		}
 
 		// SQLite DSN，启用 WAL + 外键 + 超时
 		dsn := "file:data/ent_log.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000"

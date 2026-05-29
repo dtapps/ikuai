@@ -59,8 +59,8 @@ func CalcSmartDnsClientTopItem(ctx context.Context, item *ent.SmartDnsClientTop)
 		coreLogger.DebugContext(ctx, "无新增数据",
 			slog.String("identifier", identifier),
 			slog.String("metricType", metricType.String()),
-			slog.Int64("countDelta", int64(countDelta)),
-			slog.Int64("countNewMax", int64(countNewMax)),
+			slog.Int64("countDelta", countDelta),
+			slog.Int64("countNewMax", countNewMax),
 		)
 		return nil
 	}

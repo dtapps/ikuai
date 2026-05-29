@@ -56,7 +56,7 @@ func (c *SmartDNSClient) Login(ctx context.Context) error {
 		c.jar, _ = cookiejar.New(&cookiejar.Options{
 			PublicSuffixList: publicsuffix.List,
 		})
-		c.Client.SetCookieJar(c.jar)
+		c.SetCookieJar(c.jar)
 	}
 
 	result := &LoginResponse{}

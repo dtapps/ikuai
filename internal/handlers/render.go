@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"crypto/md5"
+	"crypto/md5" //nolint:gosec // MD5 仅用于生成缓存指纹，非安全用途
 	"encoding/json"
 	"fmt"
 	"html/template"
@@ -46,8 +46,10 @@ func renderTemplate[T any](c *gin.Context, pagePath string, data types.BasePageD
 	}
 
 	// 计算指纹
-	h := md5.New()
-	json.NewEncoder(h).Encode(fingerprintSource)
+	h := md5.New() //nolint:gosec // MD5 仅用于生成缓存指纹，非安全用途
+	if err := json.NewEncoder(h).Encode(fingerprintSource); err != nil {
+		handlerLogger.ErrorContext(c, "[renderTemplate] 编码指纹失败", slog.Any("err", err))
+	}
 	fingerprint := fmt.Sprintf("%x", h.Sum(nil))
 
 	handlerLogger.DebugContext(c, "[renderTemplate] 渲染模板",
@@ -147,9 +149,13 @@ func renderTemplate[T any](c *gin.Context, pagePath string, data types.BasePageD
 	if isHTMX {
 		// 渲染 content 块
 		c.Header("HX-Trigger", fmt.Sprintf(`{"updateMenu": "%s"}`, baseData.ActiveMenu))
-		tmpl.ExecuteTemplate(c.Writer, "content", baseData)
+		if err := tmpl.ExecuteTemplate(c.Writer, "content", baseData); err != nil {
+			handlerLogger.ErrorContext(c, "[renderTemplate] 渲染 content 失败", slog.Any("err", err))
+		}
 	} else {
 		// 渲染全部HTML
-		tmpl.ExecuteTemplate(c.Writer, "layouts/base.html", baseData)
+		if err := tmpl.ExecuteTemplate(c.Writer, "layouts/base.html", baseData); err != nil {
+			handlerLogger.ErrorContext(c, "[renderTemplate] 渲染 base.html 失败", slog.Any("err", err))
+		}
 	}
 }

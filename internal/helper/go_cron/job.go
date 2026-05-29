@@ -30,11 +30,11 @@ func GetJobByNameFormat(name string) types.TaskInfoResponse {
 			Status: "NotFound",
 		}
 	}
-	runTime, _ := job.LastRun()
-	nextRunTime, _ := job.NextRun()
+	lastRun, _ := job.LastRunStartedAt()
+	nextRun, _ := job.NextRun()
 	return types.TaskInfoResponse{
 		Status:      "Running",
-		LastRunTime: runTime,
-		NextRunTime: nextRunTime,
+		LastRunTime: lastRun,
+		NextRunTime: nextRun,
 	}
 }

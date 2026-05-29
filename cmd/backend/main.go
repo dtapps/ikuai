@@ -120,7 +120,7 @@ func main() {
 		),
 	)
 
-	global.GvaGoCron.NewJob(
+	if _, err := global.GvaGoCron.NewJob(
 		gocron.DurationJob(3*time.Minute),
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr3Minute(ctx)
@@ -129,9 +129,11 @@ func main() {
 			jobOptions,
 			gocron.WithName("3Minute"),
 		)...,
-	)
+	); err != nil {
+		global.GvaGocronSlog.ErrorContext(ctx, "创建 3Minute 任务失败", slog.Any("err", err))
+	}
 
-	global.GvaGoCron.NewJob(
+	if _, err := global.GvaGoCron.NewJob(
 		gocron.DurationJob(5*time.Minute),
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr5MinuteDetection(ctx)
@@ -147,9 +149,11 @@ func main() {
 			jobOptions,
 			gocron.WithName("5Minute"),
 		)...,
-	)
+	); err != nil {
+		global.GvaGocronSlog.ErrorContext(ctx, "创建 5Minute 任务失败", slog.Any("err", err))
+	}
 
-	global.GvaGoCron.NewJob(
+	if _, err := global.GvaGoCron.NewJob(
 		gocron.DurationJob(15*time.Minute),
 		gocron.NewTask(func() {
 			core.StartSyncIkuaiOr15Minute(ctx)
@@ -158,7 +162,9 @@ func main() {
 			jobOptions,
 			gocron.WithName("15Minute"),
 		)...,
-	)
+	); err != nil {
+		global.GvaGocronSlog.ErrorContext(ctx, "创建 15Minute 任务失败", slog.Any("err", err))
+	}
 
 	// 等待中断信号进行优雅关闭
 	waitForShutdown()

@@ -54,9 +54,7 @@ func MonitorDevices(c *gin.Context) {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	for _, item := range allDevice.Items {
-		pageData.Devices = append(pageData.Devices, item)
-	}
+	pageData.Devices = append(pageData.Devices, allDevice.Items...)
 
 	// 分页信息
 	pageData.Total = allDevice.Total

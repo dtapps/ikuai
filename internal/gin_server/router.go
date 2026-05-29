@@ -102,7 +102,11 @@ func (m *GinServerManager) setupRespRouter() {
 			c.String(http.StatusOK, defaultIconSVG)
 			return
 		}
-		defer resp.Body.Close()
+		defer func() {
+			if err := resp.Body.Close(); err != nil {
+				slog.ErrorContext(c.Request.Context(), "关闭响应体失败", slog.Any("err", err))
+			}
+		}()
 
 		// 成功则返回原图
 		c.Header("Cache-Control", "public, max-age=86400") // 成功缓存 24 小时

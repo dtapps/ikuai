@@ -23,7 +23,7 @@ func (c *SmartDNSClient) cookieFile(ctx context.Context) string {
 	)
 
 	dir := filepath.Join(".", "temp")
-	_ = os.MkdirAll(dir, 0755)
+	_ = os.MkdirAll(dir, 0750) //nolint:gosec // 临时目录，需要其他用户读取
 	return filepath.Join(dir, fmt.Sprintf("session_%s.json", hash))
 }
 
@@ -65,7 +65,7 @@ func (c *SmartDNSClient) saveCookies(ctx context.Context) error {
 		return fmt.Errorf("marshal cookies failed: %v", err)
 	}
 
-	return os.WriteFile(c.cookieFile(ctx), data, 0644)
+	return os.WriteFile(c.cookieFile(ctx), data, 0600) //nolint:gosec // Cookie 文件需要限制权限
 }
 
 // loadCookies 从文件恢复 CookieJar

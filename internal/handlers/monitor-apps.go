@@ -54,9 +54,7 @@ func MonitorApps(c *gin.Context) {
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	for _, item := range allApps.Items {
-		pageData.Apps = append(pageData.Apps, item)
-	}
+	pageData.Apps = append(pageData.Apps, allApps.Items...)
 
 	// 分页信息
 	pageData.Total = allApps.Total

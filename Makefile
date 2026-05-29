@@ -12,13 +12,14 @@ setup: deps pnpm_update
 	@echo "🎉 Project setup completed!"
 
 deps: 
+	@echo "[Depend] 更新依赖..."
 	go version
 	go get -u ./...
 	go mod tidy
 	go mod vendor
-	go fix ./...
 
 pnpm_update:
+	@echo "[Depend] 更新前端依赖..."
 	cd cmd/$(BINARY_NAME_FRONTEND) && \
 	pnpm update --latest
 
@@ -72,14 +73,13 @@ LDFLAGS = -s -w \
 	-X '$(PKG_PATH).BuildTime=$(BUILDTIME)'
 
 # 禁用CGO，实现完全静态链接
-CGO_ENABLED=0
+CGO_ENABLED=1
 
 # 构建所有平台
 build-all: clean \
 	build-linux-amd64 \
 	build-linux-arm64 \
 	build-linux-arm-v7 \
-	build-linux-mipsle \
 	build-linux-riscv64 \
 	build-windows-amd64 \
 	build-windows-arm64 \
@@ -107,10 +107,6 @@ build-linux-arm-v7:
 	@echo "[构建] Linux ARM v7 (32位, 旧款树莓派, 大部分NAS, 嵌入式盒子)"
 	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=$(CGO_ENABLED) go build -ldflags="$(LDFLAGS)" -o ../../$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-arm-v7 .
 
-build-linux-mipsle:
-	@echo "[构建] Linux MIPS LE (小端序, 常见于 OpenWrt 路由器/光猫)"
-	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=linux GOARCH=mipsle GOMIPS=softfloat CGO_ENABLED=$(CGO_ENABLED) go build -ldflags="$(LDFLAGS)" -o ../../$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-mipsle .
-
 build-linux-riscv64:
 	@echo "[构建] Linux RISC-V 64位 (新兴开源指令集架构)"
 	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=linux GOARCH=riscv64 CGO_ENABLED=$(CGO_ENABLED) go build -ldflags="$(LDFLAGS)" -o ../../$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-riscv64 .
@@ -131,10 +127,43 @@ build-darwin-arm64:
 	@echo "[构建] macOS Apple Silicon (M1/M2/M3 芯片)"
 	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=darwin GOARCH=arm64 CGO_ENABLED=$(CGO_ENABLED) go build -ldflags="$(LDFLAGS)" -o ../../$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-darwin-arm64 .
 
-check: 
-	golangci-lint fmt
-	golangci-lint run --build-tags goolm,stdjson
-	golangci-lint run --fix --build-tags goolm,stdjson
+# 定义 Lint 过程中需要激活的 Go Build Tags
+LINT_TAGS = goolm,stdjson
+
+check:
+	@echo "[Check] 自动语法转换与格式化..."
+	go fix ./...
+	go fmt ./...
+	@echo "[Check] 运行 golangci-lint 深度扫描 (Tags: $(LINT_TAGS))..."
+	@echo "  -> Linux 平台 (amd64)"
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 golangci-lint fmt
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+	@echo "  -> Linux 平台 (arm64)"
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 golangci-lint fmt
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+	@echo "  -> macOS 平台 (amd64)"
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 golangci-lint fmt
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+	@echo "  -> macOS 平台 (arm64)"
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 golangci-lint fmt
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+	@echo "  -> Windows 平台 (amd64)"
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 golangci-lint fmt
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+	@echo "  -> Windows 平台 (arm64)"
+	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint fmt
+	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
+	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 # 显示帮助信息
 sync-help:

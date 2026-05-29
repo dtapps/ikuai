@@ -35,7 +35,7 @@ func RecoveryMiddleware(logger *slog.Logger, stack bool) gin.HandlerFunc {
 						slog.Any("err", err),
 						// slog.String("request", string(httpRequest)),
 					)
-					c.Error(err.(error))
+					_ = c.Error(err.(error))
 					c.Abort()
 					return
 				}

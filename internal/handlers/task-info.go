@@ -63,14 +63,11 @@ func TaskInfo(c *gin.Context) {
 	}
 
 	// 提取数据
-	runTime, _ := targetJob.LastRun()
-	nextRunTime, _ := targetJob.NextRun()
-
-	// 填充数据
-	pageData.LastRunTime = runTime
-	pageData.NextRunTime = nextRunTime
+	lastRun, _ := targetJob.LastRunStartedAt()
+	nextRun, _ := targetJob.NextRun()
+	pageData.LastRunTime = lastRun
+	pageData.NextRunTime = nextRun
 	pageData.Status = "Running"
 
 	c.HTML(http.StatusOK, templateName, pageData)
-	return
 }
