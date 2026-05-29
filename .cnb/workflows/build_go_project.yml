@@ -38,13 +38,18 @@
             echo "🔧 开始处理 web_trigger_build_go_project"
             echo "=============================="
 
-            # 1. 下载依赖
-            make pnpm_update
+            # 1. 安装依赖
             make deps
 
-            # 2. 清理并构建
+            # 2. 检查项目
+            make check
+
+            # 3. 清理并构建/打包项目
             VERSION=${INTERIOR_VERSION} make build-frontend
             VERSION=${INTERIOR_VERSION} make build-all
+
+            # 4. 清理二进制文件
+            make clean-binaries
 
             echo "=============================="
             echo "🎉 处理结束 web_trigger_build_go_project"
