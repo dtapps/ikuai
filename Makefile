@@ -79,6 +79,11 @@ dev_backend:
 ## 检查相关
 #####################
 
+# 统一定义构建命令
+# CGO_ENABLED=0: 禁用 CGO，实现完全静态链接
+# CGO_ENABLED=1: 启用 CGO，实现动态链接
+LINT_CMD = CGO_ENABLED=0
+
 # 定义 Lint 过程中需要激活的 Go Build Tags
 LINT_TAGS = goolm,stdjson
 
@@ -90,34 +95,34 @@ check-backend:
 	go fmt ./...
 	@echo "[Check] 运行 golangci-lint 深度扫描 (Tags: $(LINT_TAGS))..."
 	@echo "  -> Linux 平台 (amd64)"
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 golangci-lint fmt
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=linux GOARCH=amd64 golangci-lint fmt
+	$(LINT_CMD) GOOS=linux GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=linux GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 	@echo "  -> Linux 平台 (arm64)"
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 golangci-lint fmt
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
-	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=linux GOARCH=arm64 golangci-lint fmt
+	$(LINT_CMD) GOOS=linux GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=linux GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 	@echo "  -> macOS 平台 (amd64)"
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 golangci-lint fmt
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
-	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=darwin GOARCH=amd64 golangci-lint fmt
+	$(LINT_CMD) GOOS=darwin GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=darwin GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 	@echo "  -> macOS 平台 (arm64)"
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 golangci-lint fmt
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
-	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=darwin GOARCH=arm64 golangci-lint fmt
+	$(LINT_CMD) GOOS=darwin GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=darwin GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 	@echo "  -> Windows 平台 (amd64)"
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 golangci-lint fmt
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=windows GOARCH=amd64 golangci-lint fmt
+	$(LINT_CMD) GOOS=windows GOARCH=amd64 golangci-lint run --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=windows GOARCH=amd64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 	@echo "  -> Windows 平台 (arm64)"
-	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint fmt
-	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
-	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=windows GOARCH=arm64 golangci-lint fmt
+	$(LINT_CMD) GOOS=windows GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
+	$(LINT_CMD) GOOS=windows GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
 
 check-frontend:
 	@echo "[Check] 检查前端依赖..."
@@ -248,6 +253,7 @@ LDFLAGS = -s -w \
 
 # 统一定义构建命令
 # CGO_ENABLED=0: 禁用 CGO，实现完全静态链接
+# CGO_ENABLED=1: 启用 CGO，实现动态链接
 # -trimpath: 移除本地路径，保护隐私
 BUILD_CMD = CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)"
 

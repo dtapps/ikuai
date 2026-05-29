@@ -1,7 +1,6 @@
 package initialize
 
 import (
-	"cmp"
 	"context"
 	"database/sql"
 	"ikuai/internal/core"
@@ -21,7 +20,6 @@ import (
 	entSql "entgo.io/ent/dialect/sql"
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/lib/pq"
-	_ "github.com/mattn/go-sqlite3"
 	"modernc.org/sqlite"
 )
 
@@ -68,18 +66,6 @@ func getEntDriver(dbType, dsn string) (*entSql.Driver, error) {
 	}
 }
 
-// getEntDialect 根据数据库类型返回方言名称
-func getEntDialect(dbType string) string {
-	switch dbType {
-	case "postgres", "postgresql":
-		return dialect.Postgres
-	case "mysql":
-		return dialect.MySQL
-	default:
-		return dialect.SQLite
-	}
-}
-
 // InitEntDb 初始化 业务数据库
 func InitEntDb(ctx context.Context, logger *slog.Logger) {
 
@@ -87,19 +73,15 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 
 		logger.InfoContext(ctx, "Ent 服务正在启动")
 
-		// 从环境变量获取数据库类型和 DSN，默认使用 SQLite
-		dbType := cmp.Or(os.Getenv("DB_TYPE"), "sqlite")
-		dsn := cmp.Or(os.Getenv("DB_DSN"), "file:data/ent.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000")
-
 		logger.InfoContext(ctx, "数据库配置",
-			slog.String("type", dbType),
-			slog.String("dsn", dsn),
+			slog.String("type", sys_env.GvaEnv.DB_TYPE),
+			slog.String("dsn", sys_env.GvaEnv.DB_DSN),
 		)
 
 		var err error
 
 		// 创建驱动
-		driver, err := getEntDriver(dbType, dsn)
+		driver, err := getEntDriver(sys_env.GvaEnv.DB_TYPE, sys_env.GvaEnv.DB_DSN)
 		if err != nil {
 			logger.ErrorContext(ctx, "[初始化 业务数据库] 打开数据库失败",
 				slog.Any("err", err),
@@ -214,14 +196,14 @@ func InitEntLogDb(ctx context.Context) {
 
 	entLogMutex.Do(func() {
 
-		// 从环境变量获取日志数据库类型和 DSN，默认使用 SQLite
-		dbType := cmp.Or(os.Getenv("LOG_DB_TYPE"), "sqlite")
-		dsn := cmp.Or(os.Getenv("LOG_DB_DSN"), "file:data/ent_log.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000")
+		if !sys_env.GvaEnv.LOG_DB_ENABLE {
+			return
+		}
 
 		var err error
 
 		// 创建驱动
-		driver, err := getEntLogDriver(dbType, dsn)
+		driver, err := getEntLogDriver(sys_env.GvaEnv.LOG_DB_TYPE, sys_env.GvaEnv.LOG_DB_DSN)
 		if err != nil {
 			panic(err)
 		}

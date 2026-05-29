@@ -17,6 +17,21 @@ type Env struct {
 	// 服务地址
 	SERVER_ADDR string `json:"server_addr" env:"SERVER_ADDR"`
 
+	// 数据库类型
+	DB_TYPE string `json:"db_type" env:"DB_TYPE"`
+
+	// 数据库连接字符串
+	DB_DSN string `json:"db_dsn" env:"DB_DSN"`
+
+	// 是否开启日志数据库
+	LOG_DB_ENABLE bool `json:"log_db_enable" env:"LOG_DB_ENABLE"`
+
+	// 日志数据库类型
+	LOG_DB_TYPE string `json:"log_db_type" env:"LOG_DB_TYPE"`
+
+	// 日志数据库连接字符串
+	LOG_DB_DSN string `json:"log_db_dsn" env:"LOG_DB_DSN"`
+
 	// 任务立刻执行
 	TASK_RUN_IMMEDIATELY bool `json:"task_run_immediately" env:"TASK_RUN_IMMEDIATELY"`
 
@@ -43,6 +58,13 @@ func init() {
 	GvaEnv.ENABLE_LOG = getVal("ENABLE_LOG", "false") == "true"
 
 	GvaEnv.SERVER_ADDR = getVal("SERVER_ADDR", "0.0.0.0:8080")
+
+	GvaEnv.DB_TYPE = getVal("DB_TYPE", "sqlite")
+	GvaEnv.DB_DSN = getVal("DB_DSN", "file:data/ent.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000")
+
+	GvaEnv.LOG_DB_ENABLE = getVal("LOG_DB_ENABLE", "false") == "true"
+	GvaEnv.LOG_DB_TYPE = getVal("LOG_DB_TYPE", "sqlite")
+	GvaEnv.LOG_DB_DSN = getVal("LOG_DB_DSN", "file:data/ent_log.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout=5000")
 
 	GvaEnv.TASK_RUN_IMMEDIATELY = getVal("TASK_RUN_IMMEDIATELY", "true") == "true"
 
