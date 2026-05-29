@@ -294,12 +294,12 @@ build-darwin-arm64:
 .PHONY: clean-binaries
 clean-binaries:
 	@echo "[清理] 删除已压缩的二进制文件..."
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-linux-amd64,linux-amd64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-linux-arm64,linux-arm64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-windows-amd64.exe,windows-amd64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-windows-arm64.exe,windows-arm64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-darwin-amd64,darwin-amd64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-darwin-arm64,darwin-arm64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-amd64,linux-amd64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-arm64,linux-arm64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-windows-amd64.exe,windows-amd64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-windows-arm64.exe,windows-arm64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-darwin-amd64,darwin-amd64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-darwin-arm64,darwin-arm64)
 	@echo "✓ 清理完成"
 
 #####################
