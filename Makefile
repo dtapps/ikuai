@@ -20,7 +20,7 @@ tidy:
 vendor:
 	go mod vendor
 
-mod: 
+deps: 
 	go version
 	go get -u ./...
 	go mod tidy
@@ -80,9 +80,8 @@ LDFLAGS = -s -w \
 	-X '$(PKG_PATH).GitCommit=$(COMMIT)' \
 	-X '$(PKG_PATH).BuildTime=$(BUILDTIME)'
 
-# 已应用的优化：
-CGO_ENABLED=0 - 禁用CGO，实现完全静态链接
-
+# 禁用CGO，实现完全静态链接
+CGO_ENABLED=0
 
 # 构建所有平台
 build-all: clean \
