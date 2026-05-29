@@ -5,10 +5,12 @@ FROM golang:1.26.3-trixie
 # 定义版本变量
 # https://github.com/upx/upx/releases
 # https://github.com/golangci/golangci-lint/releases
+# https://github.com/nodejs/node/releases
 # https://github.com/goreleaser/nfpm/releases
 # ==========================================
 ARG UPX_VERSION=5.1.1
 ARG GOLANGCI_LINT_VERSION=2.12.2
+ARG NODE_VERSION=26.2.0
 ARG NFPM_VERSION=2.46.3
 
 # 1. 设置 Go 环境变量
