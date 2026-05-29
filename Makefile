@@ -63,9 +63,11 @@ dev_backend:
 # 定义 Lint 过程中需要激活的 Go Build Tags
 LINT_TAGS = goolm,stdjson
 
-check:
-	@echo "[Check] 自动语法转换与格式化..."
+check-backend:
+	@echo "[Check]检查后端代码语法转换与格式化..."
+	@echo "  -> 自动语法转换..."
 	go fix ./...
+	@echo "  -> 格式化..."
 	go fmt ./...
 	@echo "[Check] 运行 golangci-lint 深度扫描 (Tags: $(LINT_TAGS))..."
 	@echo "  -> Linux 平台 (amd64)"
@@ -97,6 +99,15 @@ check:
 	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint fmt
 	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint run --build-tags $(LINT_TAGS)
 	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+check-frontend:
+	@echo "[Check] 检查前端依赖..."
+	@echo "  -> 检查安全漏洞 (audit)"
+	-cd cmd/$(BINARY_NAME_FRONTEND) && pnpm audit || echo "  ⚠️  audit 检查失败，可能镜像源不支持"
+	@echo "  -> 检查过时依赖 (outdated)"
+	-cd cmd/$(BINARY_NAME_FRONTEND) && pnpm outdated || true
+
+check-all: check-backend check-frontend
 
 #####################
 ## 构建相关

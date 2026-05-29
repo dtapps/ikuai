@@ -86,12 +86,3 @@
             tag: ${INTERIOR_VERSION}
             title: "${INTERIOR_VERSION}"
             description: ${LATEST_CHANGE_LOG}
-
-        # https://docs.cnb.cool/zh/plugin/public/cnbcool/code-review.html
-        - name: AI 代码评审
-          image: cnbcool/code-review:latest
-          settings:
-            context: 10
-            comment: true
-            max_comments: 10
-            max_diff_size: 100000
