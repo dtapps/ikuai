@@ -32,8 +32,11 @@
           exports:
             interior_version: INTERIOR_VERSION
 
-        - name: 安装依赖
+        - name: 安装 Go 依赖
           script: make deps
+
+        - name: 更新 pnpm 依赖
+          script: make pnpm_update
 
         - name: 检查项目
           script: make check
@@ -68,7 +71,7 @@
             type: UPLOAD
             tag: ${INTERIOR_VERSION}
             attachments:
-              - "bin/backend-*"
+              - "bin/*"
           exports:
             FILES: FILES
 
