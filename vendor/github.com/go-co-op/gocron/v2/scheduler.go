@@ -363,6 +363,7 @@ func (s *scheduler) selectExecJobsOutForRescheduling(id uuid.UUID) {
 	}
 
 	if j.stopTimeReached(s.now()) {
+		s.selectRemoveJob(id)
 		return
 	}
 
@@ -420,6 +421,11 @@ func (s *scheduler) selectExecJobsOutForRescheduling(id uuid.UUID) {
 		for slices.Contains(j.nextScheduled, next) {
 			next = j.next(next)
 		}
+	}
+
+	if !j.stopTime.IsZero() && !next.Before(j.stopTime) {
+		s.selectRemoveJob(id)
+		return
 	}
 
 	// Clean up any existing timer to prevent leaks
@@ -481,17 +487,14 @@ func (s *scheduler) selectExecJobsOutCompleted(id uuid.UUID) {
 
 	// if the job has a limited number of runs set, we need to
 	// check how many runs have occurred and stop running this
-	// job if it has reached the limit.
+	// job if it has reached the limit. Removal is deferred until
+	// the task function actually completes (signaled via a non-zero
+	// completedAt on jobTimingUpdateCh) so that the job's context is
+	// not canceled while the task is still executing. See #925.
 	if j.limitRunsTo != nil {
 		j.limitRunsTo.runCount = j.limitRunsTo.runCount + 1
-		if j.limitRunsTo.runCount == j.limitRunsTo.limit {
-			go func() {
-				select {
-				case <-s.shutdownCtx.Done():
-					return
-				case s.removeJobCh <- id:
-				}
-			}()
+		if j.limitRunsTo.runCount >= j.limitRunsTo.limit {
+			s.jobs[id] = j
 			return
 		}
 	}
@@ -512,6 +515,20 @@ func (s *scheduler) selectJobTimingUpdate(update jobTimingUpdate) {
 		j.lastRunCompletedAt = update.completedAt
 	}
 	s.jobs[update.id] = j
+
+	// If the job has hit its WithLimitedRuns limit and the task function
+	// has finished (completedAt is set), remove the job now. This is done
+	// here rather than in selectExecJobsOutCompleted to avoid canceling
+	// the job's context while the task is still running. See #925.
+	if !update.completedAt.IsZero() && j.limitRunsTo != nil && j.limitRunsTo.runCount >= j.limitRunsTo.limit {
+		go func(id uuid.UUID) {
+			select {
+			case <-s.shutdownCtx.Done():
+				return
+			case s.removeJobCh <- id:
+			}
+		}(update.id)
+	}
 }
 
 func (s *scheduler) selectJobOutRequest(out *jobOutRequest) {
@@ -546,6 +563,13 @@ func (s *scheduler) selectNewJob(in newJobIn) {
 				for next.Before(s.now()) {
 					next = j.next(next)
 				}
+			}
+
+			if !j.stopTime.IsZero() && !next.Before(j.stopTime) {
+				s.jobs[j.id] = j
+				in.cancel()
+				s.selectRemoveJob(j.id)
+				return
 			}
 
 			id := j.id
@@ -607,6 +631,11 @@ func (s *scheduler) selectStart() {
 				for next.Before(s.now()) {
 					next = j.next(next)
 				}
+			}
+
+			if !j.stopTime.IsZero() && !next.Before(j.stopTime) {
+				s.selectRemoveJob(id)
+				continue
 			}
 
 			jobID := id
