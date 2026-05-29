@@ -32,28 +32,20 @@
           exports:
             interior_version: INTERIOR_VERSION
 
-        - name: 构建并打包 Go 项目
-          script: |
-            echo "=============================="
-            echo "🔧 开始处理 web_trigger_build_go_project"
-            echo "=============================="
+        - name: 安装依赖
+          script: make deps
 
-            # 1. 安装依赖
-            make deps
+        - name: 检查项目
+          script: make check
 
-            # 2. 检查项目
-            make check
+        - name: 构建前端静态文件
+          script: VERSION=${INTERIOR_VERSION} make build-frontend
 
-            # 3. 清理并构建/打包项目
-            VERSION=${INTERIOR_VERSION} make build-frontend
-            VERSION=${INTERIOR_VERSION} make build-all
+        - name: 构建所有平台二进制文件
+          script: VERSION=${INTERIOR_VERSION} make build-all
 
-            # 4. 清理二进制文件
-            make clean-binaries
-
-            echo "=============================="
-            echo "🎉 处理结束 web_trigger_build_go_project"
-            echo "=============================="
+        - name: 清理二进制文件
+          script: make clean-binaries
 
         # https://docs.cnb.cool/zh/plugin/public/cnbcool/changelog.html
         - name: 生成 Release 日志
