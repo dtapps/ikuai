@@ -67,7 +67,11 @@ func main() {
 	initialize.InitEntLogDb(ctx, global.GvaEntLogSlog) // 初始化 ent 日志数据库
 	initialize.InitSqlcLog(ctx, global.GvaSqlcLogSlog) // 初始化 sqlc 日志数据库
 
-	initialize.InitEntHttpLog(global.GvaHttpSlog) // 初始化 HTTP 日志记录器
+	if global.GvaSqlcLogStore == nil {
+		initialize.InitEntHttpLog(global.GvaHttpSlog) // 初始化 HTTP 日志记录器
+	} else {
+		initialize.InitSqlcHttpLog(global.GvaHttpSlog) // 初始化 HTTP 日志记录器
+	}
 
 	initialize.InitGoCron(ctx, global.GvaGocronSlog) // 初始化 GoCron 调度器
 

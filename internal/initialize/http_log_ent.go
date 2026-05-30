@@ -58,12 +58,12 @@ func (s *EntHttpLogSaver) HandleLog(ctx context.Context, data *http_log.LogData)
 	return nil
 }
 
-var httpLogMutex sync.Once
+var entHttpLogMutex sync.Once
 
 // InitEntHttpLog 初始化 ent http 日志
 func InitEntHttpLog(logger *slog.Logger) {
 
-	httpLogMutex.Do(func() {
+	entHttpLogMutex.Do(func() {
 		originalTransport := http.DefaultTransport
 
 		// 定义回调函数
