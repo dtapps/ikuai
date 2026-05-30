@@ -3,7 +3,7 @@
 //   sqlc v1.31.1
 // source: queries.mysql.sql
 
-package sqlc_log
+package mysql
 
 import (
 	"context"

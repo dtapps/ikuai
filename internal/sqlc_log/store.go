@@ -1,9 +1,12 @@
 package sqlc_log
 
 import (
-	"context"
 	"database/sql"
 	"fmt"
+
+	"ikuai/internal/sqlc_log/mysql"
+	"ikuai/internal/sqlc_log/postgresql"
+	"ikuai/internal/sqlc_log/sqlite"
 )
 
 // DBType 数据库类型
@@ -17,26 +20,37 @@ const (
 
 // Store 统一的数据存储接口
 type Store struct {
-	querier Querier
-	dbType  DBType
-	db      *sql.DB
+	dbType DBType
+	db     *sql.DB
+	// 各个数据库的查询器
+	sqliteQuerier *sqlite.Queries
+	mysqlQuerier  *mysql.Queries
+	pgQuerier     *postgresql.Queries
 }
 
-// NewStore 创建存储（通用，使用 database/sql）
+// NewStore 创建存储
 func NewStore(dbType DBType, db *sql.DB) (*Store, error) {
 	if err := db.Ping(); err != nil {
 		return nil, fmt.Errorf("ping %s failed: %w", dbType, err)
 	}
-	return &Store{
-		querier: New(db),
-		dbType:  dbType,
-		db:      db,
-	}, nil
-}
 
-// Querier 获取查询接口
-func (s *Store) Querier() Querier {
-	return s.querier
+	store := &Store{
+		dbType: dbType,
+		db:     db,
+	}
+
+	switch dbType {
+	case DBTypeSQLite:
+		store.sqliteQuerier = sqlite.New(db)
+	case DBTypeMySQL:
+		store.mysqlQuerier = mysql.New(db)
+	case DBTypePostgreSQL:
+		store.pgQuerier = postgresql.New(db)
+	default:
+		return nil, fmt.Errorf("unsupported db type: %s", dbType)
+	}
+
+	return store, nil
 }
 
 // DBType 获取数据库类型
@@ -54,32 +68,26 @@ func (s *Store) Close() error {
 	return s.db.Close()
 }
 
-// BeginTx 开始事务
-func (s *Store) BeginTx(ctx context.Context) (*Tx, error) {
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
+// SQLite 获取 SQLite 查询器（仅在 SQLite 模式下可用）
+func (s *Store) SQLite() *sqlite.Queries {
+	if s.dbType != DBTypeSQLite {
+		panic("SQLite querier not available for db type: " + s.dbType)
 	}
-	return &Tx{tx: tx, queries: New(tx)}, nil
+	return s.sqliteQuerier
 }
 
-// Tx 事务包装器
-type Tx struct {
-	tx      *sql.Tx
-	queries *Queries
+// MySQL 获取 MySQL 查询器（仅在 MySQL 模式下可用）
+func (s *Store) MySQL() *mysql.Queries {
+	if s.dbType != DBTypeMySQL {
+		panic("MySQL querier not available for db type: " + s.dbType)
+	}
+	return s.mysqlQuerier
 }
 
-// Querier 获取事务中的查询接口
-func (t *Tx) Querier() Querier {
-	return t.queries
-}
-
-// Commit 提交事务
-func (t *Tx) Commit() error {
-	return t.tx.Commit()
-}
-
-// Rollback 回滚事务
-func (t *Tx) Rollback() error {
-	return t.tx.Rollback()
+// PostgreSQL 获取 PostgreSQL 查询器（仅在 PostgreSQL 模式下可用）
+func (s *Store) PostgreSQL() *postgresql.Queries {
+	if s.dbType != DBTypePostgreSQL {
+		panic("PostgreSQL querier not available for db type: " + s.dbType)
+	}
+	return s.pgQuerier
 }

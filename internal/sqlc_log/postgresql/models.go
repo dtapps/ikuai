@@ -2,10 +2,13 @@
 // versions:
 //   sqlc v1.31.1
 
-package sqlc_log
+package postgresql
 
 import (
-	"github.com/jackc/pgx/v5/pgtype"
+	"database/sql"
+	"time"
+
+	"github.com/sqlc-dev/pqtype"
 )
 
 // HTTP request logs
@@ -13,29 +16,29 @@ type HttpLog struct {
 	// Request log ID
 	ID int64 `json:"id"`
 	// Hostname
-	Hostname pgtype.Text `json:"hostname"`
+	Hostname sql.NullString `json:"hostname"`
 	// HTTP method
-	Method pgtype.Text `json:"method"`
+	Method sql.NullString `json:"method"`
 	// Request URL
-	Url pgtype.Text `json:"url"`
+	Url sql.NullString `json:"url"`
 	// Request headers
-	RequestHeaders []byte `json:"request_headers"`
+	RequestHeaders pqtype.NullRawMessage `json:"request_headers"`
 	// Request body
-	RequestBody []byte `json:"request_body"`
+	RequestBody pqtype.NullRawMessage `json:"request_body"`
 	// HTTP status code
-	StatusCode pgtype.Int4 `json:"status_code"`
+	StatusCode sql.NullInt32 `json:"status_code"`
 	// Response headers
-	ResponseHeaders []byte `json:"response_headers"`
+	ResponseHeaders pqtype.NullRawMessage `json:"response_headers"`
 	// Response body
-	ResponseBody []byte `json:"response_body"`
+	ResponseBody pqtype.NullRawMessage `json:"response_body"`
 	// Elapsed time in milliseconds
-	ElapseTime pgtype.Int8 `json:"elapse_time"`
+	ElapseTime sql.NullInt64 `json:"elapse_time"`
 	// Is error (5xx, 4xx)
-	IsError pgtype.Bool `json:"is_error"`
+	IsError sql.NullBool `json:"is_error"`
 	// Request time
-	CreatedAt pgtype.Timestamp `json:"created_at"`
+	CreatedAt time.Time `json:"created_at"`
 	// Go version
-	GoVersion pgtype.Text `json:"go_version"`
+	GoVersion sql.NullString `json:"go_version"`
 	// Plugin version
-	PluginVersion pgtype.Text `json:"plugin_version"`
+	PluginVersion sql.NullString `json:"plugin_version"`
 }

@@ -37,7 +37,7 @@ sqlc_install:
 # sqlc 生成代码（SQLite）
 sqlc_generate_sqlite:
 	@echo "[sqlc] 生成 SQLite 代码..."
-	cd internal/sqlc_log && sqlc generate -f sqlc.yaml
+	cd internal/sqlc_log && sqlc generate -f sqlc.sqlite.yaml
 
 # sqlc 生成代码（MySQL）
 sqlc_generate_mysql:

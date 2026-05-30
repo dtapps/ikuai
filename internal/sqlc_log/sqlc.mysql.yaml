@@ -19,7 +19,7 @@ sql:
           filename: "codegen.json"
     gen:
       go:
-        package: "sqlc_log"
+        package: "mysql"
         out: "./mysql"
         sql_package: "database/sql"
         emit_json_tags: true

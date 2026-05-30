@@ -2,12 +2,11 @@
 // versions:
 //   sqlc v1.31.1
 
-package sqlc_log
+package postgresql
 
 import (
 	"context"
-
-	"github.com/jackc/pgx/v5/pgtype"
+	"time"
 )
 
 type Querier interface {
@@ -22,7 +21,7 @@ type Querier interface {
 	// DeleteHttpLog deletes a http log by ID
 	DeleteHttpLog(ctx context.Context, id int64) error
 	// DeleteHttpLogsBeforeTime deletes http logs before a time
-	DeleteHttpLogsBeforeTime(ctx context.Context, createdAt pgtype.Timestamp) error
+	DeleteHttpLogsBeforeTime(ctx context.Context, createdAt time.Time) error
 	// GetHttpLogByID gets a http log by ID
 	GetHttpLogByID(ctx context.Context, id int64) (HttpLog, error)
 	// GetHttpLogStatsByHour gets hourly stats

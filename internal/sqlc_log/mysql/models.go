@@ -2,7 +2,7 @@
 // versions:
 //   sqlc v1.31.1
 
-package sqlc_log
+package mysql
 
 import (
 	"database/sql"

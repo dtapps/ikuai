@@ -3,12 +3,14 @@
 //   sqlc v1.31.1
 // source: queries.pg.sql
 
-package sqlc_log
+package postgresql
 
 import (
 	"context"
+	"database/sql"
+	"time"
 
-	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/sqlc-dev/pqtype"
 )
 
 const countHttpLogs = `-- name: CountHttpLogs :one
@@ -17,7 +19,7 @@ SELECT COUNT(*) FROM http_log
 
 // CountHttpLogs counts all http logs
 func (q *Queries) CountHttpLogs(ctx context.Context) (int64, error) {
-	row := q.db.QueryRow(ctx, countHttpLogs)
+	row := q.db.QueryRowContext(ctx, countHttpLogs)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -29,7 +31,7 @@ SELECT COUNT(*) FROM http_log WHERE is_error = TRUE
 
 // CountHttpLogsByError counts error http logs
 func (q *Queries) CountHttpLogsByError(ctx context.Context) (int64, error) {
-	row := q.db.QueryRow(ctx, countHttpLogsByError)
+	row := q.db.QueryRowContext(ctx, countHttpLogsByError)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -40,13 +42,13 @@ SELECT COUNT(*) FROM http_log WHERE created_at BETWEEN $1 AND $2
 `
 
 type CountHttpLogsByTimeRangeParams struct {
-	CreatedAt   pgtype.Timestamp `json:"created_at"`
-	CreatedAt_2 pgtype.Timestamp `json:"created_at_2"`
+	CreatedAt   time.Time `json:"created_at"`
+	CreatedAt_2 time.Time `json:"created_at_2"`
 }
 
 // CountHttpLogsByTimeRange counts http logs in time range
 func (q *Queries) CountHttpLogsByTimeRange(ctx context.Context, arg CountHttpLogsByTimeRangeParams) (int64, error) {
-	row := q.db.QueryRow(ctx, countHttpLogsByTimeRange, arg.CreatedAt, arg.CreatedAt_2)
+	row := q.db.QueryRowContext(ctx, countHttpLogsByTimeRange, arg.CreatedAt, arg.CreatedAt_2)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -62,24 +64,24 @@ RETURNING id, hostname, method, url, request_headers, request_body, status_code,
 `
 
 type CreateHttpLogParams struct {
-	Hostname        pgtype.Text      `json:"hostname"`
-	Method          pgtype.Text      `json:"method"`
-	Url             pgtype.Text      `json:"url"`
-	RequestHeaders  []byte           `json:"request_headers"`
-	RequestBody     []byte           `json:"request_body"`
-	StatusCode      pgtype.Int4      `json:"status_code"`
-	ResponseHeaders []byte           `json:"response_headers"`
-	ResponseBody    []byte           `json:"response_body"`
-	ElapseTime      pgtype.Int8      `json:"elapse_time"`
-	IsError         pgtype.Bool      `json:"is_error"`
-	CreatedAt       pgtype.Timestamp `json:"created_at"`
-	GoVersion       pgtype.Text      `json:"go_version"`
-	PluginVersion   pgtype.Text      `json:"plugin_version"`
+	Hostname        sql.NullString        `json:"hostname"`
+	Method          sql.NullString        `json:"method"`
+	Url             sql.NullString        `json:"url"`
+	RequestHeaders  pqtype.NullRawMessage `json:"request_headers"`
+	RequestBody     pqtype.NullRawMessage `json:"request_body"`
+	StatusCode      sql.NullInt32         `json:"status_code"`
+	ResponseHeaders pqtype.NullRawMessage `json:"response_headers"`
+	ResponseBody    pqtype.NullRawMessage `json:"response_body"`
+	ElapseTime      sql.NullInt64         `json:"elapse_time"`
+	IsError         sql.NullBool          `json:"is_error"`
+	CreatedAt       time.Time             `json:"created_at"`
+	GoVersion       sql.NullString        `json:"go_version"`
+	PluginVersion   sql.NullString        `json:"plugin_version"`
 }
 
 // CreateHttpLog creates a new http log record
 func (q *Queries) CreateHttpLog(ctx context.Context, arg CreateHttpLogParams) (HttpLog, error) {
-	row := q.db.QueryRow(ctx, createHttpLog,
+	row := q.db.QueryRowContext(ctx, createHttpLog,
 		arg.Hostname,
 		arg.Method,
 		arg.Url,
@@ -120,7 +122,7 @@ DELETE FROM http_log WHERE id = $1
 
 // DeleteHttpLog deletes a http log by ID
 func (q *Queries) DeleteHttpLog(ctx context.Context, id int64) error {
-	_, err := q.db.Exec(ctx, deleteHttpLog, id)
+	_, err := q.db.ExecContext(ctx, deleteHttpLog, id)
 	return err
 }
 
@@ -129,8 +131,8 @@ DELETE FROM http_log WHERE created_at < $1
 `
 
 // DeleteHttpLogsBeforeTime deletes http logs before a time
-func (q *Queries) DeleteHttpLogsBeforeTime(ctx context.Context, createdAt pgtype.Timestamp) error {
-	_, err := q.db.Exec(ctx, deleteHttpLogsBeforeTime, createdAt)
+func (q *Queries) DeleteHttpLogsBeforeTime(ctx context.Context, createdAt time.Time) error {
+	_, err := q.db.ExecContext(ctx, deleteHttpLogsBeforeTime, createdAt)
 	return err
 }
 
@@ -140,7 +142,7 @@ SELECT id, hostname, method, url, request_headers, request_body, status_code, re
 
 // GetHttpLogByID gets a http log by ID
 func (q *Queries) GetHttpLogByID(ctx context.Context, id int64) (HttpLog, error) {
-	row := q.db.QueryRow(ctx, getHttpLogByID, id)
+	row := q.db.QueryRowContext(ctx, getHttpLogByID, id)
 	var i HttpLog
 	err := row.Scan(
 		&i.ID,
@@ -175,8 +177,8 @@ ORDER BY hour DESC
 `
 
 type GetHttpLogStatsByHourParams struct {
-	CreatedAt   pgtype.Timestamp `json:"created_at"`
-	CreatedAt_2 pgtype.Timestamp `json:"created_at_2"`
+	CreatedAt   time.Time `json:"created_at"`
+	CreatedAt_2 time.Time `json:"created_at_2"`
 }
 
 type GetHttpLogStatsByHourRow struct {
@@ -189,7 +191,7 @@ type GetHttpLogStatsByHourRow struct {
 
 // GetHttpLogStatsByHour gets hourly stats
 func (q *Queries) GetHttpLogStatsByHour(ctx context.Context, arg GetHttpLogStatsByHourParams) ([]GetHttpLogStatsByHourRow, error) {
-	rows, err := q.db.Query(ctx, getHttpLogStatsByHour, arg.CreatedAt, arg.CreatedAt_2)
+	rows, err := q.db.QueryContext(ctx, getHttpLogStatsByHour, arg.CreatedAt, arg.CreatedAt_2)
 	if err != nil {
 		return nil, err
 	}
@@ -207,6 +209,9 @@ func (q *Queries) GetHttpLogStatsByHour(ctx context.Context, arg GetHttpLogStats
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -227,20 +232,20 @@ LIMIT $3
 `
 
 type GetHttpLogTopUrlsParams struct {
-	CreatedAt   pgtype.Timestamp `json:"created_at"`
-	CreatedAt_2 pgtype.Timestamp `json:"created_at_2"`
-	Limit       int32            `json:"limit"`
+	CreatedAt   time.Time `json:"created_at"`
+	CreatedAt_2 time.Time `json:"created_at_2"`
+	Limit       int32     `json:"limit"`
 }
 
 type GetHttpLogTopUrlsRow struct {
-	Url           pgtype.Text `json:"url"`
-	RequestCount  int64       `json:"request_count"`
-	AvgElapseTime float64     `json:"avg_elapse_time"`
+	Url           sql.NullString `json:"url"`
+	RequestCount  int64          `json:"request_count"`
+	AvgElapseTime float64        `json:"avg_elapse_time"`
 }
 
 // GetHttpLogTopUrls gets top URLs by request count
 func (q *Queries) GetHttpLogTopUrls(ctx context.Context, arg GetHttpLogTopUrlsParams) ([]GetHttpLogTopUrlsRow, error) {
-	rows, err := q.db.Query(ctx, getHttpLogTopUrls, arg.CreatedAt, arg.CreatedAt_2, arg.Limit)
+	rows, err := q.db.QueryContext(ctx, getHttpLogTopUrls, arg.CreatedAt, arg.CreatedAt_2, arg.Limit)
 	if err != nil {
 		return nil, err
 	}
@@ -252,6 +257,9 @@ func (q *Queries) GetHttpLogTopUrls(ctx context.Context, arg GetHttpLogTopUrlsPa
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -270,7 +278,7 @@ type ListHttpLogsParams struct {
 
 // ListHttpLogs lists http logs with pagination
 func (q *Queries) ListHttpLogs(ctx context.Context, arg ListHttpLogsParams) ([]HttpLog, error) {
-	rows, err := q.db.Query(ctx, listHttpLogs, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listHttpLogs, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
@@ -297,6 +305,9 @@ func (q *Queries) ListHttpLogs(ctx context.Context, arg ListHttpLogsParams) ([]H
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -315,7 +326,7 @@ type ListHttpLogsByErrorParams struct {
 
 // ListHttpLogsByError lists error http logs
 func (q *Queries) ListHttpLogsByError(ctx context.Context, arg ListHttpLogsByErrorParams) ([]HttpLog, error) {
-	rows, err := q.db.Query(ctx, listHttpLogsByError, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listHttpLogsByError, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
@@ -342,6 +353,9 @@ func (q *Queries) ListHttpLogsByError(ctx context.Context, arg ListHttpLogsByErr
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -354,14 +368,14 @@ SELECT id, hostname, method, url, request_headers, request_body, status_code, re
 `
 
 type ListHttpLogsByHostnameParams struct {
-	Hostname pgtype.Text `json:"hostname"`
-	Limit    int32       `json:"limit"`
-	Offset   int32       `json:"offset"`
+	Hostname sql.NullString `json:"hostname"`
+	Limit    int32          `json:"limit"`
+	Offset   int32          `json:"offset"`
 }
 
 // ListHttpLogsByHostname lists http logs by hostname
 func (q *Queries) ListHttpLogsByHostname(ctx context.Context, arg ListHttpLogsByHostnameParams) ([]HttpLog, error) {
-	rows, err := q.db.Query(ctx, listHttpLogsByHostname, arg.Hostname, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listHttpLogsByHostname, arg.Hostname, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
@@ -388,6 +402,9 @@ func (q *Queries) ListHttpLogsByHostname(ctx context.Context, arg ListHttpLogsBy
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -400,14 +417,14 @@ SELECT id, hostname, method, url, request_headers, request_body, status_code, re
 `
 
 type ListHttpLogsByMethodParams struct {
-	Method pgtype.Text `json:"method"`
-	Limit  int32       `json:"limit"`
-	Offset int32       `json:"offset"`
+	Method sql.NullString `json:"method"`
+	Limit  int32          `json:"limit"`
+	Offset int32          `json:"offset"`
 }
 
 // ListHttpLogsByMethod lists http logs by method
 func (q *Queries) ListHttpLogsByMethod(ctx context.Context, arg ListHttpLogsByMethodParams) ([]HttpLog, error) {
-	rows, err := q.db.Query(ctx, listHttpLogsByMethod, arg.Method, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listHttpLogsByMethod, arg.Method, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
@@ -434,6 +451,9 @@ func (q *Queries) ListHttpLogsByMethod(ctx context.Context, arg ListHttpLogsByMe
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
@@ -446,14 +466,14 @@ SELECT id, hostname, method, url, request_headers, request_body, status_code, re
 `
 
 type ListHttpLogsByStatusCodeParams struct {
-	StatusCode pgtype.Int4 `json:"status_code"`
-	Limit      int32       `json:"limit"`
-	Offset     int32       `json:"offset"`
+	StatusCode sql.NullInt32 `json:"status_code"`
+	Limit      int32         `json:"limit"`
+	Offset     int32         `json:"offset"`
 }
 
 // ListHttpLogsByStatusCode lists http logs by status code
 func (q *Queries) ListHttpLogsByStatusCode(ctx context.Context, arg ListHttpLogsByStatusCodeParams) ([]HttpLog, error) {
-	rows, err := q.db.Query(ctx, listHttpLogsByStatusCode, arg.StatusCode, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, listHttpLogsByStatusCode, arg.StatusCode, arg.Limit, arg.Offset)
 	if err != nil {
 		return nil, err
 	}
@@ -481,6 +501,9 @@ func (q *Queries) ListHttpLogsByStatusCode(ctx context.Context, arg ListHttpLogs
 		}
 		items = append(items, i)
 	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
@@ -492,15 +515,15 @@ SELECT id, hostname, method, url, request_headers, request_body, status_code, re
 `
 
 type ListHttpLogsByTimeRangeParams struct {
-	CreatedAt   pgtype.Timestamp `json:"created_at"`
-	CreatedAt_2 pgtype.Timestamp `json:"created_at_2"`
-	Limit       int32            `json:"limit"`
-	Offset      int32            `json:"offset"`
+	CreatedAt   time.Time `json:"created_at"`
+	CreatedAt_2 time.Time `json:"created_at_2"`
+	Limit       int32     `json:"limit"`
+	Offset      int32     `json:"offset"`
 }
 
 // ListHttpLogsByTimeRange lists http logs by time range
 func (q *Queries) ListHttpLogsByTimeRange(ctx context.Context, arg ListHttpLogsByTimeRangeParams) ([]HttpLog, error) {
-	rows, err := q.db.Query(ctx, listHttpLogsByTimeRange,
+	rows, err := q.db.QueryContext(ctx, listHttpLogsByTimeRange,
 		arg.CreatedAt,
 		arg.CreatedAt_2,
 		arg.Limit,
@@ -532,6 +555,9 @@ func (q *Queries) ListHttpLogsByTimeRange(ctx context.Context, arg ListHttpLogsB
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
