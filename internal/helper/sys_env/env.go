@@ -17,10 +17,10 @@ type Env struct {
 	// 服务地址
 	SERVER_ADDR string `json:"server_addr" env:"SERVER_ADDR"`
 
-	// 数据库类型
+	// 业务数据库类型
 	DB_TYPE string `json:"db_type" env:"DB_TYPE"`
 
-	// 数据库连接字符串
+	// 业务数据库连接字符串
 	DB_DSN string `json:"db_dsn" env:"DB_DSN"`
 
 	// 是否开启日志数据库

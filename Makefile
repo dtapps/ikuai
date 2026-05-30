@@ -64,6 +64,7 @@ dev_backend:
 	export DEBUG=$(ENV_DEBUG) && \
 	export ENABLE_LOG=$(ENV_ENABLE_LOG) && \
 	export SERVER_ADDR=$(ENV_SERVER_ADDR) && \
+	export LOG_DB_ENABLE=true && \
 	export TASK_RUN_IMMEDIATELY=$(ENV_TASK_RUN_IMMEDIATELY) && \
 	export ESA_IDENTITY=$(ENV_ESA_IDENTITY) && \
 	export ESA_SCENE_ID=$(ENV_ESA_SCENE_ID) && \
