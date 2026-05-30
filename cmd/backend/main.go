@@ -53,15 +53,19 @@ func main() {
 	// 创建上下文
 	ctx := context.Background()
 
-	initialize.InitSLog("backend")       // 初始化 日志
-	initialize.InitEntSLog("backend")    // 初始化 ent 日志
-	initialize.InitGocronSLog("backend") // 初始化 gocron 日志
-	initialize.InitGinSLog("backend")    // 初始化 gin 日志
-	initialize.InitHttpSLog("backend")   // 初始化 HTTP 日志记录器
-	initialize.EnsureDefaultSLog()       // 确保日志不为 nil
+	initialize.InitSLog("backend")        // 初始化 日志
+	initialize.InitEntSLog("backend")     // 初始化 ent 业务数据库日志
+	initialize.InitEntLogSLog("backend")  // 初始化 ent 日志数据库日志
+	initialize.InitSqlcSLog("backend")    // 初始化 sqlc 业务数据库日志
+	initialize.InitSqlcLogSLog("backend") // 初始化 sqlc 日志数据库日志
+	initialize.InitGocronSLog("backend")  // 初始化 gocron 日志
+	initialize.InitGinSLog("backend")     // 初始化 gin 日志
+	initialize.InitHttpSLog("backend")    // 初始化 HTTP 日志记录器
+	initialize.EnsureDefaultSLog()        // 确保日志不为 nil
 
-	initialize.InitEntDb(ctx, global.GvaEntSlog) // 初始化 业务数据库
-	initialize.InitEntLogDb(ctx)                 // 初始化 日志数据库
+	initialize.InitEntDb(ctx, global.GvaEntSlog)       // 初始化 ent 业务数据库
+	initialize.InitEntLogDb(ctx, global.GvaEntLogSlog) // 初始化 ent 日志数据库
+	initialize.InitSqlcLog(ctx, global.GvaSqlcLogSlog) // 初始化 sqlc 日志数据库
 
 	initialize.InitEntHttpLog(global.GvaHttpSlog) // 初始化 HTTP 日志记录器
 
@@ -212,7 +216,7 @@ func gracefulShutdown() {
 		initialize.CloseEntDb(ctx, global.GvaEntSlog)
 
 		// 关闭 日志数据库
-		initialize.CloseEntLogDb(ctx)
+		initialize.CloseEntLogDb(ctx, global.GvaEntLogSlog)
 
 		slog.Info("所有资源已优雅关闭")
 	})

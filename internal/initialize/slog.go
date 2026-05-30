@@ -78,10 +78,37 @@ func InitSLog(name string) {
 	})
 }
 
-// InitEntSLog 初始化 ent 日志
+// InitEntSLog 初始化 ent 业务数据库日志
 func InitEntSLog(name string) {
 	prefix := "ent"
 	global.GvaEntSlog = golog.NewSlog(
+		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
+		golog.WithSLogSetLevel(getLevel()),
+	).WithLogger()
+}
+
+// InitEntLogSLog 初始化 ent 日志数据库日志
+func InitEntLogSLog(name string) {
+	prefix := "ent_log"
+	global.GvaEntLogSlog = golog.NewSlog(
+		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
+		golog.WithSLogSetLevel(getLevel()),
+	).WithLogger()
+}
+
+// InitSqlcSLog 初始化 sqlc 业务数据库日志
+func InitSqlcSLog(name string) {
+	prefix := "sqlc"
+	global.GvaSqlcSlog = golog.NewSlog(
+		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
+		golog.WithSLogSetLevel(getLevel()),
+	).WithLogger()
+}
+
+// InitSqlcLogSLog 初始化 sqlc 日志数据库日志
+func InitSqlcLogSLog(name string) {
+	prefix := "sqlc_log"
+	global.GvaSqlcLogSlog = golog.NewSlog(
 		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
 		golog.WithSLogSetLevel(getLevel()),
 	).WithLogger()
@@ -129,6 +156,15 @@ func EnsureDefaultSLog() {
 	setDefaultSlogOnce.Do(func() {
 		if global.GvaEntSlog == nil {
 			global.GvaEntSlog = global.GvaSlog
+		}
+		if global.GvaEntLogSlog == nil {
+			global.GvaEntLogSlog = global.GvaSlog
+		}
+		if global.GvaSqlcSlog == nil {
+			global.GvaSqlcSlog = global.GvaSlog
+		}
+		if global.GvaSqlcLogSlog == nil {
+			global.GvaSqlcLogSlog = global.GvaSlog
 		}
 		if global.GvaGinSlog == nil {
 			global.GvaGinSlog = global.GvaSlog

@@ -28,48 +28,51 @@ func init() {
 var entMutex sync.Once
 
 // getEntDriver 根据数据库类型创建对应的驱动
-func getEntDriver(dbType, dsn string) (*entSql.Driver, error) {
+func getEntDriver(dbType, dsn string) (*entSql.Driver, *sql.DB, error) {
 	switch dbType {
 	case "sqlite":
 		// 确保数据目录存在
 		dataDir := "data"
 		if err := os.MkdirAll(dataDir, 0750); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		sqlDB, err := sql.Open("sqlite", dsn)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		sqlDB.SetMaxOpenConns(1)
 		sqlDB.SetMaxIdleConns(1)
-		return entSql.OpenDB(dialect.SQLite, sqlDB), nil
+		return entSql.OpenDB(dialect.SQLite, sqlDB), sqlDB, nil
 	default:
-		return nil, nil
+		return nil, nil, nil
 	}
 }
 
-// InitEntDb 初始化 业务数据库
+// InitEntDb 初始化 ent 业务数据库
 func InitEntDb(ctx context.Context, logger *slog.Logger) {
 
 	entMutex.Do(func() {
 
 		logger.InfoContext(ctx, "Ent 服务正在启动")
 
-		logger.InfoContext(ctx, "数据库配置",
+		logger.InfoContext(ctx, "ent 业务数据库配置",
 			slog.String("type", sys_env.GvaEnv.DB_TYPE),
 			slog.String("dsn", sys_env.GvaEnv.DB_DSN),
 		)
 
 		var err error
 
-		// 创建驱动
-		driver, err := getEntDriver(sys_env.GvaEnv.DB_TYPE, sys_env.GvaEnv.DB_DSN)
+		// 创建驱动，同时获取底层 *sql.DB
+		driver, sqlDB, err := getEntDriver(sys_env.GvaEnv.DB_TYPE, sys_env.GvaEnv.DB_DSN)
 		if err != nil {
-			logger.ErrorContext(ctx, "[初始化 业务数据库] 打开数据库失败",
+			logger.ErrorContext(ctx, "[初始化 ent 业务数据库] 打开数据库失败",
 				slog.Any("err", err),
 			)
 			panic(err)
 		}
+
+		// 保存底层连接供 sqlc 复用
+		global.GvaEntSqlDB = sqlDB
 
 		// 让 Ent 使用这个 DB
 		opts := make([]ent.Option, 0, 4)
@@ -94,7 +97,7 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 			return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
 				v, err := next.Mutate(ctx, m)
 				if err != nil {
-					logger.Error("ent mutation error",
+					logger.ErrorContext(ctx, "ent mutation error",
 						"type", m.Type(),
 						"op", m.Op(),
 						"err", err,
@@ -107,7 +110,7 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 		// 自动迁移
 		err = global.GvaEntDb.Schema.Create(ctx)
 		if err != nil {
-			logger.ErrorContext(ctx, "[初始化 业务数据库] 自动迁移失败",
+			logger.ErrorContext(ctx, "[初始化 ent 业务数据库] 自动迁移失败",
 				slog.Any("err", err),
 			)
 			panic(err)
@@ -122,11 +125,11 @@ func InitEntDb(ctx context.Context, logger *slog.Logger) {
 	})
 }
 
-// CloseEntDb 关闭 业务数据库
+// CloseEntDb 关闭 ent 业务数据库
 func CloseEntDb(ctx context.Context, logger *slog.Logger) {
 	if global.GvaEntDb != nil {
 		if err := global.GvaEntDb.Close(); err != nil {
-			logger.ErrorContext(ctx, "[关闭 业务数据库] 关闭错误",
+			logger.ErrorContext(ctx, "[关闭 ent 业务数据库] 关闭错误",
 				slog.Any("err", err),
 			)
 			panic(err)
@@ -137,28 +140,29 @@ func CloseEntDb(ctx context.Context, logger *slog.Logger) {
 var entLogMutex sync.Once
 
 // getEntLogDriver 根据数据库类型创建日志数据库对应的驱动
-func getEntLogDriver(dbType, dsn string) (*entSql.Driver, error) {
+// 返回 driver 和底层的 *sql.DB（供 sqlc 复用）
+func getEntLogDriver(dbType, dsn string) (*entSql.Driver, *sql.DB, error) {
 	switch dbType {
 	case "sqlite":
 		// 确保数据目录存在
 		dataDir := "data"
 		if err := os.MkdirAll(dataDir, 0750); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		sqlDB, err := sql.Open("sqlite", dsn)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		sqlDB.SetMaxOpenConns(1)
 		sqlDB.SetMaxIdleConns(1)
-		return entSql.OpenDB(dialect.SQLite, sqlDB), nil
+		return entSql.OpenDB(dialect.SQLite, sqlDB), sqlDB, nil
 	default:
-		return nil, nil
+		return nil, nil, nil
 	}
 }
 
-// InitEntLogDb 初始化 日志数据库
-func InitEntLogDb(ctx context.Context) {
+// InitEntLogDb 初始化 ent 日志数据库
+func InitEntLogDb(ctx context.Context, logger *slog.Logger) {
 
 	entLogMutex.Do(func() {
 
@@ -166,13 +170,26 @@ func InitEntLogDb(ctx context.Context) {
 			return
 		}
 
+		logger.InfoContext(ctx, "EntLog 服务正在启动")
+
+		logger.InfoContext(ctx, "ent 日志数据库配置",
+			slog.String("type", sys_env.GvaEnv.LOG_DB_TYPE),
+			slog.String("dsn", sys_env.GvaEnv.LOG_DB_DSN),
+		)
+
 		var err error
 
-		// 创建驱动
-		driver, err := getEntLogDriver(sys_env.GvaEnv.LOG_DB_TYPE, sys_env.GvaEnv.LOG_DB_DSN)
+		// 创建驱动，同时获取底层 *sql.DB
+		driver, sqlDB, err := getEntLogDriver(sys_env.GvaEnv.LOG_DB_TYPE, sys_env.GvaEnv.LOG_DB_DSN)
 		if err != nil {
+			logger.ErrorContext(ctx, "[初始化 ent 日志数据库] 打开数据库失败",
+				slog.Any("err", err),
+			)
 			panic(err)
 		}
+
+		// 保存底层连接供 sqlc 复用
+		global.GvaEntLogSqlDB = sqlDB
 
 		// 让 Ent 使用这个 DB
 		opts := make([]ent_log.Option, 0, 4)
@@ -180,11 +197,24 @@ func InitEntLogDb(ctx context.Context) {
 			opts,
 			ent_log.Driver(driver),
 		)
+		opts = append(
+			opts,
+			ent_log.Log(ent_slog.NewSlogLogger(logger, "ent_log").Log),
+		)
+		if sys_env.GvaEnv.DEBUG {
+			opts = append(
+				opts,
+				ent_log.Debug(),
+			)
+		}
 		global.GvaEntLogDb = ent_log.NewClient(opts...)
 
 		// 自动迁移
 		err = global.GvaEntLogDb.Schema.Create(ctx)
 		if err != nil {
+			logger.ErrorContext(ctx, "[初始化 ent 日志数据库] 自动迁移失败",
+				slog.Any("err", err),
+			)
 			panic(err)
 		}
 
@@ -192,13 +222,17 @@ func InitEntLogDb(ctx context.Context) {
 		core.InjectLogDb(global.GvaEntLogDb)
 		handlers.InjectLogDb(global.GvaEntLogDb)
 
+		logger.InfoContext(ctx, "EntLog 服务启动成功")
 	})
 }
 
-// CloseEntLogDb 关闭 日志数据库
-func CloseEntLogDb(ctx context.Context) {
+// CloseEntLogDb 关闭 ent 日志数据库
+func CloseEntLogDb(ctx context.Context, logger *slog.Logger) {
 	if global.GvaEntLogDb != nil {
 		if err := global.GvaEntLogDb.Close(); err != nil {
+			logger.ErrorContext(ctx, "[关闭 ent 日志数据库] 关闭错误",
+				slog.Any("err", err),
+			)
 			panic(err)
 		}
 	}
