@@ -64,6 +64,7 @@ func main() {
 	initialize.EnsureDefaultSLog()        // 确保日志不为 nil
 
 	initialize.InitEntDb(ctx, global.GvaEntSlog)       // 初始化 ent 业务数据库
+	initialize.InitSqlc(ctx, global.GvaSqlcSlog)       // 初始化 sqlc 业务数据库
 	initialize.InitEntLogDb(ctx, global.GvaEntLogSlog) // 初始化 ent 日志数据库
 	initialize.InitSqlcLog(ctx, global.GvaSqlcLogSlog) // 初始化 sqlc 日志数据库
 

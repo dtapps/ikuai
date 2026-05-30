@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"ikuai/internal/ent"
 	"ikuai/internal/ent_log"
+	"ikuai/internal/sqlc"
 	"ikuai/internal/sqlc_log"
 	"log/slog"
 	"time"
@@ -40,9 +41,10 @@ var (
 
 	GvaEntDb        *ent.Client     // 业务数据库
 	GvaEntSqlDB     *sql.DB         // 业务数据库底层连接（供 sqlc 复用）
+	GvaSqlcStore    *sqlc.Store     // sqlc 业务数据存储
 	GvaEntLogDb     *ent_log.Client // 日志数据库
 	GvaEntLogSqlDB  *sql.DB         // 日志数据库底层连接（供 sqlc 复用）
-	GvaSqlcLogStore *sqlc_log.Store // sqlc 日志存储
+	GvaSqlcLogStore *sqlc_log.Store // sqlc 日志数据存储
 
 	GvaGoCron        gocron.Scheduler // 定时任务
 	GvaGoCronRunning int32            // 定时任务状态 0=停 1=运行
