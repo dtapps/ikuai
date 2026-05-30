@@ -26,6 +26,12 @@ pnpm_update:
 ent_new:
 	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema
 
+# 安装 sqlc 工具和插件
+sqlc_install:
+	@echo "[sqlc] 安装工具和插件..."
+	go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
+	go install github.com/sqlc-dev/sqlc/cmd/sqlc-gen-json@latest
+
 # sqlc 生成代码（SQLite）
 sqlc_generate_sqlite:
 	@echo "[sqlc] 生成 SQLite 代码..."
@@ -42,7 +48,8 @@ sqlc_generate_pg:
 	cd internal/sqlc_log && sqlc generate -f sqlc.pg.yaml
 
 # sqlc 生成所有数据库代码
-sqlc_generate_all: sqlc_generate_sqlite sqlc_generate_mysql sqlc_generate_pg
+sqlc_generate_all: sqlc_install sqlc_generate_sqlite sqlc_generate_mysql sqlc_generate_pg
+
 	@echo "[sqlc] 所有数据库代码生成完成"
 
 # 二进制文件名

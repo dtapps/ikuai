@@ -2,10 +2,22 @@
 # 用于生成类型安全的 Go 代码
 
 version: "2"
+
+plugins:
+  - name: jsonb
+    process:
+      cmd: sqlc-gen-json
+
 sql:
   - engine: "sqlite"
     queries: "queries.sql"
     schema: "schema.sql"
+    codegen:
+      - out: "gen"
+        plugin: jsonb
+        options:
+          indent: "  "
+          filename: "codegen.json"
     gen:
       go:
         package: "sqlc_log"

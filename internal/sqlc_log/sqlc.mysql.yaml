@@ -1,10 +1,22 @@
 # sqlc 配置文件 - MySQL
 
 version: "2"
+
+plugins:
+  - name: jsonb
+    process:
+      cmd: sqlc-gen-json
+
 sql:
   - engine: "mysql"
     queries: "queries.mysql.sql"
     schema: "schema.mysql.sql"
+    codegen:
+      - out: "gen/mysql"
+        plugin: jsonb
+        options:
+          indent: "  "
+          filename: "codegen.json"
     gen:
       go:
         package: "sqlc_log"

@@ -1,10 +1,22 @@
 # sqlc 配置文件 - PostgreSQL (使用 pgx/v5)
 
 version: "2"
+
+plugins:
+  - name: jsonb
+    process:
+      cmd: sqlc-gen-json
+
 sql:
   - engine: "postgresql"
     queries: "queries.pg.sql"
     schema: "schema.pg.sql"
+    codegen:
+      - out: "gen/postgresql"
+        plugin: jsonb
+        options:
+          indent: "  "
+          filename: "codegen.json"
     gen:
       go:
         package: "sqlc_log"
