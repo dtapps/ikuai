@@ -10,7 +10,7 @@
     ],
     "codegen": {
       "out": "gen/sqlite",
-      "plugin": "jsonb",
+      "plugin": "gen-jsonb",
       "options": "eyJmaWxlbmFtZSI6ImNvZGVnZW4uanNvbiIsImluZGVudCI6IiAgIn0=",
       "env": [],
       "process": {
