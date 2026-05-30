@@ -3,33 +3,10 @@
 
 version: "2"
 
-plugins:
-  - name: gen-jsonb
-    process:
-      cmd: sqlc-gen-json
-  - name: gen-crud
-    wasm:
-      url: https://cnb.cool/dtapp/sqlc-gen-crud/-/releases/download/v1.0.1/sqlc-gen-crud.wasm
-
 sql:
   - engine: "sqlite"
     queries: "queries.sqlite.sql"
     schema: "schema.sqlite.sql"
-    codegen:
-      - out: "gen/sqlite"
-        plugin: gen-jsonb
-        options:
-          indent: "  "
-          filename: "codegen.json"
-      - out: "generated"
-        plugin: gen-crud
-        options: 
-          output_suffix: "_gen"
-          overrides:
-           - db_type: "json"
-             go_type:
-                import: "encoding/json"
-                type: "RawMessage"
     gen:
       go:
         package: "sqlite"

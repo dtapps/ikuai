@@ -1,4 +1,3 @@
--- HttpLog 表结构定义 (SQLite 语法)
 -- http 请求日志
 
 CREATE TABLE IF NOT EXISTS http_log (
@@ -43,5 +42,3 @@ CREATE INDEX IF NOT EXISTS idx_httplog_url ON http_log(url);
 CREATE INDEX IF NOT EXISTS idx_httplog_status_code ON http_log(status_code);
 -- 按创建时间排序
 CREATE INDEX IF NOT EXISTS idx_httplog_created_at ON http_log(created_at DESC);
--- 按是否出错排序
-CREATE INDEX IF NOT EXISTS idx_httplog_is_error ON http_log(is_error);
