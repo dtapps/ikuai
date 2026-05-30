@@ -18,8 +18,6 @@ import (
 
 	"entgo.io/ent/dialect"
 	entSql "entgo.io/ent/dialect/sql"
-	_ "github.com/go-sql-driver/mysql"
-	_ "github.com/lib/pq"
 	"modernc.org/sqlite"
 )
 
@@ -32,22 +30,6 @@ var entMutex sync.Once
 // getEntDriver 根据数据库类型创建对应的驱动
 func getEntDriver(dbType, dsn string) (*entSql.Driver, error) {
 	switch dbType {
-	case "postgres", "postgresql":
-		sqlDB, err := sql.Open("postgres", dsn)
-		if err != nil {
-			return nil, err
-		}
-		sqlDB.SetMaxOpenConns(25)
-		sqlDB.SetMaxIdleConns(5)
-		return entSql.OpenDB(dialect.Postgres, sqlDB), nil
-	case "mysql":
-		sqlDB, err := sql.Open("mysql", dsn)
-		if err != nil {
-			return nil, err
-		}
-		sqlDB.SetMaxOpenConns(25)
-		sqlDB.SetMaxIdleConns(5)
-		return entSql.OpenDB(dialect.MySQL, sqlDB), nil
 	case "sqlite":
 		// 确保数据目录存在
 		dataDir := "data"
@@ -157,22 +139,6 @@ var entLogMutex sync.Once
 // getEntLogDriver 根据数据库类型创建日志数据库对应的驱动
 func getEntLogDriver(dbType, dsn string) (*entSql.Driver, error) {
 	switch dbType {
-	case "postgres", "postgresql":
-		sqlDB, err := sql.Open("postgres", dsn)
-		if err != nil {
-			return nil, err
-		}
-		sqlDB.SetMaxOpenConns(25)
-		sqlDB.SetMaxIdleConns(5)
-		return entSql.OpenDB(dialect.Postgres, sqlDB), nil
-	case "mysql":
-		sqlDB, err := sql.Open("mysql", dsn)
-		if err != nil {
-			return nil, err
-		}
-		sqlDB.SetMaxOpenConns(25)
-		sqlDB.SetMaxIdleConns(5)
-		return entSql.OpenDB(dialect.MySQL, sqlDB), nil
 	case "sqlite":
 		// 确保数据目录存在
 		dataDir := "data"
