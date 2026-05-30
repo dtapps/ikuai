@@ -37,6 +37,7 @@ sqlc_install:
 # sqlc 生成代码（SQLite）
 sqlc_generate:
 	@echo "[sqlc] 生成 SQLite 代码..."
+	cd internal/sqlc && sqlc generate -f sqlc.sqlite.yaml
 	cd internal/sqlc_log && sqlc generate -f sqlc.sqlite.yaml
 
 # 二进制文件名
