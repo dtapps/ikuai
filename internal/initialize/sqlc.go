@@ -26,7 +26,7 @@ func InitSqlcLog(ctx context.Context, logger *slog.Logger) {
 		// 创建 sqlc store
 		store, err := sqlc_log.NewStore(global.GvaEntLogSqlDB)
 		if err != nil {
-			logger.ErrorContext(ctx, "[初始化 sqlc 日志数据库] 创建 store 失败",
+			logger.ErrorContext(ctx, "[初始化 sqlc 日志存储] 创建 store 失败",
 				slog.Any("err", err),
 			)
 			panic(err)
@@ -39,11 +39,11 @@ func InitSqlcLog(ctx context.Context, logger *slog.Logger) {
 	})
 }
 
-// CloseSqlcLog 关闭 sqlc 日志数据库
+// CloseSqlcLog 关闭 sqlc 日志存储
 func CloseSqlcLog(ctx context.Context, logger *slog.Logger) {
 	if global.GvaSqlcLogStore != nil {
 		if err := global.GvaSqlcLogStore.Close(); err != nil {
-			logger.ErrorContext(ctx, "[关闭 sqlc 日志数据库] 关闭错误",
+			logger.ErrorContext(ctx, "[关闭 sqlc 日志存储] 关闭错误",
 				slog.Any("err", err),
 			)
 			panic(err)
