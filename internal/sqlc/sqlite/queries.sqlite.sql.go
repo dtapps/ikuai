@@ -8,28 +8,31 @@ package sqlite
 import (
 	"context"
 	"database/sql"
+	"time"
 )
 
-const createAccount = `-- name: CreateAccount :execresult
-INSERT INTO adguardhome_account (
-    name, base_url, username, password, version, is_online, remark
-) VALUES (
-    ?1, ?2, ?3, ?4, ?5, ?6, ?7
-)
+const createAdGuardHomeAccount = `-- name: CreateAdGuardHomeAccount :one
+
+INSERT INTO adguardhome_account (name, base_url, username, password, version, is_online, remark)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+RETURNING id, name, base_url, username, password, version, is_online, remark
 `
 
-type CreateAccountParams struct {
+type CreateAdGuardHomeAccountParams struct {
 	Name     string         `json:"name"`
 	BaseUrl  string         `json:"base_url"`
 	Username string         `json:"username"`
 	Password string         `json:"password"`
 	Version  sql.NullString `json:"version"`
-	IsOnline int64          `json:"is_online"`
+	IsOnline sql.NullInt64  `json:"is_online"`
 	Remark   sql.NullString `json:"remark"`
 }
 
-func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createAccount,
+// ============================================
+// AdGuardHome Account
+// ============================================
+func (q *Queries) CreateAdGuardHomeAccount(ctx context.Context, arg CreateAdGuardHomeAccountParams) (AdguardhomeAccount, error) {
+	row := q.db.QueryRowContext(ctx, createAdGuardHomeAccount,
 		arg.Name,
 		arg.BaseUrl,
 		arg.Username,
@@ -38,67 +41,96 @@ func (q *Queries) CreateAccount(ctx context.Context, arg CreateAccountParams) (s
 		arg.IsOnline,
 		arg.Remark,
 	)
+	var i AdguardhomeAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.BaseUrl,
+		&i.Username,
+		&i.Password,
+		&i.Version,
+		&i.IsOnline,
+		&i.Remark,
+	)
+	return i, err
 }
 
-const createClientTop = `-- name: CreateClientTop :execresult
+const createAdGuardHomeClientTop = `-- name: CreateAdGuardHomeClientTop :one
+
 INSERT INTO adguardhome_client_top (
-    account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
-) VALUES (
-    ?1, ?2, ?3, ?4, ?5, ?6, COALESCE(?7, CURRENT_TIMESTAMP), COALESCE(?8, CURRENT_TIMESTAMP)
-)
+    account_id, client_ip, count, count_api_value, count_last_max, count_last_time
+) VALUES (?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
 `
 
-type CreateClientTopParams struct {
-	AccountID     int64        `json:"account_id"`
-	ClientIp      string       `json:"client_ip"`
-	Count         int64        `json:"count"`
-	CountApiValue int64        `json:"count_api_value"`
-	CountLastMax  int64        `json:"count_last_max"`
-	CountLastTime sql.NullTime `json:"count_last_time"`
-	CreatedAt     interface{}  `json:"created_at"`
-	UpdatedAt     interface{}  `json:"updated_at"`
+type CreateAdGuardHomeClientTopParams struct {
+	AccountID     int64         `json:"account_id"`
+	ClientIp      string        `json:"client_ip"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
 }
 
-func (q *Queries) CreateClientTop(ctx context.Context, arg CreateClientTopParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createClientTop,
+// ============================================
+// AdGuardHome Client Top
+// ============================================
+func (q *Queries) CreateAdGuardHomeClientTop(ctx context.Context, arg CreateAdGuardHomeClientTopParams) (AdguardhomeClientTop, error) {
+	row := q.db.QueryRowContext(ctx, createAdGuardHomeClientTop,
 		arg.AccountID,
 		arg.ClientIp,
 		arg.Count,
 		arg.CountApiValue,
 		arg.CountLastMax,
 		arg.CountLastTime,
-		arg.CreatedAt,
-		arg.UpdatedAt,
 	)
+	var i AdguardhomeClientTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.ClientIp,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
-const createDailyStats = `-- name: CreateDailyStats :execresult
+const createAdGuardHomeDailyStats = `-- name: CreateAdGuardHomeDailyStats :one
+
 INSERT INTO adguardhome_daily_stats (
-    account_id, date, dns_queries, dns_queries_daily_delta, blocked_filtering, 
-    blocked_filtering_daily_delta, replaced_safebrowsing, replaced_safebrowsing_daily_delta, 
+    account_id, date, dns_queries, dns_queries_daily_delta,
+    blocked_filtering, blocked_filtering_daily_delta,
+    replaced_safebrowsing, replaced_safebrowsing_daily_delta,
+    replaced_parental, replaced_parental_daily_delta
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, date, dns_queries, dns_queries_daily_delta,
+    blocked_filtering, blocked_filtering_daily_delta,
+    replaced_safebrowsing, replaced_safebrowsing_daily_delta,
     replaced_parental, replaced_parental_daily_delta, created_at, updated_at
-) VALUES (
-    ?1, COALESCE(?2, CURRENT_DATE), ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, COALESCE(?11, CURRENT_TIMESTAMP), COALESCE(?12, CURRENT_TIMESTAMP)
-)
 `
 
-type CreateDailyStatsParams struct {
-	AccountID                      int64       `json:"account_id"`
-	Date                           interface{} `json:"date"`
-	DnsQueries                     int64       `json:"dns_queries"`
-	DnsQueriesDailyDelta           int64       `json:"dns_queries_daily_delta"`
-	BlockedFiltering               int64       `json:"blocked_filtering"`
-	BlockedFilteringDailyDelta     int64       `json:"blocked_filtering_daily_delta"`
-	ReplacedSafebrowsing           int64       `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingDailyDelta int64       `json:"replaced_safebrowsing_daily_delta"`
-	ReplacedParental               int64       `json:"replaced_parental"`
-	ReplacedParentalDailyDelta     int64       `json:"replaced_parental_daily_delta"`
-	CreatedAt                      interface{} `json:"created_at"`
-	UpdatedAt                      interface{} `json:"updated_at"`
+type CreateAdGuardHomeDailyStatsParams struct {
+	AccountID                      int64         `json:"account_id"`
+	Date                           time.Time     `json:"date"`
+	DnsQueries                     sql.NullInt64 `json:"dns_queries"`
+	DnsQueriesDailyDelta           sql.NullInt64 `json:"dns_queries_daily_delta"`
+	BlockedFiltering               sql.NullInt64 `json:"blocked_filtering"`
+	BlockedFilteringDailyDelta     sql.NullInt64 `json:"blocked_filtering_daily_delta"`
+	ReplacedSafebrowsing           sql.NullInt64 `json:"replaced_safebrowsing"`
+	ReplacedSafebrowsingDailyDelta sql.NullInt64 `json:"replaced_safebrowsing_daily_delta"`
+	ReplacedParental               sql.NullInt64 `json:"replaced_parental"`
+	ReplacedParentalDailyDelta     sql.NullInt64 `json:"replaced_parental_daily_delta"`
 }
 
-func (q *Queries) CreateDailyStats(ctx context.Context, arg CreateDailyStatsParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createDailyStats,
+// ============================================
+// AdGuardHome Daily Stats
+// ============================================
+func (q *Queries) CreateAdGuardHomeDailyStats(ctx context.Context, arg CreateAdGuardHomeDailyStatsParams) (AdguardhomeDailyStat, error) {
+	row := q.db.QueryRowContext(ctx, createAdGuardHomeDailyStats,
 		arg.AccountID,
 		arg.Date,
 		arg.DnsQueries,
@@ -109,89 +141,116 @@ func (q *Queries) CreateDailyStats(ctx context.Context, arg CreateDailyStatsPara
 		arg.ReplacedSafebrowsingDailyDelta,
 		arg.ReplacedParental,
 		arg.ReplacedParentalDailyDelta,
-		arg.CreatedAt,
-		arg.UpdatedAt,
 	)
+	var i AdguardhomeDailyStat
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.DnsQueries,
+		&i.DnsQueriesDailyDelta,
+		&i.BlockedFiltering,
+		&i.BlockedFilteringDailyDelta,
+		&i.ReplacedSafebrowsing,
+		&i.ReplacedSafebrowsingDailyDelta,
+		&i.ReplacedParental,
+		&i.ReplacedParentalDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
-const createDomainTop = `-- name: CreateDomainTop :execresult
+const createAdGuardHomeDomainTop = `-- name: CreateAdGuardHomeDomainTop :one
+
 INSERT INTO adguardhome_domain_top (
-    account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
-) VALUES (
-    ?1, ?2, ?3, ?4, ?5, ?6, COALESCE(?7, CURRENT_TIMESTAMP), COALESCE(?8, CURRENT_TIMESTAMP)
-)
+    account_id, domain, count, count_api_value, count_last_max, count_last_time
+) VALUES (?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
 `
 
-type CreateDomainTopParams struct {
-	AccountID     int64        `json:"account_id"`
-	Domain        string       `json:"domain"`
-	Count         int64        `json:"count"`
-	CountApiValue int64        `json:"count_api_value"`
-	CountLastMax  int64        `json:"count_last_max"`
-	CountLastTime sql.NullTime `json:"count_last_time"`
-	CreatedAt     interface{}  `json:"created_at"`
-	UpdatedAt     interface{}  `json:"updated_at"`
+type CreateAdGuardHomeDomainTopParams struct {
+	AccountID     int64         `json:"account_id"`
+	Domain        string        `json:"domain"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
 }
 
-func (q *Queries) CreateDomainTop(ctx context.Context, arg CreateDomainTopParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createDomainTop,
+// ============================================
+// AdGuardHome Domain Top
+// ============================================
+func (q *Queries) CreateAdGuardHomeDomainTop(ctx context.Context, arg CreateAdGuardHomeDomainTopParams) (AdguardhomeDomainTop, error) {
+	row := q.db.QueryRowContext(ctx, createAdGuardHomeDomainTop,
 		arg.AccountID,
 		arg.Domain,
 		arg.Count,
 		arg.CountApiValue,
 		arg.CountLastMax,
 		arg.CountLastTime,
-		arg.CreatedAt,
-		arg.UpdatedAt,
 	)
+	var i AdguardhomeDomainTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Domain,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
-const createStatsTotal = `-- name: CreateStatsTotal :execresult
+const createAdGuardHomeStatsTotal = `-- name: CreateAdGuardHomeStatsTotal :one
+
 INSERT INTO adguardhome_stats_total (
     account_id, dns_queries, dns_queries_api_value, dns_queries_last_max, dns_queries_last_time,
     blocked_filtering, blocked_filtering_api_value, blocked_filtering_last_max, blocked_filtering_last_time,
     replaced_safebrowsing, replaced_safebrowsing_api_value, replaced_safebrowsing_last_max, replaced_safebrowsing_last_time,
     replaced_parental, replaced_parental_api_value, replaced_parental_last_max, replaced_parental_last_time,
+    replaced_safesearch, replaced_safesearch_api_value, replaced_safesearch_last_max, replaced_safesearch_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, dns_queries, dns_queries_api_value, dns_queries_last_max, dns_queries_last_time,
+    blocked_filtering, blocked_filtering_api_value, blocked_filtering_last_max, blocked_filtering_last_time,
+    replaced_safebrowsing, replaced_safebrowsing_api_value, replaced_safebrowsing_last_max, replaced_safebrowsing_last_time,
+    replaced_parental, replaced_parental_api_value, replaced_parental_last_max, replaced_parental_last_time,
     replaced_safesearch, replaced_safesearch_api_value, replaced_safesearch_last_max, replaced_safesearch_last_time,
     created_at, updated_at
-) VALUES (
-    ?1, ?2, ?3, ?4, ?5,
-    ?6, ?7, ?8, ?9,
-    ?10, ?11, ?12, ?13,
-    ?14, ?15, ?16, ?17,
-    ?18, ?19, ?20, ?21,
-    COALESCE(?22, CURRENT_TIMESTAMP), COALESCE(?23, CURRENT_TIMESTAMP)
-)
 `
 
-type CreateStatsTotalParams struct {
-	AccountID                    int64        `json:"account_id"`
-	DnsQueries                   int64        `json:"dns_queries"`
-	DnsQueriesApiValue           int64        `json:"dns_queries_api_value"`
-	DnsQueriesLastMax            int64        `json:"dns_queries_last_max"`
-	DnsQueriesLastTime           sql.NullTime `json:"dns_queries_last_time"`
-	BlockedFiltering             int64        `json:"blocked_filtering"`
-	BlockedFilteringApiValue     int64        `json:"blocked_filtering_api_value"`
-	BlockedFilteringLastMax      int64        `json:"blocked_filtering_last_max"`
-	BlockedFilteringLastTime     sql.NullTime `json:"blocked_filtering_last_time"`
-	ReplacedSafebrowsing         int64        `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingApiValue int64        `json:"replaced_safebrowsing_api_value"`
-	ReplacedSafebrowsingLastMax  int64        `json:"replaced_safebrowsing_last_max"`
-	ReplacedSafebrowsingLastTime sql.NullTime `json:"replaced_safebrowsing_last_time"`
-	ReplacedParental             int64        `json:"replaced_parental"`
-	ReplacedParentalApiValue     int64        `json:"replaced_parental_api_value"`
-	ReplacedParentalLastMax      int64        `json:"replaced_parental_last_max"`
-	ReplacedParentalLastTime     sql.NullTime `json:"replaced_parental_last_time"`
-	ReplacedSafesearch           int64        `json:"replaced_safesearch"`
-	ReplacedSafesearchApiValue   int64        `json:"replaced_safesearch_api_value"`
-	ReplacedSafesearchLastMax    int64        `json:"replaced_safesearch_last_max"`
-	ReplacedSafesearchLastTime   sql.NullTime `json:"replaced_safesearch_last_time"`
-	CreatedAt                    interface{}  `json:"created_at"`
-	UpdatedAt                    interface{}  `json:"updated_at"`
+type CreateAdGuardHomeStatsTotalParams struct {
+	AccountID                    int64         `json:"account_id"`
+	DnsQueries                   sql.NullInt64 `json:"dns_queries"`
+	DnsQueriesApiValue           sql.NullInt64 `json:"dns_queries_api_value"`
+	DnsQueriesLastMax            sql.NullInt64 `json:"dns_queries_last_max"`
+	DnsQueriesLastTime           sql.NullTime  `json:"dns_queries_last_time"`
+	BlockedFiltering             sql.NullInt64 `json:"blocked_filtering"`
+	BlockedFilteringApiValue     sql.NullInt64 `json:"blocked_filtering_api_value"`
+	BlockedFilteringLastMax      sql.NullInt64 `json:"blocked_filtering_last_max"`
+	BlockedFilteringLastTime     sql.NullTime  `json:"blocked_filtering_last_time"`
+	ReplacedSafebrowsing         sql.NullInt64 `json:"replaced_safebrowsing"`
+	ReplacedSafebrowsingApiValue sql.NullInt64 `json:"replaced_safebrowsing_api_value"`
+	ReplacedSafebrowsingLastMax  sql.NullInt64 `json:"replaced_safebrowsing_last_max"`
+	ReplacedSafebrowsingLastTime sql.NullTime  `json:"replaced_safebrowsing_last_time"`
+	ReplacedParental             sql.NullInt64 `json:"replaced_parental"`
+	ReplacedParentalApiValue     sql.NullInt64 `json:"replaced_parental_api_value"`
+	ReplacedParentalLastMax      sql.NullInt64 `json:"replaced_parental_last_max"`
+	ReplacedParentalLastTime     sql.NullTime  `json:"replaced_parental_last_time"`
+	ReplacedSafesearch           sql.NullInt64 `json:"replaced_safesearch"`
+	ReplacedSafesearchApiValue   sql.NullInt64 `json:"replaced_safesearch_api_value"`
+	ReplacedSafesearchLastMax    sql.NullInt64 `json:"replaced_safesearch_last_max"`
+	ReplacedSafesearchLastTime   sql.NullTime  `json:"replaced_safesearch_last_time"`
 }
 
-func (q *Queries) CreateStatsTotal(ctx context.Context, arg CreateStatsTotalParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, createStatsTotal,
+// ============================================
+// AdGuardHome Stats Total
+// ============================================
+func (q *Queries) CreateAdGuardHomeStatsTotal(ctx context.Context, arg CreateAdGuardHomeStatsTotalParams) (AdguardhomeStatsTotal, error) {
+	row := q.db.QueryRowContext(ctx, createAdGuardHomeStatsTotal,
 		arg.AccountID,
 		arg.DnsQueries,
 		arg.DnsQueriesApiValue,
@@ -213,206 +272,7 @@ func (q *Queries) CreateStatsTotal(ctx context.Context, arg CreateStatsTotalPara
 		arg.ReplacedSafesearchApiValue,
 		arg.ReplacedSafesearchLastMax,
 		arg.ReplacedSafesearchLastTime,
-		arg.CreatedAt,
-		arg.UpdatedAt,
 	)
-}
-
-const deleteAccount = `-- name: DeleteAccount :exec
-DELETE FROM adguardhome_account WHERE id = ?1
-`
-
-func (q *Queries) DeleteAccount(ctx context.Context, id int64) error {
-	_, err := q.db.ExecContext(ctx, deleteAccount, id)
-	return err
-}
-
-const deleteClientTop = `-- name: DeleteClientTop :exec
-DELETE FROM adguardhome_client_top WHERE id = ?1
-`
-
-func (q *Queries) DeleteClientTop(ctx context.Context, id int64) error {
-	_, err := q.db.ExecContext(ctx, deleteClientTop, id)
-	return err
-}
-
-const deleteDailyStats = `-- name: DeleteDailyStats :exec
-DELETE FROM adguardhome_daily_stats WHERE id = ?1
-`
-
-func (q *Queries) DeleteDailyStats(ctx context.Context, id int64) error {
-	_, err := q.db.ExecContext(ctx, deleteDailyStats, id)
-	return err
-}
-
-const deleteDomainTop = `-- name: DeleteDomainTop :exec
-DELETE FROM adguardhome_domain_top WHERE id = ?1
-`
-
-func (q *Queries) DeleteDomainTop(ctx context.Context, id int64) error {
-	_, err := q.db.ExecContext(ctx, deleteDomainTop, id)
-	return err
-}
-
-const deleteStatsTotalByAccount = `-- name: DeleteStatsTotalByAccount :exec
-DELETE FROM adguardhome_stats_total WHERE account_id = ?1
-`
-
-func (q *Queries) DeleteStatsTotalByAccount(ctx context.Context, accountID int64) error {
-	_, err := q.db.ExecContext(ctx, deleteStatsTotalByAccount, accountID)
-	return err
-}
-
-const getAccount = `-- name: GetAccount :one
-SELECT id, name, base_url, username, password, version, is_online, remark FROM adguardhome_account WHERE id = ?1 LIMIT 1
-`
-
-func (q *Queries) GetAccount(ctx context.Context, id int64) (AdguardhomeAccount, error) {
-	row := q.db.QueryRowContext(ctx, getAccount, id)
-	var i AdguardhomeAccount
-	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.BaseUrl,
-		&i.Username,
-		&i.Password,
-		&i.Version,
-		&i.IsOnline,
-		&i.Remark,
-	)
-	return i, err
-}
-
-const getClientTop = `-- name: GetClientTop :one
-SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_client_top WHERE id = ?1 LIMIT 1
-`
-
-func (q *Queries) GetClientTop(ctx context.Context, id int64) (AdguardhomeClientTop, error) {
-	row := q.db.QueryRowContext(ctx, getClientTop, id)
-	var i AdguardhomeClientTop
-	err := row.Scan(
-		&i.ID,
-		&i.AccountID,
-		&i.ClientIp,
-		&i.Count,
-		&i.CountApiValue,
-		&i.CountLastMax,
-		&i.CountLastTime,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getClientTopByAccountAndIp = `-- name: GetClientTopByAccountAndIp :one
-SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_client_top WHERE account_id = ?1 AND client_ip = ?2 LIMIT 1
-`
-
-type GetClientTopByAccountAndIpParams struct {
-	AccountID int64  `json:"account_id"`
-	ClientIp  string `json:"client_ip"`
-}
-
-func (q *Queries) GetClientTopByAccountAndIp(ctx context.Context, arg GetClientTopByAccountAndIpParams) (AdguardhomeClientTop, error) {
-	row := q.db.QueryRowContext(ctx, getClientTopByAccountAndIp, arg.AccountID, arg.ClientIp)
-	var i AdguardhomeClientTop
-	err := row.Scan(
-		&i.ID,
-		&i.AccountID,
-		&i.ClientIp,
-		&i.Count,
-		&i.CountApiValue,
-		&i.CountLastMax,
-		&i.CountLastTime,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getDailyStatsByAccountAndDate = `-- name: GetDailyStatsByAccountAndDate :one
-SELECT id, account_id, date, dns_queries, dns_queries_daily_delta, blocked_filtering, blocked_filtering_daily_delta, replaced_safebrowsing, replaced_safebrowsing_daily_delta, replaced_parental, replaced_parental_daily_delta, created_at, updated_at FROM adguardhome_daily_stats WHERE account_id = ?1 AND date = ?2 LIMIT 1
-`
-
-type GetDailyStatsByAccountAndDateParams struct {
-	AccountID int64  `json:"account_id"`
-	Date      string `json:"date"`
-}
-
-func (q *Queries) GetDailyStatsByAccountAndDate(ctx context.Context, arg GetDailyStatsByAccountAndDateParams) (AdguardhomeDailyStat, error) {
-	row := q.db.QueryRowContext(ctx, getDailyStatsByAccountAndDate, arg.AccountID, arg.Date)
-	var i AdguardhomeDailyStat
-	err := row.Scan(
-		&i.ID,
-		&i.AccountID,
-		&i.Date,
-		&i.DnsQueries,
-		&i.DnsQueriesDailyDelta,
-		&i.BlockedFiltering,
-		&i.BlockedFilteringDailyDelta,
-		&i.ReplacedSafebrowsing,
-		&i.ReplacedSafebrowsingDailyDelta,
-		&i.ReplacedParental,
-		&i.ReplacedParentalDailyDelta,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getDomainTop = `-- name: GetDomainTop :one
-SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_domain_top WHERE id = ?1 LIMIT 1
-`
-
-func (q *Queries) GetDomainTop(ctx context.Context, id int64) (AdguardhomeDomainTop, error) {
-	row := q.db.QueryRowContext(ctx, getDomainTop, id)
-	var i AdguardhomeDomainTop
-	err := row.Scan(
-		&i.ID,
-		&i.AccountID,
-		&i.Domain,
-		&i.Count,
-		&i.CountApiValue,
-		&i.CountLastMax,
-		&i.CountLastTime,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getDomainTopByAccountAndDomain = `-- name: GetDomainTopByAccountAndDomain :one
-SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_domain_top WHERE account_id = ?1 AND domain = ?2 LIMIT 1
-`
-
-type GetDomainTopByAccountAndDomainParams struct {
-	AccountID int64  `json:"account_id"`
-	Domain    string `json:"domain"`
-}
-
-func (q *Queries) GetDomainTopByAccountAndDomain(ctx context.Context, arg GetDomainTopByAccountAndDomainParams) (AdguardhomeDomainTop, error) {
-	row := q.db.QueryRowContext(ctx, getDomainTopByAccountAndDomain, arg.AccountID, arg.Domain)
-	var i AdguardhomeDomainTop
-	err := row.Scan(
-		&i.ID,
-		&i.AccountID,
-		&i.Domain,
-		&i.Count,
-		&i.CountApiValue,
-		&i.CountLastMax,
-		&i.CountLastTime,
-		&i.CreatedAt,
-		&i.UpdatedAt,
-	)
-	return i, err
-}
-
-const getStatsTotalByAccount = `-- name: GetStatsTotalByAccount :one
-SELECT id, account_id, dns_queries, dns_queries_api_value, dns_queries_last_max, dns_queries_last_time, blocked_filtering, blocked_filtering_api_value, blocked_filtering_last_max, blocked_filtering_last_time, replaced_safebrowsing, replaced_safebrowsing_api_value, replaced_safebrowsing_last_max, replaced_safebrowsing_last_time, replaced_parental, replaced_parental_api_value, replaced_parental_last_max, replaced_parental_last_time, replaced_safesearch, replaced_safesearch_api_value, replaced_safesearch_last_max, replaced_safesearch_last_time, created_at, updated_at FROM adguardhome_stats_total WHERE account_id = ?1 LIMIT 1
-`
-
-func (q *Queries) GetStatsTotalByAccount(ctx context.Context, accountID int64) (AdguardhomeStatsTotal, error) {
-	row := q.db.QueryRowContext(ctx, getStatsTotalByAccount, accountID)
 	var i AdguardhomeStatsTotal
 	err := row.Scan(
 		&i.ID,
@@ -443,46 +303,1852 @@ func (q *Queries) GetStatsTotalByAccount(ctx context.Context, accountID int64) (
 	return i, err
 }
 
-const incrementClientTopCount = `-- name: IncrementClientTopCount :exec
-UPDATE adguardhome_client_top
-SET count = count + ?1, updated_at = CURRENT_TIMESTAMP
-WHERE account_id = ?2 AND client_ip = ?3
+const createIkuaiAccount = `-- name: CreateIkuaiAccount :one
+
+INSERT INTO ikuai_account (name, base_url, username, password, version, is_online, remark)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+RETURNING id, name, base_url, username, password, version, is_online, remark
 `
 
-type IncrementClientTopCountParams struct {
-	Amount    int64  `json:"amount"`
-	AccountID int64  `json:"account_id"`
-	ClientIp  string `json:"client_ip"`
+type CreateIkuaiAccountParams struct {
+	Name     string         `json:"name"`
+	BaseUrl  string         `json:"base_url"`
+	Username string         `json:"username"`
+	Password string         `json:"password"`
+	Version  sql.NullString `json:"version"`
+	IsOnline sql.NullInt64  `json:"is_online"`
+	Remark   sql.NullString `json:"remark"`
 }
 
-func (q *Queries) IncrementClientTopCount(ctx context.Context, arg IncrementClientTopCountParams) error {
-	_, err := q.db.ExecContext(ctx, incrementClientTopCount, arg.Amount, arg.AccountID, arg.ClientIp)
+// ============================================
+// iKuai Account
+// ============================================
+func (q *Queries) CreateIkuaiAccount(ctx context.Context, arg CreateIkuaiAccountParams) (IkuaiAccount, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiAccount,
+		arg.Name,
+		arg.BaseUrl,
+		arg.Username,
+		arg.Password,
+		arg.Version,
+		arg.IsOnline,
+		arg.Remark,
+	)
+	var i IkuaiAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.BaseUrl,
+		&i.Username,
+		&i.Password,
+		&i.Version,
+		&i.IsOnline,
+		&i.Remark,
+	)
+	return i, err
+}
+
+const createIkuaiDnsDnsCache = `-- name: CreateIkuaiDnsDnsCache :one
+
+INSERT INTO ikuai_dns_dns_cache (
+    account_id, date, hit, hit_daily_delta, miss, miss_daily_delta, request, request_daily_delta
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, date, hit, hit_daily_delta, miss, miss_daily_delta, request, request_daily_delta, created_at, updated_at
+`
+
+type CreateIkuaiDnsDnsCacheParams struct {
+	AccountID         int64         `json:"account_id"`
+	Date              time.Time     `json:"date"`
+	Hit               sql.NullInt64 `json:"hit"`
+	HitDailyDelta     sql.NullInt64 `json:"hit_daily_delta"`
+	Miss              sql.NullInt64 `json:"miss"`
+	MissDailyDelta    sql.NullInt64 `json:"miss_daily_delta"`
+	Request           sql.NullInt64 `json:"request"`
+	RequestDailyDelta sql.NullInt64 `json:"request_daily_delta"`
+}
+
+// ============================================
+// iKuai DNS Cache
+// ============================================
+func (q *Queries) CreateIkuaiDnsDnsCache(ctx context.Context, arg CreateIkuaiDnsDnsCacheParams) (IkuaiDnsDnsCache, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiDnsDnsCache,
+		arg.AccountID,
+		arg.Date,
+		arg.Hit,
+		arg.HitDailyDelta,
+		arg.Miss,
+		arg.MissDailyDelta,
+		arg.Request,
+		arg.RequestDailyDelta,
+	)
+	var i IkuaiDnsDnsCache
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.Hit,
+		&i.HitDailyDelta,
+		&i.Miss,
+		&i.MissDailyDelta,
+		&i.Request,
+		&i.RequestDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiDnsDnsCacheTotal = `-- name: CreateIkuaiDnsDnsCacheTotal :one
+
+INSERT INTO ikuai_dns_dns_cache_total (
+    account_id, hit, hit_api_value, hit_last_max, hit_last_time,
+    miss, miss_api_value, miss_last_max, miss_last_time,
+    request, request_api_value, request_last_max, request_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, hit, hit_api_value, hit_last_max, hit_last_time,
+    miss, miss_api_value, miss_last_max, miss_last_time,
+    request, request_api_value, request_last_max, request_last_time, created_at, updated_at
+`
+
+type CreateIkuaiDnsDnsCacheTotalParams struct {
+	AccountID       int64         `json:"account_id"`
+	Hit             sql.NullInt64 `json:"hit"`
+	HitApiValue     sql.NullInt64 `json:"hit_api_value"`
+	HitLastMax      sql.NullInt64 `json:"hit_last_max"`
+	HitLastTime     sql.NullTime  `json:"hit_last_time"`
+	Miss            sql.NullInt64 `json:"miss"`
+	MissApiValue    sql.NullInt64 `json:"miss_api_value"`
+	MissLastMax     sql.NullInt64 `json:"miss_last_max"`
+	MissLastTime    sql.NullTime  `json:"miss_last_time"`
+	Request         sql.NullInt64 `json:"request"`
+	RequestApiValue sql.NullInt64 `json:"request_api_value"`
+	RequestLastMax  sql.NullInt64 `json:"request_last_max"`
+	RequestLastTime sql.NullTime  `json:"request_last_time"`
+}
+
+// ============================================
+// iKuai DNS Cache Total
+// ============================================
+func (q *Queries) CreateIkuaiDnsDnsCacheTotal(ctx context.Context, arg CreateIkuaiDnsDnsCacheTotalParams) (IkuaiDnsDnsCacheTotal, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiDnsDnsCacheTotal,
+		arg.AccountID,
+		arg.Hit,
+		arg.HitApiValue,
+		arg.HitLastMax,
+		arg.HitLastTime,
+		arg.Miss,
+		arg.MissApiValue,
+		arg.MissLastMax,
+		arg.MissLastTime,
+		arg.Request,
+		arg.RequestApiValue,
+		arg.RequestLastMax,
+		arg.RequestLastTime,
+	)
+	var i IkuaiDnsDnsCacheTotal
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Hit,
+		&i.HitApiValue,
+		&i.HitLastMax,
+		&i.HitLastTime,
+		&i.Miss,
+		&i.MissApiValue,
+		&i.MissLastMax,
+		&i.MissLastTime,
+		&i.Request,
+		&i.RequestApiValue,
+		&i.RequestLastMax,
+		&i.RequestLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiHomepageWanStat = `-- name: CreateIkuaiHomepageWanStat :one
+
+INSERT INTO ikuai_homepage_wan_stat (
+    account_id, interface, parent_interface, ip_addr, gateway, internet, auto_switch, result, errmsg, comment, isp, rtt,
+    total, total_api_value, total_last_max, total_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, interface, parent_interface, ip_addr, gateway, internet, auto_switch, result, errmsg, comment, isp, rtt,
+    total, total_api_value, total_last_max, total_last_time, created_at, updated_at
+`
+
+type CreateIkuaiHomepageWanStatParams struct {
+	AccountID       int64           `json:"account_id"`
+	Interface       string          `json:"interface"`
+	ParentInterface sql.NullString  `json:"parent_interface"`
+	IpAddr          sql.NullString  `json:"ip_addr"`
+	Gateway         sql.NullString  `json:"gateway"`
+	Internet        sql.NullString  `json:"internet"`
+	AutoSwitch      sql.NullString  `json:"auto_switch"`
+	Result          sql.NullString  `json:"result"`
+	Errmsg          sql.NullString  `json:"errmsg"`
+	Comment         sql.NullString  `json:"comment"`
+	Isp             sql.NullString  `json:"isp"`
+	Rtt             sql.NullFloat64 `json:"rtt"`
+	Total           sql.NullInt64   `json:"total"`
+	TotalApiValue   sql.NullInt64   `json:"total_api_value"`
+	TotalLastMax    sql.NullInt64   `json:"total_last_max"`
+	TotalLastTime   sql.NullTime    `json:"total_last_time"`
+}
+
+// ============================================
+// iKuai Homepage Wan Stat
+// ============================================
+func (q *Queries) CreateIkuaiHomepageWanStat(ctx context.Context, arg CreateIkuaiHomepageWanStatParams) (IkuaiHomepageWanStat, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiHomepageWanStat,
+		arg.AccountID,
+		arg.Interface,
+		arg.ParentInterface,
+		arg.IpAddr,
+		arg.Gateway,
+		arg.Internet,
+		arg.AutoSwitch,
+		arg.Result,
+		arg.Errmsg,
+		arg.Comment,
+		arg.Isp,
+		arg.Rtt,
+		arg.Total,
+		arg.TotalApiValue,
+		arg.TotalLastMax,
+		arg.TotalLastTime,
+	)
+	var i IkuaiHomepageWanStat
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Interface,
+		&i.ParentInterface,
+		&i.IpAddr,
+		&i.Gateway,
+		&i.Internet,
+		&i.AutoSwitch,
+		&i.Result,
+		&i.Errmsg,
+		&i.Comment,
+		&i.Isp,
+		&i.Rtt,
+		&i.Total,
+		&i.TotalApiValue,
+		&i.TotalLastMax,
+		&i.TotalLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiIpv6Stream = `-- name: CreateIkuaiIpv6Stream :one
+
+INSERT INTO ikuai_ipv6_stream (
+    account_id, interface, total_upload, total_upload_api_value, total_upload_last_max, total_upload_last_time,
+    total_download, total_download_api_value, total_download_last_max, total_download_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, interface, total_upload, total_upload_api_value, total_upload_last_max, total_upload_last_time,
+    total_download, total_download_api_value, total_download_last_max, total_download_last_time, created_at, updated_at
+`
+
+type CreateIkuaiIpv6StreamParams struct {
+	AccountID             int64         `json:"account_id"`
+	Interface             string        `json:"interface"`
+	TotalUpload           sql.NullInt64 `json:"total_upload"`
+	TotalUploadApiValue   sql.NullInt64 `json:"total_upload_api_value"`
+	TotalUploadLastMax    sql.NullInt64 `json:"total_upload_last_max"`
+	TotalUploadLastTime   sql.NullTime  `json:"total_upload_last_time"`
+	TotalDownload         sql.NullInt64 `json:"total_download"`
+	TotalDownloadApiValue sql.NullInt64 `json:"total_download_api_value"`
+	TotalDownloadLastMax  sql.NullInt64 `json:"total_download_last_max"`
+	TotalDownloadLastTime sql.NullTime  `json:"total_download_last_time"`
+}
+
+// ============================================
+// iKuai IPv6 Stream
+// ============================================
+func (q *Queries) CreateIkuaiIpv6Stream(ctx context.Context, arg CreateIkuaiIpv6StreamParams) (IkuaiIpv6Stream, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiIpv6Stream,
+		arg.AccountID,
+		arg.Interface,
+		arg.TotalUpload,
+		arg.TotalUploadApiValue,
+		arg.TotalUploadLastMax,
+		arg.TotalUploadLastTime,
+		arg.TotalDownload,
+		arg.TotalDownloadApiValue,
+		arg.TotalDownloadLastMax,
+		arg.TotalDownloadLastTime,
+	)
+	var i IkuaiIpv6Stream
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Interface,
+		&i.TotalUpload,
+		&i.TotalUploadApiValue,
+		&i.TotalUploadLastMax,
+		&i.TotalUploadLastTime,
+		&i.TotalDownload,
+		&i.TotalDownloadApiValue,
+		&i.TotalDownloadLastMax,
+		&i.TotalDownloadLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiMonitorAppFlowProto3List = `-- name: CreateIkuaiMonitorAppFlowProto3List :one
+
+INSERT INTO ikuai_monitor_app_flow_proto3_list (
+    account_id, appid, appname, proto1_id, proto1_name, proto2_id, proto2_name,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    total, total_api_value, total_last_max, total_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, appid, appname, proto1_id, proto1_name, proto2_id, proto2_name,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    total, total_api_value, total_last_max, total_last_time, created_at, updated_at
+`
+
+type CreateIkuaiMonitorAppFlowProto3ListParams struct {
+	AccountID         int64          `json:"account_id"`
+	Appid             int64          `json:"appid"`
+	Appname           sql.NullString `json:"appname"`
+	Proto1ID          string         `json:"proto1_id"`
+	Proto1Name        sql.NullString `json:"proto1_name"`
+	Proto2ID          string         `json:"proto2_id"`
+	Proto2Name        sql.NullString `json:"proto2_name"`
+	TotalUp           sql.NullInt64  `json:"total_up"`
+	TotalUpApiValue   sql.NullInt64  `json:"total_up_api_value"`
+	TotalUpLastMax    sql.NullInt64  `json:"total_up_last_max"`
+	TotalUpLastTime   sql.NullTime   `json:"total_up_last_time"`
+	TotalDown         sql.NullInt64  `json:"total_down"`
+	TotalDownApiValue sql.NullInt64  `json:"total_down_api_value"`
+	TotalDownLastMax  sql.NullInt64  `json:"total_down_last_max"`
+	TotalDownLastTime sql.NullTime   `json:"total_down_last_time"`
+	Total             sql.NullInt64  `json:"total"`
+	TotalApiValue     sql.NullInt64  `json:"total_api_value"`
+	TotalLastMax      sql.NullInt64  `json:"total_last_max"`
+	TotalLastTime     sql.NullTime   `json:"total_last_time"`
+}
+
+// ============================================
+// iKuai Monitor App Flow Proto3 List
+// ============================================
+func (q *Queries) CreateIkuaiMonitorAppFlowProto3List(ctx context.Context, arg CreateIkuaiMonitorAppFlowProto3ListParams) (IkuaiMonitorAppFlowProto3List, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiMonitorAppFlowProto3List,
+		arg.AccountID,
+		arg.Appid,
+		arg.Appname,
+		arg.Proto1ID,
+		arg.Proto1Name,
+		arg.Proto2ID,
+		arg.Proto2Name,
+		arg.TotalUp,
+		arg.TotalUpApiValue,
+		arg.TotalUpLastMax,
+		arg.TotalUpLastTime,
+		arg.TotalDown,
+		arg.TotalDownApiValue,
+		arg.TotalDownLastMax,
+		arg.TotalDownLastTime,
+		arg.Total,
+		arg.TotalApiValue,
+		arg.TotalLastMax,
+		arg.TotalLastTime,
+	)
+	var i IkuaiMonitorAppFlowProto3List
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Appid,
+		&i.Appname,
+		&i.Proto1ID,
+		&i.Proto1Name,
+		&i.Proto2ID,
+		&i.Proto2Name,
+		&i.TotalUp,
+		&i.TotalUpApiValue,
+		&i.TotalUpLastMax,
+		&i.TotalUpLastTime,
+		&i.TotalDown,
+		&i.TotalDownApiValue,
+		&i.TotalDownLastMax,
+		&i.TotalDownLastTime,
+		&i.Total,
+		&i.TotalApiValue,
+		&i.TotalLastMax,
+		&i.TotalLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiMonitorIfaceIfaceStream = `-- name: CreateIkuaiMonitorIfaceIfaceStream :one
+
+INSERT INTO ikuai_monitor_iface_iface_stream (
+    account_id, interface, ip_addr, total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, interface, ip_addr, total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time, created_at, updated_at
+`
+
+type CreateIkuaiMonitorIfaceIfaceStreamParams struct {
+	AccountID         int64          `json:"account_id"`
+	Interface         string         `json:"interface"`
+	IpAddr            sql.NullString `json:"ip_addr"`
+	TotalUp           sql.NullInt64  `json:"total_up"`
+	TotalUpApiValue   sql.NullInt64  `json:"total_up_api_value"`
+	TotalUpLastMax    sql.NullInt64  `json:"total_up_last_max"`
+	TotalUpLastTime   sql.NullTime   `json:"total_up_last_time"`
+	TotalDown         sql.NullInt64  `json:"total_down"`
+	TotalDownApiValue sql.NullInt64  `json:"total_down_api_value"`
+	TotalDownLastMax  sql.NullInt64  `json:"total_down_last_max"`
+	TotalDownLastTime sql.NullTime   `json:"total_down_last_time"`
+}
+
+// ============================================
+// iKuai Monitor Iface Iface Stream
+// ============================================
+func (q *Queries) CreateIkuaiMonitorIfaceIfaceStream(ctx context.Context, arg CreateIkuaiMonitorIfaceIfaceStreamParams) (IkuaiMonitorIfaceIfaceStream, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiMonitorIfaceIfaceStream,
+		arg.AccountID,
+		arg.Interface,
+		arg.IpAddr,
+		arg.TotalUp,
+		arg.TotalUpApiValue,
+		arg.TotalUpLastMax,
+		arg.TotalUpLastTime,
+		arg.TotalDown,
+		arg.TotalDownApiValue,
+		arg.TotalDownLastMax,
+		arg.TotalDownLastTime,
+	)
+	var i IkuaiMonitorIfaceIfaceStream
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Interface,
+		&i.IpAddr,
+		&i.TotalUp,
+		&i.TotalUpApiValue,
+		&i.TotalUpLastMax,
+		&i.TotalUpLastTime,
+		&i.TotalDown,
+		&i.TotalDownApiValue,
+		&i.TotalDownLastMax,
+		&i.TotalDownLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiMonitorLanip = `-- name: CreateIkuaiMonitorLanip :one
+
+INSERT INTO ikuai_monitor_lanip (
+    account_id, termname, ip_addr, link_addr, ip_version, mac, interface,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    today_total, today_total_api_value, today_total_last_max, today_total_last_time,
+    uptime, logout_time, client_type, client_typeid, client_vendor, client_model
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, termname, ip_addr, link_addr, ip_version, mac, interface,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    today_total, today_total_api_value, today_total_last_max, today_total_last_time,
+    uptime, logout_time, client_type, client_typeid, client_vendor, client_model, created_at, updated_at
+`
+
+type CreateIkuaiMonitorLanipParams struct {
+	AccountID          int64          `json:"account_id"`
+	Termname           sql.NullString `json:"termname"`
+	IpAddr             sql.NullString `json:"ip_addr"`
+	LinkAddr           sql.NullString `json:"link_addr"`
+	IpVersion          string         `json:"ip_version"`
+	Mac                string         `json:"mac"`
+	Interface          sql.NullString `json:"interface"`
+	TotalUp            sql.NullInt64  `json:"total_up"`
+	TotalUpApiValue    sql.NullInt64  `json:"total_up_api_value"`
+	TotalUpLastMax     sql.NullInt64  `json:"total_up_last_max"`
+	TotalUpLastTime    sql.NullTime   `json:"total_up_last_time"`
+	TotalDown          sql.NullInt64  `json:"total_down"`
+	TotalDownApiValue  sql.NullInt64  `json:"total_down_api_value"`
+	TotalDownLastMax   sql.NullInt64  `json:"total_down_last_max"`
+	TotalDownLastTime  sql.NullTime   `json:"total_down_last_time"`
+	TodayTotal         sql.NullInt64  `json:"today_total"`
+	TodayTotalApiValue sql.NullInt64  `json:"today_total_api_value"`
+	TodayTotalLastMax  sql.NullInt64  `json:"today_total_last_max"`
+	TodayTotalLastTime sql.NullTime   `json:"today_total_last_time"`
+	Uptime             sql.NullTime   `json:"uptime"`
+	LogoutTime         sql.NullTime   `json:"logout_time"`
+	ClientType         sql.NullString `json:"client_type"`
+	ClientTypeid       sql.NullInt64  `json:"client_typeid"`
+	ClientVendor       sql.NullString `json:"client_vendor"`
+	ClientModel        sql.NullString `json:"client_model"`
+}
+
+// ============================================
+// iKuai Monitor Lanip
+// ============================================
+func (q *Queries) CreateIkuaiMonitorLanip(ctx context.Context, arg CreateIkuaiMonitorLanipParams) (IkuaiMonitorLanip, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiMonitorLanip,
+		arg.AccountID,
+		arg.Termname,
+		arg.IpAddr,
+		arg.LinkAddr,
+		arg.IpVersion,
+		arg.Mac,
+		arg.Interface,
+		arg.TotalUp,
+		arg.TotalUpApiValue,
+		arg.TotalUpLastMax,
+		arg.TotalUpLastTime,
+		arg.TotalDown,
+		arg.TotalDownApiValue,
+		arg.TotalDownLastMax,
+		arg.TotalDownLastTime,
+		arg.TodayTotal,
+		arg.TodayTotalApiValue,
+		arg.TodayTotalLastMax,
+		arg.TodayTotalLastTime,
+		arg.Uptime,
+		arg.LogoutTime,
+		arg.ClientType,
+		arg.ClientTypeid,
+		arg.ClientVendor,
+		arg.ClientModel,
+	)
+	var i IkuaiMonitorLanip
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Termname,
+		&i.IpAddr,
+		&i.LinkAddr,
+		&i.IpVersion,
+		&i.Mac,
+		&i.Interface,
+		&i.TotalUp,
+		&i.TotalUpApiValue,
+		&i.TotalUpLastMax,
+		&i.TotalUpLastTime,
+		&i.TotalDown,
+		&i.TotalDownApiValue,
+		&i.TotalDownLastMax,
+		&i.TotalDownLastTime,
+		&i.TodayTotal,
+		&i.TodayTotalApiValue,
+		&i.TodayTotalLastMax,
+		&i.TodayTotalLastTime,
+		&i.Uptime,
+		&i.LogoutTime,
+		&i.ClientType,
+		&i.ClientTypeid,
+		&i.ClientVendor,
+		&i.ClientModel,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createIkuaiMonitorSystemLoad = `-- name: CreateIkuaiMonitorSystemLoad :one
+
+INSERT INTO ikuai_monitor_system_load (
+    account_id, date, rx_packages, tx_packages, total_packages, total_packages_daily_delta,
+    max_upload, max_download, conn_num, conn_num_daily_delta, on_terminal, on_terminal_daily_delta
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, date, rx_packages, tx_packages, total_packages, total_packages_daily_delta,
+    max_upload, max_download, conn_num, conn_num_daily_delta, on_terminal, on_terminal_daily_delta, created_at, updated_at
+`
+
+type CreateIkuaiMonitorSystemLoadParams struct {
+	AccountID               int64         `json:"account_id"`
+	Date                    time.Time     `json:"date"`
+	RxPackages              sql.NullInt64 `json:"rx_packages"`
+	TxPackages              sql.NullInt64 `json:"tx_packages"`
+	TotalPackages           sql.NullInt64 `json:"total_packages"`
+	TotalPackagesDailyDelta sql.NullInt64 `json:"total_packages_daily_delta"`
+	MaxUpload               sql.NullInt64 `json:"max_upload"`
+	MaxDownload             sql.NullInt64 `json:"max_download"`
+	ConnNum                 sql.NullInt64 `json:"conn_num"`
+	ConnNumDailyDelta       sql.NullInt64 `json:"conn_num_daily_delta"`
+	OnTerminal              sql.NullInt64 `json:"on_terminal"`
+	OnTerminalDailyDelta    sql.NullInt64 `json:"on_terminal_daily_delta"`
+}
+
+// ============================================
+// iKuai Monitor System Load
+// ============================================
+func (q *Queries) CreateIkuaiMonitorSystemLoad(ctx context.Context, arg CreateIkuaiMonitorSystemLoadParams) (IkuaiMonitorSystemLoad, error) {
+	row := q.db.QueryRowContext(ctx, createIkuaiMonitorSystemLoad,
+		arg.AccountID,
+		arg.Date,
+		arg.RxPackages,
+		arg.TxPackages,
+		arg.TotalPackages,
+		arg.TotalPackagesDailyDelta,
+		arg.MaxUpload,
+		arg.MaxDownload,
+		arg.ConnNum,
+		arg.ConnNumDailyDelta,
+		arg.OnTerminal,
+		arg.OnTerminalDailyDelta,
+	)
+	var i IkuaiMonitorSystemLoad
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.RxPackages,
+		&i.TxPackages,
+		&i.TotalPackages,
+		&i.TotalPackagesDailyDelta,
+		&i.MaxUpload,
+		&i.MaxDownload,
+		&i.ConnNum,
+		&i.ConnNumDailyDelta,
+		&i.OnTerminal,
+		&i.OnTerminalDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createMonitorMetricRaw = `-- name: CreateMonitorMetricRaw :one
+
+INSERT INTO monitor_metric_raw (account_id, time, metric_type, sub_type, identifier, value)
+VALUES (?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, time, metric_type, sub_type, identifier, value, created_at
+`
+
+type CreateMonitorMetricRawParams struct {
+	AccountID  int64           `json:"account_id"`
+	Time       time.Time       `json:"time"`
+	MetricType string          `json:"metric_type"`
+	SubType    string          `json:"sub_type"`
+	Identifier string          `json:"identifier"`
+	Value      sql.NullFloat64 `json:"value"`
+}
+
+// ============================================
+// Monitor Metric Raw
+// ============================================
+func (q *Queries) CreateMonitorMetricRaw(ctx context.Context, arg CreateMonitorMetricRawParams) (MonitorMetricRaw, error) {
+	row := q.db.QueryRowContext(ctx, createMonitorMetricRaw,
+		arg.AccountID,
+		arg.Time,
+		arg.MetricType,
+		arg.SubType,
+		arg.Identifier,
+		arg.Value,
+	)
+	var i MonitorMetricRaw
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Time,
+		&i.MetricType,
+		&i.SubType,
+		&i.Identifier,
+		&i.Value,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const createSmartDnsAccount = `-- name: CreateSmartDnsAccount :one
+
+INSERT INTO smart_dns_account (name, base_url, username, password, version, is_online, remark)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+RETURNING id, name, base_url, username, password, version, is_online, remark
+`
+
+type CreateSmartDnsAccountParams struct {
+	Name     string         `json:"name"`
+	BaseUrl  string         `json:"base_url"`
+	Username string         `json:"username"`
+	Password string         `json:"password"`
+	Version  sql.NullString `json:"version"`
+	IsOnline sql.NullInt64  `json:"is_online"`
+	Remark   sql.NullString `json:"remark"`
+}
+
+// ============================================
+// SmartDNS Account
+// ============================================
+func (q *Queries) CreateSmartDnsAccount(ctx context.Context, arg CreateSmartDnsAccountParams) (SmartDnsAccount, error) {
+	row := q.db.QueryRowContext(ctx, createSmartDnsAccount,
+		arg.Name,
+		arg.BaseUrl,
+		arg.Username,
+		arg.Password,
+		arg.Version,
+		arg.IsOnline,
+		arg.Remark,
+	)
+	var i SmartDnsAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.BaseUrl,
+		&i.Username,
+		&i.Password,
+		&i.Version,
+		&i.IsOnline,
+		&i.Remark,
+	)
+	return i, err
+}
+
+const createSmartDnsClientTop = `-- name: CreateSmartDnsClientTop :one
+
+INSERT INTO smart_dns_client_top (
+    account_id, client_ip, count, count_api_value, count_last_max, count_last_time
+) VALUES (?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+`
+
+type CreateSmartDnsClientTopParams struct {
+	AccountID     int64         `json:"account_id"`
+	ClientIp      string        `json:"client_ip"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
+}
+
+// ============================================
+// SmartDNS Client Top
+// ============================================
+func (q *Queries) CreateSmartDnsClientTop(ctx context.Context, arg CreateSmartDnsClientTopParams) (SmartDnsClientTop, error) {
+	row := q.db.QueryRowContext(ctx, createSmartDnsClientTop,
+		arg.AccountID,
+		arg.ClientIp,
+		arg.Count,
+		arg.CountApiValue,
+		arg.CountLastMax,
+		arg.CountLastTime,
+	)
+	var i SmartDnsClientTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.ClientIp,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createSmartDnsDailyStats = `-- name: CreateSmartDnsDailyStats :one
+
+INSERT INTO smartdns_daily_stats (account_id, date, query_count, query_count_daily_delta)
+VALUES (?, ?, ?, ?)
+RETURNING id, account_id, date, query_count, query_count_daily_delta, created_at, updated_at
+`
+
+type CreateSmartDnsDailyStatsParams struct {
+	AccountID            int64         `json:"account_id"`
+	Date                 time.Time     `json:"date"`
+	QueryCount           sql.NullInt64 `json:"query_count"`
+	QueryCountDailyDelta sql.NullInt64 `json:"query_count_daily_delta"`
+}
+
+// ============================================
+// SmartDNS Daily Stats
+// ============================================
+func (q *Queries) CreateSmartDnsDailyStats(ctx context.Context, arg CreateSmartDnsDailyStatsParams) (SmartdnsDailyStat, error) {
+	row := q.db.QueryRowContext(ctx, createSmartDnsDailyStats,
+		arg.AccountID,
+		arg.Date,
+		arg.QueryCount,
+		arg.QueryCountDailyDelta,
+	)
+	var i SmartdnsDailyStat
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.QueryCount,
+		&i.QueryCountDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createSmartDnsDomainTop = `-- name: CreateSmartDnsDomainTop :one
+
+INSERT INTO smart_dns_domain_top (
+    account_id, domain, count, count_api_value, count_last_max, count_last_time
+) VALUES (?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+`
+
+type CreateSmartDnsDomainTopParams struct {
+	AccountID     int64         `json:"account_id"`
+	Domain        string        `json:"domain"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
+}
+
+// ============================================
+// SmartDNS Domain Top
+// ============================================
+func (q *Queries) CreateSmartDnsDomainTop(ctx context.Context, arg CreateSmartDnsDomainTopParams) (SmartDnsDomainTop, error) {
+	row := q.db.QueryRowContext(ctx, createSmartDnsDomainTop,
+		arg.AccountID,
+		arg.Domain,
+		arg.Count,
+		arg.CountApiValue,
+		arg.CountLastMax,
+		arg.CountLastTime,
+	)
+	var i SmartDnsDomainTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Domain,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const createSmartDnsStatsTotal = `-- name: CreateSmartDnsStatsTotal :one
+
+INSERT INTO smartdns_stats_total (
+    account_id, total_query_count, total_query_count_api_value, total_query_count_last_max, total_query_count_last_time,
+    block_query_count, block_query_count_api_value, block_query_count_last_max, block_query_count_last_time,
+    cache_hit_rate, cache_hit_rate_api_value, cache_hit_rate_last_max, cache_hit_rate_last_time,
+    cache_number, cache_number_api_value, cache_number_last_max, cache_number_last_time,
+    cache_memory_size, cache_memory_size_api_value, cache_memory_size_last_max, cache_memory_size_last_time,
+    avg_query_time, avg_query_time_api_value, avg_query_time_last_max, avg_query_time_last_time
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+RETURNING id, account_id, total_query_count, total_query_count_api_value, total_query_count_last_max, total_query_count_last_time,
+    block_query_count, block_query_count_api_value, block_query_count_last_max, block_query_count_last_time,
+    cache_hit_rate, cache_hit_rate_api_value, cache_hit_rate_last_max, cache_hit_rate_last_time,
+    cache_number, cache_number_api_value, cache_number_last_max, cache_number_last_time,
+    cache_memory_size, cache_memory_size_api_value, cache_memory_size_last_max, cache_memory_size_last_time,
+    avg_query_time, avg_query_time_api_value, avg_query_time_last_max, avg_query_time_last_time, created_at, updated_at
+`
+
+type CreateSmartDnsStatsTotalParams struct {
+	AccountID               int64           `json:"account_id"`
+	TotalQueryCount         sql.NullInt64   `json:"total_query_count"`
+	TotalQueryCountApiValue sql.NullInt64   `json:"total_query_count_api_value"`
+	TotalQueryCountLastMax  sql.NullInt64   `json:"total_query_count_last_max"`
+	TotalQueryCountLastTime sql.NullTime    `json:"total_query_count_last_time"`
+	BlockQueryCount         sql.NullInt64   `json:"block_query_count"`
+	BlockQueryCountApiValue sql.NullInt64   `json:"block_query_count_api_value"`
+	BlockQueryCountLastMax  sql.NullInt64   `json:"block_query_count_last_max"`
+	BlockQueryCountLastTime sql.NullTime    `json:"block_query_count_last_time"`
+	CacheHitRate            sql.NullFloat64 `json:"cache_hit_rate"`
+	CacheHitRateApiValue    sql.NullFloat64 `json:"cache_hit_rate_api_value"`
+	CacheHitRateLastMax     sql.NullFloat64 `json:"cache_hit_rate_last_max"`
+	CacheHitRateLastTime    sql.NullTime    `json:"cache_hit_rate_last_time"`
+	CacheNumber             sql.NullInt64   `json:"cache_number"`
+	CacheNumberApiValue     sql.NullInt64   `json:"cache_number_api_value"`
+	CacheNumberLastMax      sql.NullInt64   `json:"cache_number_last_max"`
+	CacheNumberLastTime     sql.NullTime    `json:"cache_number_last_time"`
+	CacheMemorySize         sql.NullInt64   `json:"cache_memory_size"`
+	CacheMemorySizeApiValue sql.NullInt64   `json:"cache_memory_size_api_value"`
+	CacheMemorySizeLastMax  sql.NullInt64   `json:"cache_memory_size_last_max"`
+	CacheMemorySizeLastTime sql.NullTime    `json:"cache_memory_size_last_time"`
+	AvgQueryTime            sql.NullFloat64 `json:"avg_query_time"`
+	AvgQueryTimeApiValue    sql.NullFloat64 `json:"avg_query_time_api_value"`
+	AvgQueryTimeLastMax     sql.NullFloat64 `json:"avg_query_time_last_max"`
+	AvgQueryTimeLastTime    sql.NullTime    `json:"avg_query_time_last_time"`
+}
+
+// ============================================
+// SmartDNS Stats Total
+// ============================================
+func (q *Queries) CreateSmartDnsStatsTotal(ctx context.Context, arg CreateSmartDnsStatsTotalParams) (SmartdnsStatsTotal, error) {
+	row := q.db.QueryRowContext(ctx, createSmartDnsStatsTotal,
+		arg.AccountID,
+		arg.TotalQueryCount,
+		arg.TotalQueryCountApiValue,
+		arg.TotalQueryCountLastMax,
+		arg.TotalQueryCountLastTime,
+		arg.BlockQueryCount,
+		arg.BlockQueryCountApiValue,
+		arg.BlockQueryCountLastMax,
+		arg.BlockQueryCountLastTime,
+		arg.CacheHitRate,
+		arg.CacheHitRateApiValue,
+		arg.CacheHitRateLastMax,
+		arg.CacheHitRateLastTime,
+		arg.CacheNumber,
+		arg.CacheNumberApiValue,
+		arg.CacheNumberLastMax,
+		arg.CacheNumberLastTime,
+		arg.CacheMemorySize,
+		arg.CacheMemorySizeApiValue,
+		arg.CacheMemorySizeLastMax,
+		arg.CacheMemorySizeLastTime,
+		arg.AvgQueryTime,
+		arg.AvgQueryTimeApiValue,
+		arg.AvgQueryTimeLastMax,
+		arg.AvgQueryTimeLastTime,
+	)
+	var i SmartdnsStatsTotal
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.TotalQueryCount,
+		&i.TotalQueryCountApiValue,
+		&i.TotalQueryCountLastMax,
+		&i.TotalQueryCountLastTime,
+		&i.BlockQueryCount,
+		&i.BlockQueryCountApiValue,
+		&i.BlockQueryCountLastMax,
+		&i.BlockQueryCountLastTime,
+		&i.CacheHitRate,
+		&i.CacheHitRateApiValue,
+		&i.CacheHitRateLastMax,
+		&i.CacheHitRateLastTime,
+		&i.CacheNumber,
+		&i.CacheNumberApiValue,
+		&i.CacheNumberLastMax,
+		&i.CacheNumberLastTime,
+		&i.CacheMemorySize,
+		&i.CacheMemorySizeApiValue,
+		&i.CacheMemorySizeLastMax,
+		&i.CacheMemorySizeLastTime,
+		&i.AvgQueryTime,
+		&i.AvgQueryTimeApiValue,
+		&i.AvgQueryTimeLastMax,
+		&i.AvgQueryTimeLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const deleteAdGuardHomeAccount = `-- name: DeleteAdGuardHomeAccount :exec
+DELETE FROM adguardhome_account WHERE id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeAccount(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeAccount, id)
 	return err
 }
 
-const incrementDomainTopCount = `-- name: IncrementDomainTopCount :exec
-UPDATE adguardhome_domain_top
-SET count = count + ?1, updated_at = CURRENT_TIMESTAMP
-WHERE account_id = ?2 AND domain = ?3
+const deleteAdGuardHomeClientTop = `-- name: DeleteAdGuardHomeClientTop :exec
+DELETE FROM adguardhome_client_top WHERE id = ?
 `
 
-type IncrementDomainTopCountParams struct {
-	Amount    int64  `json:"amount"`
-	AccountID int64  `json:"account_id"`
-	Domain    string `json:"domain"`
-}
-
-func (q *Queries) IncrementDomainTopCount(ctx context.Context, arg IncrementDomainTopCountParams) error {
-	_, err := q.db.ExecContext(ctx, incrementDomainTopCount, arg.Amount, arg.AccountID, arg.Domain)
+func (q *Queries) DeleteAdGuardHomeClientTop(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeClientTop, id)
 	return err
 }
 
-const listAccounts = `-- name: ListAccounts :many
-SELECT id, name, base_url, username, password, version, is_online, remark FROM adguardhome_account ORDER BY id DESC
+const deleteAdGuardHomeClientTopsByAccount = `-- name: DeleteAdGuardHomeClientTopsByAccount :exec
+DELETE FROM adguardhome_client_top WHERE account_id = ?
 `
 
-func (q *Queries) ListAccounts(ctx context.Context) ([]AdguardhomeAccount, error) {
-	rows, err := q.db.QueryContext(ctx, listAccounts)
+func (q *Queries) DeleteAdGuardHomeClientTopsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeClientTopsByAccount, accountID)
+	return err
+}
+
+const deleteAdGuardHomeDailyStats = `-- name: DeleteAdGuardHomeDailyStats :exec
+DELETE FROM adguardhome_daily_stats WHERE id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeDailyStats(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeDailyStats, id)
+	return err
+}
+
+const deleteAdGuardHomeDailyStatsByAccount = `-- name: DeleteAdGuardHomeDailyStatsByAccount :exec
+DELETE FROM adguardhome_daily_stats WHERE account_id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeDailyStatsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeDailyStatsByAccount, accountID)
+	return err
+}
+
+const deleteAdGuardHomeDomainTop = `-- name: DeleteAdGuardHomeDomainTop :exec
+DELETE FROM adguardhome_domain_top WHERE id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeDomainTop(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeDomainTop, id)
+	return err
+}
+
+const deleteAdGuardHomeDomainTopsByAccount = `-- name: DeleteAdGuardHomeDomainTopsByAccount :exec
+DELETE FROM adguardhome_domain_top WHERE account_id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeDomainTopsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeDomainTopsByAccount, accountID)
+	return err
+}
+
+const deleteAdGuardHomeStatsTotal = `-- name: DeleteAdGuardHomeStatsTotal :exec
+DELETE FROM adguardhome_stats_total WHERE id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeStatsTotal(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeStatsTotal, id)
+	return err
+}
+
+const deleteAdGuardHomeStatsTotalsByAccount = `-- name: DeleteAdGuardHomeStatsTotalsByAccount :exec
+DELETE FROM adguardhome_stats_total WHERE account_id = ?
+`
+
+func (q *Queries) DeleteAdGuardHomeStatsTotalsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteAdGuardHomeStatsTotalsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiAccount = `-- name: DeleteIkuaiAccount :exec
+DELETE FROM ikuai_account WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiAccount(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiAccount, id)
+	return err
+}
+
+const deleteIkuaiDnsDnsCache = `-- name: DeleteIkuaiDnsDnsCache :exec
+DELETE FROM ikuai_dns_dns_cache WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiDnsDnsCache(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiDnsDnsCache, id)
+	return err
+}
+
+const deleteIkuaiDnsDnsCacheTotal = `-- name: DeleteIkuaiDnsDnsCacheTotal :exec
+DELETE FROM ikuai_dns_dns_cache_total WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiDnsDnsCacheTotal(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiDnsDnsCacheTotal, id)
+	return err
+}
+
+const deleteIkuaiDnsDnsCacheTotalsByAccount = `-- name: DeleteIkuaiDnsDnsCacheTotalsByAccount :exec
+DELETE FROM ikuai_dns_dns_cache_total WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiDnsDnsCacheTotalsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiDnsDnsCacheTotalsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiDnsDnsCachesByAccount = `-- name: DeleteIkuaiDnsDnsCachesByAccount :exec
+DELETE FROM ikuai_dns_dns_cache WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiDnsDnsCachesByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiDnsDnsCachesByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiHomepageWanStat = `-- name: DeleteIkuaiHomepageWanStat :exec
+DELETE FROM ikuai_homepage_wan_stat WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiHomepageWanStat(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiHomepageWanStat, id)
+	return err
+}
+
+const deleteIkuaiHomepageWanStatsByAccount = `-- name: DeleteIkuaiHomepageWanStatsByAccount :exec
+DELETE FROM ikuai_homepage_wan_stat WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiHomepageWanStatsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiHomepageWanStatsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiIpv6Stream = `-- name: DeleteIkuaiIpv6Stream :exec
+DELETE FROM ikuai_ipv6_stream WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiIpv6Stream(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiIpv6Stream, id)
+	return err
+}
+
+const deleteIkuaiIpv6StreamsByAccount = `-- name: DeleteIkuaiIpv6StreamsByAccount :exec
+DELETE FROM ikuai_ipv6_stream WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiIpv6StreamsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiIpv6StreamsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiMonitorAppFlowProto3List = `-- name: DeleteIkuaiMonitorAppFlowProto3List :exec
+DELETE FROM ikuai_monitor_app_flow_proto3_list WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorAppFlowProto3List(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorAppFlowProto3List, id)
+	return err
+}
+
+const deleteIkuaiMonitorAppFlowProto3ListsByAccount = `-- name: DeleteIkuaiMonitorAppFlowProto3ListsByAccount :exec
+DELETE FROM ikuai_monitor_app_flow_proto3_list WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorAppFlowProto3ListsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorAppFlowProto3ListsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiMonitorIfaceIfaceStream = `-- name: DeleteIkuaiMonitorIfaceIfaceStream :exec
+DELETE FROM ikuai_monitor_iface_iface_stream WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorIfaceIfaceStream(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorIfaceIfaceStream, id)
+	return err
+}
+
+const deleteIkuaiMonitorIfaceIfaceStreamsByAccount = `-- name: DeleteIkuaiMonitorIfaceIfaceStreamsByAccount :exec
+DELETE FROM ikuai_monitor_iface_iface_stream WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorIfaceIfaceStreamsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorIfaceIfaceStreamsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiMonitorLanip = `-- name: DeleteIkuaiMonitorLanip :exec
+DELETE FROM ikuai_monitor_lanip WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorLanip(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorLanip, id)
+	return err
+}
+
+const deleteIkuaiMonitorLanipsByAccount = `-- name: DeleteIkuaiMonitorLanipsByAccount :exec
+DELETE FROM ikuai_monitor_lanip WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorLanipsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorLanipsByAccount, accountID)
+	return err
+}
+
+const deleteIkuaiMonitorSystemLoad = `-- name: DeleteIkuaiMonitorSystemLoad :exec
+DELETE FROM ikuai_monitor_system_load WHERE id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorSystemLoad(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorSystemLoad, id)
+	return err
+}
+
+const deleteIkuaiMonitorSystemLoadsByAccount = `-- name: DeleteIkuaiMonitorSystemLoadsByAccount :exec
+DELETE FROM ikuai_monitor_system_load WHERE account_id = ?
+`
+
+func (q *Queries) DeleteIkuaiMonitorSystemLoadsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteIkuaiMonitorSystemLoadsByAccount, accountID)
+	return err
+}
+
+const deleteMonitorMetricRaw = `-- name: DeleteMonitorMetricRaw :exec
+DELETE FROM monitor_metric_raw WHERE id = ?
+`
+
+func (q *Queries) DeleteMonitorMetricRaw(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteMonitorMetricRaw, id)
+	return err
+}
+
+const deleteMonitorMetricRawsByAccount = `-- name: DeleteMonitorMetricRawsByAccount :exec
+DELETE FROM monitor_metric_raw WHERE account_id = ?
+`
+
+func (q *Queries) DeleteMonitorMetricRawsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteMonitorMetricRawsByAccount, accountID)
+	return err
+}
+
+const deleteSmartDnsAccount = `-- name: DeleteSmartDnsAccount :exec
+DELETE FROM smart_dns_account WHERE id = ?
+`
+
+func (q *Queries) DeleteSmartDnsAccount(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsAccount, id)
+	return err
+}
+
+const deleteSmartDnsClientTop = `-- name: DeleteSmartDnsClientTop :exec
+DELETE FROM smart_dns_client_top WHERE id = ?
+`
+
+func (q *Queries) DeleteSmartDnsClientTop(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsClientTop, id)
+	return err
+}
+
+const deleteSmartDnsClientTopsByAccount = `-- name: DeleteSmartDnsClientTopsByAccount :exec
+DELETE FROM smart_dns_client_top WHERE account_id = ?
+`
+
+func (q *Queries) DeleteSmartDnsClientTopsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsClientTopsByAccount, accountID)
+	return err
+}
+
+const deleteSmartDnsDailyStats = `-- name: DeleteSmartDnsDailyStats :exec
+DELETE FROM smartdns_daily_stats WHERE id = ?
+`
+
+func (q *Queries) DeleteSmartDnsDailyStats(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsDailyStats, id)
+	return err
+}
+
+const deleteSmartDnsDailyStatsByAccount = `-- name: DeleteSmartDnsDailyStatsByAccount :exec
+DELETE FROM smartdns_daily_stats WHERE account_id = ?
+`
+
+func (q *Queries) DeleteSmartDnsDailyStatsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsDailyStatsByAccount, accountID)
+	return err
+}
+
+const deleteSmartDnsDomainTop = `-- name: DeleteSmartDnsDomainTop :exec
+DELETE FROM smart_dns_domain_top WHERE id = ?
+`
+
+func (q *Queries) DeleteSmartDnsDomainTop(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsDomainTop, id)
+	return err
+}
+
+const deleteSmartDnsDomainTopsByAccount = `-- name: DeleteSmartDnsDomainTopsByAccount :exec
+DELETE FROM smart_dns_domain_top WHERE account_id = ?
+`
+
+func (q *Queries) DeleteSmartDnsDomainTopsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsDomainTopsByAccount, accountID)
+	return err
+}
+
+const deleteSmartDnsStatsTotal = `-- name: DeleteSmartDnsStatsTotal :exec
+DELETE FROM smartdns_stats_total WHERE id = ?
+`
+
+func (q *Queries) DeleteSmartDnsStatsTotal(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsStatsTotal, id)
+	return err
+}
+
+const deleteSmartDnsStatsTotalsByAccount = `-- name: DeleteSmartDnsStatsTotalsByAccount :exec
+DELETE FROM smartdns_stats_total WHERE account_id = ?
+`
+
+func (q *Queries) DeleteSmartDnsStatsTotalsByAccount(ctx context.Context, accountID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSmartDnsStatsTotalsByAccount, accountID)
+	return err
+}
+
+const getAdGuardHomeAccount = `-- name: GetAdGuardHomeAccount :one
+SELECT id, name, base_url, username, password, version, is_online, remark
+FROM adguardhome_account WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetAdGuardHomeAccount(ctx context.Context, id int64) (AdguardhomeAccount, error) {
+	row := q.db.QueryRowContext(ctx, getAdGuardHomeAccount, id)
+	var i AdguardhomeAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.BaseUrl,
+		&i.Username,
+		&i.Password,
+		&i.Version,
+		&i.IsOnline,
+		&i.Remark,
+	)
+	return i, err
+}
+
+const getAdGuardHomeClientTop = `-- name: GetAdGuardHomeClientTop :one
+SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM adguardhome_client_top WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetAdGuardHomeClientTop(ctx context.Context, id int64) (AdguardhomeClientTop, error) {
+	row := q.db.QueryRowContext(ctx, getAdGuardHomeClientTop, id)
+	var i AdguardhomeClientTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.ClientIp,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getAdGuardHomeDailyStats = `-- name: GetAdGuardHomeDailyStats :one
+SELECT id, account_id, date, dns_queries, dns_queries_daily_delta,
+    blocked_filtering, blocked_filtering_daily_delta,
+    replaced_safebrowsing, replaced_safebrowsing_daily_delta,
+    replaced_parental, replaced_parental_daily_delta, created_at, updated_at
+FROM adguardhome_daily_stats WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetAdGuardHomeDailyStats(ctx context.Context, id int64) (AdguardhomeDailyStat, error) {
+	row := q.db.QueryRowContext(ctx, getAdGuardHomeDailyStats, id)
+	var i AdguardhomeDailyStat
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.DnsQueries,
+		&i.DnsQueriesDailyDelta,
+		&i.BlockedFiltering,
+		&i.BlockedFilteringDailyDelta,
+		&i.ReplacedSafebrowsing,
+		&i.ReplacedSafebrowsingDailyDelta,
+		&i.ReplacedParental,
+		&i.ReplacedParentalDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getAdGuardHomeDomainTop = `-- name: GetAdGuardHomeDomainTop :one
+SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM adguardhome_domain_top WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetAdGuardHomeDomainTop(ctx context.Context, id int64) (AdguardhomeDomainTop, error) {
+	row := q.db.QueryRowContext(ctx, getAdGuardHomeDomainTop, id)
+	var i AdguardhomeDomainTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Domain,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getAdGuardHomeStatsTotal = `-- name: GetAdGuardHomeStatsTotal :one
+SELECT id, account_id, dns_queries, dns_queries_api_value, dns_queries_last_max, dns_queries_last_time,
+    blocked_filtering, blocked_filtering_api_value, blocked_filtering_last_max, blocked_filtering_last_time,
+    replaced_safebrowsing, replaced_safebrowsing_api_value, replaced_safebrowsing_last_max, replaced_safebrowsing_last_time,
+    replaced_parental, replaced_parental_api_value, replaced_parental_last_max, replaced_parental_last_time,
+    replaced_safesearch, replaced_safesearch_api_value, replaced_safesearch_last_max, replaced_safesearch_last_time,
+    created_at, updated_at
+FROM adguardhome_stats_total WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetAdGuardHomeStatsTotal(ctx context.Context, id int64) (AdguardhomeStatsTotal, error) {
+	row := q.db.QueryRowContext(ctx, getAdGuardHomeStatsTotal, id)
+	var i AdguardhomeStatsTotal
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.DnsQueries,
+		&i.DnsQueriesApiValue,
+		&i.DnsQueriesLastMax,
+		&i.DnsQueriesLastTime,
+		&i.BlockedFiltering,
+		&i.BlockedFilteringApiValue,
+		&i.BlockedFilteringLastMax,
+		&i.BlockedFilteringLastTime,
+		&i.ReplacedSafebrowsing,
+		&i.ReplacedSafebrowsingApiValue,
+		&i.ReplacedSafebrowsingLastMax,
+		&i.ReplacedSafebrowsingLastTime,
+		&i.ReplacedParental,
+		&i.ReplacedParentalApiValue,
+		&i.ReplacedParentalLastMax,
+		&i.ReplacedParentalLastTime,
+		&i.ReplacedSafesearch,
+		&i.ReplacedSafesearchApiValue,
+		&i.ReplacedSafesearchLastMax,
+		&i.ReplacedSafesearchLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiAccount = `-- name: GetIkuaiAccount :one
+SELECT id, name, base_url, username, password, version, is_online, remark
+FROM ikuai_account WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiAccount(ctx context.Context, id int64) (IkuaiAccount, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiAccount, id)
+	var i IkuaiAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.BaseUrl,
+		&i.Username,
+		&i.Password,
+		&i.Version,
+		&i.IsOnline,
+		&i.Remark,
+	)
+	return i, err
+}
+
+const getIkuaiDnsDnsCache = `-- name: GetIkuaiDnsDnsCache :one
+SELECT id, account_id, date, hit, hit_daily_delta, miss, miss_daily_delta, request, request_daily_delta, created_at, updated_at
+FROM ikuai_dns_dns_cache WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiDnsDnsCache(ctx context.Context, id int64) (IkuaiDnsDnsCache, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiDnsDnsCache, id)
+	var i IkuaiDnsDnsCache
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.Hit,
+		&i.HitDailyDelta,
+		&i.Miss,
+		&i.MissDailyDelta,
+		&i.Request,
+		&i.RequestDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiDnsDnsCacheTotal = `-- name: GetIkuaiDnsDnsCacheTotal :one
+SELECT id, account_id, hit, hit_api_value, hit_last_max, hit_last_time,
+    miss, miss_api_value, miss_last_max, miss_last_time,
+    request, request_api_value, request_last_max, request_last_time, created_at, updated_at
+FROM ikuai_dns_dns_cache_total WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiDnsDnsCacheTotal(ctx context.Context, id int64) (IkuaiDnsDnsCacheTotal, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiDnsDnsCacheTotal, id)
+	var i IkuaiDnsDnsCacheTotal
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Hit,
+		&i.HitApiValue,
+		&i.HitLastMax,
+		&i.HitLastTime,
+		&i.Miss,
+		&i.MissApiValue,
+		&i.MissLastMax,
+		&i.MissLastTime,
+		&i.Request,
+		&i.RequestApiValue,
+		&i.RequestLastMax,
+		&i.RequestLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiHomepageWanStat = `-- name: GetIkuaiHomepageWanStat :one
+SELECT id, account_id, interface, parent_interface, ip_addr, gateway, internet, auto_switch, result, errmsg, comment, isp, rtt,
+    total, total_api_value, total_last_max, total_last_time, created_at, updated_at
+FROM ikuai_homepage_wan_stat WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiHomepageWanStat(ctx context.Context, id int64) (IkuaiHomepageWanStat, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiHomepageWanStat, id)
+	var i IkuaiHomepageWanStat
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Interface,
+		&i.ParentInterface,
+		&i.IpAddr,
+		&i.Gateway,
+		&i.Internet,
+		&i.AutoSwitch,
+		&i.Result,
+		&i.Errmsg,
+		&i.Comment,
+		&i.Isp,
+		&i.Rtt,
+		&i.Total,
+		&i.TotalApiValue,
+		&i.TotalLastMax,
+		&i.TotalLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiIpv6Stream = `-- name: GetIkuaiIpv6Stream :one
+SELECT id, account_id, interface, total_upload, total_upload_api_value, total_upload_last_max, total_upload_last_time,
+    total_download, total_download_api_value, total_download_last_max, total_download_last_time, created_at, updated_at
+FROM ikuai_ipv6_stream WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiIpv6Stream(ctx context.Context, id int64) (IkuaiIpv6Stream, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiIpv6Stream, id)
+	var i IkuaiIpv6Stream
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Interface,
+		&i.TotalUpload,
+		&i.TotalUploadApiValue,
+		&i.TotalUploadLastMax,
+		&i.TotalUploadLastTime,
+		&i.TotalDownload,
+		&i.TotalDownloadApiValue,
+		&i.TotalDownloadLastMax,
+		&i.TotalDownloadLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiMonitorAppFlowProto3List = `-- name: GetIkuaiMonitorAppFlowProto3List :one
+SELECT id, account_id, appid, appname, proto1_id, proto1_name, proto2_id, proto2_name,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    total, total_api_value, total_last_max, total_last_time, created_at, updated_at
+FROM ikuai_monitor_app_flow_proto3_list WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiMonitorAppFlowProto3List(ctx context.Context, id int64) (IkuaiMonitorAppFlowProto3List, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiMonitorAppFlowProto3List, id)
+	var i IkuaiMonitorAppFlowProto3List
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Appid,
+		&i.Appname,
+		&i.Proto1ID,
+		&i.Proto1Name,
+		&i.Proto2ID,
+		&i.Proto2Name,
+		&i.TotalUp,
+		&i.TotalUpApiValue,
+		&i.TotalUpLastMax,
+		&i.TotalUpLastTime,
+		&i.TotalDown,
+		&i.TotalDownApiValue,
+		&i.TotalDownLastMax,
+		&i.TotalDownLastTime,
+		&i.Total,
+		&i.TotalApiValue,
+		&i.TotalLastMax,
+		&i.TotalLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiMonitorIfaceIfaceStream = `-- name: GetIkuaiMonitorIfaceIfaceStream :one
+SELECT id, account_id, interface, ip_addr, total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time, created_at, updated_at
+FROM ikuai_monitor_iface_iface_stream WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiMonitorIfaceIfaceStream(ctx context.Context, id int64) (IkuaiMonitorIfaceIfaceStream, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiMonitorIfaceIfaceStream, id)
+	var i IkuaiMonitorIfaceIfaceStream
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Interface,
+		&i.IpAddr,
+		&i.TotalUp,
+		&i.TotalUpApiValue,
+		&i.TotalUpLastMax,
+		&i.TotalUpLastTime,
+		&i.TotalDown,
+		&i.TotalDownApiValue,
+		&i.TotalDownLastMax,
+		&i.TotalDownLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiMonitorLanip = `-- name: GetIkuaiMonitorLanip :one
+SELECT id, account_id, termname, ip_addr, link_addr, ip_version, mac, interface,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    today_total, today_total_api_value, today_total_last_max, today_total_last_time,
+    uptime, logout_time, client_type, client_typeid, client_vendor, client_model, created_at, updated_at
+FROM ikuai_monitor_lanip WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiMonitorLanip(ctx context.Context, id int64) (IkuaiMonitorLanip, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiMonitorLanip, id)
+	var i IkuaiMonitorLanip
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Termname,
+		&i.IpAddr,
+		&i.LinkAddr,
+		&i.IpVersion,
+		&i.Mac,
+		&i.Interface,
+		&i.TotalUp,
+		&i.TotalUpApiValue,
+		&i.TotalUpLastMax,
+		&i.TotalUpLastTime,
+		&i.TotalDown,
+		&i.TotalDownApiValue,
+		&i.TotalDownLastMax,
+		&i.TotalDownLastTime,
+		&i.TodayTotal,
+		&i.TodayTotalApiValue,
+		&i.TodayTotalLastMax,
+		&i.TodayTotalLastTime,
+		&i.Uptime,
+		&i.LogoutTime,
+		&i.ClientType,
+		&i.ClientTypeid,
+		&i.ClientVendor,
+		&i.ClientModel,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getIkuaiMonitorSystemLoad = `-- name: GetIkuaiMonitorSystemLoad :one
+SELECT id, account_id, date, rx_packages, tx_packages, total_packages, total_packages_daily_delta,
+    max_upload, max_download, conn_num, conn_num_daily_delta, on_terminal, on_terminal_daily_delta, created_at, updated_at
+FROM ikuai_monitor_system_load WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetIkuaiMonitorSystemLoad(ctx context.Context, id int64) (IkuaiMonitorSystemLoad, error) {
+	row := q.db.QueryRowContext(ctx, getIkuaiMonitorSystemLoad, id)
+	var i IkuaiMonitorSystemLoad
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.RxPackages,
+		&i.TxPackages,
+		&i.TotalPackages,
+		&i.TotalPackagesDailyDelta,
+		&i.MaxUpload,
+		&i.MaxDownload,
+		&i.ConnNum,
+		&i.ConnNumDailyDelta,
+		&i.OnTerminal,
+		&i.OnTerminalDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getMonitorMetricRaw = `-- name: GetMonitorMetricRaw :one
+SELECT id, account_id, time, metric_type, sub_type, identifier, value, created_at
+FROM monitor_metric_raw WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetMonitorMetricRaw(ctx context.Context, id int64) (MonitorMetricRaw, error) {
+	row := q.db.QueryRowContext(ctx, getMonitorMetricRaw, id)
+	var i MonitorMetricRaw
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Time,
+		&i.MetricType,
+		&i.SubType,
+		&i.Identifier,
+		&i.Value,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const getSmartDnsAccount = `-- name: GetSmartDnsAccount :one
+SELECT id, name, base_url, username, password, version, is_online, remark
+FROM smart_dns_account WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetSmartDnsAccount(ctx context.Context, id int64) (SmartDnsAccount, error) {
+	row := q.db.QueryRowContext(ctx, getSmartDnsAccount, id)
+	var i SmartDnsAccount
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.BaseUrl,
+		&i.Username,
+		&i.Password,
+		&i.Version,
+		&i.IsOnline,
+		&i.Remark,
+	)
+	return i, err
+}
+
+const getSmartDnsClientTop = `-- name: GetSmartDnsClientTop :one
+SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM smart_dns_client_top WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetSmartDnsClientTop(ctx context.Context, id int64) (SmartDnsClientTop, error) {
+	row := q.db.QueryRowContext(ctx, getSmartDnsClientTop, id)
+	var i SmartDnsClientTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.ClientIp,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getSmartDnsDailyStats = `-- name: GetSmartDnsDailyStats :one
+SELECT id, account_id, date, query_count, query_count_daily_delta, created_at, updated_at
+FROM smartdns_daily_stats WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetSmartDnsDailyStats(ctx context.Context, id int64) (SmartdnsDailyStat, error) {
+	row := q.db.QueryRowContext(ctx, getSmartDnsDailyStats, id)
+	var i SmartdnsDailyStat
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Date,
+		&i.QueryCount,
+		&i.QueryCountDailyDelta,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getSmartDnsDomainTop = `-- name: GetSmartDnsDomainTop :one
+SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM smart_dns_domain_top WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetSmartDnsDomainTop(ctx context.Context, id int64) (SmartDnsDomainTop, error) {
+	row := q.db.QueryRowContext(ctx, getSmartDnsDomainTop, id)
+	var i SmartDnsDomainTop
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.Domain,
+		&i.Count,
+		&i.CountApiValue,
+		&i.CountLastMax,
+		&i.CountLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const getSmartDnsStatsTotal = `-- name: GetSmartDnsStatsTotal :one
+SELECT id, account_id, total_query_count, total_query_count_api_value, total_query_count_last_max, total_query_count_last_time,
+    block_query_count, block_query_count_api_value, block_query_count_last_max, block_query_count_last_time,
+    cache_hit_rate, cache_hit_rate_api_value, cache_hit_rate_last_max, cache_hit_rate_last_time,
+    cache_number, cache_number_api_value, cache_number_last_max, cache_number_last_time,
+    cache_memory_size, cache_memory_size_api_value, cache_memory_size_last_max, cache_memory_size_last_time,
+    avg_query_time, avg_query_time_api_value, avg_query_time_last_max, avg_query_time_last_time, created_at, updated_at
+FROM smartdns_stats_total WHERE id = ? LIMIT 1
+`
+
+func (q *Queries) GetSmartDnsStatsTotal(ctx context.Context, id int64) (SmartdnsStatsTotal, error) {
+	row := q.db.QueryRowContext(ctx, getSmartDnsStatsTotal, id)
+	var i SmartdnsStatsTotal
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.TotalQueryCount,
+		&i.TotalQueryCountApiValue,
+		&i.TotalQueryCountLastMax,
+		&i.TotalQueryCountLastTime,
+		&i.BlockQueryCount,
+		&i.BlockQueryCountApiValue,
+		&i.BlockQueryCountLastMax,
+		&i.BlockQueryCountLastTime,
+		&i.CacheHitRate,
+		&i.CacheHitRateApiValue,
+		&i.CacheHitRateLastMax,
+		&i.CacheHitRateLastTime,
+		&i.CacheNumber,
+		&i.CacheNumberApiValue,
+		&i.CacheNumberLastMax,
+		&i.CacheNumberLastTime,
+		&i.CacheMemorySize,
+		&i.CacheMemorySizeApiValue,
+		&i.CacheMemorySizeLastMax,
+		&i.CacheMemorySizeLastTime,
+		&i.AvgQueryTime,
+		&i.AvgQueryTimeApiValue,
+		&i.AvgQueryTimeLastMax,
+		&i.AvgQueryTimeLastTime,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const listAdGuardHomeAccounts = `-- name: ListAdGuardHomeAccounts :many
+SELECT id, name, base_url, username, password, version, is_online, remark
+FROM adguardhome_account ORDER BY id DESC
+`
+
+func (q *Queries) ListAdGuardHomeAccounts(ctx context.Context) ([]AdguardhomeAccount, error) {
+	rows, err := q.db.QueryContext(ctx, listAdGuardHomeAccounts)
 	if err != nil {
 		return nil, err
 	}
@@ -513,12 +2179,13 @@ func (q *Queries) ListAccounts(ctx context.Context) ([]AdguardhomeAccount, error
 	return items, nil
 }
 
-const listClientTopsByAccount = `-- name: ListClientTopsByAccount :many
-SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_client_top WHERE account_id = ?1 ORDER BY client_ip DESC, created_at DESC
+const listAdGuardHomeClientTopsByAccount = `-- name: ListAdGuardHomeClientTopsByAccount :many
+SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM adguardhome_client_top WHERE account_id = ? ORDER BY created_at DESC
 `
 
-func (q *Queries) ListClientTopsByAccount(ctx context.Context, accountID int64) ([]AdguardhomeClientTop, error) {
-	rows, err := q.db.QueryContext(ctx, listClientTopsByAccount, accountID)
+func (q *Queries) ListAdGuardHomeClientTopsByAccount(ctx context.Context, accountID int64) ([]AdguardhomeClientTop, error) {
+	rows, err := q.db.QueryContext(ctx, listAdGuardHomeClientTopsByAccount, accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -550,18 +2217,16 @@ func (q *Queries) ListClientTopsByAccount(ctx context.Context, accountID int64) 
 	return items, nil
 }
 
-const listDailyStatsByDateRange = `-- name: ListDailyStatsByDateRange :many
-SELECT id, account_id, date, dns_queries, dns_queries_daily_delta, blocked_filtering, blocked_filtering_daily_delta, replaced_safebrowsing, replaced_safebrowsing_daily_delta, replaced_parental, replaced_parental_daily_delta, created_at, updated_at FROM adguardhome_daily_stats WHERE account_id = ?1 AND date >= ?2 AND date <= ?3 ORDER BY date ASC
+const listAdGuardHomeDailyStatsByAccount = `-- name: ListAdGuardHomeDailyStatsByAccount :many
+SELECT id, account_id, date, dns_queries, dns_queries_daily_delta,
+    blocked_filtering, blocked_filtering_daily_delta,
+    replaced_safebrowsing, replaced_safebrowsing_daily_delta,
+    replaced_parental, replaced_parental_daily_delta, created_at, updated_at
+FROM adguardhome_daily_stats WHERE account_id = ? ORDER BY date DESC
 `
 
-type ListDailyStatsByDateRangeParams struct {
-	AccountID int64  `json:"account_id"`
-	StartDate string `json:"start_date"`
-	EndDate   string `json:"end_date"`
-}
-
-func (q *Queries) ListDailyStatsByDateRange(ctx context.Context, arg ListDailyStatsByDateRangeParams) ([]AdguardhomeDailyStat, error) {
-	rows, err := q.db.QueryContext(ctx, listDailyStatsByDateRange, arg.AccountID, arg.StartDate, arg.EndDate)
+func (q *Queries) ListAdGuardHomeDailyStatsByAccount(ctx context.Context, accountID int64) ([]AdguardhomeDailyStat, error) {
+	rows, err := q.db.QueryContext(ctx, listAdGuardHomeDailyStatsByAccount, accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -597,12 +2262,13 @@ func (q *Queries) ListDailyStatsByDateRange(ctx context.Context, arg ListDailySt
 	return items, nil
 }
 
-const listDomainTopsByAccount = `-- name: ListDomainTopsByAccount :many
-SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_domain_top WHERE account_id = ?1 ORDER BY domain DESC
+const listAdGuardHomeDomainTopsByAccount = `-- name: ListAdGuardHomeDomainTopsByAccount :many
+SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM adguardhome_domain_top WHERE account_id = ? ORDER BY created_at DESC
 `
 
-func (q *Queries) ListDomainTopsByAccount(ctx context.Context, accountID int64) ([]AdguardhomeDomainTop, error) {
-	rows, err := q.db.QueryContext(ctx, listDomainTopsByAccount, accountID)
+func (q *Queries) ListAdGuardHomeDomainTopsByAccount(ctx context.Context, accountID int64) ([]AdguardhomeDomainTop, error) {
+	rows, err := q.db.QueryContext(ctx, listAdGuardHomeDomainTopsByAccount, accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -634,24 +2300,646 @@ func (q *Queries) ListDomainTopsByAccount(ctx context.Context, accountID int64) 
 	return items, nil
 }
 
-const listTopDomainsByCount = `-- name: ListTopDomainsByCount :many
-SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at FROM adguardhome_domain_top WHERE account_id = ?1 ORDER BY count DESC LIMIT ?2
+const listAdGuardHomeStatsTotalsByAccount = `-- name: ListAdGuardHomeStatsTotalsByAccount :many
+SELECT id, account_id, dns_queries, dns_queries_api_value, dns_queries_last_max, dns_queries_last_time,
+    blocked_filtering, blocked_filtering_api_value, blocked_filtering_last_max, blocked_filtering_last_time,
+    replaced_safebrowsing, replaced_safebrowsing_api_value, replaced_safebrowsing_last_max, replaced_safebrowsing_last_time,
+    replaced_parental, replaced_parental_api_value, replaced_parental_last_max, replaced_parental_last_time,
+    replaced_safesearch, replaced_safesearch_api_value, replaced_safesearch_last_max, replaced_safesearch_last_time,
+    created_at, updated_at
+FROM adguardhome_stats_total WHERE account_id = ? ORDER BY created_at DESC
 `
 
-type ListTopDomainsByCountParams struct {
-	AccountID int64 `json:"account_id"`
-	ReqLimit  int64 `json:"req_limit"`
-}
-
-func (q *Queries) ListTopDomainsByCount(ctx context.Context, arg ListTopDomainsByCountParams) ([]AdguardhomeDomainTop, error) {
-	rows, err := q.db.QueryContext(ctx, listTopDomainsByCount, arg.AccountID, arg.ReqLimit)
+func (q *Queries) ListAdGuardHomeStatsTotalsByAccount(ctx context.Context, accountID int64) ([]AdguardhomeStatsTotal, error) {
+	rows, err := q.db.QueryContext(ctx, listAdGuardHomeStatsTotalsByAccount, accountID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []AdguardhomeDomainTop{}
+	items := []AdguardhomeStatsTotal{}
 	for rows.Next() {
-		var i AdguardhomeDomainTop
+		var i AdguardhomeStatsTotal
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.DnsQueries,
+			&i.DnsQueriesApiValue,
+			&i.DnsQueriesLastMax,
+			&i.DnsQueriesLastTime,
+			&i.BlockedFiltering,
+			&i.BlockedFilteringApiValue,
+			&i.BlockedFilteringLastMax,
+			&i.BlockedFilteringLastTime,
+			&i.ReplacedSafebrowsing,
+			&i.ReplacedSafebrowsingApiValue,
+			&i.ReplacedSafebrowsingLastMax,
+			&i.ReplacedSafebrowsingLastTime,
+			&i.ReplacedParental,
+			&i.ReplacedParentalApiValue,
+			&i.ReplacedParentalLastMax,
+			&i.ReplacedParentalLastTime,
+			&i.ReplacedSafesearch,
+			&i.ReplacedSafesearchApiValue,
+			&i.ReplacedSafesearchLastMax,
+			&i.ReplacedSafesearchLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiAccounts = `-- name: ListIkuaiAccounts :many
+SELECT id, name, base_url, username, password, version, is_online, remark
+FROM ikuai_account ORDER BY id DESC
+`
+
+func (q *Queries) ListIkuaiAccounts(ctx context.Context) ([]IkuaiAccount, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiAccounts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiAccount{}
+	for rows.Next() {
+		var i IkuaiAccount
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.BaseUrl,
+			&i.Username,
+			&i.Password,
+			&i.Version,
+			&i.IsOnline,
+			&i.Remark,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiDnsDnsCacheTotalsByAccount = `-- name: ListIkuaiDnsDnsCacheTotalsByAccount :many
+SELECT id, account_id, hit, hit_api_value, hit_last_max, hit_last_time,
+    miss, miss_api_value, miss_last_max, miss_last_time,
+    request, request_api_value, request_last_max, request_last_time, created_at, updated_at
+FROM ikuai_dns_dns_cache_total WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListIkuaiDnsDnsCacheTotalsByAccount(ctx context.Context, accountID int64) ([]IkuaiDnsDnsCacheTotal, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiDnsDnsCacheTotalsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiDnsDnsCacheTotal{}
+	for rows.Next() {
+		var i IkuaiDnsDnsCacheTotal
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Hit,
+			&i.HitApiValue,
+			&i.HitLastMax,
+			&i.HitLastTime,
+			&i.Miss,
+			&i.MissApiValue,
+			&i.MissLastMax,
+			&i.MissLastTime,
+			&i.Request,
+			&i.RequestApiValue,
+			&i.RequestLastMax,
+			&i.RequestLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiDnsDnsCachesByAccount = `-- name: ListIkuaiDnsDnsCachesByAccount :many
+SELECT id, account_id, date, hit, hit_daily_delta, miss, miss_daily_delta, request, request_daily_delta, created_at, updated_at
+FROM ikuai_dns_dns_cache WHERE account_id = ? ORDER BY date DESC
+`
+
+func (q *Queries) ListIkuaiDnsDnsCachesByAccount(ctx context.Context, accountID int64) ([]IkuaiDnsDnsCache, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiDnsDnsCachesByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiDnsDnsCache{}
+	for rows.Next() {
+		var i IkuaiDnsDnsCache
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Date,
+			&i.Hit,
+			&i.HitDailyDelta,
+			&i.Miss,
+			&i.MissDailyDelta,
+			&i.Request,
+			&i.RequestDailyDelta,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiHomepageWanStatsByAccount = `-- name: ListIkuaiHomepageWanStatsByAccount :many
+SELECT id, account_id, interface, parent_interface, ip_addr, gateway, internet, auto_switch, result, errmsg, comment, isp, rtt,
+    total, total_api_value, total_last_max, total_last_time, created_at, updated_at
+FROM ikuai_homepage_wan_stat WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListIkuaiHomepageWanStatsByAccount(ctx context.Context, accountID int64) ([]IkuaiHomepageWanStat, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiHomepageWanStatsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiHomepageWanStat{}
+	for rows.Next() {
+		var i IkuaiHomepageWanStat
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Interface,
+			&i.ParentInterface,
+			&i.IpAddr,
+			&i.Gateway,
+			&i.Internet,
+			&i.AutoSwitch,
+			&i.Result,
+			&i.Errmsg,
+			&i.Comment,
+			&i.Isp,
+			&i.Rtt,
+			&i.Total,
+			&i.TotalApiValue,
+			&i.TotalLastMax,
+			&i.TotalLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiIpv6StreamsByAccount = `-- name: ListIkuaiIpv6StreamsByAccount :many
+SELECT id, account_id, interface, total_upload, total_upload_api_value, total_upload_last_max, total_upload_last_time,
+    total_download, total_download_api_value, total_download_last_max, total_download_last_time, created_at, updated_at
+FROM ikuai_ipv6_stream WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListIkuaiIpv6StreamsByAccount(ctx context.Context, accountID int64) ([]IkuaiIpv6Stream, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiIpv6StreamsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiIpv6Stream{}
+	for rows.Next() {
+		var i IkuaiIpv6Stream
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Interface,
+			&i.TotalUpload,
+			&i.TotalUploadApiValue,
+			&i.TotalUploadLastMax,
+			&i.TotalUploadLastTime,
+			&i.TotalDownload,
+			&i.TotalDownloadApiValue,
+			&i.TotalDownloadLastMax,
+			&i.TotalDownloadLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiMonitorAppFlowProto3ListsByAccount = `-- name: ListIkuaiMonitorAppFlowProto3ListsByAccount :many
+SELECT id, account_id, appid, appname, proto1_id, proto1_name, proto2_id, proto2_name,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    total, total_api_value, total_last_max, total_last_time, created_at, updated_at
+FROM ikuai_monitor_app_flow_proto3_list WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListIkuaiMonitorAppFlowProto3ListsByAccount(ctx context.Context, accountID int64) ([]IkuaiMonitorAppFlowProto3List, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiMonitorAppFlowProto3ListsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiMonitorAppFlowProto3List{}
+	for rows.Next() {
+		var i IkuaiMonitorAppFlowProto3List
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Appid,
+			&i.Appname,
+			&i.Proto1ID,
+			&i.Proto1Name,
+			&i.Proto2ID,
+			&i.Proto2Name,
+			&i.TotalUp,
+			&i.TotalUpApiValue,
+			&i.TotalUpLastMax,
+			&i.TotalUpLastTime,
+			&i.TotalDown,
+			&i.TotalDownApiValue,
+			&i.TotalDownLastMax,
+			&i.TotalDownLastTime,
+			&i.Total,
+			&i.TotalApiValue,
+			&i.TotalLastMax,
+			&i.TotalLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiMonitorIfaceIfaceStreamsByAccount = `-- name: ListIkuaiMonitorIfaceIfaceStreamsByAccount :many
+SELECT id, account_id, interface, ip_addr, total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time, created_at, updated_at
+FROM ikuai_monitor_iface_iface_stream WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListIkuaiMonitorIfaceIfaceStreamsByAccount(ctx context.Context, accountID int64) ([]IkuaiMonitorIfaceIfaceStream, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiMonitorIfaceIfaceStreamsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiMonitorIfaceIfaceStream{}
+	for rows.Next() {
+		var i IkuaiMonitorIfaceIfaceStream
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Interface,
+			&i.IpAddr,
+			&i.TotalUp,
+			&i.TotalUpApiValue,
+			&i.TotalUpLastMax,
+			&i.TotalUpLastTime,
+			&i.TotalDown,
+			&i.TotalDownApiValue,
+			&i.TotalDownLastMax,
+			&i.TotalDownLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiMonitorLanipsByAccount = `-- name: ListIkuaiMonitorLanipsByAccount :many
+SELECT id, account_id, termname, ip_addr, link_addr, ip_version, mac, interface,
+    total_up, total_up_api_value, total_up_last_max, total_up_last_time,
+    total_down, total_down_api_value, total_down_last_max, total_down_last_time,
+    today_total, today_total_api_value, today_total_last_max, today_total_last_time,
+    uptime, logout_time, client_type, client_typeid, client_vendor, client_model, created_at, updated_at
+FROM ikuai_monitor_lanip WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListIkuaiMonitorLanipsByAccount(ctx context.Context, accountID int64) ([]IkuaiMonitorLanip, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiMonitorLanipsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiMonitorLanip{}
+	for rows.Next() {
+		var i IkuaiMonitorLanip
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Termname,
+			&i.IpAddr,
+			&i.LinkAddr,
+			&i.IpVersion,
+			&i.Mac,
+			&i.Interface,
+			&i.TotalUp,
+			&i.TotalUpApiValue,
+			&i.TotalUpLastMax,
+			&i.TotalUpLastTime,
+			&i.TotalDown,
+			&i.TotalDownApiValue,
+			&i.TotalDownLastMax,
+			&i.TotalDownLastTime,
+			&i.TodayTotal,
+			&i.TodayTotalApiValue,
+			&i.TodayTotalLastMax,
+			&i.TodayTotalLastTime,
+			&i.Uptime,
+			&i.LogoutTime,
+			&i.ClientType,
+			&i.ClientTypeid,
+			&i.ClientVendor,
+			&i.ClientModel,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listIkuaiMonitorSystemLoadsByAccount = `-- name: ListIkuaiMonitorSystemLoadsByAccount :many
+SELECT id, account_id, date, rx_packages, tx_packages, total_packages, total_packages_daily_delta,
+    max_upload, max_download, conn_num, conn_num_daily_delta, on_terminal, on_terminal_daily_delta, created_at, updated_at
+FROM ikuai_monitor_system_load WHERE account_id = ? ORDER BY date DESC
+`
+
+func (q *Queries) ListIkuaiMonitorSystemLoadsByAccount(ctx context.Context, accountID int64) ([]IkuaiMonitorSystemLoad, error) {
+	rows, err := q.db.QueryContext(ctx, listIkuaiMonitorSystemLoadsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []IkuaiMonitorSystemLoad{}
+	for rows.Next() {
+		var i IkuaiMonitorSystemLoad
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Date,
+			&i.RxPackages,
+			&i.TxPackages,
+			&i.TotalPackages,
+			&i.TotalPackagesDailyDelta,
+			&i.MaxUpload,
+			&i.MaxDownload,
+			&i.ConnNum,
+			&i.ConnNumDailyDelta,
+			&i.OnTerminal,
+			&i.OnTerminalDailyDelta,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listMonitorMetricRawsByAccount = `-- name: ListMonitorMetricRawsByAccount :many
+SELECT id, account_id, time, metric_type, sub_type, identifier, value, created_at
+FROM monitor_metric_raw WHERE account_id = ? ORDER BY time DESC
+`
+
+func (q *Queries) ListMonitorMetricRawsByAccount(ctx context.Context, accountID int64) ([]MonitorMetricRaw, error) {
+	rows, err := q.db.QueryContext(ctx, listMonitorMetricRawsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []MonitorMetricRaw{}
+	for rows.Next() {
+		var i MonitorMetricRaw
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Time,
+			&i.MetricType,
+			&i.SubType,
+			&i.Identifier,
+			&i.Value,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSmartDnsAccounts = `-- name: ListSmartDnsAccounts :many
+SELECT id, name, base_url, username, password, version, is_online, remark
+FROM smart_dns_account ORDER BY id DESC
+`
+
+func (q *Queries) ListSmartDnsAccounts(ctx context.Context) ([]SmartDnsAccount, error) {
+	rows, err := q.db.QueryContext(ctx, listSmartDnsAccounts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SmartDnsAccount{}
+	for rows.Next() {
+		var i SmartDnsAccount
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.BaseUrl,
+			&i.Username,
+			&i.Password,
+			&i.Version,
+			&i.IsOnline,
+			&i.Remark,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSmartDnsClientTopsByAccount = `-- name: ListSmartDnsClientTopsByAccount :many
+SELECT id, account_id, client_ip, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM smart_dns_client_top WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListSmartDnsClientTopsByAccount(ctx context.Context, accountID int64) ([]SmartDnsClientTop, error) {
+	rows, err := q.db.QueryContext(ctx, listSmartDnsClientTopsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SmartDnsClientTop{}
+	for rows.Next() {
+		var i SmartDnsClientTop
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.ClientIp,
+			&i.Count,
+			&i.CountApiValue,
+			&i.CountLastMax,
+			&i.CountLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSmartDnsDailyStatsByAccount = `-- name: ListSmartDnsDailyStatsByAccount :many
+SELECT id, account_id, date, query_count, query_count_daily_delta, created_at, updated_at
+FROM smartdns_daily_stats WHERE account_id = ? ORDER BY date DESC
+`
+
+func (q *Queries) ListSmartDnsDailyStatsByAccount(ctx context.Context, accountID int64) ([]SmartdnsDailyStat, error) {
+	rows, err := q.db.QueryContext(ctx, listSmartDnsDailyStatsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SmartdnsDailyStat{}
+	for rows.Next() {
+		var i SmartdnsDailyStat
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.Date,
+			&i.QueryCount,
+			&i.QueryCountDailyDelta,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listSmartDnsDomainTopsByAccount = `-- name: ListSmartDnsDomainTopsByAccount :many
+SELECT id, account_id, domain, count, count_api_value, count_last_max, count_last_time, created_at, updated_at
+FROM smart_dns_domain_top WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListSmartDnsDomainTopsByAccount(ctx context.Context, accountID int64) ([]SmartDnsDomainTop, error) {
+	rows, err := q.db.QueryContext(ctx, listSmartDnsDomainTopsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SmartDnsDomainTop{}
+	for rows.Next() {
+		var i SmartDnsDomainTop
 		if err := rows.Scan(
 			&i.ID,
 			&i.AccountID,
@@ -676,25 +2964,87 @@ func (q *Queries) ListTopDomainsByCount(ctx context.Context, arg ListTopDomainsB
 	return items, nil
 }
 
-const updateAccount = `-- name: UpdateAccount :exec
+const listSmartDnsStatsTotalsByAccount = `-- name: ListSmartDnsStatsTotalsByAccount :many
+SELECT id, account_id, total_query_count, total_query_count_api_value, total_query_count_last_max, total_query_count_last_time,
+    block_query_count, block_query_count_api_value, block_query_count_last_max, block_query_count_last_time,
+    cache_hit_rate, cache_hit_rate_api_value, cache_hit_rate_last_max, cache_hit_rate_last_time,
+    cache_number, cache_number_api_value, cache_number_last_max, cache_number_last_time,
+    cache_memory_size, cache_memory_size_api_value, cache_memory_size_last_max, cache_memory_size_last_time,
+    avg_query_time, avg_query_time_api_value, avg_query_time_last_max, avg_query_time_last_time, created_at, updated_at
+FROM smartdns_stats_total WHERE account_id = ? ORDER BY created_at DESC
+`
+
+func (q *Queries) ListSmartDnsStatsTotalsByAccount(ctx context.Context, accountID int64) ([]SmartdnsStatsTotal, error) {
+	rows, err := q.db.QueryContext(ctx, listSmartDnsStatsTotalsByAccount, accountID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []SmartdnsStatsTotal{}
+	for rows.Next() {
+		var i SmartdnsStatsTotal
+		if err := rows.Scan(
+			&i.ID,
+			&i.AccountID,
+			&i.TotalQueryCount,
+			&i.TotalQueryCountApiValue,
+			&i.TotalQueryCountLastMax,
+			&i.TotalQueryCountLastTime,
+			&i.BlockQueryCount,
+			&i.BlockQueryCountApiValue,
+			&i.BlockQueryCountLastMax,
+			&i.BlockQueryCountLastTime,
+			&i.CacheHitRate,
+			&i.CacheHitRateApiValue,
+			&i.CacheHitRateLastMax,
+			&i.CacheHitRateLastTime,
+			&i.CacheNumber,
+			&i.CacheNumberApiValue,
+			&i.CacheNumberLastMax,
+			&i.CacheNumberLastTime,
+			&i.CacheMemorySize,
+			&i.CacheMemorySizeApiValue,
+			&i.CacheMemorySizeLastMax,
+			&i.CacheMemorySizeLastTime,
+			&i.AvgQueryTime,
+			&i.AvgQueryTimeApiValue,
+			&i.AvgQueryTimeLastMax,
+			&i.AvgQueryTimeLastTime,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const updateAdGuardHomeAccount = `-- name: UpdateAdGuardHomeAccount :exec
 UPDATE adguardhome_account
-SET name = ?1, base_url = ?2, username = ?3, password = ?4, version = ?5, is_online = ?6, remark = ?7
-WHERE id = ?8
+SET name = ?, base_url = ?, username = ?, password = ?, version = ?, is_online = ?, remark = ?
+WHERE id = ?
 `
 
-type UpdateAccountParams struct {
+type UpdateAdGuardHomeAccountParams struct {
 	Name     string         `json:"name"`
 	BaseUrl  string         `json:"base_url"`
 	Username string         `json:"username"`
 	Password string         `json:"password"`
 	Version  sql.NullString `json:"version"`
-	IsOnline int64          `json:"is_online"`
+	IsOnline sql.NullInt64  `json:"is_online"`
 	Remark   sql.NullString `json:"remark"`
 	ID       int64          `json:"id"`
 }
 
-func (q *Queries) UpdateAccount(ctx context.Context, arg UpdateAccountParams) error {
-	_, err := q.db.ExecContext(ctx, updateAccount,
+func (q *Queries) UpdateAdGuardHomeAccount(ctx context.Context, arg UpdateAdGuardHomeAccountParams) error {
+	_, err := q.db.ExecContext(ctx, updateAdGuardHomeAccount,
 		arg.Name,
 		arg.BaseUrl,
 		arg.Username,
@@ -707,299 +3057,64 @@ func (q *Queries) UpdateAccount(ctx context.Context, arg UpdateAccountParams) er
 	return err
 }
 
-const updateAccountOnlineStatus = `-- name: UpdateAccountOnlineStatus :exec
-UPDATE adguardhome_account SET is_online = ?1 WHERE id = ?2
+const updateIkuaiAccount = `-- name: UpdateIkuaiAccount :exec
+UPDATE ikuai_account
+SET name = ?, base_url = ?, username = ?, password = ?, version = ?, is_online = ?, remark = ?
+WHERE id = ?
 `
 
-type UpdateAccountOnlineStatusParams struct {
-	IsOnline int64 `json:"is_online"`
-	ID       int64 `json:"id"`
+type UpdateIkuaiAccountParams struct {
+	Name     string         `json:"name"`
+	BaseUrl  string         `json:"base_url"`
+	Username string         `json:"username"`
+	Password string         `json:"password"`
+	Version  sql.NullString `json:"version"`
+	IsOnline sql.NullInt64  `json:"is_online"`
+	Remark   sql.NullString `json:"remark"`
+	ID       int64          `json:"id"`
 }
 
-func (q *Queries) UpdateAccountOnlineStatus(ctx context.Context, arg UpdateAccountOnlineStatusParams) error {
-	_, err := q.db.ExecContext(ctx, updateAccountOnlineStatus, arg.IsOnline, arg.ID)
-	return err
-}
-
-const updateClientTopCounts = `-- name: UpdateClientTopCounts :exec
-UPDATE adguardhome_client_top
-SET count = ?1, count_api_value = ?2, count_last_max = ?3, count_last_time = ?4, updated_at = CURRENT_TIMESTAMP
-WHERE id = ?5
-`
-
-type UpdateClientTopCountsParams struct {
-	Count         int64        `json:"count"`
-	CountApiValue int64        `json:"count_api_value"`
-	CountLastMax  int64        `json:"count_last_max"`
-	CountLastTime sql.NullTime `json:"count_last_time"`
-	ID            int64        `json:"id"`
-}
-
-func (q *Queries) UpdateClientTopCounts(ctx context.Context, arg UpdateClientTopCountsParams) error {
-	_, err := q.db.ExecContext(ctx, updateClientTopCounts,
-		arg.Count,
-		arg.CountApiValue,
-		arg.CountLastMax,
-		arg.CountLastTime,
+func (q *Queries) UpdateIkuaiAccount(ctx context.Context, arg UpdateIkuaiAccountParams) error {
+	_, err := q.db.ExecContext(ctx, updateIkuaiAccount,
+		arg.Name,
+		arg.BaseUrl,
+		arg.Username,
+		arg.Password,
+		arg.Version,
+		arg.IsOnline,
+		arg.Remark,
 		arg.ID,
 	)
 	return err
 }
 
-const updateDailyStatsCounters = `-- name: UpdateDailyStatsCounters :exec
-UPDATE adguardhome_daily_stats
-SET dns_queries = ?1, dns_queries_daily_delta = ?2, blocked_filtering = ?3, blocked_filtering_daily_delta = ?4, 
-    replaced_safebrowsing = ?5, replaced_safebrowsing_daily_delta = ?6, replaced_parental = ?7, replaced_parental_daily_delta = ?8, 
-    updated_at = CURRENT_TIMESTAMP
-WHERE id = ?9
+const updateSmartDnsAccount = `-- name: UpdateSmartDnsAccount :exec
+UPDATE smart_dns_account
+SET name = ?, base_url = ?, username = ?, password = ?, version = ?, is_online = ?, remark = ?
+WHERE id = ?
 `
 
-type UpdateDailyStatsCountersParams struct {
-	DnsQueries                     int64 `json:"dns_queries"`
-	DnsQueriesDailyDelta           int64 `json:"dns_queries_daily_delta"`
-	BlockedFiltering               int64 `json:"blocked_filtering"`
-	BlockedFilteringDailyDelta     int64 `json:"blocked_filtering_daily_delta"`
-	ReplacedSafebrowsing           int64 `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingDailyDelta int64 `json:"replaced_safebrowsing_daily_delta"`
-	ReplacedParental               int64 `json:"replaced_parental"`
-	ReplacedParentalDailyDelta     int64 `json:"replaced_parental_daily_delta"`
-	ID                             int64 `json:"id"`
+type UpdateSmartDnsAccountParams struct {
+	Name     string         `json:"name"`
+	BaseUrl  string         `json:"base_url"`
+	Username string         `json:"username"`
+	Password string         `json:"password"`
+	Version  sql.NullString `json:"version"`
+	IsOnline sql.NullInt64  `json:"is_online"`
+	Remark   sql.NullString `json:"remark"`
+	ID       int64          `json:"id"`
 }
 
-func (q *Queries) UpdateDailyStatsCounters(ctx context.Context, arg UpdateDailyStatsCountersParams) error {
-	_, err := q.db.ExecContext(ctx, updateDailyStatsCounters,
-		arg.DnsQueries,
-		arg.DnsQueriesDailyDelta,
-		arg.BlockedFiltering,
-		arg.BlockedFilteringDailyDelta,
-		arg.ReplacedSafebrowsing,
-		arg.ReplacedSafebrowsingDailyDelta,
-		arg.ReplacedParental,
-		arg.ReplacedParentalDailyDelta,
+func (q *Queries) UpdateSmartDnsAccount(ctx context.Context, arg UpdateSmartDnsAccountParams) error {
+	_, err := q.db.ExecContext(ctx, updateSmartDnsAccount,
+		arg.Name,
+		arg.BaseUrl,
+		arg.Username,
+		arg.Password,
+		arg.Version,
+		arg.IsOnline,
+		arg.Remark,
 		arg.ID,
 	)
 	return err
-}
-
-const updateDomainTopCounts = `-- name: UpdateDomainTopCounts :exec
-UPDATE adguardhome_domain_top
-SET count = ?1, count_api_value = ?2, count_last_max = ?3, count_last_time = ?4, updated_at = CURRENT_TIMESTAMP
-WHERE id = ?5
-`
-
-type UpdateDomainTopCountsParams struct {
-	Count         int64        `json:"count"`
-	CountApiValue int64        `json:"count_api_value"`
-	CountLastMax  int64        `json:"count_last_max"`
-	CountLastTime sql.NullTime `json:"count_last_time"`
-	ID            int64        `json:"id"`
-}
-
-func (q *Queries) UpdateDomainTopCounts(ctx context.Context, arg UpdateDomainTopCountsParams) error {
-	_, err := q.db.ExecContext(ctx, updateDomainTopCounts,
-		arg.Count,
-		arg.CountApiValue,
-		arg.CountLastMax,
-		arg.CountLastTime,
-		arg.ID,
-	)
-	return err
-}
-
-const updateStatsTotalByAccount = `-- name: UpdateStatsTotalByAccount :exec
-UPDATE adguardhome_stats_total
-SET dns_queries = ?1, dns_queries_api_value = ?2, dns_queries_last_max = ?3, dns_queries_last_time = ?4,
-    blocked_filtering = ?5, blocked_filtering_api_value = ?6, blocked_filtering_last_max = ?7, blocked_filtering_last_time = ?8,
-    replaced_safebrowsing = ?9, replaced_safebrowsing_api_value = ?10, replaced_safebrowsing_last_max = ?11, replaced_safebrowsing_last_time = ?12,
-    replaced_parental = ?13, replaced_parental_api_value = ?14, replaced_parental_last_max = ?15, replaced_parental_last_time = ?16,
-    replaced_safesearch = ?17, replaced_safesearch_api_value = ?18, replaced_safesearch_last_max = ?19, replaced_safesearch_last_time = ?20,
-    updated_at = CURRENT_TIMESTAMP
-WHERE account_id = ?21
-`
-
-type UpdateStatsTotalByAccountParams struct {
-	DnsQueries                   int64        `json:"dns_queries"`
-	DnsQueriesApiValue           int64        `json:"dns_queries_api_value"`
-	DnsQueriesLastMax            int64        `json:"dns_queries_last_max"`
-	DnsQueriesLastTime           sql.NullTime `json:"dns_queries_last_time"`
-	BlockedFiltering             int64        `json:"blocked_filtering"`
-	BlockedFilteringApiValue     int64        `json:"blocked_filtering_api_value"`
-	BlockedFilteringLastMax      int64        `json:"blocked_filtering_last_max"`
-	BlockedFilteringLastTime     sql.NullTime `json:"blocked_filtering_last_time"`
-	ReplacedSafebrowsing         int64        `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingApiValue int64        `json:"replaced_safebrowsing_api_value"`
-	ReplacedSafebrowsingLastMax  int64        `json:"replaced_safebrowsing_last_max"`
-	ReplacedSafebrowsingLastTime sql.NullTime `json:"replaced_safebrowsing_last_time"`
-	ReplacedParental             int64        `json:"replaced_parental"`
-	ReplacedParentalApiValue     int64        `json:"replaced_parental_api_value"`
-	ReplacedParentalLastMax      int64        `json:"replaced_parental_last_max"`
-	ReplacedParentalLastTime     sql.NullTime `json:"replaced_parental_last_time"`
-	ReplacedSafesearch           int64        `json:"replaced_safesearch"`
-	ReplacedSafesearchApiValue   int64        `json:"replaced_safesearch_api_value"`
-	ReplacedSafesearchLastMax    int64        `json:"replaced_safesearch_last_max"`
-	ReplacedSafesearchLastTime   sql.NullTime `json:"replaced_safesearch_last_time"`
-	AccountID                    int64        `json:"account_id"`
-}
-
-func (q *Queries) UpdateStatsTotalByAccount(ctx context.Context, arg UpdateStatsTotalByAccountParams) error {
-	_, err := q.db.ExecContext(ctx, updateStatsTotalByAccount,
-		arg.DnsQueries,
-		arg.DnsQueriesApiValue,
-		arg.DnsQueriesLastMax,
-		arg.DnsQueriesLastTime,
-		arg.BlockedFiltering,
-		arg.BlockedFilteringApiValue,
-		arg.BlockedFilteringLastMax,
-		arg.BlockedFilteringLastTime,
-		arg.ReplacedSafebrowsing,
-		arg.ReplacedSafebrowsingApiValue,
-		arg.ReplacedSafebrowsingLastMax,
-		arg.ReplacedSafebrowsingLastTime,
-		arg.ReplacedParental,
-		arg.ReplacedParentalApiValue,
-		arg.ReplacedParentalLastMax,
-		arg.ReplacedParentalLastTime,
-		arg.ReplacedSafesearch,
-		arg.ReplacedSafesearchApiValue,
-		arg.ReplacedSafesearchLastMax,
-		arg.ReplacedSafesearchLastTime,
-		arg.AccountID,
-	)
-	return err
-}
-
-const upsertDailyStats = `-- name: UpsertDailyStats :execresult
-INSERT INTO adguardhome_daily_stats (
-    account_id, date, dns_queries, dns_queries_daily_delta, blocked_filtering, 
-    blocked_filtering_daily_delta, replaced_safebrowsing, replaced_safebrowsing_daily_delta, 
-    replaced_parental, replaced_parental_daily_delta
-) VALUES (
-    ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
-)
-ON CONFLICT (account_id, date) DO UPDATE SET
-    dns_queries = EXCLUDED.dns_queries,
-    dns_queries_daily_delta = EXCLUDED.dns_queries_daily_delta,
-    blocked_filtering = EXCLUDED.blocked_filtering,
-    blocked_filtering_daily_delta = EXCLUDED.blocked_filtering_daily_delta,
-    replaced_safebrowsing = EXCLUDED.replaced_safebrowsing,
-    replaced_safebrowsing_daily_delta = EXCLUDED.replaced_safebrowsing_daily_delta,
-    replaced_parental = EXCLUDED.replaced_parental,
-    replaced_parental_daily_delta = EXCLUDED.replaced_parental_daily_delta,
-    updated_at = CURRENT_TIMESTAMP
-`
-
-type UpsertDailyStatsParams struct {
-	AccountID                      int64  `json:"account_id"`
-	Date                           string `json:"date"`
-	DnsQueries                     int64  `json:"dns_queries"`
-	DnsQueriesDailyDelta           int64  `json:"dns_queries_daily_delta"`
-	BlockedFiltering               int64  `json:"blocked_filtering"`
-	BlockedFilteringDailyDelta     int64  `json:"blocked_filtering_daily_delta"`
-	ReplacedSafebrowsing           int64  `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingDailyDelta int64  `json:"replaced_safebrowsing_daily_delta"`
-	ReplacedParental               int64  `json:"replaced_parental"`
-	ReplacedParentalDailyDelta     int64  `json:"replaced_parental_daily_delta"`
-}
-
-func (q *Queries) UpsertDailyStats(ctx context.Context, arg UpsertDailyStatsParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, upsertDailyStats,
-		arg.AccountID,
-		arg.Date,
-		arg.DnsQueries,
-		arg.DnsQueriesDailyDelta,
-		arg.BlockedFiltering,
-		arg.BlockedFilteringDailyDelta,
-		arg.ReplacedSafebrowsing,
-		arg.ReplacedSafebrowsingDailyDelta,
-		arg.ReplacedParental,
-		arg.ReplacedParentalDailyDelta,
-	)
-}
-
-const upsertStatsTotal = `-- name: UpsertStatsTotal :execresult
-INSERT INTO adguardhome_stats_total (
-    account_id, dns_queries, dns_queries_api_value, dns_queries_last_max, dns_queries_last_time,
-    blocked_filtering, blocked_filtering_api_value, blocked_filtering_last_max, blocked_filtering_last_time,
-    replaced_safebrowsing, replaced_safebrowsing_api_value, replaced_safebrowsing_last_max, replaced_safebrowsing_last_time,
-    replaced_parental, replaced_parental_api_value, replaced_parental_last_max, replaced_parental_last_time,
-    replaced_safesearch, replaced_safesearch_api_value, replaced_safesearch_last_max, replaced_safesearch_last_time
-) VALUES (
-    ?1, ?2, ?3, ?4, ?5,
-    ?6, ?7, ?8, ?9,
-    ?10, ?11, ?12, ?13,
-    ?14, ?15, ?16, ?17,
-    ?18, ?19, ?20, ?21
-)
-ON CONFLICT (account_id) DO UPDATE SET
-    dns_queries = EXCLUDED.dns_queries,
-    dns_queries_api_value = EXCLUDED.dns_queries_api_value,
-    dns_queries_last_max = EXCLUDED.dns_queries_last_max,
-    dns_queries_last_time = EXCLUDED.dns_queries_last_time,
-    blocked_filtering = EXCLUDED.blocked_filtering,
-    blocked_filtering_api_value = EXCLUDED.blocked_filtering_api_value,
-    blocked_filtering_last_max = EXCLUDED.blocked_filtering_last_max,
-    blocked_filtering_last_time = EXCLUDED.blocked_filtering_last_time,
-    replaced_safebrowsing = EXCLUDED.replaced_safebrowsing,
-    replaced_safebrowsing_api_value = EXCLUDED.replaced_safebrowsing_api_value,
-    replaced_safebrowsing_last_max = EXCLUDED.replaced_safebrowsing_last_max,
-    replaced_safebrowsing_last_time = EXCLUDED.replaced_safebrowsing_last_time,
-    replaced_parental = EXCLUDED.replaced_parental,
-    replaced_parental_api_value = EXCLUDED.replaced_parental_api_value,
-    replaced_parental_last_max = EXCLUDED.replaced_parental_last_max,
-    replaced_parental_last_time = EXCLUDED.replaced_parental_last_time,
-    replaced_safesearch = EXCLUDED.replaced_safesearch,
-    replaced_safesearch_api_value = EXCLUDED.replaced_safesearch_api_value,
-    replaced_safesearch_last_max = EXCLUDED.replaced_safesearch_last_max,
-    replaced_safesearch_last_time = EXCLUDED.replaced_safesearch_last_time,
-    updated_at = CURRENT_TIMESTAMP
-`
-
-type UpsertStatsTotalParams struct {
-	AccountID                    int64        `json:"account_id"`
-	DnsQueries                   int64        `json:"dns_queries"`
-	DnsQueriesApiValue           int64        `json:"dns_queries_api_value"`
-	DnsQueriesLastMax            int64        `json:"dns_queries_last_max"`
-	DnsQueriesLastTime           sql.NullTime `json:"dns_queries_last_time"`
-	BlockedFiltering             int64        `json:"blocked_filtering"`
-	BlockedFilteringApiValue     int64        `json:"blocked_filtering_api_value"`
-	BlockedFilteringLastMax      int64        `json:"blocked_filtering_last_max"`
-	BlockedFilteringLastTime     sql.NullTime `json:"blocked_filtering_last_time"`
-	ReplacedSafebrowsing         int64        `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingApiValue int64        `json:"replaced_safebrowsing_api_value"`
-	ReplacedSafebrowsingLastMax  int64        `json:"replaced_safebrowsing_last_max"`
-	ReplacedSafebrowsingLastTime sql.NullTime `json:"replaced_safebrowsing_last_time"`
-	ReplacedParental             int64        `json:"replaced_parental"`
-	ReplacedParentalApiValue     int64        `json:"replaced_parental_api_value"`
-	ReplacedParentalLastMax      int64        `json:"replaced_parental_last_max"`
-	ReplacedParentalLastTime     sql.NullTime `json:"replaced_parental_last_time"`
-	ReplacedSafesearch           int64        `json:"replaced_safesearch"`
-	ReplacedSafesearchApiValue   int64        `json:"replaced_safesearch_api_value"`
-	ReplacedSafesearchLastMax    int64        `json:"replaced_safesearch_last_max"`
-	ReplacedSafesearchLastTime   sql.NullTime `json:"replaced_safesearch_last_time"`
-}
-
-func (q *Queries) UpsertStatsTotal(ctx context.Context, arg UpsertStatsTotalParams) (sql.Result, error) {
-	return q.db.ExecContext(ctx, upsertStatsTotal,
-		arg.AccountID,
-		arg.DnsQueries,
-		arg.DnsQueriesApiValue,
-		arg.DnsQueriesLastMax,
-		arg.DnsQueriesLastTime,
-		arg.BlockedFiltering,
-		arg.BlockedFilteringApiValue,
-		arg.BlockedFilteringLastMax,
-		arg.BlockedFilteringLastTime,
-		arg.ReplacedSafebrowsing,
-		arg.ReplacedSafebrowsingApiValue,
-		arg.ReplacedSafebrowsingLastMax,
-		arg.ReplacedSafebrowsingLastTime,
-		arg.ReplacedParental,
-		arg.ReplacedParentalApiValue,
-		arg.ReplacedParentalLastMax,
-		arg.ReplacedParentalLastTime,
-		arg.ReplacedSafesearch,
-		arg.ReplacedSafesearchApiValue,
-		arg.ReplacedSafesearchLastMax,
-		arg.ReplacedSafesearchLastTime,
-	)
 }

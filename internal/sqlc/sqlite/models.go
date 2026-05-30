@@ -16,73 +16,333 @@ type AdguardhomeAccount struct {
 	Username string         `json:"username"`
 	Password string         `json:"password"`
 	Version  sql.NullString `json:"version"`
-	IsOnline int64          `json:"is_online"`
+	IsOnline sql.NullInt64  `json:"is_online"`
 	Remark   sql.NullString `json:"remark"`
 }
 
 type AdguardhomeClientTop struct {
-	ID            int64        `json:"id"`
-	AccountID     int64        `json:"account_id"`
-	ClientIp      string       `json:"client_ip"`
-	Count         int64        `json:"count"`
-	CountApiValue int64        `json:"count_api_value"`
-	CountLastMax  int64        `json:"count_last_max"`
-	CountLastTime sql.NullTime `json:"count_last_time"`
-	CreatedAt     time.Time    `json:"created_at"`
-	UpdatedAt     time.Time    `json:"updated_at"`
+	ID            int64         `json:"id"`
+	AccountID     int64         `json:"account_id"`
+	ClientIp      string        `json:"client_ip"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
+	CreatedAt     time.Time     `json:"created_at"`
+	UpdatedAt     time.Time     `json:"updated_at"`
 }
 
 type AdguardhomeDailyStat struct {
-	ID                             int64     `json:"id"`
-	AccountID                      int64     `json:"account_id"`
-	Date                           string    `json:"date"`
-	DnsQueries                     int64     `json:"dns_queries"`
-	DnsQueriesDailyDelta           int64     `json:"dns_queries_daily_delta"`
-	BlockedFiltering               int64     `json:"blocked_filtering"`
-	BlockedFilteringDailyDelta     int64     `json:"blocked_filtering_daily_delta"`
-	ReplacedSafebrowsing           int64     `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingDailyDelta int64     `json:"replaced_safebrowsing_daily_delta"`
-	ReplacedParental               int64     `json:"replaced_parental"`
-	ReplacedParentalDailyDelta     int64     `json:"replaced_parental_daily_delta"`
-	CreatedAt                      time.Time `json:"created_at"`
-	UpdatedAt                      time.Time `json:"updated_at"`
+	ID                             int64         `json:"id"`
+	AccountID                      int64         `json:"account_id"`
+	Date                           time.Time     `json:"date"`
+	DnsQueries                     sql.NullInt64 `json:"dns_queries"`
+	DnsQueriesDailyDelta           sql.NullInt64 `json:"dns_queries_daily_delta"`
+	BlockedFiltering               sql.NullInt64 `json:"blocked_filtering"`
+	BlockedFilteringDailyDelta     sql.NullInt64 `json:"blocked_filtering_daily_delta"`
+	ReplacedSafebrowsing           sql.NullInt64 `json:"replaced_safebrowsing"`
+	ReplacedSafebrowsingDailyDelta sql.NullInt64 `json:"replaced_safebrowsing_daily_delta"`
+	ReplacedParental               sql.NullInt64 `json:"replaced_parental"`
+	ReplacedParentalDailyDelta     sql.NullInt64 `json:"replaced_parental_daily_delta"`
+	CreatedAt                      time.Time     `json:"created_at"`
+	UpdatedAt                      time.Time     `json:"updated_at"`
 }
 
 type AdguardhomeDomainTop struct {
-	ID            int64        `json:"id"`
-	AccountID     int64        `json:"account_id"`
-	Domain        string       `json:"domain"`
-	Count         int64        `json:"count"`
-	CountApiValue int64        `json:"count_api_value"`
-	CountLastMax  int64        `json:"count_last_max"`
-	CountLastTime sql.NullTime `json:"count_last_time"`
-	CreatedAt     time.Time    `json:"created_at"`
-	UpdatedAt     time.Time    `json:"updated_at"`
+	ID            int64         `json:"id"`
+	AccountID     int64         `json:"account_id"`
+	Domain        string        `json:"domain"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
+	CreatedAt     time.Time     `json:"created_at"`
+	UpdatedAt     time.Time     `json:"updated_at"`
 }
 
 type AdguardhomeStatsTotal struct {
-	ID                           int64        `json:"id"`
-	AccountID                    int64        `json:"account_id"`
-	DnsQueries                   int64        `json:"dns_queries"`
-	DnsQueriesApiValue           int64        `json:"dns_queries_api_value"`
-	DnsQueriesLastMax            int64        `json:"dns_queries_last_max"`
-	DnsQueriesLastTime           sql.NullTime `json:"dns_queries_last_time"`
-	BlockedFiltering             int64        `json:"blocked_filtering"`
-	BlockedFilteringApiValue     int64        `json:"blocked_filtering_api_value"`
-	BlockedFilteringLastMax      int64        `json:"blocked_filtering_last_max"`
-	BlockedFilteringLastTime     sql.NullTime `json:"blocked_filtering_last_time"`
-	ReplacedSafebrowsing         int64        `json:"replaced_safebrowsing"`
-	ReplacedSafebrowsingApiValue int64        `json:"replaced_safebrowsing_api_value"`
-	ReplacedSafebrowsingLastMax  int64        `json:"replaced_safebrowsing_last_max"`
-	ReplacedSafebrowsingLastTime sql.NullTime `json:"replaced_safebrowsing_last_time"`
-	ReplacedParental             int64        `json:"replaced_parental"`
-	ReplacedParentalApiValue     int64        `json:"replaced_parental_api_value"`
-	ReplacedParentalLastMax      int64        `json:"replaced_parental_last_max"`
-	ReplacedParentalLastTime     sql.NullTime `json:"replaced_parental_last_time"`
-	ReplacedSafesearch           int64        `json:"replaced_safesearch"`
-	ReplacedSafesearchApiValue   int64        `json:"replaced_safesearch_api_value"`
-	ReplacedSafesearchLastMax    int64        `json:"replaced_safesearch_last_max"`
-	ReplacedSafesearchLastTime   sql.NullTime `json:"replaced_safesearch_last_time"`
-	CreatedAt                    time.Time    `json:"created_at"`
-	UpdatedAt                    time.Time    `json:"updated_at"`
+	ID                           int64         `json:"id"`
+	AccountID                    int64         `json:"account_id"`
+	DnsQueries                   sql.NullInt64 `json:"dns_queries"`
+	DnsQueriesApiValue           sql.NullInt64 `json:"dns_queries_api_value"`
+	DnsQueriesLastMax            sql.NullInt64 `json:"dns_queries_last_max"`
+	DnsQueriesLastTime           sql.NullTime  `json:"dns_queries_last_time"`
+	BlockedFiltering             sql.NullInt64 `json:"blocked_filtering"`
+	BlockedFilteringApiValue     sql.NullInt64 `json:"blocked_filtering_api_value"`
+	BlockedFilteringLastMax      sql.NullInt64 `json:"blocked_filtering_last_max"`
+	BlockedFilteringLastTime     sql.NullTime  `json:"blocked_filtering_last_time"`
+	ReplacedSafebrowsing         sql.NullInt64 `json:"replaced_safebrowsing"`
+	ReplacedSafebrowsingApiValue sql.NullInt64 `json:"replaced_safebrowsing_api_value"`
+	ReplacedSafebrowsingLastMax  sql.NullInt64 `json:"replaced_safebrowsing_last_max"`
+	ReplacedSafebrowsingLastTime sql.NullTime  `json:"replaced_safebrowsing_last_time"`
+	ReplacedParental             sql.NullInt64 `json:"replaced_parental"`
+	ReplacedParentalApiValue     sql.NullInt64 `json:"replaced_parental_api_value"`
+	ReplacedParentalLastMax      sql.NullInt64 `json:"replaced_parental_last_max"`
+	ReplacedParentalLastTime     sql.NullTime  `json:"replaced_parental_last_time"`
+	ReplacedSafesearch           sql.NullInt64 `json:"replaced_safesearch"`
+	ReplacedSafesearchApiValue   sql.NullInt64 `json:"replaced_safesearch_api_value"`
+	ReplacedSafesearchLastMax    sql.NullInt64 `json:"replaced_safesearch_last_max"`
+	ReplacedSafesearchLastTime   sql.NullTime  `json:"replaced_safesearch_last_time"`
+	CreatedAt                    time.Time     `json:"created_at"`
+	UpdatedAt                    time.Time     `json:"updated_at"`
+}
+
+type IkuaiAccount struct {
+	ID       int64          `json:"id"`
+	Name     string         `json:"name"`
+	BaseUrl  string         `json:"base_url"`
+	Username string         `json:"username"`
+	Password string         `json:"password"`
+	Version  sql.NullString `json:"version"`
+	IsOnline sql.NullInt64  `json:"is_online"`
+	Remark   sql.NullString `json:"remark"`
+}
+
+type IkuaiDnsDnsCache struct {
+	ID                int64         `json:"id"`
+	AccountID         int64         `json:"account_id"`
+	Date              time.Time     `json:"date"`
+	Hit               sql.NullInt64 `json:"hit"`
+	HitDailyDelta     sql.NullInt64 `json:"hit_daily_delta"`
+	Miss              sql.NullInt64 `json:"miss"`
+	MissDailyDelta    sql.NullInt64 `json:"miss_daily_delta"`
+	Request           sql.NullInt64 `json:"request"`
+	RequestDailyDelta sql.NullInt64 `json:"request_daily_delta"`
+	CreatedAt         time.Time     `json:"created_at"`
+	UpdatedAt         time.Time     `json:"updated_at"`
+}
+
+type IkuaiDnsDnsCacheTotal struct {
+	ID              int64         `json:"id"`
+	AccountID       int64         `json:"account_id"`
+	Hit             sql.NullInt64 `json:"hit"`
+	HitApiValue     sql.NullInt64 `json:"hit_api_value"`
+	HitLastMax      sql.NullInt64 `json:"hit_last_max"`
+	HitLastTime     sql.NullTime  `json:"hit_last_time"`
+	Miss            sql.NullInt64 `json:"miss"`
+	MissApiValue    sql.NullInt64 `json:"miss_api_value"`
+	MissLastMax     sql.NullInt64 `json:"miss_last_max"`
+	MissLastTime    sql.NullTime  `json:"miss_last_time"`
+	Request         sql.NullInt64 `json:"request"`
+	RequestApiValue sql.NullInt64 `json:"request_api_value"`
+	RequestLastMax  sql.NullInt64 `json:"request_last_max"`
+	RequestLastTime sql.NullTime  `json:"request_last_time"`
+	CreatedAt       time.Time     `json:"created_at"`
+	UpdatedAt       time.Time     `json:"updated_at"`
+}
+
+type IkuaiHomepageWanStat struct {
+	ID              int64           `json:"id"`
+	AccountID       int64           `json:"account_id"`
+	Interface       string          `json:"interface"`
+	ParentInterface sql.NullString  `json:"parent_interface"`
+	IpAddr          sql.NullString  `json:"ip_addr"`
+	Gateway         sql.NullString  `json:"gateway"`
+	Internet        sql.NullString  `json:"internet"`
+	AutoSwitch      sql.NullString  `json:"auto_switch"`
+	Result          sql.NullString  `json:"result"`
+	Errmsg          sql.NullString  `json:"errmsg"`
+	Comment         sql.NullString  `json:"comment"`
+	Isp             sql.NullString  `json:"isp"`
+	Rtt             sql.NullFloat64 `json:"rtt"`
+	Total           sql.NullInt64   `json:"total"`
+	TotalApiValue   sql.NullInt64   `json:"total_api_value"`
+	TotalLastMax    sql.NullInt64   `json:"total_last_max"`
+	TotalLastTime   sql.NullTime    `json:"total_last_time"`
+	CreatedAt       time.Time       `json:"created_at"`
+	UpdatedAt       time.Time       `json:"updated_at"`
+}
+
+type IkuaiIpv6Stream struct {
+	ID                    int64         `json:"id"`
+	AccountID             int64         `json:"account_id"`
+	Interface             string        `json:"interface"`
+	TotalUpload           sql.NullInt64 `json:"total_upload"`
+	TotalUploadApiValue   sql.NullInt64 `json:"total_upload_api_value"`
+	TotalUploadLastMax    sql.NullInt64 `json:"total_upload_last_max"`
+	TotalUploadLastTime   sql.NullTime  `json:"total_upload_last_time"`
+	TotalDownload         sql.NullInt64 `json:"total_download"`
+	TotalDownloadApiValue sql.NullInt64 `json:"total_download_api_value"`
+	TotalDownloadLastMax  sql.NullInt64 `json:"total_download_last_max"`
+	TotalDownloadLastTime sql.NullTime  `json:"total_download_last_time"`
+	CreatedAt             time.Time     `json:"created_at"`
+	UpdatedAt             time.Time     `json:"updated_at"`
+}
+
+type IkuaiMonitorAppFlowProto3List struct {
+	ID                int64          `json:"id"`
+	AccountID         int64          `json:"account_id"`
+	Appid             int64          `json:"appid"`
+	Appname           sql.NullString `json:"appname"`
+	Proto1ID          string         `json:"proto1_id"`
+	Proto1Name        sql.NullString `json:"proto1_name"`
+	Proto2ID          string         `json:"proto2_id"`
+	Proto2Name        sql.NullString `json:"proto2_name"`
+	TotalUp           sql.NullInt64  `json:"total_up"`
+	TotalUpApiValue   sql.NullInt64  `json:"total_up_api_value"`
+	TotalUpLastMax    sql.NullInt64  `json:"total_up_last_max"`
+	TotalUpLastTime   sql.NullTime   `json:"total_up_last_time"`
+	TotalDown         sql.NullInt64  `json:"total_down"`
+	TotalDownApiValue sql.NullInt64  `json:"total_down_api_value"`
+	TotalDownLastMax  sql.NullInt64  `json:"total_down_last_max"`
+	TotalDownLastTime sql.NullTime   `json:"total_down_last_time"`
+	Total             sql.NullInt64  `json:"total"`
+	TotalApiValue     sql.NullInt64  `json:"total_api_value"`
+	TotalLastMax      sql.NullInt64  `json:"total_last_max"`
+	TotalLastTime     sql.NullTime   `json:"total_last_time"`
+	CreatedAt         time.Time      `json:"created_at"`
+	UpdatedAt         time.Time      `json:"updated_at"`
+}
+
+type IkuaiMonitorIfaceIfaceStream struct {
+	ID                int64          `json:"id"`
+	AccountID         int64          `json:"account_id"`
+	Interface         string         `json:"interface"`
+	IpAddr            sql.NullString `json:"ip_addr"`
+	TotalUp           sql.NullInt64  `json:"total_up"`
+	TotalUpApiValue   sql.NullInt64  `json:"total_up_api_value"`
+	TotalUpLastMax    sql.NullInt64  `json:"total_up_last_max"`
+	TotalUpLastTime   sql.NullTime   `json:"total_up_last_time"`
+	TotalDown         sql.NullInt64  `json:"total_down"`
+	TotalDownApiValue sql.NullInt64  `json:"total_down_api_value"`
+	TotalDownLastMax  sql.NullInt64  `json:"total_down_last_max"`
+	TotalDownLastTime sql.NullTime   `json:"total_down_last_time"`
+	CreatedAt         time.Time      `json:"created_at"`
+	UpdatedAt         time.Time      `json:"updated_at"`
+}
+
+type IkuaiMonitorLanip struct {
+	ID                 int64          `json:"id"`
+	AccountID          int64          `json:"account_id"`
+	Termname           sql.NullString `json:"termname"`
+	IpAddr             sql.NullString `json:"ip_addr"`
+	LinkAddr           sql.NullString `json:"link_addr"`
+	IpVersion          string         `json:"ip_version"`
+	Mac                string         `json:"mac"`
+	Interface          sql.NullString `json:"interface"`
+	TotalUp            sql.NullInt64  `json:"total_up"`
+	TotalUpApiValue    sql.NullInt64  `json:"total_up_api_value"`
+	TotalUpLastMax     sql.NullInt64  `json:"total_up_last_max"`
+	TotalUpLastTime    sql.NullTime   `json:"total_up_last_time"`
+	TotalDown          sql.NullInt64  `json:"total_down"`
+	TotalDownApiValue  sql.NullInt64  `json:"total_down_api_value"`
+	TotalDownLastMax   sql.NullInt64  `json:"total_down_last_max"`
+	TotalDownLastTime  sql.NullTime   `json:"total_down_last_time"`
+	TodayTotal         sql.NullInt64  `json:"today_total"`
+	TodayTotalApiValue sql.NullInt64  `json:"today_total_api_value"`
+	TodayTotalLastMax  sql.NullInt64  `json:"today_total_last_max"`
+	TodayTotalLastTime sql.NullTime   `json:"today_total_last_time"`
+	Uptime             sql.NullTime   `json:"uptime"`
+	LogoutTime         sql.NullTime   `json:"logout_time"`
+	ClientType         sql.NullString `json:"client_type"`
+	ClientTypeid       sql.NullInt64  `json:"client_typeid"`
+	ClientVendor       sql.NullString `json:"client_vendor"`
+	ClientModel        sql.NullString `json:"client_model"`
+	CreatedAt          time.Time      `json:"created_at"`
+	UpdatedAt          time.Time      `json:"updated_at"`
+}
+
+type IkuaiMonitorSystemLoad struct {
+	ID                      int64         `json:"id"`
+	AccountID               int64         `json:"account_id"`
+	Date                    time.Time     `json:"date"`
+	RxPackages              sql.NullInt64 `json:"rx_packages"`
+	TxPackages              sql.NullInt64 `json:"tx_packages"`
+	TotalPackages           sql.NullInt64 `json:"total_packages"`
+	TotalPackagesDailyDelta sql.NullInt64 `json:"total_packages_daily_delta"`
+	MaxUpload               sql.NullInt64 `json:"max_upload"`
+	MaxDownload             sql.NullInt64 `json:"max_download"`
+	ConnNum                 sql.NullInt64 `json:"conn_num"`
+	ConnNumDailyDelta       sql.NullInt64 `json:"conn_num_daily_delta"`
+	OnTerminal              sql.NullInt64 `json:"on_terminal"`
+	OnTerminalDailyDelta    sql.NullInt64 `json:"on_terminal_daily_delta"`
+	CreatedAt               time.Time     `json:"created_at"`
+	UpdatedAt               time.Time     `json:"updated_at"`
+}
+
+type MonitorMetricRaw struct {
+	ID         int64           `json:"id"`
+	AccountID  int64           `json:"account_id"`
+	Time       time.Time       `json:"time"`
+	MetricType string          `json:"metric_type"`
+	SubType    string          `json:"sub_type"`
+	Identifier string          `json:"identifier"`
+	Value      sql.NullFloat64 `json:"value"`
+	CreatedAt  time.Time       `json:"created_at"`
+}
+
+type SmartDnsAccount struct {
+	ID       int64          `json:"id"`
+	Name     string         `json:"name"`
+	BaseUrl  string         `json:"base_url"`
+	Username string         `json:"username"`
+	Password string         `json:"password"`
+	Version  sql.NullString `json:"version"`
+	IsOnline sql.NullInt64  `json:"is_online"`
+	Remark   sql.NullString `json:"remark"`
+}
+
+type SmartDnsClientTop struct {
+	ID            int64         `json:"id"`
+	AccountID     int64         `json:"account_id"`
+	ClientIp      string        `json:"client_ip"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
+	CreatedAt     time.Time     `json:"created_at"`
+	UpdatedAt     time.Time     `json:"updated_at"`
+}
+
+type SmartDnsDomainTop struct {
+	ID            int64         `json:"id"`
+	AccountID     int64         `json:"account_id"`
+	Domain        string        `json:"domain"`
+	Count         sql.NullInt64 `json:"count"`
+	CountApiValue sql.NullInt64 `json:"count_api_value"`
+	CountLastMax  sql.NullInt64 `json:"count_last_max"`
+	CountLastTime sql.NullTime  `json:"count_last_time"`
+	CreatedAt     time.Time     `json:"created_at"`
+	UpdatedAt     time.Time     `json:"updated_at"`
+}
+
+type SmartdnsDailyStat struct {
+	ID                   int64         `json:"id"`
+	AccountID            int64         `json:"account_id"`
+	Date                 time.Time     `json:"date"`
+	QueryCount           sql.NullInt64 `json:"query_count"`
+	QueryCountDailyDelta sql.NullInt64 `json:"query_count_daily_delta"`
+	CreatedAt            time.Time     `json:"created_at"`
+	UpdatedAt            time.Time     `json:"updated_at"`
+}
+
+type SmartdnsStatsTotal struct {
+	ID                      int64           `json:"id"`
+	AccountID               int64           `json:"account_id"`
+	TotalQueryCount         sql.NullInt64   `json:"total_query_count"`
+	TotalQueryCountApiValue sql.NullInt64   `json:"total_query_count_api_value"`
+	TotalQueryCountLastMax  sql.NullInt64   `json:"total_query_count_last_max"`
+	TotalQueryCountLastTime sql.NullTime    `json:"total_query_count_last_time"`
+	BlockQueryCount         sql.NullInt64   `json:"block_query_count"`
+	BlockQueryCountApiValue sql.NullInt64   `json:"block_query_count_api_value"`
+	BlockQueryCountLastMax  sql.NullInt64   `json:"block_query_count_last_max"`
+	BlockQueryCountLastTime sql.NullTime    `json:"block_query_count_last_time"`
+	CacheHitRate            sql.NullFloat64 `json:"cache_hit_rate"`
+	CacheHitRateApiValue    sql.NullFloat64 `json:"cache_hit_rate_api_value"`
+	CacheHitRateLastMax     sql.NullFloat64 `json:"cache_hit_rate_last_max"`
+	CacheHitRateLastTime    sql.NullTime    `json:"cache_hit_rate_last_time"`
+	CacheNumber             sql.NullInt64   `json:"cache_number"`
+	CacheNumberApiValue     sql.NullInt64   `json:"cache_number_api_value"`
+	CacheNumberLastMax      sql.NullInt64   `json:"cache_number_last_max"`
+	CacheNumberLastTime     sql.NullTime    `json:"cache_number_last_time"`
+	CacheMemorySize         sql.NullInt64   `json:"cache_memory_size"`
+	CacheMemorySizeApiValue sql.NullInt64   `json:"cache_memory_size_api_value"`
+	CacheMemorySizeLastMax  sql.NullInt64   `json:"cache_memory_size_last_max"`
+	CacheMemorySizeLastTime sql.NullTime    `json:"cache_memory_size_last_time"`
+	AvgQueryTime            sql.NullFloat64 `json:"avg_query_time"`
+	AvgQueryTimeApiValue    sql.NullFloat64 `json:"avg_query_time_api_value"`
+	AvgQueryTimeLastMax     sql.NullFloat64 `json:"avg_query_time_last_max"`
+	AvgQueryTimeLastTime    sql.NullTime    `json:"avg_query_time_last_time"`
+	CreatedAt               time.Time       `json:"created_at"`
+	UpdatedAt               time.Time       `json:"updated_at"`
 }
