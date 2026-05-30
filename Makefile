@@ -11,6 +11,7 @@ endif
 setup: deps pnpm_update
 	@echo "🎉 Project setup completed!"
 
+# 更新依赖
 deps: 
 	@echo "[Depend] 更新依赖..."
 	go version
@@ -18,6 +19,7 @@ deps:
 	go mod tidy
 	go mod vendor
 
+# 更新前端依赖
 pnpm_update:
 	@echo "[Depend] 更新前端依赖..."
 	cd cmd/$(BINARY_NAME_FRONTEND) && \
