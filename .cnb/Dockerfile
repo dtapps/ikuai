@@ -1,5 +1,5 @@
 # 使用 golang 镜像作为基础
-FROM golang:1.26.3-trixie
+FROM golang:4-trixie
 
 # ==========================================
 # 定义版本变量
