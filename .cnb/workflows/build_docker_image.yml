@@ -42,7 +42,7 @@
           script: make update-pnpm
 
         - name: 检查项目
-          script: make check
+          script: make check-all
 
         - name: 构建前端静态文件
           script: VERSION=${INTERIOR_VERSION} make build-frontend
