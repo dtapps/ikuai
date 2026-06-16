@@ -35,11 +35,11 @@
           exports:
             interior_version: INTERIOR_VERSION
 
-        - name: 安装 Go 依赖
+        - name: 更新 Go 依赖
           script: make deps
 
         - name: 更新 pnpm 依赖
-          script: make pnpm_update
+          script: make update-pnpm
 
         - name: 检查项目
           script: make check
