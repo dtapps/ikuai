@@ -16,6 +16,7 @@ ARG NFPM_VERSION=2.46.3
 # 1. 设置 Go 环境变量
 ENV GO111MODULE=on
 ENV GOPROXY=https://mirrors.cloud.tencent.com/go/,direct
+ENV GOINSECURE=go.dtapp.net
 ENV GOPATH=/go
 ENV PATH="$GOPATH/bin:$PATH"
 
