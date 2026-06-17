@@ -17,6 +17,27 @@
       stages:
         - name: 验证 make 工具
           script: make --version
+        
+        - name: 验证 node 工具
+          script: node -v
+        
+        - name: 验证 npm 工具
+          script: npm -v
+        
+        - name: 验证 pnpm 工具
+          script: pnpm -v
+        
+        - name: 验证 upx 工具
+          script: upx --version
+        
+        - name: 验证 golangci-lint 工具
+          script: golangci-lint --version
+        
+        - name: 验证 nfpm 工具
+          script: nfpm --version
+        
+        - name: 验证 wixl 工具
+          script: wixl --version
 
         - name: 输出基本信息
           script: |
@@ -31,10 +52,22 @@
 
             echo "处理 version: $version"
 
-            # 2 .通过 set-output 输出到 result
+            # 2. 计算各镜像的名称与地址（构建/推送阶段共用）
+            backend_image_name="${CNB_REPO_SLUG_LOWERCASE}/backend"
+
+            backend_docker_image_full="${CNB_DOCKER_REGISTRY}/${backend_image_name}:${version}"
+            backend_docker_image_latest="${CNB_DOCKER_REGISTRY}/${backend_image_name}:latest"
+
+            # 3 .通过 set-output 输出到 result
             echo "##[set-output interior_version=$version]"
+            echo "##[set-output interior_backend_image_name=$backend_image_name]"
+            echo "##[set-output interior_backend_docker_image_full=$backend_docker_image_full]"
+            echo "##[set-output interior_backend_docker_image_latest=$backend_docker_image_latest]"
           exports:
             interior_version: INTERIOR_VERSION
+            interior_backend_image_name: INTERIOR_BACKEND_IMAGE_NAME
+            interior_backend_docker_image_full: INTERIOR_BACKEND_DOCKER_IMAGE_FULL
+            interior_backend_docker_image_latest: INTERIOR_BACKEND_DOCKER_IMAGE_LATEST
 
         - name: 更新 Go 依赖
           script: make deps
@@ -54,34 +87,12 @@
 
         - name: 构建 Docker Backend 镜像
           script: |
-            BACKEND_IMAGE_NAME="${CNB_REPO_SLUG_LOWERCASE}/backend"  # 镜像名
-            BACKEND_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
-            BACKEND_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:latest" # latest镜像地址
-            
             docker build \
               -f "./cmd/backend/Dockerfile" \
-              -t "${BACKEND_DOCKER_IMAGE_FULL}" \
-              -t "${BACKEND_DOCKER_IMAGE_LATEST}" .
+              -t "${INTERIOR_BACKEND_DOCKER_IMAGE_FULL}" \
+              -t "${INTERIOR_BACKEND_DOCKER_IMAGE_LATEST}" .
 
         - name: 推送 Docker Backend 镜像
           script: |
-            BACKEND_IMAGE_NAME="${CNB_REPO_SLUG_LOWERCASE}/backend"  # 镜像名
-            BACKEND_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
-            BACKEND_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:latest" # latest镜像地址
-            
-            docker push "${BACKEND_DOCKER_IMAGE_FULL}"
-            docker push "${BACKEND_DOCKER_IMAGE_LATEST}"
-
-        # https://docs.cnb.cool/zh/plugin/public/cnbcool/changelog.html
-        - name: 生成 Release 日志
-          image: cnbcool/changelog
-          exports:
-            latestChangeLog: LATEST_CHANGE_LOG
-
-        # https://docs.cnb.cool/zh/build/internal-steps.html#git-release
-        - name: 创建 Release
-          type: git:release
-          options:
-            tag: ${INTERIOR_VERSION}
-            title: "${INTERIOR_VERSION}"
-            description: ${LATEST_CHANGE_LOG}
+            docker push "${INTERIOR_BACKEND_DOCKER_IMAGE_FULL}"
+            docker push "${INTERIOR_BACKEND_DOCKER_IMAGE_LATEST}"
