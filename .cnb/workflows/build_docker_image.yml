@@ -51,22 +51,23 @@
           script: |
             docker login -u "${CNB_TOKEN_USER_NAME}" -p "${CNB_TOKEN}" "${CNB_DOCKER_REGISTRY}"
 
-        - name: 构建 Docker 镜像
+        - name: 构建 Docker Backend 镜像
           script: |
             BACKEND_IMAGE_NAME="${CNB_REPO_SLUG_LOWERCASE}/backend"  # 镜像名
             BACKEND_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
             BACKEND_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:latest" # latest镜像地址
+            
             docker build \
               -f "./cmd/backend/Dockerfile" \
               -t "${BACKEND_DOCKER_IMAGE_FULL}" \
               -t "${BACKEND_DOCKER_IMAGE_LATEST}" .
 
-        - name: 推送 Docker 镜像
+        - name: 推送 Docker Backend 镜像
           script: |
             BACKEND_IMAGE_NAME="${CNB_REPO_SLUG_LOWERCASE}/backend"  # 镜像名
             BACKEND_DOCKER_IMAGE_FULL="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:${INTERIOR_VERSION}" # 版本镜像地址
             BACKEND_DOCKER_IMAGE_LATEST="${CNB_DOCKER_REGISTRY}/${BACKEND_IMAGE_NAME}:latest" # latest镜像地址
-            echo "推送 Docker 镜像: ${BACKEND_DOCKER_IMAGE_FULL} ${BACKEND_DOCKER_IMAGE_LATEST}"
+            
             docker push "${BACKEND_DOCKER_IMAGE_FULL}"
             docker push "${BACKEND_DOCKER_IMAGE_LATEST}"
 
