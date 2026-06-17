@@ -86,9 +86,9 @@ LINT_TAGS = goolm,stdjson
 check-backend:
 	@echo "[Check]检查后端代码语法转换与格式化..."
 	@echo "  -> 自动语法转换..."
-	go fix ./...
+	find . -type f -name "*.go" ! -path "./vendor/*" ! -path "./internal/ent/*" ! -path "./internal/ent_log/*" -exec dirname {} \; | sort -u | xargs -I {}  {} || true
 	@echo "  -> 格式化..."
-	go fmt ./...
+	find . -type f -name "*.go" ! -path "./vendor/*" ! -path "./internal/ent/*" ! -path "./internal/ent_log/*" -exec gofmt -w {} +
 	@echo "[Check] 运行 golangci-lint 深度扫描 (Tags: $(LINT_TAGS))..."
 	@echo "  -> Linux 平台 (amd64)"
 	$(LINT_CMD) GOOS=linux GOARCH=amd64 golangci-lint fmt
