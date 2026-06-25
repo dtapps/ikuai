@@ -8,22 +8,28 @@ ifneq (,$(wildcard ./.env))
 endif
 
 # 一键设置项目（默认执行）
-setup: deps pnpm_update
+setup: deps
 	@echo "🎉 Project setup completed!"
 
-# 更新 Go 依赖
+# 安装依赖
 deps: 
-	@echo "[Depend] 更新 Go 依赖..."
-	go version
+	@echo "[Deps] 安装 Go 模块依赖..."
+	go mod tidy
+	go mod download
+	go mod vendor
+	@echo "[Deps] 安装前端依赖..."
+	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm install --frozen-lockfile --prefer-offline
+	@echo "[Deps] 完成。"
+
+# 更新依赖
+update-deps:
+	@echo "[Deps] 更新 Go 模块依赖..."
 	go get -u ./...
 	go mod tidy
 	go mod vendor
-
-# 更新 pnpm 依赖
-update-pnpm:
-	@echo "[Depend] 更新 pnpm 依赖..."
-	cd cmd/$(BINARY_NAME_FRONTEND) && \
-	pnpm update --latest
+	@echo "[Deps] 更新前端依赖..."
+	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm update --latest
+	@echo "[Deps] 完成。"
 
 ent_new:
 	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema

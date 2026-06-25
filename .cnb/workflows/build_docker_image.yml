@@ -69,11 +69,8 @@
             interior_backend_docker_image_full: INTERIOR_BACKEND_DOCKER_IMAGE_FULL
             interior_backend_docker_image_latest: INTERIOR_BACKEND_DOCKER_IMAGE_LATEST
 
-        - name: 更新 Go 依赖
+        - name: 安装依赖依赖
           script: make deps
-
-        - name: 更新 pnpm 依赖
-          script: make update-pnpm
 
         - name: 构建前端静态文件
           script: VERSION=${INTERIOR_VERSION} make build-frontend
