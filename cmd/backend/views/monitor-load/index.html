@@ -131,7 +131,7 @@
                     {{ range $list }}
                     <tr class="hover:bg-sky-500/[0.02] transition-colors group">
                         <td class="p-4 text-xs md:text-sm text-slate-300">
-                            {{ .Date | formatDate }}
+                            {{ .Date | formatDate }} <span class="text-slate-500">{{ .Date | formatWeekday }}</span>
                         </td>
                         <td class="p-4 text-center">
                             <div class="text-xs md:text-sm text-white">

@@ -383,6 +383,10 @@ func (m *GinServerManager) GetTemplateFuncMap(ctx context.Context) template.Func
 		"formatDate": func(t time.Time) string {
 			return t.Format("2006-01-02")
 		},
+		"formatWeekday": func(t time.Time) string {
+			weekdays := []string{"周日", "周一", "周二", "周三", "周四", "周五", "周六"}
+			return weekdays[int(t.Weekday())]
+		},
 		// 格式化时间为字符串，若为空则返回 "—"
 		"formatTimeOrNil": func(t time.Time) string {
 			if t.IsZero() {
