@@ -87,7 +87,7 @@ func main() {
 
 	// 创建 Gin 服务
 	ginMgr := gin_server.NewManager(global.GvaGinSlog, gin_server.Config{
-		Debug:   true,
+		Debug:   sys_env.GvaEnv.DEBUG,
 		Version: global.Version,
 	})
 
