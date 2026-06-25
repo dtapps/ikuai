@@ -55,6 +55,12 @@ func (m *GinServerManager) setupWebRouter() {
 
 	// 任务信息
 	r.GET("/task-info/:name", handlers.TaskInfo)
+
+	// 账号管理
+	r.GET("/account", handlers.AccountPage)
+	r.POST("/account/:service/add", handlers.AccountAdd)
+	r.POST("/account/:service/update", handlers.AccountUpdate)
+	r.DELETE("/account/:service/:id", handlers.AccountDelete)
 }
 
 // setupRespRouter 配置响应路由

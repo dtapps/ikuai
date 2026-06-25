@@ -1,0 +1,341 @@
+{{ define "content" }}
+<div class="w-full max-w-7xl mx-auto px-4 md:px-8 pt-6 md:pt-12 pb-20">
+    {{/* 顶部标题栏 */}}
+    <div class="mb-8">
+        <h1 class="text-2xl md:text-3xl font-black tracking-tight text-white">
+            <span class="text-sky-500">Account</span> Manager
+        </h1>
+        <p class="text-slate-500 text-xs md:text-sm mt-1">
+            管理 ikuai、SmartDNS、AdGuardHome 的服务账号
+        </p>
+    </div>
+
+    {{/* Tab 切换器 */}}
+    <div class="tab-filter-group" id="tab-filter-group">
+        <button hx-get="/account?tab=ikuai" hx-push-url="true"
+            hx-target="#main-content" class='tab-btn{{if eq .Data.ActiveTab "ikuai"}} tab-btn-sky {{end}}'>
+            爱快 ikuai
+        </button>
+        <button hx-get="/account?tab=smartdns" hx-push-url="true"
+            hx-target="#main-content" class='tab-btn{{if eq .Data.ActiveTab "smartdns"}} tab-btn-sky {{end}}'>
+            SmartDNS
+        </button>
+        <button hx-get="/account?tab=adguardhome" hx-push-url="true"
+            hx-target="#main-content" class='tab-btn{{if eq .Data.ActiveTab "adguardhome"}} tab-btn-sky {{end}}'>
+            AdGuardHome
+        </button>
+    </div>
+
+    {{/* 账号列表内容 */}}
+    {{if eq .Data.ActiveTab "ikuai"}}
+        {{ template "account/ikuai-list.html" .Data.IkuaiAccounts }}
+    {{else if eq .Data.ActiveTab "smartdns"}}
+        {{ template "account/smartdns-list.html" .Data.SmartDnsAccounts }}
+    {{else}}
+        {{ template "account/adguardhome-list.html" .Data.AdGuardAccounts }}
+    {{end }}
+</div>
+
+{{/* 添加/编辑账号 Modal */}}
+<div id="account-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="relative bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-md w-full p-6">
+        <h3 class="font-bold text-lg text-white mb-4" id="modal-title">添加账号</h3>
+        <form id="account-form" hx-post="/account/{{.Data.ActiveTab}}/add" hx-swap="none" hx-on::after-request="if(event.detail.successful){closeModal();document.querySelector('.tab-btn-sky')?.click()}">
+            <input type="hidden" name="id" id="account-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">设备名称 *</label>
+                    <input type="text" name="name" id="account-name" required
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-sky-500 focus:outline-none transition-colors"
+                        placeholder="如：总部-电信">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">管理地址 *</label>
+                    <input type="text" name="base_url" id="account-base-url" required
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-sky-500 focus:outline-none transition-colors"
+                        placeholder="http://192.168.1.1">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">用户名</label>
+                    <input type="text" name="username" id="account-username"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-sky-500 focus:outline-none transition-colors"
+                        placeholder="admin">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">密码</label>
+                    <input type="password" name="password" id="account-password"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-sky-500 focus:outline-none transition-colors"
+                        placeholder="留空表示不修改">
+                </div>
+                {{if eq .Data.ActiveTab "ikuai"}}
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Token</label>
+                    <input type="text" name="token" id="account-token"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-sky-500 focus:outline-none transition-colors"
+                        placeholder="ikuai token">
+                </div>
+                {{end}}
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">备注</label>
+                    <input type="text" name="remark" id="account-remark"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm focus:border-sky-500 focus:outline-none transition-colors"
+                        placeholder="备注信息">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 mt-6">
+                <button type="button" class="px-4 py-2 text-sm text-slate-400 hover:text-white transition-colors" onclick="closeModal()">取消</button>
+                <button type="submit" class="px-4 py-2 text-sm font-medium bg-sky-500 hover:bg-sky-600 text-white rounded-lg transition-colors">保存</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{/* 删除确认 Modal */}}
+<div id="delete-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+    <div class="relative bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl max-w-sm w-full p-6">
+        <h3 class="font-bold text-lg text-white mb-2">确认删除</h3>
+        <p class="text-slate-400 text-sm mb-4">确定要删除该账号吗？此操作不可恢复。</p>
+        <div class="flex justify-end gap-2">
+            <button class="px-4 py-2 text-sm text-slate-400 hover:text-white transition-colors" onclick="closeDeleteModal()">取消</button>
+            <button class="px-4 py-2 text-sm font-medium bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-colors" id="delete-confirm-btn">删除</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openAddModal() {
+        document.getElementById('modal-title').textContent = '添加账号';
+        document.getElementById('account-form').reset();
+        document.getElementById('account-id').value = '';
+        document.getElementById('account-form').action = '/account/{{.Data.ActiveTab}}/add';
+        const modal = document.getElementById('account-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function openEditModal(id, name, baseUrl, username, token, remark) {
+        document.getElementById('modal-title').textContent = '编辑账号';
+        document.getElementById('account-id').value = id;
+        document.getElementById('account-name').value = name;
+        document.getElementById('account-base-url').value = baseUrl;
+        document.getElementById('account-username').value = username || '';
+        if (document.getElementById('account-token')) {
+            document.getElementById('account-token').value = token || '';
+        }
+        document.getElementById('account-remark').value = remark || '';
+        document.getElementById('account-form').action = '/account/{{.Data.ActiveTab}}/update';
+        const modal = document.getElementById('account-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('account-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function confirmDelete(service, id) {
+        const btn = document.getElementById('delete-confirm-btn');
+        btn.onclick = function() {
+            fetch('/account/' + service + '/' + id, { method: 'DELETE' })
+                .then(() => {
+                    closeDeleteModal();
+                    const tab = document.querySelector('.tab-btn-sky');
+                    if (tab) { tab.click(); }
+                })
+                .catch(err => {
+                    alert('删除失败: ' + err.message);
+                });
+        };
+        const modal = document.getElementById('delete-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('delete-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+</script>
+{{ end }}
+
+{{ define "account/ikuai-list.html" }}
+<div class="space-y-4">
+    <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-white">爱快账号列表</h2>
+        <button class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-sky-500 hover:bg-sky-600 text-white rounded-lg transition-colors" onclick="openAddModal()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            添加账号
+        </button>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left min-w-[500px]">
+            <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
+                <tr>
+                    <th class="p-4 border-b border-slate-800/50">ID</th>
+                    <th class="p-4 border-b border-slate-800/50">名称</th>
+                    <th class="p-4 border-b border-slate-800/50">管理地址</th>
+                    <th class="p-4 border-b border-slate-800/50">用户名</th>
+                    <th class="p-4 border-b border-slate-800/50">状态</th>
+                    <th class="p-4 border-b border-slate-800/50">备注</th>
+                    <th class="p-4 border-b border-slate-800/50">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .}}
+                <tr class="hover:bg-slate-800/50 transition-colors">
+                    <td class="p-4 text-slate-500 text-sm">{{.ID}}</td>
+                    <td class="p-4 text-white text-sm font-medium">{{.Name}}</td>
+                    <td class="p-4 text-slate-400 text-sm font-mono">{{.BaseURL}}</td>
+                    <td class="p-4 text-slate-400 text-sm">{{.Username}}</td>
+                    <td class="p-4">
+                        {{if .IsOnline}}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>在线
+                        </span>
+                        {{else}}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-slate-700/50 text-slate-500">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>离线
+                        </span>
+                        {{end}}
+                    </td>
+                    <td class="p-4 text-slate-500 text-sm">{{.Remark}}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="px-2 py-1 text-xs text-sky-400 hover:text-sky-300 transition-colors" onclick='openEditModal({{.ID}}, "{{.Name}}", "{{.BaseURL}}", "{{.Username}}", "{{.Token}}", "{{.Remark}}")'>编辑</button>
+                            <button class="px-2 py-1 text-xs text-red-400 hover:text-red-300 transition-colors" onclick='confirmDelete("ikuai", {{.ID}})'>删除</button>
+                        </div>
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td colspan="7" class="p-4 text-center text-slate-500 py-8">暂无账号，请添加</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ end }}
+
+{{ define "account/smartdns-list.html" }}
+<div class="space-y-4">
+    <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-white">SmartDNS 账号列表</h2>
+        <button class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-sky-500 hover:bg-sky-600 text-white rounded-lg transition-colors" onclick="openAddModal()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            添加账号
+        </button>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left min-w-[500px]">
+            <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
+                <tr>
+                    <th class="p-4 border-b border-slate-800/50">ID</th>
+                    <th class="p-4 border-b border-slate-800/50">名称</th>
+                    <th class="p-4 border-b border-slate-800/50">管理地址</th>
+                    <th class="p-4 border-b border-slate-800/50">用户名</th>
+                    <th class="p-4 border-b border-slate-800/50">状态</th>
+                    <th class="p-4 border-b border-slate-800/50">备注</th>
+                    <th class="p-4 border-b border-slate-800/50">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .}}
+                <tr class="hover:bg-slate-800/50 transition-colors">
+                    <td class="p-4 text-slate-500 text-sm">{{.ID}}</td>
+                    <td class="p-4 text-white text-sm font-medium">{{.Name}}</td>
+                    <td class="p-4 text-slate-400 text-sm font-mono">{{.BaseURL}}</td>
+                    <td class="p-4 text-slate-400 text-sm">{{.Username}}</td>
+                    <td class="p-4">
+                        {{if .IsOnline}}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>在线
+                        </span>
+                        {{else}}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-slate-700/50 text-slate-500">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>离线
+                        </span>
+                        {{end}}
+                    </td>
+                    <td class="p-4 text-slate-500 text-sm">{{.Remark}}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="px-2 py-1 text-xs text-sky-400 hover:text-sky-300 transition-colors" onclick='openEditModal({{.ID}}, "{{.Name}}", "{{.BaseURL}}", "{{.Username}}", "", "{{.Remark}}")'>编辑</button>
+                            <button class="px-2 py-1 text-xs text-red-400 hover:text-red-300 transition-colors" onclick='confirmDelete("smartdns", {{.ID}})'>删除</button>
+                        </div>
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td colspan="7" class="p-4 text-center text-slate-500 py-8">暂无账号，请添加</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ end }}
+
+{{ define "account/adguardhome-list.html" }}
+<div class="space-y-4">
+    <div class="flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-white">AdGuardHome 账号列表</h2>
+        <button class="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium bg-sky-500 hover:bg-sky-600 text-white rounded-lg transition-colors" onclick="openAddModal()">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            添加账号
+        </button>
+    </div>
+    <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left min-w-[500px]">
+            <thead class="bg-slate-800/50 text-slate-500 text-[10px] uppercase font-bold">
+                <tr>
+                    <th class="p-4 border-b border-slate-800/50">ID</th>
+                    <th class="p-4 border-b border-slate-800/50">名称</th>
+                    <th class="p-4 border-b border-slate-800/50">管理地址</th>
+                    <th class="p-4 border-b border-slate-800/50">用户名</th>
+                    <th class="p-4 border-b border-slate-800/50">状态</th>
+                    <th class="p-4 border-b border-slate-800/50">备注</th>
+                    <th class="p-4 border-b border-slate-800/50">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .}}
+                <tr class="hover:bg-slate-800/50 transition-colors">
+                    <td class="p-4 text-slate-500 text-sm">{{.ID}}</td>
+                    <td class="p-4 text-white text-sm font-medium">{{.Name}}</td>
+                    <td class="p-4 text-slate-400 text-sm font-mono">{{.BaseURL}}</td>
+                    <td class="p-4 text-slate-400 text-sm">{{.Username}}</td>
+                    <td class="p-4">
+                        {{if .IsOnline}}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-emerald-500/20 text-emerald-400">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>在线
+                        </span>
+                        {{else}}
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-slate-700/50 text-slate-500">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>离线
+                        </span>
+                        {{end}}
+                    </td>
+                    <td class="p-4 text-slate-500 text-sm">{{.Remark}}</td>
+                    <td class="p-4">
+                        <div class="flex gap-2">
+                            <button class="px-2 py-1 text-xs text-sky-400 hover:text-sky-300 transition-colors" onclick='openEditModal({{.ID}}, "{{.Name}}", "{{.BaseURL}}", "{{.Username}}", "", "{{.Remark}}")'>编辑</button>
+                            <button class="px-2 py-1 text-xs text-red-400 hover:text-red-300 transition-colors" onclick='confirmDelete("adguardhome", {{.ID}})'>删除</button>
+                        </div>
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td colspan="7" class="p-4 text-center text-slate-500 py-8">暂无账号，请添加</td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ end }}

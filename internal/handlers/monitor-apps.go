@@ -23,11 +23,9 @@ func MonitorApps(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorAppsResponse{
-		CommonPageResponse: types.CommonPageResponse[any, any]{
-			Page:     requestParams.Page,
-			PageSize: requestParams.PageSize,
-			Total:    0,
-		}, // 分页
+		Page:             requestParams.Page,
+		PageSize:         requestParams.PageSize,
+		Total:            0, // 分页
 		TaskInfo:         go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:         []*ent.IkuaiAccount{},                  // 账号列表
 		CurrentAccountID: requestParams.CurrentAccountID,         // 当前选中的账号ID

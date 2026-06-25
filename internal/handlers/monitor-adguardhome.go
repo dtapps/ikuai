@@ -180,11 +180,9 @@ func MonitorAdGuardHomeAnalysis(c *gin.Context) {
 
 	// 准备页面数据
 	pageData := types.MonitorAdGuardHomeAnalysisResponse{
-		CommonPageResponse: types.CommonPageResponse[any, any]{
-			Page:     requestParams.Page,
-			PageSize: requestParams.PageSize,
-			Total:    0,
-		}, // 分页
+		Page:             requestParams.Page,
+		PageSize:         requestParams.PageSize,
+		Total:            0, // 分页
 		TaskInfo:         go_cron.GetJobByNameFormat("5Minute"),
 		Accounts:         []*ent.AdGuardHomeAccount{},    // 账号列表
 		ActiveTab:        requestParams.ActiveTab,        // 当前选中的tab
