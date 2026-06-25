@@ -6307,6 +6307,7 @@ type IkuaiAccountMutation struct {
 	base_url                             *string
 	username                             *string
 	password                             *string
+	token                                *string
 	version                              *string
 	is_online                            *bool
 	remark                               *string
@@ -6586,6 +6587,42 @@ func (m *IkuaiAccountMutation) OldPassword(ctx context.Context) (v string, err e
 // ResetPassword resets all changes to the "password" field.
 func (m *IkuaiAccountMutation) ResetPassword() {
 	m.password = nil
+}
+
+// SetToken sets the "token" field.
+func (m *IkuaiAccountMutation) SetToken(s string) {
+	m.token = &s
+}
+
+// Token returns the value of the "token" field in the mutation.
+func (m *IkuaiAccountMutation) Token() (r string, exists bool) {
+	v := m.token
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldToken returns the old "token" field's value of the IkuaiAccount entity.
+// If the IkuaiAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *IkuaiAccountMutation) OldToken(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldToken is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldToken requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldToken: %w", err)
+	}
+	return oldValue.Token, nil
+}
+
+// ResetToken resets all changes to the "token" field.
+func (m *IkuaiAccountMutation) ResetToken() {
+	m.token = nil
 }
 
 // SetVersion sets the "version" field.
@@ -7188,7 +7225,7 @@ func (m *IkuaiAccountMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *IkuaiAccountMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.name != nil {
 		fields = append(fields, ikuaiaccount.FieldName)
 	}
@@ -7200,6 +7237,9 @@ func (m *IkuaiAccountMutation) Fields() []string {
 	}
 	if m.password != nil {
 		fields = append(fields, ikuaiaccount.FieldPassword)
+	}
+	if m.token != nil {
+		fields = append(fields, ikuaiaccount.FieldToken)
 	}
 	if m.version != nil {
 		fields = append(fields, ikuaiaccount.FieldVersion)
@@ -7226,6 +7266,8 @@ func (m *IkuaiAccountMutation) Field(name string) (ent.Value, bool) {
 		return m.Username()
 	case ikuaiaccount.FieldPassword:
 		return m.Password()
+	case ikuaiaccount.FieldToken:
+		return m.Token()
 	case ikuaiaccount.FieldVersion:
 		return m.Version()
 	case ikuaiaccount.FieldIsOnline:
@@ -7249,6 +7291,8 @@ func (m *IkuaiAccountMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldUsername(ctx)
 	case ikuaiaccount.FieldPassword:
 		return m.OldPassword(ctx)
+	case ikuaiaccount.FieldToken:
+		return m.OldToken(ctx)
 	case ikuaiaccount.FieldVersion:
 		return m.OldVersion(ctx)
 	case ikuaiaccount.FieldIsOnline:
@@ -7291,6 +7335,13 @@ func (m *IkuaiAccountMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPassword(v)
+		return nil
+	case ikuaiaccount.FieldToken:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetToken(v)
 		return nil
 	case ikuaiaccount.FieldVersion:
 		v, ok := value.(string)
@@ -7388,6 +7439,9 @@ func (m *IkuaiAccountMutation) ResetField(name string) error {
 		return nil
 	case ikuaiaccount.FieldPassword:
 		m.ResetPassword()
+		return nil
+	case ikuaiaccount.FieldToken:
+		m.ResetToken()
 		return nil
 	case ikuaiaccount.FieldVersion:
 		m.ResetVersion()

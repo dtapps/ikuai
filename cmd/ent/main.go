@@ -13,7 +13,7 @@ func main() {
 
 	target := "./ent"
 	target = "./internal/ent"
-	// target = "./internal/ent_log"
+	//target = "./internal/ent_log"
 	schemaPath := target + "/schema"
 
 	fmt.Println("target", target)

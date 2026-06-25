@@ -25,6 +25,8 @@ type IkuaiAccount struct {
 	Username string `json:"username,omitempty"`
 	// 登录密码
 	Password string `json:"-"`
+	// Token
+	Token string `json:"-"`
 	// 版本
 	Version string `json:"version,omitempty"`
 	// 是否在线
@@ -149,7 +151,7 @@ func (*IkuaiAccount) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case ikuaiaccount.FieldID:
 			values[i] = new(sql.NullInt64)
-		case ikuaiaccount.FieldName, ikuaiaccount.FieldBaseURL, ikuaiaccount.FieldUsername, ikuaiaccount.FieldPassword, ikuaiaccount.FieldVersion, ikuaiaccount.FieldRemark:
+		case ikuaiaccount.FieldName, ikuaiaccount.FieldBaseURL, ikuaiaccount.FieldUsername, ikuaiaccount.FieldPassword, ikuaiaccount.FieldToken, ikuaiaccount.FieldVersion, ikuaiaccount.FieldRemark:
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -195,6 +197,12 @@ func (_m *IkuaiAccount) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field password", values[i])
 			} else if value.Valid {
 				_m.Password = value.String
+			}
+		case ikuaiaccount.FieldToken:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field token", values[i])
+			} else if value.Valid {
+				_m.Token = value.String
 			}
 		case ikuaiaccount.FieldVersion:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -300,6 +308,8 @@ func (_m *IkuaiAccount) String() string {
 	builder.WriteString(_m.Username)
 	builder.WriteString(", ")
 	builder.WriteString("password=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("token=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(_m.Version)

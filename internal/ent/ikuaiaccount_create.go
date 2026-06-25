@@ -53,6 +53,12 @@ func (_c *IkuaiAccountCreate) SetPassword(v string) *IkuaiAccountCreate {
 	return _c
 }
 
+// SetToken sets the "token" field.
+func (_c *IkuaiAccountCreate) SetToken(v string) *IkuaiAccountCreate {
+	_c.mutation.SetToken(v)
+	return _c
+}
+
 // SetVersion sets the "version" field.
 func (_c *IkuaiAccountCreate) SetVersion(v string) *IkuaiAccountCreate {
 	_c.mutation.SetVersion(v)
@@ -283,18 +289,11 @@ func (_c *IkuaiAccountCreate) check() error {
 	if _, ok := _c.mutation.Username(); !ok {
 		return &ValidationError{Name: "username", err: errors.New(`ent: missing required field "IkuaiAccount.username"`)}
 	}
-	if v, ok := _c.mutation.Username(); ok {
-		if err := ikuaiaccount.UsernameValidator(v); err != nil {
-			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.username": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.Password(); !ok {
 		return &ValidationError{Name: "password", err: errors.New(`ent: missing required field "IkuaiAccount.password"`)}
 	}
-	if v, ok := _c.mutation.Password(); ok {
-		if err := ikuaiaccount.PasswordValidator(v); err != nil {
-			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.password": %w`, err)}
-		}
+	if _, ok := _c.mutation.Token(); !ok {
+		return &ValidationError{Name: "token", err: errors.New(`ent: missing required field "IkuaiAccount.token"`)}
 	}
 	if _, ok := _c.mutation.IsOnline(); !ok {
 		return &ValidationError{Name: "is_online", err: errors.New(`ent: missing required field "IkuaiAccount.is_online"`)}
@@ -352,6 +351,10 @@ func (_c *IkuaiAccountCreate) createSpec() (*IkuaiAccount, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
 		_node.Password = value
+	}
+	if value, ok := _c.mutation.Token(); ok {
+		_spec.SetField(ikuaiaccount.FieldToken, field.TypeString, value)
+		_node.Token = value
 	}
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
@@ -593,6 +596,18 @@ func (u *IkuaiAccountUpsert) UpdatePassword() *IkuaiAccountUpsert {
 	return u
 }
 
+// SetToken sets the "token" field.
+func (u *IkuaiAccountUpsert) SetToken(v string) *IkuaiAccountUpsert {
+	u.Set(ikuaiaccount.FieldToken, v)
+	return u
+}
+
+// UpdateToken sets the "token" field to the value that was provided on create.
+func (u *IkuaiAccountUpsert) UpdateToken() *IkuaiAccountUpsert {
+	u.SetExcluded(ikuaiaccount.FieldToken)
+	return u
+}
+
 // SetVersion sets the "version" field.
 func (u *IkuaiAccountUpsert) SetVersion(v string) *IkuaiAccountUpsert {
 	u.Set(ikuaiaccount.FieldVersion, v)
@@ -742,6 +757,20 @@ func (u *IkuaiAccountUpsertOne) SetPassword(v string) *IkuaiAccountUpsertOne {
 func (u *IkuaiAccountUpsertOne) UpdatePassword() *IkuaiAccountUpsertOne {
 	return u.Update(func(s *IkuaiAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetToken sets the "token" field.
+func (u *IkuaiAccountUpsertOne) SetToken(v string) *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.SetToken(v)
+	})
+}
+
+// UpdateToken sets the "token" field to the value that was provided on create.
+func (u *IkuaiAccountUpsertOne) UpdateToken() *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.UpdateToken()
 	})
 }
 
@@ -1068,6 +1097,20 @@ func (u *IkuaiAccountUpsertBulk) SetPassword(v string) *IkuaiAccountUpsertBulk {
 func (u *IkuaiAccountUpsertBulk) UpdatePassword() *IkuaiAccountUpsertBulk {
 	return u.Update(func(s *IkuaiAccountUpsert) {
 		s.UpdatePassword()
+	})
+}
+
+// SetToken sets the "token" field.
+func (u *IkuaiAccountUpsertBulk) SetToken(v string) *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.SetToken(v)
+	})
+}
+
+// UpdateToken sets the "token" field to the value that was provided on create.
+func (u *IkuaiAccountUpsertBulk) UpdateToken() *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.UpdateToken()
 	})
 }
 

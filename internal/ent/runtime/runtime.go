@@ -343,16 +343,8 @@ func init() {
 			return nil
 		}
 	}()
-	// ikuaiaccountDescUsername is the schema descriptor for username field.
-	ikuaiaccountDescUsername := ikuaiaccountFields[3].Descriptor()
-	// ikuaiaccount.UsernameValidator is a validator for the "username" field. It is called by the builders before save.
-	ikuaiaccount.UsernameValidator = ikuaiaccountDescUsername.Validators[0].(func(string) error)
-	// ikuaiaccountDescPassword is the schema descriptor for password field.
-	ikuaiaccountDescPassword := ikuaiaccountFields[4].Descriptor()
-	// ikuaiaccount.PasswordValidator is a validator for the "password" field. It is called by the builders before save.
-	ikuaiaccount.PasswordValidator = ikuaiaccountDescPassword.Validators[0].(func(string) error)
 	// ikuaiaccountDescIsOnline is the schema descriptor for is_online field.
-	ikuaiaccountDescIsOnline := ikuaiaccountFields[6].Descriptor()
+	ikuaiaccountDescIsOnline := ikuaiaccountFields[7].Descriptor()
 	// ikuaiaccount.DefaultIsOnline holds the default value on creation for the is_online field.
 	ikuaiaccount.DefaultIsOnline = ikuaiaccountDescIsOnline.Default.(bool)
 	// ikuaiaccountDescID is the schema descriptor for id field.

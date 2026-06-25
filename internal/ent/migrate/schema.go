@@ -281,6 +281,7 @@ var (
 		{Name: "base_url", Type: field.TypeString, Size: 256, Comment: "管理地址，如 http://192.168.1.1 或 https://ikuai.example.com"},
 		{Name: "username", Type: field.TypeString, Comment: "登录用户名"},
 		{Name: "password", Type: field.TypeString, Comment: "登录密码"},
+		{Name: "token", Type: field.TypeString, Comment: "Token"},
 		{Name: "version", Type: field.TypeString, Nullable: true, Comment: "版本"},
 		{Name: "is_online", Type: field.TypeBool, Comment: "是否在线", Default: false},
 		{Name: "remark", Type: field.TypeString, Nullable: true, Comment: "备注"},

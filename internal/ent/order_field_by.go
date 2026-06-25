@@ -1625,6 +1625,31 @@ func (q *IkuaiAccountQuery) OrderByPasswordAsc() *IkuaiAccountQuery {
 	return q.Order(Asc(ikuaiaccount.FieldPassword))
 }
 
+// OrderByTokenDesc 按字段 token 降序排列查询结果。
+// 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByTokenDesc().
+//	    Limit(10).
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByTokenDesc() *IkuaiAccountQuery {
+	return q.Order(Desc(ikuaiaccount.FieldToken))
+}
+
+// OrderByTokenAsc 按字段 token 升序排列查询结果。
+// 升序排列表示从小到大的顺序，适用于时间字段（最早在前）、数值字段（最小在前）等场景。
+// 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法。
+// 示例：
+//
+//	records, err := client.IkuaiAccount.Query().
+//	    OrderByTokenAsc().
+//	    All(ctx)
+func (q *IkuaiAccountQuery) OrderByTokenAsc() *IkuaiAccountQuery {
+	return q.Order(Asc(ikuaiaccount.FieldToken))
+}
+
 // OrderByVersionDesc 按字段 version 降序排列查询结果。
 // 降序排列表示从大到小的顺序，适用于时间字段（最新在前）、数值字段（最大在前）等场景。
 // 返回值类型为 *IkuaiAccountQuery，支持链式调用其他查询方法（如 Limit、Offset、Where 等）。

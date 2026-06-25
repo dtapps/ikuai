@@ -20,6 +20,8 @@ const (
 	FieldUsername = "username"
 	// FieldPassword holds the string denoting the password field in the database.
 	FieldPassword = "password"
+	// FieldToken holds the string denoting the token field in the database.
+	FieldToken = "token"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
 	// FieldIsOnline holds the string denoting the is_online field in the database.
@@ -109,6 +111,7 @@ var Columns = []string{
 	FieldBaseURL,
 	FieldUsername,
 	FieldPassword,
+	FieldToken,
 	FieldVersion,
 	FieldIsOnline,
 	FieldRemark,
@@ -129,10 +132,6 @@ var (
 	NameValidator func(string) error
 	// BaseURLValidator is a validator for the "base_url" field. It is called by the builders before save.
 	BaseURLValidator func(string) error
-	// UsernameValidator is a validator for the "username" field. It is called by the builders before save.
-	UsernameValidator func(string) error
-	// PasswordValidator is a validator for the "password" field. It is called by the builders before save.
-	PasswordValidator func(string) error
 	// DefaultIsOnline holds the default value on creation for the "is_online" field.
 	DefaultIsOnline bool
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -165,6 +164,11 @@ func ByUsername(opts ...sql.OrderTermOption) OrderOption {
 // ByPassword orders the results by the password field.
 func ByPassword(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPassword, opts...).ToFunc()
+}
+
+// ByToken orders the results by the token field.
+func ByToken(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldToken, opts...).ToFunc()
 }
 
 // ByVersion orders the results by the version field.

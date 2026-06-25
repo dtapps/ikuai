@@ -50,14 +50,17 @@ func (IkuaiAccount) Fields() []ent.Field {
 			Annotations(entsql.WithComments(true)),
 
 		field.String("username").
-			NotEmpty().
 			Comment("登录用户名").
 			Annotations(entsql.WithComments(true)),
 
 		field.String("password").
-			NotEmpty().
 			Sensitive().
 			Comment("登录密码").
+			Annotations(entsql.WithComments(true)),
+
+		field.String("token").
+			Sensitive().
+			Comment("Token").
 			Annotations(entsql.WithComments(true)),
 
 		field.String("version").

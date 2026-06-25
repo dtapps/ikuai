@@ -92,6 +92,20 @@ func (_u *IkuaiAccountUpdate) SetNillablePassword(v *string) *IkuaiAccountUpdate
 	return _u
 }
 
+// SetToken sets the "token" field.
+func (_u *IkuaiAccountUpdate) SetToken(v string) *IkuaiAccountUpdate {
+	_u.mutation.SetToken(v)
+	return _u
+}
+
+// SetNillableToken sets the "token" field if the given value is not nil.
+func (_u *IkuaiAccountUpdate) SetNillableToken(v *string) *IkuaiAccountUpdate {
+	if v != nil {
+		_u.SetToken(*v)
+	}
+	return _u
+}
+
 // SetVersion sets the "version" field.
 func (_u *IkuaiAccountUpdate) SetVersion(v string) *IkuaiAccountUpdate {
 	_u.mutation.SetVersion(v)
@@ -478,16 +492,6 @@ func (_u *IkuaiAccountUpdate) check() error {
 			return &ValidationError{Name: "base_url", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.base_url": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Username(); ok {
-		if err := ikuaiaccount.UsernameValidator(v); err != nil {
-			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.username": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Password(); ok {
-		if err := ikuaiaccount.PasswordValidator(v); err != nil {
-			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.password": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -520,6 +524,9 @@ func (_u *IkuaiAccountUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Token(); ok {
+		_spec.SetField(ikuaiaccount.FieldToken, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
@@ -974,6 +981,20 @@ func (_u *IkuaiAccountUpdateOne) SetNillablePassword(v *string) *IkuaiAccountUpd
 	return _u
 }
 
+// SetToken sets the "token" field.
+func (_u *IkuaiAccountUpdateOne) SetToken(v string) *IkuaiAccountUpdateOne {
+	_u.mutation.SetToken(v)
+	return _u
+}
+
+// SetNillableToken sets the "token" field if the given value is not nil.
+func (_u *IkuaiAccountUpdateOne) SetNillableToken(v *string) *IkuaiAccountUpdateOne {
+	if v != nil {
+		_u.SetToken(*v)
+	}
+	return _u
+}
+
 // SetVersion sets the "version" field.
 func (_u *IkuaiAccountUpdateOne) SetVersion(v string) *IkuaiAccountUpdateOne {
 	_u.mutation.SetVersion(v)
@@ -1373,16 +1394,6 @@ func (_u *IkuaiAccountUpdateOne) check() error {
 			return &ValidationError{Name: "base_url", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.base_url": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.Username(); ok {
-		if err := ikuaiaccount.UsernameValidator(v); err != nil {
-			return &ValidationError{Name: "username", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.username": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.Password(); ok {
-		if err := ikuaiaccount.PasswordValidator(v); err != nil {
-			return &ValidationError{Name: "password", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.password": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -1432,6 +1443,9 @@ func (_u *IkuaiAccountUpdateOne) sqlSave(ctx context.Context) (_node *IkuaiAccou
 	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Token(); ok {
+		_spec.SetField(ikuaiaccount.FieldToken, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
