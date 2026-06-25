@@ -31,7 +31,7 @@ update-deps:
 	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm update --latest
 	@echo "[Deps] 完成。"
 
-ent_new:
+ent:
 	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema
 
 # 二进制文件名
@@ -50,12 +50,11 @@ ENV_TASK_RUN_IMMEDIATELY ?= false
 # ESA_IDENTITY 和 ESA_SCENE_ID 从 .env 文件读取
 
 # 启动前端服务（css 热更新）
-dev_frontend:
-	cd cmd/$(BINARY_NAME_FRONTEND) && \
-	pnpm dev
+dev-frontend:
+	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm dev
 
 # 启动后端服务
-dev_backend:
+dev-backend:
 	export DEBUG=$(ENV_DEBUG) && \
 	export ENABLE_LOG=$(ENV_ENABLE_LOG) && \
 	export SERVER_ADDR=$(ENV_SERVER_ADDR) && \

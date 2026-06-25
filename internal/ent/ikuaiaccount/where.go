@@ -279,6 +279,16 @@ func UsernameHasSuffix(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldHasSuffix(FieldUsername, v))
 }
 
+// UsernameIsNil applies the IsNil predicate on the "username" field.
+func UsernameIsNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldIsNull(FieldUsername))
+}
+
+// UsernameNotNil applies the NotNil predicate on the "username" field.
+func UsernameNotNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldNotNull(FieldUsername))
+}
+
 // UsernameEqualFold applies the EqualFold predicate on the "username" field.
 func UsernameEqualFold(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldEqualFold(FieldUsername, v))
@@ -344,6 +354,16 @@ func PasswordHasSuffix(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldHasSuffix(FieldPassword, v))
 }
 
+// PasswordIsNil applies the IsNil predicate on the "password" field.
+func PasswordIsNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldIsNull(FieldPassword))
+}
+
+// PasswordNotNil applies the NotNil predicate on the "password" field.
+func PasswordNotNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldNotNull(FieldPassword))
+}
+
 // PasswordEqualFold applies the EqualFold predicate on the "password" field.
 func PasswordEqualFold(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldEqualFold(FieldPassword, v))
@@ -407,6 +427,16 @@ func TokenHasPrefix(v string) predicate.IkuaiAccount {
 // TokenHasSuffix applies the HasSuffix predicate on the "token" field.
 func TokenHasSuffix(v string) predicate.IkuaiAccount {
 	return predicate.IkuaiAccount(sql.FieldHasSuffix(FieldToken, v))
+}
+
+// TokenIsNil applies the IsNil predicate on the "token" field.
+func TokenIsNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldIsNull(FieldToken))
+}
+
+// TokenNotNil applies the NotNil predicate on the "token" field.
+func TokenNotNil() predicate.IkuaiAccount {
+	return predicate.IkuaiAccount(sql.FieldNotNull(FieldToken))
 }
 
 // TokenEqualFold applies the EqualFold predicate on the "token" field.

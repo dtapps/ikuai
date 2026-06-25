@@ -47,15 +47,39 @@ func (_c *IkuaiAccountCreate) SetUsername(v string) *IkuaiAccountCreate {
 	return _c
 }
 
+// SetNillableUsername sets the "username" field if the given value is not nil.
+func (_c *IkuaiAccountCreate) SetNillableUsername(v *string) *IkuaiAccountCreate {
+	if v != nil {
+		_c.SetUsername(*v)
+	}
+	return _c
+}
+
 // SetPassword sets the "password" field.
 func (_c *IkuaiAccountCreate) SetPassword(v string) *IkuaiAccountCreate {
 	_c.mutation.SetPassword(v)
 	return _c
 }
 
+// SetNillablePassword sets the "password" field if the given value is not nil.
+func (_c *IkuaiAccountCreate) SetNillablePassword(v *string) *IkuaiAccountCreate {
+	if v != nil {
+		_c.SetPassword(*v)
+	}
+	return _c
+}
+
 // SetToken sets the "token" field.
 func (_c *IkuaiAccountCreate) SetToken(v string) *IkuaiAccountCreate {
 	_c.mutation.SetToken(v)
+	return _c
+}
+
+// SetNillableToken sets the "token" field if the given value is not nil.
+func (_c *IkuaiAccountCreate) SetNillableToken(v *string) *IkuaiAccountCreate {
+	if v != nil {
+		_c.SetToken(*v)
+	}
 	return _c
 }
 
@@ -285,15 +309,6 @@ func (_c *IkuaiAccountCreate) check() error {
 		if err := ikuaiaccount.BaseURLValidator(v); err != nil {
 			return &ValidationError{Name: "base_url", err: fmt.Errorf(`ent: validator failed for field "IkuaiAccount.base_url": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.Username(); !ok {
-		return &ValidationError{Name: "username", err: errors.New(`ent: missing required field "IkuaiAccount.username"`)}
-	}
-	if _, ok := _c.mutation.Password(); !ok {
-		return &ValidationError{Name: "password", err: errors.New(`ent: missing required field "IkuaiAccount.password"`)}
-	}
-	if _, ok := _c.mutation.Token(); !ok {
-		return &ValidationError{Name: "token", err: errors.New(`ent: missing required field "IkuaiAccount.token"`)}
 	}
 	if _, ok := _c.mutation.IsOnline(); !ok {
 		return &ValidationError{Name: "is_online", err: errors.New(`ent: missing required field "IkuaiAccount.is_online"`)}
@@ -584,6 +599,12 @@ func (u *IkuaiAccountUpsert) UpdateUsername() *IkuaiAccountUpsert {
 	return u
 }
 
+// ClearUsername clears the value of the "username" field.
+func (u *IkuaiAccountUpsert) ClearUsername() *IkuaiAccountUpsert {
+	u.SetNull(ikuaiaccount.FieldUsername)
+	return u
+}
+
 // SetPassword sets the "password" field.
 func (u *IkuaiAccountUpsert) SetPassword(v string) *IkuaiAccountUpsert {
 	u.Set(ikuaiaccount.FieldPassword, v)
@@ -596,6 +617,12 @@ func (u *IkuaiAccountUpsert) UpdatePassword() *IkuaiAccountUpsert {
 	return u
 }
 
+// ClearPassword clears the value of the "password" field.
+func (u *IkuaiAccountUpsert) ClearPassword() *IkuaiAccountUpsert {
+	u.SetNull(ikuaiaccount.FieldPassword)
+	return u
+}
+
 // SetToken sets the "token" field.
 func (u *IkuaiAccountUpsert) SetToken(v string) *IkuaiAccountUpsert {
 	u.Set(ikuaiaccount.FieldToken, v)
@@ -605,6 +632,12 @@ func (u *IkuaiAccountUpsert) SetToken(v string) *IkuaiAccountUpsert {
 // UpdateToken sets the "token" field to the value that was provided on create.
 func (u *IkuaiAccountUpsert) UpdateToken() *IkuaiAccountUpsert {
 	u.SetExcluded(ikuaiaccount.FieldToken)
+	return u
+}
+
+// ClearToken clears the value of the "token" field.
+func (u *IkuaiAccountUpsert) ClearToken() *IkuaiAccountUpsert {
+	u.SetNull(ikuaiaccount.FieldToken)
 	return u
 }
 
@@ -746,6 +779,13 @@ func (u *IkuaiAccountUpsertOne) UpdateUsername() *IkuaiAccountUpsertOne {
 	})
 }
 
+// ClearUsername clears the value of the "username" field.
+func (u *IkuaiAccountUpsertOne) ClearUsername() *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearUsername()
+	})
+}
+
 // SetPassword sets the "password" field.
 func (u *IkuaiAccountUpsertOne) SetPassword(v string) *IkuaiAccountUpsertOne {
 	return u.Update(func(s *IkuaiAccountUpsert) {
@@ -760,6 +800,13 @@ func (u *IkuaiAccountUpsertOne) UpdatePassword() *IkuaiAccountUpsertOne {
 	})
 }
 
+// ClearPassword clears the value of the "password" field.
+func (u *IkuaiAccountUpsertOne) ClearPassword() *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearPassword()
+	})
+}
+
 // SetToken sets the "token" field.
 func (u *IkuaiAccountUpsertOne) SetToken(v string) *IkuaiAccountUpsertOne {
 	return u.Update(func(s *IkuaiAccountUpsert) {
@@ -771,6 +818,13 @@ func (u *IkuaiAccountUpsertOne) SetToken(v string) *IkuaiAccountUpsertOne {
 func (u *IkuaiAccountUpsertOne) UpdateToken() *IkuaiAccountUpsertOne {
 	return u.Update(func(s *IkuaiAccountUpsert) {
 		s.UpdateToken()
+	})
+}
+
+// ClearToken clears the value of the "token" field.
+func (u *IkuaiAccountUpsertOne) ClearToken() *IkuaiAccountUpsertOne {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearToken()
 	})
 }
 
@@ -1086,6 +1140,13 @@ func (u *IkuaiAccountUpsertBulk) UpdateUsername() *IkuaiAccountUpsertBulk {
 	})
 }
 
+// ClearUsername clears the value of the "username" field.
+func (u *IkuaiAccountUpsertBulk) ClearUsername() *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearUsername()
+	})
+}
+
 // SetPassword sets the "password" field.
 func (u *IkuaiAccountUpsertBulk) SetPassword(v string) *IkuaiAccountUpsertBulk {
 	return u.Update(func(s *IkuaiAccountUpsert) {
@@ -1100,6 +1161,13 @@ func (u *IkuaiAccountUpsertBulk) UpdatePassword() *IkuaiAccountUpsertBulk {
 	})
 }
 
+// ClearPassword clears the value of the "password" field.
+func (u *IkuaiAccountUpsertBulk) ClearPassword() *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearPassword()
+	})
+}
+
 // SetToken sets the "token" field.
 func (u *IkuaiAccountUpsertBulk) SetToken(v string) *IkuaiAccountUpsertBulk {
 	return u.Update(func(s *IkuaiAccountUpsert) {
@@ -1111,6 +1179,13 @@ func (u *IkuaiAccountUpsertBulk) SetToken(v string) *IkuaiAccountUpsertBulk {
 func (u *IkuaiAccountUpsertBulk) UpdateToken() *IkuaiAccountUpsertBulk {
 	return u.Update(func(s *IkuaiAccountUpsert) {
 		s.UpdateToken()
+	})
+}
+
+// ClearToken clears the value of the "token" field.
+func (u *IkuaiAccountUpsertBulk) ClearToken() *IkuaiAccountUpsertBulk {
+	return u.Update(func(s *IkuaiAccountUpsert) {
+		s.ClearToken()
 	})
 }
 

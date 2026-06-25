@@ -78,6 +78,12 @@ func (_u *IkuaiAccountUpdate) SetNillableUsername(v *string) *IkuaiAccountUpdate
 	return _u
 }
 
+// ClearUsername clears the value of the "username" field.
+func (_u *IkuaiAccountUpdate) ClearUsername() *IkuaiAccountUpdate {
+	_u.mutation.ClearUsername()
+	return _u
+}
+
 // SetPassword sets the "password" field.
 func (_u *IkuaiAccountUpdate) SetPassword(v string) *IkuaiAccountUpdate {
 	_u.mutation.SetPassword(v)
@@ -92,6 +98,12 @@ func (_u *IkuaiAccountUpdate) SetNillablePassword(v *string) *IkuaiAccountUpdate
 	return _u
 }
 
+// ClearPassword clears the value of the "password" field.
+func (_u *IkuaiAccountUpdate) ClearPassword() *IkuaiAccountUpdate {
+	_u.mutation.ClearPassword()
+	return _u
+}
+
 // SetToken sets the "token" field.
 func (_u *IkuaiAccountUpdate) SetToken(v string) *IkuaiAccountUpdate {
 	_u.mutation.SetToken(v)
@@ -103,6 +115,12 @@ func (_u *IkuaiAccountUpdate) SetNillableToken(v *string) *IkuaiAccountUpdate {
 	if v != nil {
 		_u.SetToken(*v)
 	}
+	return _u
+}
+
+// ClearToken clears the value of the "token" field.
+func (_u *IkuaiAccountUpdate) ClearToken() *IkuaiAccountUpdate {
+	_u.mutation.ClearToken()
 	return _u
 }
 
@@ -522,11 +540,20 @@ func (_u *IkuaiAccountUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if value, ok := _u.mutation.Username(); ok {
 		_spec.SetField(ikuaiaccount.FieldUsername, field.TypeString, value)
 	}
+	if _u.mutation.UsernameCleared() {
+		_spec.ClearField(ikuaiaccount.FieldUsername, field.TypeString)
+	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
 	}
+	if _u.mutation.PasswordCleared() {
+		_spec.ClearField(ikuaiaccount.FieldPassword, field.TypeString)
+	}
 	if value, ok := _u.mutation.Token(); ok {
 		_spec.SetField(ikuaiaccount.FieldToken, field.TypeString, value)
+	}
+	if _u.mutation.TokenCleared() {
+		_spec.ClearField(ikuaiaccount.FieldToken, field.TypeString)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)
@@ -967,6 +994,12 @@ func (_u *IkuaiAccountUpdateOne) SetNillableUsername(v *string) *IkuaiAccountUpd
 	return _u
 }
 
+// ClearUsername clears the value of the "username" field.
+func (_u *IkuaiAccountUpdateOne) ClearUsername() *IkuaiAccountUpdateOne {
+	_u.mutation.ClearUsername()
+	return _u
+}
+
 // SetPassword sets the "password" field.
 func (_u *IkuaiAccountUpdateOne) SetPassword(v string) *IkuaiAccountUpdateOne {
 	_u.mutation.SetPassword(v)
@@ -981,6 +1014,12 @@ func (_u *IkuaiAccountUpdateOne) SetNillablePassword(v *string) *IkuaiAccountUpd
 	return _u
 }
 
+// ClearPassword clears the value of the "password" field.
+func (_u *IkuaiAccountUpdateOne) ClearPassword() *IkuaiAccountUpdateOne {
+	_u.mutation.ClearPassword()
+	return _u
+}
+
 // SetToken sets the "token" field.
 func (_u *IkuaiAccountUpdateOne) SetToken(v string) *IkuaiAccountUpdateOne {
 	_u.mutation.SetToken(v)
@@ -992,6 +1031,12 @@ func (_u *IkuaiAccountUpdateOne) SetNillableToken(v *string) *IkuaiAccountUpdate
 	if v != nil {
 		_u.SetToken(*v)
 	}
+	return _u
+}
+
+// ClearToken clears the value of the "token" field.
+func (_u *IkuaiAccountUpdateOne) ClearToken() *IkuaiAccountUpdateOne {
+	_u.mutation.ClearToken()
 	return _u
 }
 
@@ -1441,11 +1486,20 @@ func (_u *IkuaiAccountUpdateOne) sqlSave(ctx context.Context) (_node *IkuaiAccou
 	if value, ok := _u.mutation.Username(); ok {
 		_spec.SetField(ikuaiaccount.FieldUsername, field.TypeString, value)
 	}
+	if _u.mutation.UsernameCleared() {
+		_spec.ClearField(ikuaiaccount.FieldUsername, field.TypeString)
+	}
 	if value, ok := _u.mutation.Password(); ok {
 		_spec.SetField(ikuaiaccount.FieldPassword, field.TypeString, value)
 	}
+	if _u.mutation.PasswordCleared() {
+		_spec.ClearField(ikuaiaccount.FieldPassword, field.TypeString)
+	}
 	if value, ok := _u.mutation.Token(); ok {
 		_spec.SetField(ikuaiaccount.FieldToken, field.TypeString, value)
+	}
+	if _u.mutation.TokenCleared() {
+		_spec.ClearField(ikuaiaccount.FieldToken, field.TypeString)
 	}
 	if value, ok := _u.mutation.Version(); ok {
 		_spec.SetField(ikuaiaccount.FieldVersion, field.TypeString, value)

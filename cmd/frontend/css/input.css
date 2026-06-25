@@ -7,7 +7,6 @@
 @import "tailwindcss";
 
 /* 扫描 backend/templates/ 下的所有 HTML / JS 文件 */
-@source "../../backend/templates/**/*.html";
 @source "../../backend/views/**/*.html";
 @source "../../backend/static/js/**/*.js";
 @source "../../backend/static/js/*.js";

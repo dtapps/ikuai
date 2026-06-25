@@ -6548,9 +6548,22 @@ func (m *IkuaiAccountMutation) OldUsername(ctx context.Context) (v string, err e
 	return oldValue.Username, nil
 }
 
+// ClearUsername clears the value of the "username" field.
+func (m *IkuaiAccountMutation) ClearUsername() {
+	m.username = nil
+	m.clearedFields[ikuaiaccount.FieldUsername] = struct{}{}
+}
+
+// UsernameCleared returns if the "username" field was cleared in this mutation.
+func (m *IkuaiAccountMutation) UsernameCleared() bool {
+	_, ok := m.clearedFields[ikuaiaccount.FieldUsername]
+	return ok
+}
+
 // ResetUsername resets all changes to the "username" field.
 func (m *IkuaiAccountMutation) ResetUsername() {
 	m.username = nil
+	delete(m.clearedFields, ikuaiaccount.FieldUsername)
 }
 
 // SetPassword sets the "password" field.
@@ -6584,9 +6597,22 @@ func (m *IkuaiAccountMutation) OldPassword(ctx context.Context) (v string, err e
 	return oldValue.Password, nil
 }
 
+// ClearPassword clears the value of the "password" field.
+func (m *IkuaiAccountMutation) ClearPassword() {
+	m.password = nil
+	m.clearedFields[ikuaiaccount.FieldPassword] = struct{}{}
+}
+
+// PasswordCleared returns if the "password" field was cleared in this mutation.
+func (m *IkuaiAccountMutation) PasswordCleared() bool {
+	_, ok := m.clearedFields[ikuaiaccount.FieldPassword]
+	return ok
+}
+
 // ResetPassword resets all changes to the "password" field.
 func (m *IkuaiAccountMutation) ResetPassword() {
 	m.password = nil
+	delete(m.clearedFields, ikuaiaccount.FieldPassword)
 }
 
 // SetToken sets the "token" field.
@@ -6620,9 +6646,22 @@ func (m *IkuaiAccountMutation) OldToken(ctx context.Context) (v string, err erro
 	return oldValue.Token, nil
 }
 
+// ClearToken clears the value of the "token" field.
+func (m *IkuaiAccountMutation) ClearToken() {
+	m.token = nil
+	m.clearedFields[ikuaiaccount.FieldToken] = struct{}{}
+}
+
+// TokenCleared returns if the "token" field was cleared in this mutation.
+func (m *IkuaiAccountMutation) TokenCleared() bool {
+	_, ok := m.clearedFields[ikuaiaccount.FieldToken]
+	return ok
+}
+
 // ResetToken resets all changes to the "token" field.
 func (m *IkuaiAccountMutation) ResetToken() {
 	m.token = nil
+	delete(m.clearedFields, ikuaiaccount.FieldToken)
 }
 
 // SetVersion sets the "version" field.
@@ -7394,6 +7433,15 @@ func (m *IkuaiAccountMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *IkuaiAccountMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(ikuaiaccount.FieldUsername) {
+		fields = append(fields, ikuaiaccount.FieldUsername)
+	}
+	if m.FieldCleared(ikuaiaccount.FieldPassword) {
+		fields = append(fields, ikuaiaccount.FieldPassword)
+	}
+	if m.FieldCleared(ikuaiaccount.FieldToken) {
+		fields = append(fields, ikuaiaccount.FieldToken)
+	}
 	if m.FieldCleared(ikuaiaccount.FieldVersion) {
 		fields = append(fields, ikuaiaccount.FieldVersion)
 	}
@@ -7414,6 +7462,15 @@ func (m *IkuaiAccountMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *IkuaiAccountMutation) ClearField(name string) error {
 	switch name {
+	case ikuaiaccount.FieldUsername:
+		m.ClearUsername()
+		return nil
+	case ikuaiaccount.FieldPassword:
+		m.ClearPassword()
+		return nil
+	case ikuaiaccount.FieldToken:
+		m.ClearToken()
+		return nil
 	case ikuaiaccount.FieldVersion:
 		m.ClearVersion()
 		return nil
