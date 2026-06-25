@@ -53,21 +53,21 @@
             echo "处理 version: $version"
 
             # 2. 计算各镜像的名称与地址（构建/推送阶段共用）
-            backend_image_name="${CNB_REPO_SLUG_LOWERCASE}/backend"
+            image_name="${CNB_REPO_SLUG_LOWERCASE}"
 
-            backend_docker_image_full="${CNB_DOCKER_REGISTRY}/${backend_image_name}:${version}"
-            backend_docker_image_latest="${CNB_DOCKER_REGISTRY}/${backend_image_name}:latest"
+            docker_image_full="${CNB_DOCKER_REGISTRY}/${image_name}:${version}"
+            docker_image_latest="${CNB_DOCKER_REGISTRY}/${image_name}:latest"
 
             # 3 .通过 set-output 输出到 result
             echo "##[set-output interior_version=$version]"
-            echo "##[set-output interior_backend_image_name=$backend_image_name]"
-            echo "##[set-output interior_backend_docker_image_full=$backend_docker_image_full]"
-            echo "##[set-output interior_backend_docker_image_latest=$backend_docker_image_latest]"
+            echo "##[set-output interior_image_name=$image_name]"
+            echo "##[set-output interior_docker_image_full=$docker_image_full]"
+            echo "##[set-output interior_docker_image_latest=$docker_image_latest]"
           exports:
             interior_version: INTERIOR_VERSION
-            interior_backend_image_name: INTERIOR_BACKEND_IMAGE_NAME
-            interior_backend_docker_image_full: INTERIOR_BACKEND_DOCKER_IMAGE_FULL
-            interior_backend_docker_image_latest: INTERIOR_BACKEND_DOCKER_IMAGE_LATEST
+            interior_image_name: INTERIOR_IMAGE_NAME
+            interior_docker_image_full: INTERIOR_DOCKER_IMAGE_FULL
+            interior_docker_image_latest: INTERIOR_DOCKER_IMAGE_LATEST
 
         - name: 安装依赖依赖
           script: make deps
@@ -86,10 +86,10 @@
           script: |
             docker build \
               -f "./cmd/backend/Dockerfile" \
-              -t "${INTERIOR_BACKEND_DOCKER_IMAGE_FULL}" \
-              -t "${INTERIOR_BACKEND_DOCKER_IMAGE_LATEST}" .
+              -t "${INTERIOR_DOCKER_IMAGE_FULL}" \
+              -t "${INTERIOR_DOCKER_IMAGE_LATEST}" .
 
         - name: 推送 Docker Backend 镜像
           script: |
-            docker push "${INTERIOR_BACKEND_DOCKER_IMAGE_FULL}"
-            docker push "${INTERIOR_BACKEND_DOCKER_IMAGE_LATEST}"
+            docker push "${INTERIOR_DOCKER_IMAGE_FULL}"
+            docker push "${INTERIOR_DOCKER_IMAGE_LATEST}"

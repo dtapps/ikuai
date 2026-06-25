@@ -280,24 +280,24 @@ define build_binary
 	@echo "┌────────────────────────────────────────────────────────────"
 	@echo "│ [构建] $(3)"
 	@echo "└────────────────────────────────────────────────────────────"
-	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=$(1) GOARCH=$(2) $(BUILD_CMD) -o ../../$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-$(1)-$(2)$(4) .
-	$(call archive_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-$(1)-$(2)$(4))
+	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=$(1) GOARCH=$(2) $(BUILD_CMD) -o ../../$(BUILD_DIR)/$(BINARY_NAME)-$(1)-$(2)$(4) .
+	$(call archive_binary,./$(BUILD_DIR)/$(BINARY_NAME)-$(1)-$(2)$(4))
 endef
 
 build-linux-amd64:
-	$(call build_binary,linux,amd64,Linux AMD64,)
+	$(call build_binary,linux,amd64,Linux x86_64,)
 
 build-linux-arm64:
 	$(call build_binary,linux,arm64,Linux ARM64,)
 
 build-windows-amd64:
-	$(call build_binary,windows,amd64,Windows AMD64,.exe)
+	$(call build_binary,windows,amd64,Windows x86_64,.exe)
 
 build-windows-arm64:
 	$(call build_binary,windows,arm64,Windows ARM64,.exe)
 
 build-darwin-amd64:
-	$(call build_binary,darwin,amd64,macOS Intel,)
+	$(call build_binary,darwin,amd64,macOS x86_64,)
 
 build-darwin-arm64:
 	$(call build_binary,darwin,arm64,macOS Apple Silicon,)
@@ -306,12 +306,12 @@ build-darwin-arm64:
 .PHONY: clean-binaries
 clean-binaries:
 	@echo "[清理] 删除已压缩的二进制文件..."
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-amd64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-linux-arm64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-windows-amd64.exe)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-windows-arm64.exe)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-darwin-amd64)
-	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME_BACKEND)-darwin-arm64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-linux-amd64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-linux-arm64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-windows-amd64.exe)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-windows-arm64.exe)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-darwin-amd64)
+	$(call clean_binary,./$(BUILD_DIR)/$(BINARY_NAME)-darwin-arm64)
 	@echo "✓ 清理完成"
 
 #####################
