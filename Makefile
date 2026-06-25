@@ -34,18 +34,6 @@ update-deps:
 ent_new:
 	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema
 
-# 安装 sqlc 工具和插件
-sqlc_install:
-	@echo "[sqlc] 安装工具和插件..."
-	go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest
-	go install github.com/sqlc-dev/sqlc/cmd/sqlc-gen-json@latest
-
-# sqlc 生成代码（SQLite）
-sqlc_generate:
-	@echo "[sqlc] 生成 SQLite 代码..."
-	cd internal/sqlc && sqlc generate -f sqlc.sqlite.yaml
-	cd internal/sqlc_log && sqlc generate -f sqlc.sqlite.yaml
-
 # 二进制文件名
 BINARY_NAME=ikuai
 BINARY_NAME_FRONTEND=frontend

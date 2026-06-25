@@ -96,24 +96,6 @@ func InitEntLogSLog(name string) {
 	).WithLogger()
 }
 
-// InitSqlcSLog 初始化 sqlc 业务数据库日志
-func InitSqlcSLog(name string) {
-	prefix := "sqlc"
-	global.GvaSqlcSlog = golog.NewSlog(
-		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
-		golog.WithSLogSetLevel(getLevel()),
-	).WithLogger()
-}
-
-// InitSqlcLogSLog 初始化 sqlc 日志数据库日志
-func InitSqlcLogSLog(name string) {
-	prefix := "sqlc_log"
-	global.GvaSqlcLogSlog = golog.NewSlog(
-		golog.WithSLogLumberjack(getLumberjack(prefix, name)),
-		golog.WithSLogSetLevel(getLevel()),
-	).WithLogger()
-}
-
 // InitGinSLog 初始化 gin 日志
 func InitGinSLog(name string) {
 	prefix := "gin"
@@ -159,12 +141,6 @@ func EnsureDefaultSLog() {
 		}
 		if global.GvaEntLogSlog == nil {
 			global.GvaEntLogSlog = global.GvaSlog
-		}
-		if global.GvaSqlcSlog == nil {
-			global.GvaSqlcSlog = global.GvaSlog
-		}
-		if global.GvaSqlcLogSlog == nil {
-			global.GvaSqlcLogSlog = global.GvaSlog
 		}
 		if global.GvaGinSlog == nil {
 			global.GvaGinSlog = global.GvaSlog
