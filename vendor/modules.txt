@@ -151,8 +151,8 @@ github.com/gin-gonic/gin/codec/json
 github.com/gin-gonic/gin/internal/bytesconv
 github.com/gin-gonic/gin/internal/fs
 github.com/gin-gonic/gin/render
-# github.com/go-co-op/gocron/v2 v2.21.2
-## explicit; go 1.21.4
+# github.com/go-co-op/gocron/v2 v2.22.0
+## explicit; go 1.22
 github.com/go-co-op/gocron/v2
 # github.com/go-openapi/inflect v0.21.6
 ## explicit; go 1.25.0
