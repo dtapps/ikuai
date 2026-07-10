@@ -512,6 +512,6 @@ modernc.org/memory
 modernc.org/sqlite
 modernc.org/sqlite/lib
 modernc.org/sqlite/vtab
-# resty.dev/v3 v3.0.0-rc.2
+# resty.dev/v3 v3.0.0-rc.3
 ## explicit; go 1.23.0
 resty.dev/v3
