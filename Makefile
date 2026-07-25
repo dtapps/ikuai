@@ -42,12 +42,15 @@ BINARY_NAME_BACKEND=backend
 # 编译输出目录
 BUILD_DIR=bin
 
+
+#####################
+## 开发相关
+#####################
+
 # 环境参数（可从 .env 文件覆盖）
 ENV_DEBUG ?= true
 ENV_ENABLE_LOG ?= true
 ENV_SERVER_ADDR ?= 0.0.0.0:9998
-ENV_TASK_RUN_IMMEDIATELY ?= false
-# ESA_IDENTITY 和 ESA_SCENE_ID 从 .env 文件读取
 
 # 启动前端服务（css 热更新）
 dev-frontend:
@@ -59,9 +62,6 @@ dev-backend:
 	export ENABLE_LOG=$(ENV_ENABLE_LOG) && \
 	export SERVER_ADDR=$(ENV_SERVER_ADDR) && \
 	export LOG_DB_ENABLE=true && \
-	export TASK_RUN_IMMEDIATELY=$(ENV_TASK_RUN_IMMEDIATELY) && \
-	export ESA_IDENTITY=$(ENV_ESA_IDENTITY) && \
-	export ESA_SCENE_ID=$(ENV_ESA_SCENE_ID) && \
 	go run cmd/$(BINARY_NAME_BACKEND)/main.go
 
 #####################
