@@ -2,6 +2,7 @@ package gin_server
 
 import (
 	"fmt"
+	"ikuai/internal/gin_middleware"
 	"ikuai/internal/handlers"
 	"log/slog"
 	"net/http"
@@ -22,6 +23,9 @@ func (m *GinServerManager) InitRoutes() {
 // setupWebRouter 配置 Web 路由
 func (m *GinServerManager) setupWebRouter() {
 	r := m.engine
+
+	// 内容类型中间件：根据路径设置响应 Content-Type
+	r.Use(gin_middleware.ContentTypeMiddleware(m.logger))
 
 	// 验证码
 	r.POST("/captcha", handlers.Captcha)
