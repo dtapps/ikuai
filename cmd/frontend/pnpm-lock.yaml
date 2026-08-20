@@ -22,7 +22,7 @@ importers:
         version: 5.7.0
       dayjs:
         specifier: ^1.11.21
-        version: 1.11.21
+        version: 1.11.22
       htmx.org:
         specifier: 4.0.0-beta4
         version: 4.0.0-beta4
@@ -259,8 +259,8 @@ packages:
   daisyui@5.7.0:
     resolution: {integrity: sha512-2/kYbxaKtv349lPrTyxMKC9SHsyA7fBULMSabJljDE82D079cjqz+UyAzsogWgy4sTs5NDvD000acfcFqbO1XA==}
 
-  dayjs@1.11.21:
-    resolution: {integrity: sha512-98IT+HOahAisibz/yjKbzuOBwYcjJ7BCLPzARyHiyEBmRz4fatF+KPJszEHXsGYjUG234aH/cOjW1wwTbKUZlA==}
+  dayjs@1.11.22:
+    resolution: {integrity: sha512-1YRnxzt/AabP3GHxnaB9/b+ZScCKu5TeF+co+BWG+lnWVIwEcTFc1FVE0WLNmNO3sA6GGXL40i5qkHfbLzpwrg==}
 
   detect-libc@1.0.3:
     resolution: {integrity: sha512-pGjwhsmsp4kL2RTz08wcOlGN83otlqHeD/Z5T8GXZB+/YcpQ/dgo+lbU8ZsGxV0HIvqqxo9l7mqYwyYMD9bKDg==}
@@ -610,7 +610,7 @@ snapshots:
 
   daisyui@5.7.0: {}
 
-  dayjs@1.11.21: {}
+  dayjs@1.11.22: {}
 
   detect-libc@1.0.3: {}
 
