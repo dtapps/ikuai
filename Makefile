@@ -18,7 +18,7 @@ deps:
 	go mod download
 	go mod vendor
 	@echo "[Deps] 安装前端依赖..."
-	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm install --frozen-lockfile --prefer-offline
+	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) install --frozen-lockfile --prefer-offline
 	@echo "[Deps] 完成。"
 
 # 更新依赖
@@ -28,7 +28,9 @@ update-deps:
 	go mod tidy
 	go mod vendor
 	@echo "[Deps] 更新前端依赖..."
-	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm update --latest
+# 	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) update
+	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) update --latest
+	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) self-update
 	@echo "[Deps] 完成。"
 
 ent:
