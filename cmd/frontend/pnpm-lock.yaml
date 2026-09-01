@@ -24,8 +24,8 @@ importers:
         specifier: ^1.11.23
         version: 1.11.23
       htmx.org:
-        specifier: 4.0.0-beta4
-        version: 4.0.0-beta4
+        specifier: 4.0.0
+        version: 4.0.0
       idiomorph:
         specifier: ^0.7.4
         version: 0.7.4
@@ -282,8 +282,8 @@ packages:
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
 
-  htmx.org@4.0.0-beta4:
-    resolution: {integrity: sha512-gnz4FUkbWSGc+OK0MUq7KCyWDElaIJoQegwkdfL9Os8xwKugHvAvFJY5AL8n1vhTVDks3mugfOK5BWfZWKDqAw==}
+  htmx.org@4.0.0:
+    resolution: {integrity: sha512-T/171FUY93Kdfp8t+DnHdk45QvKRiBhVhhrwSzrXgUi4pHKvhp77dUA/qg8FAjsFWPIHNbmUuIdCrcVHuiZWng==}
     hasBin: true
 
   idiomorph@0.7.4:
@@ -627,7 +627,7 @@ snapshots:
 
   graceful-fs@4.2.11: {}
 
-  htmx.org@4.0.0-beta4: {}
+  htmx.org@4.0.0: {}
 
   idiomorph@0.7.4: {}
 
