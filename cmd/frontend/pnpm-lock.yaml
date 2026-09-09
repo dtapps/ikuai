@@ -27,8 +27,8 @@ importers:
         specifier: 4.0.0-beta4
         version: 4.0.0-beta4
       idiomorph:
-        specifier: ^0.7.4
-        version: 0.7.4
+        specifier: ^0.8.0
+        version: 0.8.0
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -286,8 +286,8 @@ packages:
     resolution: {integrity: sha512-gnz4FUkbWSGc+OK0MUq7KCyWDElaIJoQegwkdfL9Os8xwKugHvAvFJY5AL8n1vhTVDks3mugfOK5BWfZWKDqAw==}
     hasBin: true
 
-  idiomorph@0.7.4:
-    resolution: {integrity: sha512-uCdSpLo3uMfqOmrwXTpR1k/sq4sSmKC7l4o/LdJOEU+MMMq+wkevRqOQYn3lP7vfz9Mv+USBEqPvi0XhdL9ENw==}
+  idiomorph@0.8.0:
+    resolution: {integrity: sha512-R47JBL+6jHDQvcnbppIUtXXcxi5h6+wuCEEZXnRhUltsgzPFKzThL5PuHppP9ypJuy+7WawcY1TsSBD/iQbMhw==}
 
   import-meta-resolve@4.2.0:
     resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
@@ -629,7 +629,7 @@ snapshots:
 
   htmx.org@4.0.0-beta4: {}
 
-  idiomorph@0.7.4: {}
+  idiomorph@0.8.0: {}
 
   import-meta-resolve@4.2.0: {}
 
