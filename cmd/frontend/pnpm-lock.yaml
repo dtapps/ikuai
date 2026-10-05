@@ -13,7 +13,7 @@ importers:
         version: 1.9.2(tailwindcss@4.3.3)
       '@iconify-json/lucide':
         specifier: ^1.2.124
-        version: 1.2.124
+        version: 1.2.138
       '@tailwindcss/cli':
         specifier: ^4.3.3
         version: 4.3.3
@@ -46,8 +46,8 @@ packages:
     peerDependencies:
       tailwindcss: '*'
 
-  '@iconify-json/lucide@1.2.124':
-    resolution: {integrity: sha512-mO6JyBVNER7uXEkW2bXiN9Rrm6w91IXxwnNmIMbu2KZX0ZPcVZH1xDUTw94pryxESUIpBhinkOUIZIav+TA9ng==}
+  '@iconify-json/lucide@1.2.138':
+    resolution: {integrity: sha512-+J5+/6HOZsN6sG5PGNxGLcB0UCJtKrH2TPTNeSeXukRzR1C9QRocHaFjLRhoc14zE+XS2ss1i7QWPfunKpYHaQ==}
 
   '@iconify/types@2.0.0':
     resolution: {integrity: sha512-+wluvCrRhXrhyOmRDJ3q8mux9JkKy5SJ/v8ol2tu4FVjyYvtEzkc/3pK15ET6RKg4b4w4BmTk1+gsCUhf21Ykg==}
@@ -442,7 +442,7 @@ snapshots:
       '@iconify/utils': 3.1.4
       tailwindcss: 4.3.3
 
-  '@iconify-json/lucide@1.2.124':
+  '@iconify-json/lucide@1.2.138':
     dependencies:
       '@iconify/types': 2.0.0
 
