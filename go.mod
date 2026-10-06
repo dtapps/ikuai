@@ -12,7 +12,7 @@ require (
 	entgo.io/ent v0.14.6
 	github.com/chenyahui/gin-cache v1.10.0
 	github.com/dromara/carbon/v2 v2.6.18
-	github.com/dustin/go-humanize v1.0.1
+	github.com/dustin/go-humanize v1.1.0
 	github.com/gin-contrib/cors v1.7.9
 	github.com/gin-contrib/gzip v1.2.6
 	github.com/gin-contrib/multitemplate v1.1.2
