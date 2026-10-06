@@ -53,8 +53,8 @@ github.com/gin-contrib/cors v1.7.9 h1:69rz5YU6PW7XlQ4VPXacl77ldFiUvR0E0bmEqmbq86
 github.com/gin-contrib/cors v1.7.9/go.mod h1:KTqiTA5HzlWPgVz7p4tolzAuptzGO7DEJn/CbklG0nU=
 github.com/gin-contrib/gzip v1.2.6 h1:OtN8DplD5DNZCSLAnQ5HxRkD2qZ5VU+JhOrcfJrcRvg=
 github.com/gin-contrib/gzip v1.2.6/go.mod h1:BQy8/+JApnRjAVUplSGZiVtD2k8GmIE2e9rYu/hLzzU=
-github.com/gin-contrib/multitemplate v1.1.2 h1:z0P8/mAdfKFIelbYls7JwH0ELiAbe9cdTo4juP2GvKs=
-github.com/gin-contrib/multitemplate v1.1.2/go.mod h1:f0kqT53E7HHWjkuBVSexXHF6kUmWD6UDyQoCwVpYFBI=
+github.com/gin-contrib/multitemplate v1.1.4 h1:2FWMNvcnwcm8dcfg9SUIy8JrkhPsOvKX65OD49Rd1rM=
+github.com/gin-contrib/multitemplate v1.1.4/go.mod h1:jrv4FTq2xIDQ9/S2SpnishO14iikE4j74jLgh2q59iM=
 github.com/gin-contrib/requestid v1.0.6 h1:Baq5z+8cOgXIY/4TcYpIp0JLIESO/wzF2+tz3wpGXDA=
 github.com/gin-contrib/requestid v1.0.6/go.mod h1:NfbC1T2AI4CGD1IL3tf7KO/rmPurOtmiWPW1xvLF+4U=
 github.com/gin-contrib/sse v0.1.0/go.mod h1:RHrZQHXnP2xjPF+u1gW/2HnVO7nvIa9PG3Gm+fLHvGI=
