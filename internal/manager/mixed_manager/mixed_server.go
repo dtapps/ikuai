@@ -10,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"golang.org/x/net/http2"
 )
 
 type MixedServerManager struct {
@@ -61,10 +59,30 @@ func (m *MixedServerManager) Run(ctx context.Context) {
 	})
 
 	// 3. 配置支持 h2c 的 Server
-	// 使用 http2.ConfigureServer 配置 h2c 支持
+	// HTTP/2 支持（含 h2c）通过 http.Server.Protocols / http.Server.HTTP2 配置，
+	// 替代已废弃的 golang.org/x/net/http2.ConfigureServer（Go 1.24+ 原生支持）。
 	m.server = &http.Server{
 		Addr:    m.addr,
 		Handler: mixedHandler,
+
+		// 启用协议集：HTTP/1.1 + HTTP/2 + h2c（非 TLS 的 HTTP/2）
+		Protocols: func() *http.Protocols {
+			p := new(http.Protocols)
+			p.SetHTTP1(true)
+			p.SetHTTP2(true)
+			p.SetUnencryptedHTTP2(true)
+			return p
+		}(),
+
+		// HTTP/2 连接保活与流控参数
+		HTTP2: &http.HTTP2Config{
+			// 保活核心：30秒无数据则发 PING 探测（原 http2.Server.ReadIdleTimeout）
+			SendPingTimeout: 30 * time.Second,
+			// PING 响应超时：15秒没回应就断开（清理僵尸连接）
+			PingTimeout: 15 * time.Second,
+			// 可选：限制并发流
+			MaxConcurrentStreams: 100,
+		},
 
 		// 应用层超时（必须配置）
 		ReadTimeout:  30 * time.Second,
@@ -84,21 +102,6 @@ func (m *MixedServerManager) Run(ctx context.Context) {
 				)
 			}
 		},
-	}
-
-	// 配置 HTTP/2 支持（包括 h2c）
-	if err := http2.ConfigureServer(m.server, &http2.Server{
-		// 保活核心：30秒无数据则发PING探测
-		ReadIdleTimeout: 30 * time.Second,
-		// PING响应超时：15秒没回应就断开（清理僵尸连接）
-		PingTimeout: 15 * time.Second,
-		// 可选：限制并发流
-		MaxConcurrentStreams: 100,
-	}); err != nil {
-		m.logger.ErrorContext(ctx, "配置 HTTP/2 失败",
-			slog.Any("err", err),
-		)
-		panic(err)
 	}
 
 	m.logger.InfoContext(ctx, "混合服务启动成功 (Gin + MCP + gRPC 共享端口)",
