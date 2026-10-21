@@ -304,6 +304,78 @@ clean-binaries:
 	@echo "✓ 清理完成"
 
 #####################
+## 工具相关
+#####################
+
+# 格式化（Go + 配置 + 文档 + 脚本 + Docker）
+.PHONY: format
+format: format-go format-yaml format-markdown format-shell format-docker
+
+# 格式化 Go 代码
+.PHONY: format-go
+format-go:
+	@echo "[Format] 格式化后端文件 (GO)..."
+	gofmt -w -s $(shell find . -type f -name '*.go' -not -path './vendor/*' -not -path './internal/ent/*' -not -path './internal/ent_log/*')
+	go fmt ./...
+	go fix ./...
+
+# 格式化 YAML 文件
+.PHONY: format-yaml
+format-yaml:
+	@echo "[Format] 格式化配置文件 (YAML)…"
+	@command -v yamlfmt >/dev/null 2>&1 || { \
+		echo "⚠️  yamlfmt 未安装，跳过 YAML 格式化。" ; \
+		echo "   提示: 可通过运行 'go install github.com/google/yamlfmt/cmd/yamlfmt@latest' 安装" ; \
+		exit 0 ; \
+	}
+	@echo "[Format] 使用 yamlfmt 格式化 YAML..."
+	@yamlfmt -conf .yamlfmt \
+		".cnb" \
+		".github" \
+		".cnb.yml" \
+		".golangci.yml" || { echo "❌ yamlfmt 格式化失败"; exit 1; }
+	@echo "[Format] YAML 格式化完成（yamlfmt）。"
+
+# 格式化 Markdown 文件
+.PHONY: format-markdown
+format-markdown:
+	@echo "[Format] 格式化文档 (Markdown)…"
+	@npx --yes prettier@latest \
+		--write \
+		--tab-width 2 \
+		--print-width 120 \
+		--prose-wrap preserve \
+		"**/*.md" \
+		|| echo "⚠️  prettier 格式化失败，请确认 npx 可用"
+	@echo "[Format] Markdown 格式化完成。"
+
+# 格式化 Shell 脚本
+.PHONY: format-shell
+format-shell:
+	@echo "[Format] 格式化脚本 (Shell)…"
+	@command -v shfmt >/dev/null 2>&1 || { \
+		echo "⚠️  shfmt 未安装，跳过 Shell 格式化。" ; \
+		echo "   提示: 可通过运行 'go install mvdan.cc/sh/v3/cmd/shfmt@latest' 安装" ; \
+		exit 0 ; \
+	}
+	@echo "[Format] 使用 shfmt 格式化 Shell..."
+	@shfmt -w -i 2 -ci -bn -s -ln bash scripts/ || { echo "❌ shfmt 格式化失败"; exit 1; }
+	@echo "[Format] Shell 格式化完成（shfmt）。"
+
+# 格式化 Dockerfile 文件
+.PHONY: format-docker
+format-docker:
+	@echo "[Format] 格式化 Dockerfile..."
+	@command -v dockerfmt >/dev/null 2>&1 || { \
+		echo "⚠️  dockerfmt 未安装，跳过 Dockerfile 格式化。" ; \
+		echo "   提示: 可通过运行 'go install github.com/reteps/dockerfmt@latest' 安装" ; \
+		exit 0 ; \
+	}
+	@echo "[Format] 使用 dockerfmt 格式化 Dockerfile..."
+	@find .cnb -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
+	@echo "[Format] Dockerfile 格式化完成（dockerfmt）。"
+
+#####################
 ## 同步相关
 #####################
 

@@ -1,0 +1,3 @@
+# 第三方/生成内容，跳过 prettier 处理
+cmd/backend/static/
+vendor/
