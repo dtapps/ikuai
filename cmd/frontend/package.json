@@ -12,16 +12,16 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.14.0",
   "devDependencies": {
     "@egoist/tailwindcss-icons": "^1.9.2",
-    "@iconify-json/lucide": "^1.2.140",
+    "@iconify-json/lucide": "^1.2.146",
     "@tailwindcss/cli": "^4.3.3",
-    "daisyui": "^5.7.47",
+    "daisyui": "^5.7.50",
     "dayjs": "^1.11.23",
     "htmx.org": "4.0.0",
     "idiomorph": "^0.8.0",
-    "prettier": "^3.9.9",
+    "prettier": "^3.9.10",
     "tailwindcss": "^4.3.3"
   }
 }
