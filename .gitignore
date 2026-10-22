@@ -31,3 +31,6 @@
 # 日志文件
 /logs
 **/logs
+
+coverage.out
+coverage.html
