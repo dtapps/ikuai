@@ -34,3 +34,6 @@
 
 coverage.out
 coverage.html
+
+# 前端测试覆盖率产物
+cmd/frontend/coverage

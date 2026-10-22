@@ -110,7 +110,7 @@ check-frontend:
 	
 	@echo "  -> 检查代码风格 (Lint)..."
 	@cd cmd/$(BINARY_NAME_FRONTEND) && pnpm run lint
-	
+
 	@echo "[Check] 前端检查完成。"
 
 check-all: check-backend check-frontend
@@ -437,3 +437,10 @@ push-force:
 coverage: ## 生成 Go 测试覆盖率报告（排除 ent 生成代码）
 	go test -vet=off -coverpkg=$$(go list ./internal/... | grep -v '/internal/ent' | paste -sd, -) -coverprofile=coverage.out ./internal/...
 	go tool cover -func=coverage.out
+
+.PHONY: coverage-node
+# 生成前端测试覆盖率报告（cmd/frontend/coverage/lcov.info）。
+# 覆盖范围为 cmd/backend/static/js（手写 JS），已排除 static/libs 下的第三方 htmx。
+# 详见 docs/coverage-node.md。
+coverage-node: ## 生成前端测试覆盖率报告（vitest + v8）
+	pnpm --dir ./cmd/$(BINARY_NAME_FRONTEND) test:coverage
