@@ -1,2 +1,2 @@
-# 覆盖率报告产物（make coverage-node 生成），不应参与格式检查
+# 覆盖率报告产物（pnpm test:coverage 生成），不应参与格式检查
 coverage/

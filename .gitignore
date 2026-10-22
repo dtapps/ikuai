@@ -10,7 +10,7 @@
 .codebuddy
 
 # 后端相关
-*_test.go
+/internal/helper/**/*_test.go
 /tests
 
 # 后端编译文件

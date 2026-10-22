@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-// 与 docs/coverage-node.md 方案的差异适配：
+// 配置说明见 docs/coverage-node.md。三个关键点：
 // 1. 本项目无 vite.config（纯 HTML/CSS/JS + htmx），故不需要 mergeConfig。
 // 2. 被测代码是「浏览器全局脚本」（挂 window/document/htmx，无模块导出），
 //    因此 environment 必须用 happy-dom 而非 node。
