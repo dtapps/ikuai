@@ -402,3 +402,19 @@ sync-pull:
 # 显示远程仓库状态
 sync-status:
 	@./scripts/sync-repo.sh status
+
+# ==================== 推送 ====================
+
+# 推送到所有远程仓库
+.PHONY: push
+push:
+	git push origin HEAD
+	git push backup HEAD
+	@echo "推送完成！"
+
+# 强制推送到所有远程仓库（忽略冲突）
+.PHONY: push-force
+push-force:
+	git push --force origin HEAD
+	git push --force backup HEAD
+	@echo "强制推送完成！"
