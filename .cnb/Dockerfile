@@ -1,5 +1,5 @@
 # 使用 golang 镜像作为基础
-FROM golang:1.27.2-trixie
+FROM golang:1.27.3-trixie
 
 # ==========================================
 # 定义版本变量
@@ -10,7 +10,7 @@ FROM golang:1.27.2-trixie
 # ==========================================
 ARG UPX_VERSION=5.2.1
 ARG GOLANGCI_LINT_VERSION=2.15.0
-ARG NODE_VERSION=26.12.0
+ARG NODE_VERSION=26.12.1
 ARG NFPM_VERSION=2.48.0
 
 # 1. 设置 Go 环境变量
