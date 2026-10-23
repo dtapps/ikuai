@@ -84,6 +84,21 @@ describe('htmx_config_request（指纹注入）', () => {
     expect(() => authSigExt.htmx_config_request(null, { ctx: {} })).not.toThrow()
     expect(() => authSigExt.htmx_config_request(null, {})).not.toThrow()
   })
+
+  it('内部抛错时进入 catch 分支并吞掉异常', () => {
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    // 访问 detail.ctx 时抛错，强制进入 try/catch 的 catch 分支
+    const detail = {
+      get ctx(): unknown {
+        throw new Error('ctx boom')
+      },
+    }
+
+    expect(() => authSigExt.htmx_config_request(null, detail)).not.toThrow()
+    expect(errSpy).toHaveBeenCalled()
+
+    errSpy.mockRestore()
+  })
 })
 
 describe('htmx_after_request（指纹回写）', () => {
@@ -124,5 +139,24 @@ describe('htmx_after_request（指纹回写）', () => {
   it('detail.ctx.response 缺失时静默返回', () => {
     expect(() => authSigExt.htmx_after_request(null, { ctx: {} })).not.toThrow()
     expect(() => authSigExt.htmx_after_request(null, {})).not.toThrow()
+  })
+
+  it('读响应头抛错时进入 catch 分支并吞掉异常', () => {
+    const badRes = {
+      status: 200,
+      headers: {
+        get() {
+          throw new Error('headers boom')
+        },
+      },
+    } as unknown as Response
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    expect(() =>
+      authSigExt.htmx_after_request(null, { ctx: { response: badRes } }),
+    ).not.toThrow()
+    expect(errSpy).toHaveBeenCalled()
+
+    errSpy.mockRestore()
   })
 })

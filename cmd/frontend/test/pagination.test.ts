@@ -83,3 +83,20 @@ describe('changePage', () => {
     expect(assignedHref).toBe(`${ORIGIN}/monitor/devices?page=1&page_size=20`)
   })
 })
+
+describe('模块挂载幂等', () => {
+  it('已存在 components.pagination 时不覆盖既有实现', async () => {
+    vi.resetModules()
+    const existing = { changePage: vi.fn() }
+    ;(window as unknown as { components: { pagination: unknown } }).components = {
+      pagination: existing,
+    }
+
+    await import('../../backend/static/js/components/pagination.js')
+
+    expect(
+      (window as unknown as { components: { pagination: unknown } }).components
+        .pagination,
+    ).toBe(existing)
+  })
+})

@@ -155,3 +155,19 @@ describe('syncTabButtons', () => {
     errorSpy.mockRestore()
   })
 })
+
+describe('模块挂载幂等', () => {
+  it('已存在 fragments.table 时不覆盖既有实现', async () => {
+    vi.resetModules()
+    const existing = { syncAccountButtons: vi.fn(), syncTabButtons: vi.fn() }
+    ;(window as unknown as { fragments: { table: unknown } }).fragments = {
+      table: existing,
+    }
+
+    await import('../../backend/static/js/fragments/table.js')
+
+    expect(
+      (window as unknown as { fragments: { table: unknown } }).fragments.table,
+    ).toBe(existing)
+  })
+})
