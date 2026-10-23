@@ -7,9 +7,7 @@
 - 红线：push `lines: 20`；PR `diffLines: 50` + `lines: 20`。
 - 多报告：`key: go` / `name: Go Coverage`，与前端 `key: node` 共存，各自生成独立徽章。
 - 覆盖率产物：仓库根 `coverage.out`、`coverage.html`，已由 `.gitignore` 忽略。
-- Makefile **不含**覆盖率目标：覆盖率命令直接内联在 `.cnb/workflows/push.yml` 与 `pull.yml`
-  的「生成测试覆盖率」stage 中（覆盖率是纯 CI 门禁关注点，本地几乎不手动跑，
-  放进 `make` 只会多一处要同步维护的地方）。命令原文见下方第 2 步。
+- Makefile **不含**覆盖率目标：覆盖率命令直接内联在 `.cnb/workflows/push.yml` 与 `pull.yml` 的「生成测试覆盖率」stage 中（覆盖率是纯 CI 门禁关注点，本地几乎不手动跑， 放进 `make` 只会多一处要同步维护的地方）。命令原文见下方第 2 步。
 - `make check-backend` 只跑 lint，不跑覆盖率，也不跑测试。
 
 ### ⚠️ 当前状态：Go 覆盖率流水线在 CI 中无法生效
@@ -22,9 +20,7 @@
 /tests
 ```
 
-本地有 12 个测试文件共 548 行，但 `git ls-files "*_test.go"` 结果为 0。
-原因是测试里写死了凭据和真实域名，例如
-`internal/helper/ikuai/client_test.go` 中的：
+本地有 12 个测试文件共 548 行，但 `git ls-files "*_test.go"` 结果为 0。 原因是测试里写死了凭据和真实域名，例如 `internal/helper/ikuai/client_test.go` 中的：
 
 ```go
 "https://asw-ikuai.dtapp.net/",
@@ -32,17 +28,13 @@
 "MTkwODhhNWUtZGE2My00ODRmLTg1ZDct",   // 硬编码 token
 ```
 
-因此 CI 全新克隆后 `go test ./internal/...` 对每个包都报 `no test files`，
-产不出 `coverage.out`，而 `breakIfNoCoverage: true` 会让流水线 3 **直接失败**。
+因此 CI 全新克隆后 `go test ./internal/...` 对每个包都报 `no test files`， 产不出 `coverage.out`，而 `breakIfNoCoverage: true` 会让流水线 3 **直接失败**。
 
-在测试可提交之前，Go 覆盖率实际上处于「配置就绪但无数据」状态。
-三个可选方向（需决策，本文档不代为选择）：
+在测试可提交之前，Go 覆盖率实际上处于「配置就绪但无数据」状态。 三个可选方向（需决策，本文档不代为选择）：
 
-1. **测试改造后提交**：把凭据改为从环境变量读取（如 `os.Getenv("IKUAI_TOKEN")`），
-   CI 侧用 CNB 的 secret 注入；这是唯一能让覆盖率真正产生数据的路。
+1. **测试改造后提交**：把凭据改为从环境变量读取（如 `os.Getenv("IKUAI_TOKEN")`）， CI 侧用 CNB 的 secret 注入；这是唯一能让覆盖率真正产生数据的路。
 2. **暂时摘掉 Go 覆盖率流水线**：等测试可提交再加回，避免流水线长期红灯。
-3. **保留但放宽**：把 `breakIfNoCoverage` 改为 `false`，让流水线不报错、徽章显示空值——
-   只是把失败藏起来，不推荐。
+3. **保留但放宽**：把 `breakIfNoCoverage` 改为 `false`，让流水线不报错、徽章显示空值—— 只是把失败藏起来，不推荐。
 
 # 任务：为 Go 项目实现单元测试覆盖率上报与红线门禁（CNB 云原生构建）
 
@@ -62,14 +54,11 @@
 go test -coverprofile=/tmp/cov.out ./internal/... && go tool cover -func=/tmp/cov.out | tail -1
 ```
 
-> 本项目当前实测 total 为 **3.6%**（且部分测试因直连外部服务而失败）。
-> 注意：本地能跑出数字，但 CI 里没有任何测试文件（见上方「当前状态」），
-> 所以本地数字**不代表** CI 能拿到的数字。
+> 本项目当前实测 total 为 **3.6%**（且部分测试因直连外部服务而失败）。 注意：本地能跑出数字，但 CI 里没有任何测试文件（见上方「当前状态」）， 所以本地数字**不代表** CI 能拿到的数字。
 
 ### 第 2 步：把覆盖率命令写进 CI（不建 Makefile 目标）
 
-覆盖率是纯 CI 门禁关注点，本地几乎不手动跑，因此**不增加 `make coverage` 目标**，
-命令直接内联在流水线的「生成测试覆盖率」stage 中。命令原文：
+覆盖率是纯 CI 门禁关注点，本地几乎不手动跑，因此**不增加 `make coverage` 目标**， 命令直接内联在流水线的「生成测试覆盖率」stage 中。命令原文：
 
 ```bash
 go test \
@@ -80,15 +69,10 @@ go tool cover -func=coverage.out
 
 要点说明（这些注释应保留在 CI 的 stage 里，而不是只存在于文档中）：
 
-- **不加 `-vet=off`**：本项目全仓未使用 i18n（`grep -rn i18n --include="*.go"` 无结果），
-  `go vet ./internal/helper/ikuai/` 实测 `exit=0`，没有需要规避的 vet 报错。
-  （该参数是从其他项目照搬的，本项目不适用。）
-- `-coverpkg` 排除 ent 生成代码：实测 ent 占总语句数 **94.6%**
-  （全部 225,382 条中 ent 占 213,232 条），计入会把指标压到接近 0，与排除 vendor 同理。
-  测量方式：分别用含/不含 ent 的 `-coverpkg` 生成 profile，按 profile 第二列累加语句数。
+- **不加 `-vet=off`**：本项目全仓未使用 i18n（`grep -rn i18n --include="*.go"` 无结果）， `go vet ./internal/helper/ikuai/` 实测 `exit=0`，没有需要规避的 vet 报错。 （该参数是从其他项目照搬的，本项目不适用。）
+- `-coverpkg` 排除 ent 生成代码：实测 ent 占总语句数 **94.6%** （全部 225,382 条中 ent 占 213,232 条），计入会把指标压到接近 0，与排除 vendor 同理。 测量方式：分别用含/不含 ent 的 `-coverpkg` 生成 profile，按 profile 第二列累加语句数。
 - `go list ./internal/... | grep -v ... | paste -sd, -`：动态生成排除后的包清单，避免硬编码。
-- 测试范围取 `./internal/...` 而非 `./...`：本仓库业务代码全部在 `internal/` 下，
-  `cmd/` 仅是可执行入口，无需计入分母。
+- 测试范围取 `./internal/...` 而非 `./...`：本仓库业务代码全部在 `internal/` 下， `cmd/` 仅是可执行入口，无需计入分母。
 - YAML 里这条命令要用**单引号**包裹：其中的 `$(...)`、`|`、`"` 在普通标量里会被 YAML 解析器挑刺。
 
 ### 第 3 步：.gitignore 增加
@@ -186,5 +170,4 @@ CNB 语义：事件键（如 `'**'`）下的值是 **Pipeline 数组，同事件
 - 本地执行第 2 步的命令能跑通，产出 coverage.out，`go tool cover -func` 有 total 且与第 1 步基线一致（排除生成代码后）。
 - YAML 解析正确；push/pull_request 各新增一条独立流水线，命令已内联（不再依赖 `make coverage`）。
 - 首次推送后确认：仓库「洞察 → 单元测试覆盖率」徽章生成，红线数值符合预期。
-- 注意：若测试里有依赖外部服务的集成测试（如 smartdns 直连 `asw-sd.dtapp.net`），
-  网络抖动会让「生成测试覆盖率」stage 失败，属既有问题，与覆盖率配置无关。
+- 注意：若测试里有依赖外部服务的集成测试（如 smartdns 直连 `asw-sd.dtapp.net`）， 网络抖动会让「生成测试覆盖率」stage 失败，属既有问题，与覆盖率配置无关。
