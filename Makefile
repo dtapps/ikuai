@@ -470,6 +470,21 @@ sync-status:
 
 # ==================== 推送 ====================
 
+# 拉取所有远程最新（先 CNB，后 GitHub 镜像）然后推送
+sync: sync-cnb sync-github push
+
+# 拉取 CNB 最新并以 fast-forward 合并（保留本地未提交改动）
+sync-cnb:
+	git fetch origin
+	git merge --ff-only origin/master
+	@echo "已同步 origin/master 最新代码，本地未提交改动已保留"
+
+# 拉取 GitHub 最新并以 fast-forward 合并（保留本地未提交改动）
+sync-github:
+	git fetch backup
+	git merge --ff-only backup/master
+	@echo "已同步 backup/master 最新代码，本地未提交改动已保留"
+
 # 推送到所有远程仓库
 .PHONY: push
 push:
