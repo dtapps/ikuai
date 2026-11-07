@@ -1,12 +1,12 @@
 '**':
   # 自定义按钮可触发的事件：web_trigger_*
-  web_trigger_build_go_project:
+  web_trigger_release:
     - runner:
         tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
       services:
         - docker # 启用 Docker 服务（用于 docker build/push）
       docker:
-        build: .cnb/ci/Dockerfile # 使用自定义 Dockerfile
+        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装

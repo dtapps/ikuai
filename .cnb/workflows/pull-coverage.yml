@@ -7,7 +7,7 @@
     - runner:
         tags: cnb:arch:amd64
       docker:
-        build: .cnb/ci/Dockerfile # 使用自定义 Dockerfile
+        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
@@ -16,15 +16,10 @@
         - name: 安装所有依赖
           script: make deps
 
+        # 命令口径唯一定义在 Makefile 的 cover-go（-coverpkg 排除 internal/ent 等），
+        # 与 GitHub 侧 codecov.yml / coveralls.yml 共用同一份实现。
         - name: 生成测试覆盖率
-          script:
-            # -coverpkg 排除 internal/ent：ent 生成代码占总语句数 94.6%
-            # （实测全部 225382 条中占 213232 条），计入会把指标压到接近 0，失去意义
-            # 测试范围取 ./internal/...（业务代码全在 internal/ 下，cmd/ 仅是可执行入口）
-            # 不加 -vet=off：项目未使用 i18n，go vet 实测 exit=0，无需关闭
-            - 'go test -coverpkg=$(go list ./internal/... | grep -v "/internal/ent" | paste -sd, -) -coverprofile=coverage.out
-              ./internal/...'
-            - go tool cover -func=coverage.out
+          script: make cover-go # 产出 coverage.out
 
         - name: 上报覆盖率（增量红线）
           # https://docs.cnb.cool/zh/build/internal-steps/testing/coverage.html
@@ -50,7 +45,7 @@
     - runner:
         tags: cnb:arch:amd64
       docker:
-        build: .cnb/ci/Dockerfile # 使用自定义 Dockerfile
+        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
@@ -62,7 +57,7 @@
         # 覆盖范围为 cmd/backend/static/js（手写 JS），已排除 static/libs 下的第三方 htmx，
         # 具体配置见 cmd/frontend/vitest.config.mts
         - name: 生成前端测试覆盖率
-          script: 'pnpm --dir ./cmd/frontend test:coverage' # 产出 cmd/frontend/coverage/lcov.info
+          script: make cover-node # 产出 cmd/frontend/coverage/lcov.info
 
         - name: 上报覆盖率（增量红线）
           # https://docs.cnb.cool/zh/build/internal-steps/testing/coverage.html

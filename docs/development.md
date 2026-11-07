@@ -1,0 +1,175 @@
+# 开发指南
+
+本文覆盖本地开发的日常命令、前端资源流水线、Ent 代码生成、检查与测试、CI 概览，以及改代码前需要知道的遗留问题。运行时部署见[部署指南](deployment.md)，表结构见[数据模型](data-model.md)。
+
+- [环境要求](#环境要求)
+- [快速上手](#快速上手)
+- [Makefile 目标参考](#makefile-目标参考)
+- [前端资源流水线](#前端资源流水线)
+- [Ent 代码生成](#ent-代码生成)
+- [代码检查与格式化](#代码检查与格式化)
+- [测试](#测试)
+- [常见改动路径](#常见改动路径)
+- [CI 概览](#ci-概览)
+- [已知遗留问题](#已知遗留问题)
+
+## 环境要求
+
+| 工具                                      | 版本要求                               | 用途           |
+|-------------------------------------------|----------------------------------------|----------------|
+| Go                                        | 1.27.3（`go.mod` 指定）                | 后端编译       |
+| pnpm                                      | 12.x（`packageManager: pnpm@12.14.0`） | 前端依赖与构建 |
+| golangci-lint                             | v2.x（配置为仓库根 `.golangci.yml`）   | 后端检查       |
+| UPX                                       | 可选（检测不到自动跳过）               | 构建产物压缩   |
+| markdownfmt / yamlfmt / shfmt / dockerfmt | 可选，仅 `make format` 需要            | 各类文件格式化 |
+
+CI 统一使用预装工具链的镜像，本仓库不再自行构建 CI 镜像：GitHub Actions 各工作流用 `ghcr.io/dtapps/golang:latest`（`container.image` 引用），CNB 各流水线用 `docker.cnb.cool/dtapp/golang`（`docker.image` 引用）。本地不必复刻，缺什么装什么即可。
+
+## 快速上手
+
+```bash
+make deps            # go mod tidy + download + pnpm install
+make dev-backend     # DEBUG=true、SERVER_ADDR=0.0.0.0:9998、LOG_DB_ENABLE=true 启动
+```
+
+访问 http://localhost:9998 。首次启动自动创建 `data/ent.db`、`data/ent_log.db` 并建表。要看到数据，先在 `/account` 页面添加 iKuai / SmartDNS / AdGuard Home 账号；`TASK_RUN_IMMEDIATELY=true`（默认）会让任务启动即跑一轮。
+
+改前端样式时另开终端跑 `make dev-frontend`（Tailwind watch，CSS 热更新不用重启后端）。
+
+Makefile 会自动 `include .env` 并导出，所以 `make dev-backend` 能读到 `.env` 里的变量；直接 `go run cmd/backend/main.go` 则只用代码内置默认值（监听 8080）。
+
+## Makefile 目标参考
+
+| 目标                                 | 作用                                                                                                |
+|--------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `make` / `make setup`                | 等价 `make deps`                                                                                    |
+| `make deps`                          | `go mod tidy` + `go mod download` + `pnpm install --frozen-lockfile`                                |
+| `make update-deps`                   | `go get -u ./...` + `pnpm update --latest`                                                          |
+| `make dev-backend`                   | 带 DEBUG/LOG_DB_ENABLE 启动后端（9998）                                                             |
+| `make dev-frontend`                  | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                                        |
+| `make build-frontend`                | 构建前端资源到 `cmd/backend/static`                                                                 |
+| `make build-all`                     | clean 后交叉编译 6 个平台（linux/windows/darwin × amd64/arm64），产物 `bin/ikuai-<os>-<arch>[.exe]` |
+| `make build-linux-amd64` 等          | 单平台构建                                                                                          |
+| `make clean` / `make clean-binaries` | 清理构建目录 / 删除压缩产物对应的裸二进制                                                           |
+| `make check-backend`                 | `golangci-lint fmt` + `golangci-lint run`（build tags `goolm,stdjson`）                             |
+| `make check-frontend`                | `pnpm install` + `audit` + `outdated` + `lint`（prettier check）                                    |
+| `make check`                         | 后端 + 前端检查                                                                                     |
+| `make cover-go`                      | Go 覆盖率 → `coverage.out`（CNB 门禁 / Codecov 共用口径）                                           |
+| `make cover-go-cobertura`            | `coverage.out` → `coverage.xml`（Coveralls 用，Cobertura 保留完整路径）                             |
+| `make cover-node`                    | 前端覆盖率 → `cmd/frontend/coverage/lcov.info`                                                      |
+| `make junit-go` / `make junit-node`  | Codecov Test Analytics 的 JUnit 报告（依赖 gotestsum / vitest junit reporter）                      |
+| `make format`                        | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                                                |
+| `make ent`                           | `ent new <Entity> --target ./internal/ent/schema`，只做 schema 脚手架，**不跑 codegen**（见下节）   |
+| `make push` / `push-force`           | 推送当前分支到 origin 与 backup 双远端                                                              |
+| `make sync-*`                        | `scripts/sync-repo.sh` 的仓库镜像同步（origin=CNB 主仓库，backup=GitHub）                           |
+
+**没有** `make test`、`make run`、`make docker`、`make release` 目标；覆盖率与 JUnit 命令统一在 Makefile「测试覆盖率」节，CI 只调 `make cover-*` / `make junit-*`（见下文）。
+
+版本信息由 ldflags 注入 `internal/global`（`Version` / `GitCommit` / `BuildTime`），默认 `dev`；正式构建时 `VERSION=... make build-all` 传入。构建命令统一为 `CGO_ENABLED=0 go build -trimpath`（纯 Go SQLite，静态链接）。
+
+## 前端资源流水线
+
+前端“源码 → 内嵌产物”的链路：
+
+```text
+cmd/frontend/css/input.css
+  → build.sh: tailwindcss -i ... -o ../backend/static/css/style.css --minify
+  → build.sh: 拷贝 node_modules 里 htmx.org、idiomorph 的 dist 到 ../backend/static/libs/
+  → cmd/backend/static/（已提交，//go:embed 内嵌进二进制）
+```
+
+- 没有打包器（无 vite/webpack），页面 JS 是 `cmd/backend/static/js` 下的原生脚本；`package.json` 里的 `dayjs` 等运行时依赖实际通过 `libs/` 同步或模板引用。
+- `build.sh` 与 `dev.sh` 只差 Tailwind 的 `--watch --poll`。
+- `cmd/backend/static/` 下的产物**不要手改**，改 `cmd/frontend` 源文件后重新构建。
+- prettier 负责前端 HTML/JS/CSS 的 lint 与 format（根目录 `.prettierignore` 排除 `cmd/backend/static/`）。
+
+## Ent 代码生成
+
+`internal/ent/` 与 `internal/ent_log/` 除 `schema/` 外全部是生成代码，**不要手工编辑**。改表结构的流程：
+
+1. 修改 `internal/ent/schema/`（或 `internal/ent_log/schema/`）下对应实体文件。
+2. 运行 `go run cmd/ent/main.go` 重新生成。
+3. 启动时 `Schema.Create` 自动迁移（只增不删，不提供降级）。
+
+`cmd/ent/main.go` 的两个关键点：
+
+- **目标库靠改源码里的 `target` 变量切换**：当前值 `./internal/ent`，切到 `./internal/ent_log` 需要改代码（注释里有备选值），没有命令行参数。
+- 启用的 Features：`NamedEdges`、`BidiEdgeRefs`、`Modifier`、`ExecQuery`、`Upsert`；并通过 `internal/ent/template/` 下 9 个自定义模板生成 `aggregate`、`order_by`、`pagination`、`to_map`、`query_gorm_compat`、`where_if` 等扩展文件。
+
+`make ent` 目标只是 `ent new` 脚手架（新建 schema 文件），不是完整 codegen。
+
+## 代码检查与格式化
+
+统一入口是 `scripts/check.sh` 与 `scripts/format.sh`（`make check-*` / `make format` 是对它们的包装）：
+
+- `scripts/check.sh [backend|frontend|all]`：后端按 `LINT_PLATFORMS`（默认当前平台）逐平台跑 `golangci-lint fmt` + `run --build-tags goolm,stdjson`；前端跑 `pnpm install` + `audit --production --audit-level high` + `outdated`（仅提示）+ `lint`。工具缺失直接报错，不自动安装。
+- `scripts/format.sh [yaml|shell|markdown|docker|all]`：分别调用 `yamlfmt`（配置 `.yamlfmt`）、`markdownfmt`（全仓库 `*.md`）、`shfmt`（scripts/）、`dockerfmt`。
+- `.golangci.yml`（v2 格式）：启用 errcheck、staticcheck、govet、ineffassign、misspell、bodyclose、contextcheck、gosec、unconvert，禁用 `unused`；排除 `cmd/ent`、`internal/ent`、`internal/ent_log`、`tests` 目录。
+
+## 测试
+
+```bash
+# 后端
+go test ./internal/...
+make cover-go              # Go 覆盖率 → coverage.out
+
+# 前端（Vitest + happy-dom）
+pnpm --dir cmd/frontend test
+make cover-node            # 前端覆盖率 → cmd/frontend/coverage/lcov.info
+
+# CI 上报用（与 4 条覆盖率流水线同口径）
+make cover-go-cobertura         # → coverage.xml（Coveralls）
+make junit-go              # → go-test-report.xml（Codecov）
+make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
+```
+
+- 版本库内已提交的后端测试：`internal/handlers`、`internal/gin_middleware`、`internal/types`。
+- **注意**：`.gitignore` 排除了 `internal/helper/**/*_test.go`——`internal/helper/{ikuai,smartdns,adguardhome}` 下存在本地测试文件，但**不进版本库**，换机器或 CI 上看不到它们。写 helper 测试前先了解这个口径。
+- `tests/` 是打真实设备（如 `http://10.0.0.3/`）的手工集成测试，整个目录已 gitignore，CI 不执行。
+- 前端测试位于 `cmd/frontend/test/*.test.ts`，被测对象是 `cmd/backend/static/js` 下的浏览器全局脚本；`vitest.config.mts` 把 root 上移到 `cmd/` 才能覆盖包外源码，coverage 配置 `all: true`（未被 import 的文件按 0% 计入分母）。
+- 覆盖率口径与 CI 上报细节见 [Go 测试覆盖率](coverage-go.md) 与 [前端测试覆盖率](coverage-node.md)。
+
+## 常见改动路径
+
+以下路径供参考，动手前对照现有实现：
+
+- **新增/修改表字段**：改 `internal/ent/schema/*.go` → `go run cmd/ent/main.go` → 若有新数据源，在 `internal/core/sync_*.go` 加 `Record*` / `Sync*Item`（先写 `MonitorMetricRaw`，再 upsert 业务表）→ 累计类指标在 `CalcJob` 的 12 个 `Calc*All` 里补一个 `Calc*Item`（复用 `CalcDeltaFromRaw`，并在 `metric_type`/`sub_type` 枚举里加值）。
+- **新增监控页面**：`internal/handlers/monitor-*.go` 加 handler → `internal/types/monitor-*.go` 加 Request/Response DTO → `internal/gin_server/router.go` 注册路由 → `cmd/backend/views/<页面>/index.html` 写模板（需要同时更新菜单 `components/menu.html`）。
+- **新增上游设备客户端**：仿照 `internal/helper/<设备>/` 的结构（login + cookie 会话 + ttlcache/singleflight 复用）与 `internal/core/sync_<设备>.go` 的采集骨架。
+- **调整定时任务**：注册在 `cmd/backend/main.go`（`3Minute` / `5Minute` / `15Minute`），统一带 `WithSingletonMode(LimitModeReschedule)`；间隔目前是硬编码常量。
+
+## CI 概览
+
+仓库是双远端结构：origin（CNB）为主平台，backup（GitHub）为备用，`scripts/sync-repo.sh` 维护同步。
+
+### CNB（`.cnb.yml` + `.cnb/workflows/`）
+
+| 流水线                            | 触发                       | 内容                                                                                                                      |
+|-----------------------------------|----------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| push.yml                          | push                       | `make deps` + `make check`                                                                                                |
+| push-coverage.yml                 | push                       | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                              |
+| pull-coverage.yml                 | PR                         | 同上 + 增量 diff 门禁（同样关闭）                                                                                         |
+| sca.yml                           | push / PR                  | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                         |
+| release.yml                       | Web 按钮“打包 Go 项目”     | `make build-all` → 生成 changelog → 创建 Release 并上传 `bin/*`                                                           |
+| build-image.yml                   | Web 按钮“打包 Docker 镜像” | 构建前端与 linux-amd64 二进制 → Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}` 与 `:latest` |
+| codewiki.yml                      | tag_push                   | 生成 Code Wiki                                                                                                            |
+| knowledge-base.yml                | push / issue               | 用 `docs/**.md` 构建知识库                                                                                                |
+| code-review.yml / cnb-sechook.yml | PR                         | AI 代码评审 / 敏感信息扫描                                                                                                |
+
+### GitHub（`.github/workflows/`，备用）
+
+⚠️ **GitHub 侧 `release.yml` / `build-image.yml` 与当前 Makefile 存在漂移**：两者校验 `bin/backend-linux-amd64` 等产物并引用 `.github/docker/Dockerfile.backend`——本仓库产物名是 `ikuai-*`，`.github/docker/` 目录为空。
+
+覆盖率目标（`cover-go` / `cover-go-cobertura` / `cover-node` / `junit-go` / `junit-node`）已统一定义在 Makefile「测试覆盖率」节，CNB 与 GitHub 的 4 条覆盖率流水线共用；检查目标是 `make check`（后端 + 前端），CNB / GitHub 的 `push.yml` 都调用它。其余部分：各工作流统一引用的 `ghcr.io/dtapps/golang:latest` / `docker.cnb.cool/dtapp/golang` 基础镜像与 `codecov.yml` 配置（flags go/node，状态 informational）。
+
+## 已知遗留问题
+
+改到相关区域时注意，避免误判：
+
+1. **`internal/gin_server/server.go` 的注释错位**：约 81/84 行两处注释写反了（写“Gzip 压缩”处实际挂的是 CORS，写“CORS”处实际是 Gzip），真实顺序以代码为准。
+2. **`cmd/backend/Taskfile.yml`** 是早期 Wails3 桌面项目的遗留文件，与当前 Gin 服务无关；根目录 `Taskfile.yml` 只提供 dev 快捷方式。
+3. **`cmd/backend/Dockerfile`** 的 ARG/ENV 里有 `HTTP_PORT`、`DEVICE_CODE`、`DEVICE_NAME`，但 `internal/helper/sys_env/env.go` 并不读取这些变量，属遗留。
+4. **`internal/initialize/ent.go` 末尾**的 `MigrateOldData` 及 `main.go` 对应调用已整体注释，旧数据迁移是死代码。
+5. **`internal/manager/mixed_manager`** 的 gRPC 分流分支为空，启动日志里的 “MCP + gRPC” 是预留骨架，当前没有这两类服务。
+6. **优雅关闭**（`cmd/backend/main.go`）：`mixedMgr.Stop(ctx)` 用 `go` 派发且无 Wait，进行中的请求不保证在 30s 窗口内排空；关闭路径重新 `NewManager` 的写法因 `sync.Once` 单例实际返回启动实例。
+7. `handlers/common.go` 里的 `renderHTML*` 系列与 `TriggerHTMX`、`BindJSONWithDefaults` 等是已定义但暂无调用方的预留设施。

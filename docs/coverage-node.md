@@ -186,7 +186,7 @@ coverage/
 
 ### 第 7 步：本地门禁接进 check-frontend
 
-覆盖率命令**不建 Makefile 目标**（同 Go 侧理由：纯 CI 门禁关注点），直接内联到流水线。 但测试本身要成为本地门禁，给 `make check-frontend` 加一步：
+覆盖率命令统一定义在 Makefile「测试覆盖率」节的 `cover-node` / `junit-node`，流水线只写 `script: make cover-node`；同 Go 侧一样不再内联。 但测试本身要成为本地门禁，给 `make check-frontend` 加一步：
 
 ```makefile
 	@echo "  -> 运行单元测试..."
@@ -207,7 +207,7 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
     - runner:
         tags: cnb:arch:amd64
       docker:
-        build: .cnb/Dockerfile # 复用已预装 Node + pnpm 的构建环境
+        image: docker.cnb.cool/dtapp/golang # 复用已预装 Node + pnpm 的构建环境
         volumes:
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 存储缓存
       stages:
@@ -216,7 +216,7 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
         - name: 生成前端测试覆盖率
           # 覆盖范围为 cmd/backend/static/js（手写 JS），已排除 static/libs 下的第三方 htmx，
           # 具体配置见 cmd/frontend/vitest.config.mts
-          script: "pnpm --dir ./cmd/frontend test:coverage"
+          script: "make cover-node"
         - name: 上报覆盖率（全量红线）
           type: testing:coverage
           options:
@@ -235,14 +235,14 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
     - runner:
         tags: cnb:arch:amd64
       docker:
-        build: .cnb/Dockerfile
+        image: docker.cnb.cool/dtapp/golang
         volumes:
           - /root/.local/share/pnpm/store:copy-on-write
       stages:
         - name: 安装前端依赖
           script: pnpm --dir ./cmd/frontend install --frozen-lockfile
         - name: 生成前端测试覆盖率
-          script: "pnpm --dir ./cmd/frontend test:coverage"
+          script: "make cover-node"
         - name: 上报覆盖率（增量红线）
           type: testing:coverage
           options:
@@ -259,7 +259,7 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
           script: 'echo "node coverage: lines=$NODE_COVERAGE_LINES diff=$NODE_COVERAGE_DIFF_PCT"'
 ```
 
-`.cnb/Dockerfile` 已设 `pnpm config set ignore-scripts false`，CI 中 `@parcel/watcher` 的构建脚本可直接执行；`pnpm-workspace.yaml` 的 `allowBuilds` 主要服务本地开发。
+统一 CI 镜像需允许 pnpm 构建脚本（`pnpm config set ignore-scripts false`），`@parcel/watcher` 的构建脚本才可执行；`pnpm-workspace.yaml` 的 `allowBuilds` 主要服务本地开发。
 
 ## 关键决策（实现时遵循）
 
@@ -277,5 +277,5 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
 
 - `pnpm --dir ./cmd/frontend test` 全绿；本地执行 `pnpm --dir ./cmd/frontend test:coverage` 产出 `cmd/frontend/coverage/lcov.info`， total 与预期一致（当前语句 97.61% / 分支 95.45% / 函数 100% / 行 97.43%）。
 - `make check-frontend` 全通过（含新增的 `pnpm test` 步骤）。
-- YAML 解析正确；push/pull_request 各新增一条独立流水线，与 Go 覆盖率流水线并行， 覆盖率命令已内联（不再依赖 `make coverage-node`）。
+- YAML 解析正确；push/pull_request 各新增一条独立流水线，与 Go 覆盖率流水线并行，覆盖率命令统一走 `make cover-node`（定义在 Makefile「测试覆盖率」节）。
 - 首次推送后确认「Go Coverage」与「Node Coverage」两个徽章都生成，pattern 解析正常。

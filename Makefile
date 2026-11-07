@@ -111,7 +111,59 @@ check-frontend:
 
 	@echo "[Check] 前端检查完成。"
 
-check-all: check-backend check-frontend
+check: check-backend check-frontend
+
+#####################
+## 测试覆盖率（CI / 本地共用，命令口径唯一定义在这里）
+#####################
+
+# -coverpkg 排除 internal/ent：ent 生成代码占总语句数 94.6%（实测 225382 条中占 213232 条），
+# 计入会把指标压到接近 0，失去意义；测试范围取 ./internal/...（业务代码全在 internal/ 下）。
+# 用 $$(...) 让 go list 在配方执行时才跑，避免任何 make 目标都触发一次包扫描。
+GO_COVER_PKGS = $$(go list ./internal/... | grep -v '/internal/ent' | paste -sd, -)
+GO_COVER_ARGS = -coverpkg=$(GO_COVER_PKGS) -coverprofile=coverage.out ./internal/...
+
+# Go 覆盖率（golang 格式）→ coverage.out；CNB 的 testing:coverage 与 Codecov 都读这份
+.PHONY: cover-go
+cover-go:
+	@echo "[Coverage] Go 测试覆盖率 → coverage.out"
+	go test $(GO_COVER_ARGS)
+	go tool cover -func=coverage.out
+
+# Go 覆盖率 + JUnit（Codecov Test Analytics 用），依赖 CI 镜像预装的 gotestsum
+.PHONY: junit-go
+junit-go:
+	@command -v gotestsum >/dev/null 2>&1 || { \
+		echo "❌ 缺少 gotestsum，请安装 gotest.tools/gotestsum" >&2; \
+		exit 1; \
+	}
+	@echo "[Coverage] Go 测试 → coverage.out + go-test-report.xml"
+	gotestsum --junitfile go-test-report.xml -- $(GO_COVER_ARGS)
+	go tool cover -func=coverage.out
+
+# Coveralls 的 golang parser 会把包前缀压成 basename，改用 Cobertura 保留完整 filename 路径。
+# gocover-cobertura 由统一 CI 镜像预装；-strict 让「包/模块信息缺失被静默跳过」直接失败。
+.PHONY: cover-go-cobertura
+cover-go-cobertura: cover-go
+	@command -v gocover-cobertura >/dev/null 2>&1 || { \
+		echo "❌ 缺少 gocover-cobertura（统一 CI 镜像已预装）" >&2; \
+		exit 1; \
+	}
+	@echo "[Coverage] coverage.out → coverage.xml（Cobertura）"
+	gocover-cobertura -by-files -strict < coverage.out > coverage.xml
+
+# 前端覆盖率（Vitest v8）→ cmd/frontend/coverage/lcov.info
+.PHONY: cover-node
+cover-node:
+	@echo "[Coverage] 前端覆盖率 → cmd/frontend/coverage/lcov.info"
+	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) test:coverage
+
+# 前端 JUnit（Codecov Test Analytics 用）；outputFile 用绝对路径避开 vitest root 的相对路径歧义
+.PHONY: junit-node
+junit-node:
+	@echo "[Coverage] 前端 JUnit → cmd/frontend/coverage/junit.xml"
+	@mkdir -p cmd/$(BINARY_NAME_FRONTEND)/coverage
+	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm exec vitest run --reporter=junit --outputFile=$(CURDIR)/cmd/$(BINARY_NAME_FRONTEND)/coverage/junit.xml
 
 #####################
 ## 构建相关
@@ -386,7 +438,6 @@ format-docker:
 	@echo "[Format] 使用 dockerfmt 格式化 Dockerfile..."
 	@find .cnb -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
 	@find .github -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
-	@find .gitlab -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
 	@echo "[Format] Dockerfile 格式化完成（dockerfmt）。"
 
 #####################

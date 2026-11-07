@@ -1,0 +1,172 @@
+# 部署指南
+
+本项目是单二进制应用：一个 Go 可执行文件（自带前端资源）+ 一个可写的 `data/` 目录即可运行。本文覆盖产物构建、裸机与 Docker 部署、环境变量、数据管理、升级与版本发布。架构背景见[架构与实现说明](architecture.md)。
+
+- [部署形态](#部署形态)
+- [构建产物](#构建产物)
+- [裸机部署](#裸机部署)
+- [Docker 部署](#docker-部署)
+- [环境变量参考](#环境变量参考)
+- [数据与日志管理](#数据与日志管理)
+- [升级与回滚](#升级与回滚)
+- [反向代理](#反向代理)
+- [版本发布与产物获取](#版本发布与产物获取)
+
+## 部署形态
+
+| 组件    | 说明                                                                                       |
+|---------|--------------------------------------------------------------------------------------------|
+| 二进制  | 自包含：前端模板与静态资源通过 `//go:embed` 打包，SQLite 驱动纯 Go，无外部依赖             |
+| `data/` | 业务库 `ent.db` 与日志库 `ent_log.db`（`LOG_DB_ENABLE=true` 时创建），启动时自动建目录建表 |
+| `logs/` | 六路 slog 日志文件，lumberjack 自动轮转                                                    |
+| `temp/` | 运行时临时目录                                                                             |
+
+数据采集由内置 gocron 调度（最快 3 分钟粒度），不依赖外部数据库、消息队列或 agent。
+
+## 构建产物
+
+```bash
+make build-frontend        # 仅在改过 cmd/frontend 源码后需要（产物已提交）
+make build-linux-amd64     # 单平台，产物 bin/ikuai-linux-amd64
+make build-all             # 6 平台：linux/windows/darwin × amd64/arm64
+```
+
+构建细节：
+
+- 编译命令统一为 `CGO_ENABLED=0 go build -trimpath`，静态链接，可放任意 Linux 发行版或 Alpine 容器。
+- 版本信息经 `-ldflags` 注入 `internal/global`：`VERSION ?= git describe --tags --always --dirty`，可用 `VERSION=... make build-all` 覆盖（CI 发布即如此传入）。
+- UPX 压缩默认开启（`ENABLE_UPX=0` 关闭；无 upx 自动跳过），按体积分档选择压缩级别。
+- 归档默认开启（`ENABLE_ARCHIVE=0` 关闭）：非 Windows 出 `.tar.gz`，Windows 出 `.zip`；`make clean-binaries` 删除已归档的裸二进制。
+
+## 裸机部署
+
+```bash
+# 目标机上
+mkdir -p /opt/ikuai && cd /opt/ikuai
+# 放入二进制（如 bin/ikuai-linux-amd64）
+chmod +x ikuai-linux-amd64
+SERVER_ADDR=0.0.0.0:8080 ./ikuai-linux-amd64
+```
+
+要点：
+
+- 工作目录下会自动创建 `data/`、`logs/`、`temp/`，确保运行用户对工作目录有写权限。
+- 默认监听 `0.0.0.0:8080`，用 `SERVER_ADDR` 改地址端口。
+- 生产环境建议把 `LOG_DB_ENABLE` 保持默认 `false`（HTTP 请求日志会明显增大写盘量）；`ENABLE_LOG` 控制访问日志，同理。
+- systemd 托管示例（官方仓库未提供 unit 文件，按需自建）：
+
+```ini
+[Unit]
+Description=iKuai Monitor Panel
+After=network-online.target
+
+[Service]
+WorkingDirectory=/opt/ikuai
+ExecStart=/opt/ikuai/ikuai-linux-amd64
+Environment=SERVER_ADDR=0.0.0.0:8080
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+启动后先访问 `/account` 添加 iKuai / SmartDNS / AdGuard Home 的连接信息，定时任务即开始采集（`TASK_RUN_IMMEDIATELY=true` 默认启动即跑一轮）。
+
+## Docker 部署
+
+`cmd/backend/docker-compose.yml`：
+
+```yaml
+services:
+  ikuai:
+    image: docker.cnb.cool/dtapp/ikuai/backend:latest
+    container_name: ikuai
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - DEBUG=true
+      - SERVER_ADDR=0.0.0.0:8080
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./temp:/app/temp
+```
+
+关键事实：
+
+- **镜像内不编译**。`cmd/backend/Dockerfile` 直接 `COPY bin/ikuai-linux-amd64`，所以自建镜像必须先 `make build-linux-amd64`，并以**仓库根**为构建上下文：`docker build -f cmd/backend/Dockerfile .`。
+- compose 未定义 healthcheck（服务也没有健康检查端点），按需自行加 TCP 探活。
+- 镜像内 `TZ=Asia/Shanghai`；`data/`、`logs/`、`temp/` 必须挂卷，否则容器重建即丢数据。
+- 示例 compose 里 `DEBUG=true` 是为了调试方便，生产建议去掉（影响日志级别与 Gin 模式）。
+- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}` 与 `:latest`（latest 无条件覆盖）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。
+
+## 环境变量参考
+
+全部配置来自环境变量（`internal/helper/sys_env/env.go` 读取），都有内置默认值，最小部署不需要任何配置。Makefile 开发场景会自动加载 `.env`；容器场景用 `-e` 或 compose `environment` 传入。
+
+| 变量                   | 默认值                                                                                          | 说明                                            |
+|------------------------|-------------------------------------------------------------------------------------------------|-------------------------------------------------|
+| `DEBUG`                | `false`                                                                                         | 调试模式；影响 Gin 模式与日志级别（Debug/Info） |
+| `ENABLE_LOG`           | `false`                                                                                         | 是否记录 HTTP 请求日志                          |
+| `SERVER_ADDR`          | `0.0.0.0:8080`                                                                                  | 监听地址与端口                                  |
+| `DB_TYPE`              | `sqlite`                                                                                        | 业务库类型                                      |
+| `DB_DSN`               | `file:data/ent.db?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)` | 业务库连接串                                    |
+| `LOG_DB_ENABLE`        | `false`                                                                                         | 是否启用日志库                                  |
+| `LOG_DB_TYPE`          | `sqlite`                                                                                        | 日志库类型                                      |
+| `LOG_DB_DSN`           | `file:data/ent_log.db?...`（同上 pragma）                                                       | 日志库连接串                                    |
+| `TASK_RUN_IMMEDIATELY` | `true`                                                                                          | 启动时立即执行一轮采集                          |
+| `ESA_IDENTITY`         | 空                                                                                              | ESA 验证码身份；为空则验证码功能整体关闭        |
+| `ESA_SCENE_ID`         | 空                                                                                              | ESA 验证码场景 ID                               |
+
+**iKuai / SmartDNS / AdGuard Home 的地址与凭据不在环境变量里**，存在数据库账号表（`ikuai_account` 等），通过 `/account` 页面维护——凭据随库走，迁移 `data/ent.db` 即随迁。
+
+## 数据与日志管理
+
+### 数据库
+
+- 两个 SQLite 文件：`data/ent.db`（业务）与 `data/ent_log.db`（HTTP 请求日志，默认不启用）。DSN 启用 WAL 模式与 5s busy_timeout，连接池固定 1 连接。
+- 表结构由启动时 `Schema.Create` 自动迁移，无需手工初始化。
+- **备份**：SQLite WAL 模式下直接 cp 可能拿到不一致快照，建议二选一：
+  - 停服务（或 systemd stop）后拷贝 `data/ent.db`（连同 `-wal`/`-shm` 文件）；
+  - 或在线执行 `sqlite3 data/ent.db ".backup '/backup/ent.db'"`。
+- 数据规模：业务表按“账号数 × 自然键”缓慢增长；`monitor_metric_raw` 由 Hook 自动清理 7 天前数据，`http_log` 保留 12 小时。见[数据模型](data-model.md)。
+
+### 日志
+
+`logs/` 下按来源分文件（`slog_backend.log`、`gin_backend.log`、`gocron_backend.log` 等），lumberjack 轮转参数按构建版本分档：
+
+| 档位                      | MaxSize | MaxAge | MaxBackups |
+|---------------------------|---------|--------|------------|
+| dev（`Version == "dev"`） | 3 MB    | 1 天   | 5          |
+| 正式版                    | 2 MB    | 15 天  | 150        |
+
+## 升级与回滚
+
+1. 替换二进制（或改 compose 镜像 tag）后重启即可，schema 在启动时自动迁移。
+2. **注意迁移是单向的**：`Schema.Create` 只加列建表，不删旧列；新版本建出的库在旧版本上一般能跑，但无保证。回滚前备份 `data/ent.db`。
+3. `Version` / `GitCommit` / `BuildTime` 会打印在启动日志里，可用于确认运行中的版本。
+
+## 反向代理
+
+单端口多协议设计下，代理层只需普通 HTTP 转发，无 WebSocket 端点（SmartDNS 的 WebSocket 是**出站**采集连接，与入站无关）：
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8080;
+    proxy_read_timeout 120s;   # 服务端 IdleTimeout 为 120s，建议对齐
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+}
+```
+
+- 页面依赖 HTMX 响应头（`HX-Trigger`、`HX-Content-Sig`），Nginx 默认放行单跳响应头，无需额外配置；若有多级代理注意不要过滤 `HX-*` 头。
+- 启用了 ESA 验证码时，前端依赖对 `/captcha`、`/captcha/verify` 的 POST 透传及 Cookie `site_trusted`，常规配置即可。
+
+## 版本发布与产物获取
+
+- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make build-all` 后创建 Release 并上传 `bin/*` 附件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}` 与 `:latest`（latest 无条件覆盖）。
+- **GitHub（备用）**：`release.yml` / `build-image.yml` 为 workflow_dispatch，但目前与 Makefile 存在漂移（产物名、Dockerfile 路径不匹配），见[开发指南 › CI 概览](development.md#ci-概览)，修复前以 CNB 产物为准。
+- 发布脚本会先跑 `scripts/ci/resolve-prerelease.sh` 判定预发布（`-rc` / `-beta` / `-alpha` 后缀）。
