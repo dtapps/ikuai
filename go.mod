@@ -15,7 +15,7 @@ require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/gin-contrib/cors v1.7.10
 	github.com/gin-contrib/gzip v1.2.8
-	github.com/gin-contrib/multitemplate v1.1.4
+	github.com/gin-contrib/multitemplate v1.1.5
 	github.com/gin-contrib/requestid v1.0.9
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-co-op/gocron/v2 v2.23.0
