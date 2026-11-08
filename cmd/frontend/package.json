@@ -17,7 +17,7 @@
   "packageManager": "pnpm@12.18.0",
   "devDependencies": {
     "@egoist/tailwindcss-icons": "^1.9.2",
-    "@iconify-json/lucide": "^1.2.151",
+    "@iconify-json/lucide": "^1.2.152",
     "@tailwindcss/cli": "^4.3.5",
     "@vitest/coverage-v8": "^5.1.0",
     "daisyui": "^5.7.50",

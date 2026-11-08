@@ -440,37 +440,9 @@ format-docker:
 	@find .github -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
 	@echo "[Format] Dockerfile 格式化完成（dockerfmt）。"
 
-#####################
-## 同步相关
-#####################
+# ==================== 更新 / 拉取 ====================
 
-# 显示帮助信息
-sync-help:
-	@./scripts/sync-repo.sh help
-
-# 推送到备用仓库 (GitHub)
-sync-backup-push:
-	@./scripts/sync-repo.sh backup-push
-
-# 从备用仓库拉取代码
-sync-backup-pull:
-	@./scripts/sync-repo.sh backup-pull
-
-# 推送到两个仓库（主仓库 + 备用仓库
-sync-push:
-	@./scripts/sync-repo.sh sync-push
-
-# 从备用仓库拉取并推送到主仓库（用于同步 Dependabot 合并的更新）
-sync-pull:
-	@./scripts/sync-repo.sh sync-pull
-
-# 显示远程仓库状态
-sync-status:
-	@./scripts/sync-repo.sh status
-
-# ==================== 推送 ====================
-
-# 拉取所有远程最新（先 CNB，后 GitHub 镜像）然后推送
+# 拉取所有远程最新（先 CNB 后 GitHub 镜像）然后推送
 sync: sync-cnb sync-github push
 
 # 拉取 CNB 最新并以 fast-forward 合并（保留本地未提交改动）
@@ -484,6 +456,8 @@ sync-github:
 	git fetch backup
 	git merge --ff-only backup/master
 	@echo "已同步 backup/master 最新代码，本地未提交改动已保留"
+
+# ==================== 推送 ====================
 
 # 推送到所有远程仓库
 .PHONY: push
