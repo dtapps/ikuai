@@ -14,5 +14,8 @@
         - name: 安装所有依赖
           script: make deps
 
+        # - name: 格式化代码
+        #   script: make format
+
         - name: 检查项目
           script: make check
