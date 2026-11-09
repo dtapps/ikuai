@@ -20,6 +20,9 @@
 # 临时文件
 /temp
 **/temp
+# 发布流水线在运行时生成，供 git:release 的 optionsFrom / descriptionFromFile 读取
+/.cnb-release-options.json
+/release_body.md
 
 # 前端相关
 **/node_modules

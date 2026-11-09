@@ -1,5 +1,13 @@
 '**':
   # 自定义按钮可触发的事件：web_trigger_*
+  #
+  # 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 GitHub 的 release.yml 同口径）：
+  #   v1.2.3          -> 正式版，Release 不勾选 prerelease
+  #   v1.2.3-rc.1     -> 预发布，Release 勾选 prerelease
+  #   v1.2.3-beta.1   -> 预发布，Release 勾选 prerelease
+  #   v1.2.3-alpha.1  -> 预发布，Release 勾选 prerelease
+  #
+  # 「是不是预发布」不接受人工勾选，只看版本号后缀：布尔输入会和版本号打架。
   web_trigger_release:
     - runner:
         tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
@@ -16,17 +24,21 @@
           script: |
             echo "原始 version: $version"
 
-            # 1. 如果输入没有 v 前缀，自动加上
-            if ! echo "$version" | grep -qE '^v'; then
-              version="v${version}"
-            fi
+            # 归一化（补 v 前缀）与预发布判定只有一份实现，CNB 与 GitHub 都 source 它，
+            # 避免两边各写一套 grep 正则、判断口径慢慢跑偏。
+            # 结果：TAG（带 v 前缀）/ PRERELEASE（true|false）/ VERSION_TYPE / PRE_NOTE
+            # 版本号为空时 resolve_version 返回 1，这里直接让 stage 失败，而不是打出 :v 这种非法 tag
+            . scripts/ci/resolve-prerelease.sh
+            resolve_version "$version" || exit 1
+            echo "$PRE_NOTE"
 
-            echo "处理 version: $version"
-
-            # 2 .通过 set-output 输出到 result
-            echo "##[set-output interior_version=$version]"
+            # 通过 set-output 输出到 result，由下方 exports 映射成后续 stage 的环境变量。
+            # 版本号用于构建时注入 ldflags，预发布标志用于最后生成 Release 选项。
+            echo "##[set-output interior_version=$TAG]"
+            echo "##[set-output interior_prerelease=$PRERELEASE]"
           exports:
             interior_version: INTERIOR_VERSION
+            interior_prerelease: INTERIOR_PRERELEASE
 
         - name: 安装所有依赖
           script: make deps
@@ -40,19 +52,135 @@
         - name: 清理二进制文件
           script: make clean-binaries
 
-        # https://docs.cnb.cool/zh/plugin/public/cnbcool/changelog.html
-        - name: 生成 Release 日志
-          image: cnbcool/changelog
-          exports:
-            latestChangeLog: LATEST_CHANGE_LOG
+        # 附件校验文件：GitHub 侧早就有了，CNB 侧一直缺，用户下载后无从校验
+        - name: 生成校验文件
+          script: |
+            set -eu
+            cd bin
+            : > SHA256SUMS
+            for f in *.tar.gz *.zip; do
+              [ -e "$f" ] || continue
+              sha256sum "$f" >> SHA256SUMS
+            done
+            cat SHA256SUMS
+
+        # 发版前先把版本号这件事验干净。这三件事出错都不会让构建失败，
+        # 但会发出一个「看起来成功、内容是错的」Release：
+        #   1) tag 没拉全 → changelog 算不出基准，正文变成「首次发布」
+        #   2) tag 已经存在 → 覆盖已有 tag，历史 Release 的对比基准跟着变
+        #   3) 版本号比已有的还旧 → 正文里 diff 是反的
+        - name: 校验版本号与 tag
+          script: |
+            set -eu
+            echo "版本号: ${INTERIOR_VERSION}"
+
+            # tag 拉全（CNB 的 checkout 不一定带 tag，缺了就没法算基准）
+            git fetch --tags --quiet --force || true
+            count=$(git tag -l 'v*' | wc -l | tr -d ' ')
+            echo "本地版本 tag: ${count} 个"
+            if [ "$count" -eq 0 ]; then
+              echo "❌ 一个版本 tag 都没有，changelog 会退化成「首次发布」"
+              echo "   检查 checkout 是否带 tag，或手动 git fetch --tags"
+              exit 1
+            fi
+
+            # tag 不能已经存在：重跑同一次发布会把 tag 挪到新提交上
+            if git rev-parse -q --verify "refs/tags/${INTERIOR_VERSION}" >/dev/null; then
+              echo "❌ tag ${INTERIOR_VERSION} 已存在，不能重复发布"
+              echo "   已有指向: $(git rev-parse --short "${INTERIOR_VERSION}")"
+              echo "   当前 HEAD: $(git rev-parse --short HEAD)"
+              exit 1
+            fi
+            echo "✅ tag ${INTERIOR_VERSION} 不存在，可以发布"
+
+            # 新版本必须比已有的同渠道/正式版更新，否则正文里的 diff 是反的
+            if [ "${INTERIOR_PRERELEASE}" = "false" ]; then
+              latest=$(git tag -l 'v*' | grep -Ev -- '-(rc|beta|alpha)' | grep -v '\.rc' | sort -V | tail -n 1 || true)
+              if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "${INTERIOR_VERSION}" | sort -V | tail -n 1)" != "${INTERIOR_VERSION}" ]; then
+                echo "❌ 版本号 ${INTERIOR_VERSION} 比已有的正式版 ${latest} 旧"
+                exit 1
+              fi
+              echo "✅ 比上一个正式版 ${latest:-（无）} 新"
+            fi
+
+        # 正文格式只有一份实现（scripts/ci/render-release-body.sh），GitHub 那份也调用它，
+        # 避免两边各写一遍表格/标题/下载链接，改一处忘一处。
+        - name: 生成 Release 正文
+          script: |
+            set -eu
+            # 打包没出产物就别往下走：否则会发出一个零附件的 Release，正文表格是空的，
+            # 看起来「成功」，用户点开什么都下不到。
+            count=$(find bin -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) | wc -l)
+            if [ "$count" -eq 0 ]; then
+              echo "❌ 打包没有产出任何压缩包，先看 make build-all 的日志"
+              exit 1
+            fi
+            echo "产物 ${count} 个"
+
+            CNB_BASE="${CNB_REPO_URL_HTTPS%/}"
+            # changelog：按渠道选对比基准（rc 对 rc、beta 对 beta、正式版对正式版；
+            # 首次发某渠道则回退到上一个正式版）。实现见 scripts/ci/release-changelog.sh，
+            # 和 GitHub 那份共用同一脚本。原先用 cnbcool/changelog 插件，插件不区分渠道，
+            # 发正式版时只覆盖到上一个 tag，预发布阶段的改动会从正文里消失。
+            # REPO_URL 传给脚本：提交数超上限时截断提示里能带上「完整记录」链接。
+            # 脚本挑不出基准时会 exit 1（而不是谎报「首次发布」），这里显式接住，
+            # 免得 CNB 不传播退出码、正文带着错误提示发出去。
+            # CNB 的 Web 路径统一带 /-/ 前缀（releases 是 /-/releases，提交是 /-/commit），
+            # 和 GitHub 的 /commit 不同，所以前缀由调用方传，脚本里不猜。
+            if ! LATEST_CHANGE_LOG="$(REPO_URL="${CNB_BASE}" \
+              COMMIT_URL="${CNB_BASE}/-/commit" \
+              sh scripts/ci/release-changelog.sh "${INTERIOR_VERSION}")"; then
+              echo "❌ 生成更新内容失败，见上面的错误信息"
+              exit 1
+            fi
+            # REPO_URL / COMMIT_SHA 决定正文里「提交」那一行能不能带链接；
+            # BUILD_TIME 取本次构建时间，不传的话脚本会退化成执行时刻，两者基本等价但显式更清楚。
+            VERSION="${INTERIOR_VERSION}" \
+              PRERELEASE="${INTERIOR_PRERELEASE}" \
+              DL_BASE="${CNB_BASE}/-/releases/download/${INTERIOR_VERSION}" \
+              STABLE_URL="${CNB_BASE}/-/releases" \
+              REPO_URL="${CNB_BASE}" \
+              COMMIT_URL="${CNB_BASE}/-/commit" \
+              COMMIT_SHA="${CNB_COMMIT:-}" \
+              BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
+              ARTIFACT_DIR=bin \
+              OUT_FILE=release_body.md \
+              CHANGELOG="${LATEST_CHANGE_LOG}" \
+              sh scripts/ci/render-release-body.sh
+
+        # 生成 Release 选项文件，供 git:release 的 optionsFrom 读取。
+        #
+        # 为什么不用 options 里的 ${INTERIOR_PRERELEASE} 直接插值：preRelease 的类型是严格的
+        # Boolean（对比 latest 明确允许 "true"|"false" 字符串），而变量替换产出的是字符串
+        # "false"，字符串在布尔位置上容易被当成真值，导致正式版也被勾成预发布。
+        # 走 optionsFrom 读到的是 JSON 里真正的布尔值，没有这个歧义。
+        # descriptionFromFile 同理：正文里有反引号、管道符和换行，塞进插值里容易被转义毁掉。
+        - name: 生成 Release 选项文件
+          script: |
+            set -eu
+            # 空值写进配置后 git:release 会当成脏配置，报错还落在「发布」那一步，跟真正的原因隔了三屏。
+            # 空就直接死在这一步。
+            : "${INTERIOR_VERSION:?INTERIOR_VERSION 为空——第一步没跑成功}"
+            : "${INTERIOR_PRERELEASE:?INTERIOR_PRERELEASE 为空——第一步没跑成功}"
+
+            if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
+              release_title="${INTERIOR_VERSION} (预发布)"
+              prerelease_json=true
+            else
+              release_title="${INTERIOR_VERSION}"
+              prerelease_json=false
+            fi
+
+            printf '{\n  "tag": "%s",\n  "title": "%s",\n  "descriptionFromFile": "release_body.md",\n  "preRelease": %s\n}\n' \
+              "${INTERIOR_VERSION}" "${release_title}" "${prerelease_json}" > ./.cnb-release-options.json
+            cat ./.cnb-release-options.json
 
         # https://docs.cnb.cool/zh/build/internal-steps.html#git-release
         - name: 创建 Release
           type: git:release
-          options:
-            tag: ${INTERIOR_VERSION}
-            title: '${INTERIOR_VERSION}'
-            description: ${LATEST_CHANGE_LOG}
+          # tag / title / preRelease / description 全部来自上一步写出的 JSON。
+          # 版本号带 -rc / -beta / -alpha 后缀才勾选「预发布」，正式版不勾，不接受人工输入。
+          optionsFrom: ./.cnb-release-options.json
 
         # https://docs.cnb.cool/zh/plugin/public/cnbcool/attachments.html
         - name: 上传 Release 附件

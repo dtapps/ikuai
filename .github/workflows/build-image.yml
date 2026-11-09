@@ -1,7 +1,10 @@
 # 构建镜像工作流
 #
-# 手动触发，输入版本号后：编译 linux/amd64 二进制 → 构建 backend / reporter / forwarder
-# 三个运行镜像 → 推送到 GitHub Container Registry（GHCR）。
+# 手动触发，输入版本号后：编 linux/amd64 + linux/arm64 两个架构的二进制
+# → 构建多架构运行镜像 → 推送到 GitHub Container Registry（GHCR）。
+#
+# 二进制用 make build-linux-amd64 / build-linux-arm64 编出来，Dockerfile 按 TARGETARCH
+# 挑选对应文件，再由 buildx 合成多架构 manifest。
 #
 # 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 release.yml、CNB 的
 # .cnb/workflows/build-image.yml 同口径）：
@@ -10,10 +13,11 @@
 #   v1.2.3-beta.1   -> 预发布，只推 :v1.2.3-beta.1，不覆盖 :latest
 #   v1.2.3-alpha.1  -> 预发布，只推 :v1.2.3-alpha.1，不覆盖 :latest
 #
-# 镜像地址：ghcr.io/<owner>/<repo>/{backend,reporter,forwarder}
+# 镜像地址：ghcr.io/<owner>/<repo>（只有一个镜像，不带子路径）
 #
-# Dockerfile 位置：GitHub 用 .github/docker/Dockerfile.*，CNB 用 .cnb/docker/Dockerfile.*，
-# 两份一一对应、构建上下文都是仓库根目录，只差基础镜像（Docker Hub alpine vs CNB 内部仓库 alpine）。
+# Dockerfile 位置：GitHub 用 .github/docker/Dockerfile.backend，CNB 用 .cnb/docker/Dockerfile.backend，
+# 两份一一对应、构建上下文都是仓库根目录，只差基础镜像（ghcr.io/dtapps/alpine vs
+# docker.cnb.cool/dtapp/alpine）。
 #
 # https://github.com/actions/checkout
 # https://github.com/actions/cache
@@ -47,10 +51,11 @@ concurrency:
   queue: max
 
 jobs:
-  # 先编 amd64 二进制：镜像里只需要 linux/amd64，其它平台由 release.yml 负责打压缩包
+  # 先编两个架构的二进制：Dockerfile 只负责把它们放进运行镜像。
+  # 放在独立 job 里是因为构建需要预装 Go/Node/pnpm 的容器镜像，
+  # 而镜像构建必须在普通 runner 上跑（容器 job 里没有 docker daemon）。
   binaries:
     runs-on: ubuntu-latest
-    # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
     container:
       image: ghcr.io/dtapps/golang:latest
     outputs:
@@ -142,17 +147,22 @@ jobs:
           VERSION: ${{ steps.gen.outputs.version }}
         run: VERSION="${VERSION}" make build-frontend
 
-      - name: 构建后端二进制文件（linux/amd64）
+      # 两个架构都编：Dockerfile 里按 TARGETARCH 挑 bin/ikuai-linux-<arch>。
+      # make build-linux-* 会同时留下裸二进制和 tar.gz，裸二进制正是镜像需要的。
+      - name: 构建后端二进制文件（linux/amd64 + linux/arm64）
         shell: bash
         env:
           VERSION: ${{ steps.gen.outputs.version }}
-        run: VERSION="${VERSION}" make build-linux-amd64
+        run: |
+          VERSION="${VERSION}" make build-linux-amd64
+          VERSION="${VERSION}" make build-linux-arm64
+          ls -lh bin/
 
       - name: 上传二进制产物
         uses: actions/upload-artifact@v7
         with:
-          name: ip_vibe-linux-amd64
-          path: bin/*
+          name: ikuai-linux-binaries
+          path: bin/ikuai-linux-*
           if-no-files-found: error
           retention-days: 1
 
@@ -167,23 +177,23 @@ jobs:
       - name: 下载二进制产物
         uses: actions/download-artifact@v8
         with:
-          name: ip_vibe-linux-amd64
+          name: ikuai-linux-binaries
           path: bin
 
       - name: 校验构建产物
         shell: bash
         run: |
           set -euo pipefail
-          for svc in backend reporter forwarder; do
-            if [ ! -f "bin/${svc}-linux-amd64" ]; then
-              echo "❌ 缺少 bin/${svc}-linux-amd64" >&2
+          for arch in amd64 arm64; do
+            if [ ! -f "bin/ikuai-linux-${arch}" ]; then
+              echo "❌ 缺少 bin/ikuai-linux-${arch}" >&2
               exit 1
             fi
-            echo "✓ bin/${svc}-linux-amd64 $(du -h "bin/${svc}-linux-amd64" | cut -f1)"
+            echo "✓ bin/ikuai-linux-${arch} $(du -h "bin/ikuai-linux-${arch}" | cut -f1)"
           done
 
-      # 标签在这里一次性算好写入 $GITHUB_ENV，避免在三个 build 步骤里各写一遍
-      # 「有后缀就不推 latest」这种条件表达式（容易三处写不一致）。
+      # 标签在这里一次性算好写入 $GITHUB_ENV，避免在多个 build 步骤里各写一遍
+      # 「有后缀就不推 latest」这种条件表达式（容易写不一致）。
       - name: 计算镜像标签
         shell: bash
         env:
@@ -192,28 +202,35 @@ jobs:
         run: |
           set -euo pipefail
 
+          # 版本号为空说明上游 job 的 output 没传过来（比如误写成 steps.xxx.outputs 而
+          # 该步骤不在本 job 里）。这里必须立刻失败：否则会拼出 "ghcr.io/owner/repo:"
+          # 这种非法 tag，报错信息（invalid reference format）离真正原因很远，很难查。
+          if [ -z "${TAG}" ]; then
+            echo "❌ 版本号为空，无法生成镜像标签。" >&2
+            echo "   检查 binaries job 的 outputs 是否正确传到本 job（应通过 needs.binaries.outputs）。" >&2
+            exit 1
+          fi
+
           # GHCR 要求仓库名全小写
           registry="ghcr.io/$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+
+          # 只有一个镜像，直接用 ghcr.io/<owner>/<repo>:<tag>，不再拼 /backend 子路径
+          tags="${registry}:${TAG}"
+          if [ "${PRE_RELEASE}" = "false" ]; then
+            tags="${tags},${registry}:latest"
+          else
+            echo "ℹ️ 预发布版本，不覆盖 latest 标签"
+          fi
 
           {
             echo '## 镜像推送清单'
             echo ''
-            echo '| 服务 | 标签 |'
-            echo '| --- | --- |'
+            echo '| 标签 |'
+            echo '| --- |'
+            printf '| %s |\n' "${tags//,/ <br> }"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          for svc in backend reporter forwarder; do
-            tags="${registry}/${svc}:${TAG}"
-            if [ "${PRE_RELEASE}" = "false" ]; then
-              tags="${tags},${registry}/${svc}:latest"
-            else
-              echo "ℹ️ 预发布版本，${svc} 不覆盖 latest 标签"
-            fi
-
-            env_name="$(printf '%s' "${svc}" | tr '[:lower:]' '[:upper:]')_TAGS"
-            printf '%s=%s\n' "${env_name}" "${tags}" >> "$GITHUB_ENV"
-            printf '| %s | %s |\n' "${svc}" "${tags//,/ <br> }" >> "$GITHUB_STEP_SUMMARY"
-          done
+          printf 'IMAGE_TAGS=%s\n' "${tags}" >> "$GITHUB_ENV"
 
       - name: 设置 Buildx
         uses: docker/setup-buildx-action@v4
@@ -225,38 +242,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 构建并推送 Backend 镜像
+      - name: 构建并推送 Backend 镜像（amd64 + arm64）
         uses: docker/build-push-action@v7
         with:
           context: .
           file: .github/docker/Dockerfile.backend
-          platforms: linux/amd64
+          # 多架构：用户在 amd64 / arm64 机器上拉同一个标签都会拿到对应架构的镜像。
+          # 之前只写 linux/amd64，arm64 机器拉下来是 exec format error。
+          platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.BACKEND_TAGS }}
+          tags: ${{ env.IMAGE_TAGS }}
+          build-args: |
+            VERSION=${{ needs.binaries.outputs.version }}
+            COMMIT=${{ github.sha }}
+            BUILDTIME=${{ github.event.repository.updated_at }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
-
-      - name: 构建并推送 Reporter 镜像
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: .github/docker/Dockerfile.reporter
-          platforms: linux/amd64
-          push: true
-          tags: ${{ env.REPORTER_TAGS }}
-          cache-from: type=gha,scope=reporter
-          cache-to: type=gha,mode=max,scope=reporter
-
-      - name: 构建并推送 Forwarder 镜像
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: .github/docker/Dockerfile.forwarder
-          platforms: linux/amd64
-          push: true
-          tags: ${{ env.FORWARDER_TAGS }}
-          cache-from: type=gha,scope=forwarder
-          cache-to: type=gha,mode=max,scope=forwarder
 
     # 刻意不做旧版本清理：这里的每个标签都对应一个正式/预发布版本，
     # 删掉会让仍在使用旧版本的用户无法重新拉取。GHCR 存储配额确实需要时，

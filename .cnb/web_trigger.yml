@@ -11,7 +11,7 @@ branch:
         inputs:
           version:
             # 输入框
-            description: 请输入打包版本
+            description: 请输入打包版本（-rc / -beta / -alpha 后缀为预发布）
             required: true # 是否必填
             type: input
             default:
@@ -27,7 +27,7 @@ branch:
         inputs:
           version:
             # 输入框
-            description: 请输入打包版本
-            required: false # 是否必填
+            description: 请输入打包版本（-rc / -beta / -alpha 后缀为预发布，不覆盖 :latest）
+            required: true # 是否必填：镜像 tag 由版本号决定，留空会推出 :v 这种非法标签
             type: input
             default:
