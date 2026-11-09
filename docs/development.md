@@ -144,17 +144,56 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 
 ### CNB（`.cnb.yml` + `.cnb/workflows/`）
 
-| 流水线                            | 触发                       | 内容                                                                                                                      |
-|-----------------------------------|----------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| push.yml                          | push                       | `make deps` + `make check`                                                                                                |
-| push-coverage.yml                 | push                       | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                              |
-| pull-coverage.yml                 | PR                         | 同上 + 增量 diff 门禁（同样关闭）                                                                                         |
-| sca.yml                           | push / PR                  | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                         |
-| release.yml                       | Web 按钮“打包 Go 项目”     | `make build-all` → 生成 changelog → 创建 Release 并上传 `bin/*`                                                           |
-| build-image.yml                   | Web 按钮“打包 Docker 镜像” | 构建前端与 linux-amd64 二进制 → Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}` 与 `:latest` |
-| codewiki.yml                      | tag_push                   | 生成 Code Wiki                                                                                                            |
-| knowledge-base.yml                | push / issue               | 用 `docs/**.md` 构建知识库                                                                                                |
-| code-review.yml / cnb-sechook.yml | PR                         | AI 代码评审 / 敏感信息扫描                                                                                                |
+| 流水线                            | 触发                       | 内容                                                                                                                                 |
+|-----------------------------------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| push.yml                          | push                       | `make deps` + `make check`                                                                                                           |
+| push-coverage.yml                 | push                       | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                         |
+| pull-coverage.yml                 | PR                         | 同上 + 增量 diff 门禁（同样关闭）                                                                                                    |
+| sca.yml                           | push / PR                  | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                    |
+| release.yml                       | Web 按钮“打包 Go 项目”     | `make build-all` → SHA256SUMS → 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `bin/*`                 |
+| build-image.yml                   | Web 按钮“打包 Docker 镜像” | 构建前端与 linux-amd64 二进制 → Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
+| codewiki.yml                      | tag_push                   | 生成 Code Wiki                                                                                                                       |
+| knowledge-base.yml                | push / issue               | 用 `docs/**.md` 构建知识库                                                                                                           |
+| code-review.yml / cnb-sechook.yml | PR                         | AI 代码评审 / 敏感信息扫描                                                                                                           |
+
+### 版本号与预发布
+
+版本号是按钮 / `workflow_dispatch` 的唯一输入，**预发布与否只看版本号后缀**，不接受人工勾选（布尔输入会和版本号打架）：
+
+| 版本号             | Release `prerelease` | Docker `:latest` |
+|--------------------|----------------------|------------------|
+| `v1.2.3` / `1.2.3` | 不勾选               | 推送并覆盖       |
+| `v1.2.3-rc.1`      | 勾选                 | 不推送           |
+| `v1.2.3-beta.1`    | 勾选                 | 不推送           |
+| `v1.2.3-alpha.1`   | 勾选                 | 不推送           |
+
+判定与归一化只有一份实现：`scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `PRE_NOTE`）。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的两条流水线都 `source` 它，改规则只改这一处。注意该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
+
+CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag` / `title` / `descriptionFromFile` / `preRelease`：该 JSON 由前一个 stage 按版本号生成（已 gitignore）。不走 `options: preRelease: ${...}` 插值，是因为 `preRelease` 的类型是严格的 `Boolean`，而变量替换产出字符串 `"false"`，字符串在布尔位置上容易被当成真值，正式版会被误勾成预发布。
+
+### Release 正文
+
+正文（发布说明）同样只有一份实现：`scripts/ci/render-release-body.sh`，CNB 与 GitHub 两条发布流水线都调用它，避免两边各写一遍表格、标题和下载链接，改一处忘一处。
+
+它按环境变量接收参数：`VERSION`、`PRERELEASE`、`DL_BASE`（附件下载基址）、`STABLE_URL`（正式版列表页）、`ARTIFACT_DIR`（默认 `bin`）、`OUT_FILE`（默认 `release_body.md`）、`CHANGELOG`，可选 `COMMIT_SHA` + `REPO_URL`（有则加提交链接）。生成的正文结构：
+
+| 区块       | 内容                                                                    |
+|------------|-------------------------------------------------------------------------|
+| 预发布警示 | 仅 `PRERELEASE=true` 时出现在最顶部，附「最新正式版」链接               |
+| 发布信息   | 版本号、发布类型（正式 / 预发布）、是否预发布、提交、构建时间           |
+| 下载       | 平台 / 架构 / 文件名（带下载链接）/ 大小 / 说明，从产物目录实际扫描生成 |
+| 校验       | 有 `SHA256SUMS` 才写，避免正文承诺一个不存在的文件                      |
+| 更新内容   | `CHANGELOG`；为空时兜底成「详见提交记录」                               |
+
+产物目录为空时输出提示而不是空表格，CNB 侧还会在打包无产物时直接失败，避免发出零附件的 Release。
+
+```bash
+# 改了正则先跑自检
+bash scripts/ci/resolve-prerelease.sh --self-test
+
+# 改了正文格式先跑自检（假产物 + 正式版/预发布/空目录三种场景）
+bash scripts/ci/render-release-body.sh --self-test
+```
 
 ### GitHub（`.github/workflows/`，备用）
 

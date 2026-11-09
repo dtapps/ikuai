@@ -167,6 +167,34 @@ location / {
 
 ## 版本发布与产物获取
 
-- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make build-all` 后创建 Release 并上传 `bin/*` 附件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}` 与 `:latest`（latest 无条件覆盖）。
+- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make build-all`、生成 `SHA256SUMS` 后创建 Release 并上传 `bin/*` 附件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。
 - **GitHub（备用）**：`release.yml` / `build-image.yml` 为 workflow_dispatch，但目前与 Makefile 存在漂移（产物名、Dockerfile 路径不匹配），见[开发指南 › CI 概览](development.md#ci-概览)，修复前以 CNB 产物为准。
-- 发布脚本会先跑 `scripts/ci/resolve-prerelease.sh` 判定预发布（`-rc` / `-beta` / `-alpha` 后缀）。
+
+### 版本号与预发布判定
+
+版本号由按钮输入，**预发布与否只看版本号后缀**，不需要也不接受人工勾选“是不是预发布”（布尔输入会和版本号打架）：
+
+| 版本号             | 含义   | Release 预发布 | Docker `:latest` |
+|--------------------|--------|----------------|------------------|
+| `v1.2.3` / `1.2.3` | 正式版 | 不勾选         | 推送并覆盖       |
+| `v1.2.3-rc.1`      | 预发布 | 勾选           | 不推送           |
+| `v1.2.3-beta.1`    | 预发布 | 勾选           | 不推送           |
+| `v1.2.3-alpha.1`   | 预发布 | 勾选           | 不推送           |
+
+- 判定规则只有一份实现：`scripts/ci/resolve-prerelease.sh`。CNB 的 `.cnb/workflows/*.yml` 与 GitHub 的 `.github/workflows/*.yml` 都 `source` 它，避免多处正则口径跑偏。
+- 输入会先归一化：去掉空白、缺 `v` 前缀时补上；空版本号与含非法字符（引号、分号、斜杠等）的输入直接让流水线失败，避免打出 `:v` 这种非法标签、或破坏 Release 参数。
+- CNB 侧把 `tag` / `title` / `descriptionFromFile` / `preRelease` 写进运行时生成的 JSON 再由 `git:release` 的 `optionsFrom` 读取，而不是用 `options: preRelease: ${...}` 插值——`preRelease` 类型是严格的 Boolean，插值产出的是字符串 `"false"`，字符串容易被当成真值，会把正式版也勾成预发布。
+- 预发布版本的 Release 标题带 `(预发布)` 后缀，便于在列表里区分；预发布镜像只推 `:<版本号>`，不会顶掉稳定版用户的 `:latest`。
+- 本地可跑自检（改了正则先跑它）：`bash scripts/ci/resolve-prerelease.sh --self-test`。
+
+### Release 正文
+
+发布说明的格式也只有一份实现：`scripts/ci/render-release-body.sh`，CNB 与 GitHub 两条发布流水线都调用它，两边发出来的 Release 结构一致：
+
+- 预发布在最顶部单独警示并给出「最新正式版」入口，避免用户滚到底才发现是 rc；
+- 「发布信息」列出发布类型、是否预发布、提交与构建时间；
+- 「下载」表从产物目录实际扫描生成，附 `SHA256SUMS` 时才会写校验说明；
+- 「更新内容」来自 changelog，取不到时兜底成「详见提交记录」；
+- 产物为空时输出提示而不是空表格；CNB 侧打包无产物会直接失败，不会发出零附件的 Release。
+
+改了正文格式先跑 `bash scripts/ci/render-release-body.sh --self-test`（假产物 + 正式版 / 预发布 / 空目录三种场景）。

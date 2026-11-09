@@ -453,9 +453,9 @@ sync-cnb:
 
 # 拉取 GitHub 最新并以 fast-forward 合并（保留本地未提交改动）
 sync-github:
-	git fetch backup
-	git merge --ff-only backup/master
-	@echo "已同步 backup/master 最新代码，本地未提交改动已保留"
+	git fetch github
+	git merge --ff-only github/master
+	@echo "已同步 github/master 最新代码，本地未提交改动已保留"
 
 # ==================== 推送 ====================
 
@@ -463,13 +463,17 @@ sync-github:
 .PHONY: push
 push:
 	git push origin HEAD
-	git push backup HEAD
+	git push github HEAD
+	git push codeup HEAD
+	git push huaweicloud HEAD
 	@echo "推送完成！"
 
 # 强制推送到所有远程仓库（忽略冲突）
 .PHONY: push-force
 push-force:
 	git push --force origin HEAD
-	git push --force backup HEAD
+	git push --force github HEAD
+	git push --force codeup HEAD
+	git push --force huaweicloud HEAD
 	@echo "强制推送完成！"
 

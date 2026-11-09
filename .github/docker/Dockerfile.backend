@@ -1,0 +1,46 @@
+# GitHub Actions 用的 backend 运行镜像。
+#
+# 与 .cnb/docker/Dockerfile.backend 一一对应，只差基础镜像：
+#   GitHub 用 ghcr.io/dtapps/alpine，CNB 用 docker.cnb.cool/dtapp/alpine。
+# 两个基础镜像都已预装 Go / Node / pnpm 等工具链，这里不再重复安装。
+#
+# 构建上下文是仓库根目录。二进制由 workflow 先用 make build-linux-amd64 /
+# build-linux-arm64 编好，本文件只负责按目标架构挑对文件放进运行镜像。
+#
+# 多架构：buildx 会按 --platform 逐个架构执行本文件，并自动注入 TARGETARCH
+# （amd64 / arm64），所以一条命令就能产出两个架构的镜像，不需要写两份 Dockerfile。
+# 前提是 workflow 已经把两个架构的裸二进制都编出来。
+
+# 基础镜像已预装 Go/Node/pnpm 等工具链，不需要再装
+FROM ghcr.io/dtapps/alpine:latest
+
+# buildx 自动注入的目标架构（amd64 / arm64）
+ARG TARGETARCH
+
+# 按架构挑选对应二进制。COPY 的源必须是构建上下文内的路径：
+# 旧版写的 `COPY ../../bin/...` 跳出了构建上下文，必然失败。
+# --chmod 代替 RUN chmod，让最终阶段保持零 RUN —— 否则非原生架构要跑 QEMU 模拟。
+COPY --chmod=0755 bin/ikuai-linux-${TARGETARCH} /app/ikuai
+
+WORKDIR /app
+
+# data/ 与 logs/ 不在镜像里预建，应用启动时会自己创建：
+# internal/initialize/ent.go 里有 os.MkdirAll("data")，lumberjack 也会自动建 logs/。
+# 不建目录同样是为了让最终阶段零 RUN。
+
+# 时区与编码
+ENV TZ=Asia/Shanghai
+ENV LANG=C.UTF-8
+
+# 运行时参数（由 workflow 的 --build-arg 传入）
+ARG DEBUG
+ARG HTTP_PORT
+ARG DEVICE_CODE
+ARG DEVICE_NAME
+
+ENV DEBUG=${DEBUG}
+ENV HTTP_PORT=${HTTP_PORT}
+ENV DEVICE_CODE=${DEVICE_CODE}
+ENV DEVICE_NAME=${DEVICE_NAME}
+
+ENTRYPOINT ["/app/ikuai"]
