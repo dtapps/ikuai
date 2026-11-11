@@ -148,7 +148,7 @@ make build-linux-amd64     # 产出 bin/ikuai-linux-amd64
 
 `cmd/backend/docker-compose.yml` 提供容器方式：`cmd/backend/Dockerfile` **不在镜像内编译**，直接 `COPY ../../bin/ikuai-linux-amd64`，所以必须先跑 `make build-linux-amd64`。compose 把 `data/`、`logs/`、`temp/` 挂成卷，映射 `8080:8080`。
 
-CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（`make build-all`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；`release.yml` / `build-image.yml` 引用的 `.github/docker/` Dockerfile 在本仓库不存在，当前跑不通，口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
+CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（`make build-all`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` / `-nightly` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；`release.yml` / `build-image.yml` 引用的 `.github/docker/` Dockerfile 在本仓库不存在，当前跑不通，口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
 
 ## 修改代码前须知
 

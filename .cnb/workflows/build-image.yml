@@ -6,6 +6,7 @@
   #   v1.2.3-rc.1     -> 预发布，只推 :v1.2.3-rc.1，不覆盖 :latest
   #   v1.2.3-beta.1   -> 预发布，只推 :v1.2.3-beta.1，不覆盖 :latest
   #   v1.2.3-alpha.1  -> 预发布，只推 :v1.2.3-alpha.1，不覆盖 :latest
+  #   v1.2.3-nightly.20260101 -> 预发布（nightly 渠道），只推版本号标签，不覆盖 :latest
   #
   # 「是不是预发布」不接受人工勾选，只看版本号后缀：布尔输入会和版本号打架。
   #
@@ -17,7 +18,7 @@
       services:
         - docker # 启用 Docker 服务（用于 docker build/push）
       docker:
-        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
+        image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装

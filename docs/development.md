@@ -166,8 +166,11 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 | `v1.2.3-rc.1`      | 勾选                 | 不推送           |
 | `v1.2.3-beta.1`    | 勾选                 | 不推送           |
 | `v1.2.3-alpha.1`   | 勾选                 | 不推送           |
+| `v1.2.3-nightly.20260101` | 勾选          | 不推送           |
 
 判定与归一化只有一份实现：`scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `PRE_NOTE`）。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的两条流水线都 `source` 它，改规则只改这一处。注意该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
+
+更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改这两处，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。
 
 CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag` / `title` / `descriptionFromFile` / `preRelease`：该 JSON 由前一个 stage 按版本号生成（已 gitignore）。不走 `options: preRelease: ${...}` 插值，是因为 `preRelease` 的类型是严格的 `Boolean`，而变量替换产出字符串 `"false"`，字符串在布尔位置上容易被当成真值，正式版会被误勾成预发布。
 
@@ -180,10 +183,10 @@ CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag
 | 区块       | 内容                                                                    |
 |------------|-------------------------------------------------------------------------|
 | 预发布警示 | 仅 `PRERELEASE=true` 时出现在最顶部，附「最新正式版」链接               |
-| 发布信息   | 版本号、发布类型（正式 / 预发布）、是否预发布、提交、构建时间           |
+| 发布信息   | 版本号、发布类型（正式 / 预发布）、提交、构建时间                       |
 | 下载       | 平台 / 架构 / 文件名（带下载链接）/ 大小 / 说明，从产物目录实际扫描生成 |
 | 校验       | 有 `SHA256SUMS` 才写，避免正文承诺一个不存在的文件                      |
-| 更新内容   | `CHANGELOG`；为空时兜底成「详见提交记录」                               |
+| 更新内容   | `CHANGELOG`；为空时兜底成「暂无更新内容。」                            |
 
 产物目录为空时输出提示而不是空表格，CNB 侧还会在打包无产物时直接失败，避免发出零附件的 Release。
 

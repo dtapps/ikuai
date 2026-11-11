@@ -28,3 +28,21 @@ updates:
     labels:
       - 'dependencies'
       - 'github-actions'
+
+  # Docker 镜像依赖（GitHub Actions 构建用的 Dockerfile）
+  - package-ecosystem: 'docker'
+    directory: '/.github/docker'
+    schedule:
+      interval: 'daily'
+    labels:
+      - 'dependencies'
+      - 'docker'
+
+  # Docker 镜像依赖（CNB 构建用的 Dockerfile）
+  - package-ecosystem: 'docker'
+    directory: '/.cnb/docker'
+    schedule:
+      interval: 'daily'
+    labels:
+      - 'dependencies'
+      - 'docker'
