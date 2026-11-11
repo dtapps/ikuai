@@ -28,16 +28,23 @@
 set -eu
 
 # 产物名解析：ikuai-{os}-{arch}.tar.gz / ikuai-{os}-{arch}.exe.zip
-# 输出两个全局变量 PLAT / ARCH
+# 输出三个全局变量 PLAT / ARCH / EXT（EXT 为压缩包后缀，如 .tar.gz / .zip）
 parse_artifact_name() {
   fname="$1"
   PLAT='其它'
   ARCH='-'
+  EXT=''
 
   # 去掉后缀，拿到 ikuai-linux-amd64 / ikuai-windows-amd64.exe 这种主干
   case "${fname}" in
-    *.tar.gz) stem="${fname%.tar.gz}" ;;
-    *.zip) stem="${fname%.zip}" ;;
+    *.tar.gz)
+      EXT='.tar.gz'
+      stem="${fname%.tar.gz}"
+      ;;
+    *.zip)
+      EXT='.zip'
+      stem="${fname%.zip}"
+      ;;
     *) return 0 ;;
   esac
   case "${stem}" in
@@ -60,6 +67,18 @@ parse_artifact_name() {
     amd64) ARCH='x86_64' ;;
     arm64) ARCH='ARM64' ;;
     *) ARCH="${arch}" ;;
+  esac
+}
+
+# 说明列：一句话说清这是哪个平台的什么包、怎么用。
+# 依赖 parse_artifact_name 设置的全局变量 PLAT / EXT，把说明写到 stdout，
+# 调用处用命令替换接住（避免往 Release 正文里直接插入一行）。
+describe_artifact() {
+  case "${PLAT}:${EXT}" in
+    Linux:.tar.gz) printf '%s' 'Debian/Ubuntu 等 Linux 通用包（tar.gz，解压即用）' ;;
+    macOS:.tar.gz) printf '%s' 'macOS 通用包（tar.gz，解压即用）' ;;
+    Windows:.zip) printf '%s' 'Windows 可执行程序包（zip，解压运行 .exe）' ;;
+    *) printf '压缩包（%s），解压即用' "${EXT}" ;;
   esac
 }
 
@@ -137,8 +156,8 @@ render_body() {
     if [ "${artifact_count}" -eq 0 ]; then
       echo '> 本次未产出可下载的附件。'
     else
-      echo '| 平台 | 架构 | 文件 | 大小 |'
-      echo '| --- | --- | --- | --- |'
+      echo '| 平台 | 架构 | 文件 | 大小 | 说明 |'
+      echo '| --- | --- | --- | --- | --- |'
       for f in "${artifact_dir}"/*; do
         [ -e "${f}" ] || continue
         [ -d "${f}" ] && continue
@@ -154,12 +173,13 @@ render_body() {
           fsize="${fbytes}B"
         fi
         parse_artifact_name "${fname}"
+        DESC="$(describe_artifact)"
         if [ "${PLAT}" = 'Windows' ]; then
           windows_artifacts="${windows_artifacts}${windows_artifacts:+
 }${fname}"
         fi
-        printf '| %s | %s | [%s](%s/%s) | %s |\n' \
-          "${PLAT}" "${ARCH}" "${fname}" "${DL_BASE}" "${fname}" "${fsize}"
+        printf '| %s | %s | [%s](%s/%s) | %s | %s |\n' \
+          "${PLAT}" "${ARCH}" "${fname}" "${DL_BASE}" "${fname}" "${fsize}" "${DESC}"
       done
     fi
     echo ''
@@ -226,6 +246,7 @@ if [ "${1:-}" = '--self-test' ]; then
   : >"${tmp_dir}/bin/ikuai-linux-arm64.tar.gz"
   : >"${tmp_dir}/bin/ikuai-windows-amd64.exe.zip"
   : >"${tmp_dir}/bin/ikuai-darwin-arm64.tar.gz"
+  : >"${tmp_dir}/bin/ikuai-freebsd-amd64.tar.gz"
   : >"${tmp_dir}/bin/SHA256SUMS"
 
   failures=0
@@ -270,8 +291,11 @@ if [ "${1:-}" = '--self-test' ]; then
   expect "${tmp_dir}/stable.md" 'certutil -hashfile' 'certutil 备选命令'
   reject "${tmp_dir}/stable.md" '## ⚠️ 预发布版本' '正式版不出现预发布警示'
   reject "${tmp_dir}/stable.md" 'SHA256SUMS |' '校验文件不进下载表格'
-  reject "${tmp_dir}/stable.md" '| 说明 |' '下载表格不出现说明列'
-  expect "${tmp_dir}/stable.md" '| 平台 | 架构 | 文件 | 大小 |' '下载表头四列'
+  expect "${tmp_dir}/stable.md" '| 平台 | 架构 | 文件 | 大小 | 说明 |' '下载表头含说明列'
+  expect "${tmp_dir}/stable.md" 'Debian/Ubuntu 等 Linux 通用包（tar.gz，解压即用）' 'Linux 行说明'
+  expect "${tmp_dir}/stable.md" 'Windows 可执行程序包（zip，解压运行 .exe）' 'Windows 行说明'
+  expect "${tmp_dir}/stable.md" 'macOS 通用包（tar.gz，解压即用）' 'macOS 行说明'
+  expect "${tmp_dir}/stable.md" '压缩包（.tar.gz），解压即用' '未知平台按后缀兜底说明'
 
   echo '── 预发布 ──'
   # CHANGELOG 显式置空：上一条用例给 render_body 传过 CHANGELOG，
