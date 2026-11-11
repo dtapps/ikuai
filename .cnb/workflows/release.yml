@@ -14,7 +14,7 @@
       services:
         - docker # 启用 Docker 服务（用于 docker build/push）
       docker:
-        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
+        image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
@@ -163,11 +163,14 @@
             : "${INTERIOR_VERSION:?INTERIOR_VERSION 为空——第一步没跑成功}"
             : "${INTERIOR_PRERELEASE:?INTERIOR_PRERELEASE 为空——第一步没跑成功}"
 
+            # 标题统一带项目名前缀（与 GitHub 的 .github/workflows/release.yml 同口径，改名字两边一起改）
+            project_name="iKuai"
+
             if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
-              release_title="${INTERIOR_VERSION} (预发布)"
+              release_title="${project_name} ${INTERIOR_VERSION} (预发布)"
               prerelease_json=true
             else
-              release_title="${INTERIOR_VERSION}"
+              release_title="${project_name} ${INTERIOR_VERSION}"
               prerelease_json=false
             fi
 

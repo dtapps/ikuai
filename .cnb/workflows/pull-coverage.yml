@@ -7,7 +7,7 @@
     - runner:
         tags: cnb:arch:amd64
       docker:
-        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
+        image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
@@ -45,7 +45,7 @@
     - runner:
         tags: cnb:arch:amd64
       docker:
-        image: docker.cnb.cool/dtapp/golang # 统一使用预构建的 CI 环境镜像
+        image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
         volumes:
           - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
           - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装

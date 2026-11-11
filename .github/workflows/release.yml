@@ -67,11 +67,14 @@ jobs:
 
           echo "${PRE_NOTE}"
 
+          # 标题统一带项目名前缀（与 CNB 的 .cnb/workflows/release.yml 同口径，改名字两边一起改）
+          PROJECT_NAME="iKuai"
+
           # 预发布版本在标题上带个后缀，便于在 Release 列表里一眼区分
           if [ "${PRERELEASE}" = "true" ]; then
-            RELEASE_TITLE="${TAG} (预发布)"
+            RELEASE_TITLE="${PROJECT_NAME} ${TAG} (预发布)"
           else
-            RELEASE_TITLE="${TAG}"
+            RELEASE_TITLE="${PROJECT_NAME} ${TAG}"
           fi
 
           {
