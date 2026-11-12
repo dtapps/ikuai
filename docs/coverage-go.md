@@ -8,7 +8,7 @@
 - 多报告：`key: go` / `name: Go Coverage`，与前端 `key: node` 共存，各自生成独立徽章。
 - 覆盖率产物：仓库根 `coverage.out`、`coverage.html`，已由 `.gitignore` 忽略。
 - Go 覆盖率的唯一命令口径在 Makefile「测试覆盖率」节的 `cover-go`（另有 `junit-go` / `cover-go-cobertura` 供 GitHub 上报）；CNB 与 GitHub 的 4 条覆盖率流水线都只写 `script: make cover-go` 等，避免口径漂移。命令原文见下方第 2 步。
-- `make check-backend` 只跑 lint，不跑覆盖率，也不跑测试。
+- `make check-go` 只跑 lint，不跑覆盖率，也不跑测试。
 
 ### ⚠️ 当前状态：Go 覆盖率流水线在 CI 中无法生效
 
@@ -62,7 +62,7 @@ go test -coverprofile=/tmp/cov.out ./internal/... && go tool cover -func=/tmp/co
 
 ```bash
 go test \
-  -coverpkg=$(go list ./internal/... | grep -v '/internal/ent' | paste -sd, -) \
+  -coverpkg=$(go list ./internal/... | grep -v -e '/internal/ent' -e '/internal/ent_log' | paste -sd, -) \
   -coverprofile=coverage.out ./internal/...
 go tool cover -func=coverage.out
 ```
@@ -71,7 +71,7 @@ go tool cover -func=coverage.out
 
 - **不加 `-vet=off`**：本项目全仓未使用 i18n（`grep -rn i18n --include="*.go"` 无结果）， `go vet ./internal/helper/ikuai/` 实测 `exit=0`，没有需要规避的 vet 报错。 （该参数是从其他项目照搬的，本项目不适用。）
 - `-coverpkg` 排除 ent 生成代码：实测 ent 占总语句数 **94.6%** （全部 225,382 条中 ent 占 213,232 条），计入会把指标压到接近 0，与排除 vendor 同理。 测量方式：分别用含/不含 ent 的 `-coverpkg` 生成 profile，按 profile 第二列累加语句数。
-- `go list ./internal/... | grep -v ... | paste -sd, -`：动态生成排除后的包清单，避免硬编码。
+- `go list ./internal/... | grep -v ... | paste -sd, -`：动态生成排除后的包清单，避免硬编码。扫描范围 `GO_COVER_SCAN` 与排除清单 `GO_COVER_EXCLUDE` 定义在 Makefile「测试覆盖率」节顶部，新增生成代码目录只改 `GO_COVER_EXCLUDE`（空格分隔），`grep -e` 参数由 `foreach` 自动生成，命令无需改动。
 - 测试范围取 `./internal/...` 而非 `./...`：本仓库业务代码全部在 `internal/` 下， `cmd/` 仅是可执行入口，无需计入分母。
 - YAML 里这条命令要用**单引号**包裹：其中的 `$(...)`、`|`、`"` 在普通标量里会被 YAML 解析器挑刺。
 

@@ -1,5 +1,11 @@
 import { defineConfig } from 'vitest/config'
 
+// 扫描 / 排除清单由 Makefile「测试覆盖率」节通过环境变量注入（唯一来源），
+// 新增目录只改 Makefile；不经过 make 直接跑 vitest 时回退到默认值，行为不变。
+// 多个 glob 用空格或逗号分隔。
+const list = (value: string | undefined, fallback: string[]) =>
+  value ? value.split(/[,\s]+/).filter(Boolean) : fallback
+
 // 配置说明见 docs/coverage-node.md。三个关键点：
 // 1. 本项目无 vite.config（纯 HTML/CSS/JS + htmx），故不需要 mergeConfig。
 // 2. 被测代码是「浏览器全局脚本」（挂 window/document/htmx，无模块导出），
@@ -14,19 +20,15 @@ export default defineConfig({
     environment: 'happy-dom',
     globals: true,
     setupFiles: ['./frontend/test/setup.ts'],
-    include: ['frontend/test/**/*.test.ts'],
+    include: list(process.env.VITEST_TEST_INCLUDE, ['frontend/test/**/*.test.ts']),
     coverage: {
       provider: 'v8',
       reporter: ['lcov', 'text', 'json-summary'],
       reportsDirectory: './frontend/coverage',
-      include: [
-        'backend/static/js/**/*.js',
-      ],
-      exclude: [
-        'backend/static/libs/**', // 第三方 htmx，不计入
-      ],
-      // 全量度量：未被任何测试 import 的文件按 0% 计入分母，指标不虚高
-      all: true,
+      include: list(process.env.VITEST_COVER_INCLUDE, ['backend/static/js/**/*.js']),
+      exclude: list(process.env.VITEST_COVER_EXCLUDE, ['backend/static/libs/**']),
+      // 全量度量：include 显式列出源码目录，未被测试 import 的文件也按 0% 计入分母
+      //（Vitest 5 已移除 coverage.all，全量由 coverage.include 实现）
     },
   },
 })

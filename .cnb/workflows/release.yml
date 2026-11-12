@@ -24,6 +24,31 @@
         - name: 输出基本信息
           script: |
             echo "原始 version: $version"
+            echo "原始 commit: ${commit:-（未填写）}"
+
+            # CNB 的按钮挂在分支详情页，触发提交由平台决定，git:release 也没有参数能指定
+            # tag 的目标提交。所以 commit 输入只做「期望提交」校验 + 元数据，不切 checkout：
+            # 一旦切到别的提交，产物是 A、tag 却指向 B，会发出内容对不上的 Release。
+            # 与 .cnb/workflows/build-image.yml 的第一段同口径，改这里记得一起改。
+            # 只放行 git ref 的安全字符，避免输入拼进 git 命令时被注入。
+            interior_commit="$(git rev-parse HEAD)" || exit 1
+            if [ -z "${interior_commit}" ]; then
+              echo "❌ 取不到当前 HEAD，无法校验 commit" >&2
+              exit 1
+            fi
+            echo "实际构建提交: ${interior_commit}"
+            if [ -n "${commit:-}" ]; then
+              case "${commit}" in
+                *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符: ${commit}" >&2; exit 1 ;;
+              esac
+              resolved="$(git rev-parse --verify "${commit}^{commit}" 2>/dev/null || true)"
+              if [ -z "${resolved}" ] || [ "${resolved}" != "${interior_commit}" ]; then
+                echo "❌ 填写的 commit ${commit} 与本次触发提交 ${interior_commit} 不一致" >&2
+                echo "   CNB 的 git:release 无法把 tag 指向其它提交，请到对应提交的分支详情页触发" >&2
+                exit 1
+              fi
+              echo "✅ commit 校验通过"
+            fi
 
             # 归一化（补 v 前缀）与预发布判定只有一份实现，CNB 与 GitHub 都 source 它，
             # 避免两边各写一套 grep 正则、判断口径慢慢跑偏。
@@ -34,12 +59,15 @@
             echo "$PRE_NOTE"
 
             # 通过 set-output 输出到 result，由下方 exports 映射成后续 stage 的环境变量。
-            # 版本号用于构建时注入 ldflags，预发布标志用于最后生成 Release 选项。
+            # 版本号用于构建时注入 ldflags，预发布标志用于最后生成 Release 选项，
+            # interior_commit 用于正文里的「提交」链接。
             echo "##[set-output interior_version=$TAG]"
             echo "##[set-output interior_prerelease=$PRERELEASE]"
+            echo "##[set-output interior_commit=$interior_commit]"
           exports:
             interior_version: INTERIOR_VERSION
             interior_prerelease: INTERIOR_PRERELEASE
+            interior_commit: INTERIOR_COMMIT
 
         - name: 安装所有依赖
           script: make deps
@@ -142,7 +170,7 @@
               STABLE_URL="${CNB_BASE}/-/releases" \
               REPO_URL="${CNB_BASE}" \
               COMMIT_URL="${CNB_BASE}/-/commit" \
-              COMMIT_SHA="${CNB_COMMIT:-}" \
+              COMMIT_SHA="${INTERIOR_COMMIT}" \
               BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
               ARTIFACT_DIR=bin \
               OUT_FILE=release_body.md \

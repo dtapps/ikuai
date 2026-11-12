@@ -9,8 +9,8 @@ tasks:
     deps:
       - task: common:dev:frontend
         vars:
-          PRODUCTION: "false"
-  
+          PRODUCTION: 'false'
+
   build:
     summary: 打包 frontend 项目
     deps:

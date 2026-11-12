@@ -15,6 +15,7 @@
 # https://github.com/actions/upload-artifact
 # https://github.com/actions/download-artifact
 # https://github.com/softprops/action-gh-release
+# https://github.com/dtapps/golang
 name: Release
 
 on:
@@ -24,6 +25,11 @@ on:
         description: '版本号。预发布看后缀：1.2.3-rc.1 / 1.2.3-beta.1 / 1.2.3-alpha.1 / 1.2.3-nightly.20260101；没有后缀就是正式版'
         required: true
         type: string
+      commit:
+        description: '构建/发布所基于的提交，留空 = 本次触发的提交；可填完整或短 SHA、分支名、tag'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -41,7 +47,7 @@ concurrency:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
     container:
       image: ghcr.io/dtapps/golang:latest
@@ -50,8 +56,24 @@ jobs:
       interior_release_title: ${{ steps.gen.outputs.interior_release_title }}
       pre_release: ${{ steps.gen.outputs.pre_release }}
     steps:
+      # commit 输入先校验再 checkout：把非法 ref 挡在前面，报错比 checkout 失败清楚。
+      # 用 env 传值而不是直接插进 shell，避免输入里的引号/命令替换被当代码执行。
+      - name: 校验 commit 输入
+        shell: bash
+        env:
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          case "${INPUT_COMMIT}" in
+            '') echo "ℹ️ 未指定 commit，使用本次触发提交 ${GITHUB_SHA}" ;;
+            *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符：只允许字母、数字、. _ / -" >&2; exit 1 ;;
+            *) echo "✅ 构建提交: ${INPUT_COMMIT}" ;;
+          esac
+
       - name: 检出代码
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
 
       - name: 解析版本号（预发布看后缀）
         id: gen
@@ -88,7 +110,7 @@ jobs:
   # 构建全平台二进制并压缩（linux/windows/darwin × amd64/arm64）
   build:
     needs: prepare
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
     container:
       image: ghcr.io/dtapps/golang:latest
@@ -204,7 +226,7 @@ jobs:
   # 构建完成后，发布 GitHub Release
   release:
     needs: [prepare, build]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -265,7 +287,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.interior_version }}
           PRERELEASE: ${{ needs.prepare.outputs.pre_release }}
           REPO_URL: https://github.com/${{ github.repository }}
-          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_SHA: ${{ inputs.commit || github.sha }}
           ARTIFACT_DIR: release
           OUT_FILE: release_body.md
         run: |

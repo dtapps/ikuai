@@ -47,6 +47,12 @@ pnpm --dir ./cmd/frontend add -D vitest @vitest/coverage-v8 happy-dom
 ```ts
 import { defineConfig } from "vitest/config";
 
+// 扫描 / 排除清单由 Makefile「测试覆盖率」节通过环境变量注入（唯一来源），
+// 不经过 make 直接跑 vitest 时回退到默认值，行为不变。
+// 多个 glob 用空格或逗号分隔。
+const list = (value: string | undefined, fallback: string[]) =>
+  value ? value.split(/[,\s]+/).filter(Boolean) : fallback;
+
 export default defineConfig({
   // 把 root 上移到 cmd/：被测源码在 cmd/backend/static/js，位于前端包之外。
   // 覆盖率 glob 逃不出 vitest 的 root，实测 include: ['../backend/...'] 会匹配到 0 个文件。
@@ -56,21 +62,21 @@ export default defineConfig({
     environment: "happy-dom",
     globals: true,
     setupFiles: ["./frontend/test/setup.ts"],
-    include: ["frontend/test/**/*.test.ts"],
+    include: list(process.env.VITEST_TEST_INCLUDE, ["frontend/test/**/*.test.ts"]),
     coverage: {
       provider: "v8",
       reporter: ["lcov", "text", "json-summary"],
       reportsDirectory: "./frontend/coverage",
-      include: ["backend/static/js/**/*.js"],
-      exclude: [
-        "backend/static/libs/**", // 第三方 htmx，不计入
-      ],
-      // 全量度量：未被任何测试 import 的文件按 0% 计入分母，指标不虚高
-      all: true,
+      include: list(process.env.VITEST_COVER_INCLUDE, ["backend/static/js/**/*.js"]),
+      exclude: list(process.env.VITEST_COVER_EXCLUDE, ["backend/static/libs/**"]),
+      // 全量度量：include 显式列出源码目录，未被测试 import 的文件也按 0% 计入分母
+      //（Vitest 5 已移除 coverage.all，全量由 coverage.include 实现）
     },
   },
 });
 ```
+
+清单（测试用例 / 覆盖率源码 / 排除目录）统一定义在 Makefile「测试覆盖率」节的 `NODE_TEST_SCAN` / `NODE_COVER_SCAN` / `NODE_COVER_EXCLUDE`，由 `VITEST_*` 环境变量注入；上面的 fallback 只用于不使用 make、直接跑 pnpm 的场景。
 
 用 `.mts` 而非 `.ts`：消除 Vite 的 `ESM syntax in a file loaded as CommonJS` 警告 （该警告在未来 Vite 大版本会变成默认行为并可能报错）。
 
@@ -159,14 +165,15 @@ expect(cookieSet.mock.calls[0][0]).toContain("max-age=2592000");
 cookieSet.mockRestore();
 ```
 
-### 第 5 步：package.json 增加脚本
+### 第 5 步：package.json 只保留测试脚本
 
 ```json
 "scripts": {
-  "test": "vitest run",
-  "test:coverage": "vitest run --coverage"
+  "test": "vitest run"
 }
 ```
+
+覆盖率命令不放在 package.json：`make cover-node` 直接跑 `vitest run --coverage`（扫描 / 排除清单由 Makefile 的 `NODE_*` 变量注入），避免脚本与 Makefile 两处口径；`test` 保留给本地直接跑测试。
 
 ### 第 6 步：忽略清单（两处都要）
 
@@ -176,7 +183,7 @@ cookieSet.mockRestore();
 cmd/frontend/coverage
 ```
 
-`cmd/frontend/.prettierignore`（前端包级）也要忽略，否则 `pnpm lint` 会把 `coverage/` 下的 html/json 当格式问题报出来，`make check-frontend` 直接失败：
+`cmd/frontend/.prettierignore`（前端包级）也要忽略，否则 `pnpm lint` 会把 `coverage/` 下的 html/json 当格式问题报出来，`make check-node` 直接失败：
 
 ```
 coverage/
@@ -184,9 +191,9 @@ coverage/
 
 > 注意 prettier 只读**当前工作目录**下的 `.prettierignore`。仓库根那份服务 `make format-markdown`，管不到 `cmd/frontend` 里的 `pnpm lint`，两处必须分别配。
 
-### 第 7 步：本地门禁接进 check-frontend
+### 第 7 步：本地门禁接进 check-node
 
-覆盖率命令统一定义在 Makefile「测试覆盖率」节的 `cover-node` / `junit-node`，流水线只写 `script: make cover-node`；同 Go 侧一样不再内联。 但测试本身要成为本地门禁，给 `make check-frontend` 加一步：
+覆盖率命令统一定义在 Makefile「测试覆盖率」节的 `cover-node` / `junit-node`，流水线只写 `script: make cover-node`；同 Go 侧一样不再内联。 但测试本身要成为本地门禁，给 `make check-node` 加一步：
 
 ```makefile
 	@echo "  -> 运行单元测试..."
@@ -265,7 +272,7 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
 
 1. **happy-dom 而非 node**：被测代码是浏览器全局脚本，node 下加载即崩；代价是测试稍慢，可忽略。
 2. **`root: '..'`**：覆盖率 glob 逃不出 vitest 的 root，这是跨目录源码的唯一解。
-3. **`all: true` 全量度量**：未测试文件按 0% 计入分母，指标不虚高。当前 4 个文件全有测试， 所以基线直接就是 97% 量级；若以后新增 `js/` 下文件而没写测试，总量会被拉低——这是预期行为。
+3. **全量度量**：`coverage.include` 显式列出 `backend/static/js/**/*.js`，未测试文件按 0% 计入分母，指标不虚高（Vitest 5 已移除 `coverage.all`，全量由 include 实现）。当前 4 个文件全有测试， 所以基线直接就是 97% 量级；若以后新增 `js/` 下文件而没写测试，总量会被拉低——这是预期行为。
 4. **排除 `static/libs`**：第三方 htmx 不是本项目的代码，计入只会稀释指标（与 Go 侧排除 ent 同理）。
 5. **不设 `lang`**：`lang=go` 仅 golang 格式报告需要；lcov 由插件自动识别。
 6. **必须带 `key`/`name`**：与 Go 侧共存时，每份都要有唯一 `key`（`node`）与对应 `name`。 多个 key 各自写入 meta map 并生成独立徽章；省略 key 会被后一份报告覆盖，只剩最后一个徽章。
@@ -275,7 +282,7 @@ CNB 语义：事件键下的值是 Pipeline 数组，同事件多个条目 = 多
 
 ## 验收标准
 
-- `pnpm --dir ./cmd/frontend test` 全绿；本地执行 `pnpm --dir ./cmd/frontend test:coverage` 产出 `cmd/frontend/coverage/lcov.info`， total 与预期一致（当前语句 97.61% / 分支 95.45% / 函数 100% / 行 97.43%）。
-- `make check-frontend` 全通过（含新增的 `pnpm test` 步骤）。
+- `pnpm --dir ./cmd/frontend test` 全绿；本地执行 `make cover-node` 产出 `cmd/frontend/coverage/lcov.info`， total 与预期一致（当前语句 97.61% / 分支 95.45% / 函数 100% / 行 97.43%）。
+- `make check-node` 全通过（含新增的 `pnpm test` 步骤）。
 - YAML 解析正确；push/pull_request 各新增一条独立流水线，与 Go 覆盖率流水线并行，覆盖率命令统一走 `make cover-node`（定义在 Makefile「测试覆盖率」节）。
 - 首次推送后确认「Go Coverage」与「Node Coverage」两个徽章都生成，pattern 解析正常。

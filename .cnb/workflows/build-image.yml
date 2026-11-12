@@ -28,8 +28,30 @@
         - name: 输出基本信息
           script: |
             echo "原始 version: $version"
+            echo "原始 commit: ${commit:-（未填写）}"
             echo "CNB_DOCKER_REGISTRY: ${CNB_DOCKER_REGISTRY}"
             echo "CNB_REPO_SLUG_LOWERCASE: ${CNB_REPO_SLUG_LOWERCASE}"
+
+            # 与 .cnb/workflows/release.yml 的第一段同口径：commit 输入只做「期望提交」
+            # 校验 + 元数据，不切 checkout（CNB 按钮的触发提交由平台决定）。
+            # 只放行 git ref 的安全字符，避免输入拼进 git 命令时被注入。
+            interior_commit="$(git rev-parse HEAD)" || exit 1
+            if [ -z "${interior_commit}" ]; then
+              echo "❌ 取不到当前 HEAD，无法校验 commit" >&2
+              exit 1
+            fi
+            echo "实际构建提交: ${interior_commit}"
+            if [ -n "${commit:-}" ]; then
+              case "${commit}" in
+                *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符: ${commit}" >&2; exit 1 ;;
+              esac
+              resolved="$(git rev-parse --verify "${commit}^{commit}" 2>/dev/null || true)"
+              if [ -z "${resolved}" ] || [ "${resolved}" != "${interior_commit}" ]; then
+                echo "❌ 填写的 commit ${commit} 与本次触发提交 ${interior_commit} 不一致" >&2
+                exit 1
+              fi
+              echo "✅ commit 校验通过"
+            fi
 
             # 归一化（补 v 前缀）与预发布判定只有一份实现，CNB 与 GitHub 都 source 它。
             # 结果：TAG（带 v 前缀）/ PRERELEASE（true|false）/ VERSION_TYPE / PRE_NOTE
@@ -51,12 +73,14 @@
             echo "##[set-output interior_docker_image_full=$docker_image_full]"
             echo "##[set-output interior_docker_image_latest=$docker_image_latest]"
             echo "##[set-output interior_prerelease=$PRERELEASE]"
+            echo "##[set-output interior_commit=$interior_commit]"
           exports:
             interior_version: INTERIOR_VERSION
             interior_image_name: INTERIOR_IMAGE_NAME
             interior_docker_image_full: INTERIOR_DOCKER_IMAGE_FULL
             interior_docker_image_latest: INTERIOR_DOCKER_IMAGE_LATEST
             interior_prerelease: INTERIOR_PRERELEASE
+            interior_commit: INTERIOR_COMMIT
 
         - name: 安装所有依赖
           script: make deps
@@ -104,7 +128,7 @@
               --file ".cnb/docker/Dockerfile.backend" \
               --platform "${platforms}" \
               --build-arg VERSION="${INTERIOR_VERSION}" \
-              --build-arg COMMIT="${CNB_COMMIT:-unknown}" \
+              --build-arg COMMIT="${INTERIOR_COMMIT:-unknown}" \
               --build-arg BUILDTIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
               --provenance=false \
               --sbom=false \

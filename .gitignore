@@ -35,12 +35,11 @@
 /logs
 **/logs
 
+# 测试覆盖率
 coverage.out
-coverage.html
-coverage.xml
 go-test-report.xml
-
-# 前端测试覆盖率产物（含 junit.xml）
+coverage.xml
 cmd/frontend/coverage
 
+# Ai
 AGENTS.md

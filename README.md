@@ -52,23 +52,23 @@ make dev-frontend
 
 所有命令都在仓库根目录执行（Makefile 是主入口，`task` 只做 dev 快捷方式）。
 
-| 命令                                 | 作用                                                                 |
-|--------------------------------------|----------------------------------------------------------------------|
-| `make` / `make setup`                | 默认目标，等价于 `make deps`                                         |
-| `make deps`                          | `go mod tidy` + `go mod download` + `pnpm install`                   |
-| `make update-deps`                   | 升级 Go 与前端依赖                                                   |
-| `make dev-backend`                   | 本地启动后端（9998）                                                 |
-| `make dev-frontend`                  | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`         |
-| `make build-frontend`                | 构建前端资源到 `cmd/backend/static`                                  |
-| `make build-all`                     | `clean` 后交叉编译 linux/windows/darwin 的 amd64 + arm64 共 6 个平台 |
-| `make build-linux-amd64`             | 单平台构建，产物 `bin/ikuai-linux-amd64`                             |
-| `make clean` / `make clean-binaries` | 清理构建目录 / 删除已压缩产物                                        |
-| `make check-backend`                 | `golangci-lint fmt` + `golangci-lint run`（tags `goolm,stdjson`）    |
-| `make check-frontend`                | `pnpm install --frozen-lockfile` + `audit` + `outdated` + `lint`     |
-| `make check`                         | 后端与前端检查                                                       |
-| `make format`                        | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                 |
-| `make push` / `make push-force`      | 推送当前分支                                                         |
-| `make sync-*`                        | 由 `scripts/sync-repo.sh` 提供的仓库镜像同步                         |
+| 命令                                 | 作用                                                                                     |
+|--------------------------------------|------------------------------------------------------------------------------------------|
+| `make` / `make setup`                | 默认目标，等价于 `make deps`                                                             |
+| `make deps`                          | `go mod tidy` + `go mod download` + `pnpm install`                                       |
+| `make update-deps`                   | 升级 Go 与前端依赖                                                                       |
+| `make dev-backend`                   | 本地启动后端（9998）                                                                     |
+| `make dev-frontend`                  | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                             |
+| `make build-frontend`                | 构建前端资源到 `cmd/backend/static`                                                      |
+| `make build-all`                     | `clean` 后交叉编译 linux/windows/darwin 的 amd64 + arm64 共 6 个平台                     |
+| `make build-linux-amd64`             | 单平台构建，产物 `bin/ikuai-linux-amd64`                                                 |
+| `make clean` / `make clean-binaries` | 清理构建目录 / 删除已压缩产物                                                            |
+| `make check-go`                      | `golangci-lint fmt` + `golangci-lint run`（tags `goolm,stdjson`）                        |
+| `make check-node`                    | `pnpm install --frozen-lockfile` + `audit` + `outdated` + `lint` + `lint:unused`（knip） |
+| `make check`                         | 后端与前端检查                                                                           |
+| `make format`                        | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                                     |
+| `make push` / `make push-force`      | 推送当前分支                                                                             |
+| `make sync-*`                        | 由 `scripts/sync-repo.sh` 提供的仓库镜像同步                                             |
 
 注意：没有 `make run`、`make test`、`make docker`、`make release` 这些目标；测试用 `go test ./internal/...` 与 `pnpm --dir cmd/frontend test`，覆盖率用 `make cover-go` / `make cover-node`。
 

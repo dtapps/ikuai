@@ -5,8 +5,8 @@ includes:
   frontend: ./cmd/frontend/Taskfile.yml
 
 vars:
-  APP_NAME: "ikuai"
-  BIN_DIR: "bin"
+  APP_NAME: 'ikuai'
+  BIN_DIR: 'bin'
 
 tasks:
   dev:

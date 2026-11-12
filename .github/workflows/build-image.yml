@@ -20,6 +20,7 @@
 # 两份一一对应、构建上下文都是仓库根目录，只差基础镜像（ghcr.io/dtapps/alpine vs
 # docker.cnb.cool/dtapp/alpine）。
 #
+# https://github.com/actions/runner-images
 # https://github.com/actions/checkout
 # https://github.com/actions/cache
 # https://github.com/actions/upload-artifact
@@ -27,6 +28,7 @@
 # https://github.com/docker/setup-buildx-action
 # https://github.com/docker/login-action
 # https://github.com/docker/build-push-action
+# https://github.com/dtapps/golang
 name: Build Image
 
 on:
@@ -36,6 +38,11 @@ on:
         description: '版本号。预发布看后缀：1.2.3-rc.1 / 1.2.3-beta.1 / 1.2.3-alpha.1 / 1.2.3-nightly.20260101；没有后缀就是正式版'
         required: true
         type: string
+      commit:
+        description: '构建所基于的提交，留空 = 本次触发的提交；可填完整或短 SHA、分支名、tag'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -56,15 +63,31 @@ jobs:
   # 放在独立 job 里是因为构建需要预装 Go/Node/pnpm 的容器镜像，
   # 而镜像构建必须在普通 runner 上跑（容器 job 里没有 docker daemon）。
   binaries:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     container:
       image: ghcr.io/dtapps/golang:latest
     outputs:
       version: ${{ steps.gen.outputs.version }}
       pre_release: ${{ steps.gen.outputs.pre_release }}
     steps:
+      # commit 输入先校验再 checkout：把非法 ref 挡在前面，报错比 checkout 失败清楚。
+      # 用 env 传值而不是直接插进 shell，避免输入里的引号/命令替换被当代码执行。
+      - name: 校验 commit 输入
+        shell: bash
+        env:
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          case "${INPUT_COMMIT}" in
+            '') echo "ℹ️ 未指定 commit，使用本次触发提交 ${GITHUB_SHA}" ;;
+            *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符：只允许字母、数字、. _ / -" >&2; exit 1 ;;
+            *) echo "✅ 构建提交: ${INPUT_COMMIT}" ;;
+          esac
+
       - name: 检出代码
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit || github.sha }}
 
       # go build 默认做 VCS 盖章，会调用 `git status --porcelain`。容器 job 的工作区是
       # runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，git 会判定
@@ -170,7 +193,7 @@ jobs:
   # 镜像在普通 runner（非容器 job）上构建：容器 job 里没有 docker daemon
   image:
     needs: binaries
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -255,7 +278,7 @@ jobs:
           tags: ${{ env.IMAGE_TAGS }}
           build-args: |
             VERSION=${{ needs.binaries.outputs.version }}
-            COMMIT=${{ github.sha }}
+            COMMIT=${{ inputs.commit || github.sha }}
             BUILDTIME=${{ github.event.repository.updated_at }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend

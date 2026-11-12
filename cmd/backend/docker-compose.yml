@@ -4,12 +4,12 @@ services:
     image: docker.cnb.cool/dtapp/ikuai/backend:latest
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - '8080:8080'
     environment:
-      - "DEBUG=true"  # 开启调试模式
-      - "SERVER_ADDR=0.0.0.0:8080"  # 默认 8080
+      - 'DEBUG=true' # 开启调试模式
+      - 'SERVER_ADDR=0.0.0.0:8080' # 默认 8080
     volumes:
-      - /etc/localtime:/etc/localtime:ro  # 挂载主机的 /etc/localtime 文件到容器，只读模式，用于设置容器时间与主机时间一致
-      - ./data:/app/data  # 挂载主机的 ./data 目录到容器的 /app/data 目录，用于存储应用数据
-      - ./logs:/app/logs  # 挂载主机的 ./logs 目录到容器的 /app/logs 目录，用于存储应用日志
-      - ./temp:/app/temp  # 挂载主机的 ./temp 目录到容器的 /app/temp 目录，用于存储临时文件
+      - /etc/localtime:/etc/localtime:ro # 挂载主机的 /etc/localtime 文件到容器，只读模式，用于设置容器时间与主机时间一致
+      - ./data:/app/data # 挂载主机的 ./data 目录到容器的 /app/data 目录，用于存储应用数据
+      - ./logs:/app/logs # 挂载主机的 ./logs 目录到容器的 /app/logs 目录，用于存储应用日志
+      - ./temp:/app/temp # 挂载主机的 ./temp 目录到容器的 /app/temp 目录，用于存储临时文件

@@ -51,8 +51,10 @@ Makefile 会自动 `include .env` 并导出，所以 `make dev-backend` 能读�
 | `make build-all`                     | clean 后交叉编译 6 个平台（linux/windows/darwin × amd64/arm64），产物 `bin/ikuai-<os>-<arch>[.exe]` |
 | `make build-linux-amd64` 等          | 单平台构建                                                                                          |
 | `make clean` / `make clean-binaries` | 清理构建目录 / 删除压缩产物对应的裸二进制                                                           |
-| `make check-backend`                 | `golangci-lint fmt` + `golangci-lint run`（build tags `goolm,stdjson`）                             |
-| `make check-frontend`                | `pnpm install` + `audit` + `outdated` + `lint`（prettier check）                                    |
+| `make check-go`                      | `golangci-lint fmt` + `golangci-lint run`（build tags `goolm,stdjson`）                             |
+| `make check-node`                    | `pnpm install` + `audit` + `outdated` + `lint`（prettier check）+ `lint:unused`（knip）             |
+| `make lint-unused`                   | 单独跑 knip，列出「声明了但源码没引用」的依赖（规则见 `cmd/frontend/knip.json`）                    |
+| `make deps-clean`                    | `knip --fix` 摘掉未使用依赖 → 重建 lockfile → `pnpm prune`                                          |
 | `make check`                         | 后端 + 前端检查                                                                                     |
 | `make cover-go`                      | Go 覆盖率 → `coverage.out`（CNB 门禁 / Codecov 共用口径）                                           |
 | `make cover-go-cobertura`            | `coverage.out` → `coverage.xml`（Coveralls 用，Cobertura 保留完整路径）                             |
@@ -78,10 +80,19 @@ cmd/frontend/css/input.css
   → cmd/backend/static/（已提交，//go:embed 内嵌进二进制）
 ```
 
-- 没有打包器（无 vite/webpack），页面 JS 是 `cmd/backend/static/js` 下的原生脚本；`package.json` 里的 `dayjs` 等运行时依赖实际通过 `libs/` 同步或模板引用。
+- 没有打包器（无 vite/webpack），页面 JS 是 `cmd/backend/static/js` 下的原生脚本，由模板 `<script src>` 加载，不参与模块打包。
 - `build.sh` 与 `dev.sh` 只差 Tailwind 的 `--watch --poll`。
 - `cmd/backend/static/` 下的产物**不要手改**，改 `cmd/frontend` 源文件后重新构建。
 - prettier 负责前端 HTML/JS/CSS 的 lint 与 format（根目录 `.prettierignore` 排除 `cmd/backend/static/`）。
+
+### 未使用依赖检测（knip）
+
+`make check-node` / `make lint-unused` 会跑 knip，列出「`package.json` 里声明了、但源码没有任何引用」的依赖；`make deps-clean` 用 `knip --fix` 把它们摘掉并重建 lockfile。
+
+规则写在 `cmd/frontend/knip.json`，注意两点：
+
+- **只查依赖层面**（`include` 只有 `dependencies`、`devDependencies`）。不开文件级检查——`cmd/backend/static/js` 的脚本由模板 `<script src>` 引入，knip 看不见模板里的引用，会把「只有模板引用、没有测试」的脚本误判成未使用。
+- **静态分析看不见的引入方式写进 `ignoreDependencies`**：`htmx.org`、`idiomorph`（`build.sh` 从 `node_modules` 拷 dist）、`@tailwindcss/cli`（提供 `tailwindcss` 命令）、`@iconify-json/lucide`（`@egoist/tailwindcss-icons` 插件的图标数据源，插件在 CSS 里以 `@plugin` 注册）。新增这类依赖时要同步补进去，否则会被误报。
 
 ## Ent 代码生成
 
@@ -126,7 +137,7 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 - 版本库内已提交的后端测试：`internal/handlers`、`internal/gin_middleware`、`internal/types`。
 - **注意**：`.gitignore` 排除了 `internal/helper/**/*_test.go`——`internal/helper/{ikuai,smartdns,adguardhome}` 下存在本地测试文件，但**不进版本库**，换机器或 CI 上看不到它们。写 helper 测试前先了解这个口径。
 - `tests/` 是打真实设备（如 `http://10.0.0.3/`）的手工集成测试，整个目录已 gitignore，CI 不执行。
-- 前端测试位于 `cmd/frontend/test/*.test.ts`，被测对象是 `cmd/backend/static/js` 下的浏览器全局脚本；`vitest.config.mts` 把 root 上移到 `cmd/` 才能覆盖包外源码，coverage 配置 `all: true`（未被 import 的文件按 0% 计入分母）。
+- 前端测试位于 `cmd/frontend/test/*.test.ts`，被测对象是 `cmd/backend/static/js` 下的浏览器全局脚本；`vitest.config.mts` 把 root 上移到 `cmd/` 才能覆盖包外源码，`coverage.include` 显式列出源码目录（未被 import 的文件按 0% 计入分母；Vitest 5 已移除 `coverage.all`）。
 - 覆盖率口径与 CI 上报细节见 [Go 测试覆盖率](coverage-go.md) 与 [前端测试覆盖率](coverage-node.md)。
 
 ## 常见改动路径
@@ -160,13 +171,13 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 
 版本号是按钮 / `workflow_dispatch` 的唯一输入，**预发布与否只看版本号后缀**，不接受人工勾选（布尔输入会和版本号打架）：
 
-| 版本号             | Release `prerelease` | Docker `:latest` |
-|--------------------|----------------------|------------------|
-| `v1.2.3` / `1.2.3` | 不勾选               | 推送并覆盖       |
-| `v1.2.3-rc.1`      | 勾选                 | 不推送           |
-| `v1.2.3-beta.1`    | 勾选                 | 不推送           |
-| `v1.2.3-alpha.1`   | 勾选                 | 不推送           |
-| `v1.2.3-nightly.20260101` | 勾选          | 不推送           |
+| 版本号                    | Release `prerelease` | Docker `:latest` |
+|---------------------------|----------------------|------------------|
+| `v1.2.3` / `1.2.3`        | 不勾选               | 推送并覆盖       |
+| `v1.2.3-rc.1`             | 勾选                 | 不推送           |
+| `v1.2.3-beta.1`           | 勾选                 | 不推送           |
+| `v1.2.3-alpha.1`          | 勾选                 | 不推送           |
+| `v1.2.3-nightly.20260101` | 勾选                 | 不推送           |
 
 判定与归一化只有一份实现：`scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `PRE_NOTE`）。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的两条流水线都 `source` 它，改规则只改这一处。注意该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
 
@@ -186,7 +197,7 @@ CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag
 | 发布信息   | 版本号、发布类型（正式 / 预发布）、提交、构建时间                       |
 | 下载       | 平台 / 架构 / 文件名（带下载链接）/ 大小 / 说明，从产物目录实际扫描生成 |
 | 校验       | 有 `SHA256SUMS` 才写，避免正文承诺一个不存在的文件                      |
-| 更新内容   | `CHANGELOG`；为空时兜底成「暂无更新内容。」                            |
+| 更新内容   | `CHANGELOG`；为空时兜底成「暂无更新内容。」                             |
 
 产物目录为空时输出提示而不是空表格，CNB 侧还会在打包无产物时直接失败，避免发出零附件的 Release。
 

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "test/**/*.test.ts",
+    "css/input.css"
+  ],
+  "ignoreDependencies": [
+    "htmx.org",
+    "idiomorph",
+    "@tailwindcss/cli",
+    "@iconify-json/lucide"
+  ],
+  "include": [
+    "dependencies",
+    "devDependencies"
+  ],
+  "project": [
+    "test/**/*.ts",
+    "../backend/static/js/**/*.js",
+    "*.config.mts",
+    "css/*.css"
+  ]
+}

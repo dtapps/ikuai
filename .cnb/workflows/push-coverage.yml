@@ -1,9 +1,6 @@
 '**':
   push:
     # Go 单元测试覆盖率（全量红线）。
-    # 复用统一的 CI 镜像环境与 Go 模块/构建缓存（不需要 pnpm 缓存，不构建前端）。
-    # 命令说明与取值理由见 docs/coverage-go.md。
-    # 参考 CNB 官方示例 examples/ecosystem/testing-go-demo 的 testing:coverage 内置任务。
     - runner:
         tags: cnb:arch:amd64
       docker:
@@ -16,8 +13,6 @@
         - name: 安装所有依赖
           script: make deps
 
-        # 命令口径唯一定义在 Makefile 的 cover-go（-coverpkg 排除 internal/ent 等），
-        # 与 GitHub 侧 codecov.yml / coveralls.yml 共用同一份实现。
         - name: 生成测试覆盖率
           script: make cover-go # 产出 coverage.out
 
@@ -39,8 +34,6 @@
           script: 'echo "coverage: lines=$COVERAGE_LINES diff=$COVERAGE_DIFF_PCT"'
 
     # 前端单元测试覆盖率（全量红线）。
-    # 复用统一的 CI 镜像环境（已预装 Node + pnpm），只需 pnpm 存储缓存，无需 Go 缓存。
-    # 实现细节见 docs/coverage-node.md。
     - runner:
         tags: cnb:arch:amd64
       docker:
@@ -53,8 +46,6 @@
         - name: 安装所有依赖
           script: make deps
 
-        # 覆盖范围为 cmd/backend/static/js（手写 JS），已排除 static/libs 下的第三方 htmx，
-        # 具体配置见 cmd/frontend/vitest.config.mts
         - name: 生成前端测试覆盖率
           script: make cover-node # 产出 cmd/frontend/coverage/lcov.info
 

@@ -25,25 +25,62 @@ export GIT_REMOTE
 setup: deps
 	@echo "🎉 Project setup completed!"
 
-# 安装依赖
-deps: 
+# 安装全部依赖
+.PHONY: deps
+deps: deps-go deps-node
+	@echo "[Deps] 完成。"
+
+# 安装全部Go依赖
+.PHONY: deps-go
+deps-go:
 	@echo "[Deps] 安装 Go 模块依赖..."
 	go mod tidy
 	go mod download
+
+# 安装全部前端依赖
+# --frozen-lockfile (冻结锁文件)
+# --prefer-offline (优先使用离线缓存)
+.PHONY: deps-node
+deps-node:
 	@echo "[Deps] 安装前端依赖..."
-	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) install --frozen-lockfile --prefer-offline
+	pnpm --dir $(FRONTEND_DIR) install --frozen-lockfile --prefer-offline
+
+# 更新全部依赖
+# --latest (无视版本限制，强制升最新)
+.PHONY: update-deps
+update-deps: update-deps-go update-deps-node
 	@echo "[Deps] 完成。"
 
-# 更新依赖
-update-deps:
+# 更新全部Go依赖
+.PHONY: update-deps-go
+update-deps-go:
 	@echo "[Deps] 更新 Go 模块依赖..."
 	go get -u ./...
 	go mod tidy
+
+# 更新全部前端依赖
+# --latest (无视版本范围，强制升最新，并改写 package.json 的版本范围)
+.PHONY: update-deps-node
+update-deps-node:
 	@echo "[Deps] 更新前端依赖..."
-	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) self-update
-# 	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) update
-	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) update --latest
-	@echo "[Deps] 完成。"
+	pnpm --dir $(FRONTEND_DIR) update --latest
+	pnpm --dir $(FRONTEND_DIR) prune
+
+# 更新 pnpm 自身的版本锁定（package.json 的 packageManager 字段）
+.PHONY: update-deps-pnpm
+update-deps-pnpm:
+	@echo "[Deps] 更新 pnpm 版本锁定..."
+	@latest="$$(npm view pnpm version)"; \
+	echo "[Deps] packageManager → pnpm@$${latest}"; \
+	pnpm --dir $(FRONTEND_DIR) pkg set packageManager=pnpm@$${latest}
+
+# 删除未使用的依赖：knip --fix 把它们从 package.json 摘掉，
+.PHONY: deps-clean
+deps-clean:
+	@echo "[Deps] 删除未使用的依赖..."
+	pnpm --dir $(FRONTEND_DIR) run deps:clean
+	pnpm --dir $(FRONTEND_DIR) install --lockfile-only
+	pnpm --dir $(FRONTEND_DIR) prune
 
 ent:
 	ent new SmartDnsDailyStats SmartDnsStatsTotal --target ./internal/ent/schema
@@ -53,12 +90,17 @@ BINARY_NAME=ikuai
 BINARY_NAME_FRONTEND=frontend
 BINARY_NAME_BACKEND=backend
 
+# 前端项目目录
+FRONTEND_DIR = cmd/frontend
+
+# 后端项目目录
+BACKEND_DIR = cmd/backend
+
 # 编译输出目录
 BUILD_DIR=bin
 
-
 #####################
-## 开发相关
+## 开发 相关
 #####################
 
 # 环境参数（可从 .env 文件覆盖）
@@ -68,7 +110,7 @@ ENV_SERVER_ADDR ?= 0.0.0.0:9998
 
 # 启动前端服务（css 热更新）
 dev-frontend:
-	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm dev
+	pnpm --dir $(FRONTEND_DIR) dev
 
 # 启动后端服务
 dev-backend:
@@ -76,111 +118,10 @@ dev-backend:
 	export ENABLE_LOG=$(ENV_ENABLE_LOG) && \
 	export SERVER_ADDR=$(ENV_SERVER_ADDR) && \
 	export LOG_DB_ENABLE=true && \
-	go run cmd/$(BINARY_NAME_BACKEND)/main.go
+	go run $(BACKEND_DIR)/main.go
 
 #####################
-## 检查相关
-#####################
-
-# 统一定义构建命令
-# CGO_ENABLED=0: 禁用 CGO，实现完全静态链接
-# CGO_ENABLED=1: 启用 CGO，实现动态链接
-LINT_ENV = CGO_ENABLED=0
-
-# 定义 Lint 过程中需要激活的 Go Build Tags
-LINT_TAGS = goolm,stdjson
-
-# Lint 扫描的目标平台，默认当前平台；CI 通过 LINT_PLATFORMS=... 覆盖为全平台
-LINT_PLATFORMS ?= $(shell go env GOOS)/$(shell go env GOARCH)
-
-check-backend:
-	@echo "[Check] 运行 golangci-lint 扫描 (平台: $(LINT_PLATFORMS), Tags: $(LINT_TAGS))..."
-
-	@for os_arch in $(LINT_PLATFORMS); do \
-		os=$$(echo $$os_arch | cut -d'/' -f1); \
-		arch=$$(echo $$os_arch | cut -d'/' -f2); \
-		echo "  -> $$os 平台 ($$arch)"; \
-		$(LINT_ENV) GOOS=$$os GOARCH=$$arch golangci-lint fmt; \
-		$(LINT_ENV) GOOS=$$os GOARCH=$$arch golangci-lint run --build-tags $(LINT_TAGS); \
-	done
-
-	@echo "[Check] 自动修复代码风格问题..."
-	$(LINT_ENV) golangci-lint run --fix --build-tags $(LINT_TAGS)
-
-	@echo "[Check] 完成。"
-
-check-frontend:
-	@echo "[Check] 检查前端依赖与质量..."
-	@echo "  -> 同步依赖 (确保环境一致)..."
-	@cd cmd/$(BINARY_NAME_FRONTEND) && pnpm install --frozen-lockfile --prefer-offline
-	
-	@echo "  -> 检查安全漏洞 (仅高危阻断)..."
-	@cd cmd/$(BINARY_NAME_FRONTEND) && pnpm audit --production --audit-level high --registry=https://registry.npmjs.org
-	
-	@echo "  -> 检查过时依赖..."
-	@cd cmd/$(BINARY_NAME_FRONTEND) && pnpm outdated
-	
-	@echo "  -> 检查代码风格 (Lint)..."
-	@cd cmd/$(BINARY_NAME_FRONTEND) && pnpm run lint
-
-	@echo "[Check] 前端检查完成。"
-
-check: check-backend check-frontend
-
-#####################
-## 测试覆盖率（CI / 本地共用，命令口径唯一定义在这里）
-#####################
-
-# -coverpkg 排除 internal/ent：ent 生成代码占总语句数 94.6%（实测 225382 条中占 213232 条），
-# 计入会把指标压到接近 0，失去意义；测试范围取 ./internal/...（业务代码全在 internal/ 下）。
-# 用 $$(...) 让 go list 在配方执行时才跑，避免任何 make 目标都触发一次包扫描。
-GO_COVER_PKGS = $$(go list ./internal/... | grep -v '/internal/ent' | paste -sd, -)
-GO_COVER_ARGS = -coverpkg=$(GO_COVER_PKGS) -coverprofile=coverage.out ./internal/...
-
-# Go 覆盖率（golang 格式）→ coverage.out；CNB 的 testing:coverage 与 Codecov 都读这份
-.PHONY: cover-go
-cover-go:
-	@echo "[Coverage] Go 测试覆盖率 → coverage.out"
-	go test $(GO_COVER_ARGS)
-	go tool cover -func=coverage.out
-
-# Go 覆盖率 + JUnit（Codecov Test Analytics 用），依赖 CI 镜像预装的 gotestsum
-.PHONY: junit-go
-junit-go:
-	@command -v gotestsum >/dev/null 2>&1 || { \
-		echo "❌ 缺少 gotestsum，请安装 gotest.tools/gotestsum" >&2; \
-		exit 1; \
-	}
-	@echo "[Coverage] Go 测试 → coverage.out + go-test-report.xml"
-	gotestsum --junitfile go-test-report.xml -- $(GO_COVER_ARGS)
-	go tool cover -func=coverage.out
-
-# Coveralls 的 golang parser 会把包前缀压成 basename，改用 Cobertura 保留完整 filename 路径。
-# gocover-cobertura 由统一 CI 镜像预装；-strict 让「包/模块信息缺失被静默跳过」直接失败。
-.PHONY: cover-go-cobertura
-cover-go-cobertura: cover-go
-	@command -v gocover-cobertura >/dev/null 2>&1 || { \
-		echo "❌ 缺少 gocover-cobertura（统一 CI 镜像已预装）" >&2; \
-		exit 1; \
-	}
-	@echo "[Coverage] coverage.out → coverage.xml（Cobertura）"
-	gocover-cobertura -by-files -strict < coverage.out > coverage.xml
-
-# 前端覆盖率（Vitest v8）→ cmd/frontend/coverage/lcov.info
-.PHONY: cover-node
-cover-node:
-	@echo "[Coverage] 前端覆盖率 → cmd/frontend/coverage/lcov.info"
-	pnpm --dir cmd/$(BINARY_NAME_FRONTEND) test:coverage
-
-# 前端 JUnit（Codecov Test Analytics 用）；outputFile 用绝对路径避开 vitest root 的相对路径歧义
-.PHONY: junit-node
-junit-node:
-	@echo "[Coverage] 前端 JUnit → cmd/frontend/coverage/junit.xml"
-	@mkdir -p cmd/$(BINARY_NAME_FRONTEND)/coverage
-	cd cmd/$(BINARY_NAME_FRONTEND) && pnpm exec vitest run --reporter=junit --outputFile=$(CURDIR)/cmd/$(BINARY_NAME_FRONTEND)/coverage/junit.xml
-
-#####################
-## 构建相关
+## 构建 相关
 #####################
 
 # 功能开关（设置为 1 开启，0 关闭）
@@ -324,7 +265,7 @@ build-frontend:
 	@echo "┌────────────────────────────────────────────────────────────"
 	@echo "│ [构建] 前端静态文件..."
 	@echo "└────────────────────────────────────────────────────────────"
-	@cd cmd/$(BINARY_NAME_FRONTEND) && pnpm build
+	pnpm --dir $(FRONTEND_DIR) build
 
 # 定义构建单个二进制文件的通用逻辑
 # 参数: $(1)=GOOS, $(2)=GOARCH, $(3)=描述信息, $(4)=扩展名(.exe 或空)
@@ -333,7 +274,7 @@ define build_binary
 	@echo "┌────────────────────────────────────────────────────────────"
 	@echo "│ [构建] $(3)"
 	@echo "└────────────────────────────────────────────────────────────"
-	@cd cmd/$(BINARY_NAME_BACKEND) && GOOS=$(1) GOARCH=$(2) $(BUILD_CMD) -o ../../$(BUILD_DIR)/$(BINARY_NAME)-$(1)-$(2)$(4) .
+	@cd $(BACKEND_DIR) && GOOS=$(1) GOARCH=$(2) $(BUILD_CMD) -o ../../$(BUILD_DIR)/$(BINARY_NAME)-$(1)-$(2)$(4) .
 	$(call archive_binary,./$(BUILD_DIR)/$(BINARY_NAME)-$(1)-$(2)$(4))
 endef
 
@@ -368,14 +309,10 @@ clean-binaries:
 	@echo "✓ 清理完成"
 
 #####################
-## 工具相关
+## 格式化 相关
 #####################
 
-# 格式化（Go + 配置 + 文档 + 脚本 + Docker）
-.PHONY: format
-format: format-go format-yaml format-markdown format-shell format-docker
-
-# 格式化 Go 代码
+# 格式化后端文件
 .PHONY: format-go
 format-go:
 	@echo "[Format] 格式化后端文件 (GO)..."
@@ -383,78 +320,118 @@ format-go:
 	go fmt ./...
 	go fix ./...
 
+# 格式前端文件
+.PHONY: format-node
+format-node:
+	@echo "[Format] 格式化前端文件 (PNPM)..."
+	pnpm --dir $(FRONTEND_DIR) format
+
 # 格式化 YAML 文件
 .PHONY: format-yaml
 format-yaml:
-	@echo "[Format] 格式化配置文件 (YAML)…"
-	@command -v yamlfmt >/dev/null 2>&1 || { \
-		echo "⚠️  yamlfmt 未安装，跳过 YAML 格式化。" ; \
-		echo "   提示: 可通过运行 'go install github.com/google/yamlfmt/cmd/yamlfmt@latest' 安装" ; \
-		exit 0 ; \
-	}
-	@echo "[Format] 使用 yamlfmt 格式化 YAML..."
-	@yamlfmt -conf .yamlfmt \
-		".cnb" \
-		".github" \
-		".gitlab" \
-		".cnb.yml" \
-		".nfpm.yaml" \
-		".golangci.yml" \
-		".gitlab-ci.yml" || { echo "❌ yamlfmt 格式化失败"; exit 1; }
-	@echo "[Format] YAML 格式化完成（yamlfmt）。"
+	@bash scripts/format.sh yaml
+
+# 格式化 JSON 文件
+.PHONY: format-json
+format-json:
+	@bash scripts/format.sh json
+
+# 格式化 SQL 文件
+.PHONY: format-sql
+format-sql:
+	@bash scripts/format.sh sql
 
 # 格式化 Markdown 文件
 .PHONY: format-markdown
 format-markdown:
-	@echo "[Format] 格式化文档 (Markdown)…"
-	@command -v markdownfmt >/dev/null 2>&1 || { \
-		echo "⚠️  markdownfmt 未安装，跳过 Markdown 格式化。" ; \
-		echo "   提示: 可通过运行 'go install github.com/Kunde21/markdownfmt/v3/cmd/markdownfmt@latest' 安装" ; \
-		exit 0 ; \
-	}
-	@echo "[Format] 使用 markdownfmt 格式化 Markdown..."
-	@for f in $(shell find . -type f -name '*.md' \
-		-not -path '*/backend/static/*' \
-		-not -path '*/node_modules/*' \
-		-not -path './.git/*' \
-		-not -path './.vscode/*' \
-		-not -path './.idea/*' \
-		-not -path './.codebuddy/*' \
-		-not -path './.trae/*' \
-		-not -path './.mimocode/*'); do \
-		[ -f "$$f" ] || continue; \
-		markdownfmt -w "$$f" || { echo "❌ markdownfmt 格式化失败: $$f"; exit 1; }; \
-	done
-	@echo "[Format] Markdown 格式化完成（markdownfmt）。"
-
-# 格式化 Shell 脚本
-.PHONY: format-shell
-format-shell:
-	@echo "[Format] 格式化脚本 (Shell)…"
-	@command -v shfmt >/dev/null 2>&1 || { \
-		echo "⚠️  shfmt 未安装，跳过 Shell 格式化。" ; \
-		echo "   提示: 可通过运行 'go install mvdan.cc/sh/v3/cmd/shfmt@latest' 安装" ; \
-		exit 0 ; \
-	}
-	@echo "[Format] 使用 shfmt 格式化 Shell..."
-	@shfmt -w -i 2 -ci -bn -s -ln bash scripts/ || { echo "❌ shfmt 格式化失败"; exit 1; }
-	@echo "[Format] Shell 格式化完成（shfmt）。"
+	@bash scripts/format.sh markdown
 
 # 格式化 Dockerfile 文件
 .PHONY: format-docker
 format-docker:
-	@echo "[Format] 格式化 Dockerfile..."
-	@command -v dockerfmt >/dev/null 2>&1 || { \
-		echo "⚠️  dockerfmt 未安装，跳过 Dockerfile 格式化。" ; \
-		echo "   提示: 可通过运行 'go install github.com/reteps/dockerfmt@latest' 安装" ; \
-		exit 0 ; \
-	}
-	@echo "[Format] 使用 dockerfmt 格式化 Dockerfile..."
-	@find .cnb -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
-	@find .github -type f -name "Dockerfile*" -exec dockerfmt -w {} + || { echo "❌ dockerfmt 格式化失败"; exit 1; }
-	@echo "[Format] Dockerfile 格式化完成（dockerfmt）。"
+	@bash scripts/format.sh docker
 
-# ==================== 更新 / 拉取 ====================
+# 格式化 Shell 脚本
+.PHONY: format-shell
+format-shell:
+	@bash scripts/format.sh shell
+
+# 格式化
+.PHONY: format
+format: format-node format-go format-yaml format-json format-sql format-markdown format-docker format-shell
+
+#####################
+## 检查 / 测试 相关
+#####################
+
+# 统一定义构建命令
+# CGO_ENABLED=0: 禁用 CGO，实现完全静态链接
+# CGO_ENABLED=1: 启用 CGO，实现动态链接
+LINT_ENV = CGO_ENABLED=0
+
+# 定义 Lint 过程中需要激活的 Go Build Tags
+LINT_TAGS = goolm,stdjson
+
+# Lint 扫描的目标平台，默认当前平台；CI 通过 LINT_PLATFORMS=... 覆盖为全平台
+LINT_PLATFORMS ?= $(shell go env GOOS)/$(shell go env GOARCH)
+
+# 检查后端代码
+.PHONY: check-go
+check-go:
+	@echo "[Check] 运行 go vet 静态检查..."
+	go vet ./...
+
+	@echo "[Check] 运行 golangci-lint 扫描 (平台: $(LINT_PLATFORMS), Tags: $(LINT_TAGS))..."
+	@for os_arch in $(LINT_PLATFORMS); do \
+		os=$$(echo $$os_arch | cut -d'/' -f1); \
+		arch=$$(echo $$os_arch | cut -d'/' -f2); \
+		echo "  -> $$os 平台 ($$arch)"; \
+		$(LINT_ENV) GOOS=$$os GOARCH=$$arch golangci-lint fmt; \
+		$(LINT_ENV) GOOS=$$os GOARCH=$$arch golangci-lint run --build-tags $(LINT_TAGS); \
+	done
+
+	@echo "[Check] 自动修复代码风格问题..."
+	$(LINT_ENV) golangci-lint run --fix --build-tags $(LINT_TAGS)
+
+	@echo "[Check] 运行 Go 单元测试..."
+	go test $(GO_COVER_TEST_FLAGS) $(GO_COVER_SCAN)
+
+	@echo "[Check] 运行 Go 赖漏洞检查..."
+	govulncheck -show verbose ./...
+
+	@echo "[Check] 完成。"
+
+# 检查前端代码
+.PHONY: check-node
+check-node:
+	@echo "[Check] 检查前端依赖与质量..."
+	@echo "  -> 同步依赖 (确保环境一致)..."
+	pnpm --dir $(FRONTEND_DIR) install --frozen-lockfile --prefer-offline
+
+	@echo "  -> 检查安全漏洞 (仅高危阻断)..."
+	pnpm --dir $(FRONTEND_DIR) audit --production --audit-level high --registry=https://registry.npmjs.org
+
+	@echo "  -> 检查过时依赖..."
+	pnpm --dir $(FRONTEND_DIR) outdated
+
+	@echo "  -> 检查代码风格 (Lint)..."
+	pnpm --dir $(FRONTEND_DIR) run lint
+
+	@echo "  -> 检测未使用的依赖 (knip)..."
+	pnpm --dir $(FRONTEND_DIR) run lint:unused
+
+	@echo "  -> 运行前端单元测试..."
+	pnpm --dir $(FRONTEND_DIR) exec vitest run
+
+	@echo "[Check] 前端检查完成。"
+
+# 检查代码
+.PHONY: check
+check: check-node check-go
+
+#####################
+## 更新 / 拉取 / 推送 相关
+#####################
 
 # 按 GIT_REMOTE 顺序先全部拉取合并，再统一推送（保留本地未提交改动）
 .PHONY: sync
@@ -464,8 +441,6 @@ sync:
 	done
 	@IFS=,; for r in $$GIT_REMOTE; do git push "$$r" HEAD || exit 1; done
 	@echo "同步完成！"
-
-# ==================== 推送 ====================
 
 # 推送到所有远程仓库
 .PHONY: push
@@ -478,3 +453,72 @@ push:
 push-force:
 	@IFS=,; for r in $$GIT_REMOTE; do git push --force "$$r" HEAD || exit 1; done
 	@echo "强制推送完成！"
+
+#####################
+## 测试覆盖率 相关
+#####################
+
+# ── 清单配置：新增目录 / 生成代码只改这里，下面的命令不散落路径 ──────────────
+# Go 扫描范围：业务代码全在 internal/ 下，cmd/ 只是可执行入口，不计入分母。
+GO_COVER_SCAN = ./internal/...
+# Go 排除目录（包路径前缀，空格分隔）：ent 生成代码占总语句数 94.6%
+# （实测 225382 条中占 213232 条），计入会把指标压到接近 0。
+# 以前只写 /internal/ent 靠前缀顺带排掉 internal/ent_log，现在显式列全。
+GO_COVER_EXCLUDE = /internal/ent /internal/ent_log
+# 关闭 vet 检查，加快测试与覆盖率统计速度
+GO_COVER_TEST_FLAGS = -vet=off
+
+# 前端目录与产物（相对仓库根）
+NODE_DIR = $(FRONTEND_DIR)
+NODE_COVER_DIR = $(NODE_DIR)/coverage
+NODE_COVER_LCOV = $(NODE_COVER_DIR)/lcov.info
+NODE_JUNIT_XML = $(NODE_COVER_DIR)/junit.xml
+# 前端扫描 / 排除清单（glob 相对 vitest root=cmd/，由 cmd/frontend/vitest.config.mts 读取）：
+#   NODE_TEST_SCAN      测试用例
+#   NODE_COVER_SCAN     计入覆盖率的源码
+#   NODE_COVER_EXCLUDE  不计入的第三方目录
+# 多个 glob 用空格或逗号分隔；留空则回退到配置文件里的默认值。
+NODE_TEST_SCAN = frontend/test/**/*.test.ts
+NODE_COVER_SCAN = backend/static/js/**/*.js
+NODE_COVER_EXCLUDE = backend/static/libs/**
+NODE_VITEST_ENV = VITEST_TEST_INCLUDE="$(NODE_TEST_SCAN)" VITEST_COVER_INCLUDE="$(NODE_COVER_SCAN)" VITEST_COVER_EXCLUDE="$(NODE_COVER_EXCLUDE)"
+
+# -coverpkg 只收「扫描范围内且不在排除列表」的包。用 $$(...) 让 go list 在配方执行时才跑，
+# 避免任何 make 目标都触发一次包扫描；grep 参数由排除列表生成，加目录不用改命令。
+GO_COVER_EXCLUDE_ARGS = $(foreach d,$(GO_COVER_EXCLUDE),-e '$(d)')
+GO_COVER_PKGS = $$(go list $(GO_COVER_SCAN) | grep -v $(GO_COVER_EXCLUDE_ARGS) | paste -sd, -)
+GO_COVER_ARGS = $(GO_COVER_TEST_FLAGS) -coverpkg=$(GO_COVER_PKGS) -coverprofile=coverage.out $(GO_COVER_SCAN)
+
+# Go 覆盖率（golang 格式）→ coverage.out；CNB 的 testing:coverage 与 Codecov 都读这份
+.PHONY: cover-go
+cover-go:
+	@echo "[Coverage] Go 测试覆盖率 → coverage.out"
+	go test $(GO_COVER_ARGS)
+	go tool cover -func=coverage.out
+
+# Go 覆盖率 + JUnit（Codecov Test Analytics 用），依赖 CI 镜像预装的 gotestsum
+.PHONY: junit-go
+junit-go:
+	@echo "[Coverage] Go 测试 → coverage.out + go-test-report.xml"
+	gotestsum --junitfile go-test-report.xml -- $(GO_COVER_ARGS)
+	go tool cover -func=coverage.out
+
+# Coveralls 的 golang parser 会把包前缀压成 basename，改用 Cobertura 保留完整 filename 路径。
+# gocover-cobertura 由统一 CI 镜像预装；-strict 让「包/模块信息缺失被静默跳过」直接失败。
+.PHONY: cover-go-cobertura
+cover-go-cobertura: cover-go
+	@echo "[Coverage] coverage.out → coverage.xml（Cobertura）"
+	gocover-cobertura -by-files -strict < coverage.out > coverage.xml
+
+# 前端覆盖率（Vitest v8）→ cmd/frontend/coverage/lcov.info
+.PHONY: cover-node
+cover-node:
+	@echo "[Coverage] 前端覆盖率 → $(NODE_COVER_LCOV)"
+	cd $(NODE_DIR) && $(NODE_VITEST_ENV) pnpm exec vitest run --coverage
+
+# 前端 JUnit（Codecov Test Analytics 用）；outputFile 用绝对路径避开 vitest root 的相对路径歧义
+.PHONY: junit-node
+junit-node:
+	@echo "[Coverage] 前端 JUnit → $(NODE_JUNIT_XML)"
+	@mkdir -p $(NODE_COVER_DIR)
+	cd $(NODE_DIR) && $(NODE_VITEST_ENV) pnpm exec vitest run --reporter=junit --outputFile=$(CURDIR)/$(NODE_JUNIT_XML)

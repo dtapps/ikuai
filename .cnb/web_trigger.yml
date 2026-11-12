@@ -15,6 +15,12 @@ branch:
             required: true # 是否必填
             type: input
             default:
+          commit:
+            name: 构建提交
+            description: 选填。留空 = 当前触发提交；填写时须与本次触发提交一致（用于校验防误发）
+            required: false
+            type: input
+            default:
 
       - name: 打包 Docker 镜像
         description: 打包 Docker 镜像 然后上传到 制品库
@@ -29,5 +35,11 @@ branch:
             # 输入框
             description: 请输入打包版本（-rc / -beta / -alpha / -nightly 后缀为预发布，不覆盖 :latest）
             required: true # 是否必填：镜像 tag 由版本号决定，留空会推出 :v 这种非法标签
+            type: input
+            default:
+          commit:
+            name: 构建提交
+            description: 选填。留空 = 当前触发提交；填写时须与本次触发提交一致（用于校验防误发）
+            required: false
             type: input
             default:

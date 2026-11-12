@@ -40,7 +40,7 @@ tasks:
     summary: 运行 `pnpm build`
     dir: frontend
     sources:
-      - "**/*"
+      - '**/*'
     generates:
       - dist/**/*
     deps:
