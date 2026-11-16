@@ -12,7 +12,7 @@
 # 前提是 workflow 已经把两个架构的裸二进制都编出来。
 
 # 基础镜像已预装 Go/Node/pnpm 等工具链，不需要再装
-FROM ghcr.io/dtapps/alpine:latest
+FROM ghcr.io/dtapps/alpine:3.24.4
 
 # buildx 自动注入的目标架构（amd64 / arm64）
 ARG TARGETARCH
