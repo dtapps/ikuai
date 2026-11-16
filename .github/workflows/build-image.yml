@@ -13,6 +13,8 @@
 #   v1.2.3-beta.1   -> 预发布，只推 :v1.2.3-beta.1，不覆盖 :latest
 #   v1.2.3-alpha.1  -> 预发布，只推 :v1.2.3-alpha.1，不覆盖 :latest
 #   v1.2.3-nightly.20260101 -> 预发布（nightly 渠道），只推版本号标签，不覆盖 :latest
+#   nightly         -> 自动推导成 <最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>
+#                      （与 release.yml 同口径，镜像与 Release 用同一个版本号）
 #
 # 镜像地址：ghcr.io/<owner>/<repo>（只有一个镜像，不带子路径）
 #
@@ -35,7 +37,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号。预发布看后缀：1.2.3-rc.1 / 1.2.3-beta.1 / 1.2.3-alpha.1 / 1.2.3-nightly.20260101；没有后缀就是正式版'
+        description: '版本号。预发布看后缀：1.2.3-rc.1 / 1.2.3-beta.1 / 1.2.3-alpha.1 / 1.2.3-nightly.20260101；填 nightly 自动生成带日期的 nightly
+          版本；没有后缀就是正式版'
         required: true
         type: string
       commit:
@@ -87,6 +90,8 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v7
         with:
+          # tag 历史必须完整：版本号填 `nightly` 时要取最近正式版 tag 做基版本
+          fetch-depth: 0
           ref: ${{ inputs.commit || github.sha }}
 
       # go build 默认做 VCS 盖章，会调用 `git status --porcelain`。容器 job 的工作区是
@@ -197,6 +202,11 @@ jobs:
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
+        with:
+          # ⚠️ 必须带上 ref：镜像的构建上下文（Dockerfile / 前端源码）要跟 commit 输入一致。
+          # 不带 ref 时取的是 github.sha（默认分支最新提交），会出现
+          # 「二进制来自指定 commit、镜像上下文却是最新代码」的不一致。
+          ref: ${{ inputs.commit || github.sha }}
 
       - name: 下载二进制产物
         uses: actions/download-artifact@v8

@@ -11,6 +11,8 @@
 #       发 v1.0.45 → 对比 v1.0.43（中间那些 -rc.1/-rc.2 不算基准）
 #   - 该渠道还没有过 tag 时，回退到上一个正式版
 #       首次发 v1.0.44-rc.1 → 对比 v1.0.43
+#   - 连正式版 tag 都没有时（备用远端可能只同步过 rc tag），回退到任意合法版本 tag
+#       首次发 v1.0.44-nightly.20260101，仓库只有 rc tag → 对比 v1.0.44-rc.3
 #
 # 为什么不用 `git describe --tags --abbrev=0 'HEAD^'`：
 #   1) 它取的是「最近的可达 tag」，不区分渠道。发正式版时会取到刚发的 rc，
@@ -125,6 +127,21 @@ if [ -z "${base}" ]; then
   fi
 fi
 
+# 连正式版 tag 都没有（备用远端可能只同步过 rc tag）→ 回退到任意其它合法版本 tag，
+# 取版本号最大的那个。这里刻意不再用 older_than_version 过滤：跨渠道时 SemVer
+# 顺序不等于发布时间（v1.0.44-nightly.X < v1.0.44-rc.3），再过滤会把唯一基准滤掉。
+if [ -z "${base}" ]; then
+  other_tags=''
+  for t in ${all_tags}; do
+    [ "${t}" = "${version}" ] && continue
+    other_tags="${other_tags}${other_tags:+
+}${t}"
+  done
+  if [ -n "${other_tags}" ]; then
+    base="$(pick_latest "${other_tags}")"
+  fi
+fi
+
 # ── 输出 ────────────────────────────────────────────────────────────────────
 # 只有仓库里一个版本 tag 都没有时，才是真的「首次发布」。
 # 有 tag 但挑不出基准，说明是取数出了问题（比如 clone 时没拉 tag），
@@ -138,9 +155,9 @@ if [ -z "${base}" ]; then
     exit 0
   fi
   # 有别的 tag 却挑不出基准，说明取数有问题，不能拿「首次发布」把故障盖住
-  printf '错误: 仓库里有 %d 个其它版本 tag，但挑不出 %s 渠道的对比基准。\n' \
+  printf '错误: 仓库里有 %d 个其它 tag，但没有一个符合版本 tag 命名规则，挑不出 %s 渠道的对比基准。\n' \
     "$(printf '%s\n' "${others}" | sed '/^$/d' | wc -l | tr -d ' ')" "${channel}" >&2
-  printf '常见原因：clone 时没拉取 tag（GitHub 需要 fetch-depth: 0），或 tag 命名不符合预期。\n' >&2
+  printf '只认 vX.Y.Z 及 vX.Y.Z-(rc|beta|alpha|nightly)[.数字]；也请确认 clone 拉取了 tag（GitHub 需要 fetch-depth: 0）。\n' >&2
   exit 1
 fi
 

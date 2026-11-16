@@ -4,6 +4,20 @@
 
 项目不做实时代理，数据来自定时采集（最快 3 分钟一个粒度），因此部署成本极低：一个 Go 二进制 + 一个 `data/` 目录即可运行。
 
+<div align="center">
+
+[![CNB 版本](https://cnb.cool/dtapp/ikuai/-/badge/release)](https://cnb.cool/dtapp/ikuai/-/badge/release.link) [![CNB Star 数](https://cnb.cool/dtapp/ikuai/-/badge/star)](https://cnb.cool/dtapp/ikuai) [![CNB Fork 数](https://cnb.cool/dtapp/ikuai/-/badge/fork)](https://cnb.cool/dtapp/ikuai) [![CNB 构建](https://cnb.cool/dtapp/ikuai/-/badge/git/latest/ci/status/push)](https://cnb.cool/dtapp/ikuai) [![CNB 覆盖率](https://cnb.cool/dtapp/ikuai/-/badge/git/latest/testing/unit/coverage)](https://cnb.cool/dtapp/ikuai/-/insights/unit-test) [![CNB PR 覆盖率](https://cnb.cool/dtapp/ikuai/-/badge/git/latest/testing/unit/coverage-pr)](https://cnb.cool/dtapp/ikuai/-/insights/unit-test) ![CNB 下载请求数](https://img.shields.io/endpoint?label=CNB%20下载请求数&url=https%3A%2F%2Fdl-stats.dtapp.net%2Fshields.json%3Fplatform%3Dcnb.cool%26repository%3D%2Fdtapp%2Fikuai)
+
+[![CNB 漏洞](https://cnb.cool/dtapp/ikuai/-/badge/security/vulnerability/full/latest)](https://cnb.cool/dtapp/ikuai/-/badge/security/vulnerability/full/latest.link) [![CNB 漏洞差异](https://cnb.cool/dtapp/ikuai/-/badge/security/vulnerability/diff/latest)](https://cnb.cool/dtapp/ikuai/-/badge/security/vulnerability/diff/latest.link) [![CNB 许可证](https://cnb.cool/dtapp/ikuai/-/badge/security/license/full/latest)](https://cnb.cool/dtapp/ikuai/-/badge/security/license/full/latest.link) [![CNB 许可证差异](https://cnb.cool/dtapp/ikuai/-/badge/security/license/diff/latest)](https://cnb.cool/dtapp/ikuai/-/badge/security/license/diff/latest.link) [![CNB SBOM](https://cnb.cool/dtapp/ikuai/-/badge/security/sbom/full/latest)](https://cnb.cool/dtapp/ikuai/-/badge/security/sbom/full/latest.link) [![CNB SBOM 差异](https://cnb.cool/dtapp/ikuai/-/badge/security/sbom/diff/latest)](https://cnb.cool/dtapp/ikuai/-/badge/security/sbom/diff/latest.link)
+
+[![CNB 访问](https://commit.cool/badge/visit/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 发布频率](https://commit.cool/badge/release/frequency/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 距离上次发布](https://commit.cool/badge/release/last/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 发布总数](https://commit.cool/badge/releases/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai/-/releases) [![CNB 仓库年龄](https://commit.cool/badge/age/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 主要语言](https://commit.cool/badge/language/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 仓库许可证](https://commit.cool/badge/license/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 存储用量](https://commit.cool/badge/usage/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB Git 存储](https://commit.cool/badge/usage/git/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB LFS 存储](https://commit.cool/badge/usage/lfs/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB Docker 拉取次数](https://commit.cool/badge/package/docker/pulls/dtapp/ikuai)](https://docker.cnb.cool/dtapp/ikuai)
+
+[![GitHub 版本](https://img.shields.io/github/v/release/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/releases) [![GitHub 下载量](https://img.shields.io/github/downloads/dtapps/ikuai/total?style=flat-square)](https://github.com/dtapps/ikuai/releases) [![GitHub Star 数](https://img.shields.io/github/stars/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/stargazers) [![GitHub Fork 数](https://img.shields.io/github/forks/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/network/members) [![GitHub 许可证](https://img.shields.io/github/license/dtapps/ikuai?style=flat-square)](LICENSE) [![GitHub 支持平台](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-007EC6?style=flat-square)](https://github.com/dtapps/ikuai) [![GitHub 构建](https://img.shields.io/github/actions/workflow/status/dtapps/ikuai/push.yml?style=flat-square)](https://github.com/dtapps/ikuai/actions/workflows/push.yml) [![Codecov](https://img.shields.io/codecov/c/github/dtapps/ikuai?style=flat-square&label=Codecov&logo=codecov)](https://codecov.io/gh/dtapps/ikuai) [![Coveralls](https://img.shields.io/coveralls/github/dtapps/ikuai?style=flat-square&label=Coveralls&logo=coveralls)](https://coveralls.io/github/dtapps/ikuai) ![GitHub 下载请求数](https://img.shields.io/endpoint?label=GitHub%20下载请求数&url=https%3A%2F%2Fdl-stats.dtapp.top%2Fshields.json%3Fplatform%3Dgithub.com%26repository%3D%2Fdtapps%2Fikuai)
+
+[![GitHub 访问](https://visitor-badge.laobi.icu/badge?page_id=github/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 距离上次发布](https://img.shields.io/github/release-date/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 仓库年龄](https://img.shields.io/github/created-at/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 主要语言](https://img.shields.io/github/languages/top/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 存储用量](https://img.shields.io/github/repo-size/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GHCR ikuai 拉取次数](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fdtapps%2Fikuai&query=downloadCount&label=ghcr%20ikuai%20pulls&logo=docker&logoColor=white&color=2496ed)](https://github.com/dtapps/ikuai/pkgs/container/ikuai)
+
+</div>
+
 ## 功能
 
 - **应用流量监控**：按行为协议/应用维度展示流量，带应用图标。
@@ -116,8 +130,10 @@ internal/
   types/           页面与 API 的 DTO
   ent/             Ent 生成的业务库 ORM（仅 schema/ 手写）
   ent_log/         Ent 生成的日志库 ORM（仅 schema/ 手写）
-scripts/           sync-repo.sh（被 make sync-* 调用）、ci/resolve-prerelease.sh（版本号归一化 + 预发布判定）、
-                   ci/render-release-body.sh（Release 正文渲染，CNB 与 GitHub 共用）
+scripts/           sync-repo.sh（被 make sync-* 调用）、ci/resolve-prerelease.sh（版本号归一化 + 预发布判定 + nightly 推导）、
+                   ci/render-release-body.sh（Release 正文渲染，CNB 与 GitHub 共用）、
+                   ci/describe-artifact.sh（下载表附件说明，正文渲染器 source 同一份）、
+                   ci/release-changelog.sh（更新内容生成）、ci/gitee-release-*.js（Gitee 镜像同步）
                    check.sh / format.sh / lib.sh 已写好但未被 Makefile 接线，当前不生效
 data/ logs/ temp/  运行时产物（已 gitignore）
 tests/             手工集成的对真实设备测试（已 gitignore，CI 不跑）
@@ -148,10 +164,51 @@ make build-linux-amd64     # 产出 bin/ikuai-linux-amd64
 
 `cmd/backend/docker-compose.yml` 提供容器方式：`cmd/backend/Dockerfile` **不在镜像内编译**，直接 `COPY ../../bin/ikuai-linux-amd64`，所以必须先跑 `make build-linux-amd64`。compose 把 `data/`、`logs/`、`temp/` 挂成卷，映射 `8080:8080`。
 
-CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（`make build-all`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` / `-nightly` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；`release.yml` / `build-image.yml` 引用的 `.github/docker/` Dockerfile 在本仓库不存在，当前跑不通，口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
+CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（`make build-all`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` / `-nightly` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；填 `nightly` 会自动展开成「最近正式版 +1 补丁 -nightly.<UTC 日期>」。Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。
+
+定时 nightly **统一由 GitHub Actions 触发**（`schedule`，每天 UTC 00:00，版本号固定 `nightly` 并自动展开成带日期的版本号）；CNB 侧的 `release.yml` 在 `master` 分支提供 `web_trigger_release`（页面按钮）和 `api_trigger_release`（Open API）两种触发，共用同一份流水线锚点，不再配置 `crontab`。GitHub 发布成功后通过 CNB Open API 触发 `api_trigger_release`（只传 `version`、不传预发布布尔），再把 Release 镜像到 Gitee / GitLab / GitCode 三个平台并推送 ServerChan3 通知（各平台所需 secret 未配置则静默跳过）。镜像侧的流水线文件也在本仓库里（`.gitlab/`、`.workflow/`、`.gitcode/`），靠 `make sync` 推到各镜像平台执行。CNB 是主平台、Release 一律从源码构建，不从 GitHub 搬产物（否则同一个 tag 会出现两份产物）。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；`build-image.yml` 引用的 `.github/docker/` Dockerfile 在本仓库不存在，当前跑不通，口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
 
 ## 修改代码前须知
 
 - `internal/ent/` 与 `internal/ent_log/` 除 `schema/` 外全部是生成代码，改表结构要改 `schema/` 再重新生成，不要直接编辑生成文件。
 - `cmd/backend/static/` 与 `cmd/backend/views/` 被 `//go:embed` 内嵌，必须留在版本库里；`static/` 下的 Tailwind 产物和 htmx/idiomorph 由 `make build-frontend` / `dev-frontend` 生成，不要手工改。
 - 根目录 `Taskfile.yml` 可用，但 `cmd/backend/Taskfile.yml` 是早期 Wails 项目的遗留文件，与当前 Gin 服务无关。
+
+## 仓库
+
+| 平台    | 地址                            |
+|---------|---------------------------------|
+| CNB     | https://cnb.cool/dtapp/ikuai    |
+| GitHub  | https://github.com/dtapps/ikuai |
+| Gitea   | https://gitea.com/dtapps/ikuai  |
+| GitLab  | https://gitlab.com/dtapps/ikuai |
+| Gitee   | https://gitee.com/dtapps/ikuai  |
+| GitCode | https://gitcode.com/dtapp/ikuai |
+
+## 许可证
+
+见 [LICENSE](LICENSE) 文件。
+
+## Star 走势
+
+<details>
+<summary><b>点击展开查看图表</b></summary>
+
+**CNB**
+
+[![CNB Star 走势](https://commit.cool/stars/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai)
+
+**GitHub**
+
+[![Star 走势](https://api.star-history.com/chart?repos=dtapps/ikuai&type=date&legend=top-left)](https://www.star-history.com/?repos=dtapps%2Fikuai&type=date&legend=top-left)
+
+</details>
+
+## 下载量统计图
+
+<details>
+<summary><b>点击展开查看图表</b></summary>
+
+[![下载量统计图](https://release-monitor.com/chart/dtapps/ikuai.svg?stable=5)](https://release-monitor.com/#/dtapps/ikuai)
+
+</details>

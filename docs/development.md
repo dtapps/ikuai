@@ -155,39 +155,48 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 
 ### CNB（`.cnb.yml` + `.cnb/workflows/`）
 
-| 流水线                            | 触发                       | 内容                                                                                                                                 |
-|-----------------------------------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| push.yml                          | push                       | `make deps` + `make check`                                                                                                           |
-| push-coverage.yml                 | push                       | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                         |
-| pull-coverage.yml                 | PR                         | 同上 + 增量 diff 门禁（同样关闭）                                                                                                    |
-| sca.yml                           | push / PR                  | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                    |
-| release.yml                       | Web 按钮“打包 Go 项目”     | `make build-all` → SHA256SUMS → 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `bin/*`                 |
-| build-image.yml                   | Web 按钮“打包 Docker 镜像” | 构建前端与 linux-amd64 二进制 → Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
-| codewiki.yml                      | tag_push                   | 生成 Code Wiki                                                                                                                       |
-| knowledge-base.yml                | push / issue               | 用 `docs/**.md` 构建知识库                                                                                                           |
-| code-review.yml / cnb-sechook.yml | PR                         | AI 代码评审 / 敏感信息扫描                                                                                                           |
+| 流水线                            | 触发                        | 内容                                                                                                                                 |
+|-----------------------------------|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| push.yml                          | push                        | `make deps` + `make check`                                                                                                           |
+| push-coverage.yml                 | push                        | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                         |
+| pull-coverage.yml                 | PR                          | 同上 + 增量 diff 门禁（同样关闭）                                                                                                    |
+| sca.yml                           | push / PR                   | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                    |
+| release.yml                       | master：Web 按钮 / API 触发 | `make build-all` → SHA256SUMS → 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `bin/*`                 |
+| build-image.yml                   | Web 按钮“打包 Docker 镜像”  | 构建前端与 linux-amd64 二进制 → Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
+| codewiki.yml                      | tag_push                    | 生成 Code Wiki                                                                                                                       |
+| knowledge-base.yml                | push / issue                | 用 `docs/**.md` 构建知识库                                                                                                           |
+| code-review.yml / cnb-sechook.yml | PR                          | AI 代码评审 / 敏感信息扫描                                                                                                           |
+
+`release.yml` 在 `master` 下挂两个事件：`web_trigger_release`（页面按钮手动触发，版本号由输入框给）和 `api_trigger_release`（由 GitHub Actions 在 Release 发布成功后调用 CNB Open API 触发，`event=api_trigger_release`，版本号从 `env.version` 传）。两者用 YAML 锚点 `.trigger_release` 复用同一份流水线；版本号留空都兜底成 `nightly`，预发布只认后缀、不传 `pre_release`。定时 nightly 统一由 GitHub Actions 的 `schedule` 触发，CNB 不再配置 `crontab`，避免两边同时发同一天的 tag。
+
+CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，不从 GitHub 搬产物：搬的话同一个 tag 会出现「两份产物」（CNB 构建的与 GitHub 搬来的，构建时间戳不同），谁后跑谁覆盖，行为不可预测。
 
 ### 版本号与预发布
 
 版本号是按钮 / `workflow_dispatch` 的唯一输入，**预发布与否只看版本号后缀**，不接受人工勾选（布尔输入会和版本号打架）：
 
-| 版本号                    | Release `prerelease` | Docker `:latest` |
-|---------------------------|----------------------|------------------|
-| `v1.2.3` / `1.2.3`        | 不勾选               | 推送并覆盖       |
-| `v1.2.3-rc.1`             | 勾选                 | 不推送           |
-| `v1.2.3-beta.1`           | 勾选                 | 不推送           |
-| `v1.2.3-alpha.1`          | 勾选                 | 不推送           |
-| `v1.2.3-nightly.20260101` | 勾选                 | 不推送           |
+| 版本号                    | Release `prerelease`             | Docker `:latest` |
+|---------------------------|----------------------------------|------------------|
+| `v1.2.3` / `1.2.3`        | 不勾选                           | 推送并覆盖       |
+| `v1.2.3-rc.1`             | 勾选                             | 不推送           |
+| `v1.2.3-beta.1`           | 勾选                             | 不推送           |
+| `v1.2.3-alpha.1`          | 勾选                             | 不推送           |
+| `v1.2.3-nightly.20260101` | 勾选                             | 不推送           |
+| `nightly`                 | 勾选（自动展开成带日期的版本号） | 不推送           |
 
-判定与归一化只有一份实现：`scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `PRE_NOTE`）。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的两条流水线都 `source` 它，改规则只改这一处。注意该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
+`nightly` 不是版本号，是 **GitHub Actions 定时任务的默认值**（手动填也行）：自动展开成 `<最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>`，例如最近正式版 `v1.0.43` → tag `v1.0.44-nightly.20261116`。每天一个 tag，发布后各平台只保留最近 3 个 nightly Release。
 
-更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改这两处，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。
+⚠️ 基版本只认**严格的三段式**版本 tag：历史上存在 `v1.0.44.rc1` 这种「点分隔」的预发布 tag，它不能被当成最近正式版，否则基版本推导会直接失败。备用远端（如 GitHub）可能一个正式版 tag 都没同步过，这时改取最大的预发布基版本（如 `v1.0.44-rc.3` → `1.0.44`）直接使用、不再 +1，避免推出 `v0.0.1-nightly.*` 这种版本号。
+
+判定与归一化只有一份实现：`scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `CHANNEL` / `VERSION_BARE` / `PRE_NOTE`）。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的两条流水线都 `source` 它，改规则只改这一处。注意该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
+
+更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改这两处，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。基准逐级回退：同渠道 → 上一个正式版 → 任意其它合法版本 tag（只同步了 rc tag 的备用远端靠这一级出正文）；只有仓库里连一个合法版本 tag 都没有时才中断发布。
 
 CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag` / `title` / `descriptionFromFile` / `preRelease`：该 JSON 由前一个 stage 按版本号生成（已 gitignore）。不走 `options: preRelease: ${...}` 插值，是因为 `preRelease` 的类型是严格的 `Boolean`，而变量替换产出字符串 `"false"`，字符串在布尔位置上容易被当成真值，正式版会被误勾成预发布。
 
 ### Release 正文
 
-正文（发布说明）同样只有一份实现：`scripts/ci/render-release-body.sh`，CNB 与 GitHub 两条发布流水线都调用它，避免两边各写一遍表格、标题和下载链接，改一处忘一处。
+正文（发布说明）同样只有一份实现：`scripts/ci/render-release-body.sh`，CNB 与 GitHub 两条发布流水线都调用它，避免两边各写一遍表格、标题和下载链接，改一处忘一处。下载表的「说明」列由它 source 的 `scripts/ci/describe-artifact.sh` 统一提供；文案集中在后者的 `DESC_*` 变量，流水线可在调用前 export 同名变量覆盖，无需改脚本。
 
 它按环境变量接收参数：`VERSION`、`PRERELEASE`、`DL_BASE`（附件下载基址）、`STABLE_URL`（正式版列表页）、`ARTIFACT_DIR`（默认 `bin`）、`OUT_FILE`（默认 `release_body.md`）、`CHANGELOG`，可选 `COMMIT_SHA` + `REPO_URL`（有则加提交链接）。生成的正文结构：
 
@@ -207,13 +216,61 @@ bash scripts/ci/resolve-prerelease.sh --self-test
 
 # 改了正文格式先跑自检（假产物 + 正式版/预发布/空目录三种场景）
 bash scripts/ci/render-release-body.sh --self-test
+
+# 改了附件说明文案先跑自检（解析 / 文案 / 覆盖三类用例）
+bash scripts/ci/describe-artifact.sh --self-test
 ```
 
-### GitHub（`.github/workflows/`，备用）
+### GitHub（`.github/workflows/`，备用远端）
 
-⚠️ **GitHub 侧 `release.yml` / `build-image.yml` 与当前 Makefile 存在漂移**：两者校验 `bin/backend-linux-amd64` 等产物并引用 `.github/docker/Dockerfile.backend`——本仓库产物名是 `ikuai-*`，`.github/docker/` 目录为空。
+`release.yml` 已按本仓库的产物名（`ikuai-*`）与 Makefile（`make build-all`）对齐，可以正常发版。
+
+⚠️ **`build-image.yml` 仍与当前仓库存在漂移**：它引用 `.github/docker/Dockerfile.backend`，而该目录为空——镜像构建那一条当前跑不通（CNB 侧的 `.cnb/docker/Dockerfile.backend` 是齐的）。
 
 覆盖率目标（`cover-go` / `cover-go-cobertura` / `cover-node` / `junit-go` / `junit-node`）已统一定义在 Makefile「测试覆盖率」节，CNB 与 GitHub 的 4 条覆盖率流水线共用；检查目标是 `make check`（后端 + 前端），CNB / GitHub 的 `push.yml` 都调用它。其余部分：各工作流统一引用的 `ghcr.io/dtapps/golang:latest` / `docker.cnb.cool/dtapp/golang` 基础镜像与 `codecov.yml` 配置（flags go/node，状态 informational）。
+
+### 发版流程与多平台同步
+
+**两个平台各自发版，互不搬运产物**：
+
+- **CNB（主平台）**：`.cnb/workflows/release.yml`，从源码构建 → 发 CNB Release。`master` 下提供页面按钮（`web_trigger_release`）与 Open API（`api_trigger_release`）两种触发，共用同一份流水线，不再有定时 nightly。
+- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `resolve-prerelease.sh` 展开成带日期的版本号）。定时 nightly 统一在这里触发；发完 GitHub Release 后，通过 CNB Open API 触发 `api_trigger_release`（只传 `version`），再把 Release 镜像到 Gitee / GitLab / GitCode 三个平台，最后推 ServerChan3 通知。
+
+GitHub 的流程：`prepare`（解析版本号）→ `build`（六平台交叉编译）→ `release`（发 GitHub Release，并清理旧 nightly）→ `sync-gitee` / `sync-gitlab` / `sync-gitcode` → `notify`（ServerChan3 推送通知，附各平台同步状态）。
+
+镜像侧的流水线文件都在**本仓库**里（靠 `make sync` 推到各镜像平台后由那边执行）：
+
+| 平台                     | 流水线文件                                                | 触发方式                                     |
+|--------------------------|-----------------------------------------------------------|----------------------------------------------|
+| GitLab（`dtapps/ikuai`） | `.gitlab-ci.yml` + `.gitlab/workflows/release.yml`        | GitLab trigger token（`variables[VERSION]`） |
+| Gitee（`dtapps/ikuai`）  | `.workflow/release.yml` + `scripts/ci/gitee-release-*.js` | Webhook（`event=ikuai-release`）             |
+| GitCode（`dtapp/ikuai`） | `.gitcode/workflows/release.yml`                          | `workflow_dispatch`（`inputs.version`）      |
+
+镜像侧一般只搬运 GitHub 已发布的 tag，不解析版本号；正文复用 GitHub 的那份，只把仓库链接替换成各平台自己的域名（GitLab 的直链是 `/-/releases/<tag>/downloads/<file>`，与 GitHub 的 `/releases/download/<tag>/<file>` 不是一个路由，只换域名会 404）。**Gitee 是例外**：其全局参数 `DOWNLOAD_SOURCE=cnb`（默认）| `github` 决定单次发布从哪个平台搬附件，绝不混用（包里注入了 `RepoSource`，客户端据此选升级通道）；为空按 cnb、其它值报错。cnb 源附件名固定、大小用 `Range: bytes=1-` 探测、正文本地生成，全程不碰 GitHub API；github 源仍取 GitHub Release 元数据并走四个镜像回退。Gitee 侧在 `VERSION` 为空时调 `gitee-release-download.js --resolve-tag` 查最新 tag，再 source `resolve-prerelease.sh` 按版本号后缀判预发布。
+
+**需要配置的凭据**（未配置则对应平台静默跳过，不影响发版）：
+
+| Secret                      | 用在哪           | 说明                                                      |
+|-----------------------------|------------------|-----------------------------------------------------------|
+| `SYNC_CNB_TOKEN`            | GitHub → CNB     | CNB 个人访问令牌（repo 读写），触发 `api_trigger_release` |
+| `SYNC_GITEE_WEBHOOK_URL`    | GitHub → Gitee   | Gitee 流水线详情页的 Webhook 触发地址                     |
+| `SYNC_GITEE_TOKEN`          | GitHub → Gitee   | Gitee 私人令牌（repo 读写）                               |
+| `SYNC_GITLAB_TRIGGER_TOKEN` | GitHub → GitLab  | GitLab pipeline trigger token（`glptt-` 开头）            |
+| `SYNC_GITCODE_TOKEN`        | GitHub → GitCode | GitCode 个人访问令牌（repo 读写）                         |
+| `SERVERCHAN_SENDKEY`        | 通知             | ServerChan3 推送 key（`SCTxxx` 或 `sctp{uid}t...`）       |
+
+镜像平台侧还需要各自的令牌：Gitee 的 `IKUAI_GITEE_TOKEN`（流水线全局参数）、GitCode 的 `GITCODE_TOKEN`（仓库密钥）。GitHub 只读令牌统一叫 `IKUAI_GITHUB_TOKEN`（GitLab / Gitee / GitCode 三处同名，源头是 `cnb.cool/dtapp/envs` 的 `github.yml`），只用于绕开 `api.github.com` 的 60 次/小时匿名限额；Gitee 仅在 `DOWNLOAD_SOURCE=github` 时才需要它，cnb 源用不到。
+
+⚠️ **各平台的 nightly 清理是各自为政的**：GitHub 删掉的旧 nightly 不会传播到其它平台，各镜像流水线只能按自己的 Release 列表收敛到 3 个。CNB 已不再定时出 nightly；若曾用按钮手动发过 nightly，仍需在 CNB 页面手动删（流水线里没有可用的 CNB Open API 令牌，清理步骤会自动跳过）。
+
+### commit 输入的语义（两个平台不一样）
+
+| 平台   | `commit` 输入的含义                                                                                                       |
+|--------|---------------------------------------------------------------------------------------------------------------------------|
+| GitHub | **构建这个提交**：`checkout` 的 `ref` 取 `inputs.commit                                                                   |
+| CNB    | **只做校验**：CNB 的按钮挂在分支详情页，触发提交由平台决定，`git:release` 也没法指定 tag 的目标提交；填了不等于一致就报错 |
+
+⚠️ GitHub 侧每个 job 的 `checkout` 都必须带 `ref: ${{ inputs.commit || github.sha }}`：漏掉哪个 job，哪个 job 就会去构建/发布**默认分支的最新提交**，出现「填了 commit 却构建了别的提交」「tag 指向 A、产物却是 B」。当前 `release.yml` 的 `build` 与 `release` 两个 job、`build-image.yml` 的 `binaries` 与 `image` 两个 job 都要带。
 
 ## 已知遗留问题
 

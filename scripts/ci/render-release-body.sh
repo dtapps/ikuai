@@ -27,60 +27,12 @@
 
 set -eu
 
-# 产物名解析：ikuai-{os}-{arch}.tar.gz / ikuai-{os}-{arch}.exe.zip
-# 输出三个全局变量 PLAT / ARCH / EXT（EXT 为压缩包后缀，如 .tar.gz / .zip）
-parse_artifact_name() {
-  fname="$1"
-  PLAT='其它'
-  ARCH='-'
-  EXT=''
-
-  # 去掉后缀，拿到 ikuai-linux-amd64 / ikuai-windows-amd64.exe 这种主干
-  case "${fname}" in
-    *.tar.gz)
-      EXT='.tar.gz'
-      stem="${fname%.tar.gz}"
-      ;;
-    *.zip)
-      EXT='.zip'
-      stem="${fname%.zip}"
-      ;;
-    *) return 0 ;;
-  esac
-  case "${stem}" in
-    *.exe) stem="${stem%.exe}" ;;
-  esac
-
-  # 主干按 - 切成三段：名字-os-arch
-  rest="${stem#*-}"
-  os="${rest%%-*}"
-  arch="${rest#*-}"
-
-  case "${os}" in
-    linux) PLAT='Linux' ;;
-    windows) PLAT='Windows' ;;
-    darwin) PLAT='macOS' ;;
-    *) PLAT="${os}" ;;
-  esac
-
-  case "${arch}" in
-    amd64) ARCH='x86_64' ;;
-    arm64) ARCH='ARM64' ;;
-    *) ARCH="${arch}" ;;
-  esac
-}
-
-# 说明列：一句话说清这是哪个平台的什么包、怎么用。
-# 依赖 parse_artifact_name 设置的全局变量 PLAT / EXT，把说明写到 stdout，
-# 调用处用命令替换接住（避免往 Release 正文里直接插入一行）。
-describe_artifact() {
-  case "${PLAT}:${EXT}" in
-    Linux:.tar.gz) printf '%s' 'Debian/Ubuntu 等 Linux 通用包（tar.gz，解压即用）' ;;
-    macOS:.tar.gz) printf '%s' 'macOS 通用包（tar.gz，解压即用）' ;;
-    Windows:.zip) printf '%s' 'Windows 可执行程序包（zip，解压运行 .exe）' ;;
-    *) printf '压缩包（%s），解压即用' "${EXT}" ;;
-  esac
-}
+# 产物名解析（parse_artifact_name）与「说明」文案（describe_artifact）统一由
+# describe-artifact.sh 提供：那份跨仓库通用，避免两处各写一遍又改一处忘一处。
+# 各流水线可在调用本脚本前 export DESC_* 覆盖任意一条文案，无需改这两份脚本。
+# 用 $0 定位同目录脚本，兼容从任意工作目录 `sh scripts/ci/render-release-body.sh` 调用。
+# shellcheck source=scripts/ci/describe-artifact.sh
+. "$(dirname "$0")/describe-artifact.sh"
 
 render_body() {
   : "${VERSION:?VERSION 为空}"
@@ -173,7 +125,7 @@ render_body() {
           fsize="${fbytes}B"
         fi
         parse_artifact_name "${fname}"
-        DESC="$(describe_artifact)"
+        DESC="$(describe_artifact "${fname}")"
         if [ "${PLAT}" = 'Windows' ]; then
           windows_artifacts="${windows_artifacts}${windows_artifacts:+
 }${fname}"
@@ -292,7 +244,7 @@ if [ "${1:-}" = '--self-test' ]; then
   reject "${tmp_dir}/stable.md" '## ⚠️ 预发布版本' '正式版不出现预发布警示'
   reject "${tmp_dir}/stable.md" 'SHA256SUMS |' '校验文件不进下载表格'
   expect "${tmp_dir}/stable.md" '| 平台 | 架构 | 文件 | 大小 | 说明 |' '下载表头含说明列'
-  expect "${tmp_dir}/stable.md" 'Debian/Ubuntu 等 Linux 通用包（tar.gz，解压即用）' 'Linux 行说明'
+  expect "${tmp_dir}/stable.md" 'Linux 通用包（tar.gz，解压即用）' 'Linux 行说明（来自 describe-artifact.sh）'
   expect "${tmp_dir}/stable.md" 'Windows 可执行程序包（zip，解压运行 .exe）' 'Windows 行说明'
   expect "${tmp_dir}/stable.md" 'macOS 通用包（tar.gz，解压即用）' 'macOS 行说明'
   expect "${tmp_dir}/stable.md" '压缩包（.tar.gz），解压即用' '未知平台按后缀兜底说明'

@@ -1,229 +1,331 @@
-'**':
-  # 自定义按钮可触发的事件：web_trigger_*
-  #
-  # 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 GitHub 的 release.yml 同口径）：
-  #   v1.2.3          -> 正式版，Release 不勾选 prerelease
-  #   v1.2.3-rc.1     -> 预发布（rc 渠道），Release 勾选 prerelease
-  #   v1.2.3-beta.1   -> 预发布（beta 渠道），Release 勾选 prerelease
-  #   v1.2.3-alpha.1  -> 预发布（alpha 渠道），Release 勾选 prerelease
-  #   v1.2.3-nightly.20260101 -> 预发布（nightly 渠道），Release 勾选 prerelease
-  #
-  # 「是不是预发布」不接受人工勾选，只看版本号后缀：布尔输入会和版本号打架。
-  web_trigger_release:
-    - runner:
-        tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
-      services:
-        - docker # 启用 Docker 服务（用于 docker build/push）
-      docker:
-        image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
-        volumes:
-          - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
-          - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
-          - /go/pkg/mod:copy-on-write # 仅缓存 Go 模块下载，避免覆盖镜像内预装的 /go/bin 工具
-      stages:
-        - name: 输出基本信息
-          script: |
-            echo "原始 version: $version"
-            echo "原始 commit: ${commit:-（未填写）}"
+# master 分支的两种触发方式共用同一份流水线（YAML 锚点 .trigger_release）：
+#   - web_trigger_release：页面按钮手动触发，版本号由输入框给
+#   - api_trigger_release：Open API 触发（event=api_trigger_release），版本号从 env.version 传入
+# 定时 nightly 统一由 GitHub Actions 的 schedule 触发（.github/workflows/release.yml），
+# 这里不配置 crontab，避免两边同时发同一个日期的 tag。
+#
+# CNB 是本仓库的主平台（origin）：Release 一律从源码构建，产物与提交天然一致，
+# 不从 GitHub 搬产物（那会让同一个 tag 出现「两份产物」）。
+#
+# 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 GitHub 的 release.yml 同口径）：
+#   v1.2.3          -> 正式版，Release 不勾选 prerelease
+#   v1.2.3-rc.1     -> 预发布（rc 渠道），Release 勾选 prerelease
+#   v1.2.3-beta.1   -> 预发布（beta 渠道），Release 勾选 prerelease
+#   v1.2.3-alpha.1  -> 预发布（alpha 渠道），Release 勾选 prerelease
+#   v1.2.3-nightly.20260101 -> 预发布（nightly 渠道），Release 勾选 prerelease
+#   nightly         -> 不是版本号，自动推导成
+#                      <最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>，
+#                      例如最近正式版 v0.2.7 -> tag v0.2.8-nightly.20261114。
+#
+# 「是不是预发布」不接受人工勾选，只看版本号后缀：布尔输入会和版本号打架。
+# 以 . 开头的顶层 key 只是锚点定义，不会被 CNB 当成分支。
+.trigger_release: &trigger_release
+  runner:
+    tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
+  services:
+    - docker # 启用 Docker 服务（用于 docker build/push）
+  docker:
+    image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
+    volumes:
+      - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
+      - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
+      - /go/pkg/mod:copy-on-write # 仅缓存 Go 模块下载，避免覆盖镜像内预装的 /go/bin 工具
+  stages:
+    - name: 输出基本信息
+      script: |
+        # web_trigger 从输入框、api_trigger 从 env.version 取版本号；留空兜底成 nightly，
+        # 由 resolve-prerelease.sh 展开成 <最近正式版+1补丁>-nightly.<UTC日期>。
+        # 定时 nightly 统一由 GitHub Actions 的 schedule 触发，不走 CNB。
+        version="${version:-nightly}"
+        echo "原始 version: $version"
+        echo "原始 commit: ${commit:-（未填写）}"
 
-            # CNB 的按钮挂在分支详情页，触发提交由平台决定，git:release 也没有参数能指定
-            # tag 的目标提交。所以 commit 输入只做「期望提交」校验 + 元数据，不切 checkout：
-            # 一旦切到别的提交，产物是 A、tag 却指向 B，会发出内容对不上的 Release。
-            # 与 .cnb/workflows/build-image.yml 的第一段同口径，改这里记得一起改。
-            # 只放行 git ref 的安全字符，避免输入拼进 git 命令时被注入。
-            interior_commit="$(git rev-parse HEAD)" || exit 1
-            if [ -z "${interior_commit}" ]; then
-              echo "❌ 取不到当前 HEAD，无法校验 commit" >&2
-              exit 1
-            fi
-            echo "实际构建提交: ${interior_commit}"
-            if [ -n "${commit:-}" ]; then
-              case "${commit}" in
-                *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符: ${commit}" >&2; exit 1 ;;
-              esac
-              resolved="$(git rev-parse --verify "${commit}^{commit}" 2>/dev/null || true)"
-              if [ -z "${resolved}" ] || [ "${resolved}" != "${interior_commit}" ]; then
-                echo "❌ 填写的 commit ${commit} 与本次触发提交 ${interior_commit} 不一致" >&2
-                echo "   CNB 的 git:release 无法把 tag 指向其它提交，请到对应提交的分支详情页触发" >&2
-                exit 1
-              fi
-              echo "✅ commit 校验通过"
-            fi
+        # CNB 的按钮挂在分支详情页，触发提交由平台决定，git:release 也没有参数能指定
+        # tag 的目标提交。所以 commit 输入只做「期望提交」校验 + 元数据，不切 checkout：
+        # 一旦切到别的提交，产物是 A、tag 却指向 B，会发出内容对不上的 Release。
+        # 与 .cnb/workflows/build-image.yml 的第一段同口径，改这里记得一起改。
+        # 只放行 git ref 的安全字符，避免输入拼进 git 命令时被注入。
+        interior_commit="$(git rev-parse HEAD)" || exit 1
+        if [ -z "${interior_commit}" ]; then
+          echo "❌ 取不到当前 HEAD，无法校验 commit" >&2
+          exit 1
+        fi
+        echo "实际构建提交: ${interior_commit}"
+        if [ -n "${commit:-}" ]; then
+          case "${commit}" in
+            *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符: ${commit}" >&2; exit 1 ;;
+          esac
+          resolved="$(git rev-parse --verify "${commit}^{commit}" 2>/dev/null || true)"
+          if [ -z "${resolved}" ] || [ "${resolved}" != "${interior_commit}" ]; then
+            echo "❌ 填写的 commit ${commit} 与本次触发提交 ${interior_commit} 不一致" >&2
+            echo "   CNB 的 git:release 无法把 tag 指向其它提交，请到对应提交的分支详情页触发" >&2
+            exit 1
+          fi
+          echo "✅ commit 校验通过"
+        fi
 
-            # 归一化（补 v 前缀）与预发布判定只有一份实现，CNB 与 GitHub 都 source 它，
-            # 避免两边各写一套 grep 正则、判断口径慢慢跑偏。
-            # 结果：TAG（带 v 前缀）/ PRERELEASE（true|false）/ VERSION_TYPE / PRE_NOTE
-            # 版本号为空时 resolve_version 返回 1，这里直接让 stage 失败，而不是打出 :v 这种非法 tag
-            . scripts/ci/resolve-prerelease.sh
-            resolve_version "$version" || exit 1
-            echo "$PRE_NOTE"
+        # 归一化（补 v 前缀）与预发布判定只有一份实现，CNB 与 GitHub 都 source 它，
+        # 避免两边各写一套 grep 正则、判断口径慢慢跑偏。
+        # 结果：TAG（带 v 前缀）/ PRERELEASE（true|false）/ VERSION_TYPE / CHANNEL / VERSION_BARE / PRE_NOTE
+        # 版本号为空时 resolve_version 返回 1，这里直接让 stage 失败，而不是打出 :v 这种非法 tag
+        #
+        # nightly 的基版本优先取「最近正式版 tag」，CNB 的 checkout 不一定带 tag，
+        # 这里先补一次 fetch（失败不致命：再回退到预发布 tag 的基版本，都没有才用 0.0.0）。
+        git fetch --tags --quiet --force || true
+        # shellcheck source=scripts/ci/resolve-prerelease.sh
+        . scripts/ci/resolve-prerelease.sh
+        resolve_version "$version" || exit 1
+        echo "$PRE_NOTE"
 
-            # 通过 set-output 输出到 result，由下方 exports 映射成后续 stage 的环境变量。
-            # 版本号用于构建时注入 ldflags，预发布标志用于最后生成 Release 选项，
-            # interior_commit 用于正文里的「提交」链接。
-            echo "##[set-output interior_version=$TAG]"
-            echo "##[set-output interior_prerelease=$PRERELEASE]"
-            echo "##[set-output interior_commit=$interior_commit]"
-          exports:
-            interior_version: INTERIOR_VERSION
-            interior_prerelease: INTERIOR_PRERELEASE
-            interior_commit: INTERIOR_COMMIT
+        # 通过 set-output 输出到 result，由下方 exports 映射成后续 stage 的环境变量。
+        # 版本号用于构建时注入 ldflags，预发布标志用于最后生成 Release 选项，
+        # interior_commit 用于正文里的「提交」链接。
+        echo "##[set-output interior_version=$TAG]"
+        echo "##[set-output interior_prerelease=$PRERELEASE]"
+        echo "##[set-output interior_commit=$interior_commit]"
+      exports:
+        interior_version: INTERIOR_VERSION
+        interior_prerelease: INTERIOR_PRERELEASE
+        interior_commit: INTERIOR_COMMIT
 
-        - name: 安装所有依赖
-          script: make deps
+    - name: 安装所有依赖
+      script: make deps
 
-        - name: 构建前端静态文件
-          script: VERSION=${INTERIOR_VERSION} make build-frontend
+    - name: 构建前端静态文件
+      script: VERSION=${INTERIOR_VERSION} make build-frontend
 
-        - name: 构建所有平台二进制文件
-          script: VERSION=${INTERIOR_VERSION} make build-all
+    - name: 构建所有平台二进制文件
+      script: VERSION=${INTERIOR_VERSION} make build-all
 
-        - name: 清理二进制文件
-          script: make clean-binaries
+    - name: 清理二进制文件
+      script: make clean-binaries
 
-        # 附件校验文件：GitHub 侧早就有了，CNB 侧一直缺，用户下载后无从校验
-        - name: 生成校验文件
-          script: |
-            set -eu
-            cd bin
-            : > SHA256SUMS
-            for f in *.tar.gz *.zip; do
-              [ -e "$f" ] || continue
-              sha256sum "$f" >> SHA256SUMS
-            done
-            cat SHA256SUMS
+    # 附件校验文件：GitHub 侧早就有了，CNB 侧一直缺，用户下载后无从校验
+    - name: 生成校验文件
+      script: |
+        set -eu
+        cd bin
+        : > SHA256SUMS
+        for f in *.tar.gz *.zip; do
+          [ -e "$f" ] || continue
+          sha256sum "$f" >> SHA256SUMS
+        done
+        cat SHA256SUMS
 
-        # 发版前先把版本号这件事验干净。这三件事出错都不会让构建失败，
-        # 但会发出一个「看起来成功、内容是错的」Release：
-        #   1) tag 没拉全 → changelog 算不出基准，正文变成「首次发布」
-        #   2) tag 已经存在 → 覆盖已有 tag，历史 Release 的对比基准跟着变
-        #   3) 版本号比已有的还旧 → 正文里 diff 是反的
-        - name: 校验版本号与 tag
-          script: |
-            set -eu
-            echo "版本号: ${INTERIOR_VERSION}"
+    # 发版前先把版本号这件事验干净。这三件事出错都不会让构建失败，
+    # 但会发出一个「看起来成功、内容是错的」Release：
+    #   1) tag 没拉全 → changelog 算不出基准，正文变成「首次发布」
+    #   2) tag 已经存在 → 覆盖已有 tag，历史 Release 的对比基准跟着变
+    #   3) 版本号比已有的还旧 → 正文里 diff 是反的
+    - name: 校验版本号与 tag
+      script: |
+        set -eu
+        echo "版本号: ${INTERIOR_VERSION}"
 
-            # tag 拉全（CNB 的 checkout 不一定带 tag，缺了就没法算基准）
-            git fetch --tags --quiet --force || true
-            count=$(git tag -l 'v*' | wc -l | tr -d ' ')
-            echo "本地版本 tag: ${count} 个"
-            if [ "$count" -eq 0 ]; then
-              echo "❌ 一个版本 tag 都没有，changelog 会退化成「首次发布」"
-              echo "   检查 checkout 是否带 tag，或手动 git fetch --tags"
-              exit 1
-            fi
+        # tag 拉全（CNB 的 checkout 不一定带 tag，缺了就没法算基准）
+        git fetch --tags --quiet --force || true
+        count=$(git tag -l 'v*' | wc -l | tr -d ' ')
+        echo "本地版本 tag: ${count} 个"
+        if [ "$count" -eq 0 ]; then
+          echo "❌ 一个版本 tag 都没有，changelog 会退化成「首次发布」"
+          echo "   检查 checkout 是否带 tag，或手动 git fetch --tags"
+          exit 1
+        fi
 
-            # tag 不能已经存在：重跑同一次发布会把 tag 挪到新提交上
-            if git rev-parse -q --verify "refs/tags/${INTERIOR_VERSION}" >/dev/null; then
+        # tag 不能已经存在：重跑同一次发布会把 tag 挪到新提交上
+        # nightly 是例外：按天发布同一个 tag，同一天重跑/补发要能覆盖
+        # （先删掉同名 Release 与 tag 再重建）。
+        if git rev-parse -q --verify "refs/tags/${INTERIOR_VERSION}" >/dev/null; then
+          case "${INTERIOR_VERSION}" in
+            *-nightly.*)
+              echo "✅ ${INTERIOR_VERSION} 是夜间构建，允许覆盖同名 Release"
+              ;;
+            *)
               echo "❌ tag ${INTERIOR_VERSION} 已存在，不能重复发布"
               echo "   已有指向: $(git rev-parse --short "${INTERIOR_VERSION}")"
               echo "   当前 HEAD: $(git rev-parse --short HEAD)"
               exit 1
-            fi
-            echo "✅ tag ${INTERIOR_VERSION} 不存在，可以发布"
+              ;;
+          esac
+        else
+          echo "✅ tag ${INTERIOR_VERSION} 不存在，可以发布"
+        fi
 
-            # 新版本必须比已有的同渠道/正式版更新，否则正文里的 diff 是反的
-            if [ "${INTERIOR_PRERELEASE}" = "false" ]; then
-              latest=$(git tag -l 'v*' | grep -Ev -- '-(rc|beta|alpha|nightly)' | grep -v '\.rc' | sort -V | tail -n 1 || true)
-              if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "${INTERIOR_VERSION}" | sort -V | tail -n 1)" != "${INTERIOR_VERSION}" ]; then
-                echo "❌ 版本号 ${INTERIOR_VERSION} 比已有的正式版 ${latest} 旧"
-                exit 1
-              fi
-              echo "✅ 比上一个正式版 ${latest:-（无）} 新"
-            fi
+        # 新版本必须比已有的同渠道/正式版更新，否则正文里的 diff 是反的
+        if [ "${INTERIOR_PRERELEASE}" = "false" ]; then
+          # 只认严格的三段式版本 tag：历史上存在 v1.0.44.rc1 这种「点分隔」的预发布 tag，
+          # 它不是正式版，不能拿来当「上一个正式版」比。
+          latest=$(git tag -l 'v*' | grep -E '^[vV]?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+          if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "${INTERIOR_VERSION}" | sort -V | tail -n 1)" != "${INTERIOR_VERSION}" ]; then
+            echo "❌ 版本号 ${INTERIOR_VERSION} 比已有的正式版 ${latest} 旧"
+            exit 1
+          fi
+          echo "✅ 比上一个正式版 ${latest:-（无）} 新"
+        fi
 
-        # 正文格式只有一份实现（scripts/ci/render-release-body.sh），GitHub 那份也调用它，
-        # 避免两边各写一遍表格/标题/下载链接，改一处忘一处。
-        - name: 生成 Release 正文
-          script: |
-            set -eu
-            # 打包没出产物就别往下走：否则会发出一个零附件的 Release，正文表格是空的，
-            # 看起来「成功」，用户点开什么都下不到。
-            count=$(find bin -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) | wc -l)
-            if [ "$count" -eq 0 ]; then
-              echo "❌ 打包没有产出任何压缩包，先看 make build-all 的日志"
-              exit 1
-            fi
-            echo "产物 ${count} 个"
+    # 正文格式只有一份实现（scripts/ci/render-release-body.sh），GitHub 那份也调用它，
+    # 避免两边各写一遍表格/标题/下载链接，改一处忘一处。
+    - name: 生成 Release 正文
+      script: |
+        set -eu
+        # 打包没出产物就别往下走：否则会发出一个零附件的 Release，正文表格是空的，
+        # 看起来「成功」，用户点开什么都下不到。
+        count=$(find bin -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) | wc -l)
+        if [ "$count" -eq 0 ]; then
+          echo "❌ 打包没有产出任何压缩包，先看 make build-all 的日志"
+          exit 1
+        fi
+        echo "产物 ${count} 个"
 
-            CNB_BASE="${CNB_REPO_URL_HTTPS%/}"
-            # changelog：按渠道选对比基准（rc 对 rc、beta 对 beta、nightly 对 nightly、正式版对正式版；
-            # 首次发某渠道则回退到上一个正式版）。实现见 scripts/ci/release-changelog.sh，
-            # 和 GitHub 那份共用同一脚本。原先用 cnbcool/changelog 插件，插件不区分渠道，
-            # 发正式版时只覆盖到上一个 tag，预发布阶段的改动会从正文里消失。
-            # REPO_URL 传给脚本：提交数超上限时截断提示里能带上「完整记录」链接。
-            # 脚本挑不出基准时会 exit 1（而不是谎报「首次发布」），这里显式接住，
-            # 免得 CNB 不传播退出码、正文带着错误提示发出去。
-            # CNB 的 Web 路径统一带 /-/ 前缀（releases 是 /-/releases，提交是 /-/commit），
-            # 和 GitHub 的 /commit 不同，所以前缀由调用方传，脚本里不猜。
-            if ! LATEST_CHANGE_LOG="$(REPO_URL="${CNB_BASE}" \
-              COMMIT_URL="${CNB_BASE}/-/commit" \
-              sh scripts/ci/release-changelog.sh "${INTERIOR_VERSION}")"; then
-              echo "❌ 生成更新内容失败，见上面的错误信息"
-              exit 1
-            fi
-            # REPO_URL / COMMIT_SHA 决定正文里「提交」那一行能不能带链接；
-            # BUILD_TIME 取本次构建时间，不传的话脚本会退化成执行时刻，两者基本等价但显式更清楚。
-            VERSION="${INTERIOR_VERSION}" \
-              PRERELEASE="${INTERIOR_PRERELEASE}" \
-              DL_BASE="${CNB_BASE}/-/releases/download/${INTERIOR_VERSION}" \
-              STABLE_URL="${CNB_BASE}/-/releases" \
-              REPO_URL="${CNB_BASE}" \
-              COMMIT_URL="${CNB_BASE}/-/commit" \
-              COMMIT_SHA="${INTERIOR_COMMIT}" \
-              BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
-              ARTIFACT_DIR=bin \
-              OUT_FILE=release_body.md \
-              CHANGELOG="${LATEST_CHANGE_LOG}" \
-              sh scripts/ci/render-release-body.sh
+        CNB_BASE="${CNB_REPO_URL_HTTPS%/}"
+        # changelog：按渠道选对比基准（rc 对 rc、beta 对 beta、nightly 对 nightly、正式版对正式版；
+        # 首次发某渠道则回退到上一个正式版）。实现见 scripts/ci/release-changelog.sh，
+        # 和 GitHub 那份共用同一脚本。原先用 cnbcool/changelog 插件，插件不区分渠道，
+        # 发正式版时只覆盖到上一个 tag，预发布阶段的改动会从正文里消失。
+        # REPO_URL 传给脚本：提交数超上限时截断提示里能带上「完整记录」链接。
+        # 脚本挑不出基准时会 exit 1（而不是谎报「首次发布」），这里显式接住，
+        # 免得 CNB 不传播退出码、正文带着错误提示发出去。
+        # CNB 的 Web 路径统一带 /-/ 前缀（releases 是 /-/releases，提交是 /-/commit），
+        # 和 GitHub 的 /commit 不同，所以前缀由调用方传，脚本里不猜。
+        if ! LATEST_CHANGE_LOG="$(REPO_URL="${CNB_BASE}" \
+          COMMIT_URL="${CNB_BASE}/-/commit" \
+          sh scripts/ci/release-changelog.sh "${INTERIOR_VERSION}")"; then
+          echo "❌ 生成更新内容失败，见上面的错误信息"
+          exit 1
+        fi
+        # REPO_URL / COMMIT_SHA 决定正文里「提交」那一行能不能带链接；
+        # BUILD_TIME 取本次构建时间，不传的话脚本会退化成执行时刻，两者基本等价但显式更清楚。
+        VERSION="${INTERIOR_VERSION}" \
+          PRERELEASE="${INTERIOR_PRERELEASE}" \
+          DL_BASE="${CNB_BASE}/-/releases/download/${INTERIOR_VERSION}" \
+          STABLE_URL="${CNB_BASE}/-/releases" \
+          REPO_URL="${CNB_BASE}" \
+          COMMIT_URL="${CNB_BASE}/-/commit" \
+          COMMIT_SHA="${INTERIOR_COMMIT}" \
+          BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
+          ARTIFACT_DIR=bin \
+          OUT_FILE=release_body.md \
+          CHANGELOG="${LATEST_CHANGE_LOG}" \
+          sh scripts/ci/render-release-body.sh
 
-        # 生成 Release 选项文件，供 git:release 的 optionsFrom 读取。
-        #
-        # 为什么不用 options 里的 ${INTERIOR_PRERELEASE} 直接插值：preRelease 的类型是严格的
-        # Boolean（对比 latest 明确允许 "true"|"false" 字符串），而变量替换产出的是字符串
-        # "false"，字符串在布尔位置上容易被当成真值，导致正式版也被勾成预发布。
-        # 走 optionsFrom 读到的是 JSON 里真正的布尔值，没有这个歧义。
-        # descriptionFromFile 同理：正文里有反引号、管道符和换行，塞进插值里容易被转义毁掉。
-        - name: 生成 Release 选项文件
-          script: |
-            set -eu
-            # 空值写进配置后 git:release 会当成脏配置，报错还落在「发布」那一步，跟真正的原因隔了三屏。
-            # 空就直接死在这一步。
-            : "${INTERIOR_VERSION:?INTERIOR_VERSION 为空——第一步没跑成功}"
-            : "${INTERIOR_PRERELEASE:?INTERIOR_PRERELEASE 为空——第一步没跑成功}"
+    # 生成 Release 选项文件，供 git:release 的 optionsFrom 读取。
+    #
+    # 为什么不用 options 里的 ${INTERIOR_PRERELEASE} 直接插值：preRelease 的类型是严格的
+    # Boolean（对比 latest 明确允许 "true"|"false" 字符串），而变量替换产出的是字符串
+    # "false"，字符串在布尔位置上容易被当成真值，导致正式版也被勾成预发布。
+    # 走 optionsFrom 读到的是 JSON 里真正的布尔值，没有这个歧义。
+    # descriptionFromFile 同理：正文里有反引号、管道符和换行，塞进插值里容易被转义毁掉。
+    - name: 生成 Release 选项文件
+      script: |
+        set -eu
+        # 空值写进配置后 git:release 会当成脏配置，报错还落在「发布」那一步，跟真正的原因隔了三屏。
+        # 空就直接死在这一步。
+        : "${INTERIOR_VERSION:?INTERIOR_VERSION 为空——第一步没跑成功}"
+        : "${INTERIOR_PRERELEASE:?INTERIOR_PRERELEASE 为空——第一步没跑成功}"
 
-            # 标题统一带项目名前缀（与 GitHub 的 .github/workflows/release.yml 同口径，改名字两边一起改）
-            project_name="iKuai"
+        # 标题统一带项目名前缀（与 GitHub 的 .github/workflows/release.yml 同口径，改名字两边一起改）
+        project_name="iKuai"
 
-            if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
-              release_title="${project_name} ${INTERIOR_VERSION} (预发布)"
-              prerelease_json=true
-            else
-              release_title="${project_name} ${INTERIOR_VERSION}"
-              prerelease_json=false
-            fi
+        if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
+          release_title="${project_name} ${INTERIOR_VERSION} (预发布)"
+          prerelease_json=true
+        else
+          release_title="${project_name} ${INTERIOR_VERSION}"
+          prerelease_json=false
+        fi
 
-            printf '{\n  "tag": "%s",\n  "title": "%s",\n  "descriptionFromFile": "release_body.md",\n  "preRelease": %s\n}\n' \
-              "${INTERIOR_VERSION}" "${release_title}" "${prerelease_json}" > ./.cnb-release-options.json
-            cat ./.cnb-release-options.json
+        printf '{\n  "tag": "%s",\n  "title": "%s",\n  "descriptionFromFile": "release_body.md",\n  "preRelease": %s\n}\n' \
+          "${INTERIOR_VERSION}" "${release_title}" "${prerelease_json}" > ./.cnb-release-options.json
+        cat ./.cnb-release-options.json
 
-        # https://docs.cnb.cool/zh/build/internal-steps.html#git-release
-        - name: 创建 Release
-          type: git:release
-          # tag / title / preRelease / description 全部来自上一步写出的 JSON。
-          # 版本号带 -rc / -beta / -alpha / -nightly 后缀才勾选「预发布」，正式版不勾，不接受人工输入。
-          optionsFrom: ./.cnb-release-options.json
+    # 删除已存在的 Release 与 Tag，再重建，避免旧附件堆积、也让重跑幂等。
+    # 两步均调用 CNB Open API，CNB_TOKEN 需 repo-release:rw 权限，
+    # CNB_API_ENDPOINT 由流水线自动注入。注意：DeleteTag 不会自动删 Release，
+    # DeleteRelease 也不会自动删 Tag，所以两个对象必须分别删除。
+    #
+    # 拿不到 CNB_TOKEN 时整段跳过：正常发版（tag 是新的）本来就不需要删，
+    # 只有「同 tag 重跑」才用得上，缺令牌不该把发版卡死。
+    - name: 删除已存在的 Release 与 Tag
+      script: |
+        set -u
+        if [ -z "${CNB_TOKEN:-}" ]; then
+          echo "ℹ️ 未配置 CNB_TOKEN，跳过删除同名 Release/Tag（首次发布无需删除）"
+          exit 0
+        fi
+        API="${CNB_API_ENDPOINT:-}"
+        REPO="${CNB_REPO_SLUG:-}"
+        TAG="${INTERIOR_VERSION}"
+        if [ -z "${API}" ] || [ -z "${REPO}" ]; then
+          echo "ℹ️ CNB_API_ENDPOINT / CNB_REPO_SLUG 未注入，跳过删除"
+          exit 0
+        fi
 
-        # https://docs.cnb.cool/zh/plugin/public/cnbcool/attachments.html
-        - name: 上传 Release 附件
-          image: cnbcool/attachments:latest
-          settings:
-            type: UPLOAD
-            tag: ${INTERIOR_VERSION}
-            attachments:
-              - 'bin/*'
-          exports:
-            FILES: FILES
+        # ---- 第 1 步：删除 Release（发行版）----
+        # 查询：GET /-/releases/tags/{tag}  → 200 存在 / 404 不存在
+        echo "查询是否已存在 release (tag=$TAG) ..."
+        HTTP=$(curl -s -o /tmp/nr.json -w "%{http_code}" \
+          -H "Authorization: Bearer $CNB_TOKEN" \
+          -H "Accept: application/vnd.cnb.api+json" \
+          "$API/$REPO/-/releases/tags/$TAG")
+        case "$HTTP" in
+          200)
+            ID=$(jq -r '.id // .release_id // empty' /tmp/nr.json)
+            echo "release 已存在 (id=$ID)，删除后重新发布"
+            DEL=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \
+              -H "Authorization: Bearer $CNB_TOKEN" \
+              -H "Accept: application/vnd.cnb.api+json" \
+              "$API/$REPO/-/releases/$ID")
+            case "$DEL" in
+              204 | 200) echo "已删除旧 release" ;;
+              *) echo "删除 release 失败 HTTP=$DEL（继续）" ;;
+            esac
+            ;;
+          404) echo "release 不存在，直接发布" ;;
+          *) echo "查询 release 失败 HTTP=$HTTP（继续）"; cat /tmp/nr.json ;;
+        esac
 
-        - name: 输出 Release 附件
-          script: echo $FILES
+        # ---- 第 2 步：删除 Git Tag（标签）----
+        # 删除：DELETE /-/tags/{repo}/{tag}  → 204 成功 / 404 不存在
+        # 该接口仅删 tag，不删关联 Release，故需在第 1 步之外单独删除。
+        echo "删除同名 tag (tag=$TAG) ..."
+        TAG_HTTP=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \
+          -H "Authorization: Bearer $CNB_TOKEN" \
+          -H "Accept: application/vnd.cnb.api+json" \
+          "$API/$REPO/-/tags/$TAG")
+        case "$TAG_HTTP" in
+          204 | 200) echo "已删除旧 tag" ;;
+          404) echo "tag 不存在，跳过" ;;
+          *) echo "删除 tag 失败 HTTP=$TAG_HTTP（继续发布）" ;;
+        esac
+        exit 0
+
+    # https://docs.cnb.cool/zh/build/internal-steps.html#git-release
+    - name: 创建 Release
+      type: git:release
+      # tag / title / preRelease / description 全部来自上一步写出的 JSON。
+      # 版本号带 -rc / -beta / -alpha / -nightly 后缀才勾选「预发布」，正式版不勾，不接受人工输入。
+      optionsFrom: ./.cnb-release-options.json
+
+    # https://docs.cnb.cool/zh/plugin/public/cnbcool/attachments.html
+    - name: 上传 Release 附件
+      image: cnbcool/attachments:latest
+      settings:
+        type: UPLOAD
+        tag: ${INTERIOR_VERSION}
+        attachments:
+          - 'bin/*'
+      exports:
+        FILES: FILES
+
+    - name: 输出 Release 附件
+      script: echo $FILES
+master:
+  # 手动触发：通过页面自定义按钮执行（预发布看版本号后缀，页面不再有勾选框）
+  web_trigger_release:
+    - *trigger_release
+
+  # API 触发：由 GitHub Actions 发布 Release 后调用 CNB Open API 触发（event=api_trigger_release）
+  # 需通过 env 传入 version 变量（如 {"version":"v1.2.3"} / {"version":"v1.2.3-rc.1"} / {"version":"v1.2.4-nightly.20260101"}）。
+  # 预发布标记由 version 后缀推导，env 里的 pre_release 已废弃（传了也不看，避免两套口径打架）。
+  api_trigger_release:
+    - *trigger_release
