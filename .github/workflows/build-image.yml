@@ -1,7 +1,18 @@
 # 构建镜像工作流
 #
-# 手动触发，输入版本号后：编 linux/amd64 + linux/arm64 两个架构的二进制
+# 两种触发：手动填版本号；每天 UTC 00:00（北京时间 08:00）定时构建 nightly 镜像。
+# 定时时刻与 release.yml 完全一致（同一分钟先后触发：先发版、后出镜像），
+# 版本号固定填 nightly，由 resolve-prerelease.sh 展开成带日期的版本号。
+# 两种触发都会：编 linux/amd64 + linux/arm64 两个架构的二进制
 # → 构建多架构运行镜像 → 推送到 GitHub Container Registry（GHCR）。
+#
+# GHCR 推送成功后做两件事：
+#   - 触发 CNB 的镜像构建流水线（api_trigger_build_docker_image），由 CNB 从源码再构建一份
+#     推到 CNB 自己的镜像仓库（两边各自从源码构建，不搬产物）；
+#   - 触发 GitLab 的镜像同步流水线（.gitlab/workflows/build-image.yml），由 GitLab 侧用 skopeo
+#     把这个多架构镜像复制进 GitLab 自带的 Container Registry（共享 runner 不能 docker build，
+#     而本项目镜像必须 amd64 + arm64 两个架构）。
+# 最后推送 ServerChan3 通知。所需 secret 未配置时对应步骤跳过，不影响构建。
 #
 # 二进制用 make build-linux-amd64 / build-linux-arm64 编出来，Dockerfile 按 TARGETARCH
 # 挑选对应文件，再由 buildx 合成多架构 manifest。
@@ -34,6 +45,9 @@
 name: Build Image
 
 on:
+  # 每天 UTC 00:00（北京时间 08:00）——与 release.yml 的定时任务同一时刻。
+  schedule:
+    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       version:
@@ -72,6 +86,10 @@ jobs:
     outputs:
       version: ${{ steps.gen.outputs.version }}
       pre_release: ${{ steps.gen.outputs.pre_release }}
+      build_time: ${{ steps.gen.outputs.build_time }}
+      # 提交号：短 SHA 给通知展示与构建标记，完整 SHA 给 image job 定位同一个提交
+      commit_short: ${{ steps.gen.outputs.commit_short }}
+      commit_full: ${{ steps.gen.outputs.commit_full }}
     steps:
       # commit 输入先校验再 checkout：把非法 ref 挡在前面，报错比 checkout 失败清楚。
       # 用 env 传值而不是直接插进 shell，避免输入里的引号/命令替换被当代码执行。
@@ -117,9 +135,15 @@ jobs:
         id: gen
         shell: bash
         env:
-          VERSION: ${{ inputs.version }}
+          # 定时触发没有 inputs，等价于手动填 `nightly`；手动触发仍以输入为准。
+          VERSION: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
         run: |
           set -euo pipefail
+
+          # 统一以「实际检出的 HEAD」为准：完整 SHA 留作追溯，短 SHA 给构建标记
+          commit_full="$(git rev-parse HEAD)"
+          commit_short="$(git rev-parse --short HEAD)"
+          echo "构建 commit: ${commit_short} (${commit_full})"
 
           # 归一化 / 格式校验 / 预发布判定只有一份实现，两个 workflow 共用
           # shellcheck source=scripts/ci/resolve-prerelease.sh
@@ -129,6 +153,14 @@ jobs:
           echo "${PRE_NOTE}"
           echo "version=${TAG}" >> "$GITHUB_OUTPUT"
           echo "pre_release=${PRERELEASE}" >> "$GITHUB_OUTPUT"
+          echo "commit_short=${commit_short}" >> "$GITHUB_OUTPUT"
+          echo "commit_full=${commit_full}" >> "$GITHUB_OUTPUT"
+
+          # 统一构建时间：nightly 版本号里的日期、通知里展示的时间都用它
+          BUILD_TIME="$(bash scripts/get-build-time.sh)"
+          [ -n "${BUILD_TIME}" ] || BUILD_TIME="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          echo "构建时间: ${BUILD_TIME}"
+          echo "build_time=${BUILD_TIME}" >> "$GITHUB_OUTPUT"
 
       - name: 设置 Go 工具链目录
         shell: bash
@@ -199,6 +231,9 @@ jobs:
   image:
     needs: binaries
     runs-on: ubuntu-26.04
+    # 推上去的镜像标签，供 notify job 在通知里展示
+    outputs:
+      image_tags: ${{ steps.tags.outputs.image_tags }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -206,7 +241,8 @@ jobs:
           # ⚠️ 必须带上 ref：镜像的构建上下文（Dockerfile / 前端源码）要跟 commit 输入一致。
           # 不带 ref 时取的是 github.sha（默认分支最新提交），会出现
           # 「二进制来自指定 commit、镜像上下文却是最新代码」的不一致。
-          ref: ${{ inputs.commit || github.sha }}
+          # 用 binaries job 解析出的完整 SHA，保证两个 job 落在同一个提交上。
+          ref: ${{ needs.binaries.outputs.commit_full }}
 
       - name: 下载二进制产物
         uses: actions/download-artifact@v8
@@ -229,6 +265,7 @@ jobs:
       # 标签在这里一次性算好写入 $GITHUB_ENV，避免在多个 build 步骤里各写一遍
       # 「有后缀就不推 latest」这种条件表达式（容易写不一致）。
       - name: 计算镜像标签
+        id: tags
         shell: bash
         env:
           TAG: ${{ needs.binaries.outputs.version }}
@@ -265,6 +302,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           printf 'IMAGE_TAGS=%s\n' "${tags}" >> "$GITHUB_ENV"
+          # 同一份标签再输出给 job，供 notify job 在通知里展示
+          echo "image_tags=${tags}" >> "$GITHUB_OUTPUT"
 
       - name: 设置 Buildx
         uses: docker/setup-buildx-action@v4
@@ -288,11 +327,242 @@ jobs:
           tags: ${{ env.IMAGE_TAGS }}
           build-args: |
             VERSION=${{ needs.binaries.outputs.version }}
-            COMMIT=${{ inputs.commit || github.sha }}
-            BUILDTIME=${{ github.event.repository.updated_at }}
+            # 完整 SHA：镜像里的构建信息要能唯一定位一次提交（CNB 侧也是传完整 commit）
+            COMMIT=${{ needs.binaries.outputs.commit_full }}
+            # 用本次构建的真实时间（UTC ISO8601），而不是仓库最近更新时间——
+            # 后者跟这次构建无关，通知里展示的时间会与镜像内记录的不一致
+            BUILDTIME=${{ needs.binaries.outputs.build_time }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
 
     # 刻意不做旧版本清理：这里的每个标签都对应一个正式/预发布版本，
     # 删掉会让仍在使用旧版本的用户无法重新拉取。GHCR 存储配额确实需要时，
     # 再按 actions/delete-package-versions 只清理 untagged 版本。
+
+  # GHCR 镜像推送成功后，触发 CNB 的镜像构建流水线（api_trigger_build_docker_image），
+  # 由 CNB 从源码再构建一份推到 CNB 自己的镜像仓库（docker.cnb.cool）。
+  # 与 release 的同步口径一致：两边各自从源码构建，不搬产物（搬的话同一个 tag
+  # 会出现两份构建时间戳不同的镜像，谁后跑谁覆盖，行为不可预测）。
+  # 只传 version：预发布标记由 CNB 侧看版本号后缀判定，不传 pre_release。
+  # secret：SYNC_CNB_TOKEN —— CNB 个人访问令牌（需 repo-cnb-trigger:rw 权限），未配置则跳过。
+  sync-cnb:
+    needs: [image, binaries]
+    runs-on: ubuntu-26.04
+    # 供 notify job 在通知里展示同步状态
+    outputs:
+      status: ${{ steps.status.outputs.status }}
+    # token 放 job 级 env（step 自己的 env 在 if 求值时还读不到）。
+    env:
+      CNB_TOKEN: ${{ secrets.SYNC_CNB_TOKEN }}
+      VERSION: ${{ needs.binaries.outputs.version }}
+    steps:
+      - name: 触发 CNB 镜像构建流水线
+        id: trigger
+        if: ${{ env.CNB_TOKEN != '' }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          API="https://api.cnb.cool"
+          REPO="dtapp/ikuai"  # CNB 是 dtapp（不带 s），Gitee / GitLab 是 dtapps
+          BRANCH="master"     # api_trigger_build_docker_image 只配在 master 下
+          EVENT="api_trigger_build_docker_image"
+          # 触发标题：CNB 流水线页面按它区分是哪一次触发
+          TITLE="同步镜像 ${{ needs.binaries.outputs.version }}"
+          echo "触发 CNB 流水线: ${REPO} / ${EVENT} (branch=${BRANCH}, version=${VERSION})"
+
+          # 只传 version：预发布标记由 CNB 侧看版本号后缀判定，不传 pre_release。
+          # 也不传 commit：CNB 侧会校验 commit 与本次触发提交一致，
+          # 而 CNB 与 GitHub 是两个远端、HEAD 不一定对得上，传了反而会被判失败。
+          HTTP=$(curl -s -o /tmp/cnb_trigger.json -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer ${CNB_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n \
+              --arg branch "${BRANCH}" \
+              --arg event "${EVENT}" \
+              --arg title "${TITLE}" \
+              --arg version "${VERSION}" \
+              '{branch: $branch, event: $event, title: $title, env: {version: $version}}')" \
+            "${API}/${REPO}/-/build/start")
+
+          echo "CNB build/start 响应 HTTP=${HTTP}"
+          cat /tmp/cnb_trigger.json || true
+          if [ "$HTTP" -lt 200 ] || [ "$HTTP" -ge 300 ]; then
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+            echo "::warning::触发 CNB 镜像流水线失败（HTTP=${HTTP}），不影响 GHCR 镜像"
+          else
+            echo "status=triggered" >> "$GITHUB_OUTPUT"
+            echo "✓ 已请求 CNB 执行镜像构建流水线（异步，进度看 CNB 流水线页面）"
+          fi
+
+      - name: 记录同步状态
+        id: status
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.trigger.outcome }}" = "skipped" ]; then
+            echo "status=skipped" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ steps.trigger.outputs.status }}" ]; then
+            echo "status=${{ steps.trigger.outputs.status }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+          fi
+
+  # GHCR 镜像推送成功后，触发 GitLab 侧同步同一批镜像（推 GitLab Container Registry）。
+  # 独立成 job：便于在其后追加 webhook 通知（notify job），也让「同步」与「构建」解耦。
+  # 令牌：GitLab 项目 → Settings → CI/CD → Pipeline trigger tokens → Add new token（形如 glptt-xxx），
+  # 与 release.yml 的 sync-gitlab 共用同一个 secret（同一项目的流水线触发器）。
+  # 传 IMAGE_SYNC=1：GitLab 侧用它把「镜像流水线」与「Release 流水线」区分开
+  # （Release job 的 rules 要求 IMAGE_SYNC != "1"），两条流水线互不误触发。
+  # GitLab 侧做的事：从 GHCR 复制镜像 → 推 registry.gitlab.com/dtapps/ikuai，
+  # 并清理旧 nightly 镜像标签（免费版容器镜像有 per-project namespace 配额）。
+  sync-gitlab:
+    needs: [binaries, image]
+    runs-on: ubuntu-26.04
+    # 供 notify job 在通知里展示同步状态
+    outputs:
+      status: ${{ steps.status.outputs.status }}
+    # token 放 job 级 env（step 自己的 env 在 if 求值时还读不到）。
+    env:
+      GITLAB_TRIGGER_TOKEN: ${{ secrets.SYNC_GITLAB_TRIGGER_TOKEN }}
+    steps:
+      - name: 触发 GitLab 镜像同步流水线
+        id: trigger
+        if: ${{ env.GITLAB_TRIGGER_TOKEN != '' }}
+        shell: bash
+        run: |
+          API="https://gitlab.com/api/v4"   # 自建 GitLab 实例改这里
+          PROJECT="dtapps/ikuai"           # dtapps 带 s；GitCode / CNB 那边是 dtapp，别抄错
+          REF="master"                     # 镜像仓库的默认分支
+          # 路径形式必须 URL 编码（/ → %2F）。
+          PROJ=$(printf '%s' "$PROJECT" | jq -sRr @uri)
+
+          # 源镜像 = 本次刚推上去的 GHCR 镜像（GHCR 要求仓库名全小写）
+          SOURCE_IMAGE="ghcr.io/$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+
+          echo "触发 GitLab 流水线: ${API}/projects/${PROJ}/trigger/pipeline (ref=${REF})"
+          HTTP=$(curl -s -o /tmp/gitlab_trigger.json -w "%{http_code}" -X POST \
+            --form "token=${GITLAB_TRIGGER_TOKEN}" \
+            --form "ref=${REF}" \
+            --form "variables[VERSION]=${{ needs.binaries.outputs.version }}" \
+            --form "variables[COMMIT]=${{ needs.binaries.outputs.commit_full }}" \
+            --form "variables[IMAGE_SOURCE]=${SOURCE_IMAGE}" \
+            --form "variables[IMAGE_SYNC]=1" \
+            "${API}/projects/${PROJ}/trigger/pipeline")
+
+          echo "GitLab trigger/pipeline 响应 HTTP=${HTTP}"
+          cat /tmp/gitlab_trigger.json
+          if [ "$HTTP" != "200" ] && [ "$HTTP" != "201" ]; then
+            echo "::warning::触发 GitLab 镜像同步流水线失败（HTTP=${HTTP}），不影响 GHCR 镜像"
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+          else
+            echo "✓ 已成功请求 GitLab 执行镜像同步流水线"
+            echo "status=triggered" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 记录同步状态
+        id: status
+        if: always()
+        shell: bash
+        run: |
+          if [ "${{ steps.trigger.outcome }}" = "skipped" ]; then
+            echo "status=skipped" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ steps.trigger.outputs.status }}" ]; then
+            echo "status=${{ steps.trigger.outputs.status }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+          fi
+
+  # 镜像构建 + 各平台同步全部完成后，通过 ServerChan3（方糖）推送 webhook 通知。
+  # 需配置 secret SERVERCHAN_SENDKEY（形如 SCTxxxx 或 sctp{uid}t...）；未配置则跳过通知。
+  # API 文档：https://doc.sc3.ft07.com/zh/serverchan3/server/api
+  # 推送地址：SCT 转发 key → https://sctapi.ftqq.com/<sendkey>.send
+  #          带 uid 的 sendkey（sctp 开头）→ https://<uid>.push.ft07.com/send/<sendkey>.send
+  notify:
+    # 等镜像同步 job 结束（未配置 secret 时它只是跳过，不影响 success 判定）。
+    needs: [binaries, image, sync-cnb, sync-gitlab]
+    runs-on: ubuntu-26.04
+    # always()：某个同步 job 万一失败（默认会连带跳过依赖它的 job），
+    # 通知仍要发出去——「镜像推成功了但某个平台没同步上」正是最需要通知的场景。
+    if: ${{ always() && needs.image.result == 'success' }}
+    env:
+      SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+    steps:
+      - name: 发送 ServerChan3 通知
+        if: ${{ env.SERVERCHAN_SENDKEY != '' }}
+        env:
+          SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+        shell: bash
+        run: |
+          # 支持两种 ServerChan3 key：
+          #   - 以 sctp 开头（带 uid 的 sendkey）→ https://<uid>.push.ft07.com/send/<key>.send
+          #   - 其他（SCT 转发 key）            → https://sctapi.ftqq.com/<key>.send
+          SENDKEY_VAL="$SENDKEY"
+          if [[ "$SENDKEY_VAL" =~ ^sctp([0-9]+)t ]]; then
+            URL="https://${BASH_REMATCH[1]}.push.ft07.com/send/${SENDKEY_VAL}.send"
+          else
+            URL="https://sctapi.ftqq.com/${SENDKEY_VAL}.send"
+          fi
+          # 注意：URL 含 sendkey（密钥），禁止整体打印，仅打印域名避免日志泄露密钥
+          echo "推送 ServerChan3 通知: ${URL%%/*}"
+
+          TAG="${{ needs.binaries.outputs.version }}"
+          BUILD_TIME="${{ needs.binaries.outputs.build_time }}"
+          # 构建时间是 UTC ISO8601，转成北京时间展示更直观。
+          # ⚠️ 不能写 `date -d "$BT" -u`：`-u` 只是把同一时刻按 UTC 格式化（显示的还是 UTC），
+          # 标成 UTC+8 会比真实时间早 8 小时。要换时区得用 TZ=Asia/Shanghai。
+          BUILD_TIME_CN=$(TZ=Asia/Shanghai date -d "${BUILD_TIME}" +'%Y-%m-%d %H:%M:%S' 2>/dev/null || true)
+          if [ -z "${BUILD_TIME_CN}" ]; then
+            BUILD_TIME_CN="${BUILD_TIME}"
+          else
+            BUILD_TIME_CN="${BUILD_TIME_CN} (UTC+8)"
+          fi
+
+          # 镜像地址：GHCR 由 image job 算出（仓库名已转小写），CNB / GitLab 侧固定前缀
+          IMAGE_TAGS="${{ needs.image.outputs.image_tags }}"
+          CNB_IMAGE_BASE="docker.cnb.cool/dtapp/ikuai"
+          GITLAB_IMAGE_BASE="registry.gitlab.com/dtapps/ikuai"
+
+          # 同步状态 → 中文标签。状态来自 sync job 的 outputs：
+          #   triggered=已触发（异步执行，进度看平台页面）/ skipped=未配置 secret / failed=触发失败
+          sync_state() {
+            case "$1" in
+              triggered) printf '✅ 已触发' ;;
+              skipped) printf '⏭ 未配置（跳过）' ;;
+              failed) printf '❌ 触发失败' ;;
+              *) printf '❓ 未知' ;;
+            esac
+          }
+
+          TITLE="iKuai ${TAG} 镜像构建完成"
+          TAGS="iKuai|stable"
+          if [ "${{ needs.binaries.outputs.pre_release }}" = "true" ]; then
+            TITLE="iKuai ${TAG} (预发布) 镜像构建完成"
+            TAGS="iKuai|prerelease"
+          fi
+
+          DESP="**版本**: \`${TAG}\`  "$'\n'
+          DESP="${DESP}**构建时间**: ${BUILD_TIME_CN}  "$'\n'
+          DESP="${DESP}**Git 提交**: ${{ needs.binaries.outputs.commit_short }}  "$'\n'
+          DESP="${DESP}**GHCR 镜像**:  "$'\n'
+          DESP="${DESP}- ikuai: \`${IMAGE_TAGS//,/, }\`  "$'\n'
+          DESP="${DESP}**CNB 镜像地址**: \`${CNB_IMAGE_BASE}:${TAG}\`  "$'\n'
+          DESP="${DESP}**GitLab 镜像地址**: \`${GITLAB_IMAGE_BASE}:${TAG}\`  "$'\n'
+          DESP="${DESP}**镜像同步**: CNB $(sync_state "${{ needs['sync-cnb'].outputs.status }}") · GitLab $(sync_state "${{ needs['sync-gitlab'].outputs.status }}")"
+
+          echo "推送 ServerChan3 通知: ${TITLE}"
+          HTTP=$(curl -s -o /tmp/sc3.json -w "%{http_code}" -X POST \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n \
+              --arg title "$TITLE" \
+              --arg desp "$DESP" \
+              --arg tags "$TAGS" \
+              '{title: $title, desp: $desp, tags: $tags}')" \
+            "$URL")
+
+          echo "ServerChan3 响应 HTTP=${HTTP}"
+          cat /tmp/sc3.json
+          if [ "$HTTP" != "200" ]; then
+            echo "::warning::ServerChan3 通知发送失败（HTTP=${HTTP}）"
+          else
+            echo "✓ 已发送 ServerChan3 通知"
+          fi

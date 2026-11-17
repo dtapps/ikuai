@@ -7,9 +7,11 @@
 # 目录约定与 GitHub 的 .github/workflows/ 对齐：本文件只放全局配置
 # （stages / default / include），具体 job 按流水线拆到 .gitlab/workflows/ 下的单文件：
 #   - .gitlab/workflows/release.yml —— 发布同步 + nightly 清理
+#   - .gitlab/workflows/build-image.yml —— 镜像同步（把 GHCR 的多架构镜像复制进本项目 registry）
 # 新增流水线：加文件，再在下面的 include 里补一行。
 stages:
   - release
+  - image
 
 default:
   # 改用公共镜像现装 curl / jq，省掉自建 CI 镜像与 Container Registry 依赖。
@@ -28,3 +30,4 @@ include:
   # local 路径相对仓库根，不能以 `/` 或 `./` 开头。
   # include 进来的 job 会继承上面的 default（镜像 / before_script），也能引用 stages。
   - local: .gitlab/workflows/release.yml
+  - local: .gitlab/workflows/build-image.yml

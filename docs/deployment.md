@@ -101,7 +101,7 @@ services:
 - compose 未定义 healthcheck（服务也没有健康检查端点），按需自行加 TCP 探活。
 - 镜像内 `TZ=Asia/Shanghai`；`data/`、`logs/`、`temp/` 必须挂卷，否则容器重建即丢数据。
 - 示例 compose 里 `DEBUG=true` 是为了调试方便，生产建议去掉（影响日志级别与 Gin 模式）。
-- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，正式版额外推 `:latest`（预发布不覆盖 `:latest`）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。
+- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，正式版额外推 `:latest`（预发布不覆盖 `:latest`）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。GitHub 侧另推 GHCR（`ghcr.io/dtapps/ikuai`），并由 GitLab 流水线复制到 `registry.gitlab.com/dtapps/ikuai`（命名由 GitLab 定死 = 项目路径）。
 
 ## 环境变量参考
 
@@ -167,8 +167,8 @@ location / {
 
 ## 版本发布与产物获取
 
-- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make build-all`、生成 `SHA256SUMS` 后创建 Release 并上传 `bin/*` 附件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。
-- **GitHub（备用）**：`release.yml` / `build-image.yml` 为 workflow_dispatch，但目前与 Makefile 存在漂移（产物名、Dockerfile 路径不匹配），见[开发指南 › CI 概览](development.md#ci-概览)，修复前以 CNB 产物为准。
+- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make build-all`、生成 `SHA256SUMS` 后创建 Release 并上传 `bin/*` 附件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。镜像按钮也可由 GitHub Actions 通过 CNB Open API 触发（`api_trigger_build_docker_image`，`master` 分支）。
+- **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。镜像推完 GHCR 后还会同步到 CNB 镜像仓库与 GitLab 自带的 Container Registry（`registry.gitlab.com/dtapps/ikuai`），见[开发指南 › CI 概览](development.md#ci-概览)。
 
 ### 版本号与预发布判定
 
