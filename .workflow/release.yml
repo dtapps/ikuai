@@ -40,6 +40,7 @@
 #   - VERSION            可选，不填则查最新 tag；带不带 v 都行
 #   - DOWNLOAD_SOURCE    可选，cnb（默认）| github；空按 cnb，其他值报错
 #   - IKUAI_GITHUB_TOKEN 可选，GitHub 只读令牌，避开 api.github.com 匿名限流
+#   - IKUAI_CNB_TOKEN    可选，CNB 访问令牌（repo-release:r）；私有 CNB 仓库搬附件时必须带它
 #   - IKUAI_GITEE_TOKEN  必填，Gitee 个人令牌（repo 读写）
 #
 # 参数名不能以 GITEE_ 开头：该前缀由 Gitee 流水线自己占用（GITEE_PARAMS 等），
@@ -65,6 +66,7 @@ ref_variable:
   - VERSION
   - DOWNLOAD_SOURCE
   - IKUAI_GITHUB_TOKEN
+  - IKUAI_CNB_TOKEN
   - IKUAI_GITEE_TOKEN
 
 stages:
@@ -87,6 +89,7 @@ stages:
             raw_version="${VERSION}"
             raw_source="${DOWNLOAD_SOURCE}"
             export IKUAI_GITHUB_TOKEN="${IKUAI_GITHUB_TOKEN}"
+            export IKUAI_CNB_TOKEN="${IKUAI_CNB_TOKEN}"
             export IKUAI_GITEE_TOKEN="${IKUAI_GITEE_TOKEN}"
             set -u
 
@@ -127,6 +130,24 @@ stages:
 
             if [ -z "$IKUAI_GITEE_TOKEN" ]; then
               echo "错误：未配置全局参数 IKUAI_GITEE_TOKEN（个人令牌，repo 读写）"
+              exit 1
+            fi
+
+            # github 源必须带 GitHub 令牌：仓库是私有的，附件只有「直连 GitHub + Token」
+            # 才拿得到（加速代理是第三方公开服务，对私有附件一律 404）。
+            # 早失败好过跑满 8 次重试后才发现没令牌。
+            if [ "$DL_SRC" = 'github' ] && [ -z "$IKUAI_GITHUB_TOKEN" ]; then
+              echo "错误：DOWNLOAD_SOURCE=github 但未配置全局参数 IKUAI_GITHUB_TOKEN"
+              echo "     私有仓库的 Release 附件必须带令牌直连 GitHub 下载"
+              exit 1
+            fi
+
+            # cnb 源同理：CNB 仓库也是私有的，附件只有走 OpenAPI 下载地址
+            # （api.cnb.cool）+ 令牌才拿得到；cnb.cool 的网页地址对私有附件一律 404。
+            if [ "$DL_SRC" = 'cnb' ] && [ -z "$IKUAI_CNB_TOKEN" ]; then
+              echo "错误：DOWNLOAD_SOURCE=cnb 但未配置全局参数 IKUAI_CNB_TOKEN"
+              echo "     私有 CNB 仓库的 Release 附件必须带令牌访问 OpenAPI 下载地址"
+              echo "     令牌需要 repo-release:r 权限"
               exit 1
             fi
 

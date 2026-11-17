@@ -271,7 +271,18 @@ GitLab 侧的镜像仓库认证按优先级取：`CI_REGISTRY_USER` + `CI_REGIST
 | Gitee（`dtapps/ikuai`）  | `.workflow/release.yml` + `scripts/ci/gitee-release-*.js`                                | Webhook（`event=ikuai-release`）                                                       |
 | GitCode（`dtapp/ikuai`） | `.gitcode/workflows/release.yml`                                                         | `workflow_dispatch`（`inputs.version`）                                                |
 
-镜像侧一般只搬运 GitHub 已发布的 tag，不解析版本号；正文复用 GitHub 的那份，只把仓库链接替换成各平台自己的域名（GitLab 的直链是 `/-/releases/<tag>/downloads/<file>`，与 GitHub 的 `/releases/download/<tag>/<file>` 不是一个路由，只换域名会 404）。**Gitee 是例外**：其全局参数 `DOWNLOAD_SOURCE=cnb`（默认）| `github` 决定单次发布从哪个平台搬附件，绝不混用（包里注入了 `RepoSource`，客户端据此选升级通道）；为空按 cnb、其它值报错。cnb 源附件名固定、大小用 `Range: bytes=1-` 探测、正文本地生成，全程不碰 GitHub API；github 源仍取 GitHub Release 元数据并走四个镜像回退。Gitee 侧在 `VERSION` 为空时调 `gitee-release-download.js --resolve-tag` 查最新 tag，再 source `resolve-prerelease.sh` 按版本号后缀判预发布。
+镜像侧一般只搬运 GitHub 已发布的 tag，不解析版本号；正文复用 GitHub 的那份，只把仓库链接替换成各平台自己的域名（GitLab 的直链是 `/-/releases/<tag>/downloads/<file>`，与 GitHub 的 `/releases/download/<tag>/<file>` 不是一个路由，只换域名会 404）。**Gitee 是例外**：其全局参数 `DOWNLOAD_SOURCE=cnb`（默认）| `github` 决定单次发布从哪个平台搬附件，绝不混用（包里注入了 `RepoSource`，客户端据此选升级通道）；为空按 cnb、其它值报错。cnb 源正文本地生成，全程不碰 GitHub API；github 源取 GitHub Release 元数据。
+
+⚠️ **两个源的平台仓库都是私有的**，附件下载各有各的硬约束：
+
+| 源       | 附件清单 / 大小                                                                                                                                                             | 下载地址                                                                                                            | 鉴权                                                                                                                |
+|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| `cnb`    | 有 `IKUAI_CNB_TOKEN`：走 CNB OpenAPI 元数据（`GET https://api.cnb.cool/<repo>/-/releases/tags/<tag>`），拿到权威清单与精确字节数；无令牌：固定清单 + `Range: bytes=1-` 探测 | 有令牌用 `asset.url`（`api.cnb.cool` 的程序化下载 URL，302 到有时效的对象存储地址）；无令牌用 `cnb.cool` 的网页地址 | `Authorization: Bearer <IKUAI_CNB_TOKEN>`（令牌需 `repo-release:r` 权限；401 时自动改试不带 `Bearer` 前缀的裸令牌） |
+| `github` | GitHub Release 元数据                                                                                                                                                       | `browser_download_url`；私有仓库鉴权失败时改走 API 资产端点（`Accept: application/octet-stream`）                   | `Authorization: token <IKUAI_GITHUB_TOKEN>`                                                                         |
+
+私有仓库的附件**没有第三方加速代理可用**（daocloud / ghfast.top / gh-proxy.com 都是匿名公开代理，对私有附件一律 404）；脚本会识别出私有的 GitHub 仓库并自动跳过这三个代理。CNB 侧则是 `cnb.cool` 的网页下载地址对私有附件一律 404（官方 issue #2675），必须走 `api.cnb.cool` 的 OpenAPI 地址。两边的令牌都只发给平台自己的域名，重定向到 CDN / 对象存储时自动摘掉。
+
+Gitee 侧在 `VERSION` 为空时调 `gitee-release-download.js --resolve-tag` 查最新 tag，再 source `resolve-prerelease.sh` 按版本号后缀判预发布。
 
 **需要配置的凭据**（未配置则对应平台静默跳过，不影响发版）：
 
@@ -284,7 +295,7 @@ GitLab 侧的镜像仓库认证按优先级取：`CI_REGISTRY_USER` + `CI_REGIST
 | `SYNC_GITCODE_TOKEN`        | GitHub → GitCode | GitCode 个人访问令牌（repo 读写）                                                                                                      |
 | `SERVERCHAN_SENDKEY`        | 通知             | ServerChan3 推送 key（`SCTxxx` 或 `sctp{uid}t...`）                                                                                    |
 
-镜像平台侧还需要各自的令牌：Gitee 的 `IKUAI_GITEE_TOKEN`（流水线全局参数）、GitCode 的 `GITCODE_TOKEN`（仓库密钥）。GitHub 只读令牌统一叫 `IKUAI_GITHUB_TOKEN`（GitLab / Gitee / GitCode 三处同名，源头是 `cnb.cool/dtapp/envs` 的 `github.yml`），只用于绕开 `api.github.com` 的 60 次/小时匿名限额；Gitee 仅在 `DOWNLOAD_SOURCE=github` 时才需要它，cnb 源用不到。
+镜像平台侧还需要各自的令牌：Gitee 的 `IKUAI_GITEE_TOKEN`（流水线全局参数）、GitCode 的 `GITCODE_TOKEN`（仓库密钥）。GitHub 只读令牌统一叫 `IKUAI_GITHUB_TOKEN`（GitLab / Gitee / GitCode 三处同名，源头是 `cnb.cool/dtapp/envs` 的 `github.yml`）：一是绕开 `api.github.com` 的 60 次/小时匿名限额，二是**私有仓库的附件只能带令牌直连下载**（GitLab / GitCode 用 `curl -H "Authorization: token …"` 走 `browser_download_url`，Gitee 用 `gitee-release-download.js`）。Gitee 侧另有一个 CNB 令牌 `IKUAI_CNB_TOKEN`（同名参数，CNB 访问令牌，需 `repo-release:r` 权限），用于 `DOWNLOAD_SOURCE=cnb` 时读 CNB OpenAPI 元数据并下载私有仓库的附件；`DOWNLOAD_SOURCE=github` 时用它。缺任一个令牌，对应源的发布会在流水线里直接报错退出（私有仓库本来也下不到附件）。
 
 GitLab 侧的镜像同步变量（在 GitLab 项目里配，不在 GitHub）：`GL_REGISTRY_USER` + `GL_REGISTRY_TOKEN`（PAT，需 `write_registry`；用于删旧 nightly 标签，只配 job token 时删不掉）、`IMAGE_SOURCE_TOKEN`（GHCR 包设为私有时才需要，`read:packages`）。推镜像本身不配也能跑：优先用 GitLab 自动注入的 `CI_REGISTRY_USER`/`CI_REGISTRY_PASSWORD`（Registry Deploy Token），否则退回 `CI_JOB_TOKEN`（需项目允许 job token 推镜像）。
 

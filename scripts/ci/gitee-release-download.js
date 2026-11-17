@@ -7,14 +7,21 @@
 // 包里注入了 RepoSource，客户端据此选升级通道，混源等于随机分配升级通道。
 //
 // cnb（默认）：
-//   - 附件名固定（CNB 的 git:release 上传 bin/*，见 .cnb/workflows/release.yml）；
-//   - 下载地址 https://cnb.cool/<repo>/-/releases/download/<tag>/<文件名>；
-//   - 大小用 Range: bytes=1- 从 Content-Range 读真实总长 —— 各平台自己编译，同版本
-//     字节数不同，绝不能复用 GitHub 的 asset.size；
-//   - 正文本地生成；全程不碰 GitHub API（CNB API 匿名 401，也没有可复用的元数据）。
+//   - 有令牌（IKUAI_CNB_TOKEN）→ 走 CNB OpenAPI 元数据：拿到权威附件清单 + 精确字节数，
+//     下载地址用 asset.url（api.cnb.cool 的「程序化下载 URL」）。私有仓库只有这条能下：
+//     cnb.cool 的网页下载地址对私有附件一律 404（官方 issue #2675）。
+//   - 没令牌 → 附件名固定（CNB 的 git:release 上传 bin/*，见 .cnb/workflows/release.yml），
+//     下载地址 https://cnb.cool/<repo>/-/releases/download/<tag>/<文件名>，
+//     大小用 Range: bytes=1- 从 Content-Range 读真实总长 —— 各平台自己编译，同版本
+//     字节数不同，绝不能复用 GitHub 的 asset.size。
+//   - 正文本地生成；全程不碰 GitHub API。
 // github：
 //   - 清单 / 大小 / 正文取 GitHub Release 元数据，附件用 browser_download_url；
-//   - 下载经 daocloud / ghfast.top / gh-proxy.com / 直连 四级回退。
+//   - 公开仓库：下载经 daocloud / ghfast.top / gh-proxy.com / 直连 四级回退；
+//   - 私有仓库：加速代理是匿名公开代理，拿不到本仓库的附件，只会一直 404 ——
+//     自动改成「直连 + Authorization 头」；直连地址鉴权失败时再改走
+//     GitHub API 资产端点（Accept: application/octet-stream）兜底。
+//     私有仓库的附件只有这两条路，加速代理无解。
 //
 // 唯一的跳过规则：**单文件 > 100MB**（Gitee 单附件上限），这类文件在境内链路要传
 // 几分钟，只是为了让服务端拒收，所以连下载都不做。
@@ -27,8 +34,12 @@
 //   PRERELEASE            可选，shell 的 resolve-prerelease.sh 判定后传入 true/false
 //   CNB_REPO              CNB 仓库 slug，默认 dtapp/ikuai（不带 s，与 GitHub 不同）
 //   CNB_BASE              CNB 站点根，默认 https://cnb.cool（本地联调用）
+//   CNB_API_BASE          CNB OpenAPI 根，默认 https://api.cnb.cool
 //   CNB_ASSETS            可选，逗号分隔附件名，覆盖下方固定清单
-//   IKUAI_GITHUB_TOKEN    可选，避开 api.github.com 匿名限流
+//   IKUAI_CNB_TOKEN       可选，CNB 访问令牌（需 repo-release:r）；
+//                         私有 CNB 仓库下载附件时必须带它
+//   IKUAI_GITHUB_TOKEN    可选，避开 api.github.com 匿名限流；
+//                         私有仓库下载附件时必须带它（只有直连 GitHub 会带上）
 //   OUT_DIR               默认 assets
 //   MANIFEST              默认 gitee-release.json
 //   MAX_FILE_BYTES        默认 100MB（Gitee 单附件上限）
@@ -48,6 +59,9 @@ const GH_API = process.env.GH_API || 'https://api.github.com/repos/dtapps/ikuai'
 const GH_TOKEN = (process.env.IKUAI_GITHUB_TOKEN || '').trim();
 const CNB_REPO = (process.env.CNB_REPO || 'dtapp/ikuai').trim();
 const CNB_BASE = (process.env.CNB_BASE || 'https://cnb.cool').trim().replace(/\/$/, '');
+const CNB_API_BASE = (process.env.CNB_API_BASE || process.env.CNB_API_ENDPOINT || 'https://api.cnb.cool')
+  .trim().replace(/\/$/, '');
+const CNB_TOKEN = (process.env.IKUAI_CNB_TOKEN || '').trim();
 const MAX_FILE = Number(process.env.MAX_FILE_BYTES || 100 * 1024 * 1024);
 const MAX_TOTAL = Number(process.env.MAX_TOTAL_BYTES || 800 * 1024 * 1024);
 
@@ -76,14 +90,59 @@ const CNB_FILES = CNB_ASSETS.length ? CNB_ASSETS : CNB_ASSETS_DEFAULT;
 
 // 境内直连 GitHub 资产只有 10~30 KB/s 且常被掐断，所以先走代理镜像，直连只做兜底。
 // cnb 源只有一条直连线：那几个镜像都是 GitHub 代理，套到 cnb.cool 上只会 404。
+//
+// auth 标记：这个源要不要带 Authorization 头。
+//   加速代理是第三方公开服务，不能把 token 发过去（既是泄漏，也因为代理本来就没有
+//   本仓库的凭据，私有仓库的附件它必然下不到）。
+//   只有「直连 github.com / api.github.com」才允许带 token。
 const GH_MIRRORS = [
-  { name: 'daocloud', wrap: (u) => 'https://files.m.daocloud.io/' + u.replace(/^https?:\/\//, '') },
-  { name: 'ghfast', wrap: (u) => 'https://ghfast.top/' + u },
-  { name: 'gh-proxy', wrap: (u) => 'https://gh-proxy.com/' + u },
-  { name: '直连', wrap: (u) => u }
+  { name: 'daocloud', wrap: (u) => 'https://files.m.daocloud.io/' + u.replace(/^https?:\/\//, ''), auth: false },
+  { name: 'ghfast', wrap: (u) => 'https://ghfast.top/' + u, auth: false },
+  { name: 'gh-proxy', wrap: (u) => 'https://gh-proxy.com/' + u, auth: false },
+  { name: '直连', wrap: (u) => u, auth: true }
 ];
-const CNB_MIRRORS = [{ name: 'CNB 直连', wrap: (u) => u }];
-const MIRRORS = SOURCE === 'cnb' ? CNB_MIRRORS : GH_MIRRORS;
+// 私有仓库：只剩直连一条路（加速代理对私有附件一律 404，试它们只是白等超时）
+const GH_MIRRORS_PRIVATE = [
+  { name: '直连(Token)', wrap: (u) => u, auth: true }
+];
+const CNB_MIRRORS = [{ name: 'CNB 直连', wrap: (u) => u, auth: true }];
+let MIRRORS = SOURCE === 'cnb' ? CNB_MIRRORS : GH_MIRRORS;
+
+// 只有平台自己的域名才允许收到 Authorization 头。
+// GitHub：附件下载会 302 到 objects.githubusercontent.com 的签名地址，那里不需要 token，
+//         带上等于把 token 交出去（而且签名 URL 本身带凭据，多余）。
+// CNB：OpenAPI 下载地址会 302 到有时效的对象存储地址，同样不需要（也不该）带 token。
+const GH_TRUSTED_HOSTS = new Set(['github.com', 'api.github.com', 'uploads.github.com']);
+const CNB_TRUSTED_HOSTS = new Set([hostOf(CNB_BASE), hostOf(CNB_API_BASE)].filter(Boolean));
+
+function hostOf(url) {
+  try {
+    return new URL(url).host;
+  } catch (e) {
+    return '';
+  }
+}
+
+// GH_API 指向自建 GitHub（Enterprise）时，它自己的域名同样要信任
+const GH_API_HOST = hostOf(GH_API);
+if (GH_API_HOST) GH_TRUSTED_HOSTS.add(GH_API_HOST);
+
+// CNB 访问令牌按 OpenAPI 的约定用 Bearer 前缀；部署令牌则是裸令牌（官方 issue #2675
+// 的示例是 `Authorization: <令牌>`）。先用 Bearer，遇到 401 再换成裸令牌重试一次。
+let CNB_AUTH_RAW = false;
+
+// 按来源给出鉴权头；目标域名不在受信列表里就不给（跨域重定向到 CDN 时自动摘掉）。
+function authHeaderFor(url) {
+  const host = hostOf(url);
+  if (!host) return null;
+  if (SOURCE === 'github' && GH_TOKEN && GH_TRUSTED_HOSTS.has(host)) {
+    return 'token ' + GH_TOKEN;
+  }
+  if (SOURCE === 'cnb' && CNB_TOKEN && CNB_TRUSTED_HOSTS.has(host)) {
+    return (CNB_AUTH_RAW ? '' : 'Bearer ') + CNB_TOKEN;
+  }
+  return null;
+}
 
 function fail(msg) {
   console.error('错误：' + msg);
@@ -98,29 +157,97 @@ function rate(bps) {
 }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
+// CNB 网页下载地址（公开仓库匿名可下；私有仓库对它一律 404）
 function cnbAssetUrl(tag, name) {
   return CNB_BASE + '/' + CNB_REPO + '/-/releases/download/' +
     encodeURIComponent(tag) + '/' + name.split('/').map(encodeURIComponent).join('/');
 }
 
+// CNB OpenAPI 附件清单（带令牌时用）：
+//   GET {CNB_API_BASE}/{repo}/-/releases/tags/{tag}
+//   访问令牌需带 repo-release:r 权限（CNB OpenAPI 的 swagger 明确写了）。
+//   返回的附件里：
+//     asset.url              —— API 下载地址（api.cnb.cool，程序化下载用）
+//     asset.browser_download_url —— 浏览器下载地址（cnb.cool，用户直接访问用）
+//     asset.size             —— 精确字节数
+//   私有仓库只有 asset.url 能下到附件：网页地址对私有附件一律 404（官方 issue #2675）。
+async function listCnbAssets(tag) {
+  const relUrl = CNB_API_BASE + '/' + CNB_REPO + '/-/releases/tags/' + encodeURIComponent(tag);
+  let rel;
+  try {
+    rel = JSON.parse(await readText(relUrl, { Accept: 'application/vnd.cnb.api+json' }));
+  } catch (e) {
+    fail('读取 CNB Release 元数据失败：' + (e && e.message ? e.message : e) +
+      '（私有仓库需要配置 IKUAI_CNB_TOKEN，且令牌要有 repo-release:r 权限）');
+  }
+  const all = (rel && rel.assets) || [];
+  if (!all.length) fail('CNB Release ' + tag + ' 没有附件');
+  console.log('CNB OpenAPI 元数据：' + all.length + ' 个附件（精确大小，无需探测）');
+  return all.map((a) => ({
+    name: a.name,
+    // 候选地址：API 地址优先（私有仓库唯一可用），网页地址兜底
+    cands: [
+      { url: a.url },
+      { url: a.browser_download_url }
+    ].filter((c) => !!c.url),
+    size: Number(a.size) || 0
+  }));
+}
+
+// CNB 附件清单（无令牌时）：固定清单 + Range 探测真实大小。
+// 固定清单是 cnb 源能「不碰 API」的前提：没有元数据接口可以列附件。
+async function listCnbAssetsAnonymous(tag) {
+  console.log('CNB 固定附件 ' + CNB_FILES.length + ' 个，用 Range: bytes=1- 探测真实大小' +
+    '（未配置 IKUAI_CNB_TOKEN，私有仓库会取不到）');
+  const probed = [];
+  for (const name of CNB_FILES) {
+    const web = cnbAssetUrl(tag, name);
+    let size = 0;
+    let errMsg = '';
+    for (const u of [web]) {
+      try {
+        size = await probeSize(u);
+        break;
+      } catch (e) {
+        errMsg = (e && e.message) ? e.message : String(e);
+      }
+    }
+    if (!size) {
+      fail('探测 CNB 附件大小失败：' + name + '（' + errMsg + '）' +
+        '；私有仓库需要配置 IKUAI_CNB_TOKEN');
+    }
+    probed.push({ name, cands: [{ url: web }], size });
+  }
+  return probed;
+}
+
 // 断点续传要带 Range 头，重定向到签名地址时也得一路带着，否则续传变成从头下
-function request(url, redirects, withAuth, rangeFrom) {
+// withAuth：本次请求允许带 Authorization（还要看目标域名在不在受信列表里）
+// extraHeaders：额外的请求头（API 资产端点要 Accept: application/octet-stream）
+function request(url, redirects, withAuth, rangeFrom, extraHeaders) {
   return new Promise((resolve, reject) => {
     const lib = url.indexOf('https:') === 0 ? https : http;
     const headers = { 'User-Agent': 'ikuai-release-sync' };
-    if (GH_TOKEN && withAuth && SOURCE === 'github') headers.Authorization = 'token ' + GH_TOKEN;
+    // token 只发给平台自己的域名：重定向到 CDN（跨域）时自动摘掉
+    if (withAuth) {
+      const auth = authHeaderFor(url);
+      if (auth) headers.Authorization = auth;
+    }
+    if (extraHeaders) Object.assign(headers, extraHeaders);
     if (rangeFrom > 0) headers.Range = 'bytes=' + rangeFrom + '-';
     const req = lib.get(url, { headers }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         res.resume();
         if (!redirects) return reject(new Error('重定向次数过多: ' + url));
-        return resolve(request(res.headers.location, redirects - 1, withAuth, rangeFrom));
+        return resolve(request(res.headers.location, redirects - 1, withAuth, rangeFrom, extraHeaders));
       }
       if (res.statusCode !== 200 && res.statusCode !== 206) {
         let body = '';
         res.on('data', (c) => { body += c; });
         res.on('end', () => {
-          reject(new Error('HTTP ' + res.statusCode + ' ' + url + '\n' + body.slice(0, 300)));
+          const err = new Error('HTTP ' + res.statusCode + ' ' + url + '\n' + body.slice(0, 300));
+          err.status = res.statusCode; // 调用方据此判断要不要换下载途径
+          reject(err);
         });
         return;
       }
@@ -131,8 +258,8 @@ function request(url, redirects, withAuth, rangeFrom) {
   });
 }
 
-function readText(url) {
-  return request(url, 5, true).then((res) => new Promise((resolve, reject) => {
+function readText(url, extraHeaders) {
+  return request(url, 5, true, 0, extraHeaders).then((res) => new Promise((resolve, reject) => {
     let body = '';
     res.setEncoding('utf8');
     res.on('data', (c) => { body += c; });
@@ -143,8 +270,9 @@ function readText(url) {
 
 // cnb 源专用：Range: bytes=1- 只为拿 Content-Range 里的真实总长，拿到头就断开。
 // 206 时 Content-Range 形如 "bytes 1-12345/12346"；服务端忽略 Range 时退回 Content-Length。
+// withAuth=true：私有仓库要带 IKUAI_CNB_TOKEN 才拿得到附件。
 function probeSize(url) {
-  return request(url, 5, false, 1).then((res) => new Promise((resolve, reject) => {
+  return request(url, 5, true, 1).then((res) => new Promise((resolve, reject) => {
     const cr = String(res.headers['content-range'] || '');
     const cl = res.headers['content-length'];
     let size = 0;
@@ -190,8 +318,12 @@ function verifyHeader(dest, name) {
   }
 }
 
-function downloadOnce(url, dest, from, name) {
-  return request(url, 5, false, from).then((res) => new Promise((resolve, reject) => {
+// 一次下载尝试。
+// opts.auth：是否允许带 Authorization（还要看目标域名在不在 GH_TRUSTED_HOSTS 里）
+// opts.headers：额外请求头（API 资产端点要 Accept: application/octet-stream）
+function fetchToFile(url, dest, from, name, opts) {
+  const o = opts || {};
+  return request(url, 5, !!o.auth, from, o.headers).then((res) => new Promise((resolve, reject) => {
     // 只有服务端确认 206 才续写，否则截断重来
     const append = from > 0 && res.statusCode === 206;
     const out = fs.createWriteStream(dest, { flags: append ? 'a' : 'w' });
@@ -247,9 +379,18 @@ function downloadOnce(url, dest, from, name) {
   }));
 }
 
-// 单个文件：慢源立刻换，普通失败每两次换源；累计最多 8 次，每次从已落盘字节续传。
-function downloadFile(url, dest, expectedSize, name) {
+// 单个文件：下载源（MIRRORS）× 候选地址（cands）两层回退。
+//   候选地址 = 同一份附件的另一条下载入口，各自可以带自己的请求头：
+//     GitHub —— browser_download_url 与 API 资产端点（私有仓库前者鉴权失败时用后者；
+//               官方下载私有附件的正规途径：GET /repos/{owner}/{repo}/releases/assets/{id}
+//               + Accept: application/octet-stream —— 不带这个头，GitHub 返回的是
+//               附件的 JSON 元数据而不是文件本身；服务端会 302 到带签名的 CDN 地址）。
+//     CNB    —— api.cnb.cool 的「程序化下载 URL」与 cnb.cool 的「浏览器下载 URL」。
+//   只有带鉴权的源（直连）才用候选地址兜底：加速代理不认识 API 地址。
+//   慢源立刻换源，普通失败每两次换源；累计最多 8 次尝试，每次从已落盘字节续传。
+function downloadFile(cands, dest, expectedSize, name) {
   let mirror = 0;
+  let cand = 0;
   let tries = 0;
   function step() {
     const from = fs.existsSync(dest) ? fs.statSync(dest).size : 0;
@@ -258,20 +399,47 @@ function downloadFile(url, dest, expectedSize, name) {
       return Promise.resolve();
     }
     if (expectedSize > 0 && from > expectedSize) fs.unlinkSync(dest); // 上次写了脏数据
-    return downloadOnce(MIRRORS[mirror].wrap(url), dest, from, name).then((written) => {
+    const m = MIRRORS[mirror];
+    const candList = m.auth ? cands : [cands[0]];
+    const c = candList[Math.min(cand, candList.length - 1)];
+    const url = m.wrap(c.url);
+    return fetchToFile(url, dest, from, name, { auth: m.auth, headers: c.headers }).then((written) => {
       if (expectedSize > 0 && written !== expectedSize) {
         throw new Error('大小不符：' + written + ' != ' + expectedSize);
       }
-      console.log('  完成 ' + mb(written) + '（' + MIRRORS[mirror].name + '）');
+      console.log('  完成 ' + mb(written) + '（' + m.name + '）');
     }).catch((err) => {
+      // CNB 令牌格式：OpenAPI 约定用 Bearer，部署令牌则是裸令牌；401 就换一种再试
+      if (SOURCE === 'cnb' && err && err.status === 401 && CNB_TOKEN && !CNB_AUTH_RAW) {
+        CNB_AUTH_RAW = true;
+        console.log('  令牌格式被拒（HTTP 401），改用不带 Bearer 前缀重试');
+        return step();
+      }
       tries++;
       const now = fs.existsSync(dest) ? fs.statSync(dest).size : 0;
+      let hint = '';
+      if (SOURCE === 'github' && err && (err.status === 404 || err.status === 403)) {
+        hint = '（私有仓库的附件只能直连 GitHub 下载：' +
+          'IKUAI_GITHUB_TOKEN 必须已配置且有效，加速代理拿不到私有附件）';
+      }
+      if (SOURCE === 'cnb' && err && (err.status === 404 || err.status === 403)) {
+        hint = '（私有 CNB 仓库的附件只能带 IKUAI_CNB_TOKEN 走 OpenAPI 下载地址，' +
+          'cnb.cool 的网页地址对私有附件一律 404）';
+      }
       console.log('  中断：' + (err && err.message ? err.message : err) +
-        '，已下 ' + mb(now) + '，第 ' + tries + ' 次');
-      if (tries >= 8) throw new Error('下载失败（重试 ' + tries + ' 次）：' + url);
+        '，已下 ' + mb(now) + '，第 ' + tries + ' 次' + hint);
+      if (tries >= 8) throw new Error('下载失败（重试 ' + tries + ' 次）：' + url + hint);
+      // 同一个源内还有候选地址 → 先换地址
+      if (cand < candList.length - 1) {
+        cand++;
+        console.log('  换下载地址 → ' + candList[cand].url);
+        return sleep(800).then(step);
+      }
+      // 候选地址都用完了才换源
       if ((err && err.slow) || tries % 2 === 0) {
         if (mirror < MIRRORS.length - 1) {
           mirror++;
+          cand = 0;
           console.log('  切换下载源 → ' + MIRRORS[mirror].name);
         }
       }
@@ -411,7 +579,12 @@ async function resolveLatestTag() {
   };
   let tags = run(['tag', '-l', 'v[0-9]*']);
   if (!tags.trim()) {
-    const remote = run(['ls-remote', '--tags', 'https://cnb.cool/' + CNB_REPO + '.git', 'refs/tags/v*']);
+    // 私有仓库的 ls-remote 要凭据：CNB 访问令牌的用户名固定是 cnb、密码填令牌
+    // （见 CNB 文档「访问令牌」）。令牌只出现在这一次子进程的参数里，不写日志。
+    const host = CNB_BASE.replace(/^https?:\/\//, '').replace(/\/$/, '');
+    const remote = run(['ls-remote', '--tags', CNB_TOKEN
+      ? 'https://cnb:' + encodeURIComponent(CNB_TOKEN) + '@' + host + '/' + CNB_REPO + '.git'
+      : 'https://' + host + '/' + CNB_REPO + '.git', 'refs/tags/v*']);
     tags = remote.split('\n').map((line) => (line.split('\t')[1] || '').trim())
       .filter(Boolean).map((s) => s.replace(/^refs\/tags\//, '')).join('\n');
   }
@@ -420,6 +593,27 @@ async function resolveLatestTag() {
   if (!list.length) fail('无法确定最新 tag：本地与 CNB 远端都没有版本 tag');
   list.sort(compareTag);
   return list[list.length - 1];
+}
+
+// GitHub 仓库是不是私有：决定附件还能不能走加速代理。
+// 私有仓库的附件，公开加速代理（daocloud / ghfast / gh-proxy）没有本仓库的凭据，必然 404；
+// 只有「直连 GitHub + Authorization」能下到，所以这里要把镜像列表裁掉。
+async function detectPrivateRepo() {
+  if (SOURCE !== 'github') return false;
+  try {
+    const info = JSON.parse(await readText(GH_API));
+    const priv = !!(info && info.private === true);
+    console.log('GitHub 仓库：' + (priv ? '私有' : '公开') +
+      (priv ? '（附件只能直连 + Token 下载，加速代理对私有附件无效）' : '（附件可走加速代理）'));
+    return priv;
+  } catch (e) {
+    // 404 / 401 / 403：匿名看不到（私有仓库）或 token 无效 —— 两种情况都不能靠匿名代理
+    const status = e && e.status;
+    const assumePrivate = status === 404 || status === 401 || status === 403;
+    console.log('⚠ 读不到 GitHub 仓库信息（' + (e && e.message ? e.message : e) + '）' +
+      (assumePrivate ? '：按私有仓库处理（只走直连 + Token）' : '：按公开仓库处理'));
+    return assumePrivate;
+  }
 }
 
 async function main() {
@@ -449,24 +643,23 @@ async function main() {
   const skipped = [];
 
   if (SOURCE === 'cnb') {
-    // 固定清单 + Range 探测真实大小：看不到 GitHub 元数据，也不看。
-    console.log('CNB 固定附件 ' + CNB_FILES.length + ' 个，用 Range: bytes=1- 探测真实大小');
-    const probed = await Promise.all(CNB_FILES.map(async (name) => ({
-      name,
-      url: cnbAssetUrl(tag, name),
-      size: await probeSize(cnbAssetUrl(tag, name))
-    })));
+    // 有令牌走 OpenAPI 元数据（权威清单 + 精确大小 + 私有仓库可下的地址）；
+    // 没令牌退回固定清单 + Range 探测（公开仓库的匿名老路径）
+    assets = CNB_TOKEN ? await listCnbAssets(tag) : await listCnbAssetsAnonymous(tag);
     // 跳过规则和 github 源一致：单文件超 100MB 连下载都不做
-    probed.forEach((a) => {
+    assets.forEach((a) => {
       if (a.size > MAX_FILE) {
         skipped.push(a.name + '（' + mb(a.size) + ' 超过 Gitee 单附件 100MB，跳过该文件）');
       }
     });
-    assets = probed.filter((a) => a.size <= MAX_FILE);
+    assets = assets.filter((a) => a.size <= MAX_FILE);
     if (!assets.length) fail('过滤后没有可上传 Gitee 的附件');
     skipped.forEach((s) => console.log('  跳过 ' + s));
     totalBytes = assets.reduce((s, a) => s + a.size, 0);
   } else {
+    // 私有仓库先裁掉加速代理：那些是第三方公开代理，拿不到本仓库的附件
+    if (await detectPrivateRepo()) MIRRORS = GH_MIRRORS_PRIVATE;
+
     const relUrl = raw
       ? GH_API + '/releases/tags/' + encodeURIComponent(tag)
       : GH_API + '/releases/latest';
@@ -487,7 +680,17 @@ async function main() {
         return false;
       }
       return true;
-    }).map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size || 0 }));
+    }).map((a) => ({
+      name: a.name,
+      // 候选地址：browser_download_url 优先（公开仓库走镜像也用它），
+      // 私有仓库鉴权失败时改走 API 资产端点
+      cands: [
+        { url: a.browser_download_url },
+        // API 资产端点必须带 Accept: application/octet-stream，否则返回的是 JSON 元数据
+        { url: a.url, headers: { Accept: 'application/octet-stream' } }
+      ].filter((c) => !!c.url),
+      size: a.size || 0
+    }));
     if (!assets.length) fail('过滤后没有可上传 Gitee 的附件');
     totalBytes = assets.reduce((s, a) => s + a.size, 0);
     skipped.forEach((s) => console.log('  跳过 ' + s));
@@ -509,7 +712,7 @@ async function main() {
     const asset = queue.shift();
     seq++;
     console.log('[' + seq + '/' + total + '] ' + asset.name + '（' + mb(asset.size || 0) + '）');
-    return downloadFile(asset.url, OUT_DIR + '/' + asset.name, asset.size, asset.name).then(worker);
+    return downloadFile(asset.cands, OUT_DIR + '/' + asset.name, asset.size, asset.name).then(worker);
   }
   const pool = [];
   for (let i = 0; i < Math.min(CONCURRENCY, queue.length); i++) pool.push(worker());
