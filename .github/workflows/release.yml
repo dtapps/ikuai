@@ -101,6 +101,20 @@ jobs:
           fetch-depth: 0
           ref: ${{ inputs.commit || github.sha }}
 
+      # 容器工作区是 runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，
+      - name: 让容器内的 git 可用
+        shell: bash
+        run: |
+          git config --system --add safe.directory '*' 2>/dev/null || true
+          git config --global --add safe.directory "$GITHUB_WORKSPACE" 2>/dev/null || true
+
+          # 结果打进日志：以后一眼能看出这条登记有没有生效
+          if git status --porcelain > /dev/null 2>&1; then
+            echo "✓ 容器内 git 可用，COMMIT=$(git rev-parse --short HEAD)"
+          else
+            echo "⚠️ 容器内 git 仍不可用。"
+          fi
+
       - name: 解析版本号（预发布看后缀）
         id: gen
         shell: bash
@@ -210,12 +224,7 @@ jobs:
           # 定时触发时 inputs.commit 为空，仍取 github.sha（默认分支最新提交）。
           ref: ${{ inputs.commit || github.sha }}
 
-      # go build 默认做 VCS 盖章，会调用 `git status --porcelain`。容器 job 的工作区是
-      # runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，git 会判定
-      # dubious ownership 并 exit 128 —— 而 cmd/go 对这次调用用 runOutputVerboseOnly，
-      # 会把 git 的 stderr 吞掉，日志里只剩 “error obtaining VCS status: exit status 128”。
-      # 这里写 system 作用域（容器内 root 可写 /etc/gitconfig，不依赖 $HOME 是否可写），
-      # 让容器里的 git 正常可用（Makefile 里 `git rev-parse`/`git describe` 也依赖它）。
+      # 容器工作区是 runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，
       - name: 让容器内的 git 可用
         shell: bash
         run: |
@@ -226,7 +235,7 @@ jobs:
           if git status --porcelain > /dev/null 2>&1; then
             echo "✓ 容器内 git 可用，COMMIT=$(git rev-parse --short HEAD)"
           else
-            echo "⚠️ 容器内 git 仍不可用，构建由 -buildvcs=false 兜底"
+            echo "⚠️ 容器内 git 仍不可用。"
           fi
 
       # 容器镜像已预装 Go 工具链（GOPATH=/go，工具在 /go/bin 且已在 PATH），
@@ -457,6 +466,9 @@ jobs:
   announce:
     needs: [release, prepare]
     runs-on: ubuntu-26.04
+    # nightly 每天一个 tag：每天都开一条讨论会把讨论区刷成日报。
+    # 直接在 job 级跳过——job 不跑，两个 step 都不会执行，也就不存在「跳过了一半」的问题。
+    if: ${{ !contains(needs.prepare.outputs.interior_version, 'nightly') }}
     permissions:
       contents: read
       discussions: write
@@ -488,14 +500,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          # nightly 每天一个 tag：每天都开一条讨论会把讨论区刷成日报。
-          case "${VERSION}" in
-            *-nightly.*)
-              echo "跳过 nightly 版本（${VERSION}）的发版公告"
-              exit 0
-              ;;
-          esac
-
           # 正文与 Release 正文同源：直接取已发布 Release 的正文，不重新渲染
           # （发布用的提交可能还没进分支头，正文脚本未必是同一份）。
           gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${VERSION}" --jq '.body // ""' > release_body.md
@@ -515,7 +519,12 @@ jobs:
           export STABLE_URL="${REPO_URL}/releases/latest"
           export COMMIT_SHA="${COMMIT_SHA}"
 
-          sh scripts/ci/render-announcement-body.sh > /dev/null
+          # 渲染失败只告警并结束这一步：这里跑在 Release 发布之后，不该让流水线变红。
+          # 下一步读不到标题会自动告警跳过（见 github-script 里的 try/catch）。
+          if ! sh scripts/ci/render-announcement-body.sh > /dev/null; then
+            echo "::warning::生成公告正文失败，跳过发版公告"
+            exit 0
+          fi
           echo "公告正文已生成：${OUT_FILE}"
 
       # 用官方 actions/github-script 调 Discussions API。
@@ -544,8 +553,17 @@ jobs:
             const repo = context.repo.repo
 
             // 标题与正文都从文件读：脚本注入的坑（把不可信内容拼进 JS）就绕开了。
-            const title = fs.readFileSync(process.env.TITLE_FILE, 'utf8').trim()
-            const body = fs.readFileSync(process.env.BODY_FILE, 'utf8')
+            // 上一步如果整体跳过（取不到 Release 正文 / 渲染失败）就不会有这两个文件，
+            // 读失败只告警并跳过——公告失败不该让发布流水线变红。
+            let title
+            let body
+            try {
+              title = fs.readFileSync(process.env.TITLE_FILE, 'utf8').trim()
+              body = fs.readFileSync(process.env.BODY_FILE, 'utf8')
+            } catch (err) {
+              core.warning(`读不到公告标题或正文（${err.message}），跳过发版公告`)
+              return 'skipped'
+            }
 
             // 开关：只有 true / 1 / yes / on 才发，其余值跳过。
             const enabled = String(process.env.ANNOUNCEMENT_ENABLED || '').toLowerCase()
@@ -659,6 +677,8 @@ jobs:
     env:
       CNB_TOKEN: ${{ secrets.SYNC_CNB_TOKEN }}
       VERSION: ${{ needs.prepare.outputs.interior_version }}
+      # 触发标题区分正式/预发布，只在标题里用，不作为发布判据
+      PRERELEASE: ${{ needs.prepare.outputs.pre_release }}
     steps:
       - name: 触发 CNB 发布流水线
         id: trigger
@@ -669,17 +689,29 @@ jobs:
           API="https://api.cnb.cool"
           REPO="dtapp/ikuai"  # CNB 是 dtapp（不带 s），Gitee / GitLab 是 dtapps
           BRANCH="master"     # api_trigger_release 只配在 master 下
-          echo "触发 CNB 流水线: ${REPO} / api_trigger_release (branch=${BRANCH}, version=${VERSION})"
+          EVENT="api_trigger_release"
+          # 触发标题：CNB 流水线页面按它区分是哪一次触发（与 build-image.yml 同口径）
+          if [ "${PRERELEASE}" = "true" ]; then
+            TITLE="GitHub 预发布同步 ${VERSION}"
+          else
+            TITLE="GitHub 正式发版同步 ${VERSION}"
+          fi
+          echo "触发 CNB 流水线: ${REPO} / ${EVENT} (branch=${BRANCH}, version=${VERSION})"
 
           # 只传 version：预发布标记由 resolve-prerelease.sh 从后缀推导，
           # 不能再传一个布尔，否则两边迟早打架（Gitee / GitLab / GitCode 同口径）。
+          # 不传 commit：CNB 侧会校验填写的 commit 等于本次触发提交，而 GitHub 与 CNB
+          # 是两个远端、HEAD 不一定对得上，传了反而会被判失败（commit 输入只在手动触发用）。
           HTTP=$(curl -s -o /tmp/cnb_trigger.json -w "%{http_code}" -X POST \
             -H "Authorization: Bearer ${CNB_TOKEN}" \
             -H "Content-Type: application/json" \
+            -H "Accept: application/vnd.cnb.api+json" \
             -d "$(jq -n \
               --arg branch "${BRANCH}" \
+              --arg event "${EVENT}" \
+              --arg title "${TITLE}" \
               --arg version "${VERSION}" \
-              '{event: "api_trigger_release", branch: $branch, env: {version: $version}}')" \
+              '{branch: $branch, event: $event, title: $title, env: {version: $version}}')" \
             "${API}/${REPO}/-/build/start")
 
           echo "CNB build/start 响应 HTTP=${HTTP}"

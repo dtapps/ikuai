@@ -357,6 +357,8 @@ jobs:
     env:
       CNB_TOKEN: ${{ secrets.SYNC_CNB_TOKEN }}
       VERSION: ${{ needs.binaries.outputs.version }}
+      # 触发标题区分正式/预发布，只在标题里用，不作为构建判据
+      PRERELEASE: ${{ needs.binaries.outputs.pre_release }}
     steps:
       - name: 触发 CNB 镜像构建流水线
         id: trigger
@@ -368,9 +370,13 @@ jobs:
           REPO="dtapp/ikuai"  # CNB 是 dtapp（不带 s），Gitee / GitLab 是 dtapps
           BRANCH="master"     # api_trigger_build_docker_image 只配在 master 下
           EVENT="api_trigger_build_docker_image"
-          # 触发标题：CNB 流水线页面按它区分是哪一次触发
-          TITLE="同步镜像 ${{ needs.binaries.outputs.version }}"
-          echo "触发 CNB 流水线: ${REPO} / ${EVENT} (branch=${BRANCH}, version=${VERSION})"
+          # 触发标题：CNB 流水线页面按它区分是哪一次触发，正式/预发布分开标注
+          if [ "${PRERELEASE}" = "true" ]; then
+            TITLE="GitHub 预发布同步 ${VERSION}"
+          else
+            TITLE="GitHub 正式发版同步 ${VERSION}"
+          fi
+          echo "触发 CNB 流水线: ${REPO} / ${EVENT} (branch=${BRANCH}, version=${VERSION}, title=${TITLE})"
 
           # 只传 version：预发布标记由 CNB 侧看版本号后缀判定，不传 pre_release。
           # 也不传 commit：CNB 侧会校验 commit 与本次触发提交一致，
