@@ -13,6 +13,11 @@
 //   IKUAI_GITEE_TOKEN  必填，个人令牌（repo 读写）
 //   MANIFEST         默认 gitee-release.json
 //   IKUAI_GITEE_API    默认 https://gitee.com/api/v5/repos/dtapps/ikuai
+//
+// --check-exists <tag>：下载前查重模式，只查 Gitee 是否已有该 tag 的 Release，
+//   不下载、不发布。退出码：0=已存在（调用方跳过）、2=不存在（调用方继续）、
+//   1=查询失败（调用方保守继续，别把唯一一次发布也跳过）。
+//   GitHub 与 CNB 都会触发 Gitee 同步、blocking:true 串行，后到的一条据此跳过。
 
 const fs = require('fs');
 
@@ -35,6 +40,35 @@ async function gt(method, path, options) {
   console.log('  ' + method + ' ' + path + ' → HTTP ' + res.status +
     (text ? ' ' + text.slice(0, 300) : ''));
   return { status: res.status, text };
+}
+
+// ── 下载前查重 ──
+// GitHub 与 CNB 都会触发 Gitee 发布，blocking:true 让两条串行；已有 Release 就别再搬一遍。
+// 只查 Release 是否存在，不校验附件完整性（两边附件源不同，先到者即为准）。
+// 退出码：0=已存在（跳过）/ 2=不存在（继续）/ 1=查询失败（保守继续）。
+async function checkExists(tag) {
+  if (!TOKEN) {
+    console.error('错误：未配置 IKUAI_GITEE_TOKEN（Gitee 个人令牌，repo 读写）');
+    process.exit(1);
+  }
+  const res = await gt('GET', '/releases/tags/' + encodeURIComponent(tag));
+  if (res.status === 200) {
+    let old = null;
+    try { old = JSON.parse(res.text); } catch (e) { old = null; }
+    if (old && old.id) {
+      console.log('Gitee 已存在 ' + tag + '（id=' + old.id + '），本次跳过');
+      return 0;
+    }
+    console.log('Gitee 无 ' + tag + '（200 + null），继续发布');
+    return 2;
+  }
+  if (res.status === 404) {
+    console.log('Gitee 无 ' + tag + '（404），继续发布');
+    return 2;
+  }
+  console.error('⚠ 查询 Gitee Release 失败（HTTP ' + res.status + '）：' + res.text.slice(0, 200));
+  console.error('  保守起见继续发布，避免两边都没发成');
+  return 1;
 }
 
 // ── 清理过期 nightly（保留最近 3 个，与 GitHub 侧同口径）──
@@ -96,6 +130,16 @@ async function pruneNightly(tag) {
 }
 
 async function main() {
+  // --check-exists <tag> 只查 Gitee 是否已有该版本，供流水线在下载前调用；
+  // 用退出码回传结果（0 已存在 / 2 不存在 / 1 查询失败）。
+  const checkIdx = process.argv.indexOf('--check-exists');
+  if (checkIdx !== -1) {
+    const tag = (process.argv[checkIdx + 1] || '').trim();
+    if (!tag) fail('--check-exists 缺少 tag 参数');
+    process.exitCode = await checkExists(tag);
+    return;
+  }
+
   if (!TOKEN) {
     fail('未配置 IKUAI_GITEE_TOKEN（Gitee 个人令牌，repo 读写）');
   }

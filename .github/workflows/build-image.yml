@@ -219,6 +219,20 @@ jobs:
           VERSION="${VERSION}" make build-linux-arm64
           ls -lh bin/
 
+      # 编译完立即校验两个架构的裸二进制：缺文件时当场失败，不必等产物上传、
+      # image job 检出并下载后才发现问题（那时 Buildx / 登录 GHCR 都白准备了）。
+      - name: 校验构建产物
+        shell: bash
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            if [ ! -f "bin/ikuai-linux-${arch}" ]; then
+              echo "❌ 缺少 bin/ikuai-linux-${arch}" >&2
+              exit 1
+            fi
+            echo "✓ bin/ikuai-linux-${arch} $(du -h "bin/ikuai-linux-${arch}" | cut -f1)"
+          done
+
       - name: 上传二进制产物
         uses: actions/upload-artifact@v7
         with:
@@ -249,18 +263,6 @@ jobs:
         with:
           name: ikuai-linux-binaries
           path: bin
-
-      - name: 校验构建产物
-        shell: bash
-        run: |
-          set -euo pipefail
-          for arch in amd64 arm64; do
-            if [ ! -f "bin/ikuai-linux-${arch}" ]; then
-              echo "❌ 缺少 bin/ikuai-linux-${arch}" >&2
-              exit 1
-            fi
-            echo "✓ bin/ikuai-linux-${arch} $(du -h "bin/ikuai-linux-${arch}" | cut -f1)"
-          done
 
       # 标签在这里一次性算好写入 $GITHUB_ENV，避免在多个 build 步骤里各写一遍
       # 「有后缀就不推 latest」这种条件表达式（容易写不一致）。

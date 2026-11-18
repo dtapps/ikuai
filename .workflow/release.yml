@@ -4,6 +4,9 @@
 # 同一次发布只从某一个平台搬附件，绝不混用：包里注入了 RepoSource，客户端据此选
 # 升级通道，混源等于随机分配通道。为空按 cnb；填了别的值直接报错。
 #
+# 下载前先查 Gitee 是否已有该 tag 的 Release：GitHub 与 CNB 都会触发本流水线，
+# blocking 串行下先到者发布、后到者跳过，避免重复搬附件或覆盖先到者的 RepoSource。
+#
 # 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，CNB 的 .cnb/workflows/release.yml 同口径）：
 #   v1.2.3          -> 正式版，Release 不勾选 prerelease
 #   v1.2.3-rc.1     -> 预发布（rc 渠道）
@@ -150,6 +153,22 @@ stages:
               echo "     令牌需要 repo-release:r 权限"
               exit 1
             fi
+
+            # ── 下载前查重：GitHub 与 CNB 都会触发本流水线（同一 tag、不同下载源）──
+            # 流水线 strategy.blocking 让两条串行，先到的负责发布，后到的没必要再搬一遍：
+            # 既省流量/时间，也避免同名 Release 删了重建、把先到的 RepoSource 换掉。
+            # 查 Gitee 上是否已有该 tag 的 Release：有 → 直接 exit 0 跳过整个发布；
+            # 没有 → 继续；查询失败 → 脚本返回 1，这里也继续（保守，别两边都没发成）。
+            # 退出码 0=已存在 / 2=不存在 / 其它=查询失败；set -e 下用 if 捕获避免误中断。
+            set +e
+            node scripts/ci/gitee-release-publish.js --check-exists "$RELEASE_VERSION"
+            EXISTS_RC=$?
+            set -e
+            case "$EXISTS_RC" in
+              0) echo "Gitee 已发布 ${RELEASE_VERSION}，本次跳过下载与发布"; exit 0 ;;
+              2) echo "Gitee 尚无 ${RELEASE_VERSION}，继续发布" ;;
+              *) echo "⚠ 查重结果未知（退出码 ${EXISTS_RC}），继续发布" ;;
+            esac
 
             # 只有 github 源要转换 GitHub 正文，才需要 marked；
             # cnb 源正文由下载脚本本地生成，全程不碰 GitHub API，也不需要 npm 依赖。

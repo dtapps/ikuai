@@ -141,6 +141,58 @@ jobs:
             echo "git_commit_full=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
 
+      # 发版前的版本号 / tag 校验放在 prepare：这些错误不会让构建失败，
+      # 但会发出「看起来成功、内容是错的」Release。前置到这里后，一旦校验不过，
+      # build / release 都不会启动（它们 needs: prepare），省掉整轮全平台编译。
+      # 必须在「解析版本号」之后：VERSION / PRERELEASE 是 gen 步骤算出来的。
+      - name: 校验版本号与 tag
+        shell: bash
+        env:
+          VERSION: ${{ steps.gen.outputs.interior_version }}
+          PRERELEASE: ${{ steps.gen.outputs.pre_release }}
+        run: |
+          set -euo pipefail
+          echo "版本号: ${VERSION}"
+
+          # 上面的「检出代码」已带 fetch-depth: 0，这里再补一次兜底
+          git fetch --tags --quiet --force || true
+          count=$(git tag -l 'v*' | wc -l | tr -d ' ')
+          echo "本地版本 tag: ${count} 个"
+          if [ "$count" -eq 0 ]; then
+            echo "❌ 一个版本 tag 都没有，changelog 会退化成「首次发布」"
+            exit 1
+          fi
+
+          # tag 是否已存在：nightly 按天发布同一个 tag（同一天重跑/补发要能覆盖），
+          # 允许 tag 已存在（发布前会先删掉同名 Release + tag 再重建）；
+          # 其余渠道不允许重发（会把 tag 挪到新提交上，历史 Release 的对比基准跟着变）。
+          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
+            case "${VERSION}" in
+              *-nightly.*)
+                echo "✅ ${VERSION} 是夜间构建，允许覆盖同名 Release"
+                ;;
+              *)
+                echo "❌ tag ${VERSION} 已存在，不能重复发布"
+                echo "   已有指向: $(git rev-parse --short "${VERSION}")"
+                echo "   当前 HEAD: $(git rev-parse --short HEAD)"
+                exit 1
+                ;;
+            esac
+          else
+            echo "✅ tag ${VERSION} 不存在，可以发布"
+          fi
+
+          if [ "${PRERELEASE}" = "false" ]; then
+            # 只认严格的三段式版本 tag：历史上存在 v1.0.44.rc1 这种「点分隔」的预发布 tag，
+            # 它不是正式版，不能拿来当「上一个正式版」比。
+            latest=$(git tag -l 'v*' | grep -E '^[vV]?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
+            if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "${VERSION}" | sort -V | tail -n 1)" != "${VERSION}" ]; then
+              echo "❌ 版本号 ${VERSION} 比已有的正式版 ${latest} 旧"
+              exit 1
+            fi
+            echo "✅ 比上一个正式版 ${latest:-（无）} 新"
+          fi
+
   # 构建全平台二进制并压缩（linux/windows/darwin × amd64/arm64）
   build:
     needs: prepare
@@ -288,56 +340,6 @@ jobs:
         with:
           name: ikuai-release
           path: release
-
-      # 发版前先把版本号这件事验干净。这几件事出错都不会让构建失败，
-      # 但会发出一个「看起来成功、内容是错的」Release。
-      - name: 校验版本号与 tag
-        shell: bash
-        env:
-          VERSION: ${{ needs.prepare.outputs.interior_version }}
-          PRERELEASE: ${{ needs.prepare.outputs.pre_release }}
-        run: |
-          set -euo pipefail
-          echo "版本号: ${VERSION}"
-
-          # checkout 已带 fetch-depth: 0，这里再补一次兜底
-          git fetch --tags --quiet --force || true
-          count=$(git tag -l 'v*' | wc -l | tr -d ' ')
-          echo "本地版本 tag: ${count} 个"
-          if [ "$count" -eq 0 ]; then
-            echo "❌ 一个版本 tag 都没有，changelog 会退化成「首次发布」"
-            exit 1
-          fi
-
-          # tag 是否已存在：nightly 按天发布同一个 tag（同一天重跑/补发要能覆盖），
-          # 允许 tag 已存在（发布前会先删掉同名 Release + tag 再重建）；
-          # 其余渠道不允许重发（会把 tag 挪到新提交上，历史 Release 的对比基准跟着变）。
-          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
-            case "${VERSION}" in
-              *-nightly.*)
-                echo "✅ ${VERSION} 是夜间构建，允许覆盖同名 Release"
-                ;;
-              *)
-                echo "❌ tag ${VERSION} 已存在，不能重复发布"
-                echo "   已有指向: $(git rev-parse --short "${VERSION}")"
-                echo "   当前 HEAD: $(git rev-parse --short HEAD)"
-                exit 1
-                ;;
-            esac
-          else
-            echo "✅ tag ${VERSION} 不存在，可以发布"
-          fi
-
-          if [ "${PRERELEASE}" = "false" ]; then
-            # 只认严格的三段式版本 tag：历史上存在 v1.0.44.rc1 这种「点分隔」的预发布 tag，
-            # 它不是正式版，不能拿来当「上一个正式版」比。
-            latest=$(git tag -l 'v*' | grep -E '^[vV]?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
-            if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "${VERSION}" | sort -V | tail -n 1)" != "${VERSION}" ]; then
-              echo "❌ 版本号 ${VERSION} 比已有的正式版 ${latest} 旧"
-              exit 1
-            fi
-            echo "✅ 比上一个正式版 ${latest:-（无）} 新"
-          fi
 
       # 正文格式只有一份实现（scripts/ci/render-release-body.sh），CNB 那份也调用它，
       # 避免两边各写一遍表格/标题/下载链接，改一处忘一处。
@@ -733,14 +735,17 @@ jobs:
           echo "等待 8 秒，确保 GitHub Release 附件已同步到 CDN ..."
           sleep 8
 
-          # 只传 VERSION：Gitee 端按 GitHub Release 的 prerelease 字段 + tag 后缀判定，
+          # VERSION：Gitee 端按 GitHub Release 的 prerelease 字段 + tag 后缀判定，
           # 不再传 PRERELEASE 布尔（两套口径会打架）。
-          echo "触发 Gitee 流水线: ${VERSION}"
+          # DOWNLOAD_SOURCE=github：让 Gitee 搬本次刚发布的 GitHub 产物，而不是默认 cnb
+          # ——sync-cnb 与本 job 并行、CNB 从源码异步构建还没就绪，搬 cnb 会拿到旧的/空的。
+          # 覆盖 Gitee 全局参数的默认 cnb；需 Gitee 侧配 IKUAI_GITHUB_TOKEN（私有附件直连必需）。
+          echo "触发 Gitee 流水线: ${VERSION}（下载源 github）"
 
           HTTP=$(curl -s -o /tmp/gitee.json -w "%{http_code}" -X POST \
             -H "Authorization: Bearer ${GITEE_TOKEN}" \
             -H "Content-Type: application/json" \
-            -d "{\"eventType\":\"ikuai-release\",\"payload\":{\"params\":{\"VERSION\":\"${VERSION}\"}}}" \
+            -d "{\"eventType\":\"ikuai-release\",\"payload\":{\"params\":{\"VERSION\":\"${VERSION}\",\"DOWNLOAD_SOURCE\":\"github\"}}}" \
             "${GITEE_WEBHOOK_URL}")
 
           echo "Gitee webhook 响应 HTTP=${HTTP}"
