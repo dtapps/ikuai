@@ -1,0 +1,27 @@
+# Issue 模板选择页配置
+#
+# 规则：本仓库 Issue 仅用于发版公告（由发布流水线 scripts/ci/render-announcement-body.sh
+# 生成正文、标题固定为 `[发版公告] iKuai <版本号>`），所以关闭空白 Issue
+# （blank_issues_enabled: false），避免人工提的问题混进公告列表——
+# .cnb/workflows/announcement-cleanup.yml 会按「发版公告」标签收敛这些 Issue。
+#
+# 代价：关掉空白 Issue 后用户就没有主动提 Issue 的入口了，所以下面用 contact_links
+# 把文档、安全边界、Release 列表与发布流程显式放到选择页上。
+blank_issues_enabled: false
+
+contact_links:
+  - name: 使用帮助与文档
+    url: https://cnb.cool/dtapp/ikuai/-/blob/master/README.md
+    about: 功能、常用命令、环境变量、部署说明与文档索引
+
+  - name: 安全边界说明（发现漏洞不要开公开 Issue）
+    url: https://cnb.cool/dtapp/ikuai/-/blob/master/docs/architecture.md
+    about: 面板没有登录鉴权，请只部署在受信内网；安全问题请按文档里的渠道私下反馈，不要在 Issue 里贴凭据或利用细节
+
+  - name: 历史发布记录
+    url: https://cnb.cool/dtapp/ikuai/-/releases
+    about: 查看已发布版本的 Release 正文、下载附件与 SHA256SUMS
+
+  - name: 构建与发布流程
+    url: https://cnb.cool/dtapp/ikuai/-/blob/master/docs/development.md
+    about: 构建、前端流水线、Ent 生成、检查、测试与 CI 的说明
