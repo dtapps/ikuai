@@ -33,7 +33,7 @@ fi
 # 退掉；它内部的 version / channel / base / all_tags 也会污染正文渲染用的变量。
 case "$0" in
   */*) script_dir="${0%/*}" ;;
-  *)   script_dir='.' ;;
+  *) script_dir='.' ;;
 esac
 resolve_script="${script_dir}/resolve-prev-tag.sh"
 if [ ! -f "${resolve_script}" ]; then
