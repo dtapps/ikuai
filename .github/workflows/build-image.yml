@@ -372,9 +372,9 @@ jobs:
           EVENT="api_trigger_build_docker_image"
           # 触发标题：CNB 流水线页面按它区分是哪一次触发，正式/预发布分开标注
           if [ "${PRERELEASE}" = "true" ]; then
-            TITLE="GitHub 预发布同步 ${VERSION}"
+            TITLE="GitHub 预发布镜像同步 ${VERSION}"
           else
-            TITLE="GitHub 正式发版同步 ${VERSION}"
+            TITLE="GitHub 正式发版镜像同步 ${VERSION}"
           fi
           echo "触发 CNB 流水线: ${REPO} / ${EVENT} (branch=${BRANCH}, version=${VERSION}, title=${TITLE})"
 
