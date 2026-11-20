@@ -40,34 +40,34 @@ Makefile 会自动 `include .env` 并导出，所以 `make dev-backend` 能读�
 
 ## Makefile 目标参考
 
-| 目标                                 | 作用                                                                                                |
-|--------------------------------------|-----------------------------------------------------------------------------------------------------|
-| `make` / `make setup`                | 等价 `make deps`                                                                                    |
-| `make deps`                          | `go mod tidy` + `go mod download` + `pnpm install --frozen-lockfile`                                |
-| `make update-deps`                   | `go get -u ./...` + `pnpm update --latest`                                                          |
-| `make dev-backend`                   | 带 DEBUG/LOG_DB_ENABLE 启动后端（9998）                                                             |
-| `make dev-frontend`                  | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                                        |
-| `make build-frontend`                | 构建前端资源到 `cmd/backend/static`                                                                 |
-| `make build-all`                     | clean 后交叉编译 6 个平台（linux/windows/darwin × amd64/arm64），产物 `bin/ikuai-<os>-<arch>[.exe]` |
-| `make build-linux-amd64` 等          | 单平台构建                                                                                          |
-| `make clean` / `make clean-binaries` | 清理构建目录 / 删除压缩产物对应的裸二进制                                                           |
-| `make check-go`                      | `golangci-lint fmt` + `golangci-lint run`（build tags `goolm,stdjson`）                             |
-| `make check-node`                    | `pnpm install` + `audit` + `outdated` + `lint`（prettier check）+ `lint:unused`（knip）             |
-| `make lint-unused`                   | 单独跑 knip，列出「声明了但源码没引用」的依赖（规则见 `cmd/frontend/knip.json`）                    |
-| `make deps-clean`                    | `knip --fix` 摘掉未使用依赖 → 重建 lockfile → `pnpm prune`                                          |
-| `make check`                         | 后端 + 前端检查                                                                                     |
-| `make cover-go`                      | Go 覆盖率 → `coverage.out`（CNB 门禁 / Codecov 共用口径）                                           |
-| `make cover-go-cobertura`            | `coverage.out` → `coverage.xml`（Coveralls 用，Cobertura 保留完整路径）                             |
-| `make cover-node`                    | 前端覆盖率 → `cmd/frontend/coverage/lcov.info`                                                      |
-| `make junit-go` / `make junit-node`  | Codecov Test Analytics 的 JUnit 报告（依赖 gotestsum / vitest junit reporter）                      |
-| `make format`                        | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                                                |
-| `make ent`                           | `ent new <Entity> --target ./internal/ent/schema`，只做 schema 脚手架，**不跑 codegen**（见下节）   |
-| `make push` / `push-force`           | 推送当前分支到 origin 与 backup 双远端                                                              |
-| `make sync-*`                        | `scripts/sync-repo.sh` 的仓库镜像同步（origin=CNB 主仓库，backup=GitHub）                           |
+| 目标                                | 作用                                                                                                                                 |
+|-------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| `make` / `make setup`               | 等价 `make deps`                                                                                                                     |
+| `make deps`                         | `go mod tidy` + `go mod download` + `pnpm install --frozen-lockfile`                                                                 |
+| `make update-deps`                  | `go get -u ./...` + `pnpm update --latest`                                                                                           |
+| `make dev-backend`                  | 带 DEBUG/LOG_DB_ENABLE 启动后端（9998）                                                                                              |
+| `make dev-frontend`                 | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                                                                         |
+| `make build-frontend`               | 构建前端资源到 `cmd/backend/static`                                                                                                  |
+| `make goreleaser-release`           | 发布构建：GoReleaser 出 6 平台压缩包 + Linux 系统包（deb/rpm/apk/Arch）+ `SHA256SUMS`，产物在 `dist/`（本地需显式 `VERSION=v1.2.3`） |
+| `make goreleaser-snapshot`          | 快照构建，不创建 Release                                                                                                             |
+| `make goreleaser-check`             | 校验 `.goreleaser.yaml`                                                                                                              |
+| `make check-go`                     | `golangci-lint fmt` + `golangci-lint run`（build tags `goolm,stdjson`）                                                              |
+| `make check-node`                   | `pnpm install` + `audit` + `outdated` + `lint`（prettier check）+ `lint:unused`（knip）                                              |
+| `make lint-unused`                  | 单独跑 knip，列出「声明了但源码没引用」的依赖（规则见 `cmd/frontend/knip.json`）                                                     |
+| `make deps-clean`                   | `knip --fix` 摘掉未使用依赖 → 重建 lockfile → `pnpm prune`                                                                           |
+| `make check`                        | 后端 + 前端检查                                                                                                                      |
+| `make cover-go`                     | Go 覆盖率 → `coverage.out`（CNB 门禁 / Codecov 共用口径）                                                                            |
+| `make cover-go-cobertura`           | `coverage.out` → `coverage.xml`（Coveralls 用，Cobertura 保留完整路径）                                                              |
+| `make cover-node`                   | 前端覆盖率 → `cmd/frontend/coverage/lcov.info`                                                                                       |
+| `make junit-go` / `make junit-node` | Codecov Test Analytics 的 JUnit 报告（依赖 gotestsum / vitest junit reporter）                                                       |
+| `make format`                       | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                                                                                 |
+| `make ent`                          | `ent new <Entity> --target ./internal/ent/schema`，只做 schema 脚手架，**不跑 codegen**（见下节）                                    |
+| `make push` / `push-force`          | 推送当前分支到 origin 与 backup 双远端                                                                                               |
+| `make sync-*`                       | `scripts/sync-repo.sh` 的仓库镜像同步（origin=CNB 主仓库，backup=GitHub）                                                            |
 
 **没有** `make test`、`make run`、`make docker`、`make release` 目标；覆盖率与 JUnit 命令统一在 Makefile「测试覆盖率」节，CI 只调 `make cover-*` / `make junit-*`（见下文）。
 
-版本信息由 ldflags 注入 `internal/global`（`Version` / `GitCommit` / `BuildTime`），默认 `dev`；正式构建时 `VERSION=... make build-all` 传入。构建命令统一为 `CGO_ENABLED=0 go build -trimpath`（纯 Go SQLite，静态链接）。
+版本信息由 ldflags 注入 `internal/global`（`Version` / `GitCommit` / `BuildTime`），默认 `dev`；发布构建由 GoReleaser（`.goreleaser.yaml`）按 tag 注入，本地请显式传版本：`VERSION=v1.2.3 make goreleaser-release`。编译命令统一为 `CGO_ENABLED=0 go build -trimpath`（纯 Go SQLite，静态链接）。
 
 ## 前端资源流水线
 
@@ -155,17 +155,17 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 
 ### CNB（`.cnb.yml` + `.cnb/workflows/`）
 
-| 流水线                            | 触发                        | 内容                                                                                                                                 |
-|-----------------------------------|-----------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
-| push.yml                          | push                        | `make deps` + `make check`                                                                                                           |
-| push-coverage.yml                 | push                        | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                         |
-| pull-coverage.yml                 | PR                          | 同上 + 增量 diff 门禁（同样关闭）                                                                                                    |
-| sca.yml                           | push / PR                   | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                    |
-| release.yml                       | master：Web 按钮 / API 触发 | `make build-all` → SHA256SUMS → 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `bin/*`                 |
-| build-image.yml                   | Web 按钮 / API 触发         | 构建前端与 linux-amd64 二进制 → Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
-| codewiki.yml                      | tag_push                    | 生成 Code Wiki                                                                                                                       |
-| knowledge-base.yml                | push / issue                | 用 `docs/**.md` 构建知识库                                                                                                           |
-| code-review.yml / cnb-sechook.yml | PR                          | AI 代码评审 / 敏感信息扫描                                                                                                           |
+| 流水线                            | 触发                        | 内容                                                                                                                                                                                                  |
+|-----------------------------------|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| push.yml                          | push                        | `make deps` + `make check`                                                                                                                                                                            |
+| push-coverage.yml                 | push                        | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                                                                                          |
+| pull-coverage.yml                 | PR                          | 同上 + 增量 diff 门禁（同样关闭）                                                                                                                                                                     |
+| sca.yml                           | push / PR                   | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                                                                                     |
+| release.yml                       | master：Web 按钮 / API 触发 | `make goreleaser-release`（GoReleaser 六平台构建，产物在 `dist/`）→ 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`      |
+| build-image.yml                   | Web 按钮 / API 触发         | `make goreleaser-release`（构建时传 `GOOS=linux`，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
+| codewiki.yml                      | tag_push                    | 生成 Code Wiki                                                                                                                                                                                        |
+| knowledge-base.yml                | push / issue                | 用 `docs/**.md` 构建知识库                                                                                                                                                                            |
+| code-review.yml / cnb-sechook.yml | PR                          | AI 代码评审 / 敏感信息扫描                                                                                                                                                                            |
 
 `release.yml` 在 `master` 下挂两个事件：`web_trigger_release`（页面按钮手动触发，版本号由输入框给）和 `api_trigger_release`（由 GitHub Actions 在 Release 发布成功后调用 CNB Open API 触发，`event=api_trigger_release`，版本号从 `env.version` 传）。两者用 YAML 锚点 `.trigger_release` 复用同一份流水线；版本号留空都兜底成 `nightly`，预发布只认后缀、不传 `pre_release`。定时 nightly 统一由 GitHub Actions 的 `schedule` 触发，CNB 不再配置 `crontab`，避免两边同时发同一天的 tag。
 
@@ -225,53 +225,34 @@ bash scripts/ci/describe-artifact.sh --self-test
 
 ### GitHub（`.github/workflows/`，备用远端）
 
-`release.yml` 已按本仓库的产物名（`ikuai-*`）与 Makefile（`make build-all`）对齐，可以正常发版。
+`release.yml` 用根目录 `.goreleaser.yaml` 统一产出六平台压缩包、Linux 系统包（deb/rpm/apk/Arch）与 `SHA256SUMS`（`make goreleaser-release`，产物在 `dist/`），上传 `dist/` 下的压缩包、系统包与校验文件，再用 `softprops/action-gh-release` 创建 Release，可以正常发版。
 
-`build-image.yml` 现在也能跑通：它引用 `.github/docker/Dockerfile.backend`，该文件与 `.cnb/docker/Dockerfile.backend` 一一对应（只差基础镜像 `ghcr.io/dtapps/alpine` 与 `docker.cnb.cool/dtapp/alpine`）。触发方式有两种：手动填版本号，或**每天 UTC 00:00 定时**（`schedule`，与 `release.yml` 同一时刻，版本号固定 `nightly`）。镜像推送成功后触发 CNB 的 `api_trigger_build_docker_image` 同步 CNB 镜像仓库，并触发 GitLab 的镜像同步 job（复制到 GitLab 自带 Registry），最后推 ServerChan3 通知。
+`build-image.yml` 现在也能跑通：它引用 `.github/docker/Dockerfile.backend`，该文件与 `.cnb/docker/Dockerfile.backend` 一一对应（只差基础镜像 `ghcr.io/dtapps/alpine` 与 `docker.cnb.cool/dtapp/alpine`）。触发方式有两种：手动填版本号，或**每天 UTC 00:00 定时**（`schedule`，与 `release.yml` 同一时刻，版本号固定 `nightly`）。镜像推送成功后触发 CNB 的 `api_trigger_build_docker_image` 同步 CNB 镜像仓库，最后推 ServerChan3 通知。
 
 ⚠️ 定时 nightly 镜像每天多一个版本号标签（`v0.0.44-nightly.20261117` 这种），GHCR 侧的标签只增不删（刻意保留，避免仍在用旧版本的用户拉不到镜像）；配额真不够时按 `actions/delete-package-versions` 只清理 untagged 版本。
 
 覆盖率目标（`cover-go` / `cover-go-cobertura` / `cover-node` / `junit-go` / `junit-node`）已统一定义在 Makefile「测试覆盖率」节，CNB 与 GitHub 的 4 条覆盖率流水线共用；检查目标是 `make check`（后端 + 前端），CNB / GitHub 的 `push.yml` 都调用它。其余部分：各工作流统一引用的 `ghcr.io/dtapps/golang:latest` / `docker.cnb.cool/dtapp/golang` 基础镜像与 `codecov.yml` 配置（flags go/node，状态 informational）。
 
-### 发版流程与多平台同步
+### 发版流程与平台同步
 
-**两个平台各自发版，互不搬运产物**：
+**CNB 与 GitHub 各自发版，互不搬运产物**：
 
 - **CNB（主平台）**：`.cnb/workflows/release.yml`，从源码构建 → 发 CNB Release。`master` 下提供页面按钮（`web_trigger_release`）与 Open API（`api_trigger_release`）两种触发，共用同一份流水线，不再有定时 nightly。
-- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `resolve-prerelease.sh` 展开成带日期的版本号）。定时 nightly 统一在这里触发；发完 GitHub Release 后，通过 CNB Open API 触发 `api_trigger_release`（只传 `version`），再把 Release 镜像到 Gitee / GitLab / GitCode 三个平台，最后推 ServerChan3 通知。
+- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `resolve-prerelease.sh` 展开成带日期的版本号）。定时 nightly 统一在这里触发；发完 GitHub Release 后，通过 CNB Open API 触发 `api_trigger_release`（只传 `version`），并把 Release 同步到 Gitee，最后推 ServerChan3 通知。
 
-GitHub 的流程：`prepare`（解析版本号）→ `build`（六平台交叉编译）→ `release`（发 GitHub Release，并清理旧 nightly）→ `sync-gitee` / `sync-gitlab` / `sync-gitcode` → `notify`（ServerChan3 推送通知，附各平台同步状态）。
+GitHub 的流程：`prepare`（解析版本号）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `sync-gitee` → `notify`（ServerChan3 推送通知，附各平台同步状态）。
 
-镜像侧（`build-image.yml`）的流程：`binaries`（编 linux/amd64 + linux/arm64 二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `sync-cnb`（触发 CNB 的 `api_trigger_build_docker_image`，由 CNB 从源码再构建一份推到 CNB 镜像仓库）→ `sync-gitlab`（触发 GitLab 的 `build-image` job，用 skopeo 把多架构 manifest 复制进 GitLab 自带的 Container Registry）→ `notify`（ServerChan3 推送通知，附镜像标签与各平台同步状态）。Gitee / GitCode 的镜像同步暂未接入（Gitee 社区版没有托管镜像仓库，`build@docker` 插件也不支持多架构）。
+镜像侧（`build-image.yml`）的流程：`binaries`（`GOOS=linux make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `sync-cnb`（触发 CNB 的 `api_trigger_build_docker_image`，由 CNB 从源码再构建一份推到 CNB 镜像仓库）→ `notify`（ServerChan3 推送通知，附镜像标签与同步状态）。Gitee 社区版没有托管镜像仓库，因此镜像只同步 CNB。
 
-镜像同步两种口径**不一样**，别混：
+发布二进制由根目录 `.goreleaser.yaml` 统一构建（`make goreleaser-release`）：六平台交叉编译 → 压缩包 + Linux 系统包（deb/rpm/apk/Arch）→ `SHA256SUMS`，产物都在 `dist/`。`dist/` 里还有 metadata 与构建目录，所以上传与正文渲染只认 `.tar.gz` / `.zip` / `.deb` / `.rpm` / `.apk` / `.pkg.tar.zst` / `SHA256SUMS`，不会把它们当附件。Release 的创建与正文仍由各平台流水线负责（`release.disable: true`），更新内容仍由 `scripts/ci/release-changelog.sh` 生成。
 
-| 平台   | 做法                                          | 原因                                                                        |
-|--------|-----------------------------------------------|-----------------------------------------------------------------------------|
-| CNB    | 从源码**重新构建**一份推到 `docker.cnb.cool`  | 与 Release 同口径：CNB 是主平台，产物与提交天然一致                         |
-| GitLab | 用 `skopeo copy --all` **复制** manifest list | gitlab.com 共享 runner 不是特权容器，不能 docker build；kaniko 只支持单架构 |
+Gitee 的发布流水线文件在**本仓库**里（靠 `make sync` 推到 Gitee 后执行）：
 
-⚠️ GitLab 侧的「复制」不是 Release 那种产物搬运：搬产物会让同一个 tag 出现两份互相覆盖的产物，镜像复制不会（同一个镜像放进两个 registry，digest 可校验）。`--preserve-digests` 优先保留源仓库的 digest，目标仓库不支持同一种 manifest 格式时自动退回普通复制（内容等价，digest 可能变化）。镜像同步的源是 **GHCR**（GitHub 刚推上去的那份），通过 `variables[IMAGE_SOURCE]` 传给 GitLab 侧。
+| 平台                    | 流水线文件                                                | 触发方式                         |
+|-------------------------|-----------------------------------------------------------|----------------------------------|
+| Gitee（`dtapps/ikuai`） | `.workflow/release.yml` + `scripts/ci/gitee-release-*.js` | Webhook（`event=ikuai-release`） |
 
-⚠️ **GitLab 侧必须带 `--all`**：本项目镜像是 amd64 + arm64 多架构，不带 `--all` 只会搬过去一个架构（IPVibe 是单架构，那边不需要）。
-
-GitLab 侧的两个 job 用 `IMAGE_SYNC=1` 互斥：镜像流水线的触发带 `variables[IMAGE_SYNC]=1`，release job 的 rules 要求 `IMAGE_SYNC != "1"`，所以镜像那次触发不会顺带发一遍 Release（镜像同步时 GitHub Release 可能还没发布，release job 会因取不到附件而失败）。
-
-GitLab 侧的镜像仓库认证按优先级取：`CI_REGISTRY_USER` + `CI_REGISTRY_PASSWORD`（项目配 Registry Deploy Token 后 GitLab 自动注入）→ `GL_REGISTRY_USER` + `GL_REGISTRY_TOKEN`（自定义 PAT，需 `write_registry`）→ `CI_JOB_TOKEN` + 用户名 `gitlab-ci-token`（兜底，需项目允许 job token 推镜像）。目标地址用 GitLab 自动注入的 `CI_REGISTRY_IMAGE`（= `registry.gitlab.com/<namespace>/<project>`），别自己拼字符串——镜像路径必须与项目路径一致。
-
-⚠️ **GitLab 侧会清理旧 nightly 镜像标签**（只保留最近 3 个）：免费版容器镜像有 per-project namespace 配额，每天一个 nightly 标签不清理迟早撑爆。走 GitLab REST API（`/projects/:id/registry/repositories` + `DELETE .../tags/<tag>`），清理是旁路，失败只告警；只有 `CI_JOB_TOKEN` 时可能没有删除权限（配 `GL_REGISTRY_USER`/`GL_REGISTRY_TOKEN` 后重跑可清理）。
-
-⚠️ **首次启用前要先把 `.gitlab/` 同步到 GitLab master**（`make sync`）——GitLab 跑的是 master 上的配置，master 上还没这个文件时，镜像触发的流水线里既没有镜像 job，旧版 release job 的规则也拦不住它（会顺带发一遍 Release）。
-
-镜像侧的流水线文件都在**本仓库**里（靠 `make sync` 推到各镜像平台后由那边执行）：
-
-| 平台                     | 流水线文件                                                                               | 触发方式                                                                               |
-|--------------------------|------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
-| GitLab（`dtapps/ikuai`） | `.gitlab-ci.yml` + `.gitlab/workflows/release.yml` + `.gitlab/workflows/build-image.yml` | GitLab trigger token（`variables[VERSION]`；镜像流水线另传 `variables[IMAGE_SYNC]=1`） |
-| Gitee（`dtapps/ikuai`）  | `.workflow/release.yml` + `scripts/ci/gitee-release-*.js`                                | Webhook（`event=ikuai-release`）                                                       |
-| GitCode（`dtapp/ikuai`） | `.gitcode/workflows/release.yml`                                                         | `workflow_dispatch`（`inputs.version`）                                                |
-
-镜像侧一般只搬运 GitHub 已发布的 tag，不解析版本号；正文复用 GitHub 的那份，只把仓库链接替换成各平台自己的域名（GitLab 的直链是 `/-/releases/<tag>/downloads/<file>`，与 GitHub 的 `/releases/download/<tag>/<file>` 不是一个路由，只换域名会 404）。**Gitee 是例外**：其全局参数 `DOWNLOAD_SOURCE=cnb`（默认）| `github` 决定单次发布从哪个平台搬附件，绝不混用（包里注入了 `RepoSource`，客户端据此选升级通道）；为空按 cnb、其它值报错。cnb 源正文本地生成，全程不碰 GitHub API；github 源取 GitHub Release 元数据。
+Gitee 侧只搬运上游已发布的 tag，不解析版本号；正文复用上游那份，只把仓库链接替换成 Gitee 的域名。其全局参数 `DOWNLOAD_SOURCE=cnb`（默认）| `github` 决定单次发布从哪个平台搬附件，绝不混用（包里注入了 `RepoSource`，客户端据此选升级通道）；为空按 cnb、其它值报错。cnb 源正文本地生成，全程不碰 GitHub API；github 源取 GitHub Release 元数据。
 
 ⚠️ **两个源的平台仓库都是私有的**，附件下载各有各的硬约束：
 
@@ -286,20 +267,16 @@ Gitee 侧在 `VERSION` 为空时调 `gitee-release-download.js --resolve-tag` �
 
 **需要配置的凭据**（未配置则对应平台静默跳过，不影响发版）：
 
-| Secret                      | 用在哪           | 说明                                                                                                                                   |
-|-----------------------------|------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| `SYNC_CNB_TOKEN`            | GitHub → CNB     | CNB 个人访问令牌（repo 读写；Open API 触发另需 `repo-cnb-trigger:rw`），触发 `api_trigger_release` 与 `api_trigger_build_docker_image` |
-| `SYNC_GITEE_WEBHOOK_URL`    | GitHub → Gitee   | Gitee 流水线详情页的 Webhook 触发地址                                                                                                  |
-| `SYNC_GITEE_TOKEN`          | GitHub → Gitee   | Gitee 私人令牌（repo 读写）                                                                                                            |
-| `SYNC_GITLAB_TRIGGER_TOKEN` | GitHub → GitLab  | GitLab pipeline trigger token（`glptt-` 开头），触发 Release 同步与镜像同步                                                            |
-| `SYNC_GITCODE_TOKEN`        | GitHub → GitCode | GitCode 个人访问令牌（repo 读写）                                                                                                      |
-| `SERVERCHAN_SENDKEY`        | 通知             | ServerChan3 推送 key（`SCTxxx` 或 `sctp{uid}t...`）                                                                                    |
+| Secret                   | 用在哪         | 说明                                                                                                                                   |
+|--------------------------|----------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| `SYNC_CNB_TOKEN`         | GitHub → CNB   | CNB 个人访问令牌（repo 读写；Open API 触发另需 `repo-cnb-trigger:rw`），触发 `api_trigger_release` 与 `api_trigger_build_docker_image` |
+| `SYNC_GITEE_WEBHOOK_URL` | GitHub → Gitee | Gitee 流水线详情页的 Webhook 触发地址                                                                                                  |
+| `SYNC_GITEE_TOKEN`       | GitHub → Gitee | Gitee 私人令牌（repo 读写）                                                                                                            |
+| `SERVERCHAN_SENDKEY`     | 通知           | ServerChan3 推送 key（`SCTxxx` 或 `sctp{uid}t...`）                                                                                    |
 
-镜像平台侧还需要各自的令牌：Gitee 的 `IKUAI_GITEE_TOKEN`（流水线全局参数）、GitCode 的 `GITCODE_TOKEN`（仓库密钥）。GitHub 只读令牌统一叫 `IKUAI_GITHUB_TOKEN`（GitLab / Gitee / GitCode 三处同名，源头是 `cnb.cool/dtapp/envs` 的 `github.yml`）：一是绕开 `api.github.com` 的 60 次/小时匿名限额，二是**私有仓库的附件只能带令牌直连下载**（GitLab / GitCode 用 `curl -H "Authorization: token …"` 走 `browser_download_url`，Gitee 用 `gitee-release-download.js`）。Gitee 侧另有一个 CNB 令牌 `IKUAI_CNB_TOKEN`（同名参数，CNB 访问令牌，需 `repo-release:r` 权限），用于 `DOWNLOAD_SOURCE=cnb` 时读 CNB OpenAPI 元数据并下载私有仓库的附件；`DOWNLOAD_SOURCE=github` 时用它。缺任一个令牌，对应源的发布会在流水线里直接报错退出（私有仓库本来也下不到附件）。
+Gitee 侧还需要 `IKUAI_GITEE_TOKEN`（流水线全局参数）。GitHub 只读令牌统一叫 `IKUAI_GITHUB_TOKEN`（Gitee 侧同名，源头是 `cnb.cool/dtapp/envs` 的 `github.yml`）：一是绕开 `api.github.com` 的 60 次/小时匿名限额，二是**私有仓库的附件只能带令牌直连下载**（Gitee 用 `gitee-release-download.js`）。Gitee 侧另有一个 CNB 令牌 `IKUAI_CNB_TOKEN`（同名参数，CNB 访问令牌，需 `repo-release:r` 权限），用于 `DOWNLOAD_SOURCE=cnb` 时读 CNB OpenAPI 元数据并下载私有仓库的附件。缺任一个令牌，对应源的发布会在流水线里直接报错退出（私有仓库本来也下不到附件）。
 
-GitLab 侧的镜像同步变量（在 GitLab 项目里配，不在 GitHub）：`GL_REGISTRY_USER` + `GL_REGISTRY_TOKEN`（PAT，需 `write_registry`；用于删旧 nightly 标签，只配 job token 时删不掉）、`IMAGE_SOURCE_TOKEN`（GHCR 包设为私有时才需要，`read:packages`）。推镜像本身不配也能跑：优先用 GitLab 自动注入的 `CI_REGISTRY_USER`/`CI_REGISTRY_PASSWORD`（Registry Deploy Token），否则退回 `CI_JOB_TOKEN`（需项目允许 job token 推镜像）。
-
-⚠️ **各平台的 nightly 清理是各自为政的**：GitHub 删掉的旧 nightly 不会传播到其它平台，各镜像流水线只能按自己的 Release 列表收敛到 3 个。CNB 已不再定时出 nightly；若曾用按钮手动发过 nightly，仍需在 CNB 页面手动删（流水线里没有可用的 CNB Open API 令牌，清理步骤会自动跳过）。
+⚠️ **各平台的 nightly 清理是各自为政的**：GitHub 删掉的旧 nightly 不会传播到其它平台，CNB / Gitee 只能按自己的 Release 列表收敛到 3 个。CNB 已不再定时出 nightly；若曾用按钮手动发过 nightly，仍需在 CNB 页面手动删（流水线里没有可用的 CNB Open API 令牌，清理步骤会自动跳过）。
 
 ### commit 输入的语义（两个平台不一样）
 
@@ -316,7 +293,7 @@ GitLab 侧的镜像同步变量（在 GitLab 项目里配，不在 GitHub）：`
 
 1. **`internal/gin_server/server.go` 的注释错位**：约 81/84 行两处注释写反了（写“Gzip 压缩”处实际挂的是 CORS，写“CORS”处实际是 Gzip），真实顺序以代码为准。
 2. **`cmd/backend/Taskfile.yml`** 是早期 Wails3 桌面项目的遗留文件，与当前 Gin 服务无关；根目录 `Taskfile.yml` 只提供 dev 快捷方式。
-3. **`cmd/backend/Dockerfile`** 的 ARG/ENV 里有 `HTTP_PORT`、`DEVICE_CODE`、`DEVICE_NAME`，但 `internal/helper/sys_env/env.go` 并不读取这些变量，属遗留。
+3. **`.github/docker/Dockerfile.backend`（及 CNB 侧 `.cnb/docker/Dockerfile.backend`）** 的 ARG/ENV 里有 `HTTP_PORT`、`DEVICE_CODE`、`DEVICE_NAME`，但 `internal/helper/sys_env/env.go` 并不读取这些变量，属遗留。
 4. **`internal/initialize/ent.go` 末尾**的 `MigrateOldData` 及 `main.go` 对应调用已整体注释，旧数据迁移是死代码。
 5. **`internal/manager/mixed_manager`** 的 gRPC 分流分支为空，启动日志里的 “MCP + gRPC” 是预留骨架，当前没有这两类服务。
 6. **优雅关闭**（`cmd/backend/main.go`）：`mixedMgr.Stop(ctx)` 用 `go` 派发且无 Wait，进行中的请求不保证在 30s 窗口内排空；关闭路径重新 `NewManager` 的写法因 `sync.Once` 单例实际返回启动实例。

@@ -66,23 +66,22 @@ make dev-frontend
 
 所有命令都在仓库根目录执行（Makefile 是主入口，`task` 只做 dev 快捷方式）。
 
-| 命令                                 | 作用                                                                                     |
-|--------------------------------------|------------------------------------------------------------------------------------------|
-| `make` / `make setup`                | 默认目标，等价于 `make deps`                                                             |
-| `make deps`                          | `go mod tidy` + `go mod download` + `pnpm install`                                       |
-| `make update-deps`                   | 升级 Go 与前端依赖                                                                       |
-| `make dev-backend`                   | 本地启动后端（9998）                                                                     |
-| `make dev-frontend`                  | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                             |
-| `make build-frontend`                | 构建前端资源到 `cmd/backend/static`                                                      |
-| `make build-all`                     | `clean` 后交叉编译 linux/windows/darwin 的 amd64 + arm64 共 6 个平台                     |
-| `make build-linux-amd64`             | 单平台构建，产物 `bin/ikuai-linux-amd64`                                                 |
-| `make clean` / `make clean-binaries` | 清理构建目录 / 删除已压缩产物                                                            |
-| `make check-go`                      | `golangci-lint fmt` + `golangci-lint run`（tags `goolm,stdjson`）                        |
-| `make check-node`                    | `pnpm install --frozen-lockfile` + `audit` + `outdated` + `lint` + `lint:unused`（knip） |
-| `make check`                         | 后端与前端检查                                                                           |
-| `make format`                        | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                                     |
-| `make push` / `make push-force`      | 推送当前分支                                                                             |
-| `make sync-*`                        | 由 `scripts/sync-repo.sh` 提供的仓库镜像同步                                             |
+| 命令                            | 作用                                                                                     |
+|---------------------------------|------------------------------------------------------------------------------------------|
+| `make` / `make setup`           | 默认目标，等价于 `make deps`                                                             |
+| `make deps`                     | `go mod tidy` + `go mod download` + `pnpm install`                                       |
+| `make update-deps`              | 升级 Go 与前端依赖                                                                       |
+| `make dev-backend`              | 本地启动后端（9998）                                                                     |
+| `make dev-frontend`             | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                             |
+| `make build-frontend`           | 构建前端资源到 `cmd/backend/static`                                                      |
+| `make goreleaser-snapshot`      | GoReleaser 快照构建（无需 tag），产物在 `dist/`                                          |
+| `make goreleaser-release`       | GoReleaser 发布构建，需传 `VERSION=v1.2.3`，产物在 `dist/`                               |
+| `make check-go`                 | `golangci-lint fmt` + `golangci-lint run`（tags `goolm,stdjson`）                        |
+| `make check-node`               | `pnpm install --frozen-lockfile` + `audit` + `outdated` + `lint` + `lint:unused`（knip） |
+| `make check`                    | 后端与前端检查                                                                           |
+| `make format`                   | 依次格式化 Go / YAML / Markdown / Shell / Dockerfile                                     |
+| `make push` / `make push-force` | 推送当前分支                                                                             |
+| `make sync-*`                   | 由 `scripts/sync-repo.sh` 提供的仓库镜像同步                                             |
 
 注意：没有 `make run`、`make test`、`make docker`、`make release` 这些目标；测试用 `go test ./internal/...` 与 `pnpm --dir cmd/frontend test`，覆盖率用 `make cover-go` / `make cover-node`。
 
@@ -153,7 +152,7 @@ tests/             手工集成的对真实设备测试（已 gitignore，CI 不
 
 ```bash
 make build-frontend        # 前端资源已提交，改动过才需要
-make build-linux-amd64     # 产出 bin/ikuai-linux-amd64
+make goreleaser-release VERSION=v1.2.3   # 产物在 dist/，二进制在 dist/ikuai_linux_<arch>_*/ikuai-linux-<arch>
 ```
 
 二进制自带前端资源，把单个可执行文件放到目标机、给它一个可写的 `data/` 与 `logs/` 目录即可运行；通过 `SERVER_ADDR` 改端口。
@@ -162,11 +161,11 @@ make build-linux-amd64     # 产出 bin/ikuai-linux-amd64
 
 > ⚠️ 它**不只是只读监控**：`5Minute` 任务里的 IPv6 检测会在 LAN 口 `ipv6_addr` 为空时对该口执行停用→启用，属于对路由器的写操作，且没有配置项可以关闭。若不接受这种自愈抖动，可把面板账号换成只读账号——平时读取正常，但真需要自愈时那次停用/启用会失败并记错误日志。
 
-`cmd/backend/docker-compose.yml` 提供容器方式：`cmd/backend/Dockerfile` **不在镜像内编译**，直接 `COPY ../../bin/ikuai-linux-amd64`，所以必须先跑 `make build-linux-amd64`。compose 把 `data/`、`logs/`、`temp/` 挂成卷，映射 `8080:8080`。
+`cmd/backend/docker-compose.yml` 提供容器方式：镜像用 `.github/docker/Dockerfile.backend`（CNB 侧为 `.cnb/docker/Dockerfile.backend`）构建，**不在镜像内编译**，直接 `COPY dist/ikuai_linux_${TARGETARCH}_*/ikuai-linux-${TARGETARCH}`，所以必须先跑 `make goreleaser-release VERSION=v1.2.3`。compose 把 `data/`、`logs/`、`temp/` 挂成卷，映射 `8080:8080`。
 
-CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（`make build-all`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` / `-nightly` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；填 `nightly` 会自动展开成「最近正式版 +1 补丁 -nightly.<UTC 日期>」。Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。
+CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（GoReleaser：`make goreleaser-release`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` / `-nightly` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；填 `nightly` 会自动展开成「最近正式版 +1 补丁 -nightly.<UTC 日期>」。Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。
 
-定时 nightly **统一由 GitHub Actions 触发**（`schedule`，每天 UTC 00:00，版本号固定 `nightly` 并自动展开成带日期的版本号）：发布走 `release.yml`，镜像走 `build-image.yml`，两条定时任务同一时刻触发。CNB 侧的 `release.yml` 在 `master` 分支提供 `web_trigger_release`（页面按钮）和 `api_trigger_release`（Open API）两种触发，`build-image.yml` 提供 `web_trigger_build_docker_image`（页面按钮，全分支）和 `api_trigger_build_docker_image`（Open API，`master` 分支）两种触发，同一文件内共用同一份流水线锚点，不再配置 `crontab`。GitHub 发布成功后通过 CNB Open API 触发 `api_trigger_release`（只传 `version`、不传预发布布尔），再把 Release 镜像到 Gitee / GitLab / GitCode 三个平台并推送 ServerChan3 通知；GitHub 推完 GHCR 镜像后触发 `api_trigger_build_docker_image` 同步 CNB 镜像仓库、并触发 GitLab 的镜像同步 job（用 skopeo 把多架构 manifest 复制进 GitLab 自带的 Container Registry），最后推送同样的通知（各平台所需 secret 未配置则静默跳过）。镜像侧的流水线文件也在本仓库里（`.gitlab/`、`.workflow/`、`.gitcode/`），靠 `make sync` 推到各镜像平台执行。CNB 是主平台、Release 与镜像在 CNB 侧一律从源码构建，不从 GitHub 搬产物（否则同一个 tag 会出现两份产物）。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；镜像构建用 `.github/docker/Dockerfile.backend`（与 `.cnb/docker/Dockerfile.backend` 一一对应，只差基础镜像），口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
+定时 nightly **统一由 GitHub Actions 触发**（`schedule`，每天 UTC 00:00，版本号固定 `nightly` 并自动展开成带日期的版本号）：发布走 `release.yml`，镜像走 `build-image.yml`，两条定时任务同一时刻触发。CNB 侧的 `release.yml` 在 `master` 分支提供 `web_trigger_release`（页面按钮）和 `api_trigger_release`（Open API）两种触发，`build-image.yml` 提供 `web_trigger_build_docker_image`（页面按钮，全分支）和 `api_trigger_build_docker_image`（Open API，`master` 分支）两种触发，同一文件内共用同一份流水线锚点，不再配置 `crontab`。GitHub 发布成功后通过 CNB Open API 触发 `api_trigger_release`（只传 `version`、不传预发布布尔），并把 Release 同步到 Gitee，随后推送 ServerChan3 通知；GitHub 推完 GHCR 镜像后触发 `api_trigger_build_docker_image` 同步 CNB 镜像仓库，最后推送同样的通知（各平台所需 secret 未配置则静默跳过）。Gitee 侧的流水线文件也在本仓库里（`.workflow/`），靠 `make sync` 推到镜像平台执行。CNB 是主平台、Release 与镜像在 CNB 侧一律从源码构建，不从 GitHub 搬产物（否则同一个 tag 会出现两份产物）；两条发布流水线都用 GoReleaser 构建二进制包（`make goreleaser-release`）。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；镜像构建用 `.github/docker/Dockerfile.backend`（与 `.cnb/docker/Dockerfile.backend` 一一对应，只差基础镜像），口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
 
 ## 修改代码前须知
 

@@ -61,15 +61,17 @@ render_body() {
     COMMIT_SHORT="$(printf '%s' "${COMMIT_SHA}" | cut -c1-7)"
   fi
 
-  # 统计可发布的附件：排除 SHA256SUMS 本身，避免表格里出现一行校验文件
+  # 只认可下载的包后缀：产物目录可能是 GoReleaser 的 dist/，里面还有
+  # metadata.json / artifacts.json / config.yaml 与构建目录，它们不是可下载的包。
   artifact_count=0
   # 校验节要给 Windows 用户写出具体文件名，这里顺手把 Windows 产物收集起来，
   # 避免在正文里硬编码某个架构的文件名（架构变了正文就会写错）。
   windows_artifacts=''
-  for f in "${artifact_dir}"/*; do
+  for f in "${artifact_dir}"/*.tar.gz "${artifact_dir}"/*.zip \
+    "${artifact_dir}"/*.deb "${artifact_dir}"/*.rpm \
+    "${artifact_dir}"/*.apk "${artifact_dir}"/*.pkg.tar.zst; do
     [ -e "${f}" ] || continue
     [ -d "${f}" ] && continue
-    [ "$(basename "${f}")" = 'SHA256SUMS' ] && continue
     artifact_count=$((artifact_count + 1))
   done
 
@@ -110,11 +112,12 @@ render_body() {
     else
       echo '| 平台 | 架构 | 文件 | 大小 | 说明 |'
       echo '| --- | --- | --- | --- | --- |'
-      for f in "${artifact_dir}"/*; do
+      for f in "${artifact_dir}"/*.tar.gz "${artifact_dir}"/*.zip \
+        "${artifact_dir}"/*.deb "${artifact_dir}"/*.rpm \
+        "${artifact_dir}"/*.apk "${artifact_dir}"/*.pkg.tar.zst; do
         [ -e "${f}" ] || continue
         [ -d "${f}" ] && continue
         fname="$(basename "${f}")"
-        [ "${fname}" = 'SHA256SUMS' ] && continue
         # 用 wc -c 取字节数再换算，避免 ls 在非 ASCII 文件名下的解析问题（SC2012）
         fbytes="$(wc -c <"${f}" | tr -d ' ')"
         if [ "${fbytes}" -ge 1048576 ]; then
@@ -199,7 +202,15 @@ if [ "${1:-}" = '--self-test' ]; then
   : >"${tmp_dir}/bin/ikuai-windows-amd64.exe.zip"
   : >"${tmp_dir}/bin/ikuai-darwin-arm64.tar.gz"
   : >"${tmp_dir}/bin/ikuai-freebsd-amd64.tar.gz"
+  # Linux 系统包（deb / rpm / apk / Arch）
+  : >"${tmp_dir}/bin/ikuai-linux-amd64.deb"
+  : >"${tmp_dir}/bin/ikuai-linux-arm64.rpm"
+  : >"${tmp_dir}/bin/ikuai-linux-amd64.apk"
+  : >"${tmp_dir}/bin/ikuai-linux-arm64.pkg.tar.zst"
   : >"${tmp_dir}/bin/SHA256SUMS"
+  # GoReleaser 的 dist/ 会带这两个文件，正文表格不应收录
+  : >"${tmp_dir}/bin/metadata.json"
+  : >"${tmp_dir}/bin/config.yaml"
 
   failures=0
   expect() {
@@ -234,6 +245,12 @@ if [ "${1:-}" = '--self-test' ]; then
   expect "${tmp_dir}/stable.md" '| Linux | x86_64 | [ikuai-linux-amd64.tar.gz](https://example.com/dl/v1.2.3/ikuai-linux-amd64.tar.gz) |' 'Linux x86_64 下载行'
   expect "${tmp_dir}/stable.md" '| Windows | x86_64 | [ikuai-windows-amd64.exe.zip]' 'Windows 下载行'
   expect "${tmp_dir}/stable.md" '| macOS | ARM64 | [ikuai-darwin-arm64.tar.gz]' 'macOS 下载行'
+  expect "${tmp_dir}/stable.md" '| Linux | x86_64 | [ikuai-linux-amd64.deb](https://example.com/dl/v1.2.3/ikuai-linux-amd64.deb) |' 'Linux deb 下载行'
+  expect "${tmp_dir}/stable.md" '| Linux | ARM64 | [ikuai-linux-arm64.rpm]' 'Linux rpm 下载行'
+  expect "${tmp_dir}/stable.md" 'Debian/Ubuntu 安装包（dpkg -i）' 'Linux deb 说明'
+  expect "${tmp_dir}/stable.md" 'Fedora/RHEL 安装包（rpm -i）' 'Linux rpm 说明'
+  expect "${tmp_dir}/stable.md" 'Alpine Linux 安装包（apk add）' 'Linux apk 说明'
+  expect "${tmp_dir}/stable.md" 'Arch Linux 安装包（pacman -U）' 'Linux Arch 包说明'
   expect "${tmp_dir}/stable.md" '- 修复 A' '更新内容保留'
   expect "${tmp_dir}/stable.md" '## 校验' '有 SHA256SUMS 时写校验节'
   expect "${tmp_dir}/stable.md" 'sha256sum -c SHA256SUMS' 'Linux 校验命令'
@@ -243,6 +260,8 @@ if [ "${1:-}" = '--self-test' ]; then
   expect "${tmp_dir}/stable.md" 'certutil -hashfile' 'certutil 备选命令'
   reject "${tmp_dir}/stable.md" '## ⚠️ 预发布版本' '正式版不出现预发布警示'
   reject "${tmp_dir}/stable.md" 'SHA256SUMS |' '校验文件不进下载表格'
+  reject "${tmp_dir}/stable.md" 'metadata.json' 'GoReleaser 元数据不进下载表格'
+  reject "${tmp_dir}/stable.md" 'config.yaml' 'GoReleaser 配置快照不进下载表格'
   expect "${tmp_dir}/stable.md" '| 平台 | 架构 | 文件 | 大小 | 说明 |' '下载表头含说明列'
   expect "${tmp_dir}/stable.md" 'Linux 通用包（tar.gz，解压即用）' 'Linux 行说明（来自 describe-artifact.sh）'
   expect "${tmp_dir}/stable.md" 'Windows 可执行程序包（zip，解压运行 .exe）' 'Windows 行说明'

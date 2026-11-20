@@ -17,8 +17,8 @@
 #
 # 「是不是预发布」不接受人工勾选，只看版本号后缀：布尔输入会和版本号打架。
 #
-# 镜像同时支持 linux/amd64 与 linux/arm64：用 make 分别编出两个架构的二进制，
-# 再用 buildx 一次构建出多架构 manifest。
+# 镜像同时支持 linux/amd64 与 linux/arm64：先用 GoReleaser 一次编出两个架构的裸二进制
+# （与 Release 共用同一份 .goreleaser.yaml），再用 buildx 构建出多架构 manifest。
 #
 # 以 . 开头的顶层 key 只是锚点定义，不会被 CNB 当成分支。
 '.trigger_build_image': &trigger_build_image
@@ -33,6 +33,9 @@
       - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
       - /go/pkg/mod:copy-on-write # 仅缓存 Go 模块下载，避免覆盖镜像内预装的 /go/bin 工具
   imports: https://cnb.cool/dtapp/envs/-/blob/main/docker.yml # 导入外部环境变量/配置
+  # Makefile 用 CI 判断流水线环境（GoReleaser 并发数等），显式声明避免依赖平台默认值
+  env:
+    CI: 'true'
   stages:
     - name: 输出基本信息
       script: |
@@ -99,20 +102,19 @@
         interior_prerelease: INTERIOR_PRERELEASE
         interior_commit: INTERIOR_COMMIT
 
-    - name: 安装所有依赖
-      script: make deps
+    - name: 安装全部 Go 依赖
+      script: make deps-go
 
-    - name: 构建前端静态文件
-      script: VERSION=${INTERIOR_VERSION} make build-frontend
+    - name: 安装全部前端依赖
+      script: make deps-node
 
-    # 两个架构的二进制都要编：Dockerfile 里按 TARGETARCH 挑 bin/ikuai-linux-${TARGETARCH}。
-    # make build-linux-* 会同时留下裸二进制和 tar.gz，裸二进制正是镜像需要的。
-    - name: 构建后端二进制文件（amd64 + arm64）
+    # 复用 make goreleaser-release；镜像只打包 Linux，构建时传 GOOS=linux。
+    # before hook 会先构建前端，不再单列步骤。
+    - name: 构建后端二进制文件（linux/amd64 + linux/arm64）
       script: |
         set -e
-        VERSION=${INTERIOR_VERSION} make build-linux-amd64
-        VERSION=${INTERIOR_VERSION} make build-linux-arm64
-        ls -lh bin/
+        GOOS=linux VERSION=${INTERIOR_VERSION} make goreleaser-release
+        ls -lh dist/*/ikuai-linux-*
 
     - name: 登录 Docker Registry
       script: |

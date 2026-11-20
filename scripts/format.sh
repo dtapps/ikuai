@@ -69,9 +69,11 @@ YAMLFMT_ARGS=()
 YAML_TARGETS=(
   ".cnb"
   ".github"
+  ".workflow"
   "cmd"
   ".cnb.yml"
   ".golangci.yml"
+  ".goreleaser.yaml"
   "Taskfile.yml"
 )
 YAML_EXCLUDES=(
@@ -125,6 +127,7 @@ SHELL_TARGETS=(
 DOCKER_DIRS=(
   ".cnb"
   ".github"
+  ".workflow"
 )
 DOCKER_GLOB="Dockerfile*"
 DOCKERFMT_ARGS=(-w)

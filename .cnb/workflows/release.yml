@@ -46,6 +46,8 @@
   #   scripts/ci/resolve-prev-tag.sh 算出并落盘）。所以模板里**不要出现 | 和 &**：
   #   sed 用 | 当分隔符，& 在替换串里是特殊字符。
   env:
+    # Makefile 用 CI 判断流水线环境（GoReleaser 并发数等）
+    CI: 'true'
     ANNOUNCEMENT_COMMENT_ENABLED: 'true'
     ANNOUNCEMENT_COMMENT_TEXT: |-
       @CodeBuddy 请对比标签 {{PREVIOUSTAG}} 和 {{CURRENTTAG}} 的差异（git log / git diff {{PREVIOUSTAG}}...{{CURRENTTAG}}），整理一份用户友好的更新日志，并作为评论发布在这里。
@@ -111,29 +113,16 @@
         interior_prerelease: INTERIOR_PRERELEASE
         interior_commit: INTERIOR_COMMIT
 
-    - name: 安装所有依赖
-      script: make deps
+    - name: 安装全部 Go 依赖
+      script: make deps-go
 
-    - name: 构建前端静态文件
-      script: VERSION=${INTERIOR_VERSION} make build-frontend
+    - name: 安装全部前端依赖
+      script: make deps-node
 
-    - name: 构建所有平台二进制文件
-      script: VERSION=${INTERIOR_VERSION} make build-all
-
-    - name: 清理二进制文件
-      script: make clean-binaries
-
-    # 附件校验文件：GitHub 侧早就有了，CNB 侧一直缺，用户下载后无从校验
-    - name: 生成校验文件
-      script: |
-        set -eu
-        cd bin
-        : > SHA256SUMS
-        for f in *.tar.gz *.zip; do
-          [ -e "$f" ] || continue
-          sha256sum "$f" >> SHA256SUMS
-        done
-        cat SHA256SUMS
+    # GoReleaser 统一负责六平台交叉编译、Linux 系统包（deb/rpm/apk/Arch）与 SHA256SUMS；
+    # before hook 会先跑 make goreleaser-prepare 构建前端。
+    - name: 构建所有平台产物
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-release
 
     # 发版前先把版本号这件事验干净。这三件事出错都不会让构建失败，
     # 但会发出一个「看起来成功、内容是错的」Release：
@@ -193,9 +182,9 @@
         set -eu
         # 打包没出产物就别往下走：否则会发出一个零附件的 Release，正文表格是空的，
         # 看起来「成功」，用户点开什么都下不到。
-        count=$(find bin -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' \) | wc -l)
+        count=$(find dist -maxdepth 1 -type f \( -name '*.tar.gz' -o -name '*.zip' -o -name '*.deb' -o -name '*.rpm' -o -name '*.apk' -o -name '*.pkg.tar.zst' \) | wc -l)
         if [ "$count" -eq 0 ]; then
-          echo "❌ 打包没有产出任何压缩包，先看 make build-all 的日志"
+          echo "❌ 打包没有产出任何压缩包/安装包，先看 make goreleaser-release 的日志"
           exit 1
         fi
         echo "产物 ${count} 个"
@@ -226,7 +215,7 @@
           COMMIT_URL="${CNB_BASE}/-/commit" \
           COMMIT_SHA="${INTERIOR_COMMIT}" \
           BUILD_TIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
-          ARTIFACT_DIR=bin \
+          ARTIFACT_DIR=dist \
           OUT_FILE=release_body.md \
           CHANGELOG="${LATEST_CHANGE_LOG}" \
           sh scripts/ci/render-release-body.sh
@@ -336,7 +325,13 @@
         type: UPLOAD
         tag: ${INTERIOR_VERSION}
         attachments:
-          - 'bin/*'
+          - 'dist/*.tar.gz'
+          - 'dist/*.zip'
+          - 'dist/*.deb'
+          - 'dist/*.rpm'
+          - 'dist/*.apk'
+          - 'dist/*.pkg.tar.zst'
+          - 'dist/SHA256SUMS'
       exports:
         FILES: FILES
 

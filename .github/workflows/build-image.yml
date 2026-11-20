@@ -6,16 +6,12 @@
 # 两种触发都会：编 linux/amd64 + linux/arm64 两个架构的二进制
 # → 构建多架构运行镜像 → 推送到 GitHub Container Registry（GHCR）。
 #
-# GHCR 推送成功后做两件事：
-#   - 触发 CNB 的镜像构建流水线（api_trigger_build_docker_image），由 CNB 从源码再构建一份
-#     推到 CNB 自己的镜像仓库（两边各自从源码构建，不搬产物）；
-#   - 触发 GitLab 的镜像同步流水线（.gitlab/workflows/build-image.yml），由 GitLab 侧用 skopeo
-#     把这个多架构镜像复制进 GitLab 自带的 Container Registry（共享 runner 不能 docker build，
-#     而本项目镜像必须 amd64 + arm64 两个架构）。
+# GHCR 推送成功后触发 CNB 的镜像构建流水线（api_trigger_build_docker_image），
+# 由 CNB 从源码再构建一份推到 CNB 自己的镜像仓库（两边各自从源码构建，不搬产物）。
 # 最后推送 ServerChan3 通知。所需 secret 未配置时对应步骤跳过，不影响构建。
 #
-# 二进制用 make build-linux-amd64 / build-linux-arm64 编出来，Dockerfile 按 TARGETARCH
-# 挑选对应文件，再由 buildx 合成多架构 manifest。
+# 二进制用 GoReleaser 编出来（与 Release 共用同一份 .goreleaser.yaml，产物在 dist/），
+# Dockerfile 按 TARGETARCH 挑选对应文件，再由 buildx 合成多架构 manifest。
 #
 # 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 release.yml、CNB 的
 # .cnb/workflows/build-image.yml 同口径）：
@@ -74,6 +70,11 @@ concurrency:
   group: build-image-${{ github.ref }}
   cancel-in-progress: false
   queue: max
+
+# Makefile 用 CI 判断流水线环境（GoReleaser 并发数等）；Actions 本身也会注入 CI=true，
+# 这里显式声明，与 CNB 侧保持同一口径。
+env:
+  CI: 'true'
 
 jobs:
   # 先编两个架构的二进制：Dockerfile 只负责把它们放进运行镜像。
@@ -197,27 +198,21 @@ jobs:
           restore-keys: |
             pnpm-${{ runner.os }}-
 
-      - name: 安装所有依赖
-        shell: bash
-        run: make deps
+      - name: 安装全部 Go 依赖
+        run: make deps-go
 
-      # 前端静态文件会被 backend 二进制 go:embed 进去，必须先于后端编译执行
-      - name: 构建前端静态文件
-        shell: bash
-        env:
-          VERSION: ${{ steps.gen.outputs.version }}
-        run: VERSION="${VERSION}" make build-frontend
+      - name: 安装全部前端依赖
+        run: make deps-node
 
-      # 两个架构都编：Dockerfile 里按 TARGETARCH 挑 bin/ikuai-linux-<arch>。
-      # make build-linux-* 会同时留下裸二进制和 tar.gz，裸二进制正是镜像需要的。
+      # 复用 make goreleaser-release；镜像只打包 Linux，构建时传 GOOS=linux。
+      # before hook 会先构建前端，不再单列步骤。
       - name: 构建后端二进制文件（linux/amd64 + linux/arm64）
         shell: bash
         env:
           VERSION: ${{ steps.gen.outputs.version }}
         run: |
-          VERSION="${VERSION}" make build-linux-amd64
-          VERSION="${VERSION}" make build-linux-arm64
-          ls -lh bin/
+          GOOS=linux VERSION="${VERSION}" make goreleaser-release
+          ls -lh dist/*/ikuai-linux-*
 
       # 编译完立即校验两个架构的裸二进制：缺文件时当场失败，不必等产物上传、
       # image job 检出并下载后才发现问题（那时 Buildx / 登录 GHCR 都白准备了）。
@@ -226,18 +221,19 @@ jobs:
         run: |
           set -euo pipefail
           for arch in amd64 arm64; do
-            if [ ! -f "bin/ikuai-linux-${arch}" ]; then
-              echo "❌ 缺少 bin/ikuai-linux-${arch}" >&2
+            bin_path="$(find dist -maxdepth 2 -name "ikuai-linux-${arch}" -type f | head -n 1)"
+            if [ -z "${bin_path}" ]; then
+              echo "❌ 缺少 dist/ikuai_linux_${arch}_*/ikuai-linux-${arch}" >&2
               exit 1
             fi
-            echo "✓ bin/ikuai-linux-${arch} $(du -h "bin/ikuai-linux-${arch}" | cut -f1)"
+            echo "✓ ${bin_path} $(du -h "${bin_path}" | cut -f1)"
           done
 
       - name: 上传二进制产物
         uses: actions/upload-artifact@v7
         with:
           name: ikuai-linux-binaries
-          path: bin/ikuai-linux-*
+          path: dist/ikuai_linux_*/*
           if-no-files-found: error
           retention-days: 1
 
@@ -257,12 +253,13 @@ jobs:
           # 「二进制来自指定 commit、镜像上下文却是最新代码」的不一致。
           # 用 binaries job 解析出的完整 SHA，保证两个 job 落在同一个提交上。
           ref: ${{ needs.binaries.outputs.commit_full }}
+          fetch-depth: 0
 
       - name: 下载二进制产物
         uses: actions/download-artifact@v8
         with:
           name: ikuai-linux-binaries
-          path: bin
+          path: dist
 
       # 标签在这里一次性算好写入 $GITHUB_ENV，避免在多个 build 步骤里各写一遍
       # 「有后缀就不推 latest」这种条件表达式（容易写不一致）。
@@ -367,7 +364,7 @@ jobs:
         run: |
           set -uo pipefail
           API="https://api.cnb.cool"
-          REPO="dtapp/ikuai"  # CNB 是 dtapp（不带 s），Gitee / GitLab 是 dtapps
+          REPO="dtapp/ikuai"  # CNB 是 dtapp（不带 s），Gitee 是 dtapps
           BRANCH="master"     # api_trigger_build_docker_image 只配在 master 下
           EVENT="api_trigger_build_docker_image"
           # 触发标题：CNB 流水线页面按它区分是哪一次触发，正式/预发布分开标注
@@ -415,79 +412,14 @@ jobs:
             echo "status=failed" >> "$GITHUB_OUTPUT"
           fi
 
-  # GHCR 镜像推送成功后，触发 GitLab 侧同步同一批镜像（推 GitLab Container Registry）。
-  # 独立成 job：便于在其后追加 webhook 通知（notify job），也让「同步」与「构建」解耦。
-  # 令牌：GitLab 项目 → Settings → CI/CD → Pipeline trigger tokens → Add new token（形如 glptt-xxx），
-  # 与 release.yml 的 sync-gitlab 共用同一个 secret（同一项目的流水线触发器）。
-  # 传 IMAGE_SYNC=1：GitLab 侧用它把「镜像流水线」与「Release 流水线」区分开
-  # （Release job 的 rules 要求 IMAGE_SYNC != "1"），两条流水线互不误触发。
-  # GitLab 侧做的事：从 GHCR 复制镜像 → 推 registry.gitlab.com/dtapps/ikuai，
-  # 并清理旧 nightly 镜像标签（免费版容器镜像有 per-project namespace 配额）。
-  sync-gitlab:
-    needs: [binaries, image]
-    runs-on: ubuntu-26.04
-    # 供 notify job 在通知里展示同步状态
-    outputs:
-      status: ${{ steps.status.outputs.status }}
-    # token 放 job 级 env（step 自己的 env 在 if 求值时还读不到）。
-    env:
-      GITLAB_TRIGGER_TOKEN: ${{ secrets.SYNC_GITLAB_TRIGGER_TOKEN }}
-    steps:
-      - name: 触发 GitLab 镜像同步流水线
-        id: trigger
-        if: ${{ env.GITLAB_TRIGGER_TOKEN != '' }}
-        shell: bash
-        run: |
-          API="https://gitlab.com/api/v4"   # 自建 GitLab 实例改这里
-          PROJECT="dtapps/ikuai"           # dtapps 带 s；GitCode / CNB 那边是 dtapp，别抄错
-          REF="master"                     # 镜像仓库的默认分支
-          # 路径形式必须 URL 编码（/ → %2F）。
-          PROJ=$(printf '%s' "$PROJECT" | jq -sRr @uri)
-
-          # 源镜像 = 本次刚推上去的 GHCR 镜像（GHCR 要求仓库名全小写）
-          SOURCE_IMAGE="ghcr.io/$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
-
-          echo "触发 GitLab 流水线: ${API}/projects/${PROJ}/trigger/pipeline (ref=${REF})"
-          HTTP=$(curl -s -o /tmp/gitlab_trigger.json -w "%{http_code}" -X POST \
-            --form "token=${GITLAB_TRIGGER_TOKEN}" \
-            --form "ref=${REF}" \
-            --form "variables[VERSION]=${{ needs.binaries.outputs.version }}" \
-            --form "variables[COMMIT]=${{ needs.binaries.outputs.commit_full }}" \
-            --form "variables[IMAGE_SOURCE]=${SOURCE_IMAGE}" \
-            --form "variables[IMAGE_SYNC]=1" \
-            "${API}/projects/${PROJ}/trigger/pipeline")
-
-          echo "GitLab trigger/pipeline 响应 HTTP=${HTTP}"
-          cat /tmp/gitlab_trigger.json
-          if [ "$HTTP" != "200" ] && [ "$HTTP" != "201" ]; then
-            echo "::warning::触发 GitLab 镜像同步流水线失败（HTTP=${HTTP}），不影响 GHCR 镜像"
-            echo "status=failed" >> "$GITHUB_OUTPUT"
-          else
-            echo "✓ 已成功请求 GitLab 执行镜像同步流水线"
-            echo "status=triggered" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: 记录同步状态
-        id: status
-        if: always()
-        shell: bash
-        run: |
-          if [ "${{ steps.trigger.outcome }}" = "skipped" ]; then
-            echo "status=skipped" >> "$GITHUB_OUTPUT"
-          elif [ -n "${{ steps.trigger.outputs.status }}" ]; then
-            echo "status=${{ steps.trigger.outputs.status }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "status=failed" >> "$GITHUB_OUTPUT"
-          fi
-
-  # 镜像构建 + 各平台同步全部完成后，通过 ServerChan3（方糖）推送 webhook 通知。
+  # 镜像构建完成后的 webhook 通知。
   # 需配置 secret SERVERCHAN_SENDKEY（形如 SCTxxxx 或 sctp{uid}t...）；未配置则跳过通知。
   # API 文档：https://doc.sc3.ft07.com/zh/serverchan3/server/api
   # 推送地址：SCT 转发 key → https://sctapi.ftqq.com/<sendkey>.send
   #          带 uid 的 sendkey（sctp 开头）→ https://<uid>.push.ft07.com/send/<sendkey>.send
   notify:
     # 等镜像同步 job 结束（未配置 secret 时它只是跳过，不影响 success 判定）。
-    needs: [binaries, image, sync-cnb, sync-gitlab]
+    needs: [binaries, image, sync-cnb]
     runs-on: ubuntu-26.04
     # always()：某个同步 job 万一失败（默认会连带跳过依赖它的 job），
     # 通知仍要发出去——「镜像推成功了但某个平台没同步上」正是最需要通知的场景。
@@ -525,10 +457,9 @@ jobs:
             BUILD_TIME_CN="${BUILD_TIME_CN} (UTC+8)"
           fi
 
-          # 镜像地址：GHCR 由 image job 算出（仓库名已转小写），CNB / GitLab 侧固定前缀
+          # 镜像地址：GHCR 由 image job 算出（仓库名已转小写），CNB 侧固定前缀
           IMAGE_TAGS="${{ needs.image.outputs.image_tags }}"
           CNB_IMAGE_BASE="docker.cnb.cool/dtapp/ikuai"
-          GITLAB_IMAGE_BASE="registry.gitlab.com/dtapps/ikuai"
 
           # 同步状态 → 中文标签。状态来自 sync job 的 outputs：
           #   triggered=已触发（异步执行，进度看平台页面）/ skipped=未配置 secret / failed=触发失败
@@ -554,8 +485,7 @@ jobs:
           DESP="${DESP}**GHCR 镜像**:  "$'\n'
           DESP="${DESP}- ikuai: \`${IMAGE_TAGS//,/, }\`  "$'\n'
           DESP="${DESP}**CNB 镜像地址**: \`${CNB_IMAGE_BASE}:${TAG}\`  "$'\n'
-          DESP="${DESP}**GitLab 镜像地址**: \`${GITLAB_IMAGE_BASE}:${TAG}\`  "$'\n'
-          DESP="${DESP}**镜像同步**: CNB $(sync_state "${{ needs['sync-cnb'].outputs.status }}") · GitLab $(sync_state "${{ needs['sync-gitlab'].outputs.status }}")"
+          DESP="${DESP}**镜像同步**: CNB $(sync_state "${{ needs['sync-cnb'].outputs.status }}")"
 
           echo "推送 ServerChan3 通知: ${TITLE}"
           HTTP=$(curl -s -o /tmp/sc3.json -w "%{http_code}" -X POST \

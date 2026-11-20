@@ -10,7 +10,7 @@
 //   - 有令牌（IKUAI_CNB_TOKEN）→ 走 CNB OpenAPI 元数据：拿到权威附件清单 + 精确字节数，
 //     下载地址用 asset.url（api.cnb.cool 的「程序化下载 URL」）。私有仓库只有这条能下：
 //     cnb.cool 的网页下载地址对私有附件一律 404（官方 issue #2675）。
-//   - 没令牌 → 附件名固定（CNB 的 git:release 上传 bin/*，见 .cnb/workflows/release.yml），
+//   - 没令牌 → 附件名固定（CNB 的 git:release 上传 release/*，见 .cnb/workflows/release.yml），
 //     下载地址 https://cnb.cool/<repo>/-/releases/download/<tag>/<文件名>，
 //     大小用 Range: bytes=1- 从 Content-Range 读真实总长 —— 各平台自己编译，同版本
 //     字节数不同，绝不能复用 GitHub 的 asset.size。
@@ -73,8 +73,8 @@ if (rawSource && rawSource !== 'cnb' && rawSource !== 'github') {
 const SOURCE = rawSource || 'cnb'; // 空值按 cnb 处理，与 shell 层归一化口径一致
 const PRE_FROM_SHELL = /^(true|1)$/i.test((process.env.PRERELEASE || '').trim());
 
-// CNB Release 上传的是 bin/*，而 bin/ 由 make build-all 产出这 6 个压缩包 + 校验和。
-// 固定清单是 cnb 源能「不碰 API」的前提：没有元数据接口可以列附件。
+// CNB Release 上传的是 dist/ 下按后缀挑出的产物（6 个压缩包 + 8 个 Linux 系统包
+// + 校验和），固定清单是 cnb 源能「不碰 API」的前提：没有元数据接口可以列附件。
 const CNB_ASSETS_DEFAULT = [
   'ikuai-linux-amd64.tar.gz',
   'ikuai-linux-arm64.tar.gz',
@@ -82,6 +82,14 @@ const CNB_ASSETS_DEFAULT = [
   'ikuai-windows-arm64.zip',
   'ikuai-darwin-amd64.tar.gz',
   'ikuai-darwin-arm64.tar.gz',
+  'ikuai-linux-amd64.deb',
+  'ikuai-linux-arm64.deb',
+  'ikuai-linux-amd64.rpm',
+  'ikuai-linux-arm64.rpm',
+  'ikuai-linux-amd64.apk',
+  'ikuai-linux-arm64.apk',
+  'ikuai-linux-amd64.pkg.tar.zst',
+  'ikuai-linux-arm64.pkg.tar.zst',
   'SHA256SUMS'
 ];
 const CNB_ASSETS = (process.env.CNB_ASSETS || '')

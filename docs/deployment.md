@@ -26,24 +26,24 @@
 ## 构建产物
 
 ```bash
-make build-frontend        # 仅在改过 cmd/frontend 源码后需要（产物已提交）
-make build-linux-amd64     # 单平台，产物 bin/ikuai-linux-amd64
-make build-all             # 6 平台：linux/windows/darwin × amd64/arm64
+make build-frontend          # 仅在改过 cmd/frontend 源码后需要（产物已提交）
+make goreleaser-release      # 发布构建：GoReleaser 出 6 平台压缩包 + Linux 系统包（deb/rpm/apk/Arch）+ SHA256SUMS，产物在 dist/
+make goreleaser-snapshot     # 本地试跑，不创建 Release
 ```
 
 构建细节：
 
+- 发布流水线用 GoReleaser（`.goreleaser.yaml`）统一构建，`make goreleaser-release` 内部先构建前端，再交叉编译并打包到 `dist/`；流水线上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`（不碰 metadata 与构建目录）。
 - 编译命令统一为 `CGO_ENABLED=0 go build -trimpath`，静态链接，可放任意 Linux 发行版或 Alpine 容器。
-- 版本信息经 `-ldflags` 注入 `internal/global`：`VERSION ?= git describe --tags --always --dirty`，可用 `VERSION=... make build-all` 覆盖（CI 发布即如此传入）。
-- UPX 压缩默认开启（`ENABLE_UPX=0` 关闭；无 upx 自动跳过），按体积分档选择压缩级别。
-- 归档默认开启（`ENABLE_ARCHIVE=0` 关闭）：非 Windows 出 `.tar.gz`，Windows 出 `.zip`；`make clean-binaries` 删除已归档的裸二进制。
+- 版本信息经 `-ldflags` 注入 `internal/global`：发版流水线在 tag 创建前构建，版本名由 `GORELEASER_CURRENT_TAG` 提供（Makefile 从 `VERSION` 生成）；本地请显式传 `make goreleaser-release VERSION=v1.2.3`。
+- 压缩包与系统包由 GoReleaser 产出，不再做 UPX 压缩与二次归档；需要更多平台 / 包格式时改 `.goreleaser.yaml`。
 
 ## 裸机部署
 
 ```bash
 # 目标机上
 mkdir -p /opt/ikuai && cd /opt/ikuai
-# 放入二进制（如 bin/ikuai-linux-amd64）
+# 放入二进制（如发布包内 dist/ikuai_linux_amd64_v1/ikuai-linux-amd64，或压缩包里的 ikuai-linux-amd64）
 chmod +x ikuai-linux-amd64
 SERVER_ADDR=0.0.0.0:8080 ./ikuai-linux-amd64
 ```
@@ -97,11 +97,11 @@ services:
 
 关键事实：
 
-- **镜像内不编译**。`cmd/backend/Dockerfile` 直接 `COPY bin/ikuai-linux-amd64`，所以自建镜像必须先 `make build-linux-amd64`，并以**仓库根**为构建上下文：`docker build -f cmd/backend/Dockerfile .`。
+- **镜像内不编译**。`.github/docker/Dockerfile.backend`（CNB 侧为 `.cnb/docker/Dockerfile.backend`）直接 `COPY dist/ikuai_linux_${TARGETARCH}_*/ikuai-linux-${TARGETARCH}`，所以自建镜像必须先 `make goreleaser-release VERSION=v1.2.3`，并以**仓库根**为构建上下文：`docker build -f .github/docker/Dockerfile.backend .`。
 - compose 未定义 healthcheck（服务也没有健康检查端点），按需自行加 TCP 探活。
 - 镜像内 `TZ=Asia/Shanghai`；`data/`、`logs/`、`temp/` 必须挂卷，否则容器重建即丢数据。
 - 示例 compose 里 `DEBUG=true` 是为了调试方便，生产建议去掉（影响日志级别与 Gin 模式）。
-- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，正式版额外推 `:latest`（预发布不覆盖 `:latest`）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。GitHub 侧另推 GHCR（`ghcr.io/dtapps/ikuai`），并由 GitLab 流水线复制到 `registry.gitlab.com/dtapps/ikuai`（命名由 GitLab 定死 = 项目路径）。
+- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，正式版额外推 `:latest`（预发布不覆盖 `:latest`）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。GitHub 侧另推 GHCR（`ghcr.io/dtapps/ikuai`），并由 GitHub 流水线触发 CNB 从源码再构建一份推到 CNB 镜像仓库。
 
 ## 环境变量参考
 
@@ -167,8 +167,8 @@ location / {
 
 ## 版本发布与产物获取
 
-- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make build-all`、生成 `SHA256SUMS` 后创建 Release 并上传 `bin/*` 附件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。镜像按钮也可由 GitHub Actions 通过 CNB Open API 触发（`api_trigger_build_docker_image`，`master` 分支）。
-- **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。镜像推完 GHCR 后还会同步到 CNB 镜像仓库与 GitLab 自带的 Container Registry（`registry.gitlab.com/dtapps/ikuai`），见[开发指南 › CI 概览](development.md#ci-概览)。
+- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make goreleaser-release`（GoReleaser 出六平台压缩包、Linux 系统包与 `SHA256SUMS`，产物在 `dist/`）后创建 Release 并上传 `dist/` 下的压缩包、系统包与校验文件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。镜像按钮也可由 GitHub Actions 通过 CNB Open API 触发（`api_trigger_build_docker_image`，`master` 分支）。
+- **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。镜像推完 GHCR 后还会触发 CNB 从源码再构建一份推到 CNB 镜像仓库，见[开发指南 › CI 概览](development.md#ci-概览)。
 
 ### 版本号与预发布判定
 
