@@ -22,13 +22,15 @@
 # 查所选平台的最新 tag，再 source resolve-prerelease.sh 按版本号后缀判预发布
 # （nightly 由该脚本展开成带日期的合法 semver）。不接受布尔输入。
 #
-# 实现拆成两个脚本（都在 scripts/ci/，可本地单独跑）：
+# 实现拆成三个脚本（都在 scripts/ci/，可本地单独跑）：
 #   1) gitee-release-download.js —— 按跳过规则下载产物到 assets/，写出清单 gitee-release.json
 #      （清单里含 tag / 预发布 / 正文 HTML 与参数安全的扁平正文 / 待上传文件列表 / 下载源）
 #      cnb 源：附件名固定，Range 探测真实大小，正文本地生成，全程不碰 GitHub API；
 #      github 源：清单/大小/正文取 GitHub 元数据，附件走四个镜像回退。
-#   2) gitee-release-publish.js  —— 读清单，建 Release 并逐个上传附件；
-#      发布成功后清理过期 nightly（保留最近 3 个，与 GitHub 同口径）
+#   2) gitee-release-publish.js  —— 读清单，建 Release 并逐个上传附件
+#   3) delete-release.sh         —— 通用删除脚本：同名旧 Release（--tag --keep-tag）、
+#                                   旧 nightly（--keep 3）。Gitee 没有删 tag 的 API，
+#                                   tag 用 token 走 git push --delete；删完会复查。
 #
 # 为什么不用 release@gitee 插件：
 #   - assertFiles 是静态清单，做不到「某个文件超 100MB 就跳过它」；
@@ -94,6 +96,10 @@ stages:
             export IKUAI_GITHUB_TOKEN="${IKUAI_GITHUB_TOKEN}"
             export IKUAI_CNB_TOKEN="${IKUAI_CNB_TOKEN}"
             export IKUAI_GITEE_TOKEN="${IKUAI_GITEE_TOKEN}"
+            # 删除脚本（scripts/ci/delete-release.sh）用通用的 RELEASE_* 变量；
+            # Gitee 平台全局参数仍叫 IKUAI_GITEE_TOKEN（外部配置），这里映射过去。
+            export RELEASE_GITEE_TOKEN="${IKUAI_GITEE_TOKEN}"
+            export RELEASE_GITEE_REPO="dtapps/ikuai"
             set -u
 
             # 归一化下载源：cnb / github 原样，空 → cnb，其他一律报错。
@@ -180,8 +186,24 @@ stages:
                 --registry=https://registry.npmmirror.com --no-audit --no-fund --loglevel=error
             fi
 
-            echo "======== 1/2 下载（只跳过单文件 >100MB 的附件）========"
+            echo "======== 1/4 下载（只跳过单文件 >100MB 的附件）========"
             node scripts/ci/gitee-release-download.js
 
-            echo "======== 2/2 发布（建 Release + 逐个上传）========"
+            # 删除逻辑统一走 scripts/ci/delete-release.sh：Gitee 重建 Release 时复用原 tag，
+            # 所以用 --keep-tag 只删 Release；Release 没删掉会 exit 1，避免创建被 400 卡住。
+            # 脚本依赖 curl + jq；缺 jq 时会静默跳过（同名删除仍有下面的 JS 兜底），这里先提示。
+            command -v jq >/dev/null 2>&1 || echo "⚠ 未安装 jq：delete-release.sh 的 Gitee 删除/清理会跳过"
+            echo "======== 2/4 删除同名旧 Release（保留 tag）========"
+            sh scripts/ci/delete-release.sh --platform gitee --tag "${RELEASE_VERSION}" --keep-tag
+
+            echo "======== 3/4 发布（建 Release + 逐个上传）========"
             node scripts/ci/gitee-release-publish.js
+
+            # 清理是旁路：脚本内置「失败只告警、始终 exit 0」，不会把一次成功的发布拖成失败。
+            echo "======== 4/4 清理过期 nightly（保留最近 3 个）========"
+            case "${RELEASE_VERSION}" in
+              *-nightly.*)
+                sh scripts/ci/delete-release.sh --platform gitee --keep 3
+                ;;
+              *) echo "非 nightly 发布，跳过清理" ;;
+            esac

@@ -251,9 +251,8 @@
         cat ./.cnb-release-options.json
 
     # 删除已存在的 Release 与 Tag，再重建，避免旧附件堆积、也让重跑幂等。
-    # 两步均调用 CNB Open API，CNB_TOKEN 需 repo-release:rw 权限，
-    # CNB_API_ENDPOINT 由流水线自动注入。注意：DeleteTag 不会自动删 Release，
-    # DeleteRelease 也不会自动删 Tag，所以两个对象必须分别删除。
+    # 删除逻辑统一在 scripts/ci/delete-release.sh（各平台共用），CNB_TOKEN 需 repo-release:rw 权限，
+    # CNB_API_ENDPOINT 由流水线自动注入。
     #
     # 拿不到 CNB_TOKEN 时整段跳过：正常发版（tag 是新的）本来就不需要删，
     # 只有「同 tag 重跑」才用得上，缺令牌不该把发版卡死。
@@ -264,52 +263,11 @@
           echo "ℹ️ 未配置 CNB_TOKEN，跳过删除同名 Release/Tag（首次发布无需删除）"
           exit 0
         fi
-        API="${CNB_API_ENDPOINT:-}"
-        REPO="${CNB_REPO_SLUG:-}"
-        TAG="${INTERIOR_VERSION}"
-        if [ -z "${API}" ] || [ -z "${REPO}" ]; then
+        if [ -z "${CNB_API_ENDPOINT:-}" ] || [ -z "${CNB_REPO_SLUG:-}" ]; then
           echo "ℹ️ CNB_API_ENDPOINT / CNB_REPO_SLUG 未注入，跳过删除"
           exit 0
         fi
-
-        # ---- 第 1 步：删除 Release（发行版）----
-        # 查询：GET /-/releases/tags/{tag}  → 200 存在 / 404 不存在
-        echo "查询是否已存在 release (tag=$TAG) ..."
-        HTTP=$(curl -s -o /tmp/nr.json -w "%{http_code}" \
-          -H "Authorization: Bearer $CNB_TOKEN" \
-          -H "Accept: application/vnd.cnb.api+json" \
-          "$API/$REPO/-/releases/tags/$TAG")
-        case "$HTTP" in
-          200)
-            ID=$(jq -r '.id // .release_id // empty' /tmp/nr.json)
-            echo "release 已存在 (id=$ID)，删除后重新发布"
-            DEL=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \
-              -H "Authorization: Bearer $CNB_TOKEN" \
-              -H "Accept: application/vnd.cnb.api+json" \
-              "$API/$REPO/-/releases/$ID")
-            case "$DEL" in
-              204 | 200) echo "已删除旧 release" ;;
-              *) echo "删除 release 失败 HTTP=$DEL（继续）" ;;
-            esac
-            ;;
-          404) echo "release 不存在，直接发布" ;;
-          *) echo "查询 release 失败 HTTP=$HTTP（继续）"; cat /tmp/nr.json ;;
-        esac
-
-        # ---- 第 2 步：删除 Git Tag（标签）----
-        # 删除：DELETE /-/tags/{repo}/{tag}  → 204 成功 / 404 不存在
-        # 该接口仅删 tag，不删关联 Release，故需在第 1 步之外单独删除。
-        echo "删除同名 tag (tag=$TAG) ..."
-        TAG_HTTP=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \
-          -H "Authorization: Bearer $CNB_TOKEN" \
-          -H "Accept: application/vnd.cnb.api+json" \
-          "$API/$REPO/-/tags/$TAG")
-        case "$TAG_HTTP" in
-          204 | 200) echo "已删除旧 tag" ;;
-          404) echo "tag 不存在，跳过" ;;
-          *) echo "删除 tag 失败 HTTP=$TAG_HTTP（继续发布）" ;;
-        esac
-        exit 0
+        sh scripts/ci/delete-release.sh --platform cnb --tag "${INTERIOR_VERSION}" || true
 
     # https://docs.cnb.cool/zh/build/internal-steps.html#git-release
     - name: 创建 Release
@@ -381,6 +339,7 @@
     # 镜像侧每天被动同步一次，tag 各不相同，不清理就会无限堆积（Release + tag + 附件）；
     # GitHub 侧删掉的旧 nightly 也不会自动从 CNB 消失。
     # 只处理日期 nightly（tag 以 -nightly.YYYYMMDD 结尾），rc / beta / alpha 与正式版一律不动。
+    # 删除逻辑统一在 scripts/ci/delete-release.sh（清理失败只告警，始终退出 0）。
     - name: 清理旧 nightly（只保留最近 3 个）
       script: |
         set -eu
@@ -390,66 +349,16 @@
           *) echo "非日期 nightly 发布（${TAG}），跳过清理"; exit 0 ;;
         esac
 
-        # 清理是「尽力而为」：从这里开始关掉 errexit。stage 一红整条同步流水线就算失败，
-        # 而发布本身已经完成了，所以任何一步失败只打印，不让 stage 失败。
-        set +e
-
-        API="${CNB_API_ENDPOINT%/}"
-        REPO="$CNB_REPO_SLUG"
-
-        # 列表形状兼容裸数组与 {items|list|data: [...]} 包装
-        RAW=$(curl -sS -H "Authorization: Bearer $CNB_TOKEN" \
-          -H "Accept: application/vnd.cnb.api+json" \
-          "$API/$REPO/-/releases?page=1&page_size=100")
-        if ! printf '%s' "$RAW" | jq -e . >/dev/null 2>&1; then
-          echo "⚠ 获取 Release 列表失败，跳过 nightly 清理"
-          printf '  响应：%s\n' "$(printf '%s' "$RAW" | head -c 200)"
+        if [ -z "${CNB_TOKEN:-}" ]; then
+          echo "ℹ️ 未配置 CNB_TOKEN，跳过 nightly 清理"
+          exit 0
+        fi
+        if [ -z "${CNB_API_ENDPOINT:-}" ] || [ -z "${CNB_REPO_SLUG:-}" ]; then
+          echo "ℹ️ CNB_API_ENDPOINT / CNB_REPO_SLUG 未注入，跳过清理"
           exit 0
         fi
 
-        OLD_TAGS=$(printf '%s' "$RAW" | jq -r '
-          (if type == "array" then . else (.items // .list // .data // []) end)
-          | .[]
-          | select((.draft // false) | not)
-          | select(.prerelease == true)
-          | .tag_name
-          | select(test("-nightly\\.[0-9]{8}$"))
-        ' 2>/dev/null | sort -rV || true)
-
-        TOTAL=$(printf '%s\n' "$OLD_TAGS" | grep -c . || true)
-        if [ "${TOTAL:-0}" -le 3 ]; then
-          echo "nightly Release 共 ${TOTAL:-0} 个，无需清理"
-          exit 0
-        fi
-
-        # 前 3 个是保留项，其余逐个删：DeleteRelease 不会连带删 tag，两个对象必须分别删。
-        printf '%s\n' "$OLD_TAGS" | tail -n +4 | while IFS= read -r OLD; do
-          [ -n "$OLD" ] || continue
-          REL=$(curl -sS -H "Authorization: Bearer $CNB_TOKEN" \
-            -H "Accept: application/vnd.cnb.api+json" \
-            "$API/$REPO/-/releases/tags/$OLD")
-          ID=$(printf '%s' "$REL" | jq -r '.id // .release_id // empty' 2>/dev/null)
-          if [ -n "$ID" ]; then
-            CODE=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \
-              -H "Authorization: Bearer $CNB_TOKEN" \
-              -H "Accept: application/vnd.cnb.api+json" \
-              "$API/$REPO/-/releases/$ID")
-            case "$CODE" in
-              200|204) echo "已删除旧 nightly release ${OLD}（id=${ID}）" ;;
-              *) echo "⚠ 删除 release ${OLD}（id=${ID}）失败 HTTP=${CODE}" ;;
-            esac
-          else
-            echo "⚠ 未取到 ${OLD} 的 release id，跳过删除"
-          fi
-          TCODE=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE \
-            -H "Authorization: Bearer $CNB_TOKEN" \
-            -H "Accept: application/vnd.cnb.api+json" \
-            "$API/$REPO/-/tags/$OLD")
-          case "$TCODE" in
-            200|204) echo "已删除同名 tag ${OLD}" ;;
-            *) echo "⚠ 删除 tag ${OLD} 失败 HTTP=${TCODE}" ;;
-          esac
-        done
+        sh scripts/ci/delete-release.sh --platform cnb --keep 3
 
     # 发布成功后同步开一条「发版公告」Issue。
     #

@@ -390,12 +390,12 @@ jobs:
 
       # nightly 同日重跑时同名 tag 已存在：删掉旧 Release 与 tag 再重建，
       # 避免旧平台的附件堆在 Release 上。其它渠道正常情况下 tag 是新的，这里为空操作。
+      # 删除逻辑统一在 scripts/ci/delete-release.sh，各平台共用。
       - name: 删除同名旧 Release（如果存在）
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ needs.prepare.outputs.interior_version }}
-        run: |
-          gh release delete "${VERSION}" --yes --cleanup-tag 2>/dev/null || true
+        run: sh scripts/ci/delete-release.sh --platform github --tag "${VERSION}" || true
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v3
@@ -420,33 +420,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
-        run: |
-          set -uo pipefail
-          keep=3
-
-          # gh release list 默认按创建时间倒序；先单独取列表，失败时能拿到 stderr 并中止清理
-          if ! list=$(gh release list --limit 100 --json tagName,isPrerelease \
-                --jq '.[] | select(.isPrerelease) | .tagName | select(test("-nightly\\."))' 2>&1); then
-            echo "⚠ 获取 Release 列表失败，跳过清理（不影响发布）："
-            echo "$list"
-            exit 0
-          fi
-          if [ -z "$list" ]; then
-            echo "没有需要清理的旧 nightly Release"
-            exit 0
-          fi
-
-          # 跳过最新 keep 个，其余逐个删除（连 tag 一起）；单个失败不影响其余
-          printf '%s\n' "$list" | tail -n "+$((keep + 1))" | while IFS= read -r tag; do
-            [ -n "$tag" ] || continue
-            echo "删除旧 nightly Release: ${tag}"
-            if gh release delete "${tag}" --yes --cleanup-tag; then
-              echo "  ✓ 已删除 ${tag}"
-            else
-              echo "  ⚠ 删除失败（忽略）: ${tag}"
-            fi
-          done
-          exit 0
+        run: sh scripts/ci/delete-release.sh --platform github --keep 3
 
   # GitHub 侧的发版公告：Release 发布成功后，在仓库 Discussions 里开一条讨论。
   #
