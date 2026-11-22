@@ -32,13 +32,16 @@
       - /go/pkg/mod:copy-on-write # 仅缓存 Go 模块下载，避免覆盖镜像内预装的 /go/bin 工具
   # 导入外部环境变量/配置。多文件必须用 YAML 数组（逗号分隔字符串不生效）；
   # 同名变量后面的覆盖前面的，故项目专属的 ikuai.yml 放在通用 github.yml 之后。
+  # npc.yml 提供 NPC_ENABLED，用于全局控制是否触发 NPC（CodeBuddy）。
   imports:
     - https://cnb.cool/dtapp/envs/-/blob/main/github.yml
     - https://cnb.cool/dtapp/envs/-/blob/main/ikuai.yml
-  # 公告评论的两个开关/内容（job 级 env，所有 stage 都能读到）：
-  # - ANNOUNCEMENT_COMMENT_ENABLED：是否在公告 Issue 上追加评论（true / false）；
-  # - ANNOUNCEMENT_COMMENT_TEXT：评论内容，默认让仓库里的 NPC（CodeBuddy）按「对比哪两个
+    - https://cnb.cool/dtapp/envs/-/blob/main/npc.yml
+  # 公告评论内容（job 级 env，所有 stage 都能读到）：
+  # - ANNOUNCEMENT_COMMENT_TEXT：评论内容，让仓库里的 NPC（CodeBuddy）按「对比哪两个
   #   tag」整理一份用户友好的更新日志，并以评论形式发回。
+  # - NPC_ENABLED：从 npc.yml 导入的总开关（true / false）；关闭时整条发版公告链
+  #   （准备/创建/评论）全部跳过，不触发 NPC。
   #
   # ⚠️ {{PREVIOUSTAG}} / {{CURRENTTAG}} 不是 CNB 的模板语法：env 里的值就是字面量，
   #   流水线不会替我们替换，直接发出去就是两个花括号。真实 tag 在「发布公告评论」stage
@@ -48,7 +51,6 @@
   env:
     # Makefile 用 CI 判断流水线环境（GoReleaser 并发数等）
     CI: 'true'
-    ANNOUNCEMENT_COMMENT_ENABLED: 'true'
     ANNOUNCEMENT_COMMENT_TEXT: |-
       @CodeBuddy 请对比标签 {{PREVIOUSTAG}} 和 {{CURRENTTAG}} 的差异（git log / git diff {{PREVIOUSTAG}}...{{CURRENTTAG}}），整理一份用户友好的更新日志，并作为评论发布在这里。
       要求：
@@ -383,13 +385,19 @@
     # 为什么失败不阻断：这一步跑在 Release 与附件都上传完之后，发布已经完成；
     # 这里红掉只会被 GitHub 侧 sync-cnb 记成「同步失败」，反而误导。所以只告警。
     - name: 准备发版公告
-      # 只在非 nightly 版本执行：CNB 的 if 是一段 shell 脚本，退出码 0 才跑这个 stage。
-      # nightly 每天一个 tag，每天开一条公告会把 Issue 列表刷成日报。
-      if: &not_nightly |
+      # CNB 的 if 是 shell 脚本，退出码 0 才跑这个 stage。跳过条件：
+      # - nightly 每天一个 tag，每天开一条公告会把 Issue 列表刷成日报；
+      # - npc.yml 的 NPC_ENABLED 关闭时整条公告链都不跑（准备/创建/评论均不触发 NPC）。
+      if: &skip_announcement |
         case "${INTERIOR_VERSION}" in
           *-nightly.*) exit 1 ;;
-          *) exit 0 ;;
         esac
+        case "${NPC_ENABLED:-true}" in
+          0 | [fF][aA][lL][sS][eE] | [nN][oO] | [oO][fF][fF])
+            echo "NPC 功能已关闭（NPC_ENABLED=${NPC_ENABLED:-}），跳过发版公告流程"
+            exit 1 ;;
+        esac
+        exit 0
       script: |
         set -eu
 
@@ -443,7 +451,7 @@
     # 按标题找出所有同版本的公告，第一个更新、其余（历史重复）关掉。
     - name: 创建发版公告
       image: cnbcool/cnb-cli
-      if: *not_nightly
+      if: *skip_announcement
       script: |
         set -eu
 
@@ -567,8 +575,8 @@
     # 在公告 Issue 上追加一条评论：把「整理一份用户友好的更新日志」交给仓库里的 NPC
     # （.cnb/settings.yml 里导入的 npc/CodeBuddy）去做，它会把整理好的日志作为评论发回来。
     #
-    # 两个开关/内容在 job 级 env 里（见 .trigger_release 的 env 段）：
-    # - ANNOUNCEMENT_COMMENT_ENABLED：是否发评论；
+    # 开关/内容在 job 级 env 或 imports 里（见 .trigger_release 段）：
+    # - NPC_ENABLED：从 npc.yml 导入的总开关，关闭时整段跳过、不触发 NPC；
     # - ANNOUNCEMENT_COMMENT_TEXT：评论内容（只放提示语本身，不夹带更新内容——
     #   NPC 自己会读上面那条公告）。
     #
@@ -579,20 +587,12 @@
     #     NPC 那边会退回「按公告正文改写」，不会拿着假 tag 去 diff。
     - name: 发布公告评论
       image: cnbcool/cnb-cli
-      if: *not_nightly
+      # 与前两条公告 stage 同一入口：nightly 或 NPC_ENABLED 关闭时整条链都不跑。
+      if: *skip_announcement
       script: |
         set -eu
 
         REPO="${CNB_REPO_SLUG}"
-        ENABLED="${ANNOUNCEMENT_COMMENT_ENABLED:-true}"
-
-        case "$(printf '%s' "${ENABLED}" | tr '[:upper:]' '[:lower:]')" in
-          1 | true | yes | on) ;;
-          *)
-            echo "发版公告评论已关闭（ANNOUNCEMENT_COMMENT_ENABLED=${ENABLED}）"
-            exit 0
-            ;;
-        esac
 
         # 公告 Issue 的编号由「创建发版公告」落盘；没有编号说明公告没建成。
         NUMBER="$(cat announcement-number.txt 2>/dev/null || echo '')"
