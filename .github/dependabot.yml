@@ -1,5 +1,13 @@
 version: 2
 
+# 私有 registry 凭据（CNB 制品库需要认证后才能列出镜像标签）
+registries:
+  cnb-docker:
+    type: 'docker-registry'
+    url: 'https://docker.cnb.cool'
+    username: 'cnb'
+    password: ${{secrets.CNB_DOCKER_TOKEN}}
+
 updates:
 
   # Go 依赖
@@ -41,6 +49,8 @@ updates:
   # Docker 镜像依赖（CNB 构建用的 Dockerfile）
   - package-ecosystem: 'docker'
     directory: '/.cnb/docker'
+    registries:
+      - 'cnb-docker'
     schedule:
       interval: 'daily'
     labels:
