@@ -189,7 +189,7 @@ importers:
         version: 5.1.0(vitest@5.1.0)
       daisyui:
         specifier: ^5.8.1
-        version: 5.8.1
+        version: 5.8.2
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -873,8 +873,8 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
-  daisyui@5.8.1:
-    resolution: {integrity: sha512-ptP4WHOJ6WltNnA5zwkg3GypOLhsyUM2FHuXCckWVEpWviioInFKsjnShCWYGYHsQ5P9bUCOH1tn45cKLeTUpg==}
+  daisyui@5.8.2:
+    resolution: {integrity: sha512-InScsDXX0pbfgvWyPQ8iTHV4rNMZdfbMo85KqlQUn62/PCIjwczViw5lbotzoXy/nPrn4qjDMmx/fspuUnjBtA==}
 
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
@@ -1724,7 +1724,7 @@ snapshots:
 
   chai@6.3.0: {}
 
-  daisyui@5.8.1: {}
+  daisyui@5.8.2: {}
 
   detect-libc@2.1.2: {}
 
