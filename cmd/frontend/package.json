@@ -3,22 +3,22 @@
   "description": "",
   "devDependencies": {
     "@egoist/tailwindcss-icons": "^1.9.2",
-    "@iconify-json/lucide": "^1.2.156",
+    "@iconify-json/lucide": "^1.2.158",
     "@tailwindcss/cli": "^4.3.5",
-    "@vitest/coverage-v8": "^5.1.0",
-    "daisyui": "^5.8.1",
+    "@vitest/coverage-v8": "^5.1.1",
+    "daisyui": "^5.8.2",
     "happy-dom": "^21.0.4",
     "htmx.org": "4.0.2",
     "idiomorph": "^0.8.0",
-    "knip": "^6.45.1",
+    "knip": "^6.48.0",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.3.5",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.1"
   },
   "keywords": [],
   "license": "ISC",
   "name": "backend",
-  "packageManager": "pnpm@12.21.0",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "build": "sh ./build.sh",
     "deps:clean": "knip --fix",
