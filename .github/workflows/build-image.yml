@@ -71,11 +71,6 @@ concurrency:
   cancel-in-progress: false
   queue: max
 
-# Makefile 用 CI 判断流水线环境（GoReleaser 并发数等）；Actions 本身也会注入 CI=true，
-# 这里显式声明，与 CNB 侧保持同一口径。
-env:
-  CI: 'true'
-
 jobs:
   # 先编两个架构的二进制：Dockerfile 只负责把它们放进运行镜像。
   # 放在独立 job 里是因为构建需要预装 Go/Node/pnpm 的容器镜像，
@@ -112,6 +107,18 @@ jobs:
           # tag 历史必须完整：版本号填 `nightly` 时要取最近正式版 tag 做基版本
           fetch-depth: 0
           ref: ${{ inputs.commit || github.sha }}
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
 
       # go build 默认做 VCS 盖章，会调用 `git status --porcelain`。容器 job 的工作区是
       # runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，git 会判定
@@ -254,6 +261,18 @@ jobs:
           # 用 binaries job 解析出的完整 SHA，保证两个 job 落在同一个提交上。
           ref: ${{ needs.binaries.outputs.commit_full }}
           fetch-depth: 0
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
 
       - name: 下载二进制产物
         uses: actions/download-artifact@v8

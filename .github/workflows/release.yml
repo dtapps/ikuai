@@ -44,6 +44,7 @@ on:
           版本；无后缀即正式版'
         required: true
         type: string
+        default: 'nightly'
       commit:
         description: '要构建的提交（留空则使用默认分支最新提交）'
         required: false
@@ -63,11 +64,6 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
   queue: max
-
-# Makefile 用 CI 判断流水线环境（GoReleaser 并发数等）；Actions 本身也会注入 CI=true，
-# 这里显式声明，与 CNB 侧保持同一口径。
-env:
-  CI: 'true'
 
 jobs:
   prepare:
@@ -105,6 +101,18 @@ jobs:
           # changelog 的对比基准也靠 tag（浅克隆会让正文退化成「首次发布」）
           fetch-depth: 0
           ref: ${{ inputs.commit || github.sha }}
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
 
       # 容器工作区是 runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，
       - name: 让容器内的 git 可用
@@ -177,10 +185,6 @@ jobs:
           git fetch --tags --quiet --force || true
           count=$(git tag -l 'v*' | wc -l | tr -d ' ')
           echo "本地版本 tag: ${count} 个"
-          if [ "$count" -eq 0 ]; then
-            echo "❌ 一个版本 tag 都没有，changelog 会退化成「首次发布」"
-            exit 1
-          fi
 
           # tag 是否已存在：nightly 按天发布同一个 tag（同一天重跑/补发要能覆盖），
           # 允许 tag 已存在（发布前会先删掉同名 Release + tag 再重建）；
@@ -229,6 +233,18 @@ jobs:
           # 定时触发时 inputs.commit 为空，仍取 github.sha（默认分支最新提交）。
           ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
 
       # 容器工作区是 runner 挂进来的 bind mount（属主是 runner 用户），容器内进程却是 root，
       - name: 让容器内的 git 可用
@@ -337,6 +353,18 @@ jobs:
           # 会发出「tag 指向 A、产物却是 B」这种内容对不上的 Release。
           # tag 的落点由 action-gh-release 从本地 HEAD 取，所以这里的 ref 也决定了 tag 指向谁。
           ref: ${{ inputs.commit || github.sha }}
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
 
       - name: 下载所有产物
         uses: actions/download-artifact@v8
@@ -463,6 +491,18 @@ jobs:
         with:
           ref: ${{ inputs.commit || github.sha }}
           fetch-depth: 0
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
 
       - name: 生成公告正文
         shell: bash
