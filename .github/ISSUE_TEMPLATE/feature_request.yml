@@ -1,0 +1,59 @@
+name: Feature request
+description: Suggest a new feature or an improvement to an existing workflow
+title: '[Feature] '
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Before submitting
+
+        - Search existing issues and release notes to avoid duplicates.
+        - Describe a real use case and the expected benefit.
+        - Do not include real addresses, credentials, tokens, or other sensitive information.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What is inconvenient today, and in which environment does it happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What would you like to add or change? Describe the expected workflow if possible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional. Are there existing tools or temporary workarounds?
+
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Benefits and scope
+      description: Who would benefit? Does this require data migration, configuration changes, or introduce breaking changes?
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Relevant environment
+      description: Optional. OS, architecture, browser, iKuai version, or Docker image tag.
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and found no duplicate
+          required: true
+        - label: I removed real addresses, credentials, and tokens
+          required: true

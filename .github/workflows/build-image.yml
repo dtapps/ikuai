@@ -6,8 +6,6 @@
 # 两种触发都会：编 linux/amd64 + linux/arm64 两个架构的二进制
 # → 构建多架构运行镜像 → 推送到 GitHub Container Registry（GHCR）。
 #
-# GHCR 推送成功后触发 CNB 的镜像构建流水线（api_trigger_build_docker_image），
-# 由 CNB 从源码再构建一份推到 CNB 自己的镜像仓库（两边各自从源码构建，不搬产物）。
 # 最后推送 ServerChan3 通知。所需 secret 未配置时对应步骤跳过，不影响构建。
 #
 # 二进制用 GoReleaser 编出来（与 Release 共用同一份 .goreleaser.yaml，产物在 dist/），
@@ -340,91 +338,14 @@ jobs:
     # 删掉会让仍在使用旧版本的用户无法重新拉取。GHCR 存储配额确实需要时，
     # 再按 actions/delete-package-versions 只清理 untagged 版本。
 
-  # GHCR 镜像推送成功后，触发 CNB 的镜像构建流水线（api_trigger_build_docker_image），
-  # 由 CNB 从源码再构建一份推到 CNB 自己的镜像仓库（docker.cnb.cool）。
-  # 与 release 的同步口径一致：两边各自从源码构建，不搬产物（搬的话同一个 tag
-  # 会出现两份构建时间戳不同的镜像，谁后跑谁覆盖，行为不可预测）。
-  # 只传 version：预发布标记由 CNB 侧看版本号后缀判定，不传 pre_release。
-  # secret：SYNC_CNB_TOKEN —— CNB 个人访问令牌（需 repo-cnb-trigger:rw 权限），未配置则跳过。
-  sync-cnb:
-    needs: [image, binaries]
-    runs-on: ubuntu-26.04
-    # 供 notify job 在通知里展示同步状态
-    outputs:
-      status: ${{ steps.status.outputs.status }}
-    # token 放 job 级 env（step 自己的 env 在 if 求值时还读不到）。
-    env:
-      CNB_TOKEN: ${{ secrets.SYNC_CNB_TOKEN }}
-      VERSION: ${{ needs.binaries.outputs.version }}
-      # 触发标题区分正式/预发布，只在标题里用，不作为构建判据
-      PRERELEASE: ${{ needs.binaries.outputs.pre_release }}
-    steps:
-      - name: 触发 CNB 镜像构建流水线
-        id: trigger
-        if: ${{ env.CNB_TOKEN != '' }}
-        shell: bash
-        run: |
-          set -uo pipefail
-          API="https://api.cnb.cool"
-          REPO="dtapp/ikuai"  # CNB 是 dtapp（不带 s），Gitee 是 dtapps
-          BRANCH="master"     # api_trigger_build_docker_image 只配在 master 下
-          EVENT="api_trigger_build_docker_image"
-          # 触发标题：CNB 流水线页面按它区分是哪一次触发，正式/预发布分开标注
-          if [ "${PRERELEASE}" = "true" ]; then
-            TITLE="GitHub 预发布镜像同步 ${VERSION}"
-          else
-            TITLE="GitHub 正式发版镜像同步 ${VERSION}"
-          fi
-          echo "触发 CNB 流水线: ${REPO} / ${EVENT} (branch=${BRANCH}, version=${VERSION}, title=${TITLE})"
-
-          # 只传 version：预发布标记由 CNB 侧看版本号后缀判定，不传 pre_release。
-          # 也不传 commit：CNB 侧会校验 commit 与本次触发提交一致，
-          # 而 CNB 与 GitHub 是两个远端、HEAD 不一定对得上，传了反而会被判失败。
-          HTTP=$(curl -s -o /tmp/cnb_trigger.json -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer ${CNB_TOKEN}" \
-            -H "Content-Type: application/json" \
-            -d "$(jq -n \
-              --arg branch "${BRANCH}" \
-              --arg event "${EVENT}" \
-              --arg title "${TITLE}" \
-              --arg version "${VERSION}" \
-              '{branch: $branch, event: $event, title: $title, env: {version: $version}}')" \
-            "${API}/${REPO}/-/build/start")
-
-          echo "CNB build/start 响应 HTTP=${HTTP}"
-          cat /tmp/cnb_trigger.json || true
-          if [ "$HTTP" -lt 200 ] || [ "$HTTP" -ge 300 ]; then
-            echo "status=failed" >> "$GITHUB_OUTPUT"
-            echo "::warning::触发 CNB 镜像流水线失败（HTTP=${HTTP}），不影响 GHCR 镜像"
-          else
-            echo "status=triggered" >> "$GITHUB_OUTPUT"
-            echo "✓ 已请求 CNB 执行镜像构建流水线（异步，进度看 CNB 流水线页面）"
-          fi
-
-      - name: 记录同步状态
-        id: status
-        if: always()
-        shell: bash
-        run: |
-          if [ "${{ steps.trigger.outcome }}" = "skipped" ]; then
-            echo "status=skipped" >> "$GITHUB_OUTPUT"
-          elif [ -n "${{ steps.trigger.outputs.status }}" ]; then
-            echo "status=${{ steps.trigger.outputs.status }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "status=failed" >> "$GITHUB_OUTPUT"
-          fi
-
   # 镜像构建完成后的 webhook 通知。
   # 需配置 secret SERVERCHAN_SENDKEY（形如 SCTxxxx 或 sctp{uid}t...）；未配置则跳过通知。
   # API 文档：https://doc.sc3.ft07.com/zh/serverchan3/server/api
   # 推送地址：SCT 转发 key → https://sctapi.ftqq.com/<sendkey>.send
   #          带 uid 的 sendkey（sctp 开头）→ https://<uid>.push.ft07.com/send/<sendkey>.send
   notify:
-    # 等镜像同步 job 结束（未配置 secret 时它只是跳过，不影响 success 判定）。
-    needs: [binaries, image, sync-cnb]
+    needs: [binaries, image]
     runs-on: ubuntu-26.04
-    # always()：某个同步 job 万一失败（默认会连带跳过依赖它的 job），
-    # 通知仍要发出去——「镜像推成功了但某个平台没同步上」正是最需要通知的场景。
     if: ${{ always() && needs.image.result == 'success' }}
     env:
       SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
@@ -463,17 +384,6 @@ jobs:
           IMAGE_TAGS="${{ needs.image.outputs.image_tags }}"
           CNB_IMAGE_BASE="docker.cnb.cool/dtapp/ikuai"
 
-          # 同步状态 → 中文标签。状态来自 sync job 的 outputs：
-          #   triggered=已触发（异步执行，进度看平台页面）/ skipped=未配置 secret / failed=触发失败
-          sync_state() {
-            case "$1" in
-              triggered) printf '✅ 已触发' ;;
-              skipped) printf '⏭ 未配置（跳过）' ;;
-              failed) printf '❌ 触发失败' ;;
-              *) printf '❓ 未知' ;;
-            esac
-          }
-
           TITLE="iKuai ${TAG} 镜像构建完成"
           TAGS="iKuai|stable"
           if [ "${{ needs.binaries.outputs.pre_release }}" = "true" ]; then
@@ -487,7 +397,6 @@ jobs:
           DESP="${DESP}**GHCR 镜像**:  "$'\n'
           DESP="${DESP}- ikuai: \`${IMAGE_TAGS//,/, }\`  "$'\n'
           DESP="${DESP}**CNB 镜像地址**: \`${CNB_IMAGE_BASE}:${TAG}\`  "$'\n'
-          DESP="${DESP}**镜像同步**: CNB $(sync_state "${{ needs['sync-cnb'].outputs.status }}")"
 
           echo "推送 ServerChan3 通知: ${TITLE}"
           HTTP=$(curl -s -o /tmp/sc3.json -w "%{http_code}" -X POST \

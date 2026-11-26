@@ -132,7 +132,7 @@ internal/
 scripts/           sync-repo.sh（被 make sync-* 调用）、ci/resolve-prerelease.sh（版本号归一化 + 预发布判定 + nightly 推导）、
                    ci/render-release-body.sh（Release 正文渲染，CNB 与 GitHub 共用）、
                    ci/describe-artifact.sh（下载表附件说明，正文渲染器 source 同一份）、
-                   ci/release-changelog.sh（更新内容生成）、ci/gitee-release-*.js（Gitee 镜像同步）
+                   ci/release-changelog.sh（更新内容生成）
                    check.sh / format.sh / lib.sh 已写好但未被 Makefile 接线，当前不生效
 data/ logs/ temp/  运行时产物（已 gitignore）
 tests/             手工集成的对真实设备测试（已 gitignore，CI 不跑）
@@ -165,7 +165,7 @@ make goreleaser-release VERSION=v1.2.3   # 产物在 dist/，二进制在 dist/i
 
 CI 以 CNB 为主：`.cnb.yml` + `.cnb/workflows/` 在 push 时执行 `make deps` 与 `make check`，覆盖率报告由 `push-coverage.yml` / `pull-coverage.yml` 生成但**红线门禁当前已关闭**；构建发布走 `release.yml`（GoReleaser：`make goreleaser-release`），Code Wiki 在 `tag_push` 时生成。发布时按钮只填版本号，**预发布（`-rc` / `-beta` / `-alpha` / `-nightly` 后缀）由 `scripts/ci/resolve-prerelease.sh` 自动判定**并勾选 Release 的 prerelease、同时不覆盖 Docker `:latest`，不接受人工勾选；填 `nightly` 会自动展开成「最近正式版 +1 补丁 -nightly.<UTC 日期>」。Release 正文由 `scripts/ci/render-release-body.sh` 统一渲染，两个平台的发布说明结构一致。
 
-定时 nightly **统一由 GitHub Actions 触发**（`schedule`，每天 UTC 00:00，版本号固定 `nightly` 并自动展开成带日期的版本号）：发布走 `release.yml`，镜像走 `build-image.yml`，两条定时任务同一时刻触发。CNB 侧的 `release.yml` 在 `master` 分支提供 `web_trigger_release`（页面按钮）和 `api_trigger_release`（Open API）两种触发，`build-image.yml` 提供 `web_trigger_build_docker_image`（页面按钮，全分支）和 `api_trigger_build_docker_image`（Open API，`master` 分支）两种触发，同一文件内共用同一份流水线锚点，不再配置 `crontab`。GitHub 发布成功后通过 CNB Open API 触发 `api_trigger_release`（只传 `version`、不传预发布布尔），并把 Release 同步到 Gitee，随后推送 ServerChan3 通知；GitHub 推完 GHCR 镜像后触发 `api_trigger_build_docker_image` 同步 CNB 镜像仓库，最后推送同样的通知（各平台所需 secret 未配置则静默跳过）。Gitee 侧的流水线文件也在本仓库里（`.workflow/`），靠 `make sync` 推到镜像平台执行。CNB 是主平台、Release 与镜像在 CNB 侧一律从源码构建，不从 GitHub 搬产物（否则同一个 tag 会出现两份产物）；两条发布流水线都用 GoReleaser 构建二进制包（`make goreleaser-release`）。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；镜像构建用 `.github/docker/Dockerfile.backend`（与 `.cnb/docker/Dockerfile.backend` 一一对应，只差基础镜像），口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
+CNB 与 GitHub 各自从源码构建并发布 Release：CNB `release.yml` 提供**每天北京时间 00:00 的定时 nightly**（`crontab: 0 0 * * *`，时区 `Asia/Shanghai`）和 `master` 分支页面按钮；GitHub `release.yml` 提供**每天 UTC 00:00 的定时 nightly**（`schedule`）与手动触发。两边不再通过 API 互相触发 Release。CNB `build-image.yml` 提供每天北京时间 00:00 的定时 nightly 和页面按钮；GitHub 镜像工作流在每天 UTC 00:00 定时构建，只推 GHCR，不再触发 CNB。Gitee 的 `.workflow` 发布工作流及独立发布脚本已移除，CNB 与 GitHub 不会触发 Gitee 发布。`.github/workflows/` 属备用远端，覆盖率与 JUnit 命令与 CNB 共用 Makefile「测试覆盖率」节；镜像构建用 `.github/docker/Dockerfile.backend`（与 `.cnb/docker/Dockerfile.backend` 一一对应，只差基础镜像），口径详见[开发指南 › CI 概览](docs/development.md#ci-概览)。
 
 ## 修改代码前须知
 

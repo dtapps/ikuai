@@ -1,8 +1,7 @@
 # master 分支的两种触发方式共用同一份流水线（YAML 锚点 .trigger_release）：
+#   - crontab: 0 0 * * *：每天北京时间 00:00 定时发布 nightly（CNB 时区为 Asia/Shanghai）
 #   - web_trigger_release：页面按钮手动触发，版本号由输入框给
-#   - api_trigger_release：Open API 触发（event=api_trigger_release），版本号从 env.version 传入
-# 定时 nightly 统一由 GitHub Actions 的 schedule 触发（.github/workflows/release.yml），
-# 这里不配置 crontab，避免两边同时发同一个日期的 tag。
+# 定时触发不传 version，由脚本兜底成 nightly；GitHub 不再通过 API 触发本流水线。
 #
 # CNB 是本仓库的主平台（origin）：Release 一律从源码构建，产物与提交天然一致，
 # 不从 GitHub 搬产物（那会让同一个 tag 出现「两份产物」）。
@@ -65,9 +64,8 @@
 
     - name: 输出基本信息
       script: |
-        # web_trigger 从输入框、api_trigger 从 env.version 取版本号；留空兜底成 nightly，
+        # web_trigger 从输入框取版本号；crontab 无输入，兜底成 nightly，
         # 由 resolve-prerelease.sh 展开成 <最近正式版+1补丁>-nightly.<UTC日期>。
-        # 定时 nightly 统一由 GitHub Actions 的 schedule 触发，不走 CNB。
         version="${version:-nightly}"
         echo "原始 version: $version"
         echo "原始 commit: ${commit:-（未填写）}"
@@ -298,74 +296,21 @@
     - name: 输出 Release 附件
       script: echo $FILES
 
-    # 发布到 CNB 后触发 Gitee 发布流水线，让 Gitee 从 CNB Release 搬附件。
-    # 与 GitHub release.yml 的 sync-gitee 同一套 webhook（eventType=ikuai-release，
-    # 两边改名要一起改），区别只在 DOWNLOAD_SOURCE：GitHub 侧传 github（搬刚发布的
-    # GitHub 产物），本侧传 cnb —— 此时 CNB Release 与附件已发完、cnb 源一定就绪，
-    # Gitee 端按 cnb 源下载（附件名固定、全程不碰 GitHub API）；且 cnb 源匿名 401
-    # 查不到 tag，所以 VERSION 必须显式传。
-    # WEBHOOK_URL / TOKEN 从 imports 的 envs 注入（与 GitHub 侧 secret 同名）。
-    # allowFailure: true —— 此时 CNB Release 与附件已发完，同步失败或没配令牌都不能
-    # 把这条流水线标红，否则上游 GitHub 的 sync-cnb 会误报「同步失败」。
-    - name: 触发 Gitee 同步发布
-      allowFailure: true
-      script: |
-        set -eu
-        WEBHOOK_URL="${SYNC_GITEE_WEBHOOK_URL:-}"
-        GITEE_TOKEN="${SYNC_GITEE_TOKEN:-}"
-        if [ -z "$WEBHOOK_URL" ] || [ -z "$GITEE_TOKEN" ]; then
-          echo "未配置 SYNC_GITEE_WEBHOOK_URL / SYNC_GITEE_TOKEN，跳过 Gitee 同步"
-          exit 0
-        fi
-
-        VERSION="${INTERIOR_VERSION}"
-        # commit 是构建元数据（搭车带给 Gitee，让它跑发布那一版的脚本），不参与判定；
-        # 与第一步检出用的是同一个值（上游 API / web 触发时传下来的小写 commit）。
-        COMMIT="${commit:-}"
-
-        echo "触发 Gitee 发布流水线: ${VERSION} (commit=${COMMIT:-（无）}, source=cnb)"
-        HTTP=$(curl -s -o /tmp/gitee-sync.json -w "%{http_code}" -X POST \
-          -H "Authorization: Bearer ${GITEE_TOKEN}" \
-          -H "Content-Type: application/json" \
-          -d "{\"eventType\":\"ikuai-release\",\"payload\":{\"params\":{\"VERSION\":\"${VERSION}\",\"COMMIT\":\"${COMMIT}\",\"DOWNLOAD_SOURCE\":\"cnb\"}}}" \
-          "${WEBHOOK_URL}")
-        echo "Gitee webhook 响应 HTTP=${HTTP}"
-        cat /tmp/gitee-sync.json 2>/dev/null || true
-        if [ "$HTTP" -lt 200 ] || [ "$HTTP" -ge 300 ]; then
-          echo "⚠ 触发 Gitee 流水线失败（HTTP=${HTTP}），不影响 CNB Release"
-        else
-          echo "✓ 已请求 Gitee 执行发布流水线（异步执行，进度看 Gitee 流水线页面）"
-        fi
-
-    # 清理旧 nightly（与 GitHub release.yml 的「只保留最近 3 个」同口径）。
-    # 镜像侧每天被动同步一次，tag 各不相同，不清理就会无限堆积（Release + tag + 附件）；
-    # GitHub 侧删掉的旧 nightly 也不会自动从 CNB 消失。
-    # 只处理日期 nightly（tag 以 -nightly.YYYYMMDD 结尾），rc / beta / alpha 与正式版一律不动。
-    # 删除逻辑统一在 scripts/ci/delete-release.sh（清理失败只告警，始终退出 0）。
+    # protect 保住正式版、latest/stable 与 rc/beta/alpha，避免 by_count 误删非 nightly 版本；
+    # dry_run 必须显式为 false，否则插件默认只列出待删除版本。
     - name: 清理旧 nightly（只保留最近 3 个）
-      script: |
-        set -eu
-        TAG="${INTERIOR_VERSION}"
-        case "${INTERIOR_PRERELEASE}:${TAG}" in
-          true:*-nightly.[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) ;;
-          *) echo "非日期 nightly 发布（${TAG}），跳过清理"; exit 0 ;;
-        esac
-
-        if [ -z "${CNB_TOKEN:-}" ]; then
-          echo "ℹ️ 未配置 CNB_TOKEN，跳过 nightly 清理"
-          exit 0
-        fi
-        if [ -z "${CNB_API_ENDPOINT:-}" ] || [ -z "${CNB_REPO_SLUG:-}" ]; then
-          echo "ℹ️ CNB_API_ENDPOINT / CNB_REPO_SLUG 未注入，跳过清理"
-          exit 0
-        fi
-
-        sh scripts/ci/delete-release.sh --platform cnb --keep 3
+      image: docker.cnb.cool/dtapp/plugins/release-cleaner:latest
+      allowFailure: true
+      settings:
+        mode: by_count
+        keep: 3
+        protect: '^(v[0-9]+\.[0-9]+\.[0-9]+(-(rc|beta|alpha)[.-]?[0-9A-Za-z.-]*)?|latest|stable)$'
+        delete_git_tag: true
+        dry_run: false
 
     # 发布成功后同步开一条「发版公告」Issue。
     #
-    # 为什么放在 CNB 侧：公告正文要引用 CNB 的 Release 下载链接，而 GitHub 侧发完版
-    # 只是触发 CNB 同步，由 CNB 自己开公告最顺（也只开一条，不会两边各开一遍）。
+    # 为什么放在 CNB 侧：公告正文要引用 CNB 的 Release 下载链接，由 CNB 自己开公告最顺。
     #
     # 为什么用官方 cnbcool/cnb-cli 插件而不是自己拼 OpenAPI：
     # CNB 没有「创建 Issue」的内置步骤（git:issue-update 只能改状态 / 标签 / 处理人，
@@ -383,7 +328,7 @@
     #   （见 CNB 文档「构建环境」），不会影响同一条流水线里其它 stage 用的镜像。
     #
     # 为什么失败不阻断：这一步跑在 Release 与附件都上传完之后，发布已经完成；
-    # 这里红掉只会被 GitHub 侧 sync-cnb 记成「同步失败」，反而误导。所以只告警。
+    # 公告失败只告警，不让整条发布流水线变红。
     - name: 准备发版公告
       # CNB 的 if 是 shell 脚本，退出码 0 才跑这个 stage。跳过条件：
       # - nightly 每天一个 tag，每天开一条公告会把 Issue 列表刷成日报；
@@ -436,8 +381,7 @@
         printf '%s' "${PREV_TAG}" > announcement-prev-tag.txt
         echo "对比基准 tag：${PREV_TAG:-（无，评论将按公告正文改写）}"
 
-        # 渲染失败也不让发布流水线变红：正文渲染不出来只是少一条公告，
-        # 而这里变红会被 GitHub 侧 sync-cnb 记成「同步失败」，反而误导。
+        # 渲染失败也不让发布流水线变红：公告只是发布后的附加动作。
         # 后面的步骤读不到标题会自动跳过（创建 stage 有缺失检查）。
         if ! sh scripts/ci/render-announcement-body.sh > /dev/null; then
           echo "⚠️ 生成公告正文失败，跳过发版公告"
@@ -654,12 +598,10 @@
         fi
 
 master:
-  # 手动触发：通过页面自定义按钮执行（预发布看版本号后缀，页面不再有勾选框）
-  web_trigger_release:
+  # 每天北京时间 00:00（Asia/Shanghai）发布 nightly。
+  'crontab: 0 0 * * *':
     - *trigger_release
 
-  # API 触发：由 GitHub Actions 发布 Release 后调用 CNB Open API 触发（event=api_trigger_release）
-  # 需通过 env 传入 version 变量（如 {"version":"v1.2.3"} / {"version":"v1.2.3-rc.1"} / {"version":"v1.2.4-nightly.20260101"}）。
-  # 预发布标记由 version 后缀推导，env 里的 pre_release 已废弃（传了也不看，避免两套口径打架）。
-  api_trigger_release:
+  # 手动触发：通过页面自定义按钮执行（预发布看版本号后缀，页面不再有勾选框）
+  web_trigger_release:
     - *trigger_release

@@ -1,0 +1,12 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: Documentation
+    url: https://github.com/dtapps/ikuai/blob/master/README.md
+    about: Features, configuration, deployment, and documentation index
+  - name: Security boundary
+    url: https://github.com/dtapps/ikuai/blob/master/docs/architecture.md#访问控制与安全边界
+    about: The panel has no login authentication; do not publish credentials or vulnerability details in an issue
+  - name: Releases
+    url: https://github.com/dtapps/ikuai/releases
+    about: Release notes, downloads, and SHA256SUMS

@@ -1,11 +1,8 @@
 # 两种触发共用同一份流水线（YAML 锚点 .trigger_build_image）：
+#   - crontab: 0 0 * * *：每天北京时间 00:00 定时构建 nightly，与 CNB Release 同一时刻
 #   - web_trigger_build_docker_image：页面按钮手动触发，版本号由输入框给
-#   - api_trigger_build_docker_image：Open API 触发（event=api_trigger_build_docker_image），
-#     版本号从 env.version 传入 —— GitHub Actions 的 build-image.yml 推完 GHCR 镜像后触发
 #
-# 定时 nightly 镜像统一由 GitHub Actions 的 schedule 触发（.github/workflows/build-image.yml，
-# 每天 UTC 00:00，与 release.yml 同一时刻），这里不配置 crontab，
-# 避免两边同时构建同一个日期的镜像。
+# GitHub 侧同样在每天 UTC 00:00 定时构建 nightly，与 GitHub Release 同一时刻。
 #
 # 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 release.yml 同口径）：
 #   v1.2.3          -> 正式版，推 :v1.2.3 与 :latest
@@ -21,7 +18,7 @@
 # （与 Release 共用同一份 .goreleaser.yaml），再用 buildx 构建出多架构 manifest。
 #
 # 以 . 开头的顶层 key 只是锚点定义，不会被 CNB 当成分支。
-'.trigger_build_image': &trigger_build_image
+.trigger_build_image: &trigger_build_image
   name: 打包
   runner:
     tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
@@ -46,8 +43,8 @@
 
     - name: 输出基本信息
       script: |
-        # web_trigger 从输入框、api_trigger 从 env.version 取版本号；
-        # 留空兜底成 nightly，由 resolve-prerelease.sh 展开成带日期的版本号。
+        # web_trigger 从输入框取版本号；crontab 无输入，兜底成 nightly，
+        # 由 resolve-prerelease.sh 展开成带日期的版本号。
         version="${version:-nightly}"
         echo "原始 version: $version"
         echo "原始 commit: ${commit:-（未填写）}"
@@ -170,10 +167,6 @@
     - *trigger_build_image
 
 master:
-  # API 触发：由 GitHub Actions 的 build-image.yml 推送完 GHCR 镜像后调用 CNB Open API
-  # 触发（event=api_trigger_build_docker_image，token 需 repo-cnb-trigger:rw 权限）。
-  # 需通过 env 传入 version 变量（如 {"version":"v1.2.3"} / {"version":"v1.2.4-nightly.20260101"}）。
-  # 预发布标记由 version 后缀推导，env 里的 pre_release 已废弃（传了也不看，避免两套口径打架）。
-  # 构建的是 master 分支触发时的 HEAD：与 GitHub 侧各自从源码构建，不搬产物。
-  api_trigger_build_docker_image:
+  # 每天北京时间 00:00（Asia/Shanghai），与 release.yml 的定时任务同一时刻。
+  'crontab: 0 0 * * *':
     - *trigger_build_image

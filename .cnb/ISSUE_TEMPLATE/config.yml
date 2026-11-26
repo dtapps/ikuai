@@ -1,12 +1,7 @@
 # Issue 模板选择页配置
 #
-# 规则：本仓库 Issue 仅用于发版公告（由发布流水线 scripts/ci/render-announcement-body.sh
-# 生成正文、标题固定为 `[发版公告] iKuai <版本号>`），所以关闭空白 Issue
-# （blank_issues_enabled: false），避免人工提的问题混进公告列表——
-# .cnb/workflows/announcement-cleanup.yml 会按「发版公告」标签收敛这些 Issue。
-#
-# 代价：关掉空白 Issue 后用户就没有主动提 Issue 的入口了，所以下面用 contact_links
-# 把文档、安全边界、Release 列表与发布流程显式放到选择页上。
+# 缺陷与建议使用结构化模板；发版公告仍由发布流水线自动创建。
+# 关闭空白 Issue，避免缺少版本、复现步骤或脱敏信息的反馈难以排查。
 blank_issues_enabled: false
 
 contact_links:

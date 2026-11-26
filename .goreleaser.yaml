@@ -78,7 +78,7 @@ archives:
       - ikuai
     formats:
       - tar.gz
-    # 现有 Windows 产物是 .zip，保持文件名不变（Gitee 同步脚本按固定清单搬运）。
+    # 现有 Windows 产物是 .zip，保持文件名不变。
     format_overrides:
       - goos: windows
         formats:
@@ -94,7 +94,7 @@ archives:
 nfpms:
   - id: ikuai
     package_name: ikuai
-    # 与压缩包共用「项目-os-架构」命名：下载正文与 Gitee 同步脚本按同一套规则
+    # 与压缩包共用「项目-os-架构」命名，下载正文按同一套规则
     # 从文件名解析平台/架构（版本号在包元数据里，不需要出现在文件名）。
     file_name_template: '{{ .PackageName }}-{{ .Os }}-{{ .Arch }}'
     ids:

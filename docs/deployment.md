@@ -101,7 +101,7 @@ services:
 - compose 未定义 healthcheck（服务也没有健康检查端点），按需自行加 TCP 探活。
 - 镜像内 `TZ=Asia/Shanghai`；`data/`、`logs/`、`temp/` 必须挂卷，否则容器重建即丢数据。
 - 示例 compose 里 `DEBUG=true` 是为了调试方便，生产建议去掉（影响日志级别与 Gin 模式）。
-- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，正式版额外推 `:latest`（预发布不覆盖 `:latest`）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。GitHub 侧另推 GHCR（`ghcr.io/dtapps/ikuai`），并由 GitHub 流水线触发 CNB 从源码再构建一份推到 CNB 镜像仓库。
+- 镜像发布：CNB 流水线实际推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，正式版额外推 `:latest`（预发布不覆盖 `:latest`）。compose 里引用的 `docker.cnb.cool/dtapp/ikuai/backend:latest` 与该产物命名并不一致，自建部署时以流水线实际输出地址为准。GitHub 侧只推 GHCR（`ghcr.io/dtapps/ikuai`），不触发 CNB；CNB 镜像由自己的定时或页面按钮流水线独立构建。
 
 ## 环境变量参考
 
@@ -167,8 +167,8 @@ location / {
 
 ## 版本发布与产物获取
 
-- **CNB（主平台）**：仓库页面按钮触发——“打包 Go 项目”（`web_trigger` → release.yml）跑 `make goreleaser-release`（GoReleaser 出六平台压缩包、Linux 系统包与 `SHA256SUMS`，产物在 `dist/`）后创建 Release 并上传 `dist/` 下的压缩包、系统包与校验文件；“打包 Docker 镜像”按钮构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。镜像按钮也可由 GitHub Actions 通过 CNB Open API 触发（`api_trigger_build_docker_image`，`master` 分支）。
-- **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。镜像推完 GHCR 后还会触发 CNB 从源码再构建一份推到 CNB 镜像仓库，见[开发指南 › CI 概览](development.md#ci-概览)。
+- **CNB（主平台）**：`release.yml` 每天北京时间 00:00 定时发布 nightly（`crontab: 0 0 * * *`，时区 `Asia/Shanghai`），也可点击仓库页面按钮“打包 Go 项目”（`web_trigger_release`）手动发版；流程为 `make goreleaser-release`（GoReleaser 出六平台压缩包、Linux 系统包与 `SHA256SUMS`，产物在 `dist/`）后创建 Release 并上传附件。“打包 Docker 镜像”每天北京时间 00:00 定时构建 nightly，也可点击页面按钮手动构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。
+- **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。GitHub 镜像只推 GHCR，不触发 CNB，见[开发指南 › CI 概览](development.md#ci-概览)。
 
 ### 版本号与预发布判定
 

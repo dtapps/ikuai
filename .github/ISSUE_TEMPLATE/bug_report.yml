@@ -1,0 +1,97 @@
+name: Bug report
+description: Report a malfunction, incorrect data, crash, or deployment problem
+title: '[Bug] '
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Before submitting
+
+        - Search existing issues to avoid duplicates.
+        - Do not include real router, SmartDNS, or AdGuard Home addresses, credentials, tokens, or full cookies.
+        - Redact logs, screenshots, and configuration snippets. This panel has no login authentication, so do not publish sensitive pages.
+
+  - type: input
+    id: version
+    attributes:
+      label: iKuai version
+      description: Version shown in the startup log or page footer; for source builds, provide the commit.
+      placeholder: v1.2.3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: Installation method
+      options:
+        - Binary
+        - Docker / Docker Compose
+        - Source build
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS and version, CPU architecture, browser and version; for Docker, include the image tag.
+      placeholder: Debian 13 amd64 / Chrome 141
+    validations:
+      required: true
+
+  - type: dropdown
+    id: affected-service
+    attributes:
+      label: Affected service
+      options:
+        - iKuai
+        - SmartDNS
+        - AdGuard Home
+        - Multiple services
+        - Panel itself / Unsure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened, how often, and which feature or page is affected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Provide the complete sequence from installation or startup to the failure.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Include any error code or message that distinguishes the failure.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Optional. Attach redacted logs, screenshots, or a minimal reproduction configuration; do not paste full
+        databases.
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and found no duplicate
+          required: true
+        - label: I removed real addresses, credentials, tokens, and cookies
+          required: true

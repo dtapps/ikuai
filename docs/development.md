@@ -155,21 +155,21 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 
 ### CNB（`.cnb.yml` + `.cnb/workflows/`）
 
-| 流水线                            | 触发                        | 内容                                                                                                                                                                                                  |
-|-----------------------------------|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| push.yml                          | push                        | `make deps` + `make check`                                                                                                                                                                            |
-| push-coverage.yml                 | push                        | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                                                                                          |
-| pull-coverage.yml                 | PR                          | 同上 + 增量 diff 门禁（同样关闭）                                                                                                                                                                     |
-| sca.yml                           | push / PR                   | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                                                                                     |
-| release.yml                       | master：Web 按钮 / API 触发 | `make goreleaser-release`（GoReleaser 六平台构建，产物在 `dist/`）→ 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`      |
-| build-image.yml                   | Web 按钮 / API 触发         | `make goreleaser-release`（构建时传 `GOOS=linux`，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
-| codewiki.yml                      | tag_push                    | 生成 Code Wiki                                                                                                                                                                                        |
-| knowledge-base.yml                | push / issue                | 用 `docs/**.md` 构建知识库                                                                                                                                                                            |
-| code-review.yml / cnb-sechook.yml | PR                          | AI 代码评审 / 敏感信息扫描                                                                                                                                                                            |
+| 流水线                            | 触发                              | 内容                                                                                                                                                                                                  |
+|-----------------------------------|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| push.yml                          | push                              | `make deps` + `make check`                                                                                                                                                                            |
+| push-coverage.yml                 | push                              | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                                                                                          |
+| pull-coverage.yml                 | PR                                | 同上 + 增量 diff 门禁（同样关闭）                                                                                                                                                                     |
+| sca.yml                           | push / PR                         | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                                                                                     |
+| release.yml                       | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（GoReleaser 六平台构建，产物在 `dist/`）→ 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`      |
+| build-image.yml                   | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（构建时传 `GOOS=linux`，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
+| codewiki.yml                      | tag_push                          | 生成 Code Wiki                                                                                                                                                                                        |
+| knowledge-base.yml                | push / issue                      | 用 `docs/**.md` 构建知识库                                                                                                                                                                            |
+| code-review.yml / cnb-sechook.yml | PR                                | AI 代码评审 / 敏感信息扫描                                                                                                                                                                            |
 
-`release.yml` 在 `master` 下挂两个事件：`web_trigger_release`（页面按钮手动触发，版本号由输入框给）和 `api_trigger_release`（由 GitHub Actions 在 Release 发布成功后调用 CNB Open API 触发，`event=api_trigger_release`，版本号从 `env.version` 传）。两者用 YAML 锚点 `.trigger_release` 复用同一份流水线；版本号留空都兜底成 `nightly`，预发布只认后缀、不传 `pre_release`。定时 nightly 统一由 GitHub Actions 的 `schedule` 触发，CNB 不再配置 `crontab`，避免两边同时发同一天的 tag。
+`release.yml` 在 `master` 下挂两个事件：`crontab: 0 0 * * *`（每天北京时间 00:00，CNB 时区为 `Asia/Shanghai`）和 `web_trigger_release`（页面按钮手动触发，版本号由输入框给）。两者用 YAML 锚点 `.trigger_release` 复用同一份流水线；定时触发没有版本输入，脚本兜底成 `nightly`，预发布只认后缀、不传 `pre_release`。GitHub 不再通过 Open API 触发 CNB Release 或镜像流水线。
 
-`build-image.yml` 同样挂两个事件：`web_trigger_build_docker_image`（页面按钮，挂在 `'**'` 下，所有分支可用）和 `api_trigger_build_docker_image`（Open API，挂在 `master` 下，由 GitHub Actions 在 GHCR 镜像推送成功后触发，`event=api_trigger_build_docker_image`，版本号从 `env.version` 传）。两者用 YAML 锚点 `.trigger_build_image` 复用同一份流水线。注意 `'**'` 与 `master` 同时匹配 master 分支时，两条规则会并行执行——本文件里两个分支挂的是**不同**事件（按钮 vs API），因此同一事件只会跑一份流水线。定时 nightly 镜像同样只由 GitHub Actions 的 `schedule` 触发，CNB 不配 `crontab`。
+`build-image.yml` 挂两个事件：`crontab: 0 0 * * *`（每天北京时间 00:00，与 CNB Release 同一时刻）和 `web_trigger_build_docker_image`（页面按钮，挂在 `'**'` 下，所有分支可用）。两者用 YAML 锚点 `.trigger_build_image` 复用同一份流水线。注意 `'**'` 与 `master` 同时匹配 master 分支时，两条规则会并行执行——本文件里两个分支挂的是**不同**事件（按钮 / 定时），因此同一事件只会跑一份流水线。GitHub 侧的定时 nightly 镜像由 `schedule` 在每天 UTC 00:00 触发，与 GitHub Release 同一时刻，只推 GHCR，不触发 CNB。
 
 CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，不从 GitHub 搬产物：搬的话同一个 tag 会出现「两份产物」（CNB 构建的与 GitHub 搬来的，构建时间戳不同），谁后跑谁覆盖，行为不可预测。
 
@@ -186,7 +186,7 @@ CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，�
 | `v1.2.3-nightly.20260101` | 勾选                             | 不推送           |
 | `nightly`                 | 勾选（自动展开成带日期的版本号） | 不推送           |
 
-`nightly` 不是版本号，是 **GitHub Actions 定时任务的默认值**（手动填也行）：自动展开成 `<最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>`，例如最近正式版 `v1.0.43` → tag `v1.0.44-nightly.20261116`。每天一个 tag，发布后各平台只保留最近 3 个 nightly Release。
+`nightly` 不是版本号，是 **CNB / GitHub 定时任务的默认值**（手动填也行）：自动展开成 `<最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>`，例如最近正式版 `v1.0.43` → tag `v1.0.44-nightly.20261116`。CNB 每天北京时间 00:00 触发，GitHub 每天 UTC 00:00 触发；每边每天一个 tag，发布后各平台只保留最近 3 个 nightly Release。
 
 ⚠️ 基版本只认**严格的三段式**版本 tag：历史上存在 `v1.0.44.rc1` 这种「点分隔」的预发布 tag，它不能被当成最近正式版，否则基版本推导会直接失败。备用远端（如 GitHub）可能一个正式版 tag 都没同步过，这时改取最大的预发布基版本（如 `v1.0.44-rc.3` → `1.0.44`）直接使用、不再 +1，避免推出 `v0.0.1-nightly.*` 这种版本号。
 
@@ -225,9 +225,9 @@ bash scripts/ci/describe-artifact.sh --self-test
 
 ### GitHub（`.github/workflows/`，备用远端）
 
-`release.yml` 用根目录 `.goreleaser.yaml` 统一产出六平台压缩包、Linux 系统包（deb/rpm/apk/Arch）与 `SHA256SUMS`（`make goreleaser-release`，产物在 `dist/`），上传 `dist/` 下的压缩包、系统包与校验文件，再用 `softprops/action-gh-release` 创建 Release，可以正常发版。
+`release.yml` 用根目录 `.goreleaser.yaml` 统一产出六平台压缩包、Linux 系统包（deb/rpm/apk/Arch）与 `SHA256SUMS`（`make goreleaser-release`，产物在 `dist/`），上传 `dist/` 下的压缩包、系统包与校验文件，再用 `softprops/action-gh-release` 创建 Release，可以正常发版。触发方式为手动填版本号，或**每天 UTC 00:00 定时**（`schedule: 0 0 * * *`，定时触发时版本号固定为 `nightly`）。
 
-`build-image.yml` 现在也能跑通：它引用 `.github/docker/Dockerfile.backend`，该文件与 `.cnb/docker/Dockerfile.backend` 一一对应（只差基础镜像 `ghcr.io/dtapps/alpine` 与 `docker.cnb.cool/dtapp/alpine`）。触发方式有两种：手动填版本号，或**每天 UTC 00:00 定时**（`schedule`，与 `release.yml` 同一时刻，版本号固定 `nightly`）。镜像推送成功后触发 CNB 的 `api_trigger_build_docker_image` 同步 CNB 镜像仓库，最后推 ServerChan3 通知。
+`build-image.yml` 现在也能跑通：它引用 `.github/docker/Dockerfile.backend`，该文件与 `.cnb/docker/Dockerfile.backend` 一一对应（只差基础镜像 `ghcr.io/dtapps/alpine` 与 `docker.cnb.cool/dtapp/alpine`）。触发方式有两种：手动填版本号，或**每天 UTC 00:00 定时**（`schedule`，与 `release.yml` 同一时刻，版本号固定 `nightly`）。镜像只推 GHCR，不触发 CNB，最后推 ServerChan3 通知。
 
 ⚠️ 定时 nightly 镜像每天多一个版本号标签（`v0.0.44-nightly.20261117` 这种），GHCR 侧的标签只增不删（刻意保留，避免仍在用旧版本的用户拉不到镜像）；配额真不够时按 `actions/delete-package-versions` 只清理 untagged 版本。
 
@@ -237,46 +237,26 @@ bash scripts/ci/describe-artifact.sh --self-test
 
 **CNB 与 GitHub 各自发版，互不搬运产物**：
 
-- **CNB（主平台）**：`.cnb/workflows/release.yml`，从源码构建 → 发 CNB Release。`master` 下提供页面按钮（`web_trigger_release`）与 Open API（`api_trigger_release`）两种触发，共用同一份流水线，不再有定时 nightly。
-- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `resolve-prerelease.sh` 展开成带日期的版本号）。定时 nightly 统一在这里触发；发完 GitHub Release 后，通过 CNB Open API 触发 `api_trigger_release`（只传 `version`），并把 Release 同步到 Gitee，最后推 ServerChan3 通知。
+- **CNB（主平台）**：`.cnb/workflows/release.yml`，从源码构建 → 发 CNB Release。`master` 下提供页面按钮（`web_trigger_release`）与每天北京时间 00:00 的定时任务（`crontab: 0 0 * * *`），共用同一份流水线。
+- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `resolve-prerelease.sh` 展开成带日期的版本号）。两边独立构建、独立发布，不通过 API 互相触发 Release。
 
-GitHub 的流程：`prepare`（解析版本号）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `sync-gitee` → `notify`（ServerChan3 推送通知，附各平台同步状态）。
+GitHub 的流程：`prepare`（解析版本号）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `announce`（非 nightly 发布公告）→ `notify`（ServerChan3 推送通知）。
 
-镜像侧（`build-image.yml`）的流程：`binaries`（`GOOS=linux make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `sync-cnb`（触发 CNB 的 `api_trigger_build_docker_image`，由 CNB 从源码再构建一份推到 CNB 镜像仓库）→ `notify`（ServerChan3 推送通知，附镜像标签与同步状态）。Gitee 社区版没有托管镜像仓库，因此镜像只同步 CNB。
+镜像侧（`build-image.yml`）的流程：`binaries`（`GOOS=linux make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `notify`（ServerChan3 推送通知，附镜像标签）。CNB 镜像由自己的定时或页面按钮流水线独立构建，不由 GitHub 触发。
 
 发布二进制由根目录 `.goreleaser.yaml` 统一构建（`make goreleaser-release`）：六平台交叉编译 → 压缩包 + Linux 系统包（deb/rpm/apk/Arch）→ `SHA256SUMS`，产物都在 `dist/`。`dist/` 里还有 metadata 与构建目录，所以上传与正文渲染只认 `.tar.gz` / `.zip` / `.deb` / `.rpm` / `.apk` / `.pkg.tar.zst` / `SHA256SUMS`，不会把它们当附件。Release 的创建与正文仍由各平台流水线负责（`release.disable: true`），更新内容仍由 `scripts/ci/release-changelog.sh` 生成。
 
-Gitee 的发布流水线文件在**本仓库**里（靠 `make sync` 推到 Gitee 后执行）：
-
-| 平台                    | 流水线文件                                                | 触发方式                         |
-|-------------------------|-----------------------------------------------------------|----------------------------------|
-| Gitee（`dtapps/ikuai`） | `.workflow/release.yml` + `scripts/ci/gitee-release-*.js` | Webhook（`event=ikuai-release`） |
-
-Gitee 侧只搬运上游已发布的 tag，不解析版本号；正文复用上游那份，只把仓库链接替换成 Gitee 的域名。其全局参数 `DOWNLOAD_SOURCE=cnb`（默认）| `github` 决定单次发布从哪个平台搬附件，绝不混用（包里注入了 `RepoSource`，客户端据此选升级通道）；为空按 cnb、其它值报错。cnb 源正文本地生成，全程不碰 GitHub API；github 源取 GitHub Release 元数据。
-
-⚠️ **两个源的平台仓库都是私有的**，附件下载各有各的硬约束：
-
-| 源       | 附件清单 / 大小                                                                                                                                                             | 下载地址                                                                                                            | 鉴权                                                                                                                |
-|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| `cnb`    | 有 `IKUAI_CNB_TOKEN`：走 CNB OpenAPI 元数据（`GET https://api.cnb.cool/<repo>/-/releases/tags/<tag>`），拿到权威清单与精确字节数；无令牌：固定清单 + `Range: bytes=1-` 探测 | 有令牌用 `asset.url`（`api.cnb.cool` 的程序化下载 URL，302 到有时效的对象存储地址）；无令牌用 `cnb.cool` 的网页地址 | `Authorization: Bearer <IKUAI_CNB_TOKEN>`（令牌需 `repo-release:r` 权限；401 时自动改试不带 `Bearer` 前缀的裸令牌） |
-| `github` | GitHub Release 元数据                                                                                                                                                       | `browser_download_url`；私有仓库鉴权失败时改走 API 资产端点（`Accept: application/octet-stream`）                   | `Authorization: token <IKUAI_GITHUB_TOKEN>`                                                                         |
-
-私有仓库的附件**没有第三方加速代理可用**（daocloud / ghfast.top / gh-proxy.com 都是匿名公开代理，对私有附件一律 404）；脚本会识别出私有的 GitHub 仓库并自动跳过这三个代理。CNB 侧则是 `cnb.cool` 的网页下载地址对私有附件一律 404（官方 issue #2675），必须走 `api.cnb.cool` 的 OpenAPI 地址。两边的令牌都只发给平台自己的域名，重定向到 CDN / 对象存储时自动摘掉。
-
-Gitee 侧在 `VERSION` 为空时调 `gitee-release-download.js --resolve-tag` 查最新 tag，再 source `resolve-prerelease.sh` 按版本号后缀判预发布。
+### 凭据与 nightly 清理
 
 **需要配置的凭据**（未配置则对应平台静默跳过，不影响发版）：
 
-| Secret                   | 用在哪         | 说明                                                                                                                                   |
-|--------------------------|----------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| `SYNC_CNB_TOKEN`         | GitHub → CNB   | CNB 个人访问令牌（repo 读写；Open API 触发另需 `repo-cnb-trigger:rw`），触发 `api_trigger_release` 与 `api_trigger_build_docker_image` |
-| `SYNC_GITEE_WEBHOOK_URL` | GitHub → Gitee | Gitee 流水线详情页的 Webhook 触发地址                                                                                                  |
-| `SYNC_GITEE_TOKEN`       | GitHub → Gitee | Gitee 私人令牌（repo 读写）                                                                                                            |
-| `SERVERCHAN_SENDKEY`     | 通知           | ServerChan3 推送 key（`SCTxxx` 或 `sctp{uid}t...`）                                                                                    |
+| Secret               | 用在哪 | 说明                                                |
+|----------------------|--------|-----------------------------------------------------|
+| `SERVERCHAN_SENDKEY` | 通知   | ServerChan3 推送 key（`SCTxxx` 或 `sctp{uid}t...`） |
 
-Gitee 侧还需要 `IKUAI_GITEE_TOKEN`（流水线全局参数）。GitHub 只读令牌统一叫 `IKUAI_GITHUB_TOKEN`（Gitee 侧同名，源头是 `cnb.cool/dtapp/envs` 的 `github.yml`）：一是绕开 `api.github.com` 的 60 次/小时匿名限额，二是**私有仓库的附件只能带令牌直连下载**（Gitee 用 `gitee-release-download.js`）。Gitee 侧另有一个 CNB 令牌 `IKUAI_CNB_TOKEN`（同名参数，CNB 访问令牌，需 `repo-release:r` 权限），用于 `DOWNLOAD_SOURCE=cnb` 时读 CNB OpenAPI 元数据并下载私有仓库的附件。缺任一个令牌，对应源的发布会在流水线里直接报错退出（私有仓库本来也下不到附件）。
+仓库不再包含 Gitee 的 `.workflow` 发布工作流或独立发布脚本，CNB 与 GitHub 也不会触发 Gitee 发布。
 
-⚠️ **各平台的 nightly 清理是各自为政的**：GitHub 删掉的旧 nightly 不会传播到其它平台，CNB / Gitee 只能按自己的 Release 列表收敛到 3 个。CNB 已不再定时出 nightly；若曾用按钮手动发过 nightly，仍需在 CNB 页面手动删（流水线里没有可用的 CNB Open API 令牌，清理步骤会自动跳过）。
+⚠️ **CNB 与 GitHub 的 nightly 清理各自独立**：一边删除旧 nightly 不会传播到另一边，两边都只保留最近 3 个。CNB 在日期 nightly 发布后调用 `docker.cnb.cool/dtapp/plugins/release-cleaner:latest`（`by_count` + `keep: 3`，同时删除 Git Tag），并用 `protect` 保护正式版、rc / beta / alpha 与旧式点分隔预发布；GitHub 仍由 `scripts/ci/delete-release.sh` 清理。清理失败不阻断已经完成的 Release。
 
 ### commit 输入的语义（两个平台不一样）
 

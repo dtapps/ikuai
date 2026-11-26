@@ -1,0 +1,102 @@
+name: Bug 报告
+description: 报告功能异常、数据错误、崩溃或部署问题
+title: '[Bug] '
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 提交前请确认
+
+        - 已搜索现有 Issue，确认没有重复报告。
+        - 请勿填写路由器、SmartDNS、AdGuard Home 的真实地址、账号、密码、Token 或完整 Cookie。
+        - 日志、截图和配置片段请先脱敏；面板没有登录鉴权，不要将含敏感信息的页面直接公开。
+
+  - type: input
+    id: version
+    attributes:
+      label: iKuai 版本
+      description: 页面底部或启动日志中的版本号；源码运行可填写 commit。
+      placeholder: v1.2.3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-method
+    attributes:
+      label: 安装方式
+      options:
+        - 二进制
+        - Docker / Docker Compose
+        - 源码运行
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 操作系统及版本、CPU 架构、浏览器及版本；Docker 部署请注明镜像标签。
+      placeholder: Debian 13 amd64 / Chrome 141
+    validations:
+      required: true
+
+  - type: dropdown
+    id: affected-service
+    attributes:
+      label: 受影响的服务
+      options:
+        - iKuai
+        - SmartDNS
+        - AdGuard Home
+        - 多个服务
+        - 面板本身 / 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 发生了什么、出现频率，以及受影响的功能或页面。
+      placeholder: 访问终端监控页面时……
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 复现步骤
+      description: 请给出从安装或启动到出现问题的完整操作步骤。
+      placeholder: |
+        1. 添加账号
+        2. 打开对应页面
+        3. 执行操作后出现异常
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 预期与实际结果
+      description: 说明预期结果、实际结果，以及是否有可区分的错误码或提示。
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志与截图
+      description: 可选。请附上脱敏后的关键日志、截图或最小复现配置；不要粘贴完整数据库。
+      placeholder: 可上传图片，或粘贴已脱敏的日志片段。
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: 提交确认
+      options:
+        - label: 我已搜索现有 Issue，没有发现相同问题
+          required: true
+        - label: 我已移除真实地址、账号、密码、Token、Cookie 等敏感信息
+          required: true
