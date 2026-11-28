@@ -190,9 +190,9 @@ CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，�
 
 ⚠️ 基版本只认**严格的三段式**版本 tag：历史上存在 `v1.0.44.rc1` 这种「点分隔」的预发布 tag，它不能被当成最近正式版，否则基版本推导会直接失败。备用远端（如 GitHub）可能一个正式版 tag 都没同步过，这时改取最大的预发布基版本（如 `v1.0.44-rc.3` → `1.0.44`）直接使用、不再 +1，避免推出 `v0.0.1-nightly.*` 这种版本号。
 
-判定与归一化只有一份实现：`scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `CHANNEL` / `VERSION_BARE` / `PRE_NOTE`）。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的两条流水线都 `source` 它，改规则只改这一处。注意该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
+GitHub Release 的判定、归一化与 Tag 校验使用 `dtapps/release-version-action@main`，`nightly_fallback` 设为 `prerelease_or_zero`，与下述回退语义一致。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 GitHub 的 `build-image.yml` 仍 `source` `scripts/ci/resolve-prerelease.sh`（导出 `TAG` / `PRERELEASE` / `VERSION_TYPE` / `CHANNEL` / `VERSION_BARE` / `PRE_NOTE`）。该脚本必须保持 POSIX sh 语法——CNB 的 stage 默认用 `sh`（dash）执行，GitHub 用 bash。
 
-更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改这两处，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。基准逐级回退：同渠道 → 上一个正式版 → 任意其它合法版本 tag（只同步了 rc tag 的备用远端靠这一级出正文）；只有仓库里连一个合法版本 tag 都没有时才中断发布。
+更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改 Action、`resolve-prerelease.sh` 与 changelog 脚本，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。基准逐级回退：同渠道 → 上一个正式版 → 任意其它合法版本 tag（只同步了 rc tag 的备用远端靠这一级出正文）；只有仓库里连一个合法版本 tag 都没有时才中断发布。
 
 CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag` / `title` / `descriptionFromFile` / `preRelease`：该 JSON 由前一个 stage 按版本号生成（已 gitignore）。不走 `options: preRelease: ${...}` 插值，是因为 `preRelease` 的类型是严格的 `Boolean`，而变量替换产出字符串 `"false"`，字符串在布尔位置上容易被当成真值，正式版会被误勾成预发布。
 
@@ -200,12 +200,12 @@ CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag
 
 正文（发布说明）同样只有一份实现：`scripts/ci/render-release-body.sh`，CNB 与 GitHub 两条发布流水线都调用它，避免两边各写一遍表格、标题和下载链接，改一处忘一处。下载表的「说明」列由它 source 的 `scripts/ci/describe-artifact.sh` 统一提供；文案集中在后者的 `DESC_*` 变量，流水线可在调用前 export 同名变量覆盖，无需改脚本。
 
-它按环境变量接收参数：`VERSION`、`PRERELEASE`、`DL_BASE`（附件下载基址）、`STABLE_URL`（正式版列表页）、`ARTIFACT_DIR`（默认 `bin`）、`OUT_FILE`（默认 `release_body.md`）、`CHANGELOG`，可选 `COMMIT_SHA` + `REPO_URL`（有则加提交链接）。生成的正文结构：
+它按环境变量接收参数：`VERSION`、`PRERELEASE`、`DL_BASE`（附件下载基址）、`STABLE_URL`（正式版列表页）、`ARTIFACT_DIR`（默认 `bin`）、`OUT_FILE`（默认 `release_body.md`）、`CHANGELOG`；脚本另支持可选 `COMMIT_SHA` + `REPO_URL`（有则加提交链接），当前工作流不传。生成的正文结构：
 
 | 区块       | 内容                                                                    |
 |------------|-------------------------------------------------------------------------|
 | 预发布警示 | 仅 `PRERELEASE=true` 时出现在最顶部，附「最新正式版」链接               |
-| 发布信息   | 版本号、发布类型（正式 / 预发布）、提交、构建时间                       |
+| 发布信息   | 版本号、发布类型（正式 / 预发布）、构建时间                             |
 | 下载       | 平台 / 架构 / 文件名（带下载链接）/ 大小 / 说明，从产物目录实际扫描生成 |
 | 校验       | 有 `SHA256SUMS` 才写，避免正文承诺一个不存在的文件                      |
 | 更新内容   | `CHANGELOG`；为空时兜底成「暂无更新内容。」                             |
@@ -213,7 +213,7 @@ CNB 的 `git:release` 用 `optionsFrom: ./.cnb-release-options.json` 读取 `tag
 产物目录为空时输出提示而不是空表格，CNB 侧还会在打包无产物时直接失败，避免发出零附件的 Release。
 
 ```bash
-# 改了正则先跑自检
+# 改了 CNB / GitHub 镜像脚本的正则先跑自检
 bash scripts/ci/resolve-prerelease.sh --self-test
 
 # 改了正文格式先跑自检（假产物 + 正式版/预发布/空目录三种场景）
@@ -238,9 +238,9 @@ bash scripts/ci/describe-artifact.sh --self-test
 **CNB 与 GitHub 各自发版，互不搬运产物**：
 
 - **CNB（主平台）**：`.cnb/workflows/release.yml`，从源码构建 → 发 CNB Release。`master` 下提供页面按钮（`web_trigger_release`）与每天北京时间 00:00 的定时任务（`crontab: 0 0 * * *`），共用同一份流水线。
-- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `resolve-prerelease.sh` 展开成带日期的版本号）。两边独立构建、独立发布，不通过 API 互相触发 Release。
+- **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `dtapps/release-version-action@main` 展开成带日期的版本号）。两边独立构建、独立发布，不通过 API 互相触发 Release。
 
-GitHub 的流程：`prepare`（解析版本号）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `announce`（非 nightly 发布公告）→ `notify`（ServerChan3 推送通知）。
+GitHub 的流程：`version`（宿主机运行 Action，解析版本并校验 Tag）→ `prepare`（生成构建与发布参数）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `announce`（非 nightly 发布公告）→ `notify`（ServerChan3 推送通知）。
 
 镜像侧（`build-image.yml`）的流程：`binaries`（`GOOS=linux make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `notify`（ServerChan3 推送通知，附镜像标签）。CNB 镜像由自己的定时或页面按钮流水线独立构建，不由 GitHub 触发。
 
@@ -258,14 +258,9 @@ GitHub 的流程：`prepare`（解析版本号）→ `build`（GoReleaser 六平
 
 ⚠️ **CNB 与 GitHub 的 nightly 清理各自独立**：一边删除旧 nightly 不会传播到另一边，两边都只保留最近 3 个。CNB 在日期 nightly 发布后调用 `docker.cnb.cool/dtapp/plugins/release-cleaner:latest`（`by_count` + `keep: 3`，同时删除 Git Tag），并用 `protect` 保护正式版、rc / beta / alpha 与旧式点分隔预发布；GitHub 仍由 `scripts/ci/delete-release.sh` 清理。清理失败不阻断已经完成的 Release。
 
-### commit 输入的语义（两个平台不一样）
+### 提交来源
 
-| 平台   | `commit` 输入的含义                                                                                                       |
-|--------|---------------------------------------------------------------------------------------------------------------------------|
-| GitHub | **构建这个提交**：`checkout` 的 `ref` 取 `inputs.commit                                                                   |
-| CNB    | **只做校验**：CNB 的按钮挂在分支详情页，触发提交由平台决定，`git:release` 也没法指定 tag 的目标提交；填了不等于一致就报错 |
-
-⚠️ GitHub 侧每个 job 的 `checkout` 都必须带 `ref: ${{ inputs.commit || github.sha }}`：漏掉哪个 job，哪个 job 就会去构建/发布**默认分支的最新提交**，出现「填了 commit 却构建了别的提交」「tag 指向 A、产物却是 B」。当前 `release.yml` 的 `build` 与 `release` 两个 job、`build-image.yml` 的 `binaries` 与 `image` 两个 job 都要带。
+GitHub 与 CNB 的发布、镜像构建工作流均不提供 `commit` 输入，统一以本次触发提交（`github.sha` / 当前分支 HEAD）为准；要构建或发布特定提交，应到对应分支或提交页面触发。Release 正文、公告和通知不再展示 Git 提交，镜像也不再注入提交构建信息。
 
 ## 已知遗留问题
 

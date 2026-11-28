@@ -6,7 +6,7 @@
 #
 # CNB 与 GitHub 各自定时发版，不从 GitHub 搬产物，也不通过 API 互相触发 Release。
 #
-# 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，CNB 的 .cnb/workflows/release.yml 同口径）：
+# GitHub 侧版本号由 dtapps/release-version-action 解析与校验，规则如下：
 #   v1.2.3          -> 正式版，Release 不勾选 prerelease
 #   v1.2.3-rc.1     -> 预发布（rc 渠道），Release 勾选 prerelease
 #   v1.2.3-beta.1   -> 预发布（beta 渠道），Release 勾选 prerelease
@@ -40,11 +40,6 @@ on:
         required: true
         type: string
         default: 'nightly'
-      commit:
-        description: '要构建的提交（留空则使用默认分支最新提交）'
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: write
@@ -61,7 +56,44 @@ concurrency:
   queue: max
 
 jobs:
+  # 版本门禁：解析版本号 + 校验 tag 都通过，后续 job（needs: version-gate）才会启动。
+  # 门禁只读取仓库，不需要 contents: write。
+  version-gate:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: 解析版本号
+        id: version
+        uses: dtapps/release-version-action@main
+        env:
+          TZ: UTC
+        with:
+          mode: parse
+          version: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
+          fetch_tags: false
+          nightly_fallback: prerelease_or_zero
+
+      - name: 校验版本号与 tag
+        uses: dtapps/release-version-action@main
+        with:
+          mode: validate
+          version: ${{ steps.version.outputs.tag }}
+          fetch_tags: true
+          allow_existing_nightly: true
+
   prepare:
+    needs: version-gate
     runs-on: ubuntu-26.04
     # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
     container:
@@ -74,30 +106,14 @@ jobs:
       interior_release_title: ${{ steps.gen.outputs.interior_release_title }}
       pre_release: ${{ steps.gen.outputs.pre_release }}
       build_time: ${{ steps.gen.outputs.build_time }}
-      git_commit: ${{ steps.gen.outputs.git_commit }}
-      git_commit_full: ${{ steps.gen.outputs.git_commit_full }}
     steps:
-      # commit 输入先校验再 checkout：把非法 ref 挡在前面，报错比 checkout 失败清楚。
-      # 用 env 传值而不是直接插进 shell，避免输入里的引号/命令替换被当代码执行。
-      - name: 校验 commit 输入
-        shell: bash
-        env:
-          INPUT_COMMIT: ${{ inputs.commit }}
-        run: |
-          set -euo pipefail
-          case "${INPUT_COMMIT}" in
-            '') echo "ℹ️ 未指定 commit，使用本次触发提交 ${GITHUB_SHA}" ;;
-            *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符：只允许字母、数字、. _ / -" >&2; exit 1 ;;
-            *) echo "✅ 构建提交: ${INPUT_COMMIT}" ;;
-          esac
-
       - name: 检出代码
         uses: actions/checkout@v7
         with:
           # tag 历史必须完整：`nightly` 推导要取最近正式版 tag，
           # changelog 的对比基准也靠 tag（浅克隆会让正文退化成「首次发布」）
           fetch-depth: 0
-          ref: ${{ inputs.commit || github.sha }}
+          ref: ${{ github.sha }}
 
       # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
       # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
@@ -111,27 +127,17 @@ jobs:
         shell: bash
         run: make fetch-scripts
 
-      - name: 解析版本号（预发布看后缀）
+      - name: 生成构建与发布参数
         id: gen
         shell: bash
         env:
-          # 定时触发没有 inputs，等价于手动填 `nightly`；手动触发仍以输入为准。
-          VERSION: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
+          TAG: ${{ needs.version-gate.outputs.tag }}
+          VERSION: ${{ needs.version-gate.outputs.version }}
+          PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
         run: |
           set -euo pipefail
 
-          # 归一化 / 格式校验 / 预发布判定只有一份实现，release.yml 与 build-image.yml 共用
-          # shellcheck source=scripts/ci/resolve-prerelease.sh
-          . scripts/ci/resolve-prerelease.sh
-          # nightly 在这里展开成 v<最近正式版+1补丁>-nightly.<UTC日期>
-          resolve_version "${VERSION}"
-
-          echo "${PRE_NOTE}"
-
-          # 标题统一带项目名前缀（与 CNB 的 .cnb/workflows/release.yml 同口径，改名字两边一起改）
           PROJECT_NAME="iKuai"
-
-          # 预发布版本在标题上带个后缀，便于在 Release 列表里一眼区分
           if [ "${PRERELEASE}" = "true" ]; then
             RELEASE_TITLE="${PROJECT_NAME} ${TAG} (预发布)"
           else
@@ -140,68 +146,15 @@ jobs:
 
           {
             echo "interior_version=${TAG}"
-            # 不带 v 前缀的版本号：通知与正文展示用（tag 本身仍带 v）
-            echo "interior_version_bare=${VERSION_BARE}"
+            echo "interior_version_bare=${VERSION}"
             echo "interior_release_title=${RELEASE_TITLE}"
-            # 只在本流水线 job 之间传，不再来自用户输入
             echo "pre_release=${PRERELEASE}"
-            # 构建时间与提交号：通知里展示，且与 ldflags 注入的值一致
             echo "build_time=$(bash scripts/get-build-time.sh)"
-            echo "git_commit=$(git rev-parse --short HEAD)"
-            echo "git_commit_full=$(git rev-parse HEAD)"
           } >> "$GITHUB_OUTPUT"
-
-      # 发版前的版本号 / tag 校验放在 prepare：这些错误不会让构建失败，
-      # 但会发出「看起来成功、内容是错的」Release。前置到这里后，一旦校验不过，
-      # build / release 都不会启动（它们 needs: prepare），省掉整轮全平台编译。
-      # 必须在「解析版本号」之后：VERSION / PRERELEASE 是 gen 步骤算出来的。
-      - name: 校验版本号与 tag
-        shell: bash
-        env:
-          VERSION: ${{ steps.gen.outputs.interior_version }}
-          PRERELEASE: ${{ steps.gen.outputs.pre_release }}
-        run: |
-          set -euo pipefail
-          echo "版本号: ${VERSION}"
-
-          # 上面的「检出代码」已带 fetch-depth: 0，这里再补一次兜底
-          git fetch --tags --quiet --force || true
-          count=$(git tag -l 'v*' | wc -l | tr -d ' ')
-          echo "本地版本 tag: ${count} 个"
-
-          # tag 是否已存在：nightly 按天发布同一个 tag（同一天重跑/补发要能覆盖），
-          # 允许 tag 已存在（发布前会先删掉同名 Release + tag 再重建）；
-          # 其余渠道不允许重发（会把 tag 挪到新提交上，历史 Release 的对比基准跟着变）。
-          if git rev-parse -q --verify "refs/tags/${VERSION}" >/dev/null; then
-            case "${VERSION}" in
-              *-nightly.*)
-                echo "✅ ${VERSION} 是夜间构建，允许覆盖同名 Release"
-                ;;
-              *)
-                echo "❌ tag ${VERSION} 已存在，不能重复发布"
-                echo "   已有指向: $(git rev-parse --short "${VERSION}")"
-                echo "   当前 HEAD: $(git rev-parse --short HEAD)"
-                exit 1
-                ;;
-            esac
-          else
-            echo "✅ tag ${VERSION} 不存在，可以发布"
-          fi
-
-          if [ "${PRERELEASE}" = "false" ]; then
-            # 只认严格的三段式版本 tag：历史上存在 v1.0.44.rc1 这种「点分隔」的预发布 tag，
-            # 它不是正式版，不能拿来当「上一个正式版」比。
-            latest=$(git tag -l 'v*' | grep -E '^[vV]?[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)
-            if [ -n "$latest" ] && [ "$(printf '%s\n%s\n' "$latest" "${VERSION}" | sort -V | tail -n 1)" != "${VERSION}" ]; then
-              echo "❌ 版本号 ${VERSION} 比已有的正式版 ${latest} 旧"
-              exit 1
-            fi
-            echo "✅ 比上一个正式版 ${latest:-（无）} 新"
-          fi
 
   # 构建全平台二进制并压缩（linux/windows/darwin × amd64/arm64）
   build:
-    needs: prepare
+    needs: [version-gate, prepare]
     runs-on: ubuntu-26.04
     # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
     container:
@@ -212,11 +165,8 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v7
         with:
-          # ⚠️ 必须带上 ref：commit 输入的语义是「构建这个提交」，不是「构建最新代码」。
-          # 不带 ref 时 checkout 取的是 github.sha（触发时的默认分支最新提交），
-          # 于是「填了 commit 却构建了别的提交」——发布出去的产物与 tag 指向对不上。
-          # 定时触发时 inputs.commit 为空，仍取 github.sha（默认分支最新提交）。
-          ref: ${{ inputs.commit || github.sha }}
+          # 所有 job 固定检出本次触发提交，避免构建产物与 tag 指向不同代码。
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
@@ -307,7 +257,7 @@ jobs:
 
   # 构建完成后，发布 GitHub Release
   release:
-    needs: [prepare, build]
+    needs: [version-gate, prepare, build]
     runs-on: ubuntu-26.04
 
     env:
@@ -319,11 +269,8 @@ jobs:
         with:
           # 需要完整 tag 历史，才能算出「上一个 tag」并生成 changelog
           fetch-depth: 0
-          # ⚠️ 必须带上 ref：commit 输入的语义是「发布这个提交」，不是「发布最新代码」。
-          # 不带 ref 时 checkout 取的是 github.sha（触发时默认分支的最新提交），
-          # 会发出「tag 指向 A、产物却是 B」这种内容对不上的 Release。
-          # tag 的落点由 action-gh-release 从本地 HEAD 取，所以这里的 ref 也决定了 tag 指向谁。
-          ref: ${{ inputs.commit || github.sha }}
+          # tag 的落点由 action-gh-release 从本地 HEAD 取，必须与构建使用同一触发提交。
+          ref: ${{ github.sha }}
 
       # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
       # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
@@ -343,58 +290,18 @@ jobs:
           name: ikuai-release
           path: release
 
-      # 正文格式只有一份实现（scripts/ci/render-release-body.sh），CNB 那份也调用它，
-      # 避免两边各写一遍表格/标题/下载链接，改一处忘一处。
-      # 下载表的「说明」列来自 scripts/ci/describe-artifact.sh：渲染脚本会 source
-      # 同一份，下面也直接用它在日志里逐个核对即将写进表格的文案。
       - name: 生成 Release 正文
-        shell: bash
-        env:
-          VERSION: ${{ needs.prepare.outputs.interior_version }}
-          PRERELEASE: ${{ needs.prepare.outputs.pre_release }}
-          REPO_URL: https://github.com/${{ github.repository }}
-          COMMIT_SHA: ${{ inputs.commit || github.sha }}
-          ARTIFACT_DIR: release
-          OUT_FILE: release_body.md
-        run: |
-          set -euo pipefail
-
-          # 下载基址在脚本里拼，不写进 env：整条 URL 太长，yamlfmt 会把表达式折行
-          DL_BASE="${REPO_URL}/releases/download/${VERSION}"
-          STABLE_URL="${REPO_URL}/releases/latest"
-          export DL_BASE STABLE_URL
-
-          # 附件说明与正文渲染共用 scripts/ci/describe-artifact.sh：先 source 进来
-          # 逐个打印说明，便于发版前在日志里核对表格里即将出现的文案。
-          # shellcheck source=scripts/ci/describe-artifact.sh
-          . scripts/ci/describe-artifact.sh
-          for f in "${ARTIFACT_DIR}"/*; do
-            [ -e "${f}" ] || continue
-            [ -d "${f}" ] && continue
-            fname="$(basename "${f}")"
-            [ "${fname}" = 'SHA256SUMS' ] && continue
-            printf '  %s | %s\n' "${fname}" "$(describe_artifact "${fname}")"
-          done
-
-          # changelog：按渠道选对比基准（rc 对 rc、beta 对 beta、nightly 对 nightly、正式版对正式版；
-          # 首次发某渠道则回退到上一个正式版）。实现见 scripts/ci/release-changelog.sh，
-          # 两个 workflow 共用一份，避免判定口径跑偏。
-          # GitHub 的提交路径是 /commit/<sha>，和 CNB 的 /-/commit 不同，前缀显式传
-          CHANGELOG=$(COMMIT_URL="${REPO_URL}/commit" sh scripts/ci/release-changelog.sh "${VERSION}")
-          # 直接 export 给同一步的脚本：写 $GITHUB_ENV 只对**后续** step 生效，
-          # 本 step 里读不到，之前那样写 CHANGELOG 会是空的。
-          export CHANGELOG
-
-          sh scripts/ci/render-release-body.sh
-
-      # nightly 同日重跑时同名 tag 已存在：删掉旧 Release 与 tag 再重建，
-      # 避免旧平台的附件堆在 Release 上。其它渠道正常情况下 tag 是新的，这里为空操作。
-      # 删除逻辑统一在 scripts/ci/delete-release.sh，各平台共用。
-      - name: 删除同名旧 Release（如果存在）
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.prepare.outputs.interior_version }}
-        run: sh scripts/ci/delete-release.sh --platform github --tag "${VERSION}" || true
+        id: changelog
+        uses: dtapps/release-changelog-action@main
+        with:
+          mode: release
+          version: ${{ needs.prepare.outputs.interior_version }}
+          commit: ${{ github.sha }}
+          build_time: ${{ needs.prepare.outputs.build_time }}
+          stable_url: https://github.com/${{ github.repository }}/releases/latest
+          artifact_dir: release
+          fetch_tags: false
+          fetch_history: false
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v3
@@ -404,7 +311,7 @@ jobs:
           draft: false
           # 版本号带 rc/beta/alpha/nightly 才勾选预发布，正式版不勾
           prerelease: ${{ needs.prepare.outputs.pre_release }}
-          body_path: release_body.md
+          body_path: ${{ steps.changelog.outputs.body_file }}
           files: release/*
 
       # protect 保住正式版、latest/stable 与 rc/beta/alpha，避免 by_count 误删非 nightly 版本；
@@ -429,7 +336,7 @@ jobs:
   # 令牌：GITHUB_TOKEN 需要 discussions: write（下面 permissions 显式声明）。
   # 仓库还要在 Settings → General 里打开 Discussions，否则接口 404 —— 只告警跳过，不影响发布。
   announce:
-    needs: [release, prepare]
+    needs: [version-gate, release, prepare]
     runs-on: ubuntu-26.04
     # nightly 每天一个 tag：每天都开一条讨论会把讨论区刷成日报。
     # 直接在 job 级跳过——job 不跑，两个 step 都不会执行，也就不存在「跳过了一半」的问题。
@@ -443,7 +350,6 @@ jobs:
       VERSION: ${{ needs.prepare.outputs.interior_version }}
       PRERELEASE: ${{ needs.prepare.outputs.pre_release }}
       REPO_URL: https://github.com/${{ github.repository }}
-      COMMIT_SHA: ${{ needs.prepare.outputs.git_commit_full }}
       # 是否发公告 + 讨论分类（和 CNB 侧一样放 job 级 env）
       ANNOUNCEMENT_ENABLED: 'true'
       ANNOUNCEMENT_DISCUSSION_CATEGORY: 'General'
@@ -458,7 +364,7 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.commit || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
@@ -492,10 +398,7 @@ jobs:
           export TITLE_FILE="announcement-title.txt"
           export CNB_WEB_BASE="https://cnb.cool/dtapp/ikuai/-"
           export GITHUB_WEB="${REPO_URL}"
-          # 提交链接指向 GitHub 的提交页（CNB 侧不传这个变量，脚本会用 CNB 的地址拼）
-          export COMMIT_URL="${REPO_URL}/commit"
           export STABLE_URL="${REPO_URL}/releases/latest"
-          export COMMIT_SHA="${COMMIT_SHA}"
 
           # 渲染失败只告警并结束这一步：这里跑在 Release 发布之后，不该让流水线变红。
           # 下一步读不到标题会自动告警跳过（见 github-script 里的 try/catch）。
@@ -647,7 +550,7 @@ jobs:
   # 推送地址：SCT 转发 key → https://sctapi.ftqq.com/<sendkey>.send
   #          带 uid 的 sendkey（sctp 开头）→ https://<uid>.push.ft07.com/send/<sendkey>.send
   notify:
-    needs: [release, prepare]
+    needs: [version-gate, release, prepare]
     runs-on: ubuntu-26.04
     if: ${{ always() && needs.release.result == 'success' }}
     env:
@@ -699,7 +602,6 @@ jobs:
           fi
           DESP="**版本**: \`${VERSION}\`  "$'\n'
           DESP="${DESP}**构建时间**: ${BUILD_TIME_CN}  "$'\n'
-          DESP="${DESP}**Git 提交**: ${{ needs.prepare.outputs.git_commit }}  "$'\n'
           DESP="${DESP}**GitHub Release**: [${TAG}](${GH_RELEASE_URL})  "$'\n'
           DESP="${DESP}**CNB Release**: [${TAG}](${CNB_RELEASE_URL})  "$'\n'
 

@@ -2,7 +2,8 @@
 #
 # 两种触发：手动填版本号；每天 UTC 00:00（北京时间 08:00）定时构建 nightly 镜像。
 # 定时时刻与 release.yml 完全一致（同一分钟先后触发：先发版、后出镜像），
-# 版本号固定填 nightly，由 resolve-prerelease.sh 展开成带日期的版本号。
+# 版本号固定填 nightly，由 version-gate 的 dtapps/release-version-action@main
+# 解析并校验与 tag 的一致性，门禁通过后才开始编译/构建/推送。
 # 两种触发都会：编 linux/amd64 + linux/arm64 两个架构的二进制
 # → 构建多架构运行镜像 → 推送到 GitHub Container Registry（GHCR）。
 #
@@ -11,8 +12,8 @@
 # 二进制用 GoReleaser 编出来（与 Release 共用同一份 .goreleaser.yaml，产物在 dist/），
 # Dockerfile 按 TARGETARCH 挑选对应文件，再由 buildx 合成多架构 manifest。
 #
-# 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 release.yml、CNB 的
-# .cnb/workflows/build-image.yml 同口径）：
+# 版本号规则由 version-gate 的 dtapps/release-version-action@main 解析与校验，
+# 与 release.yml、CNB 的 .cnb/workflows/build-image.yml 同口径：
 #   v1.2.3          -> 正式版，推 :v1.2.3 与 :latest
 #   v1.2.3-rc.1     -> 预发布，只推 :v1.2.3-rc.1，不覆盖 :latest
 #   v1.2.3-beta.1   -> 预发布，只推 :v1.2.3-beta.1，不覆盖 :latest
@@ -49,11 +50,6 @@ on:
           版本；没有后缀就是正式版'
         required: true
         type: string
-      commit:
-        description: '构建所基于的提交，留空 = 本次触发的提交；可填完整或短 SHA、分支名、tag'
-        required: false
-        type: string
-        default: ''
 
 permissions:
   contents: write
@@ -70,10 +66,46 @@ concurrency:
   queue: max
 
 jobs:
+  # 版本门禁：解析版本号 + 校验 tag 都通过，后续 job（needs: version-gate）才会启动。
+  # 门禁只读取仓库，不需要 contents: write / packages: write。
+  version-gate:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: 解析版本号
+        id: version
+        uses: dtapps/release-version-action@main
+        env:
+          TZ: UTC
+        with:
+          mode: parse
+          version: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
+          fetch_tags: false
+          nightly_fallback: prerelease_or_zero
+
+      - name: 校验版本号与 tag
+        uses: dtapps/release-version-action@main
+        with:
+          mode: validate
+          version: ${{ steps.version.outputs.tag }}
+          fetch_tags: true
+          allow_existing_nightly: true
+
   # 先编两个架构的二进制：Dockerfile 只负责把它们放进运行镜像。
   # 放在独立 job 里是因为构建需要预装 Go/Node/pnpm 的容器镜像，
   # 而镜像构建必须在普通 runner 上跑（容器 job 里没有 docker daemon）。
   binaries:
+    needs: version-gate
     runs-on: ubuntu-26.04
     container:
       image: ghcr.io/dtapps/golang:latest
@@ -83,33 +115,16 @@ jobs:
       version: ${{ steps.gen.outputs.version }}
       pre_release: ${{ steps.gen.outputs.pre_release }}
       build_time: ${{ steps.gen.outputs.build_time }}
-      # 提交号：短 SHA 给通知展示与构建标记，完整 SHA 给 image job 定位同一个提交
-      commit_short: ${{ steps.gen.outputs.commit_short }}
-      commit_full: ${{ steps.gen.outputs.commit_full }}
     steps:
-      # commit 输入先校验再 checkout：把非法 ref 挡在前面，报错比 checkout 失败清楚。
-      # 用 env 传值而不是直接插进 shell，避免输入里的引号/命令替换被当代码执行。
-      - name: 校验 commit 输入
-        shell: bash
-        env:
-          INPUT_COMMIT: ${{ inputs.commit }}
-        run: |
-          set -euo pipefail
-          case "${INPUT_COMMIT}" in
-            '') echo "ℹ️ 未指定 commit，使用本次触发提交 ${GITHUB_SHA}" ;;
-            *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符：只允许字母、数字、. _ / -" >&2; exit 1 ;;
-            *) echo "✅ 构建提交: ${INPUT_COMMIT}" ;;
-          esac
-
       - name: 检出代码
         uses: actions/checkout@v7
         with:
-          # tag 历史必须完整：版本号填 `nightly` 时要取最近正式版 tag 做基版本
+          # 固定检出本次触发提交，与门禁及镜像构建使用同一份代码。
           fetch-depth: 0
-          ref: ${{ inputs.commit || github.sha }}
+          ref: ${{ github.sha }}
 
       # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
-      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      # 避免旧缓存把已跟踪脚本恢复成旧版本。
       - name: 缓存脚本
         uses: actions/cache@v6
         with:
@@ -120,30 +135,19 @@ jobs:
         shell: bash
         run: make fetch-scripts
 
-      - name: 解析版本号（预发布看后缀）
+      - name: 生成构建参数
         id: gen
         shell: bash
         env:
-          # 定时触发没有 inputs，等价于手动填 `nightly`；手动触发仍以输入为准。
-          VERSION: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
+          TAG: ${{ needs.version-gate.outputs.tag }}
+          PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
         run: |
           set -euo pipefail
 
-          # 统一以「实际检出的 HEAD」为准：完整 SHA 留作追溯，短 SHA 给构建标记
-          commit_full="$(git rev-parse HEAD)"
-          commit_short="$(git rev-parse --short HEAD)"
-          echo "构建 commit: ${commit_short} (${commit_full})"
-
-          # 归一化 / 格式校验 / 预发布判定只有一份实现，两个 workflow 共用
-          # shellcheck source=scripts/ci/resolve-prerelease.sh
-          . scripts/ci/resolve-prerelease.sh
-          resolve_version "${VERSION}"
-
-          echo "${PRE_NOTE}"
+          # 版本号来自门禁解析并校验过的 tag，这里不再重新推导。
+          echo "版本门禁通过：${TAG}（预发布：${PRERELEASE}）"
           echo "version=${TAG}" >> "$GITHUB_OUTPUT"
           echo "pre_release=${PRERELEASE}" >> "$GITHUB_OUTPUT"
-          echo "commit_short=${commit_short}" >> "$GITHUB_OUTPUT"
-          echo "commit_full=${commit_full}" >> "$GITHUB_OUTPUT"
 
           # 统一构建时间：nightly 版本号里的日期、通知里展示的时间都用它
           BUILD_TIME="$(bash scripts/get-build-time.sh)"
@@ -227,7 +231,7 @@ jobs:
 
   # 镜像在普通 runner（非容器 job）上构建：容器 job 里没有 docker daemon
   image:
-    needs: binaries
+    needs: [version-gate, binaries]
     runs-on: ubuntu-26.04
     # 推上去的镜像标签，供 notify job 在通知里展示
     outputs:
@@ -236,15 +240,11 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v7
         with:
-          # ⚠️ 必须带上 ref：镜像的构建上下文（Dockerfile / 前端源码）要跟 commit 输入一致。
-          # 不带 ref 时取的是 github.sha（默认分支最新提交），会出现
-          # 「二进制来自指定 commit、镜像上下文却是最新代码」的不一致。
-          # 用 binaries job 解析出的完整 SHA，保证两个 job 落在同一个提交上。
-          ref: ${{ needs.binaries.outputs.commit_full }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
       # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
-      # 避免旧缓存把已跟踪脚本（如 resolve-prerelease.sh）恢复成旧版本。
+      # 避免旧缓存把已跟踪脚本恢复成旧版本。
       - name: 缓存脚本
         uses: actions/cache@v6
         with:
@@ -326,8 +326,6 @@ jobs:
           tags: ${{ env.IMAGE_TAGS }}
           build-args: |
             VERSION=${{ needs.binaries.outputs.version }}
-            # 完整 SHA：镜像里的构建信息要能唯一定位一次提交（CNB 侧也是传完整 commit）
-            COMMIT=${{ needs.binaries.outputs.commit_full }}
             # 用本次构建的真实时间（UTC ISO8601），而不是仓库最近更新时间——
             # 后者跟这次构建无关，通知里展示的时间会与镜像内记录的不一致
             BUILDTIME=${{ needs.binaries.outputs.build_time }}
@@ -344,7 +342,7 @@ jobs:
   # 推送地址：SCT 转发 key → https://sctapi.ftqq.com/<sendkey>.send
   #          带 uid 的 sendkey（sctp 开头）→ https://<uid>.push.ft07.com/send/<sendkey>.send
   notify:
-    needs: [binaries, image]
+    needs: [version-gate, binaries, image]
     runs-on: ubuntu-26.04
     if: ${{ always() && needs.image.result == 'success' }}
     env:
@@ -393,7 +391,6 @@ jobs:
 
           DESP="**版本**: \`${TAG}\`  "$'\n'
           DESP="${DESP}**构建时间**: ${BUILD_TIME_CN}  "$'\n'
-          DESP="${DESP}**Git 提交**: ${{ needs.binaries.outputs.commit_short }}  "$'\n'
           DESP="${DESP}**GHCR 镜像**:  "$'\n'
           DESP="${DESP}- ikuai: \`${IMAGE_TAGS//,/, }\`  "$'\n'
           DESP="${DESP}**CNB 镜像地址**: \`${CNB_IMAGE_BASE}:${TAG}\`  "$'\n'

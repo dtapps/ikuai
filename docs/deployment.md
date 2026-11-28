@@ -182,19 +182,19 @@ location / {
 | `v1.2.3-alpha.1`          | 预发布（alpha 渠道）   | 勾选           | 不推送           |
 | `v1.2.3-nightly.20260101` | 预发布（nightly 渠道） | 勾选           | 不推送           |
 
-- 判定规则只有一份实现：`scripts/ci/resolve-prerelease.sh`。CNB 的 `.cnb/workflows/*.yml` 与 GitHub 的 `.github/workflows/*.yml` 都 `source` 它，避免多处正则口径跑偏。
+- GitHub Release 使用 `dtapps/release-version-action@main`；CNB 的 `.cnb/workflows/*.yml` 与 GitHub 的 `build-image.yml` 仍使用 `scripts/ci/resolve-prerelease.sh`。
 - 更新内容的渠道对比在 `scripts/ci/release-changelog.sh`：新增预发布渠道要同步它的渠道判定与 tag 正则，否则该渠道的更新内容会找错对比基准。
 - 输入会先归一化：去掉空白、缺 `v` 前缀时补上；空版本号与含非法字符（引号、分号、斜杠等）的输入直接让流水线失败，避免打出 `:v` 这种非法标签、或破坏 Release 参数。
 - CNB 侧把 `tag` / `title` / `descriptionFromFile` / `preRelease` 写进运行时生成的 JSON 再由 `git:release` 的 `optionsFrom` 读取，而不是用 `options: preRelease: ${...}` 插值——`preRelease` 类型是严格的 Boolean，插值产出的是字符串 `"false"`，字符串容易被当成真值，会把正式版也勾成预发布。
 - 预发布版本的 Release 标题带 `(预发布)` 后缀，便于在列表里区分；预发布镜像只推 `:<版本号>`，不会顶掉稳定版用户的 `:latest`。
-- 本地可跑自检（改了正则先跑它）：`bash scripts/ci/resolve-prerelease.sh --self-test`。
+- 改了 CNB 或 GitHub 镜像流水线使用的脚本正则，先跑 `bash scripts/ci/resolve-prerelease.sh --self-test`；GitHub Release 的版本逻辑在 `dtapps/release-version-action` 中。
 
 ### Release 正文
 
 发布说明的格式也只有一份实现：`scripts/ci/render-release-body.sh`，CNB 与 GitHub 两条发布流水线都调用它，两边发出来的 Release 结构一致：
 
 - 预发布在最顶部单独警示并给出「最新正式版」入口，避免用户滚到底才发现是预发布版；
-- 「发布信息」列出版本号、发布类型（正式 / 预发布）、提交与构建时间；
+- 「发布信息」列出版本号、发布类型（正式 / 预发布）与构建时间；
 - 「下载」表从产物目录实际扫描生成，说明列由 `scripts/ci/describe-artifact.sh` 统一生成，标明这是哪个平台的程序包（如 Debian/Ubuntu 程序包），附 `SHA256SUMS` 时才会写校验说明；
 - 「更新内容」来自 changelog，取不到时兜底成「暂无更新内容。」；
 - 产物为空时输出提示而不是空表格；CNB 侧打包无产物会直接失败，不会发出零附件的 Release。

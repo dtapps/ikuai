@@ -4,7 +4,12 @@
 #
 # GitHub 侧同样在每天 UTC 00:00 定时构建 nightly，与 GitHub Release 同一时刻。
 #
-# 版本号规则（实现见 scripts/ci/resolve-prerelease.sh，与 release.yml 同口径）：
+# 版本号规则由 docker.cnb.cool/dtapp/plugins/release-version:latest 解析与校验
+# （与 GitHub 的 dtapps/release-version-action@main 同口径）：
+#
+# 同一事件下挂两条并发 pipeline：版本门禁解析版本号 + 校验 tag 后 cnb:resolve，
+# 打包 pipeline 用配对 key 的 cnb:await 等待，门禁不过不会编译/构建/推送镜像。
+# await-resolve 只能写在 stages 里，且 key 只在同一构建的事件内生效。
 #   v1.2.3          -> 正式版，推 :v1.2.3 与 :latest
 #   v1.2.3-rc.1     -> 预发布，只推 :v1.2.3-rc.1，不覆盖 :latest
 #   v1.2.3-beta.1   -> 预发布，只推 :v1.2.3-beta.1，不覆盖 :latest
@@ -18,6 +23,54 @@
 # （与 Release 共用同一份 .goreleaser.yaml），再用 buildx 构建出多架构 manifest。
 #
 # 以 . 开头的顶层 key 只是锚点定义，不会被 CNB 当成分支。
+#
+# 版本门禁：解析版本号 + 校验 tag 都通过后才 resolve 通知打包 pipeline。
+# 校验不过不会 resolve，await 会抛 dead lock found，后续编译/构建/推送一概不启动。
+# 用与 release.yml 不同的 key，避免与同事件下的发布门禁串台。
+.trigger_build_image_gate: &trigger_build_image_gate
+  name: 版本门禁
+  runner:
+    tags: cnb:arch:amd64
+  docker:
+    image: docker.cnb.cool/dtapp/golang:latest # 脚本 stage 的默认镜像；插件 stage 用自己的 image
+  env:
+    GIT_SHIM_SAFE_DIRECTORY: 'true'
+  stages:
+    - name: 输出基本信息
+      script: |
+        # web_trigger 从输入框取版本号；crontab 无输入，由插件兜底成 nightly。
+        echo "原始 version: ${version:-}"
+
+    - name: 解析版本号
+      image: docker.cnb.cool/dtapp/plugins/release-version:latest
+      settings:
+        mode: parse
+        version: ${version}
+        default_nightly: true
+        fetch_tags: true
+        nightly_fallback: prerelease_or_zero
+      exports:
+        tag: INTERIOR_VERSION
+        prerelease: INTERIOR_PRERELEASE
+
+    - name: 校验版本号与 tag
+      image: docker.cnb.cool/dtapp/plugins/release-version:latest
+      settings:
+        mode: validate
+        version: ${INTERIOR_VERSION}
+        fetch_tags: true
+        allow_existing_nightly: true
+      exports:
+        validated: VERSION_VALIDATED
+
+    - name: 通知版本门禁通过
+      type: cnb:resolve
+      options:
+        key: build-image-version-gate
+        data:
+          tag: ${INTERIOR_VERSION}
+          prerelease: ${INTERIOR_PRERELEASE}
+
 .trigger_build_image: &trigger_build_image
   name: 打包
   runner:
@@ -35,6 +88,23 @@
     GIT_SHIM_SAFE_DIRECTORY: 'true'
   imports: https://cnb.cool/dtapp/envs/-/blob/main/docker.yml # 导入外部环境变量/配置
   stages:
+    # 版本门禁通过后才会 resolve；这里用同一个 key 等待（await 只能在 stages 里）。
+    # exports 把门禁传回的数据映射成本 pipeline 的环境变量，后续编译/镜像构建
+    # 用的就是门禁校验过的 tag，不再重新解析。
+    - name: 等待版本门禁
+      type: cnb:await
+      options:
+        key: build-image-version-gate
+      exports:
+        tag: INTERIOR_VERSION
+        prerelease: INTERIOR_PRERELEASE
+
+    - name: 检查门禁数据
+      script: |
+        set -eu
+        : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止打包镜像}"
+        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+
     - name: 同步脚本
       script: |
         # 卷会整体挂载 scripts/ci，先把本次提交里跟踪的脚本还原（未跟踪的模板脚本由缓存/下载提供）
@@ -43,68 +113,28 @@
 
     - name: 输出基本信息
       script: |
-        # web_trigger 从输入框取版本号；crontab 无输入，兜底成 nightly，
-        # 由 resolve-prerelease.sh 展开成带日期的版本号。
-        version="${version:-nightly}"
-        echo "原始 version: $version"
-        echo "原始 commit: ${commit:-（未填写）}"
         echo "CNB_DOCKER_REGISTRY: ${CNB_DOCKER_REGISTRY}"
         echo "CNB_REPO_SLUG_LOWERCASE: ${CNB_REPO_SLUG_LOWERCASE}"
-
-        # 与 .cnb/workflows/release.yml 的第一段同口径：commit 输入只做「期望提交」
-        # 校验 + 元数据，不切 checkout（CNB 按钮的触发提交由平台决定）。
-        # 只放行 git ref 的安全字符，避免输入拼进 git 命令时被注入。
-        interior_commit="$(git rev-parse HEAD)" || exit 1
-        if [ -z "${interior_commit}" ]; then
-          echo "❌ 取不到当前 HEAD，无法校验 commit" >&2
-          exit 1
-        fi
-        echo "实际构建提交: ${interior_commit}"
-        if [ -n "${commit:-}" ]; then
-          case "${commit}" in
-            *[!0-9A-Za-z._/-]*) echo "❌ commit 含非法字符: ${commit}" >&2; exit 1 ;;
-          esac
-          resolved="$(git rev-parse --verify "${commit}^{commit}" 2>/dev/null || true)"
-          if [ -z "${resolved}" ] || [ "${resolved}" != "${interior_commit}" ]; then
-            echo "❌ 填写的 commit ${commit} 与本次触发提交 ${interior_commit} 不一致" >&2
-            exit 1
-          fi
-          echo "✅ commit 校验通过"
-        fi
-
-        # 归一化（补 v 前缀）与预发布判定只有一份实现，CNB 与 GitHub 都 source 它。
-        # 结果：TAG（带 v 前缀）/ PRERELEASE（true|false）/ VERSION_TYPE / PRE_NOTE
-        # 版本号为空时 resolve_version 返回 1，这里直接失败——否则会推出 :v 这种非法镜像标签
-        #
-        # nightly 的基版本优先取「最近正式版 tag」，CNB 的 checkout 不一定带 tag，
-        # 这里先补一次 fetch（失败不致命：再回退到预发布 tag 的基版本，都没有才用 0.0.0）。
-        git fetch --tags --quiet --force || true
-        # shellcheck source=scripts/ci/resolve-prerelease.sh
-        . scripts/ci/resolve-prerelease.sh
-        resolve_version "$version" || exit 1
-        echo "$PRE_NOTE"
 
         # 计算镜像名称与地址（构建/推送阶段共用）。
         # 只有一个镜像，直接用仓库名，不再拼 /backend 之类的子路径。
         image_name="${CNB_REPO_SLUG_LOWERCASE}"
 
-        docker_image_full="${CNB_DOCKER_REGISTRY}/${image_name}:${TAG}"
+        docker_image_full="${CNB_DOCKER_REGISTRY}/${image_name}:${INTERIOR_VERSION}"
         docker_image_latest="${CNB_DOCKER_REGISTRY}/${image_name}:latest"
 
         # 通过 set-output 输出到 result，由下方 exports 映射成后续 stage 的环境变量
-        echo "##[set-output interior_version=$TAG]"
-        echo "##[set-output interior_image_name=$image_name]"
-        echo "##[set-output interior_docker_image_full=$docker_image_full]"
-        echo "##[set-output interior_docker_image_latest=$docker_image_latest]"
-        echo "##[set-output interior_prerelease=$PRERELEASE]"
-        echo "##[set-output interior_commit=$interior_commit]"
+        echo "##[set-output interior_version=${INTERIOR_VERSION}]"
+        echo "##[set-output interior_image_name=${image_name}]"
+        echo "##[set-output interior_docker_image_full=${docker_image_full}]"
+        echo "##[set-output interior_docker_image_latest=${docker_image_latest}]"
+        echo "##[set-output interior_prerelease=${INTERIOR_PRERELEASE}]"
       exports:
         interior_version: INTERIOR_VERSION
         interior_image_name: INTERIOR_IMAGE_NAME
         interior_docker_image_full: INTERIOR_DOCKER_IMAGE_FULL
         interior_docker_image_latest: INTERIOR_DOCKER_IMAGE_LATEST
         interior_prerelease: INTERIOR_PRERELEASE
-        interior_commit: INTERIOR_COMMIT
 
     - name: 安装全部 Go 依赖
       script: make deps-go
@@ -151,7 +181,6 @@
           --file ".cnb/docker/Dockerfile.backend" \
           --platform "${platforms}" \
           --build-arg VERSION="${INTERIOR_VERSION}" \
-          --build-arg COMMIT="${INTERIOR_COMMIT:-unknown}" \
           --build-arg BUILDTIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
           --provenance=false \
           --sbom=false \
@@ -161,12 +190,16 @@
 
         echo "✅ 已推送多架构镜像: ${platforms}"
 
+# 两个事件各挂两条并发 pipeline：门禁与打包用同一个 key 配对（key 只在同一构建的
+# 事件内生效），门禁不过则打包 pipeline 的 await 失败，不会编译/构建/推送镜像。
 # 页面按钮（任意分支）：配置见 .cnb/web_trigger.yml 的「打包 Docker 镜像」
 '**':
   web_trigger_build_docker_image:
+    - *trigger_build_image_gate
     - *trigger_build_image
 
 master:
   # 每天北京时间 00:00（Asia/Shanghai），与 release.yml 的定时任务同一时刻。
   'crontab: 0 0 * * *':
+    - *trigger_build_image_gate
     - *trigger_build_image
