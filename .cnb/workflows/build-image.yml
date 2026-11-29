@@ -67,7 +67,7 @@
           prerelease: ${INTERIOR_PRERELEASE}
 
 .trigger_build_image: &trigger_build_image
-  name: 发布 Docker 镜像
+  name: 打包 Docker 镜像
   runner:
     tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
   services:

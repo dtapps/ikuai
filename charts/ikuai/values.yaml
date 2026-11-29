@@ -1,0 +1,25 @@
+replicaCount: 1
+
+image:
+  repository: docker.cnb.cool/dtapp/ikuai
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+env:
+  - name: SERVER_ADDR
+    value: 0.0.0.0:8080
+
+service:
+  type: ClusterIP
+  port: 80
+
+persistence:
+  enabled: true
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+
+resources: {}

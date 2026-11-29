@@ -9,6 +9,7 @@ include:
   - .cnb/workflows/announcement-cleanup.yml
   - .cnb/workflows/build-image.yml
   - .cnb/workflows/build-oci.yml
+  - .cnb/workflows/build-helm.yml
   - .cnb/workflows/pull-coverage.yml
   - .cnb/workflows/push-coverage.yml
   - .cnb/workflows/push.yml

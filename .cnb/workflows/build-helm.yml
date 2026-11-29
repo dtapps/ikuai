@@ -1,0 +1,102 @@
+# Helm Chart 独立发布，不依赖 GoReleaser。
+.trigger_build_helm_gate: &trigger_build_helm_gate
+  name: Helm 版本门禁
+  runner:
+    tags: cnb:arch:amd64
+  docker:
+    image: alpine/helm
+  env:
+    GIT_SHIM_SAFE_DIRECTORY: 'true'
+  stages:
+    - name: 解析版本号
+      image: docker.cnb.cool/dtapp/plugins/release-version:latest
+      settings:
+        mode: parse
+        version: ${version}
+        default_nightly: true
+        fetch_tags: true
+        nightly_fallback: prerelease_or_zero
+      exports:
+        tag: INTERIOR_VERSION
+        prerelease: INTERIOR_PRERELEASE
+
+    - name: 校验版本号与 tag
+      image: docker.cnb.cool/dtapp/plugins/release-version:latest
+      settings:
+        mode: validate
+        version: ${INTERIOR_VERSION}
+        fetch_tags: true
+        allow_existing_nightly: true
+      exports:
+        validated: VERSION_VALIDATED
+
+    - name: 通知版本门禁通过
+      type: cnb:resolve
+      options:
+        key: build-helm-version-gate
+        data:
+          tag: ${INTERIOR_VERSION}
+          prerelease: ${INTERIOR_PRERELEASE}
+
+.trigger_build_helm: &trigger_build_helm
+  name: 发布 Helm Chart
+  runner:
+    tags: cnb:arch:amd64
+  docker:
+    image: alpine/helm
+  stages:
+    - name: 等待版本门禁
+      type: cnb:await
+      options:
+        key: build-helm-version-gate
+      exports:
+        tag: INTERIOR_VERSION
+        prerelease: INTERIOR_PRERELEASE
+
+    - name: 检查门禁数据
+      script: |
+        set -eu
+        : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止发布 Helm Chart}"
+        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+
+    - name: 打包 Helm Chart
+      script: |
+        set -eu
+        chart_version="${INTERIOR_VERSION#v}"
+        package_dir="dist/helm"
+        rm -rf "${package_dir}"
+        mkdir -p "${package_dir}"
+
+        helm lint charts/ikuai
+        helm package charts/ikuai \
+          --version "${chart_version}" \
+          --app-version "v${chart_version}" \
+          --destination "${package_dir}"
+
+    - name: 登录并推送 Helm Chart
+      script: |
+        set -eu
+        : "${CNB_HELM_REGISTRY:?缺少 CNB_HELM_REGISTRY}"
+        : "${CNB_GROUP_SLUG_LOWERCASE:?缺少 CNB_GROUP_SLUG_LOWERCASE}"
+        : "${CNB_TOKEN:?缺少 CNB_TOKEN}"
+        : "${CNB_TOKEN_USER_NAME:?缺少 CNB_TOKEN_USER_NAME}"
+
+        chart_version="${INTERIOR_VERSION#v}"
+        printf '%s' "${CNB_TOKEN}" | helm registry login "${CNB_HELM_REGISTRY}" \
+          --username "${CNB_TOKEN_USER_NAME}" --password-stdin
+        helm push "dist/helm/ikuai-${chart_version}.tgz" \
+          "oci://${CNB_HELM_REGISTRY}/${CNB_GROUP_SLUG_LOWERCASE}"
+
+# 两个事件各挂两条并发 pipeline：门禁与打包用同一个 key 配对（key 只在同一构建的
+# 事件内生效），门禁不过则打包 pipeline 的 await 失败，不会编译/构建/推送制品。
+# 页面按钮（任意分支）：配置见 .cnb/web_trigger.yml 的「发布 Helm Chart」
+'**':
+  web_trigger_publish_helm:
+    - *trigger_build_helm_gate
+    - *trigger_build_helm
+
+master:
+  # 每天北京时间 00:00（Asia/Shanghai），与 release.yml 的定时任务同一时刻。
+  'crontab: 0 0 * * *':
+    - *trigger_build_helm_gate
+    - *trigger_build_helm

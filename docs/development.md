@@ -164,6 +164,7 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 | release.yml                       | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（GoReleaser 六平台构建，产物在 `dist/`）→ 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`      |
 | build-image.yml                   | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（构建时传 `GOOS=linux`，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
 | build-oci.yml                     | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release` → 校验并筛选 Linux 产物 → ORAS 推 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
+| build-helm.yml                    | master：北京时间 00:00 / Web 按钮 | `helm lint` / `helm package charts/ikuai` → 推 `oci://${CNB_HELM_REGISTRY}/${CNB_GROUP_SLUG_LOWERCASE}` |
 | codewiki.yml                      | tag_push                          | 生成 Code Wiki                                                                                                                                                                                        |
 | knowledge-base.yml                | push / issue                      | 用 `docs/**.md` 构建知识库                                                                                                                                                                            |
 | code-review.yml / cnb-sechook.yml | PR                                | AI 代码评审 / 敏感信息扫描                                                                                                                                                                            |
@@ -172,7 +173,9 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 
 `build-image.yml` 挂两个事件：`crontab: 0 0 * * *`（每天北京时间 00:00，与 CNB Release 同一时刻）和 `web_trigger_build_docker_image`（页面按钮，挂在 `'**'` 下，所有分支可用）。两者用 YAML 锚点 `.trigger_build_image` 复用同一份流水线。注意 `'**'` 与 `master` 同时匹配 master 分支时，两条规则会并行执行——本文件里两个分支挂的是**不同**事件（按钮 / 定时），因此同一事件只会跑一份流水线。GitHub 侧的定时 nightly 镜像由 `schedule` 在每天 UTC 00:00 触发，与 GitHub Release 同一时刻，只推 GHCR，不触发 CNB。
 
-`build-oci.yml` 与 `build-image.yml` 使用相同触发和版本规则，但发布的是通用 OCI 制品，不是容器镜像。制品地址为 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，内容为 Linux amd64/arm64 压缩包、Linux 系统包和 `SHA256SUMS`；可用 `oras pull oci.cnb.cool/dtapp/ikuai:v1.2.3` 拉取。
+`build-oci.yml` 与 `build-image.yml` 使用相同触发和版本规则，发布通用 OCI 制品，不是容器镜像。制品地址为 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，内容为 Linux amd64/arm64 压缩包、Linux 系统包和 `SHA256SUMS`，可用 `oras pull oci.cnb.cool/dtapp/ikuai:v1.2.3` 拉取。
+
+`build-helm.yml` 独立打包 `charts/ikuai` 并推送到同名 Helm 制品库，不依赖 GoReleaser；Chart 版本与发布版本一致，可用 `helm pull oci://helm.cnb.cool/dtapp/ikuai --version 1.2.3` 拉取。
 
 CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，不从 GitHub 搬产物：搬的话同一个 tag 会出现「两份产物」（CNB 构建的与 GitHub 搬来的，构建时间戳不同），谁后跑谁覆盖，行为不可预测。
 
@@ -193,7 +196,7 @@ CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，�
 
 ⚠️ 基版本只认**严格的三段式**版本 tag：历史上存在 `v1.0.44.rc1` 这种「点分隔」的预发布 tag，它不能被当成最近正式版，否则基版本推导会直接失败。备用远端（如 GitHub）可能一个正式版 tag 都没同步过，这时改取最大的预发布基版本（如 `v1.0.44-rc.3` → `1.0.44`）直接使用、不再 +1，避免推出 `v0.0.1-nightly.*` 这种版本号。
 
-GitHub Release 的判定、归一化与 Tag 校验使用 `dtapps/release-version-action@main`，`nightly_fallback` 设为 `prerelease_or_zero`，与下述回退语义一致。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml` 与 `.cnb/workflows/build-oci.yml` 使用 `docker.cnb.cool/dtapp/plugins/release-version:latest`，GitHub 的 `build-image.yml` 使用同系列 Action。
+GitHub Release 的判定、归一化与 Tag 校验使用 `dtapps/release-version-action@main`，`nightly_fallback` 设为 `prerelease_or_zero`，与下述回退语义一致。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml`、`.cnb/workflows/build-oci.yml` 与 `.cnb/workflows/build-helm.yml` 使用 `docker.cnb.cool/dtapp/plugins/release-version:latest`，GitHub 的 `build-image.yml` 使用同系列 Action。
 
 更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改 Action、`resolve-prerelease.sh` 与 changelog 脚本，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。基准逐级回退：同渠道 → 上一个正式版 → 任意其它合法版本 tag（只同步了 rc tag 的备用远端靠这一级出正文）；只有仓库里连一个合法版本 tag 都没有时才中断发布。
 

@@ -73,6 +73,7 @@ YAML_TARGETS=(
   ".cnb"
   ".github"
   "cmd"
+  "charts"
   ".cnb.yml"
   ".golangci.yml"
   ".goreleaser.yaml"

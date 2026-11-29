@@ -51,6 +51,23 @@ branch:
             type: input
             default: nightly
 
+      - name: 发布 Helm Chart
+        description: 打包并发布 Helm Chart，版本：${version}
+        event: web_trigger_publish_helm
+        permissions:
+          roles:
+            - owner
+            - master
+            - developer
+        inputs:
+          version:
+            name: 打包版本
+            description: 请输入打包版本，如 v1.2.3；预发布版本请带 rc/beta/alpha/nightly 后缀，如 v1.2.3-rc.1、v1.2.3-nightly.20260101（填 nightly
+              自动推导当天夜间构建版本）
+            required: true
+            type: input
+            default: nightly
+
       - name: 生成 Code Wiki
         description: 重新分析仓库并生成 Code Wiki 文档
         event: web_trigger_codewiki # 触发的 CI 事件名

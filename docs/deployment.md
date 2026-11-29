@@ -169,6 +169,7 @@ location / {
 
 - **CNB（主平台）**：`release.yml` 每天北京时间 00:00 定时发布 nightly（`crontab: 0 0 * * *`，时区 `Asia/Shanghai`），也可点击仓库页面按钮“打包 Go 项目”（`web_trigger_release`）手动发版；流程为 `make goreleaser-release`（GoReleaser 出六平台压缩包、Linux 系统包与 `SHA256SUMS`，产物在 `dist/`）后创建 Release 并上传附件。“打包 Docker 镜像”每天北京时间 00:00 定时构建 nightly，也可点击页面按钮手动构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。
 - **OCI 制品**：`build-oci.yml` 每天北京时间 00:00 定时发布 nightly，也可点击“发布 OCI 制品”手动触发。制品地址为 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，包含 Linux amd64/arm64 压缩包、Linux 系统包和 `SHA256SUMS`；正式版另推 `:latest`。拉取示例：`oras pull oci.cnb.cool/dtapp/ikuai:v1.2.3`。
+- **Helm Chart**：`build-helm.yml` 每天北京时间 00:00 定时发布 nightly，也可点击“发布 Helm Chart”手动触发。独立打包 `charts/ikuai` 并推送到同名 Helm 制品库，Chart 版本与发布版本一致。拉取示例：`helm pull oci://helm.cnb.cool/dtapp/ikuai --version 1.2.3`；Chart 默认使用当前 CNB 镜像、服务端口 `80`（容器 `8080`），并持久化 `data/`、`logs/`、`temp/`。
 - **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。GitHub 镜像只推 GHCR，不触发 CNB，见[开发指南 › CI 概览](development.md#ci-概览)。
 
 ### 版本号与预发布判定
@@ -183,7 +184,7 @@ location / {
 | `v1.2.3-alpha.1`          | 预发布（alpha 渠道）   | 勾选           | 不推送           |
 | `v1.2.3-nightly.20260101` | 预发布（nightly 渠道） | 勾选           | 不推送           |
 
-- GitHub Release 使用 `dtapps/release-version-action@main`；CNB 的 `release.yml` / `build-image.yml` / `build-oci.yml` 使用 `release-version` 插件，GitHub 的 `build-image.yml` 使用同系列 Action。
+- GitHub Release 使用 `dtapps/release-version-action@main`；CNB 的 `release.yml` / `build-image.yml` / `build-oci.yml` / `build-helm.yml` 使用 `release-version` 插件，GitHub 的 `build-image.yml` 使用同系列 Action。
 - 更新内容的渠道对比在 `scripts/ci/release-changelog.sh`：新增预发布渠道要同步它的渠道判定与 tag 正则，否则该渠道的更新内容会找错对比基准。
 - 输入会先归一化：去掉空白、缺 `v` 前缀时补上；空版本号与含非法字符（引号、分号、斜杠等）的输入直接让流水线失败，避免打出 `:v` 这种非法标签、或破坏 Release 参数。
 - CNB 侧把 `tag` / `title` / `descriptionFromFile` / `preRelease` 写进运行时生成的 JSON 再由 `git:release` 的 `optionsFrom` 读取，而不是用 `options: preRelease: ${...}` 插值——`preRelease` 类型是严格的 Boolean，插值产出的是字符串 `"false"`，字符串容易被当成真值，会把正式版也勾成预发布。

@@ -1,4 +1,4 @@
-# 通用 OCI 制品：发布 Linux 构建产物，不推送容器镜像。
+# 发布通用 OCI 制品，不推送容器镜像。
 # 版本规则与 build-image.yml 一致，await key 独立，避免同一事件下串台。
 .trigger_build_oci_gate: &trigger_build_oci_gate
   name: OCI 版本门禁
@@ -56,7 +56,7 @@
     GIT_SHIM_SAFE_DIRECTORY: 'true'
   stages:
     # 版本门禁通过后才会 resolve；这里用同一个 key 等待（await 只能在 stages 里）。
-    # exports 把门禁传回的数据映射成本 pipeline 的环境变量，后续编译/镜像构建
+    # exports 把门禁传回的数据映射成本 pipeline 的环境变量，后续编译/制品发布
     # 用的就是门禁校验过的 tag，不再重新解析。
     - name: 等待版本门禁
       type: cnb:await
@@ -122,12 +122,16 @@
         oras push "${target}" dist/oci
         echo "已推送 OCI 制品：${target}"
 
+# 两个事件各挂两条并发 pipeline：门禁与打包用同一个 key 配对（key 只在同一构建的
+# 事件内生效），门禁不过则打包 pipeline 的 await 失败，不会编译/构建/推送制品。
+# 页面按钮（任意分支）：配置见 .cnb/web_trigger.yml 的「发布 OCI 制品」
 '**':
   web_trigger_publish_oci:
     - *trigger_build_oci_gate
     - *trigger_build_oci
 
 master:
+  # 每天北京时间 00:00（Asia/Shanghai），与 release.yml 的定时任务同一时刻。
   'crontab: 0 0 * * *':
     - *trigger_build_oci_gate
     - *trigger_build_oci
