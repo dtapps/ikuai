@@ -28,7 +28,7 @@
 # 校验不过不会 resolve，await 会抛 dead lock found，后续编译/构建/推送一概不启动。
 # 用与 release.yml 不同的 key，避免与同事件下的发布门禁串台。
 .trigger_build_image_gate: &trigger_build_image_gate
-  name: 版本门禁
+  name: Docker 版本门禁
   runner:
     tags: cnb:arch:amd64
   docker:
@@ -36,11 +36,6 @@
   env:
     GIT_SHIM_SAFE_DIRECTORY: 'true'
   stages:
-    - name: 输出基本信息
-      script: |
-        # web_trigger 从输入框取版本号；crontab 无输入，由插件兜底成 nightly。
-        echo "原始 version: ${version:-}"
-
     - name: 解析版本号
       image: docker.cnb.cool/dtapp/plugins/release-version:latest
       settings:
@@ -72,7 +67,7 @@
           prerelease: ${INTERIOR_PRERELEASE}
 
 .trigger_build_image: &trigger_build_image
-  name: 打包
+  name: 发布 Docker 镜像
   runner:
     tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
   services:

@@ -1,0 +1,133 @@
+# 通用 OCI 制品：发布 Linux 构建产物，不推送容器镜像。
+# 版本规则与 build-image.yml 一致，await key 独立，避免同一事件下串台。
+.trigger_build_oci_gate: &trigger_build_oci_gate
+  name: OCI 版本门禁
+  runner:
+    tags: cnb:arch:amd64
+  docker:
+    image: docker.cnb.cool/dtapp/golang:latest # 脚本 stage 的默认镜像；插件 stage 用自己的 image
+  env:
+    GIT_SHIM_SAFE_DIRECTORY: 'true'
+  stages:
+    - name: 解析版本号
+      image: docker.cnb.cool/dtapp/plugins/release-version:latest
+      settings:
+        mode: parse
+        version: ${version}
+        default_nightly: true
+        fetch_tags: true
+        nightly_fallback: prerelease_or_zero
+      exports:
+        tag: INTERIOR_VERSION
+        prerelease: INTERIOR_PRERELEASE
+
+    - name: 校验版本号与 tag
+      image: docker.cnb.cool/dtapp/plugins/release-version:latest
+      settings:
+        mode: validate
+        version: ${INTERIOR_VERSION}
+        fetch_tags: true
+        allow_existing_nightly: true
+      exports:
+        validated: VERSION_VALIDATED
+
+    - name: 通知版本门禁通过
+      type: cnb:resolve
+      options:
+        key: build-oci-version-gate
+        data:
+          tag: ${INTERIOR_VERSION}
+          prerelease: ${INTERIOR_PRERELEASE}
+
+.trigger_build_oci: &trigger_build_oci
+  name: 发布 OCI 制品
+  runner:
+    tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
+  services:
+    - docker # 启用 Docker 服务（用于 docker build/push）
+  docker:
+    image: docker.cnb.cool/dtapp/golang:latest
+    volumes:
+      - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
+      - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
+      - /go/pkg/mod:copy-on-write # 仅缓存 Go 模块下载，避免覆盖镜像内预装的 /go/bin 工具
+      - ./scripts/ci:copy-on-write # 模板脚本缓存；卷会整体挂载该目录，同步前需先还原跟踪文件
+  env:
+    GIT_SHIM_SAFE_DIRECTORY: 'true'
+  stages:
+    # 版本门禁通过后才会 resolve；这里用同一个 key 等待（await 只能在 stages 里）。
+    # exports 把门禁传回的数据映射成本 pipeline 的环境变量，后续编译/镜像构建
+    # 用的就是门禁校验过的 tag，不再重新解析。
+    - name: 等待版本门禁
+      type: cnb:await
+      options:
+        key: build-oci-version-gate
+      exports:
+        tag: INTERIOR_VERSION
+        prerelease: INTERIOR_PRERELEASE
+
+    - name: 检查门禁数据
+      script: |
+        set -eu
+        : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止发布 OCI 制品}"
+        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+
+    - name: 同步脚本
+      script: |
+        # 卷会整体挂载 scripts/ci，先把本次提交里跟踪的脚本还原（未跟踪的模板脚本由缓存/下载提供）
+        git checkout -- scripts/ci
+        make fetch-scripts
+
+    - name: 安装全部 Go 依赖
+      script: make deps-go
+
+    - name: 安装全部前端依赖
+      script: make deps-node
+
+    - name: 构建发布产物
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-release
+
+    - name: 准备 OCI 制品
+      script: |
+        set -eu
+        artifact_dir="dist/oci"
+        rm -rf "${artifact_dir}"
+        mkdir -p "${artifact_dir}"
+
+        for arch in amd64 arm64; do
+          test -f "dist/ikuai-linux-${arch}.tar.gz"
+        done
+        test -f dist/SHA256SUMS
+
+        cp dist/ikuai-linux-* "${artifact_dir}/"
+        (cd "${artifact_dir}" && sha256sum ikuai-linux-* > SHA256SUMS && sha256sum -c SHA256SUMS)
+        ls -lh "${artifact_dir}"
+
+    - name: 登录并推送 OCI 制品
+      image: ghcr.io/oras-project/oras
+      script: |
+        set -eu
+        : "${CNB_OCI_REGISTRY:?缺少 CNB_OCI_REGISTRY}"
+        : "${CNB_REPO_SLUG_LOWERCASE:?缺少 CNB_REPO_SLUG_LOWERCASE}"
+        : "${CNB_TOKEN:?缺少 CNB_TOKEN}"
+        : "${CNB_TOKEN_USER_NAME:?缺少 CNB_TOKEN_USER_NAME}"
+
+        artifact="${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
+        target="${artifact}:${INTERIOR_VERSION}"
+        if [ "${INTERIOR_PRERELEASE}" != "true" ]; then
+          target="${target},latest"
+        fi
+
+        printf '%s' "${CNB_TOKEN}" | oras login "${CNB_OCI_REGISTRY}" -u "${CNB_TOKEN_USER_NAME}" --password-stdin
+        oras push "${target}" dist/oci
+        echo "已推送 OCI 制品：${target}"
+
+'**':
+  web_trigger_publish_oci:
+    - *trigger_build_oci_gate
+    - *trigger_build_oci
+
+master:
+  'crontab: 0 0 * * *':
+    - *trigger_build_oci_gate
+    - *trigger_build_oci
