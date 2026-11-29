@@ -85,7 +85,7 @@
       script: make deps-node
 
     - name: 构建发布产物
-      script: VERSION=${INTERIOR_VERSION} make goreleaser-release
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-linux-release
 
     - name: 准备 OCI 制品
       script: |

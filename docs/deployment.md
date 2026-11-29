@@ -170,7 +170,7 @@ location / {
 - **CNB（主平台）**：`release.yml` 每天北京时间 00:00 定时发布 nightly（`crontab: 0 0 * * *`，时区 `Asia/Shanghai`），也可点击仓库页面按钮“打包 Go 项目”（`web_trigger_release`）手动发版；流程为 `make goreleaser-release`（GoReleaser 出六平台压缩包、Linux 系统包与 `SHA256SUMS`，产物在 `dist/`）后创建 Release 并上传附件。“打包 Docker 镜像”每天北京时间 00:00 定时构建 nightly，也可点击页面按钮手动构建并推送 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）。
 - **OCI 制品**：`build-oci.yml` 每天北京时间 00:00 定时发布 nightly，也可点击“发布 OCI 制品”手动触发。制品地址为 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`，包含 Linux amd64/arm64 压缩包、Linux 系统包和 `SHA256SUMS`；正式版另推 `:latest`。拉取示例：`oras pull oci.cnb.cool/dtapp/ikuai:v1.2.3`。
 - **Helm Chart**：`build-helm.yml` 每天北京时间 00:00 定时发布 nightly，也可点击“发布 Helm Chart”手动触发。独立打包 `charts/ikuai` 并推送到同名 Helm 制品库，Chart 版本与发布版本一致。拉取示例：`helm pull oci://helm.cnb.cool/dtapp/ikuai --version 1.2.3`；Chart 默认使用当前 CNB 镜像、服务端口 `80`（容器 `8080`），并持久化 `data/`、`logs/`、`temp/`。
-- **GitHub（备用）**：`release.yml` / `build-image.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）；两条工作流的 Dockerfile 路径已与 CNB 侧对齐。GitHub 镜像只推 GHCR，不触发 CNB，见[开发指南 › CI 概览](development.md#ci-概览)。
+- **GitHub（备用）**：`release.yml` / `build-image.yml` / `build-oci.yml` / `build-helm.yml` 支持手动触发（workflow_dispatch）与每天 UTC 00:00 的定时 nightly（`schedule`，版本号固定 `nightly`）。镜像推 `ghcr.io/dtapps/ikuai`；通用 OCI 制品推 `ghcr.io/dtapps/ikuai/artifacts/ikuai`，正式版另推 `:latest`；Helm Chart 推 `oci://ghcr.io/dtapps/ikuai/charts`，最终 Chart 地址为 `oci://ghcr.io/dtapps/ikuai/charts/ikuai`，Chart 版本与发布版本一致，默认镜像仓库在打包前动态替换为 `ghcr.io/dtapps/ikuai`。GitHub 制品只推 GHCR，不触发 CNB，见[开发指南 › CI 概览](development.md#ci-概览)。
 
 ### 版本号与预发布判定
 

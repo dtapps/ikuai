@@ -1,0 +1,201 @@
+# 发布通用 OCI 制品：包含 Linux 压缩包、系统包与 SHA256SUMS。
+# 每天 UTC 00:00 与 release/build-image 同时触发 nightly，也可手动指定版本。
+name: Build OCI Artifact
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号；填 nightly 自动生成带日期的 nightly 版本'
+        required: true
+        type: string
+        default: nightly
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-oci-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  version-gate:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: 解析版本号
+        id: version
+        uses: dtapps/release-version-action@main
+        env:
+          TZ: UTC
+        with:
+          mode: parse
+          version: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
+          fetch_tags: false
+          nightly_fallback: prerelease_or_zero
+
+      - name: 校验版本号与 tag
+        uses: dtapps/release-version-action@main
+        with:
+          mode: validate
+          version: ${{ steps.version.outputs.tag }}
+          fetch_tags: true
+          allow_existing_nightly: true
+
+  build:
+    needs: version-gate
+    runs-on: ubuntu-26.04
+    container:
+      image: ghcr.io/dtapps/golang:latest
+      env:
+        GIT_SHIM_SAFE_DIRECTORY: 'true'
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      # 缓存同步下来的模板脚本；key 绑定仓库内脚本内容，脚本一改就换新缓存，
+      # 避免旧缓存把已跟踪脚本恢复成旧版本。
+      - name: 缓存脚本
+        uses: actions/cache@v6
+        with:
+          path: scripts/ci
+          key: ci-scripts-${{ hashFiles('scripts/ci/**') }}
+
+      - name: 同步脚本
+        shell: bash
+        run: make fetch-scripts
+
+      - name: 设置 Go 工具链目录
+        shell: bash
+        run: |
+          echo "GO_PATH_DIR=/go" >> "$GITHUB_ENV"
+          echo "GO_BIN_DIR=/go/bin" >> "$GITHUB_ENV"
+
+      - name: 缓存 Go module
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.GO_PATH_DIR }}/pkg/mod
+          key: ${{ runner.os }}-go-mod-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-mod-
+
+      - name: 缓存 Go build 缓存
+        uses: actions/cache@v6
+        with:
+          path: ${{ format('{0}/.cache/go-build', env.HOME) }}
+          key: ${{ runner.os }}-go-build-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            ${{ runner.os }}-go-build-
+
+      - name: 获取 pnpm store 目录
+        id: pnpm-store
+        shell: bash
+        run: echo "PNPM_STORE_DIR=$(pnpm config get store-dir)" >> "$GITHUB_ENV"
+
+      - name: 缓存 pnpm store
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.PNPM_STORE_DIR }}
+          key: pnpm-${{ runner.os }}-${{ hashFiles('cmd/frontend/pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-${{ runner.os }}-
+
+      - name: 安装全部 Go 依赖
+        run: make deps-go
+
+      - name: 安装全部前端依赖
+        run: make deps-node
+
+      - name: 构建发布产物
+        shell: bash
+        env:
+          VERSION: ${{ needs.version-gate.outputs.tag }}
+        run: VERSION="${VERSION}" make goreleaser-linux-release
+
+      - name: 整理 Linux OCI 制品
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact_dir="dist/oci"
+          rm -rf "${artifact_dir}"
+          mkdir -p "${artifact_dir}"
+
+          for arch in amd64 arm64; do
+            test -f "dist/ikuai-linux-${arch}.tar.gz"
+          done
+          test -f dist/SHA256SUMS
+
+          cp dist/ikuai-linux-* "${artifact_dir}/"
+          (
+            cd "${artifact_dir}"
+            sha256sum ikuai-linux-* > SHA256SUMS
+            sha256sum -c SHA256SUMS
+          )
+
+      - name: 上传 OCI 制品
+        uses: actions/upload-artifact@v7
+        with:
+          name: ikuai-oci-artifact
+          path: dist/oci/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [version-gate, build]
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 下载 OCI 制品
+        uses: actions/download-artifact@v8
+        with:
+          name: ikuai-oci-artifact
+          path: dist/oci
+
+      - name: 推送到 GHCR
+        shell: bash
+        env:
+          TAG: ${{ needs.version-gate.outputs.tag }}
+          PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          repository="$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          artifact="ghcr.io/${repository}/artifacts/ikuai"
+          tags="${artifact}:${TAG}"
+          if [ "${PRERELEASE}" = "false" ]; then
+            tags="${tags},${artifact}:latest"
+          fi
+
+          {
+            echo '## OCI 制品推送清单'
+            echo ''
+            echo '| 地址 |'
+            echo '| --- |'
+            printf '| %s |\n' "${tags//,/ <br> }"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          printf '%s' "${GHCR_TOKEN}" | docker run --rm -i \
+            --entrypoint oras \
+            -v "${PWD}/dist/oci:/artifacts:ro" \
+            -w /artifacts \
+            ghcr.io/oras-project/oras:latest \
+            push --username "${GITHUB_ACTOR}" --password-stdin "${tags}" .

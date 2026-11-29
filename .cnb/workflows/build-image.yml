@@ -137,13 +137,10 @@
     - name: 安装全部前端依赖
       script: make deps-node
 
-    # 复用 make goreleaser-release；镜像只打包 Linux，构建时传 GOOS=linux。
-    # before hook 会先构建前端，不再单列步骤。
-    - name: 构建后端二进制文件（linux/amd64 + linux/arm64）
-      script: |
-        set -e
-        GOOS=linux VERSION=${INTERIOR_VERSION} make goreleaser-release
-        ls -lh dist/*/ikuai-linux-*
+    # goreleaser 的 before hook 会先执行 make build-frontend（go:embed 顺序不能反），
+    # Linux-only 目标只编译 amd64/arm64，不为镜像额外编译 Windows/macOS。
+    - name: 构建产物（goreleaser）
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-linux-release
 
     - name: 登录 Docker Registry
       script: |

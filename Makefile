@@ -182,6 +182,17 @@ goreleaser-snapshot: goreleaser-install
 goreleaser-release: goreleaser-install
 	$(GORELEASER_ENV) $(GORELEASER) release --clean --skip=validate --parallelism $(GORELEASER_PARALLELISM)
 
+# Linux 发布构建：镜像与 OCI 只编 linux/amd64、linux/arm64，避免编译 Windows/macOS。
+.PHONY: goreleaser-linux-release
+goreleaser-linux-release: goreleaser-install
+	@echo "[构建] GoReleaser Linux (amd64/arm64)"
+	@set -eu; \
+	tmp_config=$$(mktemp .goreleaser-linux.XXXXXX); \
+	trap 'rm -f "$$tmp_config"' 0; \
+	trap 'exit 1' 1 2 15; \
+	sh scripts/ci/goreleaser-linux-config.sh "$$tmp_config"; \
+	$(GORELEASER) release --config "$$tmp_config" --clean --skip=validate --parallelism $(GORELEASER_PARALLELISM)
+
 #####################
 ## 格式化 相关
 #####################

@@ -7,6 +7,7 @@
 #   make goreleaser-check      # 校验本文件
 #   make goreleaser-snapshot   # 快照构建（无需 tag）
 #   make goreleaser-release    # 发布构建（传 VERSION=<tag>，由 Makefile 设置 GORELEASER_CURRENT_TAG）
+#   make goreleaser-linux-release # 仅 Linux amd64/arm64（镜像与 OCI 制品）
 #
 # 产物（dist/）：
 #   ikuai-linux-{amd64,arm64}.tar.gz

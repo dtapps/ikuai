@@ -1,0 +1,111 @@
+# 独立发布 Helm Chart；版本来自版本门禁，默认镜像仓库在打包前替换为 GHCR。
+name: Build Helm Chart
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号；填 nightly 自动生成带日期的 nightly 版本'
+        required: true
+        type: string
+        default: nightly
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-helm-${{ github.ref }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  version-gate:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+
+      - name: 解析版本号
+        id: version
+        uses: dtapps/release-version-action@main
+        env:
+          TZ: UTC
+        with:
+          mode: parse
+          version: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
+          fetch_tags: false
+          nightly_fallback: prerelease_or_zero
+
+      - name: 校验版本号与 tag
+        uses: dtapps/release-version-action@main
+        with:
+          mode: validate
+          version: ${{ steps.version.outputs.tag }}
+          fetch_tags: true
+          allow_existing_nightly: true
+
+  publish:
+    needs: version-gate
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: 设置 Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.4
+
+      - name: 打包并推送 Chart
+        shell: bash
+        env:
+          TAG: ${{ needs.version-gate.outputs.tag }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          chart_version="${TAG#v}"
+          repository="$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
+          image_repository="ghcr.io/${repository}"
+          chart_repository="ghcr.io/${repository}/charts"
+
+          chart_root="$(mktemp -d)"
+          chart_dir="${chart_root}/ikuai"
+          cp -R charts/ikuai "${chart_dir}"
+          sed -i "s|^  repository: .*|  repository: ${image_repository}|" "${chart_dir}/values.yaml"
+          grep -Fq "repository: ${image_repository}" "${chart_dir}/values.yaml"
+
+          helm lint "${chart_dir}"
+          mkdir -p dist/helm
+          helm package "${chart_dir}" \
+            --version "${chart_version}" \
+            --app-version "${TAG}" \
+            --destination dist/helm
+
+          printf '%s' "${GHCR_TOKEN}" | helm registry login ghcr.io \
+            --username "${GITHUB_ACTOR}" --password-stdin
+          helm push "dist/helm/ikuai-${chart_version}.tgz" "oci://${chart_repository}"
+
+          {
+            echo '## Helm Chart 推送完成'
+            echo ''
+            printf '%s\n' "Chart: \`${chart_repository}/ikuai\`"
+            printf '%s\n' "Version: \`${chart_version}\`"
+            printf '%s\n' "App version: \`${TAG}\`"
+            printf '%s\n' "Default image: \`${image_repository}:${TAG}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

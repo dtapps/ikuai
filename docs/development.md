@@ -196,7 +196,7 @@ CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，�
 
 ⚠️ 基版本只认**严格的三段式**版本 tag：历史上存在 `v1.0.44.rc1` 这种「点分隔」的预发布 tag，它不能被当成最近正式版，否则基版本推导会直接失败。备用远端（如 GitHub）可能一个正式版 tag 都没同步过，这时改取最大的预发布基版本（如 `v1.0.44-rc.3` → `1.0.44`）直接使用、不再 +1，避免推出 `v0.0.1-nightly.*` 这种版本号。
 
-GitHub Release 的判定、归一化与 Tag 校验使用 `dtapps/release-version-action@main`，`nightly_fallback` 设为 `prerelease_or_zero`，与下述回退语义一致。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml`、`.cnb/workflows/build-oci.yml` 与 `.cnb/workflows/build-helm.yml` 使用 `docker.cnb.cool/dtapp/plugins/release-version:latest`，GitHub 的 `build-image.yml` 使用同系列 Action。
+GitHub Release 的判定、归一化与 Tag 校验使用 `dtapps/release-version-action@main`，`nightly_fallback` 设为 `prerelease_or_zero`，与下述回退语义一致。CNB 的 `.cnb/workflows/release.yml`、`.cnb/workflows/build-image.yml`、`.cnb/workflows/build-oci.yml` 与 `.cnb/workflows/build-helm.yml` 使用 `docker.cnb.cool/dtapp/plugins/release-version:latest`，GitHub 的 `release.yml`、`build-image.yml`、`build-oci.yml` 与 `build-helm.yml` 使用同系列 Action。
 
 更新内容的「同渠道对比」另有一份实现：`scripts/ci/release-changelog.sh`。它含渠道判定与 tag 白名单正则（现有渠道 rc / beta / alpha / nightly 均已覆盖，nightly 允许 `-nightly`、`-nightly.20260101`、`-nightly.20260101.1` 三种写法）；新增预发布渠道时必须同步改 Action、`resolve-prerelease.sh` 与 changelog 脚本，否则该渠道的 tag 进不了候选集，changelog 会退化成「首次发布」或错比到稳定版。基准逐级回退：同渠道 → 上一个正式版 → 任意其它合法版本 tag（只同步了 rc tag 的备用远端靠这一级出正文）；只有仓库里连一个合法版本 tag 都没有时才中断发布。
 
@@ -235,6 +235,10 @@ bash scripts/ci/describe-artifact.sh --self-test
 
 `build-image.yml` 现在也能跑通：它引用 `.github/docker/Dockerfile.backend`，该文件与 `.cnb/docker/Dockerfile.backend` 一一对应（只差基础镜像 `ghcr.io/dtapps/alpine` 与 `docker.cnb.cool/dtapp/alpine`）。触发方式有两种：手动填版本号，或**每天 UTC 00:00 定时**（`schedule`，与 `release.yml` 同一时刻，版本号固定 `nightly`）。镜像只推 GHCR，不触发 CNB，最后推 ServerChan3 通知。
 
+`build-oci.yml` 独立发布通用 OCI 制品：版本门禁通过后执行 `make goreleaser-release`，只筛选 Linux amd64/arm64 压缩包、Linux 系统包并重新生成 `SHA256SUMS`，再由 ORAS 推到 `ghcr.io/<owner>/<repo>/artifacts/ikuai`。正式版同时推 `:latest`，预发布只推版本号标签；它不包含容器镜像 manifest，也不会触发 CNB。
+
+`build-helm.yml` 独立打包 `charts/ikuai`：把 Chart 复制到临时目录，将 `image.repository` 替换为当前仓库的 GHCR 镜像地址，再用 `helm package --version <版本号去 v> --app-version <完整 tag>` 动态覆盖 Chart 元数据，最后推到 `oci://ghcr.io/<owner>/<repo>/charts`，最终 Chart 地址为 `oci://ghcr.io/<owner>/<repo>/charts/ikuai`。仓库内 `charts/ikuai` 的默认镜像地址仍保留为 CNB，GitHub 打包不会改写源码。
+
 ⚠️ 定时 nightly 镜像每天多一个版本号标签（`v0.0.44-nightly.20261117` 这种），GHCR 侧的标签只增不删（刻意保留，避免仍在用旧版本的用户拉不到镜像）；配额真不够时按 `actions/delete-package-versions` 只清理 untagged 版本。
 
 覆盖率目标（`cover-go` / `cover-go-cobertura` / `cover-node` / `junit-go` / `junit-node`）已统一定义在 Makefile「测试覆盖率」节，CNB 与 GitHub 的 4 条覆盖率流水线共用；检查目标是 `make check`（后端 + 前端），CNB / GitHub 的 `push.yml` 都调用它。其余部分：各工作流统一引用的 `ghcr.io/dtapps/golang:latest` / `docker.cnb.cool/dtapp/golang` 基础镜像与 `codecov.yml` 配置（flags go/node，状态 informational）。
@@ -249,6 +253,8 @@ bash scripts/ci/describe-artifact.sh --self-test
 GitHub 的流程：`version`（宿主机运行 Action，解析版本并校验 Tag）→ `prepare`（生成构建与发布参数）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `announce`（非 nightly 发布公告）→ `notify`（ServerChan3 推送通知）。
 
 镜像侧（`build-image.yml`）的流程：`binaries`（`GOOS=linux make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `notify`（ServerChan3 推送通知，附镜像标签）。CNB 镜像由自己的定时或页面按钮流水线独立构建，不由 GitHub 触发。
+
+OCI 制品侧（`build-oci.yml`）的流程：`version-gate` → `build`（GoReleaser 构建并整理 Linux 制品）→ `publish`（ORAS 推 GHCR）。Helm 侧（`build-helm.yml`）的流程：`version-gate` → `publish`（临时 Chart 覆盖版本与镜像仓库，lint / package / registry login / push）。两条流水线互不依赖，也不依赖 Release 或镜像工作流的产物。
 
 发布二进制由根目录 `.goreleaser.yaml` 统一构建（`make goreleaser-release`）：六平台交叉编译 → 压缩包 + Linux 系统包（deb/rpm/apk/Arch）→ `SHA256SUMS`，产物都在 `dist/`。`dist/` 里还有 metadata 与构建目录，所以上传与正文渲染只认 `.tar.gz` / `.zip` / `.deb` / `.rpm` / `.apk` / `.pkg.tar.zst` / `SHA256SUMS`，不会把它们当附件。Release 的创建与正文仍由各平台流水线负责（`release.disable: true`），更新内容仍由 `scripts/ci/release-changelog.sh` 生成。
 
