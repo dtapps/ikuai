@@ -182,7 +182,7 @@ goreleaser-snapshot: goreleaser-install
 goreleaser-release: goreleaser-install
 	$(GORELEASER_ENV) $(GORELEASER) release --clean --skip=validate --parallelism $(GORELEASER_PARALLELISM)
 
-# Linux 发布构建：镜像与 OCI 只编 linux/amd64、linux/arm64，避免编译 Windows/macOS。
+# Linux 发布构建：只编 linux/amd64、linux/arm64，避免编译 Windows/macOS。
 .PHONY: goreleaser-linux-release
 goreleaser-linux-release: goreleaser-install
 	@echo "[构建] GoReleaser Linux (amd64/arm64)"
@@ -461,7 +461,18 @@ fetch-scripts:
 	@echo "[Scripts] 同步 CI 模板脚本..."
 	sh scripts/ci/fetch-scripts.sh
 
-# 更新 fetch-scripts.sh 自身（npm 包 @latest）
+# 更新 fetch-scripts.sh 自身（按 CI 平台自动选源）
 .PHONY: update-fetch-scripts
 update-fetch-scripts:
-	curl -fsSL https://cdn.jsdelivr.net/npm/@dtapp/ci-templates@latest/scripts/ci/fetch-scripts.sh -o scripts/ci/fetch-scripts.sh
+	@platform=default; \
+	if [ "$${GITHUB_ACTIONS:-}" = "true" ]; then \
+		platform=github; \
+	elif [ "$${CNB:-}" = "true" ]; then \
+		platform=cnb; \
+	fi; \
+	case "$$platform" in \
+		github) url='https://raw.githubusercontent.com/dtapps/ci-templates/main/scripts/ci/fetch-scripts.sh' ;; \
+		*) url='https://cnb.cool/dtapp/ci-templates/-/git/raw/main/scripts/ci/fetch-scripts.sh' ;; \
+	esac; \
+	echo "[Scripts] 更新 fetch-scripts.sh 自身 (platform=$$platform, url=$$url)"; \
+	curl -fsSL "$$url" -o scripts/ci/fetch-scripts.sh
