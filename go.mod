@@ -11,7 +11,7 @@ ignore ./cmd/frontend
 require (
 	entgo.io/ent v0.14.6
 	github.com/chenyahui/gin-cache v1.10.0
-	github.com/dromara/carbon/v2 v2.7.1
+	github.com/dromara/carbon/v2 v2.7.2
 	github.com/dustin/go-humanize v1.1.0
 	github.com/gin-contrib/cors v1.7.11
 	github.com/gin-contrib/gzip v1.2.10
