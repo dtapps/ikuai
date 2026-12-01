@@ -68,7 +68,7 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: 设置 Helm
-        uses: azure/setup-helm@v4
+        uses: azure/setup-helm@v5
         with:
           version: v3.16.4
 
