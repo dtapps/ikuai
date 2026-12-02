@@ -163,8 +163,8 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 | sca.yml                           | push / PR                         | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                                                                                     |
 | release.yml                       | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（GoReleaser 六平台构建，产物在 `dist/`）→ 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`      |
 | build-image.yml                   | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（构建时传 `GOOS=linux`，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
-| build-oci.yml                     | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release` → 校验并筛选 Linux 产物 → ORAS 推 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
-| build-helm.yml                    | master：北京时间 00:00 / Web 按钮 | `helm lint` / `helm package charts/ikuai` → 推 `oci://${CNB_HELM_REGISTRY}/${CNB_GROUP_SLUG_LOWERCASE}` |
+| build-oci.yml                     | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release` → 校验并筛选 Linux 产物 → ORAS 推 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）                                                       |
+| build-helm.yml                    | master：北京时间 00:00 / Web 按钮 | `helm lint` / `helm package charts/ikuai` → 推 `oci://${CNB_HELM_REGISTRY}/${CNB_GROUP_SLUG_LOWERCASE}`                                                                                               |
 | codewiki.yml                      | tag_push                          | 生成 Code Wiki                                                                                                                                                                                        |
 | knowledge-base.yml                | push / issue                      | 用 `docs/**.md` 构建知识库                                                                                                                                                                            |
 | code-review.yml / cnb-sechook.yml | PR                                | AI 代码评审 / 敏感信息扫描                                                                                                                                                                            |
@@ -184,13 +184,13 @@ CNB 是本仓库的主平台（origin），Release 一律**从源码构建**，�
 版本号是按钮 / `workflow_dispatch` 的唯一输入，**预发布与否只看版本号后缀**，不接受人工勾选（布尔输入会和版本号打架）：
 
 | 版本号                    | Release `prerelease`             | Docker / OCI `:latest` |
-|---------------------------|----------------------------------|------------------|
-| `v1.2.3` / `1.2.3`        | 不勾选                           | 推送并覆盖       |
-| `v1.2.3-rc.1`             | 勾选                             | 不推送           |
-| `v1.2.3-beta.1`           | 勾选                             | 不推送           |
-| `v1.2.3-alpha.1`          | 勾选                             | 不推送           |
-| `v1.2.3-nightly.20260101` | 勾选                             | 不推送           |
-| `nightly`                 | 勾选（自动展开成带日期的版本号） | 不推送           |
+|---------------------------|----------------------------------|------------------------|
+| `v1.2.3` / `1.2.3`        | 不勾选                           | 推送并覆盖             |
+| `v1.2.3-rc.1`             | 勾选                             | 不推送                 |
+| `v1.2.3-beta.1`           | 勾选                             | 不推送                 |
+| `v1.2.3-alpha.1`          | 勾选                             | 不推送                 |
+| `v1.2.3-nightly.20260101` | 勾选                             | 不推送                 |
+| `nightly`                 | 勾选（自动展开成带日期的版本号） | 不推送                 |
 
 `nightly` 不是版本号，是 **CNB / GitHub 定时任务的默认值**（手动填也行）：自动展开成 `<最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>`，例如最近正式版 `v1.0.43` → tag `v1.0.44-nightly.20261116`。CNB 每天北京时间 00:00 触发，GitHub 每天 UTC 00:00 触发；每边每天一个 tag，发布后各平台只保留最近 3 个 nightly Release。
 
