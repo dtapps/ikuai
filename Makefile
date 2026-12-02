@@ -182,16 +182,38 @@ goreleaser-snapshot: goreleaser-install
 goreleaser-release: goreleaser-install
 	$(GORELEASER_ENV) $(GORELEASER) release --clean --skip=validate --parallelism $(GORELEASER_PARALLELISM)
 
-# Linux 发布构建：只编 linux/amd64、linux/arm64，避免编译 Windows/macOS。
-.PHONY: goreleaser-linux-release
-goreleaser-linux-release: goreleaser-install
-	@echo "[构建] GoReleaser Linux (amd64/arm64)"
+# 按平台派生 GoReleaser 配置；只筛选 builds 原有的 goos/goarch。
+GORELEASER_PLATFORM_SKIP ?= validate
+
+define goreleaser-platform-release
+	@echo "[构建] GoReleaser $(1)"
 	@set -eu; \
-	tmp_config=$$(mktemp .goreleaser-linux.XXXXXX); \
+	tmp_config=$$(mktemp .goreleaser-$(1).XXXXXX); \
 	trap 'rm -f "$$tmp_config"' 0; \
 	trap 'exit 1' 1 2 15; \
-	sh scripts/ci/goreleaser-linux-config.sh "$$tmp_config"; \
-	$(GORELEASER) release --config "$$tmp_config" --clean --skip=validate --parallelism $(GORELEASER_PARALLELISM)
+	sh scripts/ci/goreleaser-config.sh "$(1)" "$$tmp_config"; \
+	$(GORELEASER_ENV) $(GORELEASER) release --config "$$tmp_config" --clean --skip=$(GORELEASER_PLATFORM_SKIP) --parallelism $(GORELEASER_PARALLELISM)
+endef
+
+# Linux 双架构发布：从原配置筛选 Linux amd64/arm64，并生成双架构。
+.PHONY: goreleaser-linux-release
+goreleaser-linux-release: goreleaser-install
+	$(call goreleaser-platform-release,linux)
+
+# 非 Linux 发布：从原配置筛选 Darwin/Windows，跳过仅适用于 Linux。
+.PHONY: goreleaser-non-linux-release
+goreleaser-non-linux-release: goreleaser-install
+	$(call goreleaser-platform-release,non-linux)
+
+# Linux ARM64 发布：从原配置筛选 Linux arm64，并生成 arm64。
+.PHONY: goreleaser-linux-arm64-release
+goreleaser-linux-arm64-release: goreleaser-install
+	$(call goreleaser-platform-release,linux-arm64)
+
+# Linux AMD64 发布：从原配置筛选 Linux amd64，并生成 amd64。
+.PHONY: goreleaser-linux-amd64-release
+goreleaser-linux-amd64-release: goreleaser-install
+	$(call goreleaser-platform-release,linux-amd64)
 
 #####################
 ## 格式化 相关
