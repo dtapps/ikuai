@@ -66,6 +66,10 @@ builds:
     binary: ikuai
     goos:
       - linux
+    # 平台筛选脚本按文本解析，看不到锚点继承的 goarch，这里必须显式写出。
+    goarch:
+      - amd64
+      - arm64
 
 # 更新内容由 scripts/ci/release-changelog.sh 按渠道生成，不交给 GoReleaser：
 # 发布构建跑在 tag 创建之前，内置 git changelog 取不到当前 tag，且分组 / 截断 / 提交链接
