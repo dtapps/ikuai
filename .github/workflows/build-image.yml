@@ -40,9 +40,6 @@
 name: Build Image
 
 on:
-  # 每天 UTC 00:00（北京时间 08:00）——与 release.yml 的定时任务同一时刻。
-  schedule:
-    - cron: '0 0 * * *'
   workflow_dispatch:
     inputs:
       version:

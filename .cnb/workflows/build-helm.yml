@@ -94,9 +94,3 @@
   web_trigger_publish_helm:
     - *trigger_build_helm_gate
     - *trigger_build_helm
-
-master:
-  # 每天北京时间 00:00（Asia/Shanghai），与 release.yml 的定时任务同一时刻。
-  'crontab: 0 0 * * *':
-    - *trigger_build_helm_gate
-    - *trigger_build_helm

@@ -189,9 +189,3 @@
   web_trigger_build_docker_image:
     - *trigger_build_image_gate
     - *trigger_build_image
-
-master:
-  # 每天北京时间 00:00（Asia/Shanghai），与 release.yml 的定时任务同一时刻。
-  'crontab: 0 0 * * *':
-    - *trigger_build_image_gate
-    - *trigger_build_image

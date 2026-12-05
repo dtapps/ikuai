@@ -263,15 +263,6 @@
           echo "公告 Issue: #${ANNOUNCEMENT_ISSUE_NUMBER:-}（${ANNOUNCEMENT_ISSUE_ACTION:-}），评论：${ANNOUNCEMENT_COMMENT_STATUS:-}"
         fi
 
-master:
-  # 两个事件各发两条并发 pipeline：门禁与发布用同一个 key 配对（key 只在同一构建的
-  # 事件内生效），门禁不过则发布 pipeline 的 await 失败，不会开始构建。
-  # 每天北京时间 00:00（Asia/Shanghai）发布 nightly。
-  'crontab: 0 0 * * *':
-    - *trigger_release_gate
-    - *trigger_release
-    - *trigger_announce
-
   # 手动触发：通过页面自定义按钮执行（预发布看版本号后缀，页面不再有勾选框）
   web_trigger_release:
     - *trigger_release_gate
