@@ -18,7 +18,12 @@
         nightly_fallback: prerelease_or_zero
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
     - name: 校验版本号与 tag
       image: docker.cnb.cool/dtapp/plugins/release-version:latest
@@ -36,7 +41,12 @@
         key: build-helm-version-gate
         data:
           tag: ${INTERIOR_VERSION}
+          version: ${INTERIOR_VERSION_BARE}
           prerelease: ${INTERIOR_PRERELEASE}
+          version_type: ${INTERIOR_VERSION_TYPE}
+          channel: ${INTERIOR_CHANNEL}
+          version_base: ${INTERIOR_VERSION_BASE}
+          version_pkg: ${INTERIOR_VERSION_PKG}
 
 .trigger_build_helm: &trigger_build_helm
   name: 发布 Helm Chart
@@ -51,26 +61,60 @@
         key: build-helm-version-gate
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
-    - name: 检查门禁数据
+    - name: 校验门禁数据
       script: |
         set -eu
         : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止发布 Helm Chart}"
-        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+        : "${INTERIOR_VERSION_BARE:?版本门禁没有传回 version，停止发布 Helm Chart}"
+        : "${INTERIOR_CHANNEL:?版本门禁没有传回 channel，停止发布 Helm Chart}"
 
     - name: 打包 Helm Chart
       script: |
         set -eu
-        chart_version="${INTERIOR_VERSION#v}"
+        # chart 的 version 必须是 semver：直接用插件去掉 v/V 前缀的 version，
+        # 不再 `${INTERIOR_VERSION#v}`（大写 V 剥不掉，且会把 `v1.2.3-rc.1` 拼成非预期值）。
+        # channel 已经体现在 version 的预发布后缀里；version_base / version_pkg / version_type
+        # 写进 Chart.yaml 的 annotations，`helm show chart` 与 OCI 层都能读到。
+        chart_version="${INTERIOR_VERSION_BARE}"
+        case "${chart_version}" in
+          [0-9]*.[0-9]*.[0-9]*) ;;
+          *)
+            echo "❌ chart version「${chart_version}」不是 semver，无法打 Helm 包；请显式传 vX.Y.Z[-渠道.N]" >&2
+            exit 1
+            ;;
+        esac
+
         package_dir="dist/helm"
         rm -rf "${package_dir}"
         mkdir -p "${package_dir}"
 
-        helm lint charts/ikuai
-        helm package charts/ikuai \
+        chart_root="$(mktemp -d)"
+        trap 'rm -rf "${chart_root}"' EXIT
+        chart_dir="${chart_root}/ikuai"
+        cp -R charts/ikuai "${chart_dir}"
+
+        {
+          echo ''
+          echo 'annotations:'
+          echo "  io.ikuai/release-tag: \"${INTERIOR_VERSION}\""
+          echo "  io.ikuai/release-type: \"${INTERIOR_VERSION_TYPE}\""
+          echo "  io.ikuai/release-channel: \"${INTERIOR_CHANNEL}\""
+          echo "  io.ikuai/release-prerelease: \"${INTERIOR_PRERELEASE}\""
+          echo "  io.ikuai/release-version-base: \"${INTERIOR_VERSION_BASE}\""
+          echo "  io.ikuai/release-version-pkg: \"${INTERIOR_VERSION_PKG}\""
+        } >> "${chart_dir}/Chart.yaml"
+
+        helm lint "${chart_dir}"
+        helm package "${chart_dir}" \
           --version "${chart_version}" \
-          --app-version "v${chart_version}" \
+          --app-version "${INTERIOR_VERSION}" \
           --destination "${package_dir}"
 
     - name: 登录并推送 Helm Chart
@@ -81,7 +125,8 @@
         : "${CNB_TOKEN:?缺少 CNB_TOKEN}"
         : "${CNB_TOKEN_USER_NAME:?缺少 CNB_TOKEN_USER_NAME}"
 
-        chart_version="${INTERIOR_VERSION#v}"
+        chart_version="${INTERIOR_VERSION_BARE}"
+        echo "推送 chart：version=${chart_version} appVersion=${INTERIOR_VERSION}（${INTERIOR_VERSION_TYPE}，渠道 ${INTERIOR_CHANNEL}）"
         printf '%s' "${CNB_TOKEN}" | helm registry login "${CNB_HELM_REGISTRY}" \
           --username "${CNB_TOKEN_USER_NAME}" --password-stdin
         helm push "dist/helm/ikuai-${chart_version}.tgz" \

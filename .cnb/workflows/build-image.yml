@@ -46,7 +46,12 @@
         nightly_fallback: prerelease_or_zero
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
     - name: 校验版本号与 tag
       image: docker.cnb.cool/dtapp/plugins/release-version:latest
@@ -64,7 +69,12 @@
         key: build-image-version-gate
         data:
           tag: ${INTERIOR_VERSION}
+          version: ${INTERIOR_VERSION_BARE}
           prerelease: ${INTERIOR_PRERELEASE}
+          version_type: ${INTERIOR_VERSION_TYPE}
+          channel: ${INTERIOR_CHANNEL}
+          version_base: ${INTERIOR_VERSION_BASE}
+          version_pkg: ${INTERIOR_VERSION_PKG}
 
 .trigger_build_image: &trigger_build_image
   name: 打包 Docker 镜像
@@ -92,44 +102,25 @@
         key: build-image-version-gate
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
-    - name: 检查门禁数据
+    - name: 校验门禁数据
       script: |
         set -eu
         : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止打包镜像}"
-        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+        : "${INTERIOR_VERSION_BARE:?版本门禁没有传回 version，停止打包镜像}"
+        : "${INTERIOR_CHANNEL:?版本门禁没有传回 channel，停止打包镜像}"
 
     - name: 同步脚本
       script: |
         # 卷会整体挂载 scripts/ci，先把本次提交里跟踪的脚本还原（未跟踪的模板脚本由缓存/下载提供）
         git checkout -- scripts/ci
         make fetch-scripts
-
-    - name: 输出基本信息
-      script: |
-        echo "CNB_DOCKER_REGISTRY: ${CNB_DOCKER_REGISTRY}"
-        echo "CNB_REPO_SLUG_LOWERCASE: ${CNB_REPO_SLUG_LOWERCASE}"
-
-        # 计算镜像名称与地址（构建/推送阶段共用）。
-        # 只有一个镜像，直接用仓库名，不再拼 /backend 之类的子路径。
-        image_name="${CNB_REPO_SLUG_LOWERCASE}"
-
-        docker_image_full="${CNB_DOCKER_REGISTRY}/${image_name}:${INTERIOR_VERSION}"
-        docker_image_latest="${CNB_DOCKER_REGISTRY}/${image_name}:latest"
-
-        # 通过 set-output 输出到 result，由下方 exports 映射成后续 stage 的环境变量
-        echo "##[set-output interior_version=${INTERIOR_VERSION}]"
-        echo "##[set-output interior_image_name=${image_name}]"
-        echo "##[set-output interior_docker_image_full=${docker_image_full}]"
-        echo "##[set-output interior_docker_image_latest=${docker_image_latest}]"
-        echo "##[set-output interior_prerelease=${INTERIOR_PRERELEASE}]"
-      exports:
-        interior_version: INTERIOR_VERSION
-        interior_image_name: INTERIOR_IMAGE_NAME
-        interior_docker_image_full: INTERIOR_DOCKER_IMAGE_FULL
-        interior_docker_image_latest: INTERIOR_DOCKER_IMAGE_LATEST
-        interior_prerelease: INTERIOR_PRERELEASE
 
     - name: 安装全部 Go 依赖
       script: make deps-go
@@ -148,23 +139,32 @@
 
     - name: 构建并推送 Docker Backend 镜像（amd64 + arm64）
       script: |
-        set -e
+        set -eu
+        : "${CNB_REPO_SLUG_LOWERCASE:?缺少镜像名，停止构建镜像}"
 
         # 目标架构：用 buildx 一次产出多架构 manifest，用户在 amd64/arm64 机器上
         # docker pull 同一个标签都会自动拿到对应架构的镜像。
         # 之前只写死了 amd64，arm64 机器拉下来跑不起来（exec format error）。
         platforms="linux/amd64,linux/arm64"
+        image="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
 
-        # 标签：正式版额外带上 :latest；预发布只推版本号标签，不覆盖稳定版的默认拉取目标。
+        # 标签由版本门禁的解析结果组合，每个字段各管一层含义：
+        #   tag      → :v1.2.3（与 Release / Chart 的 appVersion 同名，任何渠道都推）
+        #   channel  → :stable / :rc / :beta / :alpha / :nightly（渠道内滚动的「最新」）
+        #   version  → :1.2.3（裸版本号，只给正式版，预发布共用同一基版本会互相覆盖）
+        #   latest   → 只有正式版覆盖，预发布永不挪动稳定版默认拉取目标
         # 这里刻意用「拼参数串再展开」的写法，所以下面的 ${tags} 不加引号是必须的
         # （加了引号会变成单个参数 "-t x -t y"，docker 不认识）；shellcheck 用 SC2086 提示，属预期。
-        tags="-t ${INTERIOR_DOCKER_IMAGE_FULL}"
+        tags="-t ${image}:${INTERIOR_VERSION} -t ${image}:${INTERIOR_CHANNEL}"
         if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
-          echo "ℹ️ 预发布版本，不推送 :latest 标签"
+          echo "ℹ️ ${INTERIOR_VERSION_TYPE}（${INTERIOR_CHANNEL}），不推送 :latest 与裸版本号 :${INTERIOR_VERSION_BARE}"
         else
-          tags="${tags} -t ${INTERIOR_DOCKER_IMAGE_LATEST}"
+          tags="${tags} -t ${image}:${INTERIOR_VERSION_BARE} -t ${image}:latest"
         fi
+        echo "镜像标签：${tags#-t }"
 
+        # 镜像标签把门禁解析出的版本信息固化进镜像元数据，便于 `docker inspect` 直接核对，
+        # 不再需要反查 tag 字符串去猜渠道 / 基版本 / 系统包版本。
         # buildx 直接构建并推送：多架构 manifest 无法落到本地 docker images 里
         # （本地只能存单一架构），所以 --push 必须和 --platform 一起用，
         # 不能再拆成「先 build 再 docker push」两步。
@@ -174,6 +174,13 @@
           --platform "${platforms}" \
           --build-arg VERSION="${INTERIOR_VERSION}" \
           --build-arg BUILDTIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
+          --label "org.opencontainers.image.title=iKuai ${INTERIOR_VERSION}" \
+          --label "org.opencontainers.image.version=${INTERIOR_VERSION_BARE}" \
+          --label "io.ikuai.release.tag=${INTERIOR_VERSION}" \
+          --label "io.ikuai.release.type=${INTERIOR_VERSION_TYPE}" \
+          --label "io.ikuai.release.channel=${INTERIOR_CHANNEL}" \
+          --label "io.ikuai.release.version-base=${INTERIOR_VERSION_BASE}" \
+          --label "io.ikuai.release.version-pkg=${INTERIOR_VERSION_PKG}" \
           --provenance=false \
           --sbom=false \
           ${tags} \

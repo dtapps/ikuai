@@ -19,7 +19,12 @@
         nightly_fallback: prerelease_or_zero
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
     - name: 校验版本号与 tag
       image: docker.cnb.cool/dtapp/plugins/release-version:latest
@@ -37,7 +42,12 @@
         key: build-oci-version-gate
         data:
           tag: ${INTERIOR_VERSION}
+          version: ${INTERIOR_VERSION_BARE}
           prerelease: ${INTERIOR_PRERELEASE}
+          version_type: ${INTERIOR_VERSION_TYPE}
+          channel: ${INTERIOR_CHANNEL}
+          version_base: ${INTERIOR_VERSION_BASE}
+          version_pkg: ${INTERIOR_VERSION_PKG}
 
 .trigger_build_oci: &trigger_build_oci
   name: 发布 OCI 制品
@@ -64,13 +74,19 @@
         key: build-oci-version-gate
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
-    - name: 检查门禁数据
+    - name: 校验门禁数据
       script: |
         set -eu
         : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止发布 OCI 制品}"
-        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+        : "${INTERIOR_VERSION_BARE:?版本门禁没有传回 version，停止发布 OCI 制品}"
+        : "${INTERIOR_CHANNEL:?版本门禁没有传回 channel，停止发布 OCI 制品}"
 
     - name: 同步脚本
       script: |
@@ -111,15 +127,33 @@
         : "${CNB_REPO_SLUG_LOWERCASE:?缺少 CNB_REPO_SLUG_LOWERCASE}"
         : "${CNB_TOKEN:?缺少 CNB_TOKEN}"
         : "${CNB_TOKEN_USER_NAME:?缺少 CNB_TOKEN_USER_NAME}"
+        : "${INTERIOR_CHANNEL:?缺少渠道信息，停止推送 OCI 制品}"
 
         artifact="${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
-        target="${artifact}:${INTERIOR_VERSION}"
-        if [ "${INTERIOR_PRERELEASE}" != "true" ]; then
-          target="${target},latest"
-        fi
 
+        # 标签同样按字段分工：tag 是版本坐标，channel 是渠道滚动指针，
+        # version（裸版本号）与 latest 只给正式版，避免预发布覆盖稳定坐标。
+        # oras 的多标签写法是 `仓库:tag1,tag2,...`，逗号后只能是 tag，不能重复仓库前缀。
+        tags="${INTERIOR_VERSION},${INTERIOR_CHANNEL}"
+        if [ "${INTERIOR_PRERELEASE}" != "true" ]; then
+          tags="${tags},${INTERIOR_VERSION_BARE},latest"
+        else
+          echo "ℹ️ ${INTERIOR_VERSION_TYPE}（${INTERIOR_CHANNEL}），不推送 latest 与裸版本号 ${INTERIOR_VERSION_BARE}"
+        fi
+        target="${artifact}:${tags}"
+
+        # 注解把门禁的完整解析结果随 manifest 一起发布，消费方 oras manifest fetch 即可读到
+        # 渠道 / 版本类型 / 基版本 / 系统包版本，不用靠 tag 字符串反推。
         printf '%s' "${CNB_TOKEN}" | oras login "${CNB_OCI_REGISTRY}" -u "${CNB_TOKEN_USER_NAME}" --password-stdin
-        oras push "${target}" dist/oci
+        oras push \
+          --annotation "org.opencontainers.image.title=iKuai ${INTERIOR_VERSION}" \
+          --annotation "org.opencontainers.image.version=${INTERIOR_VERSION_BARE}" \
+          --annotation "io.ikuai.release.tag=${INTERIOR_VERSION}" \
+          --annotation "io.ikuai.release.type=${INTERIOR_VERSION_TYPE}" \
+          --annotation "io.ikuai.release.channel=${INTERIOR_CHANNEL}" \
+          --annotation "io.ikuai.release.version-base=${INTERIOR_VERSION_BASE}" \
+          --annotation "io.ikuai.release.version-pkg=${INTERIOR_VERSION_PKG}" \
+          "${target}" dist/oci
         echo "已推送 OCI 制品：${target}"
 
 # 两个事件各挂两条并发 pipeline：门禁与打包用同一个 key 配对（key 只在同一构建的

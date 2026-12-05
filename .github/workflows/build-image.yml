@@ -12,15 +12,14 @@
 # 二进制用 GoReleaser 编出来（与 Release 共用同一份 .goreleaser.yaml，产物在 dist/），
 # Dockerfile 按 TARGETARCH 挑选对应文件，再由 buildx 合成多架构 manifest。
 #
-# 版本号规则由 version-gate 的 dtapps/release-version-action@v1.0.2 解析与校验，
-# 与 release.yml、CNB 的 .cnb/workflows/build-image.yml 同口径：
-#   v1.2.3          -> 正式版，推 :v1.2.3 与 :latest
-#   v1.2.3-rc.1     -> 预发布，只推 :v1.2.3-rc.1，不覆盖 :latest
-#   v1.2.3-beta.1   -> 预发布，只推 :v1.2.3-beta.1，不覆盖 :latest
-#   v1.2.3-alpha.1  -> 预发布，只推 :v1.2.3-alpha.1，不覆盖 :latest
-#   v1.2.3-nightly.20260101 -> 预发布（nightly 渠道），只推版本号标签，不覆盖 :latest
-#   nightly         -> 自动推导成 <最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>
-#                      （与 release.yml 同口径，镜像与 Release 用同一个版本号）
+# 版本号规则由 version-gate 的 dtapps/release-version-action@v1.0.10 解析与校验，
+# 与 release.yml、CNB 的 .cnb/workflows/build-image.yml 同口径。镜像标签按解析结果分层：
+#   tag     :v1.2.3 / :v1.2.3-rc.1   版本坐标，任何渠道都推（与 Release 同名）
+#   channel :stable / :rc / :beta / :alpha / :nightly  渠道滚动指针
+#   version :1.2.3                    裸版本号，仅正式版（预发布共用基版本，不能互相覆盖）
+#   latest  :latest                   仅正式版覆盖
+#   nightly -> 自动推导成 <最近正式版 + 1 个补丁>-nightly.<UTC 构建日期>
+#              （与 release.yml 同口径，镜像与 Release 用同一个版本号）
 #
 # 镜像地址：ghcr.io/<owner>/<repo>（只有一个镜像，不带子路径）
 #
@@ -71,7 +70,12 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      version_type: ${{ steps.version.outputs.version_type }}
+      channel: ${{ steps.version.outputs.channel }}
+      version_base: ${{ steps.version.outputs.version_base }}
+      version_pkg: ${{ steps.version.outputs.version_pkg }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -107,9 +111,8 @@ jobs:
       image: ghcr.io/dtapps/golang:latest
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
+    # 只保留真正生成的构建时间；版本坐标直接取 version-gate 的 outputs。
     outputs:
-      version: ${{ steps.gen.outputs.version }}
-      pre_release: ${{ steps.gen.outputs.pre_release }}
       build_time: ${{ steps.gen.outputs.build_time }}
     steps:
       - name: 检出代码
@@ -131,24 +134,15 @@ jobs:
         shell: bash
         run: make fetch-scripts
 
-      - name: 生成构建参数
+      - name: 生成构建时间
         id: gen
         shell: bash
-        env:
-          TAG: ${{ needs.version-gate.outputs.tag }}
-          PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
         run: |
           set -euo pipefail
-
-          # 版本号来自门禁解析并校验过的 tag，这里不再重新推导。
-          echo "版本门禁通过：${TAG}（预发布：${PRERELEASE}）"
-          echo "version=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "pre_release=${PRERELEASE}" >> "$GITHUB_OUTPUT"
 
           # 统一构建时间：nightly 版本号里的日期、通知里展示的时间都用它
           BUILD_TIME="$(bash scripts/get-build-time.sh)"
           [ -n "${BUILD_TIME}" ] || BUILD_TIME="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
-          echo "构建时间: ${BUILD_TIME}"
           echo "build_time=${BUILD_TIME}" >> "$GITHUB_OUTPUT"
 
       - name: 设置 Go 工具链目录
@@ -197,7 +191,7 @@ jobs:
       - name: 构建产物（goreleaser）
         shell: bash
         env:
-          VERSION: ${{ steps.gen.outputs.version }}
+          VERSION: ${{ needs.version-gate.outputs.tag }}
         run: VERSION="${VERSION}" make goreleaser-linux-release
 
       # 编译完立即校验两个架构的裸二进制：缺文件时当场失败，不必等产物上传、
@@ -261,8 +255,11 @@ jobs:
         id: tags
         shell: bash
         env:
-          TAG: ${{ needs.binaries.outputs.version }}
-          PRE_RELEASE: ${{ needs.binaries.outputs.pre_release }}
+          TAG: ${{ needs.version-gate.outputs.tag }}
+          PRE_RELEASE: ${{ needs.version-gate.outputs.prerelease }}
+          VERSION: ${{ needs.version-gate.outputs.version }}
+          VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
+          CHANNEL: ${{ needs.version-gate.outputs.channel }}
         run: |
           set -euo pipefail
 
@@ -274,16 +271,24 @@ jobs:
             echo "   检查 binaries job 的 outputs 是否正确传到本 job（应通过 needs.binaries.outputs）。" >&2
             exit 1
           fi
+          for required in VERSION CHANNEL VERSION_TYPE; do
+            if [ -z "${!required}" ]; then
+              echo "❌ ${required} 为空，版本门禁的输出没有传到本 job。" >&2
+              exit 1
+            fi
+          done
 
           # GHCR 要求仓库名全小写
           registry="ghcr.io/$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
 
-          # 只有一个镜像，直接用 ghcr.io/<owner>/<repo>:<tag>，不再拼 /backend 子路径
-          tags="${registry}:${TAG}"
+          # 标签按字段分工：tag 是版本坐标，channel 是渠道滚动指针，
+          # version（裸版本号）与 latest 只给正式版——预发布共用同一基版本，
+          # 推裸版本号会互相覆盖，latest 更不能被预发布挪走。
+          tags="${registry}:${TAG},${registry}:${CHANNEL}"
           if [ "${PRE_RELEASE}" = "false" ]; then
-            tags="${tags},${registry}:latest"
+            tags="${tags},${registry}:${VERSION},${registry}:latest"
           else
-            echo "ℹ️ 预发布版本，不覆盖 latest 标签"
+            echo "ℹ️ ${VERSION_TYPE}（${CHANNEL}），不覆盖 latest 与裸版本号 ${VERSION}"
           fi
 
           {
@@ -318,8 +323,18 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE_TAGS }}
+          # 把门禁解析出的版本信息固化进镜像元数据，`docker inspect` 即可核对渠道 /
+          # 版本类型 / 基版本 / 系统包版本，不用靠 tag 字符串反推。
+          labels: |
+            org.opencontainers.image.title=iKuai ${{ needs.version-gate.outputs.tag }}
+            org.opencontainers.image.version=${{ needs.version-gate.outputs.version }}
+            io.ikuai.release.tag=${{ needs.version-gate.outputs.tag }}
+            io.ikuai.release.type=${{ needs.version-gate.outputs.version_type }}
+            io.ikuai.release.channel=${{ needs.version-gate.outputs.channel }}
+            io.ikuai.release.version-base=${{ needs.version-gate.outputs.version_base }}
+            io.ikuai.release.version-pkg=${{ needs.version-gate.outputs.version_pkg }}
           build-args: |
-            VERSION=${{ needs.binaries.outputs.version }}
+            VERSION=${{ needs.version-gate.outputs.tag }}
             # 用本次构建的真实时间（UTC ISO8601），而不是仓库最近更新时间——
             # 后者跟这次构建无关，通知里展示的时间会与镜像内记录的不一致
             BUILDTIME=${{ needs.binaries.outputs.build_time }}
@@ -341,6 +356,9 @@ jobs:
     if: ${{ always() && needs.image.result == 'success' }}
     env:
       SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+      VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
+      CHANNEL: ${{ needs.version-gate.outputs.channel }}
+      VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
     steps:
       - name: 发送 ServerChan3 通知
         if: ${{ env.SERVERCHAN_SENDKEY != '' }}
@@ -360,7 +378,7 @@ jobs:
           # 注意：URL 含 sendkey（密钥），禁止整体打印，仅打印域名避免日志泄露密钥
           echo "推送 ServerChan3 通知: ${URL%%/*}"
 
-          TAG="${{ needs.binaries.outputs.version }}"
+          TAG="${{ needs.version-gate.outputs.tag }}"
           BUILD_TIME="${{ needs.binaries.outputs.build_time }}"
           # 构建时间是 UTC ISO8601，转成北京时间展示更直观。
           # ⚠️ 不能写 `date -d "$BT" -u`：`-u` 只是把同一时刻按 UTC 格式化（显示的还是 UTC），
@@ -378,12 +396,14 @@ jobs:
 
           TITLE="iKuai ${TAG} 镜像构建完成"
           TAGS="iKuai|stable"
-          if [ "${{ needs.binaries.outputs.pre_release }}" = "true" ]; then
+          if [ "${{ needs.version-gate.outputs.prerelease }}" = "true" ]; then
             TITLE="iKuai ${TAG} (预发布) 镜像构建完成"
             TAGS="iKuai|prerelease"
           fi
 
           DESP="**版本**: \`${TAG}\`  "$'\n'
+          DESP="${DESP}**类型**: ${VERSION_TYPE}（渠道 \`${CHANNEL}\`）  "$'\n'
+          DESP="${DESP}**系统包版本**: \`${VERSION_PKG}\`  "$'\n'
           DESP="${DESP}**构建时间**: ${BUILD_TIME_CN}  "$'\n'
           DESP="${DESP}**GHCR 镜像**:  "$'\n'
           DESP="${DESP}- ikuai: \`${IMAGE_TAGS//,/, }\`  "$'\n'

@@ -27,7 +27,12 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      version_type: ${{ steps.version.outputs.version_type }}
+      channel: ${{ steps.version.outputs.channel }}
+      version_base: ${{ steps.version.outputs.version_base }}
+      version_pkg: ${{ steps.version.outputs.version_pkg }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -171,28 +176,50 @@ jobs:
         shell: bash
         env:
           TAG: ${{ needs.version-gate.outputs.tag }}
+          VERSION: ${{ needs.version-gate.outputs.version }}
           PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
+          VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
+          CHANNEL: ${{ needs.version-gate.outputs.channel }}
+          VERSION_BASE: ${{ needs.version-gate.outputs.version_base }}
+          VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           repository="$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
           artifact="ghcr.io/${repository}/artifacts/ikuai"
-          tags="${artifact}:${TAG}"
+
+          # 标签按字段分工：tag 是版本坐标，channel 是渠道滚动指针，
+          # version（裸版本号）与 latest 只给正式版，避免预发布覆盖稳定坐标。
+          # oras 的多标签写法是 `仓库:tag1,tag2,...`，逗号后只能是 tag，不能重复仓库前缀。
+          tag_list="${TAG},${CHANNEL}"
           if [ "${PRERELEASE}" = "false" ]; then
-            tags="${tags},${artifact}:latest"
+            tag_list="${tag_list},${VERSION},latest"
+          else
+            echo "ℹ️ ${VERSION_TYPE}（${CHANNEL}），不推送 latest 与裸版本号 ${VERSION}"
           fi
+          target="${artifact}:${tag_list}"
 
           {
             echo '## OCI 制品推送清单'
             echo ''
             echo '| 地址 |'
             echo '| --- |'
-            printf '| %s |\n' "${tags//,/ <br> }"
+            printf '| %s |\n' "${target//,/<br>${artifact}:}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          # 注解把门禁的完整解析结果随 manifest 一起发布，消费方 `oras manifest fetch`
+          # 即可读到渠道 / 版本类型 / 基版本 / 系统包版本，不用靠 tag 字符串反推。
           printf '%s' "${GHCR_TOKEN}" | docker run --rm -i \
             --entrypoint oras \
             -v "${PWD}/dist/oci:/artifacts:ro" \
             -w /artifacts \
             ghcr.io/oras-project/oras:latest \
-            push --username "${GITHUB_ACTOR}" --password-stdin "${tags}" .
+            push --username "${GITHUB_ACTOR}" --password-stdin \
+            --annotation "org.opencontainers.image.title=iKuai ${TAG}" \
+            --annotation "org.opencontainers.image.version=${VERSION}" \
+            --annotation "io.ikuai.release.tag=${TAG}" \
+            --annotation "io.ikuai.release.type=${VERSION_TYPE}" \
+            --annotation "io.ikuai.release.channel=${CHANNEL}" \
+            --annotation "io.ikuai.release.version-base=${VERSION_BASE}" \
+            --annotation "io.ikuai.release.version-pkg=${VERSION_PKG}" \
+            "${target}" .

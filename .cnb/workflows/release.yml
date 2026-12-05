@@ -27,8 +27,9 @@
 # 版本门禁：解析版本号 + 校验 tag，都通过后才 resolve 通知发布 pipeline。
 # 校验不过不会 resolve，发布 pipeline 的 await 会抛 dead lock found 并失败，
 # 后续构建/打包/发布一概不会启动。
-# 不传 data 以外的构建信息：tag / prerelease 通过 resolve.data 传给 await，
-# 保证发布用的是门禁校验过的同一个 tag，不在发布 pipeline 里重新推导。
+# 不传 data 以外的构建信息：tag / version / prerelease / version_type / channel /
+# version_base / version_pkg 通过 resolve.data 传给 await，保证发布用的是门禁校验过的
+# 同一个版本，不在发布 pipeline 里重新推导。
 .trigger_release_gate: &trigger_release_gate
   name: 版本门禁
   runner:
@@ -48,7 +49,12 @@
         nightly_fallback: prerelease_or_zero
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
     # 发版前先把版本号这件事验干净。这三件事出错都不会让构建失败，
     # 但会发出一个「看起来成功、内容是错的」Release：
@@ -72,7 +78,12 @@
         key: release-version-gate
         data:
           tag: ${INTERIOR_VERSION}
+          version: ${INTERIOR_VERSION_BARE}
           prerelease: ${INTERIOR_PRERELEASE}
+          version_type: ${INTERIOR_VERSION_TYPE}
+          channel: ${INTERIOR_CHANNEL}
+          version_base: ${INTERIOR_VERSION_BASE}
+          version_pkg: ${INTERIOR_VERSION_PKG}
 
 .trigger_release: &trigger_release
   name: 发布
@@ -106,13 +117,28 @@
         key: release-version-gate
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
 
-    - name: 检查门禁数据
+    - name: 校验门禁数据
       script: |
         set -eu
         : "${INTERIOR_VERSION:?版本门禁没有传回 tag，停止发布}"
-        echo "版本门禁通过：${INTERIOR_VERSION}（预发布：${INTERIOR_PRERELEASE:-}）"
+        : "${INTERIOR_VERSION_BARE:?版本门禁没有传回 version，停止发布}"
+        : "${INTERIOR_CHANNEL:?版本门禁没有传回 channel，停止发布}"
+        # tag 与 version 必须只差一个 v/V 前缀，否则说明门禁数据串台，
+        # 后面的 GoReleaser / Release / 附件会各用一套版本号。
+        case "${INTERIOR_VERSION}" in
+          "v${INTERIOR_VERSION_BARE}"|"V${INTERIOR_VERSION_BARE}") ;;
+          *)
+            echo "❌ tag「${INTERIOR_VERSION}」与 version「${INTERIOR_VERSION_BARE}」不匹配" >&2
+            exit 1
+            ;;
+        esac
 
     - name: 同步脚本
       script: |
@@ -131,6 +157,59 @@
     - name: 构建所有平台产物
       script: VERSION=${INTERIOR_VERSION} make goreleaser-release
 
+    # 标题与预发布判定都取自门禁的解析结果，不再用 `case *-*` 猜：
+    # v1.2.3-hotfix 带 `-` 但 channel=stable，旧写法会把它误标成预发布。
+    - name: 生成发布参数
+      script: |
+        set -eu
+        if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
+          title="iKuai ${INTERIOR_VERSION}（${INTERIOR_VERSION_TYPE} · ${INTERIOR_CHANNEL}）"
+        else
+          title="iKuai ${INTERIOR_VERSION}（${INTERIOR_VERSION_TYPE}）"
+        fi
+        echo "##[set-output interior_release_title=${title}]"
+      exports:
+        interior_release_title: INTERIOR_RELEASE_TITLE
+
+    # version_base / version_pkg 一起校验系统包的版本口径：
+    #   控制字段形如 <base>~<prerelease>-<release>，例如 1.2.3~rc.1-1；
+    #   去掉末尾 -1 与 ~prerelease 后必须等于 version_base，
+    #   完整版本（去掉发行号）必须等于 version_pkg。
+    # Debian/RPM 的版本比较依赖这个形式：1.2.3~rc.1 < 1.2.3，而 1.2.3-rc.1 会被排到
+    # 1.2.3 之后。nfpm 会把 semver 的预发布段搬到 ~ 后面，这里断言实际产物与门禁口径一致。
+    - name: 校验系统包版本
+      script: |
+        set -eu
+        checked=0
+        if command -v dpkg-deb >/dev/null 2>&1; then
+          for pkg in dist/ikuai-linux-*.deb; do
+            [ -e "${pkg}" ] || continue
+            actual="$(dpkg-deb -f "${pkg}" Version)"
+            case "${actual}" in
+              "${INTERIOR_VERSION_PKG}"|"${INTERIOR_VERSION_PKG}"-*) ;;
+              *)
+                echo "❌ ${pkg} 的版本是 ${actual}，与 version_pkg=${INTERIOR_VERSION_PKG} 不一致" >&2
+                exit 1
+                ;;
+            esac
+            if [ -n "${INTERIOR_VERSION_BASE}" ]; then
+              base="${actual%%-*}"
+              base="${base%%~*}"
+              base="${base%%+*}"
+              if [ "${base}" != "${INTERIOR_VERSION_BASE}" ]; then
+                echo "❌ ${pkg} 的基版本是 ${base}，与 version_base=${INTERIOR_VERSION_BASE} 不一致" >&2
+                exit 1
+              fi
+            fi
+            checked=$((checked + 1))
+          done
+        fi
+        if [ "${checked}" -eq 0 ]; then
+          echo "ℹ️ 当前镜像没有 dpkg-deb，跳过 deb 版本断言（期望 version_base=${INTERIOR_VERSION_BASE}，version_pkg=${INTERIOR_VERSION_PKG}）"
+        else
+          echo "✓ 已校验 ${checked} 个 deb，版本与 version_base=${INTERIOR_VERSION_BASE} / version_pkg=${INTERIOR_VERSION_PKG} 一致"
+        fi
+
     - name: 生成 Release 正文
       image: docker.cnb.cool/dtapp/plugins/release-changelog:latest
       settings:
@@ -142,41 +221,35 @@
         fetch_tags: true
         fetch_history: true
 
-    # 创建 Release：按版本号后缀拆成预发布 / 正式两条，各走一个 git:release（CNB 的 if
+    # 创建 Release：按 prerelease 字段拆成预发布 / 正式两条，各走一个 git:release（CNB 的 if
     # 是 shell 脚本，退出码 0 才跑该 stage）。拆两条而不是 optionsFrom 一份 JSON：
     # preRelease / latest 是严格 Boolean，变量替换产出的是字符串，字符串在布尔位置上
     # 容易被当成真值（正式版会被勾成预发布）；拆开后布尔值都是 YAML 字面量，没有歧义。
     # tag / title 是字符串，插值没有问题；descriptionFromFile 也只是文件名。
     # https://docs.cnb.cool/zh/build/internal-steps.html#git-release
 
-    # 带后缀（rc / beta / alpha / nightly）→ 预发布：preRelease=true，不勾 latest。
+    # prerelease=true（rc / beta / alpha / nightly）→ 预发布：preRelease=true，不勾 latest。
     - name: 创建预发布 Release
       type: git:release
       if: |
-        case "${INTERIOR_VERSION}" in
-          *-*) exit 0 ;;
-          *) exit 1 ;;
-        esac
+        [ "${INTERIOR_PRERELEASE}" = "true" ]
       options:
-        # 标题统一带项目名前缀（与 GitHub 的 .github/workflows/release.yml 同口径，改名字两边一起改）
+        # 标题统一带项目名前缀与版本类型（与 GitHub 的 .github/workflows/release.yml 同口径，改名字两边一起改）
         tag: ${INTERIOR_VERSION}
-        title: 'iKuai ${INTERIOR_VERSION} (预发布)'
+        title: '${INTERIOR_RELEASE_TITLE}'
         descriptionFromFile: release_body.md
         overlying: false # 不叠加到已有 Release 描述
         preRelease: true
         latest: false
 
-    # 无后缀 → 正式版：preRelease=false，勾 latest。
+    # prerelease=false → 正式版：preRelease=false，勾 latest。
     - name: 创建正式 Release
       type: git:release
       if: |
-        case "${INTERIOR_VERSION}" in
-          *-*) exit 1 ;;
-          *) exit 0 ;;
-        esac
+        [ "${INTERIOR_PRERELEASE}" != "true" ]
       options:
         tag: ${INTERIOR_VERSION}
-        title: 'iKuai ${INTERIOR_VERSION}'
+        title: '${INTERIOR_RELEASE_TITLE}'
         descriptionFromFile: release_body.md
         overlying: false
         preRelease: false
@@ -222,7 +295,12 @@
         key: release-version-gate
       exports:
         tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
         prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
     - name: 等待 Release 发布
       type: cnb:await
       options:
@@ -255,14 +333,6 @@
         issue_number: ANNOUNCEMENT_ISSUE_NUMBER # 本次创建或更新的公告 Issue 编号
         issue_action: ANNOUNCEMENT_ISSUE_ACTION # `created` 或 `updated`
         comment_status: ANNOUNCEMENT_COMMENT_STATUS # `posted` / `skipped` / `disabled`
-    - name: 输出公告结果
-      script: |
-        if [ "${ANNOUNCEMENT_COMMENT_STATUS:-}" = "skipped" ] && [ -z "${ANNOUNCEMENT_ISSUE_NUMBER:-}" ]; then
-          echo "版本命中 skip_versions，跳过发版公告"
-        else
-          echo "公告 Issue: #${ANNOUNCEMENT_ISSUE_NUMBER:-}（${ANNOUNCEMENT_ISSUE_ACTION:-}），评论：${ANNOUNCEMENT_COMMENT_STATUS:-}"
-        fi
-
 master:
   # 页面自定义按钮手动触发（预发布看版本号后缀，页面不再有勾选框）
   web_trigger_release:

@@ -26,7 +26,12 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      version_type: ${{ steps.version.outputs.version_type }}
+      channel: ${{ steps.version.outputs.channel }}
+      version_base: ${{ steps.version.outputs.version_base }}
+      version_pkg: ${{ steps.version.outputs.version_pkg }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -73,10 +78,24 @@ jobs:
         shell: bash
         env:
           TAG: ${{ needs.version-gate.outputs.tag }}
+          VERSION: ${{ needs.version-gate.outputs.version }}
+          VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
+          CHANNEL: ${{ needs.version-gate.outputs.channel }}
+          VERSION_BASE: ${{ needs.version-gate.outputs.version_base }}
+          VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
+          PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          chart_version="${TAG#v}"
+
+          # chart version 必须是 semver：直接用插件去掉 v/V 前缀的 version，
+          # 不再 `${TAG#v}`（大写 V 剥不掉，预发布后缀的语义也交给插件统一判断）。
+          chart_version="${VERSION}"
+          if ! printf '%s' "${chart_version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "❌ chart version「${chart_version}」不是 semver，无法打 Helm 包；请显式传 vX.Y.Z[-渠道.N]" >&2
+            exit 1
+          fi
+
           repository="$(printf '%s' "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')"
           image_repository="ghcr.io/${repository}"
           chart_repository="ghcr.io/${repository}/charts"
@@ -86,6 +105,19 @@ jobs:
           cp -R charts/ikuai "${chart_dir}"
           sed -i "s|^  repository: .*|  repository: ${image_repository}|" "${chart_dir}/values.yaml"
           grep -Fq "repository: ${image_repository}" "${chart_dir}/values.yaml"
+
+          # OCI 没有额外的 chart 注解入口，把门禁解析出的渠道信息写进 Chart.yaml 的
+          # annotations，`helm show chart` 就能看到这次包属于哪个渠道、基版本与打包版本。
+          {
+            echo ''
+            echo 'annotations:'
+            echo "  io.ikuai/release-tag: \"${TAG}\""
+            echo "  io.ikuai/release-type: \"${VERSION_TYPE}\""
+            echo "  io.ikuai/release-channel: \"${CHANNEL}\""
+            echo "  io.ikuai/release-prerelease: \"${PRERELEASE}\""
+            echo "  io.ikuai/release-version-base: \"${VERSION_BASE}\""
+            echo "  io.ikuai/release-version-pkg: \"${VERSION_PKG}\""
+          } >> "${chart_dir}/Chart.yaml"
 
           helm lint "${chart_dir}"
           mkdir -p dist/helm
@@ -104,5 +136,6 @@ jobs:
             printf '%s\n' "Chart: \`${chart_repository}/ikuai\`"
             printf '%s\n' "Version: \`${chart_version}\`"
             printf '%s\n' "App version: \`${TAG}\`"
+            printf '%s\n' "类型: ${VERSION_TYPE}（渠道 \`${CHANNEL}\`，base=\`${VERSION_BASE}\`，pkg=\`${VERSION_PKG}\`）"
             printf '%s\n' "Default image: \`${image_repository}:${TAG}\`"
           } >> "$GITHUB_STEP_SUMMARY"

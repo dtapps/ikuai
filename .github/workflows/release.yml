@@ -63,6 +63,10 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+      version_type: ${{ steps.version.outputs.version_type }}
+      channel: ${{ steps.version.outputs.channel }}
+      version_base: ${{ steps.version.outputs.version_base }}
+      version_pkg: ${{ steps.version.outputs.version_pkg }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -96,11 +100,9 @@ jobs:
       image: ghcr.io/dtapps/golang:latest
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
+    # 只保留真正生成的字段；版本坐标一律直接用 version-gate 的 outputs。
     outputs:
-      interior_version: ${{ steps.gen.outputs.interior_version }}
-      interior_version_bare: ${{ steps.gen.outputs.interior_version_bare }}
       interior_release_title: ${{ steps.gen.outputs.interior_release_title }}
-      pre_release: ${{ steps.gen.outputs.pre_release }}
       build_time: ${{ steps.gen.outputs.build_time }}
     steps:
       - name: 检出代码
@@ -123,28 +125,28 @@ jobs:
         shell: bash
         run: make fetch-scripts
 
-      - name: 生成构建与发布参数
+      - name: 生成发布标题与构建时间
         id: gen
         shell: bash
         env:
           TAG: ${{ needs.version-gate.outputs.tag }}
-          VERSION: ${{ needs.version-gate.outputs.version }}
           PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
+          VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
+          CHANNEL: ${{ needs.version-gate.outputs.channel }}
         run: |
           set -euo pipefail
 
+          # 标题由门禁的 version_type / channel 生成，不再用字段猜渠道：
+          # v1.2.3-hotfix 带 `-` 但 channel=stable，用后缀判断会误标成预发布。
           PROJECT_NAME="iKuai"
           if [ "${PRERELEASE}" = "true" ]; then
-            RELEASE_TITLE="${PROJECT_NAME} ${TAG} (预发布)"
+            RELEASE_TITLE="${PROJECT_NAME} ${TAG}（${VERSION_TYPE} · ${CHANNEL}）"
           else
-            RELEASE_TITLE="${PROJECT_NAME} ${TAG}"
+            RELEASE_TITLE="${PROJECT_NAME} ${TAG}（${VERSION_TYPE}）"
           fi
 
           {
-            echo "interior_version=${TAG}"
-            echo "interior_version_bare=${VERSION}"
             echo "interior_release_title=${RELEASE_TITLE}"
-            echo "pre_release=${PRERELEASE}"
             echo "build_time=$(bash scripts/get-build-time.sh)"
           } >> "$GITHUB_OUTPUT"
 
@@ -231,8 +233,48 @@ jobs:
       - name: 构建所有平台产物
         shell: bash
         env:
-          VERSION: ${{ needs.prepare.outputs.interior_version }}
+          VERSION: ${{ needs.version-gate.outputs.tag }}
         run: VERSION="${VERSION}" make goreleaser-release
+
+      # version_base / version_pkg 一起校验系统包的版本口径：
+      #   控制字段形如 <base>~<prerelease>-<release>，例如 1.2.3~rc.1-1；
+      #   去掉末尾 -1 与 ~prerelease 后必须等于 version_base，
+      #   完整版本（去掉发行号）必须等于 version_pkg。
+      # Debian/RPM 的版本比较依赖这个形式：1.2.3~rc.1 < 1.2.3，而 1.2.3-rc.1 会被排到
+      # 1.2.3 之后。nfpm 会把 semver 的预发布段搬到 ~ 后面，这里断言实际产物与门禁口径一致。
+      - name: 校验系统包版本
+        shell: bash
+        env:
+          VERSION_BASE: ${{ needs.version-gate.outputs.version_base }}
+          VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          pkgs=(dist/ikuai-linux-*.deb)
+          if [ ${#pkgs[@]} -eq 0 ]; then
+            echo "❌ 没有找到 deb 产物，无法校验 version_base=${VERSION_BASE} / version_pkg=${VERSION_PKG}" >&2
+            exit 1
+          fi
+          for pkg in "${pkgs[@]}"; do
+            actual="$(dpkg-deb -f "${pkg}" Version)"
+            case "${actual}" in
+              "${VERSION_PKG}"|"${VERSION_PKG}"-*) ;;
+              *)
+                echo "❌ ${pkg} 的版本是 ${actual}，与 version_pkg=${VERSION_PKG} 不一致" >&2
+                exit 1
+                ;;
+            esac
+            if [ -n "${VERSION_BASE}" ]; then
+              base="${actual%%-*}"
+              base="${base%%~*}"
+              base="${base%%+*}"
+              if [ "${base}" != "${VERSION_BASE}" ]; then
+                echo "❌ ${pkg} 的基版本是 ${base}，与 version_base=${VERSION_BASE} 不一致" >&2
+                exit 1
+              fi
+            fi
+          done
+          echo "✓ 已校验 ${#pkgs[@]} 个 deb，版本与 version_base=${VERSION_BASE} / version_pkg=${VERSION_PKG} 一致"
 
       - name: 上传产物
         uses: actions/upload-artifact@v7
@@ -291,7 +333,7 @@ jobs:
         uses: dtapps/release-changelog-action@v1.0.14
         with:
           mode: release
-          version: ${{ needs.prepare.outputs.interior_version }}
+          version: ${{ needs.version-gate.outputs.tag }}
           commit: ${{ github.sha }}
           build_time: ${{ needs.prepare.outputs.build_time }}
           stable_url: https://github.com/${{ github.repository }}/releases/latest
@@ -302,11 +344,11 @@ jobs:
       - name: 发布 Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ needs.prepare.outputs.interior_version }}
+          tag_name: ${{ needs.version-gate.outputs.tag }}
           name: ${{ needs.prepare.outputs.interior_release_title }}
           draft: false
           # 版本号带 rc/beta/alpha/nightly 才勾选预发布，正式版不勾
-          prerelease: ${{ needs.prepare.outputs.pre_release }}
+          prerelease: ${{ needs.version-gate.outputs.prerelease }}
           body_path: ${{ steps.changelog.outputs.body_file }}
           files: release/*
 
@@ -321,7 +363,7 @@ jobs:
       contents: read
       discussions: write
     env:
-      VERSION: ${{ needs.prepare.outputs.interior_version }}
+      VERSION: ${{ needs.version-gate.outputs.tag }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -359,8 +401,11 @@ jobs:
     if: ${{ always() && needs.release.result == 'success' }}
     env:
       SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
-      # 预发布标记（来自版本号后缀）；版本号 / tag / 构建时间在步骤里直接取 prepare 的输出
-      PRERELEASE: ${{ needs.prepare.outputs.pre_release }}
+      # 版本信息全部取自门禁解析结果；构建时间由 prepare 生成
+      PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
+      VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
+      CHANNEL: ${{ needs.version-gate.outputs.channel }}
+      VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
     steps:
       - name: 发送 ServerChan3 通知
         if: ${{ env.SERVERCHAN_SENDKEY != '' }}
@@ -381,8 +426,8 @@ jobs:
           echo "推送 ServerChan3 通知: ${URL%%/*}"
 
           # VERSION 不带 v（0.2.9），TAG 带 v（v0.2.9），两处各用各的
-          VERSION="${{ needs.prepare.outputs.interior_version_bare }}"
-          TAG="${{ needs.prepare.outputs.interior_version }}"
+          VERSION="${{ needs.version-gate.outputs.version }}"
+          TAG="${{ needs.version-gate.outputs.tag }}"
           BUILD_TIME="${{ needs.prepare.outputs.build_time }}"
           # 将 UTC 构建时间转换为中国时区（UTC+8）用于通知展示，SHA256SUMS 比对仍用原始 UTC。
           # BUILD_TIME 是 UTC ISO8601（...Z）：要显示 UTC+8 必须换时区，
@@ -405,6 +450,8 @@ jobs:
             TAGS="iKuai|prerelease"
           fi
           DESP="**版本**: \`${VERSION}\`  "$'\n'
+          DESP="${DESP}**类型**: ${VERSION_TYPE}（渠道 \`${CHANNEL}\`）  "$'\n'
+          DESP="${DESP}**系统包版本**: \`${VERSION_PKG}\`  "$'\n'
           DESP="${DESP}**构建时间**: ${BUILD_TIME_CN}  "$'\n'
           DESP="${DESP}**GitHub Release**: [${TAG}](${GH_RELEASE_URL})  "$'\n'
           DESP="${DESP}**CNB Release**: [${TAG}](${CNB_RELEASE_URL})  "$'\n'
