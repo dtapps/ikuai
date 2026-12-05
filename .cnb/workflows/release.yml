@@ -263,7 +263,8 @@
           echo "公告 Issue: #${ANNOUNCEMENT_ISSUE_NUMBER:-}（${ANNOUNCEMENT_ISSUE_ACTION:-}），评论：${ANNOUNCEMENT_COMMENT_STATUS:-}"
         fi
 
-  # 手动触发：通过页面自定义按钮执行（预发布看版本号后缀，页面不再有勾选框）
+master:
+  # 页面自定义按钮手动触发（预发布看版本号后缀，页面不再有勾选框）
   web_trigger_release:
     - *trigger_release_gate
     - *trigger_release
