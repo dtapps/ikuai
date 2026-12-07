@@ -46,6 +46,7 @@ on:
           版本；没有后缀就是正式版'
         required: true
         type: string
+        default: nightly
 
 permissions:
   contents: write
