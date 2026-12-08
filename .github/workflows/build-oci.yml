@@ -129,12 +129,13 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version-gate.outputs.tag }}
-        run: VERSION="${VERSION}" make goreleaser-linux-release
+        run: VERSION="${VERSION}" make goreleaser-release
 
       - name: 整理 Linux OCI 制品
         shell: bash
         env:
           CHANNEL: ${{ needs.version-gate.outputs.channel }}
+          RAW_VERSION: ${{ needs.version-gate.outputs.version }}
           VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
         run: |
           set -euo pipefail
@@ -143,16 +144,15 @@ jobs:
           mkdir -p "${artifact_dir}"
 
           for arch in amd64 arm64; do
-            test -f "dist/ikuai-linux-${arch}.tar.gz"
+            test -f "dist/iKuai-${RAW_VERSION}-linux-${arch}.tar.gz"
           done
 
-          cp dist/ikuai-linux-* "${artifact_dir}/"
-          # 用模板脚本生成 SHA256SUMS：稳定排序、裸文件名、附带构建元数据注释，
-          # 并在生成后自校验。不复用 GoReleaser 的 dist/SHA256SUMS——它覆盖六平台，
-          # 与 OCI 只放 Linux 制品的范围不一致。
+          cp dist/iKuai-*.tar.gz dist/iKuai-*.deb dist/iKuai-*.rpm dist/iKuai-*.pkg.tar.zst "${artifact_dir}/"
+          # 用模板脚本生成 SHA256SUMS：稳定排序、裸文件名、附带构建元数据注释。
+          # 与 Release 不同，OCI 制品只包含归档与系统包，校验范围按这个子集计算。
           BUILD_TIME="$(sh scripts/get-build-time.sh)" \
           GIT_COMMIT="${GITHUB_SHA}" \
-          sh scripts/ci/generate-sha256sums.sh "${artifact_dir}" --include 'ikuai-linux-*'
+          sh scripts/ci/generate-sha256sums.sh "${artifact_dir}" --include 'iKuai-*'
 
       - name: 上传 OCI 制品
         uses: actions/upload-artifact@v7

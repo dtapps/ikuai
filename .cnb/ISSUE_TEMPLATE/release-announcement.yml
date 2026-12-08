@@ -128,8 +128,6 @@ body:
       placeholder: |
         校验：下载 SHA256SUMS 与安装包到同一目录后执行
         - Linux：sha256sum -c SHA256SUMS
-        - macOS：shasum -a 256 -c SHA256SUMS
-        - Windows（PowerShell）：Get-FileHash .\ikuai-windows-<arch>.exe.zip -Algorithm SHA256
 
         已知问题：（无 / 简述）
 

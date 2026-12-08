@@ -129,9 +129,9 @@
       script: make deps-node
 
     # goreleaser 的 before hook 会先执行 make build-frontend（go:embed 顺序不能反），
-    # Linux-only 目标只编译 amd64/arm64，不为镜像额外编译 Windows/macOS。
+    # 当前配置只编译 Linux amd64/arm64，不为镜像额外编译其他平台。
     - name: 构建产物（goreleaser）
-      script: VERSION=${INTERIOR_VERSION} make goreleaser-linux-release
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-release
 
     - name: 登录 Docker Registry
       script: |

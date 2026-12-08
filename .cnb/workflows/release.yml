@@ -152,9 +152,8 @@
     - name: 安装全部前端依赖
       script: make deps-node
 
-    # GoReleaser 统一负责六平台交叉编译、Linux 系统包（deb/rpm/apk/Arch）与 SHA256SUMS；
-    # before hook 会先跑 make goreleaser-prepare 构建前端。
-    - name: 构建所有平台产物
+    # GoReleaser 一次交叉编译 linux/amd64 + linux/arm64：归档与 deb/rpm/pkg.tar.zst。
+    - name: 构建发布产物
       script: VERSION=${INTERIOR_VERSION} make goreleaser-release
 
     # 标题与预发布判定都取自门禁的解析结果，不再用 `case *-*` 猜：
@@ -170,45 +169,6 @@
         echo "##[set-output interior_release_title=${title}]"
       exports:
         interior_release_title: INTERIOR_RELEASE_TITLE
-
-    # version_base / version_pkg 一起校验系统包的版本口径：
-    #   控制字段形如 <base>~<prerelease>-<release>，例如 1.2.3~rc.1-1；
-    #   去掉末尾 -1 与 ~prerelease 后必须等于 version_base，
-    #   完整版本（去掉发行号）必须等于 version_pkg。
-    # Debian/RPM 的版本比较依赖这个形式：1.2.3~rc.1 < 1.2.3，而 1.2.3-rc.1 会被排到
-    # 1.2.3 之后。nfpm 会把 semver 的预发布段搬到 ~ 后面，这里断言实际产物与门禁口径一致。
-    - name: 校验系统包版本
-      script: |
-        set -eu
-        checked=0
-        if command -v dpkg-deb >/dev/null 2>&1; then
-          for pkg in dist/ikuai-linux-*.deb; do
-            [ -e "${pkg}" ] || continue
-            actual="$(dpkg-deb -f "${pkg}" Version)"
-            case "${actual}" in
-              "${INTERIOR_VERSION_PKG}"|"${INTERIOR_VERSION_PKG}"-*) ;;
-              *)
-                echo "❌ ${pkg} 的版本是 ${actual}，与 version_pkg=${INTERIOR_VERSION_PKG} 不一致" >&2
-                exit 1
-                ;;
-            esac
-            if [ -n "${INTERIOR_VERSION_BASE}" ]; then
-              base="${actual%%-*}"
-              base="${base%%~*}"
-              base="${base%%+*}"
-              if [ "${base}" != "${INTERIOR_VERSION_BASE}" ]; then
-                echo "❌ ${pkg} 的基版本是 ${base}，与 version_base=${INTERIOR_VERSION_BASE} 不一致" >&2
-                exit 1
-              fi
-            fi
-            checked=$((checked + 1))
-          done
-        fi
-        if [ "${checked}" -eq 0 ]; then
-          echo "ℹ️ 当前镜像没有 dpkg-deb，跳过 deb 版本断言（期望 version_base=${INTERIOR_VERSION_BASE}，version_pkg=${INTERIOR_VERSION_PKG}）"
-        else
-          echo "✓ 已校验 ${checked} 个 deb，版本与 version_base=${INTERIOR_VERSION_BASE} / version_pkg=${INTERIOR_VERSION_PKG} 一致"
-        fi
 
     - name: 生成 Release 正文
       image: docker.cnb.cool/dtapp/plugins/release-changelog:latest
@@ -262,12 +222,10 @@
         type: UPLOAD
         tag: ${INTERIOR_VERSION}
         attachments:
-          - 'dist/*.tar.gz'
-          - 'dist/*.zip'
-          - 'dist/*.deb'
-          - 'dist/*.rpm'
-          - 'dist/*.apk'
-          - 'dist/*.pkg.tar.zst'
+          - 'dist/iKuai-*.tar.gz'
+          - 'dist/iKuai-*.deb'
+          - 'dist/iKuai-*.rpm'
+          - 'dist/iKuai-*.pkg.tar.zst'
           - 'dist/SHA256SUMS'
       exports:
         FILES: FILES

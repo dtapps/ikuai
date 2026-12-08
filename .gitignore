@@ -9,6 +9,12 @@
 .trae
 .codebuddy
 
+# 文档
+/docs/????-??-??.md
+/docs/*.png
+/docs/*.jpg
+/docs/*.gif
+
 # 后端相关
 /internal/helper/**/*_test.go
 /tests

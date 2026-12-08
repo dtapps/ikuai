@@ -101,7 +101,7 @@
       script: make deps-node
 
     - name: 构建发布产物
-      script: VERSION=${INTERIOR_VERSION} make goreleaser-linux-release
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-release
 
     - name: 准备 OCI 制品
       script: |
@@ -111,18 +111,17 @@
         mkdir -p "${artifact_dir}"
 
         for arch in amd64 arm64; do
-          test -f "dist/ikuai-linux-${arch}.tar.gz"
+          test -f "dist/iKuai-${INTERIOR_VERSION_BARE}-linux-${arch}.tar.gz"
         done
 
-        cp dist/ikuai-linux-* "${artifact_dir}/"
-        # 用模板脚本生成 SHA256SUMS：稳定排序、裸文件名、附带构建元数据注释，
-        # 并在生成后自校验。不复用 GoReleaser 的 dist/SHA256SUMS——它覆盖六平台，
-        # 与 OCI 只放 Linux 制品的范围不一致。
+        cp dist/iKuai-*.tar.gz dist/iKuai-*.deb dist/iKuai-*.rpm dist/iKuai-*.pkg.tar.zst "${artifact_dir}/"
+        # 用模板脚本生成 SHA256SUMS：稳定排序、裸文件名、附带构建元数据注释。
+        # 与 Release 不同，OCI 制品只包含归档与系统包，校验范围按这个子集计算。
         BUILD_TIME="$(sh scripts/get-build-time.sh)" \
         GIT_COMMIT="${CNB_COMMIT:-}" \
         CHANNEL="${INTERIOR_CHANNEL}" \
         VERSION_PKG="${INTERIOR_VERSION_PKG}" \
-        sh scripts/ci/generate-sha256sums.sh "${artifact_dir}" --include 'ikuai-linux-*'
+        sh scripts/ci/generate-sha256sums.sh "${artifact_dir}" --include 'iKuai-*'
         ls -lh "${artifact_dir}"
 
     - name: 登录并推送 OCI 制品

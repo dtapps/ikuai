@@ -48,7 +48,7 @@ Makefile 会自动 `include .env` 并导出，所以 `make dev-backend` 能读�
 | `make dev-backend`                  | 带 DEBUG/LOG_DB_ENABLE 启动后端（9998）                                                                                              |
 | `make dev-frontend`                 | Tailwind watch + 同步 htmx/idiomorph 到 `cmd/backend/static`                                                                         |
 | `make build-frontend`               | 构建前端资源到 `cmd/backend/static`                                                                                                  |
-| `make goreleaser-release`           | 发布构建：GoReleaser 出 6 平台压缩包 + Linux 系统包（deb/rpm/apk/Arch）+ `SHA256SUMS`，产物在 `dist/`（本地需显式 `VERSION=v1.2.3`） |
+| `make goreleaser-release`           | 发布构建：GoReleaser 出 Linux amd64/arm64 的归档、deb/rpm/pkg.tar.zst 与 `SHA256SUMS`，产物在 `dist/`（本地需显式 `VERSION=v1.2.3`） |
 | `make goreleaser-snapshot`          | 快照构建，不创建 Release                                                                                                             |
 | `make goreleaser-check`             | 校验 `.goreleaser.yaml`                                                                                                              |
 | `make check-go`                     | `golangci-lint fmt` + `golangci-lint run`（build tags `goolm,stdjson`）                                                              |
@@ -161,8 +161,8 @@ make junit-node            # → cmd/frontend/coverage/junit.xml（Codecov）
 | push-coverage.yml                 | push                              | Go/Node 覆盖率上报（红线门禁当前已注释关闭）                                                                                                                                                          |
 | pull-coverage.yml                 | PR                                | 同上 + 增量 diff 门禁（同样关闭）                                                                                                                                                                     |
 | sca.yml                           | push / PR                         | 漏洞扫描 + License 扫描 + SBOM；PR 下 `failOnSeverity: high` 阻断                                                                                                                                     |
-| release.yml                       | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（GoReleaser 六平台构建，产物在 `dist/`）→ 生成 changelog → 渲染正文 → 创建 Release（预发布按版本号后缀自动勾选）并上传 `dist/` 下的压缩包、Linux 系统包与 `SHA256SUMS`      |
-| build-image.yml                   | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（构建时传 `GOOS=linux`，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
+| release.yml                       | master：Web 按钮 | `make goreleaser-release`（GoReleaser 一次构建 Linux amd64/arm64 的归档与系统包）→ 生成 changelog → 创建 Release（预发布按版本号后缀自动勾选）并上传产物与 `SHA256SUMS` |
+| build-image.yml                   | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release`（配置只含 Linux amd64/arm64，镜像内二进制与 Release 一致，产物在 `dist/`）→ Docker 构建推 `${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`） |
 | build-oci.yml                     | master：北京时间 00:00 / Web 按钮 | `make goreleaser-release` → 校验并筛选 Linux 产物 → ORAS 推 `${CNB_OCI_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${version}`（正式版另推 `:latest`）                                                       |
 | build-helm.yml                    | master：北京时间 00:00 / Web 按钮 | `helm lint` / `helm package charts/ikuai` → 推 `oci://${CNB_HELM_REGISTRY}/${CNB_GROUP_SLUG_LOWERCASE}`                                                                                               |
 | codewiki.yml                      | tag_push                          | 生成 Code Wiki                                                                                                                                                                                        |
@@ -231,7 +231,7 @@ bash scripts/ci/describe-artifact.sh --self-test
 
 ### GitHub（`.github/workflows/`，备用远端）
 
-`release.yml` 用根目录 `.goreleaser.yaml` 统一产出六平台压缩包、Linux 系统包（deb/rpm/apk/Arch）与 `SHA256SUMS`（`make goreleaser-release`，产物在 `dist/`），上传 `dist/` 下的压缩包、系统包与校验文件，再用 `softprops/action-gh-release` 创建 Release，可以正常发版。触发方式为手动填版本号，或**每天 UTC 00:00 定时**（`schedule: 0 0 * * *`，定时触发时版本号固定为 `nightly`）。
+`release.yml` 用根目录 `.goreleaser.yaml` 一次产出 Linux amd64/arm64 的归档与 deb/rpm/pkg.tar.zst：deb/rpm/pkg.tar.zst 全部由 GoReleaser nfpms 生成（包内版本由 nfpm 把预发布段转成 `~` 形式），`SHA256SUMS` 由 checksum 阶段原生覆盖全部产物，随后用 `softprops/action-gh-release` 创建 Release；不产出 Windows / macOS / AppImage / fpk 产物。触发方式为手动填版本号。版本命名口径见 `.goreleaser.yaml` 头部注释。
 
 `build-image.yml` 现在也能跑通：它引用 `.github/docker/Dockerfile.backend`，该文件与 `.cnb/docker/Dockerfile.backend` 一一对应（只差基础镜像 `ghcr.io/dtapps/alpine` 与 `docker.cnb.cool/dtapp/alpine`）。触发方式有两种：手动填版本号，或**每天 UTC 00:00 定时**（`schedule`，与 `release.yml` 同一时刻，版本号固定 `nightly`）。镜像只推 GHCR，不触发 CNB，最后推 ServerChan3 通知。
 
@@ -250,13 +250,13 @@ bash scripts/ci/describe-artifact.sh --self-test
 - **CNB（主平台）**：`.cnb/workflows/release.yml`，从源码构建 → 发 CNB Release。`master` 下提供页面按钮（`web_trigger_release`）与每天北京时间 00:00 的定时任务（`crontab: 0 0 * * *`），共用同一份流水线。
 - **GitHub（备用远端）**：`.github/workflows/release.yml`，**手动填版本号**或**每天 UTC 00:00 定时**（`schedule` 触发时版本号固定为 `nightly`，由 `dtapps/release-version-action@main` 展开成带日期的版本号）。两边独立构建、独立发布，不通过 API 互相触发 Release。
 
-GitHub 的流程：`version`（宿主机运行 Action，解析版本并校验 Tag）→ `prepare`（生成构建与发布参数）→ `build`（GoReleaser 六平台构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `announce`（非 nightly 发布公告）→ `notify`（ServerChan3 推送通知）。
+GitHub 的流程：`version`（宿主机运行 Action，解析版本并校验 Tag）→ `prepare`（生成构建与发布参数）→ `build`（GoReleaser Linux 双架构构建，产物 `dist/`）→ `release`（发 GitHub Release，并清理旧 nightly）→ `announce`（非 nightly 发布公告）→ `notify`（ServerChan3 推送通知）。
 
-镜像侧（`build-image.yml`）的流程：`binaries`（`GOOS=linux make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `notify`（ServerChan3 推送通知，附镜像标签）。CNB 镜像由自己的定时或页面按钮流水线独立构建，不由 GitHub 触发。
+镜像侧（`build-image.yml`）的流程：`binaries`（`make goreleaser-release`，从 `dist/` 取 linux/amd64 + linux/arm64 裸二进制）→ `image`（buildx 合成多架构 manifest 并推 GHCR）→ `notify`（ServerChan3 推送通知，附镜像标签）。CNB 镜像由自己的定时或页面按钮流水线独立构建，不由 GitHub 触发。
 
 OCI 制品侧（`build-oci.yml`）的流程：`version-gate` → `build`（GoReleaser 构建并整理 Linux 制品）→ `publish`（ORAS 推 GHCR）。Helm 侧（`build-helm.yml`）的流程：`version-gate` → `publish`（临时 Chart 覆盖版本与镜像仓库，lint / package / registry login / push）。两条流水线互不依赖，也不依赖 Release 或镜像工作流的产物。
 
-发布二进制由根目录 `.goreleaser.yaml` 统一构建（`make goreleaser-release`）：六平台交叉编译 → 压缩包 + Linux 系统包（deb/rpm/apk/Arch）→ `SHA256SUMS`，产物都在 `dist/`。`dist/` 里还有 metadata 与构建目录，所以上传与正文渲染只认 `.tar.gz` / `.zip` / `.deb` / `.rpm` / `.apk` / `.pkg.tar.zst` / `SHA256SUMS`，不会把它们当附件。Release 的创建与正文仍由各平台流水线负责（`release.disable: true`），更新内容仍由 `scripts/ci/release-changelog.sh` 生成。
+发布二进制由根目录 `.goreleaser.yaml` 统一构建：Linux amd64/arm64 → 归档 + deb/rpm/pkg.tar.zst → `SHA256SUMS`，产物都在 `dist/`。`dist/` 里还有 metadata 与构建目录，所以上传与正文渲染只认 `.tar.gz` / `.deb` / `.rpm` / `.pkg.tar.zst` / `SHA256SUMS`，不会把它们当附件。Release 的创建与正文仍由各平台流水线负责（`release.disable: true`），更新内容仍由 `scripts/ci/release-changelog.sh` 生成。
 
 ### 凭据与 nightly 清理
 
