@@ -1,19 +1,25 @@
 # GoReleaser 配置：CNB / GitHub 发布流水线的构建与打包入口。
+# 模板名：GoReleaser 打包规范（仅 Linux）（goreleaser-packaging-spec-linux-only）
 #
-# 流水线只负责构建到 dist/，再由各平台自己的步骤创建 Release 并上传附件
-# （见 release.disable）；Release 正文、预发布判定、nightly 清理仍由现有脚本负责。
+# 本次发布平台集合 P = {linux/amd64, linux/arm64}，包格式集合：
+# archive / deb / rpm / apk / pkg.tar.zst。
+# 不产出 darwin / windows / AppImage / fpk / 更新程序产物。
 #
-# 用法：
-#   make goreleaser-check      # 校验本文件
-#   make goreleaser-snapshot   # 快照构建（无需 tag）
-#   make goreleaser-release    # 发布构建（传 VERSION=<tag>，由 Makefile 设置 GORELEASER_CURRENT_TAG）
-#   make goreleaser-linux-release # 仅 Linux amd64/arm64（镜像与 OCI 制品）
+# 版本口径（spec §3.2/§3.4，变量由 Makefile 版本变量块派生，经 GORELEASER_ENV 注入）：
+# - RAW_VERSION：RawVersion，归档文件名用，保留 rc/beta/alpha/nightly 的连字符；
+# - LINUX_DEB_VERSION / LINUX_RPM_VERSION：deb / rpm 文件名用，所有 `-` 换成 `.`；
+# - LINUX_APK_VERSION：apk 文件名用，预发布粘连（1.2.3-rc.1 → 1.2.3_rc1，
+#   nightly → 1.2.3_pre20260101）；
+# - LINUX_PACMAN_VERSION：pkg.tar.zst 文件名用，预发布粘连（1.2.3-rc.1 → 1.2.3rc1）。
+# 模板里 .Env 取的是注入后的环境变量名（无 GORELEASER_ 前缀），不能混用。
+# 包内版本由 nfpm 从 RawVersion 自行转换（1.2.3-rc.1 → 1.2.3~rc.1-1），配置与脚本里不手写 `~`。
 #
-# 产物（dist/）：
-#   ikuai-linux-{amd64,arm64}.tar.gz
-#   ikuai-darwin-{amd64,arm64}.tar.gz
-#   ikuai-windows-{amd64,arm64}.zip
-#   ikuai-linux-{amd64,arm64}.{deb,rpm,apk,pkg.tar.zst}（Linux 系统包）
+# 产物（dist/，以 1.2.3-rc.1 为例）：
+#   iKuai-1.2.3-rc.1-linux-amd64.tar.gz
+#   iKuai-1.2.3.rc.1-linux-amd64.deb
+#   iKuai-1.2.3.rc.1-linux-amd64.rpm
+#   iKuai-1.2.3_rc1-linux-amd64.apk
+#   iKuai-1.2.3rc1-linux-amd64.pkg.tar.zst
 #   SHA256SUMS
 version: 2
 
@@ -24,6 +30,7 @@ snapshot:
   version_template: '0.0.0-SNAPSHOT-{{ .ShortCommit }}'
 
 # 默认文件名是 ikuai_<version>_checksums.txt，统一成发布约定用的 SHA256SUMS。
+# 归档与 deb / rpm / apk / pkg.tar.zst 都是 GoReleaser 产物，checksum 原生覆盖全部产物。
 checksum:
   name_template: SHA256SUMS
 
@@ -34,7 +41,7 @@ before:
 
 builds:
   - &build
-    # 压缩包用：包内二进制保留 ikuai-<os>-<arch>（Windows 自动追加 .exe）。
+    # 压缩包用：包内二进制保留 ikuai-linux-<arch>。
     id: ikuai
     main: ./cmd/backend
     binary: 'ikuai-{{ .Os }}-{{ .Arch }}'
@@ -42,8 +49,6 @@ builds:
       - CGO_ENABLED=0
     goos:
       - linux
-      - windows
-      - darwin
     goarch:
       - amd64
       - arm64
@@ -58,50 +63,64 @@ builds:
       - -X 'ikuai/internal/global.GitCommit={{ .ShortCommit }}'
       - -X 'ikuai/internal/global.BuildTime={{ time "2006-01-02 15:04:05 UTC" }}'
 
-  # Linux 系统包用：nfpm 会把构建产物原样安装到 /usr/bin/<二进制名>，
-  # 沿用 ikuai-<os>-<arch> 会装出 /usr/bin/ikuai-linux-amd64，所以这里必须叫 ikuai。
-  # 其余字段走锚点复用，改 ldflags / flags 不用改两处。
+  # 系统包用：nfpm 会把构建产物原样安装到 /usr/bin/<二进制名>，
+  # 沿用 ikuai-linux-<arch> 会装出 /usr/bin/ikuai-linux-amd64，所以这里必须叫 ikuai。
   - !!merge <<: *build
     id: ikuai-pkg
     binary: ikuai
+    # 平台筛选脚本按文本解析，看不到锚点继承的字段，这里必须显式写出。
     goos:
       - linux
-    # 平台筛选脚本按文本解析，看不到锚点继承的 goarch，这里必须显式写出。
     goarch:
       - amd64
       - arm64
 
-# 更新内容由 scripts/ci/release-changelog.sh 按渠道生成，不交给 GoReleaser：
-# 发布构建跑在 tag 创建之前，内置 git changelog 取不到当前 tag，且分组 / 截断 / 提交链接
-# 也满足不了现有正文要求。
-# changelog:
-#   disable: true
-
+# 更新内容由各平台发布流水线/插件生成，不交给 GoReleaser。
 archives:
   - id: ikuai
     ids:
       - ikuai
     formats:
       - tar.gz
-    # 现有 Windows 产物是 .zip，保持文件名不变。
-    format_overrides:
-      - goos: windows
-        formats:
-          - zip
-    name_template: '{{ .ProjectName }}-{{ .Os }}-{{ .Arch }}'
+    # 归档命名：<APP>-<RawVersion>-linux-<arch>.tar.gz（spec §4.1），RawVersion 保留连字符，不做任何替换。
+    name_template: 'iKuai-{{ .Env.RAW_VERSION }}-linux-{{ .Arch }}'
     # 默认会额外塞入 LICENSE / README / CHANGELOG；`files: []` 仍会走默认值，
-    # 官方推荐用不匹配任何文件的 glob 关掉（现有压缩包只有二进制，保持原样）。
+    # 官方推荐用不匹配任何文件的 glob 关掉（现有压缩包只有二进制）。
     files:
       - none*
 
-# Linux 系统包：deb / rpm / apk / Arch Linux（.pkg.tar.zst）。
-# 只消费 ikuai-pkg（linux-only），压缩包里仍保留 ikuai-<os>-<arch> 的原文件名。
+# UPX 压缩默认开启（spec §7），开关与等级由 Makefile 注入的 UPX_LINUX_ENABLED / UPX_LEVEL
+# 控制；本模板只构建 Linux，darwin / windows 不在范围内。PATH 中没有 upx 时 GoReleaser
+# 自动跳过（不算失败）。
+upx:
+  - enabled: '{{ and (eq .Env.UPX_LINUX_ENABLED "true") (eq .Env.UPX_LEVEL "default") }}'
+    goos: [linux]
+    goarch: [amd64, arm64]
+  - enabled: '{{ and (eq .Env.UPX_LINUX_ENABLED "true") (eq .Env.UPX_LEVEL "1") }}'
+    goos: [linux]
+    goarch: [amd64, arm64]
+    compress: '1'
+  - enabled: '{{ and (eq .Env.UPX_LINUX_ENABLED "true") (eq .Env.UPX_LEVEL "9") }}'
+    goos: [linux]
+    goarch: [amd64, arm64]
+    compress: '9'
+  - enabled: '{{ and (eq .Env.UPX_LINUX_ENABLED "true") (eq .Env.UPX_LEVEL "best") }}'
+    goos: [linux]
+    goarch: [amd64, arm64]
+    compress: best
+
+# Linux 系统包：deb / rpm / apk / Arch Linux（.pkg.tar.zst），同一条 nfpms、四个格式，
+# 文件名差异落在 overrides（spec §4.1）：
+# - deb / rpm 文件名版本相同（LINUX_DEB_VERSION = LINUX_RPM_VERSION），deb 走顶层模板；
+# - apk 用粘连预发布段（LINUX_APK_VERSION）；
+# - pkg.tar.zst 用粘连预发布段（LINUX_PACMAN_VERSION），且固定 epoch: '1'——nfpm 在
+#   epoch 为空时会丢弃预发布段，固定 epoch 让 RC 与正式版可区分、且 vercmp 判定正确。
+# 包内版本由 nfpm 从 RawVersion 自行转换（1.2.3-rc.1 → 1.2.3~rc.1-1），配置里不手写 `~`。
 nfpms:
-  - id: ikuai
+  - id: ikuai-pkg
     package_name: ikuai
-    # 与压缩包共用「项目-os-架构」命名，下载正文按同一套规则
-    # 从文件名解析平台/架构（版本号在包元数据里，不需要出现在文件名）。
-    file_name_template: '{{ .PackageName }}-{{ .Os }}-{{ .Arch }}'
+    # 命名：deb 用 LINUX_DEB_VERSION，rpm / apk / archlinux 用 overrides（spec §3.4/§4.1）。
+    file_name_template: 'iKuai-{{ .Env.LINUX_DEB_VERSION }}-linux-{{ .Arch }}'
     ids:
       - ikuai-pkg
     vendor: dtapp
@@ -120,8 +139,19 @@ nfpms:
       - apk
       - archlinux
     bindir: /usr/bin
+    scripts:
+      postinstall: scripts/postinstall.sh
+      preremove: scripts/preremove.sh
     deb:
       compression: xz
+    overrides:
+      rpm:
+        file_name_template: 'iKuai-{{ .Env.LINUX_RPM_VERSION }}-linux-{{ .Arch }}'
+      apk:
+        file_name_template: 'iKuai-{{ .Env.LINUX_APK_VERSION }}-linux-{{ .Arch }}'
+      archlinux:
+        epoch: '1'
+        file_name_template: 'iKuai-{{ .Env.LINUX_PACMAN_VERSION }}-linux-{{ .Arch }}'
 
 # Release 由 CNB / GitHub 各自的流水线创建（正文与附件上传逻辑不迁移），
 # 这里只产出构建产物。

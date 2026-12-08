@@ -210,7 +210,7 @@ SmartDNS 与 AdGuard Home 的同步各自带 `Increased*` 增长计算；AdGuard
 
 依赖注入统一走 `global` 包 + 各包的 `Inject*` 函数，没有 DI 容器；`InitSLog` 有 `sync.Once` 保护，其余 `Init*` 没有重复调用保护。
 
-时区在 `internal/initialize/time.go` 的 `init()` 中处理：Windows 下强制 `Asia/Shanghai`，carbon 设为上海时区与 `zh-CN` 语言，并导入 `time/tzdata` 保证精简镜像里有时区库。
+时区在 `internal/initialize/time.go` 的 `init()` 中处理：carbon 设为上海时区与 `zh-CN` 语言，并导入 `time/tzdata` 保证精简镜像里有时区库；发布产物只支持 Linux。
 
 ## 渲染模型
 

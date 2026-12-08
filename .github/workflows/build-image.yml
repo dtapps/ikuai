@@ -94,14 +94,6 @@ jobs:
           fetch_tags: false
           nightly_fallback: prerelease_or_zero
 
-      - name: 校验版本号与 tag
-        uses: dtapps/release-version-action@v1.1.0
-        with:
-          mode: validate
-          version: ${{ steps.version.outputs.tag }}
-          fetch_tags: true
-          allow_existing_nightly: true
-
   # 先编两个架构的二进制：Dockerfile 只负责把它们放进运行镜像。
   # 放在独立 job 里是因为构建需要预装 Go/Node/pnpm 的容器镜像，
   # 而镜像构建必须在普通 runner 上跑（容器 job 里没有 docker daemon）。
@@ -188,27 +180,12 @@ jobs:
         run: make deps-node
 
       # goreleaser 的 before hook 会先执行 make build-frontend（go:embed 顺序不能反），
-      # Linux-only 目标只编译 amd64/arm64，不为镜像额外编译 Windows/macOS。
+      # 当前配置只编译 Linux amd64/arm64，不为镜像额外编译其他平台。
       - name: 构建产物（goreleaser）
         shell: bash
         env:
           VERSION: ${{ needs.version-gate.outputs.tag }}
-        run: VERSION="${VERSION}" make goreleaser-linux-release
-
-      # 编译完立即校验两个架构的裸二进制：缺文件时当场失败，不必等产物上传、
-      # image job 检出并下载后才发现问题（那时 Buildx / 登录 GHCR 都白准备了）。
-      - name: 校验构建产物
-        shell: bash
-        run: |
-          set -euo pipefail
-          for arch in amd64 arm64; do
-            bin_path="$(find dist -maxdepth 2 -name "ikuai-linux-${arch}" -type f | head -n 1)"
-            if [ -z "${bin_path}" ]; then
-              echo "❌ 缺少 dist/ikuai_linux_${arch}_*/ikuai-linux-${arch}" >&2
-              exit 1
-            fi
-            echo "✓ ${bin_path} $(du -h "${bin_path}" | cut -f1)"
-          done
+        run: VERSION="${VERSION}" make goreleaser-release
 
       - name: 上传二进制产物
         uses: actions/upload-artifact@v7

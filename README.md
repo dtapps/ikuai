@@ -12,7 +12,7 @@
 
 [![CNB 访问](https://commit.cool/badge/visit/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 发布频率](https://commit.cool/badge/release/frequency/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 距离上次发布](https://commit.cool/badge/release/last/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 发布总数](https://commit.cool/badge/releases/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai/-/releases) [![CNB 仓库年龄](https://commit.cool/badge/age/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 主要语言](https://commit.cool/badge/language/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 仓库许可证](https://commit.cool/badge/license/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB 存储用量](https://commit.cool/badge/usage/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB Git 存储](https://commit.cool/badge/usage/git/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB LFS 存储](https://commit.cool/badge/usage/lfs/dtapp/ikuai)](https://cnb.cool/dtapp/ikuai) [![CNB Docker 拉取次数](https://commit.cool/badge/package/docker/pulls/dtapp/ikuai)](https://docker.cnb.cool/dtapp/ikuai)
 
-[![GitHub 版本](https://img.shields.io/github/v/release/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/releases) [![GitHub 下载量](https://img.shields.io/github/downloads/dtapps/ikuai/total?style=flat-square)](https://github.com/dtapps/ikuai/releases) [![GitHub Star 数](https://img.shields.io/github/stars/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/stargazers) [![GitHub Fork 数](https://img.shields.io/github/forks/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/network/members) [![GitHub 许可证](https://img.shields.io/github/license/dtapps/ikuai?style=flat-square)](LICENSE) [![GitHub 支持平台](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-007EC6?style=flat-square)](https://github.com/dtapps/ikuai) [![GitHub 构建](https://img.shields.io/github/actions/workflow/status/dtapps/ikuai/push.yml?style=flat-square)](https://github.com/dtapps/ikuai/actions/workflows/push.yml) [![Codecov](https://img.shields.io/codecov/c/github/dtapps/ikuai?style=flat-square&label=Codecov&logo=codecov)](https://codecov.io/gh/dtapps/ikuai) [![Coveralls](https://img.shields.io/coveralls/github/dtapps/ikuai?style=flat-square&label=Coveralls&logo=coveralls)](https://coveralls.io/github/dtapps/ikuai) ![GitHub 下载请求数](https://img.shields.io/endpoint?label=GitHub%20下载请求数&url=https%3A%2F%2Fdl-stats.dtapp.top%2Fshields.json%3Fplatform%3Dgithub.com%26repository%3D%2Fdtapps%2Fikuai)
+[![GitHub 版本](https://img.shields.io/github/v/release/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/releases) [![GitHub 下载量](https://img.shields.io/github/downloads/dtapps/ikuai/total?style=flat-square)](https://github.com/dtapps/ikuai/releases) [![GitHub Star 数](https://img.shields.io/github/stars/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/stargazers) [![GitHub Fork 数](https://img.shields.io/github/forks/dtapps/ikuai?style=flat-square)](https://github.com/dtapps/ikuai/network/members) [![GitHub 许可证](https://img.shields.io/github/license/dtapps/ikuai?style=flat-square)](LICENSE) [![GitHub 支持平台](https://img.shields.io/badge/platform-Linux-007EC6?style=flat-square)](https://github.com/dtapps/ikuai) [![GitHub 构建](https://img.shields.io/github/actions/workflow/status/dtapps/ikuai/push.yml?style=flat-square)](https://github.com/dtapps/ikuai/actions/workflows/push.yml) [![Codecov](https://img.shields.io/codecov/c/github/dtapps/ikuai?style=flat-square&label=Codecov&logo=codecov)](https://codecov.io/gh/dtapps/ikuai) [![Coveralls](https://img.shields.io/coveralls/github/dtapps/ikuai?style=flat-square&label=Coveralls&logo=coveralls)](https://coveralls.io/github/dtapps/ikuai) ![GitHub 下载请求数](https://img.shields.io/endpoint?label=GitHub%20下载请求数&url=https%3A%2F%2Fdl-stats.dtapp.top%2Fshields.json%3Fplatform%3Dgithub.com%26repository%3D%2Fdtapps%2Fikuai)
 
 [![GitHub 访问](https://visitor-badge.laobi.icu/badge?page_id=github/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 距离上次发布](https://img.shields.io/github/release-date/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 仓库年龄](https://img.shields.io/github/created-at/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 主要语言](https://img.shields.io/github/languages/top/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GitHub 存储用量](https://img.shields.io/github/repo-size/dtapps/ikuai)](https://github.com/dtapps/ikuai) [![GHCR ikuai 拉取次数](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fdtapps%2Fikuai&query=downloadCount&label=ghcr%20ikuai%20pulls&logo=docker&logoColor=white&color=2496ed)](https://github.com/dtapps/ikuai/pkgs/container/ikuai)
 
@@ -152,10 +152,40 @@ tests/             手工集成的对真实设备测试（已 gitignore，CI 不
 
 ```bash
 make build-frontend        # 前端资源已提交，改动过才需要
-make goreleaser-release VERSION=v1.2.3   # 产物在 dist/，二进制在 dist/ikuai_linux_<arch>_*/ikuai-linux-<arch>
+make goreleaser-release VERSION=v1.2.3   # Linux amd64/arm64 产物在 dist/，裸二进制在 dist/ikuai_linux_<arch>_*/ikuai-linux-<arch>
 ```
 
 二进制自带前端资源，把单个可执行文件放到目标机、给它一个可写的 `data/` 与 `logs/` 目录即可运行；通过 `SERVER_ADDR` 改端口。
+
+### 一键安装 / 卸载（裸机）
+
+无需克隆仓库，一行命令远程执行（自动下载产物并注册 systemd 服务）：
+
+```bash
+# CNB 主仓库（国内推荐；私有时需带令牌：curl -H "Authorization: Bearer <CNB_TOKEN>" ...）
+curl -fsSL https://cnb.cool/dtapp/ikuai/-/git/raw/master/scripts/install.sh | sudo sh
+# GitHub 备用
+curl -fsSL https://raw.githubusercontent.com/dtapps/ikuai/master/scripts/install.sh | sudo sh
+```
+
+指定版本 / 传参：
+
+```bash
+curl -fsSL https://cnb.cool/dtapp/ikuai/-/git/raw/master/scripts/install.sh | sudo sh -s -- v1.2.3
+curl -fsSL https://cnb.cool/dtapp/ikuai/-/git/raw/master/scripts/install.sh | sudo env CNB_TOKEN=<token> sh
+```
+
+已克隆仓库的本地执行：
+
+```bash
+sudo sh scripts/install.sh                        # 下载最新正式版安装
+sudo sh scripts/install.sh v1.2.3                 # 指定 tag（预发布如 v1.2.3-rc.1 需显式传）
+sudo sh scripts/install.sh ./ikuai-linux-amd64    # 安装本地二进制（不联网）
+sudo sh scripts/uninstall.sh                      # 卸载（保留 /opt/ikuai 下的采集数据）
+sudo sh scripts/uninstall.sh --purge              # 卸载并删除整个安装目录
+```
+
+下载源按系统语言 / 时区自动选择：中文 / 东八区走 CNB 主仓库（需 `CNB_TOKEN`，权限 `repo-release:r`），否则走 GitHub；`IKUAI_SOURCE=cnb|github` 可强制指定。安装目录 `/opt/ikuai`（`IKUAI_INSTALL_DIR`）、监听地址 `0.0.0.0:8080`（`SERVER_ADDR`）均可覆盖。
 
 > ⚠️ **面板没有任何登录鉴权**，默认监听 `0.0.0.0`。能访问该端口即可读取所有监控数据、并通过 `/account` 读写存于库中的路由器 / SmartDNS / AdGuard Home 管理员凭据；ESA 验证码只是前端遮罩，不拦截请求，传输也没有 TLS。请只部署在受信内网，对外必须经反向代理补认证与 HTTPS，详见[架构文档 › 访问控制与安全边界](docs/architecture.md#访问控制与安全边界)。
 

@@ -4,8 +4,16 @@
 .svn
 .idea
 .vscode
-*.log
+.log
 .task
+.trae
+.codebuddy
+
+# 文档
+/docs/????-??-??.md
+/docs/*.png
+/docs/*.jpg
+/docs/*.gif
 
 # 后端相关
 *_test.go
@@ -30,7 +38,20 @@
 /logs
 **/logs
 
-# Docker
-Dockerfile
-docker-compose*.yml
-.dockerignore
+# 测试覆盖率
+coverage.out
+go-test-report.xml
+coverage.xml
+cmd/frontend/coverage
+
+# Ai
+AGENTS.md
+
+# 同步
+/scripts/ci/delete-release.sh
+/scripts/ci/describe-artifact.sh
+/scripts/ci/render-ci-notice.sh
+/scripts/ci/goreleaser-config.sh
+/scripts/ci/generate-sha256sums.sh
+/scripts/ci/generate-build-time.sh
+/scripts/ci/generate-git-commit.sh

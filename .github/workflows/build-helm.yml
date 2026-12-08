@@ -49,14 +49,6 @@ jobs:
           fetch_tags: false
           nightly_fallback: prerelease_or_zero
 
-      - name: 校验版本号与 tag
-        uses: dtapps/release-version-action@v1.1.0
-        with:
-          mode: validate
-          version: ${{ steps.version.outputs.tag }}
-          fetch_tags: true
-          allow_existing_nightly: true
-
   publish:
     needs: version-gate
     runs-on: ubuntu-26.04

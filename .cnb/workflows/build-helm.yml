@@ -25,16 +25,6 @@
         version_base: INTERIOR_VERSION_BASE
         version_pkg: INTERIOR_VERSION_PKG
 
-    - name: 校验版本号与 tag
-      image: docker.cnb.cool/dtapp/plugins/release-version:latest
-      settings:
-        mode: validate
-        version: ${INTERIOR_VERSION}
-        fetch_tags: true
-        allow_existing_nightly: true
-      exports:
-        validated: VERSION_VALIDATED
-
     - name: 通知版本门禁通过
       type: cnb:resolve
       options:

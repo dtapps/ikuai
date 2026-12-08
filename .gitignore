@@ -9,6 +9,12 @@
 .trae
 .codebuddy
 
+# 文档
+/docs/????-??-??.md
+/docs/*.png
+/docs/*.jpg
+/docs/*.gif
+
 # 后端相关
 /internal/helper/**/*_test.go
 /tests
@@ -51,3 +57,5 @@ AGENTS.md
 /scripts/ci/render-ci-notice.sh
 /scripts/ci/goreleaser-config.sh
 /scripts/ci/generate-sha256sums.sh
+/scripts/ci/generate-build-time.sh
+/scripts/ci/generate-git-commit.sh
