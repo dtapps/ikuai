@@ -1,15 +1,13 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  // 定位：Dependabot 为主，Renovate 为备用；由 .github/workflows/renovate.yml
-  //       每天定时运行，也可在 Actions 页面手动触发。
-  // 备用策略：dependencyDashboardApproval=true，定时运行只刷新 Dependency Dashboard，
-  //           不自动开 PR；Dependabot 失效时人工在 Dashboard 勾选需要的更新再创建 PR，
-  //           因此两套机器人不会重复提 PR，也无需停用 dependabot.yml。
+  // 定位：由 Mend 官方托管的 Renovate App（Community Cloud）运行，仓库内不再需要 workflow。
+  //       配置改动合并后由 App 自动重跑；运行记录见 Renovate 的 Jobs 页面，
+  //       需要重跑时在 Dependency Dashboard 勾选 rebase/retry 复选框。
+  // 与 Dependabot 并存：两者都会自动开 PR，Renovate 的 PR 额外带 renovate 标签用于区分。
   extends: ["config:recommended"],
-  // 频率由 workflow 的 cron 控制（每天 00:00 UTC）；这里不额外限制时段。
+  // 调度由托管 App 负责；这里不限制时段，只声明时区，便于阅读 Dashboard 里的时间。
   timezone: "Asia/Shanghai",
-  schedule: ["at any time"],
-  // 备用模式下 PR 由人工勾选触发，限速只是防止一次勾选过多造成刷屏。
+  // 托管 App 会自动开 PR，限速避免首轮扫描一次开太多造成刷屏。
   prConcurrentLimit: 5,
   prHourlyLimit: 2,
   // 与仓库现有提交风格保持一致（见 git log）：
@@ -21,17 +19,21 @@
   // major 单独 PR 便于人工评估破坏性变更；minor/patch 按包合并（默认行为，显式声明）。
   separateMajorMinor: true,
   separateMinorPatch: false,
-  // 新版本发布 3 天后再跟进，降低供应链投毒风险。
-  minimumReleaseAge: "3 days",
+  // 冷却时间与 dependabot.yml 的 cooldown.default-days 对齐：只有 npm 声明了 1 天，
+  // 其余类型 dependabot 均为 0，Renovate 默认即无冷却，故不声明；
+  // strict 表示冷却未满前不建分支、不开 PR。
+  internalChecksFilter: "strict",
   // 集中查看待处理更新；只扫描项目实际使用的四类依赖，与 dependabot.yml 对齐。
   dependencyDashboard: true,
-  // 备用模式关键开关：只在 Dashboard 列出更新，人工勾选后才创建 PR，避免与 Dependabot 重复。
-  dependencyDashboardApproval: true,
-  dependencyDashboardTitle: "依赖更新面板（Renovate 备用）",
-  dependencyDashboardHeader: "Dependabot 是主依赖更新方案；本面板仅作备用。更新 PR 需人工在 Dashboard 勾选后才会创建；两处 Dockerfile 的基础镜像请保持同版本。",
-  dependencyDashboardFooter: "勾选后 Renovate 会在下一次运行时创建 PR；发布未满 3 天的新版本不会显示。",
+  // 自动创建 PR，与 Dependabot 同时生效（不再等待 Dashboard 人工勾选）。
+  dependencyDashboardApproval: false,
+  dependencyDashboardTitle: "依赖更新面板（Renovate）",
+  dependencyDashboardHeader: "Dependabot 与 Renovate 同时生效；本面板集中查看 Renovate 待处理的依赖更新。",
+  dependencyDashboardFooter: "Renovate 会在满足与 dependabot.yml 相同的冷却时间后自动创建 PR。",
   enabledManagers: ["gomod", "npm", "github-actions", "dockerfile"],
-  labels: ["dependencies"],
+  // dependencies 与 dependabot.yml 同名（同一套标签）；renovate 用来区分来源，
+  // 两个机器人同时生效时按这个标签能单独筛出 Renovate 开的 PR。
+  labels: ["dependencies", "renovate"],
   // CI 门禁未全部恢复，所有更新 PR 必须人工确认后再合并。
   automerge: false,
   packageRules: [
@@ -72,6 +74,8 @@
       matchManagers: ["npm"],
       postUpdateOptions: ["pnpmDedupe"],
       addLabels: ["frontend"],
+      // 对齐 dependabot.yml 中 npm 的 cooldown.default-days: 1。
+      minimumReleaseAge: "1 day",
     },
     // 前端依赖全部在 devDependencies，与 Dependabot 的提交前缀保持一致。
     {
@@ -108,8 +112,8 @@
       matchUpdateTypes: ["minor", "patch", "digest"],
       groupName: "Docker 基础镜像（非 major）",
     },
-    // CNB 镜像仓库需要私有 registry 凭据（见 dependabot.yml 的 registries），
-    // 自托管 Renovate 没有该凭据，关闭扫描；Dependabot 仍会正常更新。
+    // CNB 镜像仓库需要私有 registry 凭据；托管 App 配好该 host 的凭据前关闭扫描，
+    // 配好后删除本规则即可恢复；Dependabot 侧的凭据见 dependabot.yml 的 registries。
     {
       matchManagers: ["dockerfile"],
       matchPackageNames: ["docker.cnb.cool/dtapp/alpine"],
