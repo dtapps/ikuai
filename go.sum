@@ -55,8 +55,8 @@ github.com/gin-contrib/gzip v1.2.10 h1:wHeVRAuhY5/CNXEo0gdto+Ajo5FEfKIX9GH15bkzx
 github.com/gin-contrib/gzip v1.2.10/go.mod h1:jDsAa3ADH+IKTOwF4HMtvw+mfXlKOaPjcSMOjykcOQ0=
 github.com/gin-contrib/multitemplate v1.1.6 h1:6YKSigaXUVB/yj2uePbbjBAHk5qWtZ0zZE2DXlPnbWM=
 github.com/gin-contrib/multitemplate v1.1.6/go.mod h1:e8JB4D50/wvRltAHiV1cYrVzCowgv/e7aKLKYHF6E3o=
-github.com/gin-contrib/requestid v1.0.10 h1:hUdeEkQfczVxxgHNk3gQa84NuajbFAgqMgTvJhs4JP0=
-github.com/gin-contrib/requestid v1.0.10/go.mod h1:JbdgaCqXVhLKvbDtzQwj1nIT8C1QIj8AE0J4bzPrwZI=
+github.com/gin-contrib/requestid v1.0.11 h1:vZ0n/zJYENArvwzcYqtY+54WtiJVNu5c92MTef3OOR0=
+github.com/gin-contrib/requestid v1.0.11/go.mod h1:TfyZM1eRv1CHquh/qdyU0ovcOXMwnINxFi5f64ouUG0=
 github.com/gin-contrib/sse v0.1.0/go.mod h1:RHrZQHXnP2xjPF+u1gW/2HnVO7nvIa9PG3Gm+fLHvGI=
 github.com/gin-contrib/sse v1.2.1 h1:VAN6YEQlc6DbKmGYzSHZ72JWk5fp4gZaDwie4+bXx7s=
 github.com/gin-contrib/sse v1.2.1/go.mod h1:9ivB3pROCxcwnwHvAoYaHLwNQMGmzCjgriA04TuNIAc=
