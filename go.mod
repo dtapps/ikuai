@@ -14,7 +14,7 @@ require (
 	github.com/dromara/carbon/v2 v2.7.2
 	github.com/dustin/go-humanize v1.1.0
 	github.com/gin-contrib/cors v1.7.11
-	github.com/gin-contrib/gzip v1.2.10
+	github.com/gin-contrib/gzip v1.2.11
 	github.com/gin-contrib/multitemplate v1.1.6
 	github.com/gin-contrib/requestid v1.0.10
 	github.com/gin-gonic/gin v1.12.0
