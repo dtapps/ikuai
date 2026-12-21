@@ -1,5 +1,5 @@
 {
-  // 模板：Renovate 配置规范（renovate-config-spec）1.2.5
+  // 模板：Renovate 配置规范（renovate-config-spec）1.2.10
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // 定位：由 Mend 官方托管的 Renovate App（Community Cloud）运行，仓库内不再需要 workflow。
   //       配置改动合并后由 App 自动重跑；运行记录见 Renovate 的 Jobs 页面，
@@ -34,6 +34,21 @@
   // dependencies 与 dependabot.yml 同名（同一套标签）；renovate 用来区分来源，
   // 两个机器人同时生效时按这个标签能单独筛出 Renovate 开的 PR。
   labels: ["dependencies", "renovate"],
+  // 明文只在 developer.mend.io 的 Credentials 维护，仓库配置里只放引用（需先配好 CNB_DOCKER_TOKEN）。
+  hostRules: [
+    {
+      matchHost: "docker.cnb.build",
+      hostType: "docker",
+      username: "cnb",
+      password: "{{ secrets.CNB_DOCKER_TOKEN }}",
+    },
+    {
+      matchHost: "docker.cnb.cool",
+      hostType: "docker",
+      username: "cnb",
+      password: "{{ secrets.CNB_DOCKER_TOKEN }}",
+    },
+  ],
   enabledManagers: ["gomod", "npm", "github-actions", "dockerfile"],
   // CI 门禁未全部恢复，所有更新 PR 必须人工确认后再合并。
   automerge: false,
@@ -124,13 +139,6 @@
       matchManagers: ["dockerfile"],
       matchUpdateTypes: ["minor", "patch", "digest"],
       groupName: "Docker 基础镜像（非 major）",
-    },
-    // CNB 镜像仓库需要私有 registry 凭据；托管 App 配好该 host 的凭据前跳过整个文件，
-    // 配好后删除本规则即可恢复；凭据由 dependabot.yml 的 registries（cnb-docker）提供。
-    {
-      matchManagers: ["dockerfile"],
-      matchFileNames: [".cnb/docker/**"],
-      enabled: false,
     },
     // 两处 Dockerfile 的基础镜像版本必须一致，GitHub 侧更新时提醒同步 CNB 侧。
     {
