@@ -95,11 +95,6 @@ jobs:
   prepare:
     needs: version-gate
     runs-on: ubuntu-26.04
-    # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
-    container:
-      image: ghcr.io/dtapps/golang:latest
-      env:
-        GIT_SHIM_SAFE_DIRECTORY: 'true'
     # 只保留真正生成的字段；版本坐标一律直接用 version-gate 的 outputs。
     outputs:
       interior_release_title: ${{ steps.gen.outputs.interior_release_title }}
@@ -115,7 +110,7 @@ jobs:
 
       # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
       - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.3.4
+        uses: dtapps/ci-templates@v1.4.0
 
       - name: 生成发布标题与构建时间
         id: gen
@@ -151,6 +146,7 @@ jobs:
       image: ghcr.io/dtapps/golang:latest
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
+        GOTOOLCHAIN: auto
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -161,47 +157,18 @@ jobs:
 
       # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
       - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.3.4
+        uses: dtapps/ci-templates@v1.4.0
 
-      # 缓存 Go module 下载（GOMODCACHE），让 go mod download / go install
-      # 命中已下载模块，避免重复从 proxy 拉取。镜像内 GOPATH=/go。
-      - name: 缓存 Go module
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.GO_PATH_DIR }}/pkg/mod
-          key: ${{ runner.os }}-go-mod-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-mod-
-
-      # 缓存 Go 编译缓存（~/.cache/go-build），避免每次全量重编。
-      - name: 缓存 Go build 缓存
-        uses: actions/cache@v6
-        with:
-          path: ${{ format('{0}/.cache/go-build', env.HOME) }}
-          key: ${{ runner.os }}-go-build-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-build-
-
-      # 动态获取 pnpm 实际 store 目录（受 PNPM_HOME / 配置影响，写死路径可能 Miss），
-      # 写入 $GITHUB_ENV 供下方缓存步骤引用。
-      - name: 获取 pnpm store 目录
-        id: pnpm-store
-        shell: bash
-        run: echo "PNPM_STORE_DIR=$(pnpm config get store-dir)" >> "$GITHUB_ENV"
-
-      # 自定义缓存 pnpm store，按 lockfile hash 命中，pnpm install 命中后跳过从 registry 下载。
-      - name: 缓存 pnpm store
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PNPM_STORE_DIR }}
-          key: pnpm-${{ runner.os }}-${{ hashFiles('cmd/frontend/pnpm-lock.yaml') }}
-          restore-keys: |
-            pnpm-${{ runner.os }}-
+      # 工作流缓存规范（workflow-cache-spec）1.3.6
+      - name: 缓存依赖
+        uses: dtapps/ci-templates/actions/cache@v1.4.0
 
       - name: 安装全部 Go 依赖
+        shell: bash
         run: make deps-go
 
       - name: 安装全部前端依赖
+        shell: bash
         run: make deps-node
 
       # GoReleaser 一次构建 linux/amd64 + linux/arm64：归档与 deb/rpm/pkg.tar.zst。
@@ -246,7 +213,7 @@ jobs:
 
       # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
       - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.3.4
+        uses: dtapps/ci-templates@v1.4.0
 
       - name: 下载所有产物
         uses: actions/download-artifact@v8
