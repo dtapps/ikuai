@@ -3,10 +3,6 @@
   name: Helm 版本门禁
   runner:
     tags: cnb:arch:amd64
-  docker:
-    image: alpine/helm
-  env:
-    GIT_SHIM_SAFE_DIRECTORY: 'true'
   stages:
     - name: 解析版本号
       image: docker.cnb.cool/dtapp/plugins/release-version:latest

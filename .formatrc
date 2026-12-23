@@ -33,6 +33,7 @@ JSONFMT_ARGS=(.)
 JSON_GLOB="*.json"
 JSON_TARGETS=(
   "cmd/frontend/"
+  "cmd/frontend/package.json"
 )
 JSON_EXCLUDES=(
   '*/backend/static/*'

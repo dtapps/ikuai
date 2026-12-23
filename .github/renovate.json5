@@ -1,5 +1,5 @@
 {
-  // 模板：Renovate 配置规范（renovate-config-spec）1.2.10
+  // 模板：Renovate 配置规范（renovate-config-spec）1.4.2
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   // 定位：由 Mend 官方托管的 Renovate App（Community Cloud）运行，仓库内不再需要 workflow。
   //       配置改动合并后由 App 自动重跑；运行记录见 Renovate 的 Jobs 页面，
@@ -34,22 +34,18 @@
   // dependencies 与 dependabot.yml 同名（同一套标签）；renovate 用来区分来源，
   // 两个机器人同时生效时按这个标签能单独筛出 Renovate 开的 PR。
   labels: ["dependencies", "renovate"],
-  // 明文只在 developer.mend.io 的 Credentials 维护，仓库配置里只放引用（需先配好 CNB_DOCKER_TOKEN）。
-  hostRules: [
+  enabledManagers: ["gomod", "npm", "github-actions", "dockerfile", "custom.regex"],
+  // 跟进 workflow 中 # renovate: 注释标注的 with: 版本输入（codecov CLI / coveralls coverage-reporter）。
+  customManagers: [
     {
-      matchHost: "docker.cnb.build",
-      hostType: "docker",
-      username: "cnb",
-      password: "{{ secrets.CNB_DOCKER_TOKEN }}",
-    },
-    {
-      matchHost: "docker.cnb.cool",
-      hostType: "docker",
-      username: "cnb",
-      password: "{{ secrets.CNB_DOCKER_TOKEN }}",
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github\\/workflows\\/.+\\.ya?ml$/"],
+      matchStrings: [
+        // RE2 不支持前后断言；^ / $ 只匹配整个文件首尾，不要用行首锚点
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+[\\w-]*version:\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?",
+      ],
     },
   ],
-  enabledManagers: ["gomod", "npm", "github-actions", "dockerfile"],
   // CI 门禁未全部恢复，所有更新 PR 必须人工确认后再合并。
   automerge: false,
   packageRules: [
@@ -145,6 +141,19 @@
       matchManagers: ["dockerfile"],
       matchPackageNames: ["ghcr.io/dtapps/alpine"],
       prBodyNotes: ["请同步把 .cnb/docker/Dockerfile.backend 的基础镜像升到同一版本。"],
+    },
+    // ---------- 自定义 Action 工具版本（custom.regex） ----------
+    // 跟进 workflow 中 # renovate: 注释标注的 with: 版本输入（codecov CLI / coveralls coverage-reporter）。
+    {
+      matchManagers: ["custom.regex"],
+      addLabels: ["github-actions"],
+      // 与 dependabot.yml github-actions 的 cooldown.default-days: 0 对齐。
+      minimumReleaseAge: "0 days",
+    },
+    {
+      matchManagers: ["custom.regex"],
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "自定义 Action 工具版本（非 major）",
     },
   ],
 }

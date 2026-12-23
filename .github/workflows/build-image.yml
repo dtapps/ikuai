@@ -104,6 +104,7 @@ jobs:
       image: ghcr.io/dtapps/golang:latest
       env:
         GIT_SHIM_SAFE_DIRECTORY: 'true'
+        GOTOOLCHAIN: auto
     # 只保留真正生成的构建时间；版本坐标直接取 version-gate 的 outputs。
     outputs:
       build_time: ${{ steps.gen.outputs.build_time }}
@@ -117,7 +118,11 @@ jobs:
 
       # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
       - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.3.4
+        uses: dtapps/ci-templates@v1.4.3
+
+      # 工作流缓存规范（workflow-cache-spec）1.3.6
+      - name: 缓存依赖
+        uses: dtapps/ci-templates/actions/cache@v1.4.3
 
       - name: 生成构建时间
         id: gen
@@ -130,39 +135,12 @@ jobs:
           [ -n "${BUILD_TIME}" ] || BUILD_TIME="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
           echo "build_time=${BUILD_TIME}" >> "$GITHUB_OUTPUT"
 
-      - name: 缓存 Go module
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.GO_PATH_DIR }}/pkg/mod
-          key: ${{ runner.os }}-go-mod-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-mod-
-
-      - name: 缓存 Go build 缓存
-        uses: actions/cache@v6
-        with:
-          path: ${{ format('{0}/.cache/go-build', env.HOME) }}
-          key: ${{ runner.os }}-go-build-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-build-
-
-      - name: 获取 pnpm store 目录
-        id: pnpm-store
-        shell: bash
-        run: echo "PNPM_STORE_DIR=$(pnpm config get store-dir)" >> "$GITHUB_ENV"
-
-      - name: 缓存 pnpm store
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PNPM_STORE_DIR }}
-          key: pnpm-${{ runner.os }}-${{ hashFiles('cmd/frontend/pnpm-lock.yaml') }}
-          restore-keys: |
-            pnpm-${{ runner.os }}-
-
       - name: 安装全部 Go 依赖
+        shell: bash
         run: make deps-go
 
       - name: 安装全部前端依赖
+        shell: bash
         run: make deps-node
 
       # goreleaser 的 before hook 会先执行 make build-frontend（go:embed 顺序不能反），
@@ -197,7 +175,7 @@ jobs:
 
       # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
       - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.3.4
+        uses: dtapps/ci-templates@v1.4.3
 
       - name: 下载二进制产物
         uses: actions/download-artifact@v8
@@ -261,6 +239,8 @@ jobs:
 
       - name: 设置 Buildx
         uses: docker/setup-buildx-action@v4
+        with:
+          version: v0.39.1
 
       - name: 登录 GitHub Container Registry
         uses: docker/login-action@v4

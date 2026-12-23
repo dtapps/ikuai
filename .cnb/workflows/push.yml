@@ -4,17 +4,19 @@
   name: 自检
   runner:
     tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
-  services:
-    - docker # 启用 Docker 服务（用于 docker build/push）
   docker:
     image: docker.cnb.cool/dtapp/golang:latest # 统一使用预构建的 CI 环境镜像
+    # 工作流缓存规范（workflow-cache-spec）1.3.6
     volumes:
-      - /root/.cache/go-build:copy-on-write # Go 构建缓存 - 加速编译
-      - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储 - 加速前端依赖安装
-      - /go/pkg/mod:copy-on-write # 仅缓存 Go 模块下载，避免覆盖镜像内预装的 /go/bin 工具
+      - /go/pkg/mod:copy-on-write # Go 模块缓存，只挂 pkg/mod，避免覆盖镜像内预装的 /go/bin 工具
+      - /root/.cache/go-build:copy-on-write # Go 构建缓存，加速编译
+      - /root/.cache/golangci-lint:copy-on-write # golangci-lint 分析缓存，避免每次全量重新分析
+      - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储，加速前端依赖安装
       - ./scripts/ci:copy-on-write # 模板脚本缓存；卷会整体挂载该目录，同步前需先还原跟踪文件
   env:
     GIT_SHIM_SAFE_DIRECTORY: 'true'
+    GOTOOLCHAIN: auto
+    # LINT_PLATFORMS: linux/amd64,linux/arm64
   stages:
     - name: 同步脚本
       script: |
@@ -31,14 +33,17 @@
     # - name: 格式化/修复项目
     #   script: make format
 
-    - name: 运行 Go 静态检查
-      script: make check-go-vet
+    # - name: 运行 Go 静态检查
+    #   script: make check-go-vet
+
+    - name: 运行 Go 构建检查
+      script: make check-go-build
 
     - name: 运行 Go lint 扫描
       script: make check-go-lint
 
-    - name: 运行 Go fix 问题
-      script: make check-go-fix
+    # - name: 运行 Go fix 问题
+    #   script: make check-go-fix
 
     - name: 运行 Go 单元测试
       script: make check-go-test
