@@ -64,7 +64,7 @@ jobs:
       - name: 设置 Helm
         uses: azure/setup-helm@v5
         with:
-          version: v3.22.2
+          version: v4.3.3
 
       - name: 打包并推送 Chart
         shell: bash
