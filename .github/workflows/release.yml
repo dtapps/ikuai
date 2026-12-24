@@ -98,7 +98,6 @@ jobs:
     # 只保留真正生成的字段；版本坐标一律直接用 version-gate 的 outputs。
     outputs:
       interior_release_title: ${{ steps.gen.outputs.interior_release_title }}
-      build_time: ${{ steps.gen.outputs.build_time }}
     steps:
       - name: 检出代码
         uses: actions/checkout@v7
@@ -108,11 +107,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.sha }}
 
-      # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
-      - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.4.4
-
-      - name: 生成发布标题与构建时间
+      - name: 生成发布标题
         id: gen
         shell: bash
         env:
@@ -132,15 +127,23 @@ jobs:
             RELEASE_TITLE="${PROJECT_NAME} ${TAG}（${VERSION_TYPE}）"
           fi
 
-          {
-            echo "interior_release_title=${RELEASE_TITLE}"
-            echo "build_time=$(bash scripts/get-build-time.sh)"
-          } >> "$GITHUB_OUTPUT"
+          echo "interior_release_title=${RELEASE_TITLE}" >> "$GITHUB_OUTPUT"
 
-  # GoReleaser 一次交叉编译 Linux amd64/arm64，归档与系统包在同一 job 产出。
+  # GoReleaser 按架构分别编译 Linux amd64/arm64，归档与系统包在各自矩阵 Job 产出。
   build:
     needs: [version-gate, prepare]
-    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-26.04
+            goos: linux
+            goarch: amd64
+          - os: ubuntu-26.04-arm
+            goos: linux
+            goarch: arm64
+    name: build (${{ matrix.goarch }})
+    runs-on: ${{ matrix.os }}
     # 统一使用预构建的 CI 基础镜像（含 Go/Node/pnpm + 全部 Go 工具链）
     container:
       image: ghcr.io/dtapps/golang:latest
@@ -155,10 +158,6 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
-      - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.4.4
-
       # 工作流缓存规范（workflow-cache-spec）1.3.6
       - name: 缓存依赖
         uses: dtapps/ci-templates/actions/cache@v1.4.4
@@ -171,26 +170,32 @@ jobs:
         shell: bash
         run: make deps-node
 
-      # GoReleaser 一次构建 linux/amd64 + linux/arm64：归档与 deb/rpm/pkg.tar.zst。
+      # 单架构目标只产出本架构产物与对应 SHA256SUMS（spec §2.5）。
       # before hook 会先跑 make goreleaser-prepare 构建前端。
       - name: 构建发布产物
         shell: bash
         env:
           VERSION: ${{ needs.version-gate.outputs.tag }}
-        run: VERSION="${VERSION}" make goreleaser-release
+        run: VERSION="${VERSION}" make goreleaser-release-${{ matrix.goarch }}
+
+      # 改名避免两个矩阵分支的 SHA256SUMS 在下载合并时互相覆盖。
+      - name: 重命名校验文件
+        shell: bash
+        run: mv dist/SHA256SUMS "dist/SHA256SUMS.${{ matrix.goarch }}"
 
       - name: 上传产物
         uses: actions/upload-artifact@v7
         with:
-          name: ikuai-release
+          name: ikuai-release-${{ matrix.goarch }}
           # 只挑可发布的产物与校验文件：dist/ 里还有 metadata.json / artifacts.json
           # 与各架构构建目录，整目录上传会混进 Release 附件。
           path: |
             dist/iKuai-*.tar.gz
             dist/iKuai-*.deb
             dist/iKuai-*.rpm
+            dist/iKuai-*.apk
             dist/iKuai-*.pkg.tar.zst
-            dist/SHA256SUMS
+            dist/SHA256SUMS.*
           if-no-files-found: error
           retention-days: 1
 
@@ -211,15 +216,20 @@ jobs:
           # tag 的落点由 action-gh-release 从本地 HEAD 取，必须与构建使用同一触发提交。
           ref: ${{ github.sha }}
 
-      # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
-      - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.4.4
-
       - name: 下载所有产物
         uses: actions/download-artifact@v8
         with:
-          name: ikuai-release
+          pattern: ikuai-release-*
+          merge-multiple: true
           path: release
+
+      # 每份单架构配置的 SHA256SUMS 只覆盖本架构产物，合并成全量清单。
+      - name: 合并 SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat release/SHA256SUMS.* | LC_ALL=C sort > release/SHA256SUMS
+          rm -f release/SHA256SUMS.*
 
       - name: 生成 Release 正文
         id: changelog
@@ -228,7 +238,6 @@ jobs:
           mode: release
           version: ${{ needs.version-gate.outputs.tag }}
           commit: ${{ github.sha }}
-          build_time: ${{ needs.prepare.outputs.build_time }}
           stable_url: https://github.com/${{ github.repository }}/releases/latest
           artifact_dir: release
           fetch_tags: false
@@ -294,7 +303,7 @@ jobs:
     if: ${{ always() && needs.release.result == 'success' }}
     env:
       SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
-      # 版本信息全部取自门禁解析结果；构建时间由 prepare 生成
+      # 版本信息全部取自门禁解析结果；构建时间在通知时实时生成
       PRERELEASE: ${{ needs.version-gate.outputs.prerelease }}
       VERSION_TYPE: ${{ needs.version-gate.outputs.version_type }}
       CHANNEL: ${{ needs.version-gate.outputs.channel }}
@@ -321,8 +330,8 @@ jobs:
           # VERSION 不带 v（0.2.9），TAG 带 v（v0.2.9），两处各用各的
           VERSION="${{ needs.version-gate.outputs.version }}"
           TAG="${{ needs.version-gate.outputs.tag }}"
-          BUILD_TIME="${{ needs.prepare.outputs.build_time }}"
-          # 将 UTC 构建时间转换为中国时区（UTC+8）用于通知展示，SHA256SUMS 比对仍用原始 UTC。
+          BUILD_TIME="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          # 将 UTC 构建时间转换为中国时区（UTC+8）用于通知展示。
           # BUILD_TIME 是 UTC ISO8601（...Z）：要显示 UTC+8 必须换时区，
           # `date -d "$BT" -u` 只是把同一时刻按 UTC 格式化（显示的还是 UTC），不能再标成 UTC+8。
           BUILD_TIME_CN=$(TZ=Asia/Shanghai date -d "${BUILD_TIME}" +'%Y-%m-%d %H:%M:%S' 2>/dev/null || true)

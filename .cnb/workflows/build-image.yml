@@ -1,4 +1,5 @@
-# 两种触发共用同一份流水线（YAML 锚点 .trigger_build_image）：
+# 两种触发共用同一份流水线锚点（.trigger_build_image_gate / .trigger_build_image_arch /
+# .trigger_build_image_manifest）：
 #   - crontab: 0 0 * * *：每天北京时间 00:00 定时构建 nightly，与 CNB Release 同一时刻
 #   - web_trigger_build_docker_image：页面按钮手动触发，版本号由输入框给
 #
@@ -7,8 +8,10 @@
 # 版本号规则由 docker.cnb.cool/dtapp/plugins/release-version:latest 解析与校验
 # （与 GitHub 的 dtapps/release-version-action@main 同口径）：
 #
-# 同一事件下挂两条并发 pipeline：版本门禁解析版本号 + 校验 tag 后 cnb:resolve，
-# 打包 pipeline 用配对 key 的 cnb:await 等待，门禁不过不会编译/构建/推送镜像。
+# 同一事件下挂四条并发 pipeline：版本门禁解析版本号 + 校验 tag 后 cnb:resolve，
+# 两条架构流水线用配对 key 的 cnb:await 等待，分别在原生 amd64 / arm64 节点上
+# 用 goreleaser-release-amd64 / goreleaser-release-arm64 编译本架构二进制并构建
+# 单架构镜像；manifest 流水线 await 两者后合成多架构清单并清理中间标签。
 # await-resolve 只能写在 stages 里，且 key 只在同一构建的事件内生效。
 #   v1.2.3          -> 正式版，推 :v1.2.3 与 :latest
 #   v1.2.3-rc.1     -> 预发布，只推 :v1.2.3-rc.1，不覆盖 :latest
@@ -19,8 +22,8 @@
 #
 # 「是不是预发布」不接受人工勾选，只看版本号后缀：布尔输入会和版本号打架。
 #
-# 镜像同时支持 linux/amd64 与 linux/arm64：先用 GoReleaser 一次编出两个架构的裸二进制
-# （与 Release 共用同一份 .goreleaser.yaml），再用 buildx 构建出多架构 manifest。
+# 镜像同时支持 linux/amd64 与 linux/arm64：GoReleaser 单架构配置分别产出裸二进制，
+# 各自在原生架构节点上构建单架构镜像，最后合并为多架构 manifest。
 #
 # 以 . 开头的顶层 key 只是锚点定义，不会被 CNB 当成分支。
 #
@@ -62,10 +65,8 @@
           version_base: ${INTERIOR_VERSION_BASE}
           version_pkg: ${INTERIOR_VERSION_PKG}
 
-.trigger_build_image: &trigger_build_image
-  name: 打包 Docker 镜像
-  runner:
-    tags: cnb:arch:amd64 # 指定 Runner 必须有这个标签
+# 单架构构建模板：GOARCH 由具体流水线注入，产物镜像先推带 -linux-<arch> 后缀的中间标签。
+.trigger_build_image_arch: &trigger_build_image_arch
   services:
     - docker # 启用 Docker 服务（用于 docker build/push）
   docker:
@@ -76,14 +77,13 @@
       - /root/.cache/go-build:copy-on-write # Go 构建缓存，加速编译
       - /root/.cache/golangci-lint:copy-on-write # golangci-lint 分析缓存，避免每次全量重新分析
       - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储，加速前端依赖安装
-      - ./scripts/ci:copy-on-write # 模板脚本缓存；卷会整体挂载该目录，同步前需先还原跟踪文件
   env:
     GIT_SHIM_SAFE_DIRECTORY: 'true'
     GOTOOLCHAIN: auto
   imports: https://cnb.cool/dtapp/envs/-/blob/main/docker.yml # 导入外部环境变量/配置
   stages:
     # 版本门禁通过后才会 resolve；这里用同一个 key 等待（await 只能在 stages 里）。
-    # exports 把门禁传回的数据映射成本 pipeline 的环境变量，后续编译/镜像构建
+    # exports 把门禁传回的数据映射成本 pipeline 的环境变量，后面的构建/镜像构建
     # 用的就是门禁校验过的 tag，不再重新解析。
     - name: 等待版本门禁
       type: cnb:await
@@ -105,12 +105,6 @@
         : "${INTERIOR_VERSION_BARE:?版本门禁没有传回 version，停止打包镜像}"
         : "${INTERIOR_CHANNEL:?版本门禁没有传回 channel，停止打包镜像}"
 
-    - name: 同步脚本
-      script: |
-        # 卷会整体挂载 scripts/ci，先把本次提交里跟踪的脚本还原（未跟踪的模板脚本由缓存/下载提供）
-        git checkout -- scripts/ci
-        make fetch-scripts
-
     - name: 安装全部 Go 依赖
       script: make deps-go
 
@@ -118,51 +112,30 @@
       script: make deps-node
 
     # goreleaser 的 before hook 会先执行 make build-frontend（go:embed 顺序不能反），
-    # 当前配置只编译 Linux amd64/arm64，不为镜像额外编译其他平台。
+    # 单架构目标只编本架构的 Linux 二进制。
     - name: 构建产物（goreleaser）
-      script: VERSION=${INTERIOR_VERSION} make goreleaser-release
+      script: VERSION=${INTERIOR_VERSION} make goreleaser-release-${GOARCH}
 
     - name: 登录 Docker Registry
       script: |
         docker login -u "${CNB_TOKEN_USER_NAME}" -p "${CNB_TOKEN}" "${CNB_DOCKER_REGISTRY}"
 
-    - name: 构建并推送 Docker Backend 镜像（amd64 + arm64）
+    - name: 构建并推送单架构 Docker Backend 镜像
       script: |
         set -eu
         : "${CNB_REPO_SLUG_LOWERCASE:?缺少镜像名，停止构建镜像}"
 
-        # 目标架构：用 buildx 一次产出多架构 manifest，用户在 amd64/arm64 机器上
-        # docker pull 同一个标签都会自动拿到对应架构的镜像。
-        # 之前只写死了 amd64，arm64 机器拉下来跑不起来（exec format error）。
-        platforms="linux/amd64,linux/arm64"
         image="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
-
-        # 标签由版本门禁的解析结果组合，每个字段各管一层含义：
-        #   tag      → :v1.2.3（与 Release / Chart 的 appVersion 同名，任何渠道都推）
-        #   channel  → :stable / :rc / :beta / :alpha / :nightly（渠道内滚动的「最新」）
-        #   version  → :1.2.3（裸版本号，只给正式版，预发布共用同一基版本会互相覆盖）
-        #   latest   → 只有正式版覆盖，预发布永不挪动稳定版默认拉取目标
-        # 这里刻意用「拼参数串再展开」的写法，所以下面的 ${tags} 不加引号是必须的
-        # （加了引号会变成单个参数 "-t x -t y"，docker 不认识）；shellcheck 用 SC2086 提示，属预期。
-        tags="-t ${image}:${INTERIOR_VERSION} -t ${image}:${INTERIOR_CHANNEL}"
-        if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
-          echo "ℹ️ ${INTERIOR_VERSION_TYPE}（${INTERIOR_CHANNEL}），不推送 :latest 与裸版本号 :${INTERIOR_VERSION_BARE}"
-        else
-          tags="${tags} -t ${image}:${INTERIOR_VERSION_BARE} -t ${image}:latest"
-        fi
-        echo "镜像标签：${tags#-t }"
+        target="${image}:${INTERIOR_VERSION}-linux-${GOARCH}"
+        echo "镜像标签：${target#${CNB_DOCKER_REGISTRY}/}"
 
         # 镜像标签把门禁解析出的版本信息固化进镜像元数据，便于 `docker inspect` 直接核对，
         # 不再需要反查 tag 字符串去猜渠道 / 基版本 / 系统包版本。
-        # buildx 直接构建并推送：多架构 manifest 无法落到本地 docker images 里
-        # （本地只能存单一架构），所以 --push 必须和 --platform 一起用，
-        # 不能再拆成「先 build 再 docker push」两步。
-        # shellcheck disable=SC2086  # ${tags} 必须按空格展开成多个 -t 参数
+        # 单架构镜像直接推到中间标签，由 manifest 流水线合成最终多架构清单。
         docker buildx build \
           --file ".cnb/docker/Dockerfile.backend" \
-          --platform "${platforms}" \
+          --platform "linux/${GOARCH}" \
           --build-arg VERSION="${INTERIOR_VERSION}" \
-          --build-arg BUILDTIME="$(date -u '+%Y-%m-%d %H:%M:%S UTC')" \
           --label "org.opencontainers.image.title=iKuai ${INTERIOR_VERSION}" \
           --label "org.opencontainers.image.version=${INTERIOR_VERSION_BARE}" \
           --label "io.ikuai.release.tag=${INTERIOR_VERSION}" \
@@ -172,16 +145,101 @@
           --label "io.ikuai.release.version-pkg=${INTERIOR_VERSION_PKG}" \
           --provenance=false \
           --sbom=false \
-          ${tags} \
+          --tag "${target}" \
           --push \
           .
 
-        echo "✅ 已推送多架构镜像: ${platforms}"
+    - name: 标记本架构镜像构建完成
+      type: cnb:resolve
+      options:
+        key: build-image-${GOARCH}
 
-# 两个事件各挂两条并发 pipeline：门禁与打包用同一个 key 配对（key 只在同一构建的
-# 事件内生效），门禁不过则打包 pipeline 的 await 失败，不会编译/构建/推送镜像。
+.trigger_build_image_manifest: &trigger_build_image_manifest
+  name: 合并多架构镜像清单
+  runner:
+    tags: cnb:arch:amd64
+  services:
+    - docker
+  env:
+    GIT_SHIM_SAFE_DIRECTORY: 'true'
+    GOTOOLCHAIN: auto
+  imports: https://cnb.cool/dtapp/envs/-/blob/main/docker.yml
+  stages:
+    - name: 等待版本门禁
+      type: cnb:await
+      options:
+        key: build-image-version-gate
+      exports:
+        tag: INTERIOR_VERSION
+        version: INTERIOR_VERSION_BARE
+        prerelease: INTERIOR_PRERELEASE
+        version_type: INTERIOR_VERSION_TYPE
+        channel: INTERIOR_CHANNEL
+        version_base: INTERIOR_VERSION_BASE
+        version_pkg: INTERIOR_VERSION_PKG
+
+    - name: 等待 amd64 镜像
+      type: cnb:await
+      options:
+        key: build-image-amd64
+
+    - name: 等待 arm64 镜像
+      type: cnb:await
+      options:
+        key: build-image-arm64
+
+    - name: 创建多平台镜像清单
+      image: cnbcool/manifest
+      settings:
+        target: ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${INTERIOR_VERSION}
+        template: ${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}:${INTERIOR_VERSION}-OS-ARCH
+        platforms:
+          - linux/amd64
+          - linux/arm64
+
+    - name: 补齐渠道与 latest 标签
+      script: |
+        set -eu
+        image="${CNB_DOCKER_REGISTRY}/${CNB_REPO_SLUG_LOWERCASE}"
+        source="${image}:${INTERIOR_VERSION}"
+        tags="${image}:${INTERIOR_CHANNEL}"
+        if [ "${INTERIOR_PRERELEASE}" = "true" ]; then
+          echo "ℹ️ ${INTERIOR_VERSION_TYPE}（${INTERIOR_CHANNEL}），不推送 :latest 与裸版本号 :${INTERIOR_VERSION_BARE}"
+        else
+          tags="${tags} ${image}:${INTERIOR_VERSION_BARE} ${image}:latest"
+        fi
+        for tag in ${tags}; do
+          docker buildx imagetools create --tag "${tag}" "${source}"
+        done
+
+    - name: 清理中间架构标签
+      type: artifact:remove-tag
+      options:
+        name: ${CNB_REPO_NAME}
+        type: docker
+        tags:
+          - ${INTERIOR_VERSION}-linux-amd64
+          - ${INTERIOR_VERSION}-linux-arm64
+
+# 两个事件各挂门禁 + 两条架构构建 + manifest 合并：门禁不过则 await 失败，不会编译/推送镜像。
 # 页面按钮（任意分支）：配置见 .cnb/web_trigger.yml 的「打包 Docker 镜像」
 '**':
   web_trigger_build_docker_image:
     - *trigger_build_image_gate
-    - *trigger_build_image
+    - !!merge <<: *trigger_build_image_arch
+      name: 打包 Docker 镜像（amd64）
+      runner:
+        tags: cnb:arch:amd64
+      env:
+        GIT_SHIM_SAFE_DIRECTORY: 'true'
+        GOTOOLCHAIN: auto
+        GOARCH: amd64
+    - !!merge <<: *trigger_build_image_arch
+      name: 打包 Docker 镜像（arm64）
+      runner:
+        tags: cnb:arch:arm64:v8
+      env:
+        GIT_SHIM_SAFE_DIRECTORY: 'true'
+        GOTOOLCHAIN: auto
+        GOARCH: arm64
+    - *trigger_build_image_manifest

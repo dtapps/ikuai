@@ -9,10 +9,10 @@ include:
   - .cnb/workflows/build-image.yml
   - .cnb/workflows/build-oci.yml
   - .cnb/workflows/build-helm.yml
-  - .cnb/workflows/pull-coverage.yml
-  - .cnb/workflows/push-coverage.yml
-  - .cnb/workflows/push.yml
   - .cnb/workflows/release.yml
+  - https://cnb.cool/dtapp/ci-templates/-/blob/main/.cnb/workflows/push-check-linux-all-single.yml
+  - https://cnb.cool/dtapp/ci-templates/-/blob/main/.cnb/workflows/pull-coverage.yml
+  - https://cnb.cool/dtapp/ci-templates/-/blob/main/.cnb/workflows/push-coverage.yml
   - https://cnb.cool/dtapp/ci-templates/-/blob/main/announcement-cleanup.yml
   - https://cnb.cool/dtapp/ci-templates/-/blob/main/cnb-sechook.yml
   - https://cnb.cool/dtapp/ci-templates/-/blob/main/code-review.yml
