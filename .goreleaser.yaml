@@ -1,5 +1,5 @@
 # GoReleaser 配置：CNB / GitHub 发布流水线的构建与打包入口。
-# 模板名：GoReleaser 打包规范（仅 Linux）（goreleaser-packaging-spec-linux-only）
+# 模板名：GoReleaser 打包规范（仅 Linux）（goreleaser-packaging-spec-linux-only）1.4.6
 #
 # 本次发布平台集合 P = {linux/amd64, linux/arm64}，包格式集合：
 # archive / deb / rpm / apk / pkg.tar.zst。
@@ -89,9 +89,9 @@ archives:
     files:
       - none*
 
-# UPX 压缩默认开启（spec §7），开关与等级由 Makefile 注入的 UPX_LINUX_ENABLED / UPX_LEVEL
-# 控制；本模板只构建 Linux，darwin / windows 不在范围内。PATH 中没有 upx 时 GoReleaser
-# 自动跳过（不算失败）。
+# UPX 压缩默认关闭（spec §6），开启用 make goreleaser-release GORELEASER_UPX_LINUX_ENABLED=true；
+# 开关与等级由 Makefile 注入的 UPX_LINUX_ENABLED / UPX_LEVEL 控制；本模板只构建 Linux，
+# darwin / windows 不在范围内。PATH 中没有 upx 时 GoReleaser 自动跳过（不算失败）。
 upx:
   - enabled: '{{ and (eq .Env.UPX_LINUX_ENABLED "true") (eq .Env.UPX_LEVEL "default") }}'
     goos: [linux]

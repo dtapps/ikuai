@@ -14,17 +14,10 @@
       - /root/.cache/go-build:copy-on-write # Go 构建缓存，加速编译
       - /root/.cache/golangci-lint:copy-on-write # golangci-lint 分析缓存，避免每次全量重新分析
       - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储，加速前端依赖安装
-      - ./scripts/ci:copy-on-write # 模板脚本缓存；卷会整体挂载该目录，同步前需先还原跟踪文件
   env:
     GIT_SHIM_SAFE_DIRECTORY: 'true'
     GOTOOLCHAIN: auto
   stages:
-    - name: 同步脚本
-      script: |
-        # 卷会整体挂载 scripts/ci，先把本次提交里跟踪的脚本还原（未跟踪的模板脚本由缓存/下载提供）
-        git checkout -- scripts/ci
-        make fetch-scripts
-
     - name: 安装全部 Go 依赖
       script: make deps-go
 
@@ -64,17 +57,10 @@
       - /root/.cache/go-build:copy-on-write # Go 构建缓存，加速编译
       - /root/.cache/golangci-lint:copy-on-write # golangci-lint 分析缓存，避免每次全量重新分析
       - /root/.local/share/pnpm/store:copy-on-write # pnpm 全局存储，加速前端依赖安装
-      - ./scripts/ci:copy-on-write # 模板脚本缓存；卷会整体挂载该目录，同步前需先还原跟踪文件
   env:
     GIT_SHIM_SAFE_DIRECTORY: 'true'
     GOTOOLCHAIN: auto
   stages:
-    - name: 同步脚本
-      script: |
-        # 卷会整体挂载 scripts/ci，先把本次提交里跟踪的脚本还原（未跟踪的模板脚本由缓存/下载提供）
-        git checkout -- scripts/ci
-        make fetch-scripts
-
     - name: 安装全部 Go 依赖
       script: make deps-go
 
