@@ -17,6 +17,8 @@ YAML_TARGETS=(
   "cmd"
   ".cnb.yml"
   ".golangci.yml"
+  ".goreleaser-amd64.yaml"
+  ".goreleaser-arm64.yaml"
   ".goreleaser.yaml"
   "Taskfile.yml"
 )

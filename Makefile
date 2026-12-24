@@ -156,14 +156,14 @@ GORELEASER_LINUX_PACMAN_VERSION = $(shell printf '%s' '$(GORELEASER_RAW_VERSION)
 # 传给 goreleaser 及其 before hook 的版本变量。
 GORELEASER_ENV = GORELEASER_CURRENT_TAG='$(GORELEASER_CURRENT_TAG)' RAW_VERSION='$(GORELEASER_RAW_VERSION)' LINUX_DEB_VERSION='$(GORELEASER_LINUX_DEB_VERSION)' LINUX_RPM_VERSION='$(GORELEASER_LINUX_RPM_VERSION)' LINUX_APK_VERSION='$(GORELEASER_LINUX_APK_VERSION)' LINUX_PACMAN_VERSION='$(GORELEASER_LINUX_PACMAN_VERSION)'
 
-# ===== UPX 压缩（goreleaser-packaging-spec-linux-only §7，默认开启）=====
-# GORELEASER_UPX_LINUX_ENABLED ?= true：默认开启 Linux UPX；关闭用
-# make goreleaser-release GORELEASER_UPX_LINUX_ENABLED=false，产物与未压缩构建一致。
+# ===== UPX 压缩（goreleaser-packaging-spec-linux-only §6，默认关闭）=====
+# GORELEASER_UPX_LINUX_ENABLED ?= false：默认关闭 Linux UPX；开启用
+# make goreleaser-release GORELEASER_UPX_LINUX_ENABLED=true，关闭时产物与未压缩构建一致。
 # GORELEASER_UPX_COMPRESS=auto|default|1|9|best（默认 auto）：auto 下 snapshot 目标与
 # tag 含 -nightly. 的版本用 1（快），其余用 default（UPX 官方默认，省略 compress）；
 # 显式赋值优先，snapshot 目标也不覆盖显式值。等级算好后注入 UPX_LINUX_ENABLED / UPX_LEVEL
 #（模板里只能写 .Env.UPX_LINUX_ENABLED / .Env.UPX_LEVEL，不得带 GORELEASER_ 前缀）。
-GORELEASER_UPX_LINUX_ENABLED ?= true
+GORELEASER_UPX_LINUX_ENABLED ?= false
 GORELEASER_UPX_COMPRESS ?= auto
 GORELEASER_UPX_AUTO_LEVEL = $(if $(findstring -nightly.,$(GORELEASER_RAW_VERSION)),1,default)
 GORELEASER_UPX_LEVEL = $(if $(filter auto,$(GORELEASER_UPX_COMPRESS)),$(GORELEASER_UPX_AUTO_LEVEL),$(GORELEASER_UPX_COMPRESS))
@@ -174,6 +174,10 @@ GORELEASER_ENV += UPX_LINUX_ENABLED='$(GORELEASER_UPX_LINUX_ENABLED)' UPX_LEVEL=
 # GORELEASER_EXTRA_ARGS  追加到 goreleaser 命令的 CLI 参数，如 --parallelism 4、额外 --skip。
 GORELEASER_EXTRA_ENV ?=
 GORELEASER_EXTRA_ARGS ?=
+
+# 所用 GoReleaser 配置：默认双架构 .goreleaser.yaml；按架构拆分 CI 时可传
+# .goreleaser-amd64.yaml / .goreleaser-arm64.yaml，或直接用下面的单架构快捷目标。
+GORELEASER_CONFIG ?= .goreleaser.yaml
 
 # 同时编译/链接的目标数。默认按 CPU 数并发，CI 容器内存有限时容易在链接阶段被
 # OOM Killer 杀掉（`link: signal: killed`）。本地默认 1，CI 环境（CI=true）默认 2，
@@ -202,24 +206,38 @@ build-frontend:
 goreleaser-prepare:
 	VERSION=$(VERSION) $(MAKE) build-frontend
 
-# 校验 .goreleaser.yaml
+# 校验 GoReleaser 配置
 .PHONY: goreleaser-check
 goreleaser-check:
-	goreleaser check
+	goreleaser check --config $(GORELEASER_CONFIG)
 
 # 快照构建（无需 tag）：产物在 dist/。本地非 CI 只编当前平台。
-# spec §7.2：snapshot 目标的 UPX 等级固定取 1（快），显式 GORELEASER_UPX_COMPRESS 除外。
+# spec §6.2：snapshot 目标的 UPX 等级固定取 1（快），显式 GORELEASER_UPX_COMPRESS 除外。
 .PHONY: goreleaser-snapshot
 goreleaser-snapshot: GORELEASER_UPX_AUTO_LEVEL = 1
 goreleaser-snapshot:
-	$(GORELEASER_ENV) $(GORELEASER_EXTRA_ENV) goreleaser $(GORELEASER_SNAPSHOT_CMD) --clean --parallelism $(GORELEASER_PARALLELISM) $(GORELEASER_EXTRA_ARGS)
+	$(GORELEASER_ENV) $(GORELEASER_EXTRA_ENV) goreleaser $(GORELEASER_SNAPSHOT_CMD) --clean --parallelism $(GORELEASER_PARALLELISM) --config $(GORELEASER_CONFIG) $(GORELEASER_EXTRA_ARGS)
 
 # 发布构建：产物在 dist/。
 # GORELEASER_CURRENT_TAG 只提供版本名，validate 仍要求 tag 指向当前提交，
 # 因此必须 --skip=validate，否则会报 "git tag ... was not made against commit"。
 .PHONY: goreleaser-release
 goreleaser-release:
-	$(GORELEASER_ENV) $(GORELEASER_EXTRA_ENV) goreleaser release --clean --skip=$(GORELEASER_SKIP) --parallelism $(GORELEASER_PARALLELISM) $(GORELEASER_EXTRA_ARGS)
+	$(GORELEASER_ENV) $(GORELEASER_EXTRA_ENV) goreleaser release --clean --skip=$(GORELEASER_SKIP) --parallelism $(GORELEASER_PARALLELISM) --config $(GORELEASER_CONFIG) $(GORELEASER_EXTRA_ARGS)
+
+# 单架构快捷目标：只构建并打包对应架构，SHA256SUMS 只覆盖该架构产物（spec §2.5）。
+.PHONY: goreleaser-snapshot-amd64 goreleaser-release-amd64 goreleaser-snapshot-arm64 goreleaser-release-arm64
+goreleaser-snapshot-amd64: GORELEASER_CONFIG = .goreleaser-amd64.yaml
+goreleaser-snapshot-amd64: goreleaser-snapshot
+
+goreleaser-release-amd64: GORELEASER_CONFIG = .goreleaser-amd64.yaml
+goreleaser-release-amd64: goreleaser-release
+
+goreleaser-snapshot-arm64: GORELEASER_CONFIG = .goreleaser-arm64.yaml
+goreleaser-snapshot-arm64: goreleaser-snapshot
+
+goreleaser-release-arm64: GORELEASER_CONFIG = .goreleaser-arm64.yaml
+goreleaser-release-arm64: goreleaser-release
 
 #####################
 ## 格式化 相关

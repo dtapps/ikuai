@@ -52,7 +52,18 @@ jobs:
 
   build:
     needs: version-gate
-    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-26.04
+            goos: linux
+            goarch: amd64
+          - os: ubuntu-26.04-arm
+            goos: linux
+            goarch: arm64
+    name: build (${{ matrix.goarch }})
+    runs-on: ${{ matrix.os }}
     container:
       image: ghcr.io/dtapps/golang:latest
       env:
@@ -64,10 +75,6 @@ jobs:
         with:
           fetch-depth: 0
           ref: ${{ github.sha }}
-
-      # GitHub CI 模板脚本 Action 使用（github-ci-templates-action-use）1.3.2
-      - name: 同步 CI 模板脚本
-        uses: dtapps/ci-templates@v1.4.4
 
       # 工作流缓存规范（workflow-cache-spec）1.3.6
       - name: 缓存依赖
@@ -85,35 +92,33 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version-gate.outputs.tag }}
-        run: VERSION="${VERSION}" make goreleaser-release
+        run: VERSION="${VERSION}" make goreleaser-release-${{ matrix.goarch }}
 
       - name: 整理 Linux OCI 制品
         shell: bash
         env:
-          CHANNEL: ${{ needs.version-gate.outputs.channel }}
           RAW_VERSION: ${{ needs.version-gate.outputs.version }}
-          VERSION_PKG: ${{ needs.version-gate.outputs.version_pkg }}
+          GOARCH: ${{ matrix.goarch }}
         run: |
           set -euo pipefail
           artifact_dir="dist/oci"
           rm -rf "${artifact_dir}"
           mkdir -p "${artifact_dir}"
 
-          for arch in amd64 arm64; do
-            test -f "dist/iKuai-${RAW_VERSION}-linux-${arch}.tar.gz"
-          done
+          test -f "dist/iKuai-${RAW_VERSION}-linux-${GOARCH}.tar.gz"
 
-          cp dist/iKuai-*.tar.gz dist/iKuai-*.deb dist/iKuai-*.rpm dist/iKuai-*.pkg.tar.zst "${artifact_dir}/"
-          # 用模板脚本生成 SHA256SUMS：稳定排序、裸文件名、附带构建元数据注释。
-          # 与 Release 不同，OCI 制品只包含归档与系统包，校验范围按这个子集计算。
-          BUILD_TIME="$(sh scripts/get-build-time.sh)" \
-          GIT_COMMIT="${GITHUB_SHA}" \
-          sh scripts/ci/generate-sha256sums.sh "${artifact_dir}" --include 'iKuai-*'
+          # OCI 制品复用 GoReleaser 的本架构产物；arm64 不产出 .pkg.tar.zst，故逐项判空复制。
+          for f in dist/iKuai-*.tar.gz dist/iKuai-*.deb dist/iKuai-*.rpm dist/iKuai-*.apk dist/iKuai-*.pkg.tar.zst; do
+            [ -f "$f" ] || continue
+            cp "$f" "${artifact_dir}/"
+          done
+          # 改名避免两个矩阵分支的 SHA256SUMS 在下载合并时互相覆盖。
+          mv dist/SHA256SUMS "${artifact_dir}/SHA256SUMS.${GOARCH}"
 
       - name: 上传 OCI 制品
         uses: actions/upload-artifact@v7
         with:
-          name: ikuai-oci-artifact
+          name: ikuai-oci-artifact-${{ matrix.goarch }}
           path: dist/oci/
           if-no-files-found: error
           retention-days: 1
@@ -128,8 +133,17 @@ jobs:
       - name: 下载 OCI 制品
         uses: actions/download-artifact@v8
         with:
-          name: ikuai-oci-artifact
+          pattern: ikuai-oci-artifact-*
+          merge-multiple: true
           path: dist/oci
+
+      # 每份单架构配置的 SHA256SUMS 只覆盖本架构产物，合并成全量清单。
+      - name: 合并 SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat dist/oci/SHA256SUMS.* | LC_ALL=C sort > dist/oci/SHA256SUMS
+          rm -f dist/oci/SHA256SUMS.*
 
       - name: 推送到 GHCR
         shell: bash
