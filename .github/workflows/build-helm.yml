@@ -41,7 +41,7 @@ jobs:
 
       - name: 解析版本号
         id: version
-        uses: dtapps/release-version-action@v1.1.1
+        uses: dtapps/release-version-action@v1.2.4
         with:
           mode: parse
           version: ${{ github.event_name == 'schedule' && 'nightly' || inputs.version }}
@@ -64,7 +64,7 @@ jobs:
       - name: 设置 Helm
         uses: azure/setup-helm@v5
         with:
-          version: v3.16.4
+          version: v3.22.2
 
       - name: 打包并推送 Chart
         shell: bash
