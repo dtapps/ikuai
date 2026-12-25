@@ -126,7 +126,7 @@ jobs:
 
       # 工作流缓存规范（workflow-cache-spec）1.3.6
       - name: 缓存依赖
-        uses: dtapps/ci-templates/actions/cache@v1.4.4
+        uses: dtapps/ci-templates/actions/cache@v1.5.0
 
       - name: 安装全部 Go 依赖
         shell: bash
