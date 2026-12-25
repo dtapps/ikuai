@@ -15,5 +15,5 @@ permissions:
 
 jobs:
   check-linux:
-    uses: dtapps/ci-templates/.github/workflows/push-check-linux.yml@v1.5.1
+    uses: dtapps/ci-templates/.github/workflows/push-check-linux.yml@v1.5.2
     secrets: inherit
