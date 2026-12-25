@@ -1,159 +1,224 @@
 {
-  // 模板：Renovate 配置规范（renovate-config-spec）1.4.2
-  $schema: "https://docs.renovatebot.com/renovate-schema.json",
-  // 定位：由 Mend 官方托管的 Renovate App（Community Cloud）运行，仓库内不再需要 workflow。
-  //       配置改动合并后由 App 自动重跑；运行记录见 Renovate 的 Jobs 页面，
-  //       需要重跑时在 Dependency Dashboard 勾选 rebase/retry 复选框。
-  // 与 Dependabot 并存：两者都会自动开 PR，Renovate 的 PR 额外带 renovate 标签用于区分。
-  extends: ["config:recommended"],
-  // 调度由托管 App 负责；这里不限制时段，只声明时区，便于阅读 Dashboard 里的时间。
-  timezone: "Asia/Shanghai",
-  schedule: ["at any time"],
-  // 托管 App 会自动开 PR，限速避免首轮扫描一次开太多造成刷屏。
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+  ],
+  timezone: 'Asia/Shanghai',
+  schedule: [
+    'at any time',
+  ],
   prConcurrentLimit: 5,
   prHourlyLimit: 2,
-  // 与仓库现有提交风格保持一致（见 git log）：
-  // build(deps): bump xxx / build(deps-dev): bump xxx。
-  // config:recommended 默认开启语义化提交（fix/chore），这里显式关闭并覆盖前缀。
-  semanticCommits: "disabled",
-  commitMessagePrefix: "build(deps):",
-  commitMessageAction: "bump",
-  // major 单独 PR 便于人工评估破坏性变更；minor/patch 按包合并（默认行为，显式声明）。
+  semanticCommits: 'disabled',
+  commitMessagePrefix: 'build(deps):',
+  commitMessageAction: 'bump',
   separateMajorMinor: true,
   separateMinorPatch: false,
-  // 冷却时间与 dependabot.yml 的 cooldown.default-days 逐生态对齐（见各 manager 的 minimumReleaseAge）；
-  // strict 表示冷却未满前不建分支、不开 PR。
-  internalChecksFilter: "strict",
-  // 集中查看待处理更新；只扫描项目实际使用的四类依赖，与 dependabot.yml 对齐。
-  dependencyDashboard: true,
-  // 自动创建 PR，与 Dependabot 同时生效（不再等待 Dashboard 人工勾选）。
+  internalChecksFilter: 'strict',
+  dependencyDashboard: {
+    enabled: true,
+    title: '依赖更新面板（Renovate）',
+    header: 'Dependabot 与 Renovate 同时生效；本面板集中查看 Renovate 待处理的依赖更新。',
+    footer: 'Renovate 会在满足与 dependabot.yml 相同的冷却时间后自动创建 PR。',
+  },
   dependencyDashboardApproval: false,
-  dependencyDashboardTitle: "依赖更新面板（Renovate）",
-  dependencyDashboardHeader: "Dependabot 与 Renovate 同时生效；本面板集中查看 Renovate 待处理的依赖更新。",
-  dependencyDashboardFooter: "Renovate 会在满足与 dependabot.yml 相同的冷却时间后自动创建 PR。",
-  // dependencies 与 dependabot.yml 同名（同一套标签）；renovate 用来区分来源，
-  // 两个机器人同时生效时按这个标签能单独筛出 Renovate 开的 PR。
-  labels: ["dependencies", "renovate"],
-  enabledManagers: ["gomod", "npm", "github-actions", "dockerfile", "custom.regex"],
-  // 跟进 workflow 中 # renovate: 注释标注的 with: 版本输入（codecov CLI / coveralls coverage-reporter）。
+  labels: [
+    'dependencies',
+    'renovate',
+  ],
+  enabledManagers: [
+    'gomod',
+    'npm',
+    'github-actions',
+    'dockerfile',
+    'custom.regex',
+  ],
   customManagers: [
     {
-      customType: "regex",
-      managerFilePatterns: ["/^\\.github\\/workflows\\/.+\\.ya?ml$/"],
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^\\.github\\/workflows\\/.+\\.ya?ml$/',
+      ],
       matchStrings: [
-        // RE2 不支持前后断言；^ / $ 只匹配整个文件首尾，不要用行首锚点
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+[\\w-]*version:\\s*['\"]?(?<currentValue>[^'\"\\s]+)['\"]?",
+        '# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: packageName=(?<packageName>\\S+))?(?: versioning=(?<versioning>\\S+))?\\s+[\\w-]*version:\\s*[\'"]?(?<currentValue>[^\'"\\s]+)[\'"]?',
       ],
     },
   ],
-  // CI 门禁未全部恢复，所有更新 PR 必须人工确认后再合并。
   automerge: false,
   packageRules: [
-    // ---------- Go ----------
     {
-      matchManagers: ["gomod"],
-      postUpdateOptions: ["gomodTidy"],
-      addLabels: ["go"],
-      // 与 dependabot.yml gomod 的 cooldown.default-days: 0 对齐。
-      minimumReleaseAge: "0 days",
+      matchManagers: [
+        'gomod',
+      ],
+      postUpdateOptions: [
+        'gomodTidy',
+      ],
+      addLabels: [
+        'go',
+      ],
+      minimumReleaseAge: '0 days',
     },
     {
-      matchManagers: ["gomod"],
-      matchUpdateTypes: ["minor", "patch"],
-      groupName: "Go 依赖（非 major）",
+      matchManagers: [
+        'gomod',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+      ],
+      groupName: 'Go 依赖（非 major）',
     },
-    // go.mod 用 replace 把 github.com/gorilla/websocket 固定到上游提交，
-    // 自动跟进会破坏这个人工固定的版本，需人工评估后再改。
     {
-      matchManagers: ["gomod"],
-      matchPackageNames: ["github.com/gorilla/websocket"],
+      matchManagers: [
+        'gomod',
+      ],
+      matchPackageNames: [
+        'github.com/gorilla/websocket',
+      ],
       enabled: false,
     },
-    // go.mod 用 exclude go.dtapp.net/library v1.0.216 规避子模块 ambiguous import；
-    // 父模块不能随 go.dtapp.net/library/* 子模块一起升级，exclude 行保持不动。
     {
-      matchManagers: ["gomod"],
-      matchPackageNames: ["go.dtapp.net/library"],
+      matchManagers: [
+        'gomod',
+      ],
+      matchPackageNames: [
+        'go.dtapp.net/library',
+      ],
       enabled: false,
     },
-    // Go 工具链由 CI 镜像 ghcr.io/dtapps/golang:latest 提供，
-    // go.mod 的 go / toolchain 指令需人工评估后修改。
     {
-      matchManagers: ["gomod"],
-      matchDepTypes: ["golang", "toolchain"],
+      matchManagers: [
+        'gomod',
+      ],
+      matchDepTypes: [
+        'golang',
+        'toolchain',
+      ],
       enabled: false,
     },
-    // ---------- 前端（pnpm，目录 cmd/frontend） ----------
     {
-      matchManagers: ["npm"],
-      postUpdateOptions: ["pnpmDedupe"],
-      addLabels: ["frontend"],
-      // 对齐 dependabot.yml 中 npm 的 cooldown.default-days: 1。
-      minimumReleaseAge: "1 day",
-    },
-    // 前端依赖全部在 devDependencies，与 Dependabot 的提交前缀保持一致。
-    {
-      matchManagers: ["npm"],
-      matchDepTypes: ["devDependencies"],
-      commitMessagePrefix: "build(deps-dev):",
+      matchManagers: [
+        'npm',
+      ],
+      postUpdateOptions: [
+        'pnpmDedupe',
+      ],
+      addLabels: [
+        'frontend',
+      ],
+      minimumReleaseAge: '1 day',
     },
     {
-      matchManagers: ["npm"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      groupName: "前端依赖（非 major）",
+      matchManagers: [
+        'npm',
+      ],
+      matchDepTypes: [
+        'devDependencies',
+      ],
+      commitMessagePrefix: 'build(deps-dev):',
     },
-    // pnpm 版本由 CI 镜像提供，仓库用 make update-deps-pnpm 人工升级
-    // packageManager 字段，避免自动升级导致 CI 与本地工具链不一致。
-    {matchManagers: ["npm"], matchPackageNames: ["pnpm"], enabled: false},
-    // htmx / idiomorph 直接参与 html/template 渲染，major 升级需人工回归。
     {
-      matchManagers: ["npm"],
-      matchPackageNames: ["htmx.org", "idiomorph"],
-      matchUpdateTypes: ["major"],
+      matchManagers: [
+        'npm',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
+      groupName: '前端依赖（非 major）',
+    },
+    {
+      matchManagers: [
+        'npm',
+      ],
+      matchPackageNames: [
+        'pnpm',
+      ],
       enabled: false,
     },
-    // ---------- GitHub Actions ----------
     {
-      matchManagers: ["github-actions"],
-      addLabels: ["github-actions"],
-      // 与 dependabot.yml github-actions 的 cooldown.default-days: 0 对齐。
-      minimumReleaseAge: "0 days",
+      matchManagers: [
+        'npm',
+      ],
+      matchPackageNames: [
+        'htmx.org',
+        'idiomorph',
+      ],
+      matchUpdateTypes: [
+        'major',
+      ],
+      enabled: false,
     },
     {
-      matchManagers: ["github-actions"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      groupName: "GitHub Actions（非 major）",
-    },
-    // ---------- Docker ----------
-    {
-      matchManagers: ["dockerfile"],
-      addLabels: ["docker"],
-      // 与 dependabot.yml dockerfile 的 cooldown.default-days: 0 对齐。
-      minimumReleaseAge: "0 days",
+      matchManagers: [
+        'github-actions',
+      ],
+      addLabels: [
+        'github-actions',
+      ],
+      minimumReleaseAge: '0 days',
     },
     {
-      matchManagers: ["dockerfile"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      groupName: "Docker 基础镜像（非 major）",
-    },
-    // 两处 Dockerfile 的基础镜像版本必须一致，GitHub 侧更新时提醒同步 CNB 侧。
-    {
-      matchManagers: ["dockerfile"],
-      matchPackageNames: ["ghcr.io/dtapps/alpine"],
-      prBodyNotes: ["请同步把 .cnb/docker/Dockerfile.backend 的基础镜像升到同一版本。"],
-    },
-    // ---------- 自定义 Action 工具版本（custom.regex） ----------
-    // 跟进 workflow 中 # renovate: 注释标注的 with: 版本输入（codecov CLI / coveralls coverage-reporter）。
-    {
-      matchManagers: ["custom.regex"],
-      addLabels: ["github-actions"],
-      // 与 dependabot.yml github-actions 的 cooldown.default-days: 0 对齐。
-      minimumReleaseAge: "0 days",
+      matchManagers: [
+        'github-actions',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
+      groupName: 'GitHub Actions（非 major）',
     },
     {
-      matchManagers: ["custom.regex"],
-      matchUpdateTypes: ["minor", "patch"],
-      groupName: "自定义 Action 工具版本（非 major）",
+      matchManagers: [
+        'dockerfile',
+      ],
+      addLabels: [
+        'docker',
+      ],
+      minimumReleaseAge: '0 days',
+    },
+    {
+      matchManagers: [
+        'dockerfile',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
+      groupName: 'Docker 基础镜像（非 major）',
+    },
+    {
+      matchManagers: [
+        'dockerfile',
+      ],
+      matchPackageNames: [
+        'ghcr.io/dtapps/alpine',
+      ],
+      prBodyNotes: [
+        '请同步把 .cnb/docker/Dockerfile.backend 的基础镜像升到同一版本。',
+      ],
+    },
+    {
+      matchManagers: [
+        'custom.regex',
+      ],
+      addLabels: [
+        'github-actions',
+      ],
+      minimumReleaseAge: '0 days',
+    },
+    {
+      matchManagers: [
+        'custom.regex',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+      ],
+      groupName: '自定义 Action 工具版本（非 major）',
     },
   ],
 }
