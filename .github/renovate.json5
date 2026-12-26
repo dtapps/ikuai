@@ -34,7 +34,13 @@
   // dependencies 与 dependabot.yml 同名（同一套标签）；renovate 用来区分来源，
   // 两个机器人同时生效时按这个标签能单独筛出 Renovate 开的 PR。
   labels: ["dependencies", "renovate"],
-  enabledManagers: ["gomod", "npm", "github-actions", "dockerfile", "custom.regex"],
+  enabledManagers: [
+    "gomod",
+    "npm",
+    "github-actions",
+    "dockerfile",
+    "custom.regex",
+  ],
   // 跟进 workflow 中 # renovate: 注释标注的 with: 版本输入（codecov CLI / coveralls coverage-reporter）。
   customManagers: [
     {

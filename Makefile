@@ -366,7 +366,7 @@ check-go-build:
 		arch=$${1#*/}; \
 		echo "  -> $$os 平台 ($$arch)"; \
 		mkdir -p "$$OUT/$$os/$$arch"; \
-		$(LINT_ENV) GOOS=$$os GOARCH=$$arch go build -tags=$(LINT_TAGS) -o "$$OUT/$$os/$$arch/" $(GO_CHECK_SCAN) \
+		$(LINT_ENV) GOOS=$$os GOARCH=$$arch go build -tags=$(LINT_TAGS) -o "$$OUT/$$os/$$arch/" $(GO_CHECK_SCAN) || exit 255 \
 	' _ || exit 1
 
 # 运行 Go lint 扫描
@@ -441,6 +441,12 @@ check-node-outdated:
 	else \
 		pnpm --dir $(FRONTEND_DIR) outdated || echo "  -> (宽松模式) 存在过时依赖，不阻塞流水线"; \
 	fi
+
+# 运行前端 lint（TypeScript 类型检查 + oxlint）
+.PHONY: check-node-lint
+check-node-lint:
+	@echo "[Check] -> 运行前端 lint (类型检查 + oxlint)..."
+	pnpm --dir $(FRONTEND_DIR) run lint
 
 # 检测前端未使用的依赖 (knip)
 .PHONY: check-node-knip
