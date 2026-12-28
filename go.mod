@@ -17,7 +17,7 @@ require (
 	github.com/gin-contrib/gzip v1.2.11
 	github.com/gin-contrib/multitemplate v1.1.7
 	github.com/gin-contrib/requestid v1.0.11
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/go-co-op/gocron/v2 v2.23.2
 	github.com/google/uuid v1.6.0
 	github.com/gorilla/websocket v1.5.3
