@@ -207,8 +207,8 @@ importers:
         specifier: 4.0.2
         version: 4.0.2
       idiomorph:
-        specifier: ^0.8.0
-        version: 0.8.0
+        specifier: ^0.9.0
+        version: 0.9.0
       knip:
         specifier: ^6.48.0
         version: 6.58.0
@@ -951,8 +951,8 @@ packages:
     resolution: {integrity: sha512-rt+yUQwgQXLhpMZQZmT97vP9wiThqfTyxsPy60WntlQHKyS0o4uBCbcdNWOTh6n5LCCPuI8WYSQedP1K7xaQlQ==}
     hasBin: true
 
-  idiomorph@0.8.0:
-    resolution: {integrity: sha512-R47JBL+6jHDQvcnbppIUtXXcxi5h6+wuCEEZXnRhUltsgzPFKzThL5PuHppP9ypJuy+7WawcY1TsSBD/iQbMhw==}
+  idiomorph@0.9.0:
+    resolution: {integrity: sha512-45VkFGZFk82OGc1LDeQTiyZO/J1P2dfmlwZQsBLT4MbdjPHfVLlY9/xVa3rMphQ+Bw4DH6xBh/B8L5k8xF3pcw==}
 
   import-meta-resolve@4.2.0:
     resolution: {integrity: sha512-Iqv2fzaTQN28s/FwZAoFq0ZSs/7hMAHJVX+w8PZl3cY19Pxk6jFFalxQoIfW2826i/fDLXv8IiEZRIT0lDuWcg==}
@@ -1810,7 +1810,7 @@ snapshots:
 
   htmx.org@4.0.2: {}
 
-  idiomorph@0.8.0: {}
+  idiomorph@0.9.0: {}
 
   import-meta-resolve@4.2.0: {}
 
