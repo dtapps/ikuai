@@ -211,7 +211,7 @@ importers:
         version: 0.8.0
       knip:
         specifier: ^6.48.0
-        version: 6.58.0
+        version: 6.59.0
       prettier:
         specifier: ^3.10.1
         version: 3.10.3
@@ -972,8 +972,8 @@ packages:
   js-tokens@10.0.1:
     resolution: {integrity: sha512-XMt+uh+yEs6srFvEb/pEe4IMvbtoXVdNxF7lZFU+I9sdWI641L97L+gXQMTGm1x3RjPUVizNVjHueclXr0U7sw==}
 
-  knip@6.58.0:
-    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
+  knip@6.59.0:
+    resolution: {integrity: sha512-go++yOJs8hIFiCAz/XqazSyreUFOhv/daDOVhSqv6eL3P0ZI6iSHqRq7NneMVmuflP3HnZoOlCGoR++1ZzE9qw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -1824,7 +1824,7 @@ snapshots:
 
   js-tokens@10.0.1: {}
 
-  knip@6.58.0:
+  knip@6.59.0:
     dependencies:
       formatly: 0.14.0
       get-tsconfig: 4.14.8
