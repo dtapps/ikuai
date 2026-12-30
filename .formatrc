@@ -21,6 +21,7 @@ YAML_TARGETS=(
   ".goreleaser-arm64.yaml"
   ".goreleaser.yaml"
   "Taskfile.check.yml"
+  "Taskfile.cover.yml"
   "Taskfile.yml"
 )
 YAML_EXCLUDES=(
