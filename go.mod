@@ -23,7 +23,7 @@ require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/jellydator/ttlcache/v3 v3.4.1
 	github.com/spf13/cast v1.11.0
-	github.com/tidwall/gjson v1.22.3
+	github.com/tidwall/gjson v1.22.4
 	go.dtapp.net/library/contrib/http_log v1.0.13
 	go.dtapp.net/library/utils/golog v1.0.180
 	go.dtapp.net/library/utils/gotime v1.0.19
@@ -174,8 +174,8 @@ require (
 	github.com/hashicorp/hcl/v2 v2.25.0 // indirect
 	github.com/hexops/gotextdiff v1.0.3 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
-	github.com/itchyny/go-yaml v0.0.0-20261030110000-18a91f8189a6 // indirect
-	github.com/itchyny/gojq v0.12.21 // indirect
+	github.com/itchyny/go-yaml v0.0.0-20261224000000-afe27545c775 // indirect
+	github.com/itchyny/gojq v0.12.22 // indirect
 	github.com/itchyny/timefmt-go v0.1.9 // indirect
 	github.com/jellydator/ttlcache/v2 v2.11.1 // indirect
 	github.com/jgautheron/goconst v1.11.0 // indirect
